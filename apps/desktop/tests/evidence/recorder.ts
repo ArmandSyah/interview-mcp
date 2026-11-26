@@ -1,3 +1,4 @@
+import { installDemoCursor } from '../../scripts/demo-input';
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -6,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const beforeActionMs = 1000;
 const resultHoldMs = 3000;
-const captureIntervalMs = 250;
+const captureIntervalMs = 125;
 
 type Step = {
   title: string;
@@ -40,42 +41,7 @@ export async function recordJourney(
   const onError = (error: Error) => errors.push(error.message);
   page.on('pageerror', onError);
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
-  await page.evaluate(() => {
-    const cursor = document.createElement('div');
-    cursor.dataset.evidenceCursor = '';
-    cursor.style.cssText =
-      'position:fixed;z-index:2147483646;width:18px;height:18px;border:2px solid #9347ff;border-radius:50%;background:#ffffffb0;transform:translate(-50%,-50%);pointer-events:none;display:none';
-    document.body.append(cursor);
-    // Native dialogs occupy the top layer. Keep the pointer inside the active dialog.
-    const observer = new MutationObserver(() => {
-      const parent = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
-      if (cursor.parentElement !== parent) parent.append(cursor);
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    });
-    const controller = new AbortController();
-    document.addEventListener(
-      'mousemove',
-      (event) => {
-        cursor.style.display = '';
-        cursor.style.left = `${event.clientX}px`;
-        cursor.style.top = `${event.clientY}px`;
-      },
-      { signal: controller.signal },
-    );
-    cursor.addEventListener(
-      'evidence-cleanup',
-      () => {
-        controller.abort();
-        observer.disconnect();
-      },
-      { once: true },
-    );
-  });
+  await page.evaluate(installDemoCursor);
   const start = performance.now();
   const elapsed = () => Math.round(performance.now() - start);
   const frames: { file: string; startedMs: number }[] = [];
@@ -228,7 +194,7 @@ export async function recordJourney(
             '-i',
             join(directory, 'frames.txt'),
             '-filter_complex',
-            `fps=4,scale=1280:${scaledHeight}:flags=lanczos,pad=iw:ih+88:0:0:color=0x121419,subtitles=captions.ass,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3`,
+            `fps=8,scale=1280:${scaledHeight}:flags=lanczos,pad=iw:ih+88:0:0:color=0x121419,subtitles=captions.ass,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3`,
             '-loop',
             '0',
             join(directory, `${name}.gif`),
