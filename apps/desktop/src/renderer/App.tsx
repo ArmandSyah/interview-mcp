@@ -1,3 +1,4 @@
+import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -35,11 +36,12 @@ import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
 import { ActionProvider, useActions } from './actions';
 import { Modal } from './Modal';
+import { matchesQuestionSearch, QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
 import { parseTestReport } from '../shared/test-report';
-import type { DesignDraft } from '../shared/design';
+import type { DesignDraft, DesignLibrary } from '../shared/design';
 
 function cleanError(error: unknown): string {
   return (error instanceof Error ? error.message : 'Operation failed').replace(
@@ -71,8 +73,10 @@ function Workbench() {
   const [bootLoading, setBootLoading] = useState(true);
   const loadPending = useRef(false);
   const loadVersion = useRef(0);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState('all');
+  const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -110,6 +114,11 @@ function Workbench() {
   const designDrafts = useRef(
     new DraftWriter<DesignDraft>((id, draft) => window.interview.saveDesignDraft(id, draft)),
   );
+  const libraryDrafts = useRef(
+    new DraftWriter<DesignLibrary>((id, library) =>
+      window.interview.saveDesignLibrary(id, library),
+    ),
+  );
   const designSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [designSaveState, setDesignSaveState] = useState('Saved locally');
   const chatEnd = useRef<HTMLDivElement>(null);
@@ -125,8 +134,10 @@ function Workbench() {
   const flushDesign = useCallback(async () => {
     if (designSaveTimer.current) clearTimeout(designSaveTimer.current);
     try {
-      await designDrafts.current.flush();
-      if (!designDrafts.current.dirty) setDesignSaveState('Saved locally');
+      do {
+        await Promise.all([libraryDrafts.current.flush(), designDrafts.current.flush()]);
+      } while (libraryDrafts.current.dirty || designDrafts.current.dirty);
+      setDesignSaveState('Saved locally');
     } catch (error) {
       setDesignSaveState('Save failed');
       setError(cleanError(error));
@@ -136,6 +147,17 @@ function Workbench() {
   const saveDesignDraft = useCallback(
     (id: string, draft: DesignDraft) => {
       designDrafts.current.set(id, draft);
+      setDesignSaveState('Saving…');
+      if (designSaveTimer.current) clearTimeout(designSaveTimer.current);
+      designSaveTimer.current = setTimeout(() => {
+        void flushDesign().catch(() => {});
+      }, 600);
+    },
+    [flushDesign],
+  );
+  const saveDesignLibrary = useCallback(
+    (workspaceId: string, library: DesignLibrary) => {
+      libraryDrafts.current.set(workspaceId, library);
       setDesignSaveState('Saving…');
       if (designSaveTimer.current) clearTimeout(designSaveTimer.current);
       designSaveTimer.current = setTimeout(() => {
@@ -332,7 +354,7 @@ function Workbench() {
     const text = suggestion ?? message;
     if (!text.trim() || snapshot?.busy) return;
     await action(async () => {
-      setMessage((current) => (current === text ? '' : current));
+      if (suggestion === undefined) setMessage((current) => (current === text ? '' : current));
       try {
         await window.interview.chat(text);
       } catch (error) {
@@ -345,7 +367,10 @@ function Workbench() {
     const handle = event.currentTarget;
     const pointerId = event.pointerId;
     handle.setPointerCapture(pointerId);
-    const initial = target === 'chat' ? chatWidth : bottomHeight;
+    const initial =
+      target === 'chat'
+        ? (handle.nextElementSibling?.getBoundingClientRect().width ?? chatWidth)
+        : bottomHeight;
     const x = event.clientX;
     const y = event.clientY;
     const move = (next: PointerEvent) => {
@@ -417,10 +442,15 @@ function Workbench() {
   const filtered = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
-      `${problem.title} ${problem.tags.join(' ')} ${problem.pattern_tags.join(' ')} ${problem.id}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+      matchesQuestionSearch(problem, query),
   );
+  const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
+  const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
+    action(async () => {
+      await window.interview.startProblem(id);
+      setShowQuestion(true);
+      setTab(view);
+    });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
   const currentError = error || snapshot.error;
   const openQueue = () => {
@@ -445,6 +475,8 @@ function Workbench() {
           snapshot={{ ...snapshot, error: error || snapshot.error }}
           drafts={designDrafts.current}
           saveDraft={saveDesignDraft}
+          libraryDrafts={libraryDrafts.current}
+          saveLibrary={saveDesignLibrary}
           flushWorkspace={flush}
           saved={designSaveState}
           message={designMessages[snapshot.workspaceId] ?? ''}
@@ -517,7 +549,32 @@ function Workbench() {
             <Settings2 size={22} />
           </button>
         </nav>
-        <aside className="sidebar">
+        <aside
+          className={`sidebar${active && tab === 'solution' && showQuestion ? ' reading-question' : ''}`}
+        >
+          <div className="question-navigation">
+            <button className="secondary" disabled={busy} onClick={() => setCatalogOpen(true)}>
+              <BookOpen size={15} /> Browse questions
+            </button>
+            {active && tab === 'solution' && (
+              <button
+                className="question-toggle"
+                aria-expanded={showQuestion}
+                aria-controls="current-question"
+                onClick={() => setShowQuestion(!showQuestion)}
+              >
+                {showQuestion ? 'Hide question' : 'Show question'}
+              </button>
+            )}
+          </div>
+          {active && tab === 'solution' && (
+            <div id="current-question" className="question-reader" hidden={!showQuestion}>
+              <QuestionDocument
+                key={`${snapshot.workspaceId}/${active.attemptId}`}
+                session={active}
+              />
+            </div>
+          )}
           <div className="section-heading">
             <span>{sidebar === 'problems' ? 'PROBLEM EXPLORER' : 'YOUR WORKSPACE'}</span>
             <span className="count">
@@ -534,7 +591,6 @@ function Workbench() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                 />
-                <kbd>⌕</kbd>
               </label>
               <div className="difficulty-filters">
                 {['all', 'easy', 'medium', 'hard'].map((value) => (
@@ -549,35 +605,27 @@ function Workbench() {
                 ))}
               </div>
               <div className="problem-list">
-                {filtered.map((problem, index) => {
+                {filtered.map((problem) => {
                   const session = snapshot.sessions.find((item) => item.problem.id === problem.id);
                   return (
                     <button
                       key={problem.id}
+                      aria-current={active?.problem.id === problem.id ? true : undefined}
                       className={`problem-card ${active?.problem.id === problem.id ? 'active' : ''}`}
                       disabled={busy}
-                      onClick={() =>
-                        void action(async () => {
-                          setTab('solution');
-                          await window.interview.startProblem(problem.id);
-                        })
-                      }
+                      onClick={() => openCodingProblem(problem.id, 'solution')}
                     >
-                      <div className="problem-card-top">
-                        <span className="problem-number">{String(index + 1).padStart(2, '0')}</span>
-                        <span className={`difficulty ${problem.difficulty}`}>
-                          {problem.difficulty}
-                        </span>
-                        {session?.submitted ? (
-                          <Check size={13} className="success" />
-                        ) : session ? (
-                          <Circle size={9} className="in-progress" />
-                        ) : null}
-                      </div>
                       <span className="problem-title">{problem.title}</span>
-                      <span className="problem-pattern">
-                        {problem.pattern_tags[0] || problem.tags.slice(0, 2).join(' · ')}
+                      <span className="problem-details">
+                        {[problem.difficulty, problem.pattern_tags[0] || problem.tags[0]]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
+                      {session && (
+                        <span className="practice-state">
+                          {session.submitted ? 'Submitted' : 'In progress'}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -725,62 +773,38 @@ function Workbench() {
                     onSave={() => void flush().catch(() => {})}
                   />
                 ) : (
-                  <article className="problem-description">
-                    <div className="description-meta">
-                      <span className={`difficulty ${active.problem.difficulty}`}>
-                        {active.problem.difficulty}
-                      </span>
-                      {active.problem.tags.map((tag) => (
-                        <span className="tag" key={tag}>
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <Markdown text={active.description} />
-                  </article>
+                  <QuestionDocument session={active} />
                 )}
               </div>
             </>
           ) : (
             <div className="welcome">
-              <div className="welcome-symbol">
-                <Code2 size={38} strokeWidth={1.5} />
-              </div>
-              <span className="eyebrow">THINK. BUILD. UNDERSTAND.</span>
-              <h1>
-                Your next interview
-                <br />
-                starts here.
-              </h1>
-              <p>
-                A focused coding workspace with a coach that helps you reason through the
-                problem—not solve it for you.
-              </p>
-              <div className="welcome-steps">
-                <div>
-                  <span>01</span>
-                  <BookOpen size={16} />
-                  <p>Choose a problem from the explorer</p>
-                </div>
-                <div>
-                  <span>02</span>
-                  <FileCode2 size={16} />
-                  <p>Write your solution in the editor</p>
-                </div>
-                <div>
-                  <span>03</span>
-                  <Sparkles size={16} />
-                  <p>Get a nudge, test, and refine</p>
-                </div>
-              </div>
-              {!connected && (
-                <button className="primary" onClick={() => setSettingsOpen(true)}>
-                  Connect your MCP <ArrowRight size={15} />
-                </button>
+              <h1>Your next interview practice</h1>
+              {connected && firstProblem ? (
+                <>
+                  <h2 id="suggested-problem">{firstProblem.title}</h2>
+                  <p className="brief-meta">
+                    {[firstProblem.difficulty, ...firstProblem.pattern_tags].join(' · ')}
+                  </p>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    aria-describedby="suggested-problem"
+                    onClick={() => openCodingProblem(firstProblem.id, 'problem')}
+                  >
+                    Read practice problem
+                  </button>
+                </>
+              ) : connected ? (
+                <p>Change your search or difficulty filter to find a problem.</p>
+              ) : (
+                <>
+                  <p>Connect the practice engine to load your problems.</p>
+                  <button className="primary" onClick={() => setSettingsOpen(true)}>
+                    Connect your MCP
+                  </button>
+                </>
               )}
-              <div className="welcome-foot">
-                <ShieldCheck size={13} /> Local files. Your models. No hosting subscription.
-              </div>
             </div>
           )}
           <div
@@ -814,7 +838,17 @@ function Workbench() {
               {bottomTab === 'progress' ? (
                 <Markdown text={snapshot.progress || 'Your attempts will appear here.'} />
               ) : (
-                <TestResults session={active} busy={snapshot.busy} />
+                <TestResults
+                  session={active}
+                  busy={busy}
+                  discussFailure={
+                    connected &&
+                    (snapshot.settings.provider === 'ollama' ||
+                      (snapshot.settings.provider === 'anthropic' && snapshot.settings.hasApiKey))
+                      ? () => void send(undefined, DISCUSS_FAILED_CASE)
+                      : undefined
+                  }
+                />
               )}
             </div>
           </section>
@@ -869,24 +903,23 @@ function Workbench() {
           <div className="chat-history">
             {!chat.length && (
               <div className="coach-welcome">
-                <div className="coach-avatar">
-                  <Sparkles size={22} />
-                </div>
                 <h3>
-                  A thinking partner,
-                  <br />
-                  not an answer machine.
+                  {snapshot.settings.provider === 'disabled'
+                    ? 'Practice hints'
+                    : 'Discuss your draft'}
                 </h3>
-                <p>
-                  Talk through your approach, ask a focused question, or explore a failing test.
-                  Your current draft gives the coach context.
-                </p>
+                {snapshot.settings.provider !== 'disabled' && (
+                  <p>
+                    Ask about your approach or a failing test. The coach can read your current
+                    draft.
+                  </p>
+                )}
                 {snapshot.settings.provider === 'disabled' ? (
                   <>
+                    <p>Use Hint in the editor for a clue from the problem author.</p>
                     <button className="suggestion" onClick={() => setSettingsOpen(true)}>
                       Connect a local or API model <ArrowRight size={13} />
                     </button>
-                    <p className="tiny muted">The Hint button works without an AI model.</p>
                   </>
                 ) : (
                   [
@@ -1032,6 +1065,18 @@ function Workbench() {
         </div>
       </footer>
       {queueDialog}
+      {catalogOpen && (
+        <QuestionCatalog
+          key={snapshot.workspaceId}
+          snapshot={snapshot}
+          busy={busy}
+          error={currentError || ''}
+          onClose={() => setCatalogOpen(false)}
+          onSelect={async (id) => {
+            if (await openCodingProblem(id, 'solution')) setCatalogOpen(false);
+          }}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           settings={snapshot.settings}
@@ -1091,6 +1136,24 @@ export function ChatMessage({ item }: { item: ChatItem }) {
   );
 }
 
+function QuestionDocument({ session }: { session: PracticeSession }) {
+  return (
+    <article className="problem-description" tabIndex={0} aria-label={session.problem.title}>
+      <div className="description-meta">
+        <span className={`difficulty ${session.problem.difficulty}`}>
+          {session.problem.difficulty}
+        </span>
+        {session.problem.tags.map((tag) => (
+          <span className="tag" key={tag}>
+            {tag}
+          </span>
+        ))}
+      </div>
+      <Markdown text={session.description} />
+    </article>
+  );
+}
+
 function savedTestReport(session?: PracticeSession) {
   if (session?.result == null) return null;
   try {
@@ -1100,7 +1163,15 @@ function savedTestReport(session?: PracticeSession) {
   }
 }
 
-function TestResults({ session, busy }: { session?: PracticeSession; busy: boolean }) {
+function TestResults({
+  session,
+  busy,
+  discussFailure,
+}: {
+  session?: PracticeSession;
+  busy: boolean;
+  discussFailure?: () => void;
+}) {
   const result = savedTestReport(session);
   if (session?.result != null && !result)
     return <p role="alert">Cannot display the saved test report. Run tests again.</p>;
@@ -1119,6 +1190,18 @@ function TestResults({ session, busy }: { session?: PracticeSession; busy: boole
           {result.all_passed ? <Check size={14} /> : <X size={14} />}
           {result.tests_passed} of {result.tests_total} tests passed
         </span>
+        {discussFailure &&
+          session?.resultStale === false &&
+          result.tests_passed < result.tests_total && (
+            <button
+              type="button"
+              className="secondary small"
+              disabled={busy}
+              onClick={discussFailure}
+            >
+              Discuss failed case
+            </button>
+          )}
         {session?.submitted && <span className="completed-badge">Attempt completed</span>}
         {session?.resultStale && (
           <span className="stale-badge">Results are for an older draft</span>

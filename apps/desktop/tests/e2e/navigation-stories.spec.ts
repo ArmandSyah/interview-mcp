@@ -19,6 +19,7 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
       '0015-delivery',
       'intervals',
       'interval-merge',
+      '  interval merge  ',
       'GAP-THRESHOLD',
     ]) {
       await search.fill(query);

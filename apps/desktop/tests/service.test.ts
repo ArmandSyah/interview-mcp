@@ -9,6 +9,7 @@ import type { McpConnection } from '../src/main/mcp';
 import type { Model } from '../src/main/providers';
 import type { ManagedSandbox } from '../src/main/sandbox';
 import type { AppEvent, Approval, Problem, TestRun } from '../src/shared/types';
+import { DISCUSS_FAILED_CASE } from '../src/shared/coach';
 import { testReport } from './test-report-fixture';
 import { reviewJSON } from './grading-fixture';
 
@@ -99,6 +100,90 @@ function deferred() {
   });
   return { promise, resolve, reject };
 }
+
+it('libraries stay in their workspace, survive account token rotation, and enter credential-free backups', async () => {
+  const { service, mcp } = await fixture();
+  const local = service.snapshot().workspaceId;
+  const library = [
+    {
+      id: 'local-service',
+      status: 'unpublished' as const,
+      created: 1,
+      elements: [{ id: 'shape', type: 'rectangle', x: 0, y: 0, width: 100, height: 60 }],
+    },
+  ];
+  try {
+    mcp.call.mockClear();
+    await service.saveDesignLibrary(local, library);
+    const saved = await service.loadDesignLibrary(local);
+    expect(mcp.call).not.toHaveBeenCalled();
+    mcp.call.mockImplementationOnce(async (name) => {
+      expect(name).toBe('export_practice_data');
+      return { design_checkpoints: [] };
+    });
+    const backup = JSON.parse(await service.exportWorkspace());
+    expect(backup.designLibrary).toEqual(saved);
+    expect(backup).not.toHaveProperty('credentials');
+    mcp.accountIdentity = {
+      userId: '11111111-1111-4111-8111-111111111111',
+      issuer: 'https://fixture.invalid/auth/v1',
+    };
+    const settings = {
+      ...defaultSettings,
+      connection: 'remote' as const,
+      mcpUrl: 'https://fixture.invalid/mcp',
+    };
+    await service.updateSettings({ ...settings, mcpKey: 'fixture-alice-old' });
+    const alice = service.snapshot().workspaceId;
+    expect(alice).not.toBe(local);
+    expect(await service.loadDesignLibrary(alice)).toEqual([]);
+    await expect(service.loadDesignLibrary(local)).rejects.toThrow('Workspace changed');
+    await expect(service.saveDesignLibrary(local, [])).rejects.toThrow('Workspace changed');
+    await service.saveDesignLibrary(alice, [{ ...library[0], id: 'alice-service' }]);
+    await service.updateSettings({ ...settings, mcpKey: 'fixture-alice-new' });
+    expect(service.snapshot().workspaceId).toBe(alice);
+    expect((await service.loadDesignLibrary(alice))[0].id).toBe('alice-service');
+    await service.updateSettings(defaultSettings);
+    expect(await service.loadDesignLibrary(local)).toEqual(saved);
+  } finally {
+    await service.close();
+  }
+});
+
+it('a queued library write cannot cross a workspace change', async () => {
+  const { service, store } = await fixture();
+  const originalScope = service.snapshot().workspaceId;
+  const writing = deferred();
+  const persist = store.persist.bind(store);
+  const held = vi.spyOn(store, 'persist').mockImplementationOnce(async (...args) => {
+    await writing.promise;
+    await persist(...args);
+  });
+  const change = service.updateSettings({
+    ...defaultSettings,
+    connection: 'remote',
+    mcpUrl: 'https://fixture.invalid/mcp',
+    mcpKey: 'fixture-other-workspace',
+  });
+  let queued: Promise<string | null> | undefined;
+  try {
+    await vi.waitFor(() => expect(held).toHaveBeenCalledTimes(1));
+    queued = service.saveDesignLibrary(originalScope, []).then(
+      () => null,
+      (error: Error) => error.message,
+    );
+    writing.resolve();
+    await change;
+    expect(await queued).toBe('Workspace changed. Retry the draft save.');
+    const currentScope = service.snapshot().workspaceId;
+    expect(currentScope).not.toBe(originalScope);
+    expect(await service.loadDesignLibrary(currentScope)).toEqual([]);
+  } finally {
+    writing.resolve();
+    await Promise.allSettled([change, queued]);
+    await service.close();
+  }
+});
 
 it('AI review captures code once, permits autosave, and does not execute tools or complete practice', async () => {
   const waiting = deferred();
@@ -425,6 +510,132 @@ for (const submit of [false, true]) {
     await service.close();
   });
 }
+
+it.each(['literal', 'structured'])(
+  'keeps the guided failure discussion tool-free for a %s tool request',
+  async (kind) => {
+    const raw = '{"name":"get_hint","arguments":{"depth":1}}';
+    const model: Model = {
+      complete: vi
+        .fn<Model['complete']>()
+        .mockResolvedValueOnce(
+          kind === 'literal'
+            ? { text: raw, calls: [] }
+            : { text: '', calls: [{ id: 'call', name: 'get_hint', args: { depth: 1 } }] },
+        )
+        .mockResolvedValue({ text: 'What have you tried?', calls: [] }),
+    };
+    const { service, mcp } = await fixture(model);
+    try {
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.startProblem(problem.id);
+      await service.runTests(false);
+      mcp.call.mockClear();
+      await service.chat(DISCUSS_FAILED_CASE);
+      expect(vi.mocked(model.complete).mock.calls[0][2]).toEqual([]);
+      expect(vi.mocked(model.complete).mock.calls[0][1][0].text).toContain('Case 1: wrong answer');
+      expect(service.snapshot().sessions[0].chat.at(-1)?.text).toContain('intermediate value');
+      expect(mcp.call).not.toHaveBeenCalled();
+      await service.chat('Please give me a hint.');
+      expect(vi.mocked(model.complete).mock.calls[1][2].map((tool) => tool.name)).toContain(
+        'get_hint',
+      );
+    } finally {
+      await service.close();
+    }
+  },
+);
+
+it('grounds a coach turn in one current failing case and excludes stale or foreign evidence', async () => {
+  const model: Model = {
+    complete: vi.fn(async () => ({ text: 'What did you predict?', calls: [] })),
+  };
+  const { service, store, mcp } = await fixture(model);
+  const ask = async () => {
+    await service.chat('Help me reason about the failing case.');
+    return vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
+  };
+  try {
+    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+    await service.startProblem(problem.id);
+    await service.hint();
+    const report = testReport('owned-attempt', problem.id);
+    report.execution_source = 'local_report';
+    report.tests[0] = {
+      ...report.tests[0],
+      index: 1,
+      input: [9],
+      expected: 7,
+      actual: 3,
+      user_stdout: 'private-log',
+    };
+    report.tests.unshift({
+      ...report.tests[0],
+      index: 0,
+      passed: true,
+      input: ['unneeded-passing-case'],
+    });
+    report.tests_total = 2;
+    report.tests_passed = 1;
+    const original = mcp.call.getMockImplementation()!;
+    mcp.call.mockImplementation(async (name, args) =>
+      name === 'run_tests' ? report : original(name, args),
+    );
+    await service.runTests(false);
+    const current = await ask();
+    expect(current).toContain('Highest hint level used: 1/3');
+    expect(current).toContain('1/2 passed (local report, not server verified)');
+    expect(current).toContain('Case 2: wrong answer. {"input":[9],"expected":7,"actual":3}');
+    expect(current).not.toMatch(/private-log|unneeded-passing-case/);
+
+    await service.saveCode(problem.id, '# edited after the run');
+    const stale = await ask();
+    expect(stale).toContain('# edited after the run');
+    expect(stale).toContain('draft match unconfirmed');
+    expect(stale).not.toContain('Case 2:');
+
+    const session = store.workspace(store.scope()).sessions[0];
+    session.resultStale = false;
+    session.result = { ...report, attempt_id: 'another-attempt' };
+    const foreign = await ask();
+    expect(foreign).toContain('Saved report is invalid');
+    expect(foreign).not.toContain('Case 2:');
+    await service.updateSettings({
+      ...defaultSettings,
+      provider: 'ollama',
+      connection: 'remote',
+      mcpUrl: 'https://example.test/mcp',
+      mcpKey: 'other-account',
+    });
+    const empty = await ask();
+    expect(empty).toContain('No selected problem');
+    expect(empty).not.toMatch(/edited after the run|owned-attempt|Case 2/);
+  } finally {
+    await service.close();
+  }
+});
+
+it('omits oversized case values and keeps runtime errors distinct from wrong answers', async () => {
+  const model: Model = {
+    complete: vi.fn(async () => ({ text: 'Describe the input.', calls: [] })),
+  };
+  const { service, store } = await fixture(model);
+  try {
+    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+    await service.startProblem(problem.id);
+    const session = store.workspace(store.scope()).sessions[0];
+    const report = testReport(session.attemptId, problem.id);
+    report.tests[0].input = ['oversized-value'.repeat(150)];
+    report.tests[0].error = 'private error detail';
+    session.result = report;
+    await service.chat('Help');
+    const context = vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
+    expect(context).toContain('Case 1: execution error. Case values omitted for size.');
+    expect(context).not.toMatch(/oversized-value|private error detail|"actual"/);
+  } finally {
+    await service.close();
+  }
+});
 
 it('an invalid saved report cannot block the coach or leave the service busy', async () => {
   const model: Model = {

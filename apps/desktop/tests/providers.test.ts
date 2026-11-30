@@ -113,7 +113,8 @@ describe('real provider wire formats (no paid requests)', () => {
         contextTokens: 32768,
         outputTokens: 1500,
       });
-      expect(request.tools).toEqual([]);
+      if (provider === 'ollama') expect(request).not.toHaveProperty('tools');
+      else expect(request.tools).toEqual([]);
       if (provider === 'ollama') {
         expect(request.format).toEqual(format);
         expect(request.options).toEqual({ num_predict: 1500, num_ctx: 32768 });
