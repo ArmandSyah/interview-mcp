@@ -329,6 +329,8 @@ Ollama uses your computer's memory and processing time without an API charge.
 Each review uses at most one model request. There are no automatic retries or model tool calls.
 The Claude provider uses your paid API account for that request.
 You can turn the coach off in **Settings**.
+Changing only the coach provider, model, Ollama URL, or API key keeps a connected interview server open.
+The next coaching request uses the saved choice. To reconnect the interview server, use **Reconnect** or select **Save & connect** without edits.
 
 The app sends at most 20,000 UTF-8 evidence bytes for each review.
 This count includes the task text and captured work.

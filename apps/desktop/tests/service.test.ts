@@ -92,6 +92,27 @@ async function fixture(
   return { service, store, mcp, events };
 }
 
+it('keeps the interview server connected when only the coach changes', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    const current = { ...defaultSettings, provider: 'ollama' as const, model: 'fixture:7b' };
+    await service.updateSettings(current);
+    expect(mcp.connect).toHaveBeenCalledTimes(1);
+    expect(service.snapshot().problems).toEqual([problem]);
+    expect(store.state.settings).toEqual(current);
+
+    // An unchanged Save & connect explicitly requests a fresh connection.
+    mcp.connect.mockRejectedValueOnce(new Error('Server unavailable'));
+    await service.updateSettings(current);
+    expect(service.snapshot().connection).toBe('disconnected');
+    await service.updateSettings({ ...current, model: 'fixture:3b' });
+    expect(mcp.connect).toHaveBeenCalledTimes(3);
+    expect(service.snapshot().connection).toBe('connected');
+  } finally {
+    await service.close();
+  }
+});
+
 it('opens the library while first-run coach discovery is pending and saves the installed model', async () => {
   const reply = deferred();
   const { service, store, mcp } = await fixture(

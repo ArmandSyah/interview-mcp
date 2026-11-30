@@ -335,6 +335,20 @@ export class WorkbenchService {
       this.withDraftBarrier(async () => {
         const nextApiKey = clearApiKey ? '' : apiKey || this.apiKey;
         const nextMcpKey = clearMcpKey ? '' : mcpKey || this.mcpKey;
+        const previous = this.store.state.settings;
+        const coachChanged =
+          settings.provider !== previous.provider ||
+          settings.model !== previous.model ||
+          settings.ollamaUrl !== previous.ollamaUrl ||
+          nextApiKey !== this.apiKey;
+        const keepConnection =
+          this.connection === 'connected' &&
+          coachChanged &&
+          !mcpKey &&
+          !clearMcpKey &&
+          (['connection', 'mcpUrl', 'corpusPath', 'pistonUrl', 'managedSandbox'] as const).every(
+            (field) => settings[field] === previous[field],
+          );
         const next = structuredClone(this.store.state);
         next.settings = settings;
         next.credentials = this.vault.available()
@@ -357,7 +371,8 @@ export class WorkbenchService {
             stopError = this.sanitize(error);
           }
         }
-        await this.connect();
+        if (keepConnection) this.error = null;
+        else await this.connect();
         if (stopError !== null)
           throw new Error(`Settings saved. Cannot stop the local sandbox: ${stopError}`);
       }),

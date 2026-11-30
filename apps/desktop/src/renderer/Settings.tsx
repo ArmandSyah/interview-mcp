@@ -318,7 +318,7 @@ export function SettingsDialog({
               : 'Draft files stay local. Remote practice records go to the selected service.'}
           </span>
           <button className="primary" disabled={busy}>
-            {saving ? 'Connecting…' : 'Save & connect'}
+            {saving ? 'Saving…' : 'Save & connect'}
           </button>
         </footer>
       </form>
