@@ -225,8 +225,6 @@ jobs:
       - run: npm run build
       - name: Test macOS services
         run: npm test -- --maxWorkers=1
-      - name: Test macOS source app
-        run: npx playwright test --output=test-results-source
       - name: Build and install disk image
         run: |
           npx electron-builder --mac dmg --${{ matrix.arch }} --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false
@@ -235,15 +233,22 @@ jobs:
           ditto "$mount/Interview Workbench.app" "$RUNNER_TEMP/Interview Workbench.app"
           hdiutil detach "$mount"
           codesign --verify --deep --strict "$RUNNER_TEMP/Interview Workbench.app"
-          echo "INTERVIEW_DESKTOP_EXECUTABLE=$RUNNER_TEMP/Interview Workbench.app/Contents/MacOS/Interview Workbench" >> "$GITHUB_ENV"
         env:
+          # Preview builds use the ad hoc identity (-) without a signing certificate.
+          CSC_FOR_PULL_REQUEST: 'true'
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Test macOS source app
+        run: npx playwright test --output=test-results-source
       - name: Check packaged Electron failure traces
         run: npx playwright test --config playwright.diagnostics.config.ts
+        env:
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
       - name: Verify Electron trace artifacts
         run: uv run python scripts/check-desktop-traces.py
       - name: Test the app installed from the disk image
         run: npm run test:desktop
+        env:
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
       - uses: actions/upload-artifact@v4
         if: always()
         with:
