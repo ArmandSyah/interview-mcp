@@ -77,10 +77,16 @@ const originalSpawn = childProcess.spawn;
 childProcess.spawn = (...args) => { state.spawns++; return originalSpawn(...args); };
 const originalFetch = electron.net.fetch.bind(electron.net);
 electron.net.fetch = (url, options) => {
-  if (String(url).endsWith('/renderer/index.html') && ++state.attempts <= ${failedLoads})
-    return Promise.reject(new Error('Fixture initial document load failure'));
+  if (String(url).endsWith('/renderer/index.html'))
+    return Promise.reject(new Error('Fixture file transport cannot serve the startup document'));
   return originalFetch(url, options);
 };
+const register = electron.protocol.handle.bind(electron.protocol);
+electron.protocol.handle = (scheme, handle) => register(scheme, (request) => {
+  if (request.url === 'interview://workbench/index.html' && ++state.attempts <= ${failedLoads})
+    throw new Error('Fixture initial document load failure');
+  return handle(request);
+});
 electron.dialog.showMessageBox = async (_window, options) => {
   state.dialogs.push(options);
   return new Promise(resolve => { state.respond = response => {

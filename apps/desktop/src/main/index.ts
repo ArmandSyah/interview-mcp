@@ -101,11 +101,15 @@ void app.whenReady().then(async () => {
   if (!locked) return;
   const root = app.isPackaged ? process.resourcesPath : resolve(__dirname, '../../../..');
   const renderer = resolve(__dirname, '../renderer');
-  protocol.handle('interview', (request) => {
+  protocol.handle('interview', async (request) => {
     const url = new URL(request.url);
     const path = resolve(renderer, `.${decodeURIComponent(url.pathname)}`);
     if (url.hostname !== 'workbench' || relative(renderer, path).startsWith('..'))
       return new Response('Not found', { status: 404 });
+    if (url.pathname === '/index.html')
+      return new Response(await readFile(path, 'utf8'), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
     return net.fetch(pathToFileURL(path).toString());
   });
   const workArea = screen.getPrimaryDisplay().workAreaSize;
