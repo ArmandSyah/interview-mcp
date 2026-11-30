@@ -1,0 +1,124 @@
+.question-catalog {
+  width: min(820px, 90vw);
+  height: min(620px, 88vh);
+  display: flex;
+  flex-direction: column;
+  background: #181c24;
+  border: 1px solid #46505c;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.question-catalog header,
+.catalog-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+.question-catalog header {
+  border-bottom: 1px solid var(--border);
+}
+.question-catalog h2 {
+  margin: 0;
+  font:
+    28px/1.2 Georgia,
+    serif;
+  color: #f1e8d7;
+}
+.question-catalog header p,
+.question-catalog small,
+.catalog-count {
+  color: #b0bccb;
+  font-size: 12px;
+}
+.question-catalog header p {
+  margin: 5px 0 0;
+}
+.catalog-controls {
+  padding: 16px 24px 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.catalog-controls label {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  color: #b8c1ce;
+  font-size: 12px;
+}
+.catalog-controls .catalog-search {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  border: 1px solid #45505d;
+  border-radius: 4px;
+}
+.catalog-search input,
+.catalog-controls select {
+  min-width: 0;
+  width: 100%;
+  padding: 7px;
+  background: #181c24;
+  color: #e4e8ee;
+  border: 1px solid #45505d;
+  border-radius: 4px;
+  font: inherit;
+}
+.catalog-search input {
+  border: 0;
+}
+.catalog-count {
+  min-height: 40px;
+  padding-block: 5px;
+}
+.catalog-clear {
+  background: transparent;
+  border: 0;
+  color: #ddc996;
+  padding: 5px;
+  text-decoration: underline;
+}
+.catalog-scroll {
+  overflow: auto;
+  padding: 0 24px 16px;
+}
+.question-catalog table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.question-catalog th {
+  position: sticky;
+  top: 0;
+  background: #212730;
+  text-align: left;
+}
+.question-catalog td,
+.question-catalog th {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.question-catalog td:first-child {
+  width: 60%;
+}
+.question-catalog td button {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  color: #e5eaf0;
+  text-align: left;
+}
+.question-catalog td button:hover {
+  text-decoration: underline;
+}
+.question-catalog small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.catalog-empty {
+  padding: 16px 0;
+}

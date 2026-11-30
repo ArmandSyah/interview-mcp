@@ -9,6 +9,31 @@ Curated hints are available without a model or API key.
 The Docker sandbox is necessary for code execution, but not for canvas practice.
 See the [app terms](../../docs/terminology.md) and [public release plan](../../docs/public-release-plan.md).
 
+## Choose and practice a question
+
+Open **Browse questions** to search the connected catalog by title, topic, or problem ID.
+Combine a topic, difficulty, and practice status to narrow the list.
+Selecting a question starts an attempt or reopens your saved attempt in the current workspace.
+
+The left panel shows the question, examples, and constraints beside your code.
+Use **Hide question** for more room, or open **problem.md** to read the full-width brief.
+Use **solution.py** to return to your draft.
+
+With a model connected, select **Discuss failed case** to trace the first failure from the current report.
+When the draft changes, rerun the tests to give the coach fresh evidence.
+Curated hints still work with AI off.
+
+### Design references
+
+| Source | How Workbench uses the pattern |
+| --- | --- |
+| [LeetCode practice lists](https://support.leetcode.com/hc/en-us/articles/360013577094-How-to-use-My-List) and [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) | Combine topic, difficulty, and status filters. Show how many questions the learner has submitted in the selected topic. |
+| [Airbnb search filters](https://www.airbnb.com/accessibility/) and [Apple search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) | Keep named filters next to the search field. Accept ordinary topic names such as “sliding window.” |
+| [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the brief beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
+| [Airbnb’s React testing workflow](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) and [Chrome accessibility tools](https://developer.chrome.com/docs/devtools/accessibility/reference) | Test the visible controls by name. Use the keyboard to open the library, search, clear filters, and return to the opener. |
+
+Google’s HEART framework connects product goals to measurable outcomes. For a learner study, measure whether people can find a question and resume their saved draft without help. The automated tests verify that both actions work. [Google Research](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/)
+
 ## Run from source
 
 Install Git, Node.js 24, and uv.

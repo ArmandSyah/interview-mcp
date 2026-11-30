@@ -510,6 +510,97 @@ for (const submit of [false, true]) {
   });
 }
 
+it('grounds a coach turn in one current failing case and excludes stale or foreign evidence', async () => {
+  const model: Model = {
+    complete: vi.fn(async () => ({ text: 'What did you predict?', calls: [] })),
+  };
+  const { service, store, mcp } = await fixture(model);
+  const ask = async () => {
+    await service.chat('Help me reason about the failing case.');
+    return vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
+  };
+  try {
+    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+    await service.startProblem(problem.id);
+    await service.hint();
+    const report = testReport('owned-attempt', problem.id);
+    report.execution_source = 'local_report';
+    report.tests[0] = {
+      ...report.tests[0],
+      index: 1,
+      input: [9],
+      expected: 7,
+      actual: 3,
+      user_stdout: 'private-log',
+    };
+    report.tests.unshift({
+      ...report.tests[0],
+      index: 0,
+      passed: true,
+      input: ['unneeded-passing-case'],
+    });
+    report.tests_total = 2;
+    report.tests_passed = 1;
+    const original = mcp.call.getMockImplementation()!;
+    mcp.call.mockImplementation(async (name, args) =>
+      name === 'run_tests' ? report : original(name, args),
+    );
+    await service.runTests(false);
+    const current = await ask();
+    expect(current).toContain('Highest hint level used: 1/3');
+    expect(current).toContain('1/2 passed (local report, not server verified)');
+    expect(current).toContain('Case 2: wrong answer. {"input":[9],"expected":7,"actual":3}');
+    expect(current).not.toMatch(/private-log|unneeded-passing-case/);
+
+    await service.saveCode(problem.id, '# edited after the run');
+    const stale = await ask();
+    expect(stale).toContain('# edited after the run');
+    expect(stale).toContain('draft match unconfirmed');
+    expect(stale).not.toContain('Case 2:');
+
+    const session = store.workspace(store.scope()).sessions[0];
+    session.resultStale = false;
+    session.result = { ...report, attempt_id: 'another-attempt' };
+    const foreign = await ask();
+    expect(foreign).toContain('Saved report is invalid');
+    expect(foreign).not.toContain('Case 2:');
+    await service.updateSettings({
+      ...defaultSettings,
+      provider: 'ollama',
+      connection: 'remote',
+      mcpUrl: 'https://example.test/mcp',
+      mcpKey: 'other-account',
+    });
+    const empty = await ask();
+    expect(empty).toContain('No selected problem');
+    expect(empty).not.toMatch(/edited after the run|owned-attempt|Case 2/);
+  } finally {
+    await service.close();
+  }
+});
+
+it('omits oversized case values and keeps runtime errors distinct from wrong answers', async () => {
+  const model: Model = {
+    complete: vi.fn(async () => ({ text: 'Describe the input.', calls: [] })),
+  };
+  const { service, store } = await fixture(model);
+  try {
+    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+    await service.startProblem(problem.id);
+    const session = store.workspace(store.scope()).sessions[0];
+    const report = testReport(session.attemptId, problem.id);
+    report.tests[0].input = ['oversized-value'.repeat(150)];
+    report.tests[0].error = 'private error detail';
+    session.result = report;
+    await service.chat('Help');
+    const context = vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
+    expect(context).toContain('Case 1: execution error. Case values omitted for size.');
+    expect(context).not.toMatch(/oversized-value|private error detail|"actual"/);
+  } finally {
+    await service.close();
+  }
+});
+
 it('an invalid saved report cannot block the coach or leave the service busy', async () => {
   const model: Model = {
     complete: vi.fn(async (_system, _messages, _tools, _signal, delta) => {
