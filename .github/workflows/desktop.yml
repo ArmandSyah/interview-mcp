@@ -6,12 +6,49 @@ on:
   push:
     branches: [main, feat/interview-desktop]
   workflow_dispatch:
+    inputs:
+      piston_languages:
+        description: Run only the eight-language Docker/Piston integration
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  piston-languages:
+    if: github.event_name == 'workflow_dispatch' && inputs.piston_languages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12
+      - run: npm ci
+        working-directory: apps/desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Run all public language entry points in one managed Piston container
+        working-directory: apps/desktop
+        run: npm test -- tests/managed-sandbox.integration.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
+          INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES: all
+          INTERVIEW_PISTON_EVIDENCE: ${{ runner.temp }}/piston-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-piston-language-results
+          path: ${{ runner.temp }}/piston-evidence
+          if-no-files-found: warn
+
   linux:
+    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     defaults:
@@ -91,6 +128,7 @@ jobs:
         run: docker compose -f compose.desktop.yml down
 
   windows:
+    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
