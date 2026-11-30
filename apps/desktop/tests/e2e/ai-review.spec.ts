@@ -39,7 +39,7 @@ test('coding AI review captures one draft, preserves new edits and unsent text, 
       (element as HTMLButtonElement).click();
     });
     await expect.poll(() => coach.requests.length).toBe(1);
-    expect(coach.requests[0]!.payload.tools).toEqual([]);
+    expect(coach.requests[0]!.payload).not.toHaveProperty('tools');
     expect(coach.requests[0]!.payload.options).toEqual({ num_predict: 1500, num_ctx: 32768 });
     expect(coach.requests[0]!.payload.format).toMatchObject({ type: 'object' });
     const captured = JSON.parse(coach.requests[0]!.messages.at(-1)!.content);

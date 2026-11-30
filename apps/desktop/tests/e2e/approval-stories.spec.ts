@@ -2,6 +2,7 @@ import { expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import deliveryHolds from '../../../../problems/examples/0015-delivery-hold-clusters.json' with { type: 'json' };
 import { launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { controlledCoach, openCoach } from './chat-fixture';
@@ -308,7 +309,11 @@ test('explicit approval submits the captured draft to real Piston once', async (
     const snapshot = await page.evaluate(() => window.interview.snapshot());
     expect(snapshot.error).toBeNull();
     expect(snapshot.sessions[0].code).toBe(before.sessions[0].code);
-    expect(snapshot.sessions[0].result).toMatchObject({ tests_total: 7, all_passed: false });
+    expect(snapshot.sessions[0].result).toMatchObject({
+      tests_total: deliveryHolds.test_cases.python.length,
+      tests_passed: 0,
+      all_passed: false,
+    });
     expect(snapshot.sessions[0].submitted, 'Approval does not mark a failed draft completed').toBe(
       false,
     );
