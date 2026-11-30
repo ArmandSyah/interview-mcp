@@ -27,6 +27,8 @@ function fixture({
   const originalSend = vi.fn();
   const window = { webContents: Object.assign(new EventEmitter(), { send: originalSend }) };
   const app = new EventEmitter();
+  const logError = vi.fn();
+  const logger = { error: logError };
   let ms = 0;
   const runtime = {
     pid: 4321,
@@ -42,9 +44,12 @@ function fixture({
       typeof captureConnectionEvidence
     >[0],
     runtime as unknown as NodeJS.Process,
+    logger,
   );
   return {
     app,
+    logError,
+    logger,
     child,
     children,
     stdin,
@@ -60,6 +65,23 @@ function fixture({
     },
   };
 }
+
+it('records only known startup error classes and codes before the first workspace snapshot', () => {
+  const value = fixture();
+  const privateText = 'fixture-private-error-path-and-token';
+  const known = Object.assign(new TypeError(privateText), { code: 'ERR_INVALID_STATE' });
+  const unknown = Object.assign(new Error(privateText), { code: privateText, name: privateText });
+  value.logger.error(known);
+  value.logger.error(unknown);
+  expect(value.logError).toHaveBeenCalledWith(known);
+  expect(value.evidence().entries.slice(1)).toEqual([
+    { elapsedMs: 0, event: 'startup-main-error', type: 'TypeError', code: 'ERR_INVALID_STATE' },
+    { elapsedMs: 0, event: 'startup-main-error', type: 'OtherError' },
+  ]);
+  value.window.webContents.send('workbench:event', { type: 'snapshot', snapshot: {} });
+  expect(value.logger.error).toBe(value.logError);
+  expect(JSON.stringify(value.evidence())).not.toContain(privateText);
+});
 
 it('records document load phases and error codes without URLs or error text', () => {
   const value = fixture();

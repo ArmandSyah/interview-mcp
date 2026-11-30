@@ -34,7 +34,13 @@ function processPresence(pid: number | undefined) {
   }
 }
 
-for (const action of ['automatic retry', 'retry', 'close', 'window-close'] as const) {
+for (const [action, failedLoads] of [
+  ['automatic retry', 1],
+  ['repeated automatic retry', 2],
+  ['retry', 3],
+  ['close', 3],
+  ['window-close', 3],
+] as const) {
   test(`a document load failure permits ${action} and preserves saved data`, async () => {
     test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Source bootstrap injects a load error.');
     const directory = await mkdtemp(join(tmpdir(), 'interview-startup-recovery-'));
@@ -44,7 +50,7 @@ for (const action of ['automatic retry', 'retry', 'close', 'window-close'] as co
     store.state.settings.model = 'saved-model-choice';
     await store.persist();
     const saved = await readFile(join(data, 'workspace.json'), 'utf8');
-    const failedLoads = action === 'automatic retry' ? 1 : 2;
+    const automatic = action.endsWith('automatic retry');
     const entry = join(directory, 'entry.cjs');
     const lifecyclePath = join(directory, 'startup-lifecycle.jsonl');
     await writeFile(
@@ -82,9 +88,13 @@ electron.net.fetch = (url, options) => {
   return originalFetch(url, options);
 };
 const register = electron.protocol.handle.bind(electron.protocol);
+let firstNavigation;
 electron.protocol.handle = (scheme, handle) => register(scheme, (request) => {
-  if (request.url === 'interview://workbench/index.html' && ++state.attempts <= ${failedLoads})
-    throw new Error('Fixture initial document load failure');
+  if (request.url === 'interview://workbench/index.html') {
+    firstNavigation ??= performance.now();
+    if (++state.attempts <= ${failedLoads} || performance.now() - firstNavigation < 75)
+      throw Object.assign(new TypeError('Fixture initial document load failure'), { code: 'ERR_INVALID_STATE' });
+  }
   return handle(request);
 });
 electron.dialog.showMessageBox = async (_window, options) => {
@@ -103,7 +113,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
     );
     const app = await launch(data, '', entry);
     try {
-      if (action !== 'automatic retry') {
+      if (!automatic) {
         await expect
           .poll(() => app.evaluate(() => (globalThis as FixtureHost).startupFixture.dialogs))
           .toEqual([
@@ -120,7 +130,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
           failedLoads,
         );
       }
-      if (action === 'retry' || action === 'automatic retry') {
+      if (action === 'retry' || automatic) {
         if (action === 'retry')
           await app.evaluate(() => (globalThis as FixtureHost).startupFixture.respond!(0));
         const page = await app.firstWindow();
@@ -128,10 +138,20 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
         expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.attempts)).toBe(
           failedLoads + 1,
         );
-        if (action === 'automatic retry')
+        if (automatic)
           expect(
             await app.evaluate(() => (globalThis as FixtureHost).startupFixture.dialogs),
           ).toEqual([]);
+        if (action === 'repeated automatic retry') {
+          const evidence = await connectionEvidence(app);
+          expect(evidence?.entries).toContainEqual(
+            expect.objectContaining({
+              event: 'startup-main-error',
+              type: 'TypeError',
+              code: 'ERR_INVALID_STATE',
+            }),
+          );
+        }
         expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.spawns)).toBe(1);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.settings.model).toBe('saved-model-choice');

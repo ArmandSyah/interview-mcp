@@ -16,6 +16,7 @@ import {
 } from 'electron';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chmod, mkdir, open, readFile, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -580,7 +581,8 @@ void app.whenReady().then(async () => {
   initialization = new Promise<void>((resolve) => {
     initialized = resolve;
   });
-  let retriedLocalNavigation = false;
+  const startupRetryDelays = [100, 400];
+  let automaticRetries = 0;
   try {
     while (!rendererLoaded && !window.isDestroyed()) {
       try {
@@ -588,13 +590,13 @@ void app.whenReady().then(async () => {
         rendererLoaded = true;
       } catch (error) {
         if (window.isDestroyed() || closeRequested) return;
-        // Chromium can reject the first navigation to the local protocol before the renderer starts.
+        // Chromium can reject consecutive local navigations during the first few frames.
         if (
           !devUrl &&
-          !retriedLocalNavigation &&
+          automaticRetries < startupRetryDelays.length &&
           (error as NodeJS.ErrnoException).code === 'ERR_UNEXPECTED'
         ) {
-          retriedLocalNavigation = true;
+          await delay(startupRetryDelays[automaticRetries++]);
           continue;
         }
         window.show();
