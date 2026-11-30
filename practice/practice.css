@@ -611,3 +611,27 @@ select {
 h1[tabindex="-1"]:focus {
   outline: none;
 }
+@media (max-width: 480px) {
+  .mast .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 0.6rem;
+  }
+  .mast .brand {
+    min-height: 50px;
+    font-size: 1.05rem;
+  }
+  .mast .brand span {
+    display: inline;
+  }
+  .mast .bar nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 1.2rem;
+    min-height: 37px;
+  }
+  .mast .desktop-link {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
