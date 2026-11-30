@@ -1,0 +1,114 @@
+{
+  "id": "0297-hub-coverage-time",
+  "title": "Hub Coverage Time",
+  "difficulty": "Medium",
+  "topics": [
+    "graphs",
+    "disjoint-set-union",
+    "sorting",
+    "offline-connectivity",
+    "component-metadata",
+    "timestamp-batching"
+  ],
+  "description": "The `n` sites have IDs from 0 through `n - 1`. Each entry `[time, u, v]` in `links` permanently joins sites `u` and `v` in both directions at `time`. Links with the same time activate together. A site has coverage if it is a hub in `hubs` or has a path to one through active links. Return the earliest time when every site has coverage. Return `0` if all sites are already hubs, or `-1` if full coverage is impossible.",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(links) <= 200000 and each link is [time, u, v] with 1 <= time <= 1000000000",
+    "0 <= u, v < n and 0 <= len(hubs) <= 200000",
+    "Links with equal timestamps activate as one batch and remain active"
+  ],
+  "examples": [
+    {
+      "input": "n=4, links=[[3,0,1],[3,2,3],[7,1,2]], hubs=[0,3]",
+      "output": "3",
+      "explanation": "At time 3 the two active components each contain a hub, so all four sites are covered without joining the components together."
+    }
+  ],
+  "entrypoint": "earliest_full_hub_coverage",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "hubs",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def earliest_full_hub_coverage(n: int, links: list[list[int]], hubs: list[int]) -> int:\n    'earliest_full_hub_coverage(4, [[3, 0, 1], [3, 2, 3], [7, 1, 2]], [0, 3]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// earliest_full_hub_coverage(4, std::vector<std::vector<long long>>{std::vector<long long>{3, 0, 1}, std::vector<long long>{3, 2, 3}, std::vector<long long>{7, 1, 2}}, std::vector<long long>{0, 3}) returns 3.\nlong long earliest_full_hub_coverage(long long n, std::vector<std::vector<long long>> links, std::vector<long long> hubs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// earliest_full_hub_coverage(4, [][]int{[]int{3, 0, 1}, []int{3, 2, 3}, []int{7, 1, 2}}, []int{0, 3}) returns 3.\nfunc earliest_full_hub_coverage(n int, links [][]int, hubs []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // earliest_full_hub_coverage(4L, new long[][]{new long[]{3L, 0L, 1L}, new long[]{3L, 2L, 3L}, new long[]{7L, 1L, 2L}}, new long[]{0L, 3L}) returns 3.\n    public static long earliest_full_hub_coverage(long n, long[][] links, long[] hubs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // earliest_full_hub_coverage(4L, new long[][]{new long[]{3L, 0L, 1L}, new long[]{3L, 2L, 3L}, new long[]{7L, 1L, 2L}}, new long[]{0L, 3L}) returns 3.\n    public static long earliest_full_hub_coverage(long n, long[][] links, long[] hubs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// earliest_full_hub_coverage(4, vec![vec![3, 0, 1], vec![3, 2, 3], vec![7, 1, 2]], vec![0, 3]) returns 3.\nfn earliest_full_hub_coverage(n: i64, links: Vec<Vec<i64>>, hubs: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// earliest_full_hub_coverage(4, [[3, 0, 1], [3, 2, 3], [7, 1, 2]], [0, 3]) returns 3.\nfunction earliest_full_hub_coverage(n, links, hubs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// earliest_full_hub_coverage(4, [[3, 0, 1], [3, 2, 3], [7, 1, 2]], [0, 3]) returns 3.\nfunction earliest_full_hub_coverage(n: number, links: number[][], hubs: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            3,
+            2,
+            3
+          ],
+          [
+            7,
+            1,
+            2
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = earliest_full_hub_coverage(4, std::vector<std::vector<long long>>{std::vector<long long>{3, 0, 1}, std::vector<long long>{3, 2, 3}, std::vector<long long>{7, 1, 2}}, std::vector<long long>{0, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := earliest_full_hub_coverage(4, [][]int{[]int{3, 0, 1}, []int{3, 2, 3}, []int{7, 1, 2}}, []int{0, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.earliest_full_hub_coverage(4L, new long[][]{new long[]{3L, 0L, 1L}, new long[]{3L, 2L, 3L}, new long[]{7L, 1L, 2L}}, new long[]{0L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.earliest_full_hub_coverage(4L, new long[][]{new long[]{3L, 0L, 1L}, new long[]{3L, 2L, 3L}, new long[]{7L, 1L, 2L}}, new long[]{0L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = earliest_full_hub_coverage(4, vec![vec![3, 0, 1], vec![3, 2, 3], vec![7, 1, 2]], vec![0, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Active connectivity only grows, so process link activations offline in timestamp order.",
+    "A connected component needs only its size and whether it already contains a hub.",
+    "When covered and uncovered groups join, add the uncovered group's size to the covered count. Check the count after processing each timestamp."
+  ],
+  "followups": [
+    "How would you report the number of covered sites after every timestamp?",
+    "Why is one hub flag per component sufficient?",
+    "What breaks if links may later deactivate?"
+  ]
+}

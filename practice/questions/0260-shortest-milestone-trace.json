@@ -1,0 +1,94 @@
+{
+  "id": "0260-shortest-milestone-trace",
+  "title": "Shortest Milestone Trace",
+  "difficulty": "Medium",
+  "topics": [
+    "two-pointers",
+    "strings",
+    "subsequence",
+    "forward-backward-scan",
+    "window-shrinking",
+    "leftmost-tie"
+  ],
+  "description": "The string `events` records event codes in order. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`.",
+  "constraints": [
+    "1 <= len(events) <= 20000",
+    "1 <= len(milestones) <= 100",
+    "events and milestones contain only lowercase English letters.",
+    "The milestone characters need not be adjacent inside the chosen event interval.",
+    "The reported end index is exclusive."
+  ],
+  "examples": [
+    {
+      "input": "events='vxaubvcxaubvc', milestones='abc'",
+      "output": "[2, 7]",
+      "explanation": "The windows \"aubvc\" at indices 2 and 8 both contain a, b, c in order. The first has bounds [2, 7]."
+    }
+  ],
+  "entrypoint": "shortest_milestone_trace",
+  "params": [
+    {
+      "name": "events",
+      "type": "str"
+    },
+    {
+      "name": "milestones",
+      "type": "str"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def shortest_milestone_trace(events: str, milestones: str) -> list[int]:\n    \"shortest_milestone_trace('vxaubvcxaubvc', 'abc') returns [2, 7].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\nstd::vector<long long> shortest_milestone_trace(std::string events, std::string milestones) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\nfunc shortest_milestone_trace(events string, milestones string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\n    public static long[] shortest_milestone_trace(String events, String milestones) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\n    public static long[] shortest_milestone_trace(string events, string milestones) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_milestone_trace(String::from(\"vxaubvcxaubvc\"), String::from(\"abc\")) returns [2, 7].\nfn shortest_milestone_trace(events: String, milestones: String) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\nfunction shortest_milestone_trace(events, milestones) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\") returns [2, 7].\nfunction shortest_milestone_trace(events: string, milestones: string): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "vxaubvcxaubvc",
+        "abc"
+      ],
+      "expected": [
+        2,
+        7
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_milestone_trace(\"vxaubvcxaubvc\", \"abc\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_milestone_trace(String::from(\"vxaubvcxaubvc\"), String::from(\"abc\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "First find any right boundary where all milestones have appeared in order.",
+    "Once a right boundary is fixed, walk backward to discard every unnecessary event at the left.",
+    "After recording a tightened interval, continue searching just after that interval's start to preserve overlapping candidates."
+  ],
+  "followups": [
+    "How would a dynamic-programming solution compare on traces with many repeated characters?",
+    "How would you produce the matched event indices in addition to the interval?",
+    "What changes if the milestone string may be empty?"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "0093-risk-signal-product",
+  "title": "Risk Signal Product",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "dynamic-programming",
+    "max-product-subarray",
+    "rolling-state",
+    "negative-value-swap"
+  ],
+  "description": "The list `signals` contains signed risk multipliers in time order. Choose one or more consecutive multipliers. Return the largest product you can obtain by multiplying all values in your choice. A single multiplier counts as its own product, even if it is negative.",
+  "constraints": [
+    "1 <= len(signals) <= 100000",
+    "-1000 <= signals[i] <= 1000",
+    "The chosen segment must be contiguous and non-empty.",
+    "The expected answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "signals=[-4, 3, -2, 0, 7]",
+      "output": "24",
+      "explanation": "The first three multipliers give (−4) × 3 × (−2) = 24. Any segment that crosses the zero has product 0."
+    }
+  ],
+  "entrypoint": "max_risk_signal_product",
+  "params": [
+    {
+      "name": "signals",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_risk_signal_product(signals: list[int]) -> int:\n    'max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_risk_signal_product(std::vector<long long>{-4, 3, -2, 0, 7}) returns 24.\nlong long max_risk_signal_product(std::vector<long long> signals) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_risk_signal_product([]int{-4, 3, -2, 0, 7}) returns 24.\nfunc max_risk_signal_product(signals []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_risk_signal_product(new long[]{-4L, 3L, -2L, 0L, 7L}) returns 24.\n    public static long max_risk_signal_product(long[] signals) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_risk_signal_product(new long[]{-4L, 3L, -2L, 0L, 7L}) returns 24.\n    public static long max_risk_signal_product(long[] signals) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_risk_signal_product(vec![-4, 3, -2, 0, 7]) returns 24.\nfn max_risk_signal_product(signals: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.\nfunction max_risk_signal_product(signals) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.\nfunction max_risk_signal_product(signals: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          -4,
+          3,
+          -2,
+          0,
+          7
+        ]
+      ],
+      "expected": 24
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_risk_signal_product(std::vector<long long>{-4, 3, -2, 0, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_risk_signal_product([]int{-4, 3, -2, 0, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_risk_signal_product(new long[]{-4L, 3L, -2L, 0L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_risk_signal_product(new long[]{-4L, 3L, -2L, 0L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_risk_signal_product(vec![-4, 3, -2, 0, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A negative value can make a previously bad product become very good.",
+    "For each index, summarize only segments that end exactly there.",
+    "Keep both extremes of the product ending at the current index, then update the global best."
+  ],
+  "followups": [
+    "How would you return the boundaries of one best segment?",
+    "How would floating point multipliers change the edge cases?",
+    "How would you solve a circular version where the segment may wrap around?"
+  ]
+}

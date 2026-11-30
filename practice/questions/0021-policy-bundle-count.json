@@ -1,0 +1,112 @@
+{
+  "id": "0021-policy-bundle-count",
+  "title": "Policy Bundle Count",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "graph",
+    "array",
+    "choose-one-per-group",
+    "constraint-pruning"
+  ],
+  "description": "Each entry in `groups` lists the options for one policy decision. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy. Return the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0.",
+  "constraints": [
+    "0 <= len(groups) <= 12",
+    "0 <= len(groups[i]) <= 12",
+    "The total number of options across all groups is at most 80.",
+    "Each option is a unique lowercase string with letters, digits, or hyphens.",
+    "Each conflict contains two distinct known options."
+  ],
+  "examples": [
+    {
+      "input": "groups=[[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], conflicts=[[\"mfa\", \"sms\"], [\"eu\", \"email\"]]",
+      "output": "4",
+      "explanation": "The four selections are (mfa, us, email), (sso, us, email), (sso, us, sms), and (sso, eu, sms)."
+    }
+  ],
+  "entrypoint": "count_policy_bundles",
+  "params": [
+    {
+      "name": "groups",
+      "type": "list[list[str]]"
+    },
+    {
+      "name": "conflicts",
+      "type": "list[list[str]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_policy_bundles(groups: list[list[str]], conflicts: list[list[str]]) -> int:\n    \"count_policy_bundles([['mfa', 'sso'], ['us', 'eu'], ['email', 'sms']], [['mfa', 'sms'], ['eu', 'email']]) returns 4.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_policy_bundles(std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sso\"}, std::vector<std::string>{\"us\", \"eu\"}, std::vector<std::string>{\"email\", \"sms\"}}, std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sms\"}, std::vector<std::string>{\"eu\", \"email\"}}) returns 4.\nlong long count_policy_bundles(std::vector<std::vector<std::string>> groups, std::vector<std::vector<std::string>> conflicts) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_policy_bundles([][]string{[]string{\"mfa\", \"sso\"}, []string{\"us\", \"eu\"}, []string{\"email\", \"sms\"}}, [][]string{[]string{\"mfa\", \"sms\"}, []string{\"eu\", \"email\"}}) returns 4.\nfunc count_policy_bundles(groups [][]string, conflicts [][]string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_policy_bundles(new String[][]{new String[]{\"mfa\", \"sso\"}, new String[]{\"us\", \"eu\"}, new String[]{\"email\", \"sms\"}}, new String[][]{new String[]{\"mfa\", \"sms\"}, new String[]{\"eu\", \"email\"}}) returns 4.\n    public static long count_policy_bundles(String[][] groups, String[][] conflicts) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_policy_bundles(new string[][]{new string[]{\"mfa\", \"sso\"}, new string[]{\"us\", \"eu\"}, new string[]{\"email\", \"sms\"}}, new string[][]{new string[]{\"mfa\", \"sms\"}, new string[]{\"eu\", \"email\"}}) returns 4.\n    public static long count_policy_bundles(string[][] groups, string[][] conflicts) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_policy_bundles(vec![vec![String::from(\"mfa\"), String::from(\"sso\")], vec![String::from(\"us\"), String::from(\"eu\")], vec![String::from(\"email\"), String::from(\"sms\")]], vec![vec![String::from(\"mfa\"), String::from(\"sms\")], vec![String::from(\"eu\"), String::from(\"email\")]]) returns 4.\nfn count_policy_bundles(groups: Vec<Vec<String>>, conflicts: Vec<Vec<String>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_policy_bundles([[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], [[\"mfa\", \"sms\"], [\"eu\", \"email\"]]) returns 4.\nfunction count_policy_bundles(groups, conflicts) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_policy_bundles([[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], [[\"mfa\", \"sms\"], [\"eu\", \"email\"]]) returns 4.\nfunction count_policy_bundles(groups: string[][], conflicts: string[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "mfa",
+            "sso"
+          ],
+          [
+            "us",
+            "eu"
+          ],
+          [
+            "email",
+            "sms"
+          ]
+        ],
+        [
+          [
+            "mfa",
+            "sms"
+          ],
+          [
+            "eu",
+            "email"
+          ]
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_policy_bundles(std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sso\"}, std::vector<std::string>{\"us\", \"eu\"}, std::vector<std::string>{\"email\", \"sms\"}}, std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sms\"}, std::vector<std::string>{\"eu\", \"email\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_policy_bundles([][]string{[]string{\"mfa\", \"sso\"}, []string{\"us\", \"eu\"}, []string{\"email\", \"sms\"}}, [][]string{[]string{\"mfa\", \"sms\"}, []string{\"eu\", \"email\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_policy_bundles(new String[][]{new String[]{\"mfa\", \"sso\"}, new String[]{\"us\", \"eu\"}, new String[]{\"email\", \"sms\"}}, new String[][]{new String[]{\"mfa\", \"sms\"}, new String[]{\"eu\", \"email\"}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_policy_bundles(new string[][]{new string[]{\"mfa\", \"sso\"}, new string[]{\"us\", \"eu\"}, new string[]{\"email\", \"sms\"}}, new string[][]{new string[]{\"mfa\", \"sms\"}, new string[]{\"eu\", \"email\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_policy_bundles(vec![vec![String::from(\"mfa\"), String::from(\"sso\")], vec![String::from(\"us\"), String::from(\"eu\")], vec![String::from(\"email\"), String::from(\"sms\")]], vec![vec![String::from(\"mfa\"), String::from(\"sms\")], vec![String::from(\"eu\"), String::from(\"email\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A partial policy only needs to remember the options already chosen.",
+    "Turn each blocked pair into a quick compatibility check.",
+    "Choose one group at a time and abandon a branch immediately when the new choice conflicts with the partial policy."
+  ],
+  "followups": [
+    "How would you choose the next group to reduce branching sooner?",
+    "How would the approach change if the result only needed to say whether any valid policy exists?",
+    "What additional bookkeeping would let you reconstruct one valid policy?"
+  ]
+}

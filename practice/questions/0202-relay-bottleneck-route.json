@@ -1,0 +1,127 @@
+{
+  "id": "0202-relay-bottleneck-route",
+  "title": "Relay Bottleneck Route",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "priority-queue",
+    "shortest-path",
+    "advanced-graphs",
+    "minimax-path",
+    "dijkstra-variant"
+  ],
+  "description": "Stations have labels from 0 through `n - 1`. Each entry `[u, v, risk]` in `links` gives the risk of a link in both directions. A route's risk equals the largest link risk on that route. Return the smallest possible risk of a route from `start` to `target`. If the endpoints are equal, return 0. If the target is unreachable, return -1.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link is [u, v, risk] with 0 <= u, v < n and 0 <= risk <= 1000000000.",
+    "start and target are valid station labels.",
+    "Multiple links between the same pair of stations may appear."
+  ],
+  "examples": [
+    {
+      "input": "n=5, links=[[0,1,7],[1,4,7],[0,2,3],[2,3,4],[3,4,5]], start=0, target=4",
+      "output": "5",
+      "explanation": "The route 0-2-3-4 has largest link risk 5, better than the direct high-risk chain through station 1."
+    }
+  ],
+  "entrypoint": "minimum_relay_bottleneck",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "start",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_relay_bottleneck(n: int, links: list[list[int]], start: int, target: int) -> int:\n    'minimum_relay_bottleneck(5, [[0, 1, 7], [1, 4, 7], [0, 2, 3], [2, 3, 4], [3, 4, 5]], 0, 4) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_relay_bottleneck(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 4, 7}, std::vector<long long>{0, 2, 3}, std::vector<long long>{2, 3, 4}, std::vector<long long>{3, 4, 5}}, 0, 4) returns 5.\nlong long minimum_relay_bottleneck(long long n, std::vector<std::vector<long long>> links, long long start, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_relay_bottleneck(5, [][]int{[]int{0, 1, 7}, []int{1, 4, 7}, []int{0, 2, 3}, []int{2, 3, 4}, []int{3, 4, 5}}, 0, 4) returns 5.\nfunc minimum_relay_bottleneck(n int, links [][]int, start int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_relay_bottleneck(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 4L, 7L}, new long[]{0L, 2L, 3L}, new long[]{2L, 3L, 4L}, new long[]{3L, 4L, 5L}}, 0L, 4L) returns 5.\n    public static long minimum_relay_bottleneck(long n, long[][] links, long start, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_relay_bottleneck(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 4L, 7L}, new long[]{0L, 2L, 3L}, new long[]{2L, 3L, 4L}, new long[]{3L, 4L, 5L}}, 0L, 4L) returns 5.\n    public static long minimum_relay_bottleneck(long n, long[][] links, long start, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_relay_bottleneck(5, vec![vec![0, 1, 7], vec![1, 4, 7], vec![0, 2, 3], vec![2, 3, 4], vec![3, 4, 5]], 0, 4) returns 5.\nfn minimum_relay_bottleneck(n: i64, links: Vec<Vec<i64>>, start: i64, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_relay_bottleneck(5, [[0, 1, 7], [1, 4, 7], [0, 2, 3], [2, 3, 4], [3, 4, 5]], 0, 4) returns 5.\nfunction minimum_relay_bottleneck(n, links, start, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_relay_bottleneck(5, [[0, 1, 7], [1, 4, 7], [0, 2, 3], [2, 3, 4], [3, 4, 5]], 0, 4) returns 5.\nfunction minimum_relay_bottleneck(n: number, links: number[][], start: number, target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            1,
+            4,
+            7
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ],
+        0,
+        4
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_relay_bottleneck(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 4, 7}, std::vector<long long>{0, 2, 3}, std::vector<long long>{2, 3, 4}, std::vector<long long>{3, 4, 5}}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_relay_bottleneck(5, [][]int{[]int{0, 1, 7}, []int{1, 4, 7}, []int{0, 2, 3}, []int{2, 3, 4}, []int{3, 4, 5}}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_relay_bottleneck(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 4L, 7L}, new long[]{0L, 2L, 3L}, new long[]{2L, 3L, 4L}, new long[]{3L, 4L, 5L}}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_relay_bottleneck(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 4L, 7L}, new long[]{0L, 2L, 3L}, new long[]{2L, 3L, 4L}, new long[]{3L, 4L, 5L}}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_relay_bottleneck(5, vec![vec![0, 1, 7], vec![1, 4, 7], vec![0, 2, 3], vec![2, 3, 4], vec![3, 4, 5]], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which single link determines the cost of a route?",
+    "A station's best known value should mean the smallest bottleneck seen so far.",
+    "Use the next station with the lowest current bottleneck risk as the safest state to settle."
+  ],
+  "followups": [
+    "How would you solve the same problem with a threshold search and connectivity checks?",
+    "How would directed links change the graph construction?",
+    "How could you also reconstruct one optimal route?"
+  ]
+}

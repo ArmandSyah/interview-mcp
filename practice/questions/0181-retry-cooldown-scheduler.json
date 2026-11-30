@@ -1,0 +1,97 @@
+{
+  "id": "0181-retry-cooldown-scheduler",
+  "title": "Retry Cooldown Scheduler",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "greedy",
+    "simulation",
+    "heap-priority-queue",
+    "cooldown-scheduling",
+    "frequency-greedy"
+  ],
+  "description": "The list `tasks` contains one code per task. Process every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle. Return the fewest slots needed, including idle slots. If there are no tasks, return 0.",
+  "constraints": [
+    "0 <= len(tasks) <= 100000",
+    "0 <= cooldown <= 100000",
+    "Each task code is a non-empty lowercase string of length at most 20.",
+    "The minimum slot count fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "tasks=[\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"], cooldown=2",
+      "output": "7",
+      "explanation": "One optimal order is a, b, c, a, b, idle, a."
+    }
+  ],
+  "entrypoint": "min_retry_cooldown_slots",
+  "params": [
+    {
+      "name": "tasks",
+      "type": "list[str]"
+    },
+    {
+      "name": "cooldown",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_retry_cooldown_slots(tasks: list[str], cooldown: int) -> int:\n    \"min_retry_cooldown_slots(['a', 'a', 'a', 'b', 'b', 'c'], 2) returns 7.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_retry_cooldown_slots(std::vector<std::string>{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2) returns 7.\nlong long min_retry_cooldown_slots(std::vector<std::string> tasks, long long cooldown) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_retry_cooldown_slots([]string{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2) returns 7.\nfunc min_retry_cooldown_slots(tasks []string, cooldown int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_retry_cooldown_slots(new String[]{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2L) returns 7.\n    public static long min_retry_cooldown_slots(String[] tasks, long cooldown) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_retry_cooldown_slots(new string[]{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2L) returns 7.\n    public static long min_retry_cooldown_slots(string[] tasks, long cooldown) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_retry_cooldown_slots(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 2) returns 7.\nfn min_retry_cooldown_slots(tasks: Vec<String>, cooldown: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_retry_cooldown_slots([\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"], 2) returns 7.\nfunction min_retry_cooldown_slots(tasks, cooldown) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_retry_cooldown_slots([\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"], 2) returns 7.\nfunction min_retry_cooldown_slots(tasks: string[], cooldown: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "a",
+          "b",
+          "b",
+          "c"
+        ],
+        2
+      ],
+      "expected": 7
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_retry_cooldown_slots(std::vector<std::string>{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_retry_cooldown_slots([]string{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_retry_cooldown_slots(new String[]{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_retry_cooldown_slots(new string[]{\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_retry_cooldown_slots(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The schedule is constrained most by the task codes that appear many times.",
+    "Think about how many slots must separate repeated copies of the most common code.",
+    "Other task codes can fill time during a cooldown. An idle slot is necessary only when no task can run."
+  ],
+  "followups": [
+    "How would you emit one optimal schedule instead of only its length?",
+    "How would the answer change if each task code had its own cooldown?",
+    "What changes if multiple workers can process tasks in the same slot?"
+  ]
+}

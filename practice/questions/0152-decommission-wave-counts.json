@@ -1,0 +1,96 @@
+{
+  "id": "0152-decommission-wave-counts",
+  "title": "Decommission Wave Counts",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "binary-tree",
+    "postorder",
+    "tree-height",
+    "postorder-aggregation"
+  ],
+  "description": "The list `level_order` describes a service tree. Its first entry gives the root. For each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry represents an absent child and consumes no further entries.\n\nIn each wave, remove every node that has no children at the start of that wave. Return the number of nodes removed in each wave, starting with the first wave. Node values do not affect removal. If the list is empty or begins with `None`, return `[]`.",
+  "constraints": [
+    "0 <= len(level_order) <= 200000",
+    "Each non-null entry is an integer in the range [-1000000000, 1000000000].",
+    "The list uses queue-style level-order encoding, not complete-array child indexes.",
+    "Only the child links affect the removal wave. The nodes can have any permitted value."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[1, 2, 3, 4, 5, None, 6]",
+      "output": "[3, 2, 1]",
+      "explanation": "Nodes 4, 5, and 6 are removed first. Then nodes 2 and 3 become leaves. The root is removed last."
+    }
+  ],
+  "entrypoint": "leaf_removal_waves",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def leaf_removal_waves(level_order: list[int | None]) -> list[int]:\n    'leaf_removal_waves([1, 2, 3, 4, 5, None, 6]) returns [3, 2, 1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// leaf_removal_waves(std::vector<std::optional<long long>>{1, 2, 3, 4, 5, std::nullopt, 6}) returns [3, 2, 1].\nstd::vector<long long> leaf_removal_waves(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// leaf_removal_waves([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil, func() *int { v := 6; return &v }()}) returns [3, 2, 1].\nfunc leaf_removal_waves(level_order []*int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // leaf_removal_waves(new Long[]{1L, 2L, 3L, 4L, 5L, null, 6L}) returns [3, 2, 1].\n    public static long[] leaf_removal_waves(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // leaf_removal_waves(new long?[]{1L, 2L, 3L, 4L, 5L, null, 6L}) returns [3, 2, 1].\n    public static long[] leaf_removal_waves(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// leaf_removal_waves(vec![Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(6)]) returns [3, 2, 1].\nfn leaf_removal_waves(level_order: Vec<Option<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// leaf_removal_waves([1, 2, 3, 4, 5, null, 6]) returns [3, 2, 1].\nfunction leaf_removal_waves(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// leaf_removal_waves([1, 2, 3, 4, 5, null, 6]) returns [3, 2, 1].\nfunction leaf_removal_waves(level_order: (number | null)[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          null,
+          6
+        ]
+      ],
+      "expected": [
+        3,
+        2,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = leaf_removal_waves(std::vector<std::optional<long long>>{1, 2, 3, 4, 5, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := leaf_removal_waves([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.leaf_removal_waves(new Long[]{1L, 2L, 3L, 4L, 5L, null, 6L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.leaf_removal_waves(new long?[]{1L, 2L, 3L, 4L, 5L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = leaf_removal_waves(vec![Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A node's removal wave depends only on when its children disappear.",
+    "Compare a node with one leaf child and one deeper branch. Which branch must finish before that node can disappear?",
+    "Count nodes by their computed height rather than simulating every wave."
+  ],
+  "followups": [
+    "How would you avoid recursion depth issues on a long chain?",
+    "What changes if the reviewer wants the node values removed in each wave rather than counts?",
+    "How would the encoding need to change for an n-ary tree?"
+  ]
+}

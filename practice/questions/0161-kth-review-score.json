@@ -1,0 +1,106 @@
+{
+  "id": "0161-kth-review-score",
+  "title": "Kth Review Score",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "binary-search",
+    "sorting",
+    "binary-search-on-answer",
+    "row-wise-counting",
+    "kth-order-statistic"
+  ],
+  "description": "Each list in `rows` contains scores in nondecreasing order. Some rows can be empty. Rank all scores together from smallest to largest, starting at rank 1. Count each occurrence, including repeated values. Return the score at rank `k`.",
+  "constraints": [
+    "1 <= total number of scores across all rows <= 100000",
+    "1 <= k <= total number of scores across all rows",
+    "Each row is sorted in nondecreasing order and may be empty.",
+    "Each score is an integer between -1000000000 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "rows=[[1, 5, 9], [2, 6, 10], [3, 7, 11]], k=5",
+      "output": "6",
+      "explanation": "The sorted combined scores are [1, 2, 3, 5, 6, 7, 9, 10, 11]."
+    }
+  ],
+  "entrypoint": "kth_review_score",
+  "params": [
+    {
+      "name": "rows",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def kth_review_score(rows: list[list[int]], k: int) -> int:\n    'kth_review_score([[1, 5, 9], [2, 6, 10], [3, 7, 11]], 5) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// kth_review_score(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 9}, std::vector<long long>{2, 6, 10}, std::vector<long long>{3, 7, 11}}, 5) returns 6.\nlong long kth_review_score(std::vector<std::vector<long long>> rows, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// kth_review_score([][]int{[]int{1, 5, 9}, []int{2, 6, 10}, []int{3, 7, 11}}, 5) returns 6.\nfunc kth_review_score(rows [][]int, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // kth_review_score(new long[][]{new long[]{1L, 5L, 9L}, new long[]{2L, 6L, 10L}, new long[]{3L, 7L, 11L}}, 5L) returns 6.\n    public static long kth_review_score(long[][] rows, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // kth_review_score(new long[][]{new long[]{1L, 5L, 9L}, new long[]{2L, 6L, 10L}, new long[]{3L, 7L, 11L}}, 5L) returns 6.\n    public static long kth_review_score(long[][] rows, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// kth_review_score(vec![vec![1, 5, 9], vec![2, 6, 10], vec![3, 7, 11]], 5) returns 6.\nfn kth_review_score(rows: Vec<Vec<i64>>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// kth_review_score([[1, 5, 9], [2, 6, 10], [3, 7, 11]], 5) returns 6.\nfunction kth_review_score(rows, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// kth_review_score([[1, 5, 9], [2, 6, 10], [3, 7, 11]], 5) returns 6.\nfunction kth_review_score(rows: number[][], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5,
+            9
+          ],
+          [
+            2,
+            6,
+            10
+          ],
+          [
+            3,
+            7,
+            11
+          ]
+        ],
+        5
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = kth_review_score(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 9}, std::vector<long long>{2, 6, 10}, std::vector<long long>{3, 7, 11}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := kth_review_score([][]int{[]int{1, 5, 9}, []int{2, 6, 10}, []int{3, 7, 11}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.kth_review_score(new long[][]{new long[]{1L, 5L, 9L}, new long[]{2L, 6L, 10L}, new long[]{3L, 7L, 11L}}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.kth_review_score(new long[][]{new long[]{1L, 5L, 9L}, new long[]{2L, 6L, 10L}, new long[]{3L, 7L, 11L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = kth_review_score(vec![vec![1, 5, 9], vec![2, 6, 10], vec![3, 7, 11]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "You do not need to build the fully merged list to know whether a value is high enough.",
+    "For a guessed score, ask how many samples are no larger than it.",
+    "Duplicates matter, so count entries rather than distinct values."
+  ],
+  "followups": [
+    "How would you solve this if score values were floating point numbers?",
+    "When would a heap-based merge be preferable to value-range search?",
+    "How would you support many repeated kth queries over the same rows?"
+  ]
+}

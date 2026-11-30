@@ -1,0 +1,150 @@
+{
+  "id": "0046-link-threshold-reachability",
+  "title": "Link Threshold Reachability",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "union-find",
+    "sorting",
+    "offline-queries",
+    "disjoint-set-union",
+    "threshold-connectivity"
+  ],
+  "description": "Services have IDs from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`. Return one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(links) <= 100000",
+    "0 <= len(queries) <= 100000",
+    "Each link has the form [a, b, reliability] with 0 <= a, b < n and a != b.",
+    "Each query has the form [source, target, minimum_reliability] with 0 <= source, target < n.",
+    "Reliability values and minimum thresholds are integers between 0 and 1000000000.",
+    "Multiple links between the same pair of services may appear."
+  ],
+  "examples": [
+    {
+      "input": "n=5, links=[[0,1,7],[1,2,5],[2,3,8],[3,4,3],[0,4,2]], queries=[[0,2,5],[0,3,6],[0,4,3],[1,1,10]]",
+      "output": "[True, False, True, True]",
+      "explanation": "At threshold 5, services 0 and 2 connect through 1. At threshold 6, the 1-2 link is unavailable, so 0 cannot reach 3. At threshold 3, the chain to 4 is available. A service reaches itself."
+    }
+  ],
+  "entrypoint": "threshold_reachable",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "queries",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[bool]",
+  "starters": {
+    "python": "def threshold_reachable(n: int, links: list[list[int]], queries: list[list[int]]) -> list[bool]:\n    'threshold_reachable(5, [[0, 1, 7], [1, 2, 5], [2, 3, 8], [3, 4, 3], [0, 4, 2]], [[0, 2, 5], [0, 3, 6], [0, 4, 3], [1, 1, 10]]) returns [True, False, True, True].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// threshold_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 2, 5}, std::vector<long long>{2, 3, 8}, std::vector<long long>{3, 4, 3}, std::vector<long long>{0, 4, 2}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2, 5}, std::vector<long long>{0, 3, 6}, std::vector<long long>{0, 4, 3}, std::vector<long long>{1, 1, 10}}) returns [true, false, true, true].\nstd::vector<bool> threshold_reachable(long long n, std::vector<std::vector<long long>> links, std::vector<std::vector<long long>> queries) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// threshold_reachable(5, [][]int{[]int{0, 1, 7}, []int{1, 2, 5}, []int{2, 3, 8}, []int{3, 4, 3}, []int{0, 4, 2}}, [][]int{[]int{0, 2, 5}, []int{0, 3, 6}, []int{0, 4, 3}, []int{1, 1, 10}}) returns [true, false, true, true].\nfunc threshold_reachable(n int, links [][]int, queries [][]int) []bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}}) returns [true, false, true, true].\n    public static boolean[] threshold_reachable(long n, long[][] links, long[][] queries) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}}) returns [true, false, true, true].\n    public static bool[] threshold_reachable(long n, long[][] links, long[][] queries) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// threshold_reachable(5, vec![vec![0, 1, 7], vec![1, 2, 5], vec![2, 3, 8], vec![3, 4, 3], vec![0, 4, 2]], vec![vec![0, 2, 5], vec![0, 3, 6], vec![0, 4, 3], vec![1, 1, 10]]) returns [true, false, true, true].\nfn threshold_reachable(n: i64, links: Vec<Vec<i64>>, queries: Vec<Vec<i64>>) -> Vec<bool> {\n    todo!()\n}\n",
+    "javascript": "// threshold_reachable(5, [[0, 1, 7], [1, 2, 5], [2, 3, 8], [3, 4, 3], [0, 4, 2]], [[0, 2, 5], [0, 3, 6], [0, 4, 3], [1, 1, 10]]) returns [true, false, true, true].\nfunction threshold_reachable(n, links, queries) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// threshold_reachable(5, [[0, 1, 7], [1, 2, 5], [2, 3, 8], [3, 4, 3], [0, 4, 2]], [[0, 2, 5], [0, 3, 6], [0, 4, 3], [1, 1, 10]]) returns [true, false, true, true].\nfunction threshold_reachable(n: number, links: number[][], queries: number[][]): boolean[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            2,
+            3,
+            8
+          ],
+          [
+            3,
+            4,
+            3
+          ],
+          [
+            0,
+            4,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            2,
+            5
+          ],
+          [
+            0,
+            3,
+            6
+          ],
+          [
+            0,
+            4,
+            3
+          ],
+          [
+            1,
+            1,
+            10
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = threshold_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 2, 5}, std::vector<long long>{2, 3, 8}, std::vector<long long>{3, 4, 3}, std::vector<long long>{0, 4, 2}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2, 5}, std::vector<long long>{0, 3, 6}, std::vector<long long>{0, 4, 3}, std::vector<long long>{1, 1, 10}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := threshold_reachable(5, [][]int{[]int{0, 1, 7}, []int{1, 2, 5}, []int{2, 3, 8}, []int{3, 4, 3}, []int{0, 4, 2}}, [][]int{[]int{0, 2, 5}, []int{0, 3, 6}, []int{0, 4, 3}, []int{1, 1, 10}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = threshold_reachable(5, vec![vec![0, 1, 7], vec![1, 2, 5], vec![2, 3, 8], vec![3, 4, 3], vec![0, 4, 2]], vec![vec![0, 2, 5], vec![0, 3, 6], vec![0, 4, 3], vec![1, 1, 10]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A higher reliability threshold can only remove links from consideration.",
+    "Process thresholds from high to low so eligible links only need to be added, never removed.",
+    "A disjoint-set structure can represent the connected components after the current eligible links are active."
+  ],
+  "followups": [
+    "How would the approach change if queries asked for the maximum bottleneck reliability between two services?",
+    "How would you support link deletions between queries?",
+    "What trade-offs would you make if queries arrived online instead of all at once?"
+  ]
+}

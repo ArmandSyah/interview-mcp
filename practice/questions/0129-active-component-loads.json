@@ -1,0 +1,130 @@
+{
+  "id": "0129-active-component-loads",
+  "title": "Active Component Loads",
+  "difficulty": "Medium",
+  "topics": [
+    "graphs",
+    "dfs",
+    "bfs",
+    "connected-components",
+    "node-filtering",
+    "component-aggregation"
+  ],
+  "description": "Service IDs run from 0 through `n - 1`. Service `i` carries `loads[i]`. Each pair in `edges` connects two services in both directions. Remove each service in `offline` and all links that touch it. Repeated IDs in `offline` have the same effect as one occurrence.\n\nGroup the remaining services by connectivity. Each isolated service forms its own group. Return one sum of loads per group in ascending order, including repeated sums. If no services remain, return `[]`.",
+  "constraints": [
+    "0 <= n <= 100000",
+    "len(loads) == n and every load is a nonnegative integer.",
+    "0 <= len(edges) <= 200000 and every edge endpoint is between 0 and n - 1.",
+    "Every ID in offline is between 0 and n - 1. An ID may occur more than once."
+  ],
+  "examples": [
+    {
+      "input": "n=6, edges=[[0,1],[1,2],[3,4],[2,3]], offline=[2], loads=[5,1,4,2,3,7]",
+      "output": "[5,6,7]",
+      "explanation": "Removing service 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
+    }
+  ],
+  "entrypoint": "active_component_loads",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "offline",
+      "type": "list[int]"
+    },
+    {
+      "name": "loads",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def active_component_loads(n: int, edges: list[list[int]], offline: list[int], loads: list[int]) -> list[int]:\n    'active_component_loads(6, [[0, 1], [1, 2], [3, 4], [2, 3]], [2], [5, 1, 4, 2, 3, 7]) returns [5, 6, 7].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// active_component_loads(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 4}, std::vector<long long>{2, 3}}, std::vector<long long>{2}, std::vector<long long>{5, 1, 4, 2, 3, 7}) returns [5, 6, 7].\nstd::vector<long long> active_component_loads(long long n, std::vector<std::vector<long long>> edges, std::vector<long long> offline, std::vector<long long> loads) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// active_component_loads(6, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 4}, []int{2, 3}}, []int{2}, []int{5, 1, 4, 2, 3, 7}) returns [5, 6, 7].\nfunc active_component_loads(n int, edges [][]int, offline []int, loads []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // active_component_loads(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}, new long[]{2L, 3L}}, new long[]{2L}, new long[]{5L, 1L, 4L, 2L, 3L, 7L}) returns [5, 6, 7].\n    public static long[] active_component_loads(long n, long[][] edges, long[] offline, long[] loads) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // active_component_loads(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}, new long[]{2L, 3L}}, new long[]{2L}, new long[]{5L, 1L, 4L, 2L, 3L, 7L}) returns [5, 6, 7].\n    public static long[] active_component_loads(long n, long[][] edges, long[] offline, long[] loads) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// active_component_loads(6, vec![vec![0, 1], vec![1, 2], vec![3, 4], vec![2, 3]], vec![2], vec![5, 1, 4, 2, 3, 7]) returns [5, 6, 7].\nfn active_component_loads(n: i64, edges: Vec<Vec<i64>>, offline: Vec<i64>, loads: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// active_component_loads(6, [[0, 1], [1, 2], [3, 4], [2, 3]], [2], [5, 1, 4, 2, 3, 7]) returns [5, 6, 7].\nfunction active_component_loads(n, edges, offline, loads) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// active_component_loads(6, [[0, 1], [1, 2], [3, 4], [2, 3]], [2], [5, 1, 4, 2, 3, 7]) returns [5, 6, 7].\nfunction active_component_loads(n: number, edges: number[][], offline: number[], loads: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        6,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          2
+        ],
+        [
+          5,
+          1,
+          4,
+          2,
+          3,
+          7
+        ]
+      ],
+      "expected": [
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = active_component_loads(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 4}, std::vector<long long>{2, 3}}, std::vector<long long>{2}, std::vector<long long>{5, 1, 4, 2, 3, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := active_component_loads(6, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 4}, []int{2, 3}}, []int{2}, []int{5, 1, 4, 2, 3, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.active_component_loads(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}, new long[]{2L, 3L}}, new long[]{2L}, new long[]{5L, 1L, 4L, 2L, 3L, 7L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.active_component_loads(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}, new long[]{2L, 3L}}, new long[]{2L}, new long[]{5L, 1L, 4L, 2L, 3L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = active_component_loads(6, vec![vec![0, 1], vec![1, 2], vec![3, 4], vec![2, 3]], vec![2], vec![5, 1, 4, 2, 3, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Remove offline services from consideration before thinking about components.",
+    "A component traversal can carry a running load total.",
+    "The requested output order is by component load, not by service label."
+  ],
+  "followups": [
+    "How would you report the service labels in each component as well?",
+    "How would the answer change if links were directed?",
+    "How could you process many different offline lists against the same graph?"
+  ]
+}

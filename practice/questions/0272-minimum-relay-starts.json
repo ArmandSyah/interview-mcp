@@ -1,0 +1,119 @@
+{
+  "id": "0272-minimum-relay-starts",
+  "title": "Minimum Relay Starts",
+  "difficulty": "Hard",
+  "topics": [
+    "graphs",
+    "strongly-connected-components",
+    "dfs",
+    "condensation-dag",
+    "reachability-pruning",
+    "scc-condensation",
+    "source-components"
+  ],
+  "description": "Relay nodes have IDs from `0` through `n - 1`. Each entry `[source, target]` in `edges` allows a signal from source to target. The node `primary` starts active. A signal reaches every node along any directed path from an active node.\n\nReturn the fewest additional nodes to activate so that signals reach every node. Any node can serve as an added start. Self-links and duplicate links have no effect. If the primary already reaches every node, return `0`.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Every edge is `[source, target]` with both endpoints in `[0, n - 1]`.",
+    "0 <= primary < n",
+    "Self-links and duplicate directed links are allowed.",
+    "An added start may be placed at any node."
+  ],
+  "examples": [
+    {
+      "input": "n=6, edges=[[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], primary=0",
+      "output": "2",
+      "explanation": "Starting at node 1 reaches nodes 2, 3, and 4. Isolated node 5 requires a second start."
+    }
+  ],
+  "entrypoint": "minimum_relay_starts",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "primary",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_relay_starts(n: int, edges: list[list[int]], primary: int) -> int:\n    'minimum_relay_starts(6, [[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], 0) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_relay_starts(6, std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{2, 1}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{4, 3}}, 0) returns 2.\nlong long minimum_relay_starts(long long n, std::vector<std::vector<long long>> edges, long long primary) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_relay_starts(6, [][]int{[]int{1, 2}, []int{2, 1}, []int{2, 3}, []int{3, 4}, []int{4, 3}}, 0) returns 2.\nfunc minimum_relay_starts(n int, edges [][]int, primary int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_relay_starts(6L, new long[][]{new long[]{1L, 2L}, new long[]{2L, 1L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 3L}}, 0L) returns 2.\n    public static long minimum_relay_starts(long n, long[][] edges, long primary) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_relay_starts(6L, new long[][]{new long[]{1L, 2L}, new long[]{2L, 1L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 3L}}, 0L) returns 2.\n    public static long minimum_relay_starts(long n, long[][] edges, long primary) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_relay_starts(6, vec![vec![1, 2], vec![2, 1], vec![2, 3], vec![3, 4], vec![4, 3]], 0) returns 2.\nfn minimum_relay_starts(n: i64, edges: Vec<Vec<i64>>, primary: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_relay_starts(6, [[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], 0) returns 2.\nfunction minimum_relay_starts(n, edges, primary) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_relay_starts(6, [[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], 0) returns 2.\nfunction minimum_relay_starts(n: number, edges: number[][], primary: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        6,
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ]
+        ],
+        0
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_relay_starts(6, std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{2, 1}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{4, 3}}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_relay_starts(6, [][]int{[]int{1, 2}, []int{2, 1}, []int{2, 3}, []int{3, 4}, []int{4, 3}}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_relay_starts(6L, new long[][]{new long[]{1L, 2L}, new long[]{2L, 1L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 3L}}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_relay_starts(6L, new long[][]{new long[]{1L, 2L}, new long[]{2L, 1L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 3L}}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_relay_starts(6, vec![vec![1, 2], vec![2, 1], vec![2, 3], vec![3, 4], vec![4, 3]], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Remove the nodes the primary relay already reaches before optimizing extra starts.",
+    "Nodes that mutually reach one another are equivalent choices for a new start.",
+    "After contracting mutual-reachability groups, focus on groups with no incoming link from another remaining group."
+  ],
+  "followups": [
+    "Why does each zero-indegree unreachable component require an activation?",
+    "Why can one activation never be required for a non-source component?",
+    "How would you also output one valid set of activation nodes?"
+  ]
+}

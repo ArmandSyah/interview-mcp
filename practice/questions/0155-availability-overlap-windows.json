@@ -1,0 +1,152 @@
+{
+  "id": "0155-availability-overlap-windows",
+  "title": "Availability Overlap Windows",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "two-pointers",
+    "sorting",
+    "interval-intersection",
+    "half-open-intervals"
+  ],
+  "description": "The lists `primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end. For each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`. Return the retained endpoint pairs in start-time order. If none qualify, return `[]`.",
+  "constraints": [
+    "0 <= len(primary), len(secondary) <= 200000",
+    "1 <= min_duration <= 1000000000",
+    "Every interval has integer endpoints with start < end.",
+    "Intervals within each input list are sorted by start time and do not overlap."
+  ],
+  "examples": [
+    {
+      "input": "primary=[[1,5],[10,14],[16,20]], secondary=[[2,6],[8,11],[13,18]], min_duration=2",
+      "output": "[[2,5],[16,18]]",
+      "explanation": "The overlaps [10,11) and [13,14) are shorter than the required duration."
+    },
+    {
+      "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
+      "output": "[]",
+      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+    }
+  ],
+  "entrypoint": "find_overlap_windows",
+  "params": [
+    {
+      "name": "primary",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "secondary",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "min_duration",
+      "type": "int"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def find_overlap_windows(primary: list[list[int]], secondary: list[list[int]], min_duration: int) -> list[list[int]]:\n    'find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{10, 14}, std::vector<long long>{16, 20}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 6}, std::vector<long long>{8, 11}, std::vector<long long>{13, 18}}, 2) returns [[2, 5], [16, 18]].\nstd::vector<std::vector<long long>> find_overlap_windows(std::vector<std::vector<long long>> primary, std::vector<std::vector<long long>> secondary, long long min_duration) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// find_overlap_windows([][]int{[]int{1, 5}, []int{10, 14}, []int{16, 20}}, [][]int{[]int{2, 6}, []int{8, 11}, []int{13, 18}}, 2) returns [[2, 5], [16, 18]].\nfunc find_overlap_windows(primary [][]int, secondary [][]int, min_duration int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L) returns [[2, 5], [16, 18]].\n    public static long[][] find_overlap_windows(long[][] primary, long[][] secondary, long min_duration) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L) returns [[2, 5], [16, 18]].\n    public static long[][] find_overlap_windows(long[][] primary, long[][] secondary, long min_duration) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// find_overlap_windows(vec![vec![1, 5], vec![10, 14], vec![16, 20]], vec![vec![2, 6], vec![8, 11], vec![13, 18]], 2) returns [[2, 5], [16, 18]].\nfn find_overlap_windows(primary: Vec<Vec<i64>>, secondary: Vec<Vec<i64>>, min_duration: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].\nfunction find_overlap_windows(primary, secondary, min_duration) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].\nfunction find_overlap_windows(primary: number[][], secondary: number[][], min_duration: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            10,
+            14
+          ],
+          [
+            16,
+            20
+          ]
+        ],
+        [
+          [
+            2,
+            6
+          ],
+          [
+            8,
+            11
+          ],
+          [
+            13,
+            18
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        [
+          2,
+          5
+        ],
+        [
+          16,
+          18
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            8
+          ]
+        ],
+        1
+      ],
+      "expected": []
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{10, 14}, std::vector<long long>{16, 20}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 6}, std::vector<long long>{8, 11}, std::vector<long long>{13, 18}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{0, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{4, 8}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := find_overlap_windows([][]int{[]int{1, 5}, []int{10, 14}, []int{16, 20}}, [][]int{[]int{2, 6}, []int{8, 11}, []int{13, 18}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_overlap_windows([][]int{[]int{0, 4}}, [][]int{[]int{4, 8}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = find_overlap_windows(vec![vec![1, 5], vec![10, 14], vec![16, 20]], vec![vec![2, 6], vec![8, 11], vec![13, 18]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_overlap_windows(vec![vec![0, 4]], vec![vec![4, 8]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only one interval from each list is relevant to the next possible overlap.",
+    "The overlap uses the later start and the earlier end.",
+    "After considering an overlap, discard the interval that ends first because it cannot help with later intervals."
+  ],
+  "followups": [
+    "How would the solution change if intervals within a single list could overlap?",
+    "What if there were many teams instead of two?",
+    "How would you find only the earliest overlap of at least a requested duration?"
+  ]
+}

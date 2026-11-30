@@ -1,0 +1,117 @@
+{
+  "id": "0250-diagonal-backlog-sort",
+  "title": "Diagonal Backlog Sort",
+  "difficulty": "Medium",
+  "topics": [
+    "matrix",
+    "heap",
+    "sorting",
+    "diagonal-grouping",
+    "min-heap",
+    "matrix-rewrite"
+  ],
+  "description": "The rectangular `matrix` gives backlog scores. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right. Keep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`.",
+  "constraints": [
+    "0 <= len(matrix) <= 200",
+    "If matrix is non-empty, all rows have the same length.",
+    "0 <= len(matrix) * len(matrix[0]) <= 10000",
+    "-1000000000 <= matrix[r][c] <= 1000000000"
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[7, 3, 9], [-2, 6, 1], [5, 4, 0]]",
+      "output": "[[0, 1, 9], [-2, 6, 3], [5, 4, 7]]",
+      "explanation": "The main diagonal becomes [0, 6, 7]. The diagonal above it becomes [1, 3]."
+    }
+  ],
+  "entrypoint": "sort_diagonal_backlogs",
+  "params": [
+    {
+      "name": "matrix",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def sort_diagonal_backlogs(matrix: list[list[int]]) -> list[list[int]]:\n    'sort_diagonal_backlogs([[7, 3, 9], [-2, 6, 1], [5, 4, 0]]) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// sort_diagonal_backlogs(std::vector<std::vector<long long>>{std::vector<long long>{7, 3, 9}, std::vector<long long>{-2, 6, 1}, std::vector<long long>{5, 4, 0}}) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\nstd::vector<std::vector<long long>> sort_diagonal_backlogs(std::vector<std::vector<long long>> matrix) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// sort_diagonal_backlogs([][]int{[]int{7, 3, 9}, []int{-2, 6, 1}, []int{5, 4, 0}}) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\nfunc sort_diagonal_backlogs(matrix [][]int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // sort_diagonal_backlogs(new long[][]{new long[]{7L, 3L, 9L}, new long[]{-2L, 6L, 1L}, new long[]{5L, 4L, 0L}}) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\n    public static long[][] sort_diagonal_backlogs(long[][] matrix) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // sort_diagonal_backlogs(new long[][]{new long[]{7L, 3L, 9L}, new long[]{-2L, 6L, 1L}, new long[]{5L, 4L, 0L}}) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\n    public static long[][] sort_diagonal_backlogs(long[][] matrix) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// sort_diagonal_backlogs(vec![vec![7, 3, 9], vec![-2, 6, 1], vec![5, 4, 0]]) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\nfn sort_diagonal_backlogs(matrix: Vec<Vec<i64>>) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// sort_diagonal_backlogs([[7, 3, 9], [-2, 6, 1], [5, 4, 0]]) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\nfunction sort_diagonal_backlogs(matrix) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// sort_diagonal_backlogs([[7, 3, 9], [-2, 6, 1], [5, 4, 0]]) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].\nfunction sort_diagonal_backlogs(matrix: number[][]): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            7,
+            3,
+            9
+          ],
+          [
+            -2,
+            6,
+            1
+          ],
+          [
+            5,
+            4,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          1,
+          9
+        ],
+        [
+          -2,
+          6,
+          3
+        ],
+        [
+          5,
+          4,
+          7
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = sort_diagonal_backlogs(std::vector<std::vector<long long>>{std::vector<long long>{7, 3, 9}, std::vector<long long>{-2, 6, 1}, std::vector<long long>{5, 4, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := sort_diagonal_backlogs([][]int{[]int{7, 3, 9}, []int{-2, 6, 1}, []int{5, 4, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.sort_diagonal_backlogs(new long[][]{new long[]{7L, 3L, 9L}, new long[]{-2L, 6L, 1L}, new long[]{5L, 4L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.sort_diagonal_backlogs(new long[][]{new long[]{7L, 3L, 9L}, new long[]{-2L, 6L, 1L}, new long[]{5L, 4L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = sort_diagonal_backlogs(vec![vec![7, 3, 9], vec![-2, 6, 1], vec![5, 4, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Look for a coordinate expression that is constant along one diagonal.",
+    "Each diagonal can be treated as its own independent collection of values.",
+    "After each collection is ordered, scan the matrix again and take the next value for that diagonal."
+  ],
+  "followups": [
+    "When would heaps be preferable to sorting each diagonal up front?",
+    "How would the invariant change for top-right to bottom-left diagonals?",
+    "Can this be done in place without changing the asymptotic complexity?"
+  ]
+}

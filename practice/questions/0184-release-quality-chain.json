@@ -1,0 +1,91 @@
+{
+  "id": "0184-release-quality-chain",
+  "title": "Release Quality Chain",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "binary-search",
+    "array",
+    "1d-dynamic-programming",
+    "patience-sorting",
+    "subsequence"
+  ],
+  "description": "The list `scores` gives release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score. Return the largest number of entries you can choose. An empty history gives 0.",
+  "constraints": [
+    "0 <= len(scores) <= 100000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "The chain must be strictly increasing, not merely nondecreasing.",
+    "The answer fits in a 32-bit signed integer."
+  ],
+  "examples": [
+    {
+      "input": "scores=[4, 2, 5, 3, 7]",
+      "output": "3",
+      "explanation": "One best chain is 2, 3, 7."
+    }
+  ],
+  "entrypoint": "longest_release_quality_chain",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_release_quality_chain(scores: list[int]) -> int:\n    'longest_release_quality_chain([4, 2, 5, 3, 7]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_release_quality_chain(std::vector<long long>{4, 2, 5, 3, 7}) returns 3.\nlong long longest_release_quality_chain(std::vector<long long> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_release_quality_chain([]int{4, 2, 5, 3, 7}) returns 3.\nfunc longest_release_quality_chain(scores []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}) returns 3.\n    public static long longest_release_quality_chain(long[] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}) returns 3.\n    public static long longest_release_quality_chain(long[] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_release_quality_chain(vec![4, 2, 5, 3, 7]) returns 3.\nfn longest_release_quality_chain(scores: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_release_quality_chain([4, 2, 5, 3, 7]) returns 3.\nfunction longest_release_quality_chain(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_release_quality_chain([4, 2, 5, 3, 7]) returns 3.\nfunction longest_release_quality_chain(scores: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          5,
+          3,
+          7
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_release_quality_chain(std::vector<long long>{4, 2, 5, 3, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_release_quality_chain([]int{4, 2, 5, 3, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_release_quality_chain(vec![4, 2, 5, 3, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "For a fixed chain length, a smaller ending score leaves more room for future releases.",
+    "You do not need to store every possible chain, only the best tail value for each length.",
+    "Use a lower-bound style search so equal scores replace a tail rather than extending a strict chain."
+  ],
+  "followups": [
+    "How would you reconstruct one actual chain, not just its length?",
+    "What changes if the chain may be nondecreasing?",
+    "How would the complexity change with the straightforward quadratic dynamic program?"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "0324-minimum-audit-batches",
+  "title": "Minimum Audit Batches",
+  "difficulty": "Easy",
+  "topics": [
+    "greedy",
+    "arrays",
+    "hash-set",
+    "maximal-feasible-prefix",
+    "contiguous-partition",
+    "hereditary-constraint"
+  ],
+  "description": "The list `labels` gives one label per audit event in time order. Divide the entire list into nonempty consecutive batches. Each batch may contain at most `max_size` events and at most `max_distinct` different labels. Repeated labels each occupy an event slot but count once toward the distinct limit. Return the fewest batches required. An empty list needs `0` batches.",
+  "constraints": [
+    "0 <= len(labels) <= 200000",
+    "-1000000000 <= labels[i] <= 1000000000",
+    "1 <= max_distinct <= 200000",
+    "1 <= max_size <= 200000"
+  ],
+  "examples": [
+    {
+      "input": "labels=[1,2,1,3,2,2,4], max_distinct=2, max_size=3",
+      "output": "3",
+      "explanation": "One optimal partition is [1,2,1], [3,2,2], [4]."
+    }
+  ],
+  "entrypoint": "minimum_audit_batches",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_distinct",
+      "type": "int"
+    },
+    {
+      "name": "max_size",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_audit_batches(labels: list[int], max_distinct: int, max_size: int) -> int:\n    'minimum_audit_batches([1, 2, 1, 3, 2, 2, 4], 2, 3) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_audit_batches(std::vector<long long>{1, 2, 1, 3, 2, 2, 4}, 2, 3) returns 3.\nlong long minimum_audit_batches(std::vector<long long> labels, long long max_distinct, long long max_size) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_audit_batches([]int{1, 2, 1, 3, 2, 2, 4}, 2, 3) returns 3.\nfunc minimum_audit_batches(labels []int, max_distinct int, max_size int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_audit_batches(new long[]{1L, 2L, 1L, 3L, 2L, 2L, 4L}, 2L, 3L) returns 3.\n    public static long minimum_audit_batches(long[] labels, long max_distinct, long max_size) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_audit_batches(new long[]{1L, 2L, 1L, 3L, 2L, 2L, 4L}, 2L, 3L) returns 3.\n    public static long minimum_audit_batches(long[] labels, long max_distinct, long max_size) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_audit_batches(vec![1, 2, 1, 3, 2, 2, 4], 2, 3) returns 3.\nfn minimum_audit_batches(labels: Vec<i64>, max_distinct: i64, max_size: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_audit_batches([1, 2, 1, 3, 2, 2, 4], 2, 3) returns 3.\nfunction minimum_audit_batches(labels, max_distinct, max_size) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_audit_batches([1, 2, 1, 3, 2, 2, 4], 2, 3) returns 3.\nfunction minimum_audit_batches(labels: number[], max_distinct: number, max_size: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1,
+          3,
+          2,
+          2,
+          4
+        ],
+        2,
+        3
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_audit_batches(std::vector<long long>{1, 2, 1, 3, 2, 2, 4}, 2, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_audit_batches([]int{1, 2, 1, 3, 2, 2, 4}, 2, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_audit_batches(new long[]{1L, 2L, 1L, 3L, 2L, 2L, 4L}, 2L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_audit_batches(new long[]{1L, 2L, 1L, 3L, 2L, 2L, 4L}, 2L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_audit_batches(vec![1, 2, 1, 3, 2, 2, 4], 2, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Both batch rules remain satisfied when events are removed from a feasible batch.",
+    "Ask whether ending the first batch before the longest feasible position can ever help the suffix.",
+    "Build one batch at a time while tracking its length and distinct labels."
+  ],
+  "followups": [
+    "Which property of the constraints makes the longest-prefix exchange valid?",
+    "What added lower-bound constraint would invalidate this greedy proof?",
+    "How would the implementation change if batches also had a maximum total weight?"
+  ]
+}

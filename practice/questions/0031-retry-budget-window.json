@@ -1,0 +1,96 @@
+{
+  "id": "0031-retry-budget-window",
+  "title": "Retry Budget Window",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sliding-window",
+    "deque",
+    "variable-size-window",
+    "monotonic-deque",
+    "nonnegative-window-sum"
+  ],
+  "description": "The list `costs` gives one retry cost per minute, in time order. For each nonempty run of consecutive minutes, waive one occurrence of its largest cost. The charge for that run is the sum of its costs minus the waived cost. Return the longest run length with a charge at most `budget`. If `costs` is empty, return 0.",
+  "constraints": [
+    "0 <= len(costs) <= 100000",
+    "0 <= costs[i] <= 1000000000",
+    "0 <= budget <= 100000000000000",
+    "The waived cost is chosen independently for each candidate window."
+  ],
+  "examples": [
+    {
+      "input": "costs=[4, 2, 8, 3, 5], budget=7",
+      "output": "3",
+      "explanation": "The window [4, 2, 8] has charged cost 6 after waiving 8. No window of length 4 fits within the budget."
+    }
+  ],
+  "entrypoint": "longest_retry_budget_window",
+  "params": [
+    {
+      "name": "costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "budget",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_retry_budget_window(costs: list[int], budget: int) -> int:\n    'longest_retry_budget_window([4, 2, 8, 3, 5], 7) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_retry_budget_window(std::vector<long long>{4, 2, 8, 3, 5}, 7) returns 3.\nlong long longest_retry_budget_window(std::vector<long long> costs, long long budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_retry_budget_window([]int{4, 2, 8, 3, 5}, 7) returns 3.\nfunc longest_retry_budget_window(costs []int, budget int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_retry_budget_window(new long[]{4L, 2L, 8L, 3L, 5L}, 7L) returns 3.\n    public static long longest_retry_budget_window(long[] costs, long budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_retry_budget_window(new long[]{4L, 2L, 8L, 3L, 5L}, 7L) returns 3.\n    public static long longest_retry_budget_window(long[] costs, long budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_retry_budget_window(vec![4, 2, 8, 3, 5], 7) returns 3.\nfn longest_retry_budget_window(costs: Vec<i64>, budget: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_retry_budget_window([4, 2, 8, 3, 5], 7) returns 3.\nfunction longest_retry_budget_window(costs, budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_retry_budget_window([4, 2, 8, 3, 5], 7) returns 3.\nfunction longest_retry_budget_window(costs: number[], budget: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          8,
+          3,
+          5
+        ],
+        7
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_retry_budget_window(std::vector<long long>{4, 2, 8, 3, 5}, 7);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_retry_budget_window([]int{4, 2, 8, 3, 5}, 7)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_retry_budget_window(new long[]{4L, 2L, 8L, 3L, 5L}, 7L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_retry_budget_window(new long[]{4L, 2L, 8L, 3L, 5L}, 7L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_retry_budget_window(vec![4, 2, 8, 3, 5], 7); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A window is judged by its total cost and by the largest single cost inside it.",
+    "The left edge only needs to move when the current charged cost is above budget.",
+    "Keep the current maximum available as the window changes instead of rescanning the whole window."
+  ],
+  "followups": [
+    "How would the solution change if up to two costs could be waived in each window?",
+    "What if costs could be negative as credits?",
+    "How would you return one actual optimal window in addition to its length?"
+  ]
+}

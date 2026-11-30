@@ -1,0 +1,110 @@
+{
+  "id": "0301-largest-stable-migration-block",
+  "title": "Largest Stable Migration Block",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays",
+    "hash-map",
+    "permutation",
+    "position-map",
+    "adjacency-run",
+    "orientation-scan"
+  ],
+  "description": "The lists `before` and `after` contain the same distinct IDs. Find a nonempty consecutive block in `before` that appears consecutively in `after` in forward or reverse order. Return `[length, before_start, after_start]` for the longest such block. Both start indices are zero-based and refer to the leftmost position in each list. For ties, prefer the smaller `before_start`, then the smaller `after_start`. A single ID always qualifies.",
+  "constraints": [
+    "1 <= len(before) = len(after) <= 200000",
+    "All identifiers in before are distinct integers",
+    "after is a permutation of before",
+    "Indices in the result are zero-based"
+  ],
+  "examples": [
+    {
+      "input": "before=[10,20,30,40,50,60,70], after=[30,20,10,70,40,50,60]",
+      "output": "[3,0,0]",
+      "explanation": "The first three identifiers appear in reverse order at after positions 0 through 2. A later forward block also has length three, so the smaller before_start wins."
+    }
+  ],
+  "entrypoint": "largest_stable_block",
+  "params": [
+    {
+      "name": "before",
+      "type": "list[int]"
+    },
+    {
+      "name": "after",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def largest_stable_block(before: list[int], after: list[int]) -> list[int]:\n    'largest_stable_block([10, 20, 30, 40, 50, 60, 70], [30, 20, 10, 70, 40, 50, 60]) returns [3, 0, 0].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// largest_stable_block(std::vector<long long>{10, 20, 30, 40, 50, 60, 70}, std::vector<long long>{30, 20, 10, 70, 40, 50, 60}) returns [3, 0, 0].\nstd::vector<long long> largest_stable_block(std::vector<long long> before, std::vector<long long> after) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// largest_stable_block([]int{10, 20, 30, 40, 50, 60, 70}, []int{30, 20, 10, 70, 40, 50, 60}) returns [3, 0, 0].\nfunc largest_stable_block(before []int, after []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // largest_stable_block(new long[]{10L, 20L, 30L, 40L, 50L, 60L, 70L}, new long[]{30L, 20L, 10L, 70L, 40L, 50L, 60L}) returns [3, 0, 0].\n    public static long[] largest_stable_block(long[] before, long[] after) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // largest_stable_block(new long[]{10L, 20L, 30L, 40L, 50L, 60L, 70L}, new long[]{30L, 20L, 10L, 70L, 40L, 50L, 60L}) returns [3, 0, 0].\n    public static long[] largest_stable_block(long[] before, long[] after) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// largest_stable_block(vec![10, 20, 30, 40, 50, 60, 70], vec![30, 20, 10, 70, 40, 50, 60]) returns [3, 0, 0].\nfn largest_stable_block(before: Vec<i64>, after: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// largest_stable_block([10, 20, 30, 40, 50, 60, 70], [30, 20, 10, 70, 40, 50, 60]) returns [3, 0, 0].\nfunction largest_stable_block(before, after) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// largest_stable_block([10, 20, 30, 40, 50, 60, 70], [30, 20, 10, 70, 40, 50, 60]) returns [3, 0, 0].\nfunction largest_stable_block(before: number[], after: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        [
+          30,
+          20,
+          10,
+          70,
+          40,
+          50,
+          60
+        ]
+      ],
+      "expected": [
+        3,
+        0,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_stable_block(std::vector<long long>{10, 20, 30, 40, 50, 60, 70}, std::vector<long long>{30, 20, 10, 70, 40, 50, 60});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := largest_stable_block([]int{10, 20, 30, 40, 50, 60, 70}, []int{30, 20, 10, 70, 40, 50, 60})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.largest_stable_block(new long[]{10L, 20L, 30L, 40L, 50L, 60L, 70L}, new long[]{30L, 20L, 10L, 70L, 40L, 50L, 60L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_stable_block(new long[]{10L, 20L, 30L, 40L, 50L, 60L, 70L}, new long[]{30L, 20L, 10L, 70L, 40L, 50L, 60L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = largest_stable_block(vec![10, 20, 30, 40, 50, 60, 70], vec![30, 20, 10, 70, 40, 50, 60]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The identifiers are unique, so each one has a single destination position.",
+    "Translate the first snapshot into destination indices and inspect the difference between neighboring indices.",
+    "Maintain separate lengths for runs advancing by positive one and negative one, then apply the tie rules whenever a best run ends."
+  ],
+  "followups": [
+    "How would the contract change if identifiers could repeat?",
+    "Can the result be produced while streaming before after one preprocessing pass over after?",
+    "How would you report every maximum stable block without increasing asymptotic time?"
+  ]
+}

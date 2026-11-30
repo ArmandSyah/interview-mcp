@@ -1,0 +1,92 @@
+{
+  "id": "0248-deepest-active-level",
+  "title": "Deepest Active Level",
+  "difficulty": "Easy",
+  "topics": [
+    "tree",
+    "breadth-first-search",
+    "level-order-traversal",
+    "tree-frontier",
+    "aggregation"
+  ],
+  "description": "The list `level_order` gives the root first. Then each present parent supplies up to two child entries, left before right, in level order. A value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each present node value is an integer between -1000000000 and 1000000000.",
+    "Read child entries only for present parents. None marks a missing child.",
+    "The list may omit trailing missing children."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[1, 2, 3, None, 4, 5, None]",
+      "output": "9",
+      "explanation": "The deepest present nodes are 4 and 5."
+    }
+  ],
+  "entrypoint": "deepest_active_level_sum",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef deepest_active_level_sum(level_order: list[int | None]) -> int:\n    'deepest_active_level_sum([1, 2, 3, None, 4, 5, None]) returns 9.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// deepest_active_level_sum(std::vector<std::optional<long long>>{1, 2, 3, std::nullopt, 4, 5, std::nullopt}) returns 9.\nlong long deepest_active_level_sum(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// deepest_active_level_sum([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil}) returns 9.\nfunc deepest_active_level_sum(level_order []*int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // deepest_active_level_sum(new Long[]{1L, 2L, 3L, null, 4L, 5L, null}) returns 9.\n    public static long deepest_active_level_sum(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // deepest_active_level_sum(new long?[]{1L, 2L, 3L, null, 4L, 5L, null}) returns 9.\n    public static long deepest_active_level_sum(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// deepest_active_level_sum(vec![Some(1), Some(2), Some(3), None, Some(4), Some(5), None]) returns 9.\nfn deepest_active_level_sum(level_order: Vec<Option<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// deepest_active_level_sum([1, 2, 3, null, 4, 5, null]) returns 9.\nfunction deepest_active_level_sum(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// deepest_active_level_sum([1, 2, 3, null, 4, 5, null]) returns 9.\nfunction deepest_active_level_sum(level_order: (number | null)[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          null,
+          4,
+          5,
+          null
+        ]
+      ],
+      "expected": 9
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = deepest_active_level_sum(std::vector<std::optional<long long>>{1, 2, 3, std::nullopt, 4, 5, std::nullopt});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := deepest_active_level_sum([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.deepest_active_level_sum(new Long[]{1L, 2L, 3L, null, 4L, 5L, null}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.deepest_active_level_sum(new long?[]{1L, 2L, 3L, null, 4L, 5L, null}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = deepest_active_level_sum(vec![Some(1), Some(2), Some(3), None, Some(4), Some(5), None]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only the most recent non-empty level matters once a deeper level is discovered.",
+    "A queue naturally keeps nodes grouped by distance from the root.",
+    "Null entries represent missing children and should not add values or future children."
+  ],
+  "followups": [
+    "How would you also return the depth of the deepest level?",
+    "How would the approach change for an n-ary tree?",
+    "Can you solve it with depth-first traversal instead of breadth-first traversal?"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "0086-first-missing-release-slot",
+  "title": "First Missing Release Slot",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hashing",
+    "in-place",
+    "in-place-indexing",
+    "cyclic-placement",
+    "missing-positive"
+  ],
+  "description": "The list `slots` contains proposed release slot numbers. Values can repeat and can be zero or negative. Valid slot numbers start at one.\n\nReturn the smallest positive integer absent from `slots`. If the list is empty, return `1`. Use constant extra space. You may reorder the input list.",
+  "constraints": [
+    "0 <= len(slots) <= 100000",
+    "-1000000000 <= slots[i] <= 1000000000",
+    "The function may reorder the input list while solving the problem.",
+    "Use O(1) additional space."
+  ],
+  "examples": [
+    {
+      "input": "slots=[4, 1, 2, 6, 2]",
+      "output": "3",
+      "explanation": "Slots 1 and 2 appear, but slot 3 is missing."
+    },
+    {
+      "input": "slots=[1, 2, 3]",
+      "output": "4",
+      "explanation": "The first three positive slots are present, so the next missing slot is 4."
+    }
+  ],
+  "entrypoint": "first_missing_release_slot",
+  "params": [
+    {
+      "name": "slots",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_missing_release_slot(slots: list[int]) -> int:\n    'first_missing_release_slot([4, 1, 2, 6, 2]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_missing_release_slot(std::vector<long long>{4, 1, 2, 6, 2}) returns 3.\nlong long first_missing_release_slot(std::vector<long long> slots) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_missing_release_slot([]int{4, 1, 2, 6, 2}) returns 3.\nfunc first_missing_release_slot(slots []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_missing_release_slot(new long[]{4L, 1L, 2L, 6L, 2L}) returns 3.\n    public static long first_missing_release_slot(long[] slots) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_missing_release_slot(new long[]{4L, 1L, 2L, 6L, 2L}) returns 3.\n    public static long first_missing_release_slot(long[] slots) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_missing_release_slot(vec![4, 1, 2, 6, 2]) returns 3.\nfn first_missing_release_slot(slots: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_missing_release_slot([4, 1, 2, 6, 2]) returns 3.\nfunction first_missing_release_slot(slots) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_missing_release_slot([4, 1, 2, 6, 2]) returns 3.\nfunction first_missing_release_slot(slots: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          1,
+          2,
+          6,
+          2
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_missing_release_slot(std::vector<long long>{4, 1, 2, 6, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_missing_release_slot(std::vector<long long>{1, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_missing_release_slot([]int{4, 1, 2, 6, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_missing_release_slot([]int{1, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_missing_release_slot(new long[]{4L, 1L, 2L, 6L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_missing_release_slot(new long[]{1L, 2L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_missing_release_slot(new long[]{4L, 1L, 2L, 6L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_missing_release_slot(new long[]{1L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_missing_release_slot(vec![4, 1, 2, 6, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_missing_release_slot(vec![1, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "If the list has n entries, what is the first missing slot when all numbers from 1 through n appear?",
+    "Try to make index i hold the value i plus one whenever that value exists.",
+    "After placing the valid values, find the first index that holds the wrong value. If every index matches, return n + 1."
+  ],
+  "followups": [
+    "How would the approach change if the input list could not be modified?",
+    "Why is it safe to ignore values greater than len(slots)?",
+    "How do duplicates affect the swap condition?"
+  ]
+}

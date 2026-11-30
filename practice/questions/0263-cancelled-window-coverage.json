@@ -1,0 +1,98 @@
+{
+  "id": "0263-cancelled-window-coverage",
+  "title": "Cancelled Window Coverage",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "sweep-line",
+    "hash-set",
+    "interval-union",
+    "unique-contribution",
+    "event-sweep"
+  ],
+  "description": "Each pair `[start, end]` in `windows` protects the time from `start` up to, but excluding, `end`. Cancel exactly one list entry. The remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage.",
+  "constraints": [
+    "1 <= len(windows) <= 200000",
+    "Each window is `[start, end]` with integer endpoints satisfying 0 <= start < end <= 1000000000.",
+    "Windows may overlap, touch, nest, or be identical.",
+    "Coverage uses half-open endpoint semantics.",
+    "Exactly one window is cancelled."
+  ],
+  "examples": [
+    {
+      "input": "windows=[[1, 5], [3, 7]]",
+      "output": "[4, 0]",
+      "explanation": "Either cancellation leaves four protected units, so index 0 wins the tie."
+    }
+  ],
+  "entrypoint": "best_coverage_after_cancellation",
+  "params": [
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def best_coverage_after_cancellation(windows: list[list[int]]) -> list[int]:\n    'best_coverage_after_cancellation([[1, 5], [3, 7]]) returns [4, 0].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// best_coverage_after_cancellation(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{3, 7}}) returns [4, 0].\nstd::vector<long long> best_coverage_after_cancellation(std::vector<std::vector<long long>> windows) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// best_coverage_after_cancellation([][]int{[]int{1, 5}, []int{3, 7}}) returns [4, 0].\nfunc best_coverage_after_cancellation(windows [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}}) returns [4, 0].\n    public static long[] best_coverage_after_cancellation(long[][] windows) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}}) returns [4, 0].\n    public static long[] best_coverage_after_cancellation(long[][] windows) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// best_coverage_after_cancellation(vec![vec![1, 5], vec![3, 7]]) returns [4, 0].\nfn best_coverage_after_cancellation(windows: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// best_coverage_after_cancellation([[1, 5], [3, 7]]) returns [4, 0].\nfunction best_coverage_after_cancellation(windows) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// best_coverage_after_cancellation([[1, 5], [3, 7]]) returns [4, 0].\nfunction best_coverage_after_cancellation(windows: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            3,
+            7
+          ]
+        ]
+      ],
+      "expected": [
+        4,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_coverage_after_cancellation(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{3, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := best_coverage_after_cancellation([][]int{[]int{1, 5}, []int{3, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = best_coverage_after_cancellation(vec![vec![1, 5], vec![3, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask how much union coverage disappears when one particular window is removed.",
+    "Only segments covered by exactly one active window are lost when that window is cancelled.",
+    "Sweep sorted endpoints while tracking total covered length and the unique contribution of the sole active window."
+  ],
+  "followups": [
+    "How would the approach change if up to two windows could be cancelled?",
+    "Can the active structure be simplified when all endpoints are already sorted?",
+    "How would weighted coverage change the contribution accounting?"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "0368-turn-limited-grid-trace",
+  "title": "Turn-Limited Grid Trace",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "matrix",
+    "depth-first-search",
+    "no-reuse-path",
+    "direction-state",
+    "budgeted-search"
+  ],
+  "description": "Each string in `board` gives one row of uppercase letters. Start at any cell. Move one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`. The first move uses no turns. A word with one letter needs only a matching cell.",
+  "constraints": [
+    "1 <= board.rows, board.columns <= 6",
+    "All rows have the same length",
+    "board contains only uppercase English letters",
+    "1 <= word.length <= board.rows * board.columns",
+    "word contains only uppercase English letters",
+    "0 <= max_turns < word.length"
+  ],
+  "examples": [
+    {
+      "input": "board=['LQF', 'BNR', 'DSK'], word='LQFRKS', max_turns=2",
+      "output": "True",
+      "explanation": "Start at L. Move right twice to F, down twice to K, and left once to S. The route changes direction twice."
+    }
+  ],
+  "entrypoint": "has_turn_limited_trace",
+  "params": [
+    {
+      "name": "board",
+      "type": "list[str]"
+    },
+    {
+      "name": "word",
+      "type": "str"
+    },
+    {
+      "name": "max_turns",
+      "type": "int"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def has_turn_limited_trace(board: list[str], word: str, max_turns: int) -> bool:\n    \"has_turn_limited_trace(['LQF', 'BNR', 'DSK'], 'LQFRKS', 2) returns True.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// has_turn_limited_trace(std::vector<std::string>{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2) returns true.\nbool has_turn_limited_trace(std::vector<std::string> board, std::string word, long long max_turns) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// has_turn_limited_trace([]string{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2) returns true.\nfunc has_turn_limited_trace(board []string, word string, max_turns int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // has_turn_limited_trace(new String[]{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2L) returns true.\n    public static boolean has_turn_limited_trace(String[] board, String word, long max_turns) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // has_turn_limited_trace(new string[]{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2L) returns true.\n    public static bool has_turn_limited_trace(string[] board, string word, long max_turns) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// has_turn_limited_trace(vec![String::from(\"LQF\"), String::from(\"BNR\"), String::from(\"DSK\")], String::from(\"LQFRKS\"), 2) returns true.\nfn has_turn_limited_trace(board: Vec<String>, word: String, max_turns: i64) -> bool {\n    todo!()\n}\n",
+    "javascript": "// has_turn_limited_trace([\"LQF\", \"BNR\", \"DSK\"], \"LQFRKS\", 2) returns true.\nfunction has_turn_limited_trace(board, word, max_turns) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// has_turn_limited_trace([\"LQF\", \"BNR\", \"DSK\"], \"LQFRKS\", 2) returns true.\nfunction has_turn_limited_trace(board: string[], word: string, max_turns: number): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "LQF",
+          "BNR",
+          "DSK"
+        ],
+        "LQFRKS",
+        2
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = has_turn_limited_trace(std::vector<std::string>{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := has_turn_limited_trace([]string{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.has_turn_limited_trace(new String[]{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.has_turn_limited_trace(new string[]{\"LQF\", \"BNR\", \"DSK\"}, \"LQFRKS\", 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = has_turn_limited_trace(vec![String::from(\"LQF\"), String::from(\"BNR\"), String::from(\"DSK\")], String::from(\"LQFRKS\"), 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The search state needs more than the cell and character position because future cost depends on the previous move direction.",
+    "Treat the first move specially: there is no earlier direction to change from.",
+    "Mark a cell while it belongs to the current path. Stop exploring that path when it exceeds the turn limit."
+  ],
+  "followups": [
+    "Which inexpensive frequency check could reject some instances before search?",
+    "What changes if diagonal moves are allowed and directions still determine turns?",
+    "Can any part of the state be memoized safely on a one-dimensional board?"
+  ]
+}

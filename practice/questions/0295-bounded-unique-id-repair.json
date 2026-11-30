@@ -1,0 +1,94 @@
+{
+  "id": "0295-bounded-unique-id-repair",
+  "title": "Bounded Unique ID Repair",
+  "difficulty": "Medium",
+  "topics": [
+    "greedy",
+    "sorting",
+    "arrays",
+    "earliest-feasible-assignment",
+    "monotone-repair",
+    "capacity-bound"
+  ],
+  "description": "The list `ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`. Return the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`.",
+  "constraints": [
+    "0 <= len(ids) <= 200000",
+    "0 <= ids[i] <= max_id <= 1000000000",
+    "Each operation increments exactly one ID by 1.",
+    "A feasible total cost fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "ids=[1, 1, 2], max_id=4",
+      "output": "2",
+      "explanation": "Keep one 1, increment the other 1 to 2, and increment the original 2 to 3."
+    }
+  ],
+  "entrypoint": "min_bounded_unique_id_increments",
+  "params": [
+    {
+      "name": "ids",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_id",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_bounded_unique_id_increments(ids: list[int], max_id: int) -> int:\n    'min_bounded_unique_id_increments([1, 1, 2], 4) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_bounded_unique_id_increments(std::vector<long long>{1, 1, 2}, 4) returns 2.\nlong long min_bounded_unique_id_increments(std::vector<long long> ids, long long max_id) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_bounded_unique_id_increments([]int{1, 1, 2}, 4) returns 2.\nfunc min_bounded_unique_id_increments(ids []int, max_id int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L) returns 2.\n    public static long min_bounded_unique_id_increments(long[] ids, long max_id) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L) returns 2.\n    public static long min_bounded_unique_id_increments(long[] ids, long max_id) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_bounded_unique_id_increments(vec![1, 1, 2], 4) returns 2.\nfn min_bounded_unique_id_increments(ids: Vec<i64>, max_id: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_bounded_unique_id_increments([1, 1, 2], 4) returns 2.\nfunction min_bounded_unique_id_increments(ids, max_id) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_bounded_unique_id_increments([1, 1, 2], 4) returns 2.\nfunction min_bounded_unique_id_increments(ids: number[], max_id: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2
+        ],
+        4
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_bounded_unique_id_increments(std::vector<long long>{1, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_bounded_unique_id_increments([]int{1, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_bounded_unique_id_increments(vec![1, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Process IDs in sorted order so earlier repairs never need to cross later original values.",
+    "Track the smallest value that is still available for the next record.",
+    "Assign the current ID as early as possible and fail immediately when that assignment exceeds the bound."
+  ],
+  "followups": [
+    "How would you recover the repaired IDs in original input order?",
+    "Why can assigning a current ID later never improve a future assignment?",
+    "What changes if both increments and decrements are allowed within the same bound?"
+  ]
+}

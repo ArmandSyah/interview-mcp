@@ -1,0 +1,102 @@
+{
+  "id": "0019-audit-matrix-square",
+  "title": "Audit Matrix Square",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "2d-dp",
+    "local-neighborhood-state"
+  ],
+  "description": "Each entry in the rectangular grid `matrix` is 1 for a cleared cell or 0 for a blocked cell. Find the largest square of cleared cells whose sides follow the rows and columns. Return its side length in cells. If the grid has no cleared cell, return 0.",
+  "constraints": [
+    "0 <= len(matrix) <= 300",
+    "0 <= len(matrix[0]) <= 300 when the matrix is non-empty",
+    "All rows have the same length.",
+    "Each cell is either 0 or 1."
+  ],
+  "examples": [
+    {
+      "input": "matrix=[[1,0,1,1],[1,1,1,1],[1,1,1,0]]",
+      "output": "2",
+      "explanation": "There are multiple 2 by 2 all-cleared squares, but no 3 by 3 all-cleared square."
+    }
+  ],
+  "entrypoint": "largest_audit_square",
+  "params": [
+    {
+      "name": "matrix",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def largest_audit_square(matrix: list[list[int]]) -> int:\n    'largest_audit_square([[1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// largest_audit_square(std::vector<std::vector<long long>>{std::vector<long long>{1, 0, 1, 1}, std::vector<long long>{1, 1, 1, 1}, std::vector<long long>{1, 1, 1, 0}}) returns 2.\nlong long largest_audit_square(std::vector<std::vector<long long>> matrix) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// largest_audit_square([][]int{[]int{1, 0, 1, 1}, []int{1, 1, 1, 1}, []int{1, 1, 1, 0}}) returns 2.\nfunc largest_audit_square(matrix [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // largest_audit_square(new long[][]{new long[]{1L, 0L, 1L, 1L}, new long[]{1L, 1L, 1L, 1L}, new long[]{1L, 1L, 1L, 0L}}) returns 2.\n    public static long largest_audit_square(long[][] matrix) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // largest_audit_square(new long[][]{new long[]{1L, 0L, 1L, 1L}, new long[]{1L, 1L, 1L, 1L}, new long[]{1L, 1L, 1L, 0L}}) returns 2.\n    public static long largest_audit_square(long[][] matrix) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// largest_audit_square(vec![vec![1, 0, 1, 1], vec![1, 1, 1, 1], vec![1, 1, 1, 0]]) returns 2.\nfn largest_audit_square(matrix: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// largest_audit_square([[1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0]]) returns 2.\nfunction largest_audit_square(matrix) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// largest_audit_square([[1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0]]) returns 2.\nfunction largest_audit_square(matrix: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_audit_square(std::vector<std::vector<long long>>{std::vector<long long>{1, 0, 1, 1}, std::vector<long long>{1, 1, 1, 1}, std::vector<long long>{1, 1, 1, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := largest_audit_square([][]int{[]int{1, 0, 1, 1}, []int{1, 1, 1, 1}, []int{1, 1, 1, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_audit_square(new long[][]{new long[]{1L, 0L, 1L, 1L}, new long[]{1L, 1L, 1L, 1L}, new long[]{1L, 1L, 1L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_audit_square(new long[][]{new long[]{1L, 0L, 1L, 1L}, new long[]{1L, 1L, 1L, 1L}, new long[]{1L, 1L, 1L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = largest_audit_square(vec![vec![1, 0, 1, 1], vec![1, 1, 1, 1], vec![1, 1, 1, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A large square ending at a cell requires support from three neighboring directions.",
+    "Blocked cells reset any square that would end there.",
+    "Measure the best square ending at each cell, then keep the largest side length encountered."
+  ],
+  "followups": [
+    "How would you output the coordinates of one largest square?",
+    "How would the solution change if the answer should be area?",
+    "How would you update the answer after a single cell changes?"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "0275-chain-cycle-profiles",
+  "title": "Chain Cycle Profiles",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "graphs",
+    "memoization",
+    "functional-graph",
+    "path-unwinding",
+    "cycle-profile",
+    "shared-tail-reuse"
+  ],
+  "description": "Node `i` links to index `next_index[i]`, where `-1` ends the chain. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle. For a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`.",
+  "constraints": [
+    "0 <= len(next_index) <= 200000",
+    "0 <= len(heads) <= 200000",
+    "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
+    "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
+    "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",
+    "The total expected running time should be O(n + len(heads))."
+  ],
+  "examples": [
+    {
+      "input": "next_index=[1, 2, 3, 2], heads=[0, 1, 2, -1]",
+      "output": "[[2, 2], [1, 2], [0, 2], [0, 0]]",
+      "explanation": "Nodes 2 and 3 form a two-node cycle. Heads 0 and 1 have tails of length two and one, respectively."
+    }
+  ],
+  "entrypoint": "chain_cycle_profiles",
+  "params": [
+    {
+      "name": "next_index",
+      "type": "list[int]"
+    },
+    {
+      "name": "heads",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def chain_cycle_profiles(next_index: list[int], heads: list[int]) -> list[list[int]]:\n    'chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// chain_cycle_profiles(std::vector<long long>{1, 2, 3, 2}, std::vector<long long>{0, 1, 2, -1}) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\nstd::vector<std::vector<long long>> chain_cycle_profiles(std::vector<long long> next_index, std::vector<long long> heads) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// chain_cycle_profiles([]int{1, 2, 3, 2}, []int{0, 1, 2, -1}) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\nfunc chain_cycle_profiles(next_index []int, heads []int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // chain_cycle_profiles(new long[]{1L, 2L, 3L, 2L}, new long[]{0L, 1L, 2L, -1L}) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\n    public static long[][] chain_cycle_profiles(long[] next_index, long[] heads) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // chain_cycle_profiles(new long[]{1L, 2L, 3L, 2L}, new long[]{0L, 1L, 2L, -1L}) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\n    public static long[][] chain_cycle_profiles(long[] next_index, long[] heads) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// chain_cycle_profiles(vec![1, 2, 3, 2], vec![0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\nfn chain_cycle_profiles(next_index: Vec<i64>, heads: Vec<i64>) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\nfunction chain_cycle_profiles(next_index, heads) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].\nfunction chain_cycle_profiles(next_index: number[], heads: number[]): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          -1
+        ]
+      ],
+      "expected": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = chain_cycle_profiles(std::vector<long long>{1, 2, 3, 2}, std::vector<long long>{0, 1, 2, -1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := chain_cycle_profiles([]int{1, 2, 3, 2}, []int{0, 1, 2, -1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.chain_cycle_profiles(new long[]{1L, 2L, 3L, 2L}, new long[]{0L, 1L, 2L, -1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.chain_cycle_profiles(new long[]{1L, 2L, 3L, 2L}, new long[]{0L, 1L, 2L, -1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = chain_cycle_profiles(vec![1, 2, 3, 2], vec![0, 1, 2, -1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Solving every head independently repeats work when chains share nodes.",
+    "During one unresolved walk, remember each node's position in the current path.",
+    "A walk ends at `-1`, at a node with a known result, or at a node already on this path. Work backward from that endpoint."
+  ],
+  "followups": [
+    "Why is every node processed only a constant number of times?",
+    "How does unwinding differ after reaching a solved acyclic node versus a solved cyclic node?",
+    "How would you also report the first cycle-node index for each head?"
+  ]
+}

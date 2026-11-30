@@ -1,0 +1,122 @@
+{
+  "id": "0117-alert-run-compactor",
+  "title": "Alert Run Compactor",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "array",
+    "simulation",
+    "run-length-stack",
+    "chain-reaction-removal"
+  ],
+  "description": "Start with an empty list. Append the codes from `events` one at a time, in order. After each append, count the consecutive copies of that code at the end of the list. If the count reaches `limits[code]`, remove those copies immediately. The next event may then join earlier copies of its code. Return the remaining codes in order, or `[]` if none remain.",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Every event code in events appears as a key in limits.",
+    "2 <= limits[code] <= 100000 for every provided code.",
+    "Event codes are non-empty ASCII strings of length at most 16.",
+    "Return the remaining codes in their final order."
+  ],
+  "examples": [
+    {
+      "input": "events=[\"A\",\"B\",\"B\",\"A\"], limits={\"A\":2,\"B\":2}",
+      "output": "[]",
+      "explanation": "The two B codes disappear. The last A then joins the first A, so both disappear."
+    },
+    {
+      "input": "events=[\"A\",\"A\",\"B\",\"B\",\"B\",\"A\"], limits={\"A\":2,\"B\":3}",
+      "output": "[\"A\"]",
+      "explanation": "The first two A codes disappear. The three B codes also disappear, leaving the last A."
+    }
+  ],
+  "entrypoint": "compact_alert_runs",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[str]"
+    },
+    {
+      "name": "limits",
+      "type": "dict[str, int]"
+    }
+  ],
+  "returns": "list[str]",
+  "starters": {
+    "python": "def compact_alert_runs(events: list[str], limits: dict[str, int]) -> list[str]:\n    \"compact_alert_runs(['A', 'A', 'B', 'B', 'B', 'A'], {'A': 2, 'B': 3}) returns ['A'].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <map>\n\n// compact_alert_runs(std::vector<std::string>{\"A\", \"B\", \"B\", \"A\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}}) returns [].\nstd::vector<std::string> compact_alert_runs(std::vector<std::string> events, std::map<std::string, long long> limits) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// compact_alert_runs([]string{\"A\", \"B\", \"B\", \"A\"}, map[string]int{\"A\": 2, \"B\": 2}) returns [].\nfunc compact_alert_runs(events []string, limits map[string]int) []string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // compact_alert_runs(new String[]{\"A\", \"B\", \"B\", \"A\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L))) returns [].\n    public static String[] compact_alert_runs(String[] events, java.util.Map<String, Long> limits) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // compact_alert_runs(new string[]{\"A\", \"B\", \"B\", \"A\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}}) returns [].\n    public static string[] compact_alert_runs(string[] events, System.Collections.Generic.Dictionary<string, long> limits) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// compact_alert_runs(vec![String::from(\"A\"), String::from(\"B\"), String::from(\"B\"), String::from(\"A\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()) returns [].\nfn compact_alert_runs(events: Vec<String>, limits: std::collections::HashMap<String, i64>) -> Vec<String> {\n    todo!()\n}\n",
+    "javascript": "// compact_alert_runs([\"A\", \"B\", \"B\", \"A\"], {\"A\": 2, \"B\": 2}) returns [].\nfunction compact_alert_runs(events, limits) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// compact_alert_runs([\"A\", \"B\", \"B\", \"A\"], {\"A\": 2, \"B\": 2}) returns [].\nfunction compact_alert_runs(events: string[], limits: Record<string, number>): string[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "A",
+          "B",
+          "B",
+          "A"
+        ],
+        {
+          "A": 2,
+          "B": 2
+        }
+      ],
+      "expected": []
+    },
+    {
+      "input": [
+        [
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+          "A"
+        ],
+        {
+          "A": 2,
+          "B": 3
+        }
+      ],
+      "expected": [
+        "A"
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = compact_alert_runs(std::vector<std::string>{\"A\", \"B\", \"B\", \"A\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = compact_alert_runs(std::vector<std::string>{\"A\", \"A\", \"B\", \"B\", \"B\", \"A\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := compact_alert_runs([]string{\"A\", \"B\", \"B\", \"A\"}, map[string]int{\"A\": 2, \"B\": 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := compact_alert_runs([]string{\"A\", \"A\", \"B\", \"B\", \"B\", \"A\"}, map[string]int{\"A\": 2, \"B\": 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.compact_alert_runs(new String[]{\"A\", \"B\", \"B\", \"A\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L)))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.compact_alert_runs(new String[]{\"A\", \"A\", \"B\", \"B\", \"B\", \"A\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 3L)))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.compact_alert_runs(new string[]{\"A\", \"B\", \"B\", \"A\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.compact_alert_runs(new string[]{\"A\", \"A\", \"B\", \"B\", \"B\", \"A\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = compact_alert_runs(vec![String::from(\"A\"), String::from(\"B\"), String::from(\"B\"), String::from(\"A\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n    { let result = compact_alert_runs(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"B\"), String::from(\"B\"), String::from(\"B\"), String::from(\"A\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 3)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "You do not need to keep every remaining event separately while scanning.",
+    "Only the newest adjacent run can change when the next event arrives.",
+    "After a run disappears, the previous run becomes the new boundary for future events."
+  ],
+  "followups": [
+    "How would you stream the output if the input is too large to store?",
+    "What changes if a run should compact only when it exceeds the limit rather than reaches it?",
+    "How would you support changing a code's limit midway through the stream?"
+  ]
+}

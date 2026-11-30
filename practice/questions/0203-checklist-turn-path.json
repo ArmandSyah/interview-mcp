@@ -1,0 +1,99 @@
+{
+  "id": "0203-checklist-turn-path",
+  "title": "Checklist Turn Path",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "matrix",
+    "string",
+    "grid-search",
+    "state-pruning"
+  ],
+  "description": "Each string in `board` gives a row of letters. Start at any cell and visit adjacent cells up, down, left, or right without reusing a cell. The visited letters must spell `target` in order. A change of direction between successive moves counts as one turn. The first move counts as zero turns. Return `True` if a path uses at most `max_turns` turns, otherwise `False`.\n\nAn empty target always gives `True`.",
+  "constraints": [
+    "0 <= len(board) <= 6",
+    "If board is non-empty, all rows have the same length and 0 <= len(board[0]) <= 6.",
+    "0 <= len(target) <= number of cells on the board",
+    "0 <= max_turns <= len(target)",
+    "Board and target characters are visible ASCII letters."
+  ],
+  "examples": [
+    {
+      "input": "board=['LEAF', 'DUST', 'MORN'], target='LEUSR', max_turns=3",
+      "output": "True",
+      "explanation": "Start at L. Move right to E, down to U, right to S, then down to R. The three changes in direction use all three turns."
+    }
+  ],
+  "entrypoint": "exists_checklist_turn_path",
+  "params": [
+    {
+      "name": "board",
+      "type": "list[str]"
+    },
+    {
+      "name": "target",
+      "type": "str"
+    },
+    {
+      "name": "max_turns",
+      "type": "int"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def exists_checklist_turn_path(board: list[str], target: str, max_turns: int) -> bool:\n    \"exists_checklist_turn_path(['LEAF', 'DUST', 'MORN'], 'LEUSR', 3) returns True.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// exists_checklist_turn_path(std::vector<std::string>{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3) returns true.\nbool exists_checklist_turn_path(std::vector<std::string> board, std::string target, long long max_turns) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// exists_checklist_turn_path([]string{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3) returns true.\nfunc exists_checklist_turn_path(board []string, target string, max_turns int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // exists_checklist_turn_path(new String[]{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3L) returns true.\n    public static boolean exists_checklist_turn_path(String[] board, String target, long max_turns) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // exists_checklist_turn_path(new string[]{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3L) returns true.\n    public static bool exists_checklist_turn_path(string[] board, string target, long max_turns) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// exists_checklist_turn_path(vec![String::from(\"LEAF\"), String::from(\"DUST\"), String::from(\"MORN\")], String::from(\"LEUSR\"), 3) returns true.\nfn exists_checklist_turn_path(board: Vec<String>, target: String, max_turns: i64) -> bool {\n    todo!()\n}\n",
+    "javascript": "// exists_checklist_turn_path([\"LEAF\", \"DUST\", \"MORN\"], \"LEUSR\", 3) returns true.\nfunction exists_checklist_turn_path(board, target, max_turns) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// exists_checklist_turn_path([\"LEAF\", \"DUST\", \"MORN\"], \"LEUSR\", 3) returns true.\nfunction exists_checklist_turn_path(board: string[], target: string, max_turns: number): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "LEAF",
+          "DUST",
+          "MORN"
+        ],
+        "LEUSR",
+        3
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = exists_checklist_turn_path(std::vector<std::string>{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := exists_checklist_turn_path([]string{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.exists_checklist_turn_path(new String[]{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.exists_checklist_turn_path(new string[]{\"LEAF\", \"DUST\", \"MORN\"}, \"LEUSR\", 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = exists_checklist_turn_path(vec![String::from(\"LEAF\"), String::from(\"DUST\"), String::from(\"MORN\")], String::from(\"LEUSR\"), 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The first move establishes direction but should not spend a turn.",
+    "The visited set belongs to the current path, not to the whole search across all starts.",
+    "Prune a branch as soon as the next move would exceed the allowed turn count."
+  ],
+  "followups": [
+    "How would the search change if diagonal moves were allowed?",
+    "What if each cell had a cost and the path also had a total budget?",
+    "How would you count all valid paths instead of only checking existence?"
+  ]
+}

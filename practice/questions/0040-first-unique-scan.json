@@ -1,0 +1,97 @@
+{
+  "id": "0040-first-unique-scan",
+  "title": "First Unique Scan",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "queue",
+    "frequency-map",
+    "streaming-first-unique",
+    "lazy-queue-cleanup"
+  ],
+  "description": "The list `codes` contains badge codes in scan order. After each scan, consider all entries from the first through the current scan. Find the earliest entry whose code occurs exactly once among those entries. Return one code per scan, in scan order. Use -1 whenever no code qualifies. An empty list gives `[]`.",
+  "constraints": [
+    "0 <= len(codes) <= 200000",
+    "0 <= codes[i] <= 1000000000",
+    "The answer must contain exactly one report for each input code.",
+    "`-1` is reserved as the no-unique report and will not appear as an input code."
+  ],
+  "examples": [
+    {
+      "input": "codes=[2,3,2,4,3]",
+      "output": "[2, 2, 3, 3, 4]",
+      "explanation": "After the third code, 2 is no longer unique, so 3 becomes the first unique code until 3 repeats."
+    }
+  ],
+  "entrypoint": "first_unique_scan",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def first_unique_scan(codes: list[int]) -> list[int]:\n    'first_unique_scan([2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_unique_scan(std::vector<long long>{2, 3, 2, 4, 3}) returns [2, 2, 3, 3, 4].\nstd::vector<long long> first_unique_scan(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_unique_scan([]int{2, 3, 2, 4, 3}) returns [2, 2, 3, 3, 4].\nfunc first_unique_scan(codes []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_unique_scan(new long[]{2L, 3L, 2L, 4L, 3L}) returns [2, 2, 3, 3, 4].\n    public static long[] first_unique_scan(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_unique_scan(new long[]{2L, 3L, 2L, 4L, 3L}) returns [2, 2, 3, 3, 4].\n    public static long[] first_unique_scan(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_unique_scan(vec![2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].\nfn first_unique_scan(codes: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// first_unique_scan([2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].\nfunction first_unique_scan(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_unique_scan([2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].\nfunction first_unique_scan(codes: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          2,
+          4,
+          3
+        ]
+      ],
+      "expected": [
+        2,
+        2,
+        3,
+        3,
+        4
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_unique_scan(std::vector<long long>{2, 3, 2, 4, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_unique_scan([]int{2, 3, 2, 4, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.first_unique_scan(new long[]{2L, 3L, 2L, 4L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_unique_scan(new long[]{2L, 3L, 2L, 4L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_unique_scan(vec![2, 3, 2, 4, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The first unique code after a prefix must be a code that has appeared exactly once so far.",
+    "Keep candidates in their original arrival order and discard stale candidates only when they reach the front.",
+    "A frequency map tells whether the current front candidate is still unique."
+  ],
+  "followups": [
+    "How would you support deleting the most recent scanned code?",
+    "How would the output change if the scanner needed the first code with frequency at most two?",
+    "How would you expose the current answer after each online update?"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "0090-support-queue-spans",
+  "title": "Support Queue Spans",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "array",
+    "monotonic-stack",
+    "span-count",
+    "previous-greater-boundary"
+  ],
+  "description": "Each value `closed[i]` gives the number of tickets closed on day `i`. For each day, find the longest run of consecutive days ending there whose counts never exceed that day's count. Equal counts qualify.\n\nReturn the run lengths in day order. Each run includes its final day. If there are no days, return `[]`.",
+  "constraints": [
+    "0 <= len(closed) <= 100000",
+    "0 <= closed[i] <= 1000000000",
+    "The span for a day always includes the day itself.",
+    "A span ends at the current day. Every earlier day in that span must have a count at most equal to the current day's count."
+  ],
+  "examples": [
+    {
+      "input": "closed=[30, 20, 25, 25, 40, 35]",
+      "output": "[1, 1, 2, 3, 5, 1]",
+      "explanation": "Day 4 with count 40 covers all earlier consecutive days because each has count at most 40. Day 5 only covers itself because 40 is greater than 35."
+    }
+  ],
+  "entrypoint": "support_queue_spans",
+  "params": [
+    {
+      "name": "closed",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def support_queue_spans(closed: list[int]) -> list[int]:\n    'support_queue_spans([30, 20, 25, 25, 40, 35]) returns [1, 1, 2, 3, 5, 1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// support_queue_spans(std::vector<long long>{30, 20, 25, 25, 40, 35}) returns [1, 1, 2, 3, 5, 1].\nstd::vector<long long> support_queue_spans(std::vector<long long> closed) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// support_queue_spans([]int{30, 20, 25, 25, 40, 35}) returns [1, 1, 2, 3, 5, 1].\nfunc support_queue_spans(closed []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // support_queue_spans(new long[]{30L, 20L, 25L, 25L, 40L, 35L}) returns [1, 1, 2, 3, 5, 1].\n    public static long[] support_queue_spans(long[] closed) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // support_queue_spans(new long[]{30L, 20L, 25L, 25L, 40L, 35L}) returns [1, 1, 2, 3, 5, 1].\n    public static long[] support_queue_spans(long[] closed) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// support_queue_spans(vec![30, 20, 25, 25, 40, 35]) returns [1, 1, 2, 3, 5, 1].\nfn support_queue_spans(closed: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// support_queue_spans([30, 20, 25, 25, 40, 35]) returns [1, 1, 2, 3, 5, 1].\nfunction support_queue_spans(closed) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// support_queue_spans([30, 20, 25, 25, 40, 35]) returns [1, 1, 2, 3, 5, 1].\nfunction support_queue_spans(closed: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          30,
+          20,
+          25,
+          25,
+          40,
+          35
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        2,
+        3,
+        5,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = support_queue_spans(std::vector<long long>{30, 20, 25, 25, 40, 35});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := support_queue_spans([]int{30, 20, 25, 25, 40, 35})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.support_queue_spans(new long[]{30L, 20L, 25L, 25L, 40L, 35L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.support_queue_spans(new long[]{30L, 20L, 25L, 25L, 40L, 35L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = support_queue_spans(vec![30, 20, 25, 25, 40, 35]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "When today's count is high enough to cover a previous day, it also covers that previous day's already-computed span.",
+    "Keep a stack of counts that remain strictly greater than the values after them.",
+    "Pop and accumulate spans while the previous count is less than or equal to the current count."
+  ],
+  "followups": [
+    "How would you process the same metric as an online stream one value at a time?",
+    "How would the rule change if equal previous counts should not be included?",
+    "Why is the total number of stack pops linear over the whole input?"
+  ]
+}

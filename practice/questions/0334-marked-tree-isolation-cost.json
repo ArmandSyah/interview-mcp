@@ -1,0 +1,106 @@
+{
+  "id": "0334-marked-tree-isolation-cost",
+  "title": "Marked Tree Isolation Cost",
+  "difficulty": "Hard",
+  "topics": [
+    "trees",
+    "dynamic-programming",
+    "minimum-cut",
+    "tree-dp",
+    "two-state-component"
+  ],
+  "description": "Node 0 is the root. Each other node `i` connects to `parent[i]` by an edge that costs `cut_cost[i]` to remove. Ignore `cut_cost[0]`. A node `i` is marked when `marked[i]` is true. Return the lowest total cost to leave at most one marked node in each connected group. If the tree has at most one marked node, return `0`.",
+  "constraints": [
+    "1 <= len(parent) == len(marked) == len(cut_cost) <= 200000",
+    "parent[0] == -1 and 0 <= parent[i] < i for every i > 0.",
+    "marked[i] is boolean.",
+    "1 <= cut_cost[i] <= 1000000000 for every i > 0. Ignore cut_cost[0]."
+  ],
+  "examples": [
+    {
+      "input": "parent=[-1,0,0], marked=[false,true,true], cut_cost=[0,4,3]",
+      "output": "3",
+      "explanation": "Cut the edge to vertex 2. The two marked vertices then lie in different components."
+    }
+  ],
+  "entrypoint": "minimum_marked_tree_isolation_cost",
+  "params": [
+    {
+      "name": "parent",
+      "type": "list[int]"
+    },
+    {
+      "name": "marked",
+      "type": "list[bool]"
+    },
+    {
+      "name": "cut_cost",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_marked_tree_isolation_cost(parent: list[int], marked: list[bool], cut_cost: list[int]) -> int:\n    'minimum_marked_tree_isolation_cost([-1, 0, 0], [False, True, True], [0, 4, 3]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_marked_tree_isolation_cost(std::vector<long long>{-1, 0, 0}, std::vector<bool>{false, true, true}, std::vector<long long>{0, 4, 3}) returns 3.\nlong long minimum_marked_tree_isolation_cost(std::vector<long long> parent, std::vector<bool> marked, std::vector<long long> cut_cost) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_marked_tree_isolation_cost([]int{-1, 0, 0}, []bool{false, true, true}, []int{0, 4, 3}) returns 3.\nfunc minimum_marked_tree_isolation_cost(parent []int, marked []bool, cut_cost []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_marked_tree_isolation_cost(new long[]{-1L, 0L, 0L}, new boolean[]{false, true, true}, new long[]{0L, 4L, 3L}) returns 3.\n    public static long minimum_marked_tree_isolation_cost(long[] parent, boolean[] marked, long[] cut_cost) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_marked_tree_isolation_cost(new long[]{-1L, 0L, 0L}, new bool[]{false, true, true}, new long[]{0L, 4L, 3L}) returns 3.\n    public static long minimum_marked_tree_isolation_cost(long[] parent, bool[] marked, long[] cut_cost) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_marked_tree_isolation_cost(vec![-1, 0, 0], vec![false, true, true], vec![0, 4, 3]) returns 3.\nfn minimum_marked_tree_isolation_cost(parent: Vec<i64>, marked: Vec<bool>, cut_cost: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_marked_tree_isolation_cost([-1, 0, 0], [false, true, true], [0, 4, 3]) returns 3.\nfunction minimum_marked_tree_isolation_cost(parent, marked, cut_cost) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_marked_tree_isolation_cost([-1, 0, 0], [false, true, true], [0, 4, 3]) returns 3.\nfunction minimum_marked_tree_isolation_cost(parent: number[], marked: boolean[], cut_cost: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          false,
+          true,
+          true
+        ],
+        [
+          0,
+          4,
+          3
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_marked_tree_isolation_cost(std::vector<long long>{-1, 0, 0}, std::vector<bool>{false, true, true}, std::vector<long long>{0, 4, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_marked_tree_isolation_cost([]int{-1, 0, 0}, []bool{false, true, true}, []int{0, 4, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_marked_tree_isolation_cost(new long[]{-1L, 0L, 0L}, new boolean[]{false, true, true}, new long[]{0L, 4L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_marked_tree_isolation_cost(new long[]{-1L, 0L, 0L}, new bool[]{false, true, true}, new long[]{0L, 4L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_marked_tree_isolation_cost(vec![-1, 0, 0], vec![false, true, true], vec![0, 4, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Inside a processed subtree, only the component still touching the subtree root can interact with its parent.",
+    "That boundary component needs only two valid states: zero marked vertices or one marked vertex.",
+    "For each child, compare cutting its edge with keeping it and merging the two boundary states."
+  ],
+  "followups": [
+    "How could the method reconstruct the chosen cut edges?",
+    "What changes if each component may contain at most two marked vertices?",
+    "Can the recurrence support a penalty per component in addition to edge cut costs?"
+  ]
+}

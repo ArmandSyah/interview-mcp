@@ -1,8 +1,8 @@
 // This function is serialized into a dedicated worker owned by an opaque origin.
 // Keep dependencies inside the function.
-export function startWorker() {
+export function startWorker(stringify) {
   self.onmessage = async ({
-    data: { language, code, entrypoint, inputs, assets },
+    data: { language, code, entrypoint, inputs, assets, bigintParameters },
   }) => {
     const send = self.postMessage.bind(self);
     const errorText = (value) => String(value?.message ?? value).slice(0, 2500);
@@ -45,7 +45,7 @@ export function startWorker() {
         py.globals.set("_draft_source", code);
         py.globals.set("_entrypoint", entrypoint);
         run = (input) => {
-          py.globals.set("_input_json", JSON.stringify(input));
+          py.globals.set("_input_json", input);
           const result = py.runPython(
             [
               "import json as _json",
@@ -54,7 +54,7 @@ export function startWorker() {
               "_json.dumps(_namespace[_entrypoint](*_json.loads(_input_json)), allow_nan=False)",
             ].join("\n"),
           );
-          return JSON.parse(result);
+          return result;
         };
       } else {
         if (language === "typescript") {
@@ -78,22 +78,23 @@ export function startWorker() {
         const createFunction = new Function(
           '"use strict";\n' + code + "\nreturn " + entrypoint + ";",
         );
-        run = (input) => createFunction()(...input);
+        function bigints(value) {
+          if (Array.isArray(value)) return value.map(bigints);
+          return typeof value === "number" ? BigInt(value) : value;
+        }
+        run = async (input) => {
+          const args = input.map((v, i) => bigintParameters.includes(i) ? bigints(v) : v);
+          return stringify(await createFunction()(...args));
+        };
       }
       for (const [index, input] of inputs.entries()) {
         send({ type: "start", index });
         try {
-          const value = await run(input);
-          if (value === undefined)
-            throw new TypeError("The function returned undefined.");
-          const json = JSON.stringify(value, (_key, item) => {
-            if (typeof item === "number" && !Number.isFinite(item))
-              throw new TypeError("The result is not a finite number.");
-            return item;
-          });
-          if (typeof json !== "string" || json.length > 100000)
+          const output = await run(input);
+          if (output === undefined) throw new TypeError("The function returned undefined.");
+          if (typeof output !== "string" || output.length > 100000)
             throw new RangeError("The result exceeds the sample output limit.");
-          send({ type: "result", index, actual: JSON.parse(json) });
+          send({ type: "result", index, output });
         } catch (error) {
           send({ type: "result", index, error: errorText(error) });
         }

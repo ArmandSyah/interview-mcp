@@ -1,0 +1,94 @@
+{
+  "id": "0214-trail-weave-count",
+  "title": "Trail Weave Count",
+  "difficulty": "Medium",
+  "topics": [
+    "string",
+    "dynamic-programming",
+    "2d-dp",
+    "interleaving",
+    "prefix-state"
+  ],
+  "description": "The strings `left` and `right` contain two audit trails. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match. If the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence.",
+  "constraints": [
+    "0 <= len(left), len(right) <= 1000",
+    "0 <= len(target) <= 2000",
+    "left, right, and target contain lowercase English letters.",
+    "Use modulo 1000000007 for the returned count."
+  ],
+  "examples": [
+    {
+      "input": "left='aa', right='aa', target='aaaa'",
+      "output": "6",
+      "explanation": "The four target positions can choose the two characters from left in any two positions, with the rest from right."
+    }
+  ],
+  "entrypoint": "count_trail_weaves",
+  "params": [
+    {
+      "name": "left",
+      "type": "str"
+    },
+    {
+      "name": "right",
+      "type": "str"
+    },
+    {
+      "name": "target",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_trail_weaves(left: str, right: str, target: str) -> int:\n    \"count_trail_weaves('aa', 'aa', 'aaaa') returns 6.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\nlong long count_trail_weaves(std::string left, std::string right, std::string target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\nfunc count_trail_weaves(left string, right string, target string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\n    public static long count_trail_weaves(String left, String right, String target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\n    public static long count_trail_weaves(string left, string right, string target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_trail_weaves(String::from(\"aa\"), String::from(\"aa\"), String::from(\"aaaa\")) returns 6.\nfn count_trail_weaves(left: String, right: String, target: String) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\nfunction count_trail_weaves(left, right, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_trail_weaves(\"aa\", \"aa\", \"aaaa\") returns 6.\nfunction count_trail_weaves(left: string, right: string, target: string): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "aa",
+        "aa",
+        "aaaa"
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_trail_weaves(\"aa\", \"aa\", \"aaaa\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_trail_weaves(\"aa\", \"aa\", \"aaaa\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_trail_weaves(String::from(\"aa\"), String::from(\"aa\"), String::from(\"aaaa\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A state should know how many characters have been consumed from each input trail.",
+    "Repeated letters can create multiple valid pick sequences, so a boolean reachable state is not enough.",
+    "The target position is determined by the total number of consumed characters."
+  ],
+  "followups": [
+    "How would you reduce the memory usage to one row?",
+    "How would the problem change if the two trails were arrays of tokens instead of strings?",
+    "What if there were three input trails instead of two?"
+  ]
+}

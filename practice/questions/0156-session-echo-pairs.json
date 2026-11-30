@@ -1,0 +1,101 @@
+{
+  "id": "0156-session-echo-pairs",
+  "title": "Session Echo Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "sliding-window",
+    "hash-map",
+    "bounded-index-window",
+    "pair-counting"
+  ],
+  "description": "The list `codes` gives event codes in session order. Choose two indices `i < j` such that `j - i <= max_gap`. Return the number of these index pairs for which `codes[i] + codes[j] == target`. Equal values at different indices identify different events. When `max_gap` is zero or no pair qualifies, return 0.",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= codes[i], target <= 1000000000",
+    "0 <= max_gap <= 100000",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "codes=[2, 4, 1, 5, 3], target=6, max_gap=3",
+      "output": "2",
+      "explanation": "The echo pairs are values (2, 4) and (1, 5)."
+    }
+  ],
+  "entrypoint": "count_session_echo_pairs",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    },
+    {
+      "name": "max_gap",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_session_echo_pairs(codes: list[int], target: int, max_gap: int) -> int:\n    'count_session_echo_pairs([2, 4, 1, 5, 3], 6, 3) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_session_echo_pairs(std::vector<long long>{2, 4, 1, 5, 3}, 6, 3) returns 2.\nlong long count_session_echo_pairs(std::vector<long long> codes, long long target, long long max_gap) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_session_echo_pairs([]int{2, 4, 1, 5, 3}, 6, 3) returns 2.\nfunc count_session_echo_pairs(codes []int, target int, max_gap int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L) returns 2.\n    public static long count_session_echo_pairs(long[] codes, long target, long max_gap) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L) returns 2.\n    public static long count_session_echo_pairs(long[] codes, long target, long max_gap) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_session_echo_pairs(vec![2, 4, 1, 5, 3], 6, 3) returns 2.\nfn count_session_echo_pairs(codes: Vec<i64>, target: i64, max_gap: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_session_echo_pairs([2, 4, 1, 5, 3], 6, 3) returns 2.\nfunction count_session_echo_pairs(codes, target, max_gap) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_session_echo_pairs([2, 4, 1, 5, 3], 6, 3) returns 2.\nfunction count_session_echo_pairs(codes: number[], target: number, max_gap: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          1,
+          5,
+          3
+        ],
+        6,
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_session_echo_pairs(std::vector<long long>{2, 4, 1, 5, 3}, 6, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_session_echo_pairs([]int{2, 4, 1, 5, 3}, 6, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_session_echo_pairs(new long[]{2L, 4L, 1L, 5L, 3L}, 6L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_session_echo_pairs(vec![2, 4, 1, 5, 3], 6, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The index-distance rule means older events eventually become irrelevant.",
+    "Keep counts of eligible previous codes, then look up the complement of the current code.",
+    "Evict from the left before counting pairs that end at the current index."
+  ],
+  "followups": [
+    "How would the answer change if max_gap were different per event?",
+    "How would you support online queries after each appended event?",
+    "What if the task asked for the closest echo pair instead of the count?"
+  ]
+}

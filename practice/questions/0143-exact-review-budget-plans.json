@@ -1,0 +1,94 @@
+{
+  "id": "0143-exact-review-budget-plans",
+  "title": "Exact Review Budget Plans",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "knapsack",
+    "1d-dynamic-programming",
+    "subset-count"
+  ],
+  "description": "Each entry in `durations` gives the duration of a separate checklist item. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices. Return the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset.",
+  "constraints": [
+    "0 <= len(durations) <= 1000",
+    "1 <= durations[i] <= 10000",
+    "0 <= target <= 10000",
+    "Return the count modulo 1,000,000,007."
+  ],
+  "examples": [
+    {
+      "input": "durations=[2, 3, 5, 7], target=10",
+      "output": "2",
+      "explanation": "The valid index subsets have durations 3+7 and 2+3+5."
+    }
+  ],
+  "entrypoint": "count_exact_review_budget_plans",
+  "params": [
+    {
+      "name": "durations",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_exact_review_budget_plans(durations: list[int], target: int) -> int:\n    'count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_exact_review_budget_plans(std::vector<long long>{2, 3, 5, 7}, 10) returns 2.\nlong long count_exact_review_budget_plans(std::vector<long long> durations, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_exact_review_budget_plans([]int{2, 3, 5, 7}, 10) returns 2.\nfunc count_exact_review_budget_plans(durations []int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_exact_review_budget_plans(new long[]{2L, 3L, 5L, 7L}, 10L) returns 2.\n    public static long count_exact_review_budget_plans(long[] durations, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_exact_review_budget_plans(new long[]{2L, 3L, 5L, 7L}, 10L) returns 2.\n    public static long count_exact_review_budget_plans(long[] durations, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_exact_review_budget_plans(vec![2, 3, 5, 7], 10) returns 2.\nfn count_exact_review_budget_plans(durations: Vec<i64>, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.\nfunction count_exact_review_budget_plans(durations, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.\nfunction count_exact_review_budget_plans(durations: number[], target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        10
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_exact_review_budget_plans(std::vector<long long>{2, 3, 5, 7}, 10);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_exact_review_budget_plans([]int{2, 3, 5, 7}, 10)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_exact_review_budget_plans(new long[]{2L, 3L, 5L, 7L}, 10L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_exact_review_budget_plans(new long[]{2L, 3L, 5L, 7L}, 10L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_exact_review_budget_plans(vec![2, 3, 5, 7], 10); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A plan is based on item indices, so equal durations still represent separate choices.",
+    "Track how many ways each total can be made after processing a prefix of the items.",
+    "When using one table, update target totals from high to low so one item is not counted twice."
+  ],
+  "followups": [
+    "How would you recover one valid subset instead of just the count?",
+    "What changes if each item can be chosen unlimited times?",
+    "How would the constraints change your approach if target could be 1,000,000,000?"
+  ]
+}

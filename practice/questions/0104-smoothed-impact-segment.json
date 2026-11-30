@@ -1,0 +1,91 @@
+{
+  "id": "0104-smoothed-impact-segment",
+  "title": "Smoothed Impact Segment",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "one-dimensional-dp",
+    "state-compression",
+    "optional-deletion"
+  ],
+  "description": "The list `impacts` contains impact scores in time order. Choose a nonempty sequence of consecutive scores. You may delete one score from the sequence, provided at least one score remains. Return the largest possible sum of the remaining scores. You may keep every score in your chosen sequence.",
+  "constraints": [
+    "1 <= len(impacts) <= 100000",
+    "-1000000000 <= impacts[i] <= 1000000000",
+    "At most one element may be removed from the chosen contiguous segment.",
+    "The final selected values after the optional removal must be non-empty."
+  ],
+  "examples": [
+    {
+      "input": "impacts=[4, -7, 3, 2, -9, 1]",
+      "output": "9",
+      "explanation": "Choose the first four scores and drop −7. The remaining scores sum to 4 + 3 + 2 = 9."
+    }
+  ],
+  "entrypoint": "max_smoothed_impact",
+  "params": [
+    {
+      "name": "impacts",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_smoothed_impact(impacts: list[int]) -> int:\n    'max_smoothed_impact([4, -7, 3, 2, -9, 1]) returns 9.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_smoothed_impact(std::vector<long long>{4, -7, 3, 2, -9, 1}) returns 9.\nlong long max_smoothed_impact(std::vector<long long> impacts) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_smoothed_impact([]int{4, -7, 3, 2, -9, 1}) returns 9.\nfunc max_smoothed_impact(impacts []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}) returns 9.\n    public static long max_smoothed_impact(long[] impacts) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}) returns 9.\n    public static long max_smoothed_impact(long[] impacts) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_smoothed_impact(vec![4, -7, 3, 2, -9, 1]) returns 9.\nfn max_smoothed_impact(impacts: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_smoothed_impact([4, -7, 3, 2, -9, 1]) returns 9.\nfunction max_smoothed_impact(impacts) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_smoothed_impact([4, -7, 3, 2, -9, 1]) returns 9.\nfunction max_smoothed_impact(impacts: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          -7,
+          3,
+          2,
+          -9,
+          1
+        ]
+      ],
+      "expected": 9
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_smoothed_impact(std::vector<long long>{4, -7, 3, 2, -9, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_smoothed_impact([]int{4, -7, 3, 2, -9, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_smoothed_impact(vec![4, -7, 3, 2, -9, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The usual maximum-subarray state is not enough because you also need to know whether the deletion has been used.",
+    "For each position, keep a best sum ending here with no deletion and another best sum ending here after one deletion.",
+    "Be careful that deleting the only chosen element is not allowed."
+  ],
+  "followups": [
+    "How would the recurrence change if up to two elements could be removed?",
+    "How would you return the segment boundaries and the removed index?",
+    "Why is a greedy remove-the-smallest-negative rule insufficient?"
+  ]
+}

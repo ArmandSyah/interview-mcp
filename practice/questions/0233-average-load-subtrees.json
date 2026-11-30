@@ -1,0 +1,98 @@
+{
+  "id": "0233-average-load-subtrees",
+  "title": "Average Load Subtrees",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "binary-tree",
+    "depth-first-search",
+    "postorder-aggregation",
+    "subtree-summary",
+    "integer-comparison"
+  ],
+  "description": "The list `level_order` stores a binary tree with root position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`. Missing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`. Return the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each entry is None or an integer between -1000000 and 1000000.",
+    "minimum_average is an integer between -1000000 and 1000000.",
+    "Positions whose parent chain is missing are ignored because they are not reachable tree nodes."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
+      "output": "3",
+      "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+    }
+  ],
+  "entrypoint": "count_average_load_subtrees",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    },
+    {
+      "name": "minimum_average",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_average_load_subtrees(level_order: list[int | None], minimum_average: int) -> int:\n    'count_average_load_subtrees([5, 3, 8, 2, 4, None, 10], 5) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// count_average_load_subtrees(std::vector<std::optional<long long>>{5, 3, 8, 2, 4, std::nullopt, 10}, 5) returns 3.\nlong long count_average_load_subtrees(std::vector<std::optional<long long>> level_order, long long minimum_average) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_average_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 10; return &v }()}, 5) returns 3.\nfunc count_average_load_subtrees(level_order []*int, minimum_average int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_average_load_subtrees(new Long[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L) returns 3.\n    public static long count_average_load_subtrees(Long[] level_order, long minimum_average) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_average_load_subtrees(new long?[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L) returns 3.\n    public static long count_average_load_subtrees(long?[] level_order, long minimum_average) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_average_load_subtrees(vec![Some(5), Some(3), Some(8), Some(2), Some(4), None, Some(10)], 5) returns 3.\nfn count_average_load_subtrees(level_order: Vec<Option<i64>>, minimum_average: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_average_load_subtrees([5, 3, 8, 2, 4, null, 10], 5) returns 3.\nfunction count_average_load_subtrees(level_order, minimum_average) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_average_load_subtrees([5, 3, 8, 2, 4, null, 10], 5) returns 3.\nfunction count_average_load_subtrees(level_order: (number | null)[], minimum_average: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          3,
+          8,
+          2,
+          4,
+          null,
+          10
+        ],
+        5
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_average_load_subtrees(std::vector<std::optional<long long>>{5, 3, 8, 2, 4, std::nullopt, 10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_average_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 10; return &v }()}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_average_load_subtrees(new Long[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_average_load_subtrees(new long?[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_average_load_subtrees(vec![Some(5), Some(3), Some(8), Some(2), Some(4), None, Some(10)], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A node needs information from both children before its own subtree can be judged.",
+    "Store the two quantities that define an average without doing division.",
+    "Treat missing level-order positions as absent nodes, not zero-load nodes."
+  ],
+  "followups": [
+    "How would the implementation change if the function received a TreeNode root directly?",
+    "How would you list the qualifying node values in level-order with deterministic ties?",
+    "What changes if minimum_average can be a rational value instead of an integer?"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "0315-rolling-top-score-sums",
+  "title": "Rolling Top Score Sums",
+  "difficulty": "Hard",
+  "topics": [
+    "heap",
+    "sliding-window",
+    "lazy-deletion",
+    "heap-priority-queue",
+    "top-k-maintenance",
+    "indexed-window"
+  ],
+  "description": "For each consecutive window of `window_size` entries in `values`, sum its largest `top_count` entries. Count repeated values once per occurrence. Include negative values if they rank among the chosen entries. Return the sums in order of window start, beginning at index 0.",
+  "constraints": [
+    "1 <= len(values) <= 100000",
+    "-1000000000 <= values[i] <= 1000000000",
+    "1 <= top_count <= window_size <= len(values)",
+    "Duplicate occurrences are ranked separately"
+  ],
+  "examples": [
+    {
+      "input": "values=[1,5,2,4], window_size=3, top_count=2",
+      "output": "[7,9]",
+      "explanation": "The first window contributes 5+2 and the second contributes 5+4."
+    }
+  ],
+  "entrypoint": "rolling_top_score_sums",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "window_size",
+      "type": "int"
+    },
+    {
+      "name": "top_count",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def rolling_top_score_sums(values: list[int], window_size: int, top_count: int) -> list[int]:\n    'rolling_top_score_sums([1, 5, 2, 4], 3, 2) returns [7, 9].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// rolling_top_score_sums(std::vector<long long>{1, 5, 2, 4}, 3, 2) returns [7, 9].\nstd::vector<long long> rolling_top_score_sums(std::vector<long long> values, long long window_size, long long top_count) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// rolling_top_score_sums([]int{1, 5, 2, 4}, 3, 2) returns [7, 9].\nfunc rolling_top_score_sums(values []int, window_size int, top_count int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // rolling_top_score_sums(new long[]{1L, 5L, 2L, 4L}, 3L, 2L) returns [7, 9].\n    public static long[] rolling_top_score_sums(long[] values, long window_size, long top_count) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // rolling_top_score_sums(new long[]{1L, 5L, 2L, 4L}, 3L, 2L) returns [7, 9].\n    public static long[] rolling_top_score_sums(long[] values, long window_size, long top_count) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// rolling_top_score_sums(vec![1, 5, 2, 4], 3, 2) returns [7, 9].\nfn rolling_top_score_sums(values: Vec<i64>, window_size: i64, top_count: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// rolling_top_score_sums([1, 5, 2, 4], 3, 2) returns [7, 9].\nfunction rolling_top_score_sums(values, window_size, top_count) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// rolling_top_score_sums([1, 5, 2, 4], 3, 2) returns [7, 9].\nfunction rolling_top_score_sums(values: number[], window_size: number, top_count: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          2,
+          4
+        ],
+        3,
+        2
+      ],
+      "expected": [
+        7,
+        9
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = rolling_top_score_sums(std::vector<long long>{1, 5, 2, 4}, 3, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := rolling_top_score_sums([]int{1, 5, 2, 4}, 3, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.rolling_top_score_sums(new long[]{1L, 5L, 2L, 4L}, 3L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.rolling_top_score_sums(new long[]{1L, 5L, 2L, 4L}, 3L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = rolling_top_score_sums(vec![1, 5, 2, 4], 3, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Separate each window into the chosen largest occurrences and the remaining occurrences.",
+    "Use indices in heap entries so duplicates can expire independently.",
+    "Maintain the chosen side's size, boundary ordering, and running sum after every arrival and expiration."
+  ],
+  "followups": [
+    "Which invariants make the selected running sum trustworthy?",
+    "How can indexed lazy deletion distinguish equal values across window positions?",
+    "What alternative would you prefer in a language with an ordered multiset?"
+  ]
+}

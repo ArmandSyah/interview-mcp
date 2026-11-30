@@ -1,0 +1,165 @@
+{
+  "id": "0015-delivery-hold-clusters",
+  "diagram": {
+    "caption": "Hold dates and the resulting clusters",
+    "alt": "Holds A and B form one cluster from day 1 through day 6. Day 4 is in the cluster gap. Hold C forms a second cluster on days 11 and 12."
+  },
+  "title": "Delivery Hold Clusters",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sorting",
+    "intervals",
+    "interval-merge",
+    "gap-threshold"
+  ],
+  "description": "A logistics system records delivery holds as [start_day, end_day] ranges. Each range includes its start and end days.\n\nTwo holds are in the same cluster if their ranges have overlap. For holds without overlap, the gap is the distance from end_day of one hold to start_day of the subsequent hold. If the gap is at most grace_days, the holds are in the same cluster. If two clusters contain the same hold, they are one cluster.\n\nReturn a range for each cluster. Use the minimum start day and the maximum end day of the holds in the cluster. Put each cluster after clusters with smaller start_day values.",
+  "constraints": [
+    "0 <= len(holds) <= 100000",
+    "Each hold is [start_day, end_day] with start_day <= end_day.",
+    "0 <= grace_days <= 1000000000",
+    "Two holds without overlap are [a, b] and [c, d], with b < c. Their gap is c - b."
+  ],
+  "examples": [
+    {
+      "input": "holds=[[1,3],[5,6],[11,12]], grace_days=2",
+      "output": "[[1,6],[11,12]]",
+      "explanation": "The gap from day 3 to day 5 is 2 days. The first two holds are in one cluster."
+    },
+    {
+      "input": "holds=[[9,9],[1,8],[3,4],[11,11]], grace_days=1",
+      "output": "[[1, 9], [11, 11]]",
+      "explanation": "The range [1,8] contains [3,4]. Its end stays at 8. The gap to day 9 is 1, and the gap from day 9 to day 11 is 2."
+    },
+    {
+      "input": "holds=[], grace_days=3",
+      "output": "[]",
+      "explanation": "With no holds, there are no clusters to return."
+    }
+  ],
+  "entrypoint": "merge_delivery_holds",
+  "params": [
+    {
+      "name": "holds",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "grace_days",
+      "type": "int"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def merge_delivery_holds(holds: list[list[int]], grace_days: int) -> list[list[int]]:\n    \"\"\"Example call and expected return.\n\n    >>> merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2)\n    [[1, 6], [11, 12]]\n    \"\"\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2) returns [[1, 6], [11, 12]].\nstd::vector<std::vector<long long>> merge_delivery_holds(std::vector<std::vector<long long>> holds, long long grace_days) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2) returns [[1, 6], [11, 12]].\nfunc merge_delivery_holds(holds [][]int, grace_days int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2) returns [[1, 6], [11, 12]].\nfn merge_delivery_holds(holds: Vec<Vec<i64>>, grace_days: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds, grace_days) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds: number[][], grace_days: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            11,
+            12
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        [
+          1,
+          6
+        ],
+        [
+          11,
+          12
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            9,
+            9
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            11,
+            11
+          ]
+        ],
+        1
+      ],
+      "expected": [
+        [
+          1,
+          9
+        ],
+        [
+          11,
+          11
+        ]
+      ]
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": []
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{9, 9}, std::vector<long long>{1, 8}, std::vector<long long>{3, 4}, std::vector<long long>{11, 11}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{9, 9}, []int{1, 8}, []int{3, 4}, []int{11, 11}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![9, 9], vec![1, 8], vec![3, 4], vec![11, 11]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Nearby holds can belong together even when they do not overlap.",
+    "After sorting, compare the next hold with the current active cluster.",
+    "Remember that threshold-based connections can chain through several holds."
+  ],
+  "followups": [
+    "How can you keep clusters correct when the system gets one new hold at a time?",
+    "How can you keep the input hold IDs in each cluster?",
+    "How can you change the system if each delivery region has a different grace_days value?"
+  ]
+}

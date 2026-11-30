@@ -1,0 +1,106 @@
+{
+  "id": "0359-rotated-square-count",
+  "title": "Rotated Square Count",
+  "difficulty": "Medium",
+  "topics": [
+    "math",
+    "geometry",
+    "hash-set",
+    "diagonal-enumeration",
+    "integer-parity",
+    "point-hashing"
+  ],
+  "description": "Each entry in `points` gives the integer coordinates `[x, y]` of a distinct point. Return the number of different sets of four points that form a square with positive side length. Count each square once, regardless of vertex order or orientation. If fewer than four points are available, return 0.",
+  "constraints": [
+    "1 <= points.length <= 2000",
+    "Every point has two integer coordinates between -10^9 and 10^9",
+    "All input points are distinct",
+    "The number of squares fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "points=[[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]",
+      "output": "1",
+      "explanation": "The four points around the origin form one square rotated by 45 degrees. The extra point participates in none."
+    }
+  ],
+  "entrypoint": "count_rotated_squares",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_rotated_squares(points: list[list[int]]) -> int:\n    'count_rotated_squares([[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_rotated_squares(std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}, std::vector<long long>{0, -1}, std::vector<long long>{-1, 0}, std::vector<long long>{4, 4}}) returns 1.\nlong long count_rotated_squares(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_rotated_squares([][]int{[]int{0, 1}, []int{1, 0}, []int{0, -1}, []int{-1, 0}, []int{4, 4}}) returns 1.\nfunc count_rotated_squares(points [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_rotated_squares(new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{0L, -1L}, new long[]{-1L, 0L}, new long[]{4L, 4L}}) returns 1.\n    public static long count_rotated_squares(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_rotated_squares(new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{0L, -1L}, new long[]{-1L, 0L}, new long[]{4L, 4L}}) returns 1.\n    public static long count_rotated_squares(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_rotated_squares(vec![vec![0, 1], vec![1, 0], vec![0, -1], vec![-1, 0], vec![4, 4]]) returns 1.\nfn count_rotated_squares(points: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_rotated_squares([[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]) returns 1.\nfunction count_rotated_squares(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_rotated_squares([[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]) returns 1.\nfunction count_rotated_squares(points: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_rotated_squares(std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}, std::vector<long long>{0, -1}, std::vector<long long>{-1, 0}, std::vector<long long>{4, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_rotated_squares([][]int{[]int{0, 1}, []int{1, 0}, []int{0, -1}, []int{-1, 0}, []int{4, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_rotated_squares(new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{0L, -1L}, new long[]{-1L, 0L}, new long[]{4L, 4L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_rotated_squares(new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{0L, -1L}, new long[]{-1L, 0L}, new long[]{4L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_rotated_squares(vec![vec![0, 1], vec![1, 0], vec![0, -1], vec![-1, 0], vec![4, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A pair of opposite vertices determines a square uniquely.",
+    "Use the diagonal midpoint and a quarter-turn of the diagonal vector to reconstruct the other vertices.",
+    "Keep doubled coordinates until parity proves that both reconstructed vertices are integral."
+  ],
+  "followups": [
+    "How would the complexity change if the coordinate grid were small and dense?",
+    "How could the actual vertex sets be listed in a deterministic order?",
+    "What changes if duplicate input points are permitted but represent the same geometric location?"
+  ]
+}

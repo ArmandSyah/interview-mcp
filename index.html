@@ -3,44 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Download Interview Workbench for local coding and system design practice.">
-<title>Download Interview Workbench</title>
+<meta name="description" content="Try a coding interview question, run its examples, or sketch a system design. Return to your draft in the same browser, or download the desktop app.">
+<meta property="og:title" content="Interview Workbench · Coding and system design practice">
+<meta property="og:description" content="Run a worked example, sketch a design, and return to your saved draft. Try a question in your browser without an account.">
+<meta property="og:image" content="https://armandsyah.github.io/interview-mcp/demos/coding-example.png">
+<meta property="og:image:alt" content="Python code beside the interview question and its example result">
+<title>Interview Workbench · Coding and system design practice</title>
+<link rel="stylesheet" href="appearance.css">
+<script src="appearance.js"></script>
 <style>
 * { box-sizing: border-box }
-body { margin: 0; color: #132c36; background: #f4f8fa; font: 1.05rem/1.6 Inter,system-ui,sans-serif }
+body { margin: 0; color: var(--text); background: var(--canvas); font: 1rem/1.55 var(--ui-font) }
 main,header,footer { max-width: 76rem; margin: auto; padding: 1.5rem clamp(1.2rem,4vw,3rem) }
 header,footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap }
-header { border-bottom: 1px solid #c5d5dc }
-.brand { font-weight: 750 }
-.brand b { color: #076b79; margin-right: .5rem; font-family: monospace }
+header { border-bottom: 1px solid var(--separator) }
+.brand { font-weight: 600 }
+.brand b { color: var(--link); margin-right: .5rem; font-family: var(--editor-font) }
 .hero { padding: clamp(2.5rem,7vw,6rem) 0 2rem; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem }
-h1 { font-size: clamp(2.7rem,6vw,5rem); line-height: 1; letter-spacing: -.065em; margin: .5rem 0 1.4rem }
+h1 { font-size: clamp(2.4rem,5vw,4.25rem); line-height: 1; font-weight: 600; letter-spacing: -.025em; margin: .5rem 0 1.4rem }
 p { max-width: 45rem }
-.meta { color: #38616c; font: .95rem/1.5 monospace }
+.meta { color: var(--secondary); font: .875rem/1.5 var(--ui-font) }
 figure { margin: 0 }
 img { width: 100%; border-radius: .55rem; box-shadow: 0 10px 38px #15334024 }
 figcaption { margin-top: .5rem; font-size: .9rem }
-a { color: #035d70; text-underline-offset: .2em }
-a:focus-visible { outline: 3px solid #ac4d13; outline-offset: 4px }
+a { color: var(--link); text-underline-offset: .2em }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 4px }
 .platforms { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem }
-article { padding: 1.5rem; background: white; border: 1px solid #c7d6dc; border-radius: .65rem }
+.demos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: 1.5rem; margin-bottom: 3rem }
+.demos img { display: block; height: auto; background: var(--panel) }
+.demos h3 { margin: .85rem 0 .35rem }
+.demos p { margin-top: .3rem }
+article { padding: 1.5rem; background: var(--panel); border: 1px solid var(--separator); border-radius: .65rem }
 h2,h3 { line-height: 1.2 } h3 { font-size: 1.35rem; margin-top: 0 }
-.button { display: inline-block; color: white; background: #075967; border-radius: .35rem; padding: .65rem 1rem; font-weight: 650; text-decoration: none }
-.button:hover { background: #093d48 }
-footer { border-top: 1px solid #c5d5dc; margin-top: 2rem }
+.button { display: inline-block; color: var(--on-action); background: var(--action); border-radius: .35rem; padding: .65rem 1rem; font-weight: 650; text-decoration: none }
+.button:hover { background: var(--action-hover) }
+footer { border-top: 1px solid var(--separator); margin-top: 2rem }
 @media(max-width:48rem) { .hero,.platforms { grid-template-columns: 1fr } }
+header nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
 </style>
 </head>
 <body>
-<header><span class="brand"><b aria-hidden="true">[w]</b> Interview Workbench</span><a href="https://github.com/ArmandSyah/interview-mcp">Source code</a></header>
+<header><span class="brand"><b aria-hidden="true">[w]</b> Interview Workbench</span><nav aria-label="Site"><a href="#demos">Demos</a><a href="#downloads">Downloads</a><a href="https://github.com/ArmandSyah/interview-mcp">Source code</a><workbench-appearance></workbench-appearance></nav></header>
 <main>
-<section class="hero"><div><span class="meta">Browser practice and desktop downloads</span>
+<section class="hero"><div>
 <h1>Practice coding and system design.</h1>
-<p><a class="button" href="practice/">Practice coding</a> &nbsp; <a href="practice/design/">Open the design studio</a></p>
-<p>Choose from eight coding languages, run worked examples, and resume your draft on this device.</p>
-<p>Work through interview problems in a code editor, sketch designs on a whiteboard, and return to your saved drafts. Practice locally without an account.</p>
-</div><figure><a href="coding-workbench.png"><img src="coding-workbench.png" alt="Interview Workbench with the problem explorer, code editor, and coaching panel open"></a><figcaption>The coding workspace</figcaption></figure></section>
-<h2>Download Interview Workbench</h2>
+<p>Run a worked example and see where your code differs. Sketch a design and save the reason for a decision. The browser keeps your drafts on this device.</p>
+<p><a class="button" href="practice/#0015-delivery-hold-clusters/python">Try a coding question</a> &nbsp; <a href="practice/design/#design-link-aliases">Try a system design</a></p>
+<p class="meta"><a href="practice/">Browse 370 coding questions</a> · <a href="practice/design/">Explore five design briefs</a></p>
+</div><figure><a href="coding-workbench.png"><img src="coding-workbench.png" alt="Desktop app with the question explorer, code editor, and coach panel open"></a><figcaption>The desktop workspace in the 370-question build under test</figcaption></figure></section>
+<section aria-labelledby="demos"><h2 id="demos">Watch a practice session</h2>
+<div class="demos">
+<div><a href="demos/#coding"><img loading="lazy" src="demos/coding-example.png" alt="Watch the coding demo"></a>
+<h3>Find a missed reading</h3><p>A Python draft returns 3 instead of 7. Follow the failed example, the change to the loop, and the saved result.</p>
+<a href="demos/#coding">Play the coding demo</a> · <a href="demos/coding-example.gif">Open GIF</a></div>
+<div><a href="demos/#design"><img loading="lazy" src="demos/design-checkpoint.png" alt="Watch the system design demo"></a>
+<h3>Save a design checkpoint</h3><p>Follow a link request through a diagram, read the tradeoff, and reopen the saved checkpoint.</p>
+<a href="demos/#design">Play the design demo</a> · <a href="demos/design-checkpoint.gif">Open GIF</a></div>
+</div></section>
+<h2 id="downloads">Download Interview Workbench</h2>
+<p id="desktop-catalog-status">The current desktop downloads contain five coding questions. All 370 questions are available in the browser.</p>
 <div class="platforms">
 <article><h3>Windows x64</h3><p>Extract the ZIP file and open the setup program. Windows may show an unknown publisher because the installer is unsigned.</p>
 <a class="button" href="https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-preview.a0e8c9a/interview-workbench-windows-x64-a0e8c9a.zip">Download for Windows</a></article>
@@ -52,6 +74,5 @@ footer { border-top: 1px solid #c5d5dc; margin-top: 2rem }
 <a class="button" href="https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-preview.b69c5ef/Interview-Workbench-macOS-x64.dmg">Download for Mac (Intel)</a></article>
 </div><p>On your Mac, choose Apple menu &gt; About This Mac. Choose Apple silicon for an M-series chip or Intel for an Intel processor.</p><p>These Mac previews have ad hoc signatures. Apple has not notarized them, so macOS may block the first launch. <a href="https://support.apple.com/en-us/102445">Apple’s guide to opening downloaded apps</a>.</p><p>The new Windows and Linux previews support eight coding languages. The macOS downloads use an earlier Python desktop build. Desktop code execution requires Docker. Browser practice works without it.</p>
 <p class="meta">Windows and Linux build a0e8c9a · Mac build <a href="https://github.com/ArmandSyah/interview-mcp/actions/runs/45832785924">c2f4160</a> · <a href="https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.a0e8c9a">Release notes and checksums</a> · <a href="downloads.json">Package details</a></p>
-<details><summary>Watch the practice demos</summary><p><a href="agent-workflow.gif">Coding practice</a> shows a draft and a hint from a scripted coach.</p><p><a href="offline-design.gif">System design practice</a> shows a whiteboard and a saved checkpoint with AI off.</p></details>
 </main><footer><span>Interview Workbench</span><a href="https://github.com/ArmandSyah/interview-mcp/issues">Report an issue</a></footer>
 </body></html>

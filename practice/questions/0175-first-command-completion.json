@@ -1,0 +1,104 @@
+{
+  "id": "0175-first-command-completion",
+  "title": "First Command Completion",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "prefix",
+    "lexicographic-best",
+    "prefix-query"
+  ],
+  "description": "The list `commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix. Return the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect.",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "0 <= len(prefixes) <= 100000",
+    "Each command and prefix contains only lowercase English letters.",
+    "The total length of all commands and prefixes is at most 300000."
+  ],
+  "examples": [
+    {
+      "input": "commands=[\"deploy\", \"delete\", \"debug\", \"describe\"], prefixes=[\"de\", \"deb\", \"des\", \"x\"]",
+      "output": "[\"debug\", \"debug\", \"describe\", \"\"]",
+      "explanation": "For prefix \"de\", \"debug\" is lexicographically smallest among all matching commands."
+    }
+  ],
+  "entrypoint": "first_command_completions",
+  "params": [
+    {
+      "name": "commands",
+      "type": "list[str]"
+    },
+    {
+      "name": "prefixes",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[str]",
+  "starters": {
+    "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.best: str | None = None\n\ndef first_command_completions(commands: list[str], prefixes: list[str]) -> list[str]:\n    \"first_command_completions(['deploy', 'delete', 'debug', 'describe'], ['de', 'deb', 'des', 'x']) returns ['debug', 'debug', 'describe', ''].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_command_completions(std::vector<std::string>{\"deploy\", \"delete\", \"debug\", \"describe\"}, std::vector<std::string>{\"de\", \"deb\", \"des\", \"x\"}) returns [\"debug\", \"debug\", \"describe\", \"\"].\nstd::vector<std::string> first_command_completions(std::vector<std::string> commands, std::vector<std::string> prefixes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_command_completions([]string{\"deploy\", \"delete\", \"debug\", \"describe\"}, []string{\"de\", \"deb\", \"des\", \"x\"}) returns [\"debug\", \"debug\", \"describe\", \"\"].\nfunc first_command_completions(commands []string, prefixes []string) []string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_command_completions(new String[]{\"deploy\", \"delete\", \"debug\", \"describe\"}, new String[]{\"de\", \"deb\", \"des\", \"x\"}) returns [\"debug\", \"debug\", \"describe\", \"\"].\n    public static String[] first_command_completions(String[] commands, String[] prefixes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_command_completions(new string[]{\"deploy\", \"delete\", \"debug\", \"describe\"}, new string[]{\"de\", \"deb\", \"des\", \"x\"}) returns [\"debug\", \"debug\", \"describe\", \"\"].\n    public static string[] first_command_completions(string[] commands, string[] prefixes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_command_completions(vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"debug\"), String::from(\"describe\")], vec![String::from(\"de\"), String::from(\"deb\"), String::from(\"des\"), String::from(\"x\")]) returns [\"debug\", \"debug\", \"describe\", \"\"].\nfn first_command_completions(commands: Vec<String>, prefixes: Vec<String>) -> Vec<String> {\n    todo!()\n}\n",
+    "javascript": "// first_command_completions([\"deploy\", \"delete\", \"debug\", \"describe\"], [\"de\", \"deb\", \"des\", \"x\"]) returns [\"debug\", \"debug\", \"describe\", \"\"].\nfunction first_command_completions(commands, prefixes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_command_completions([\"deploy\", \"delete\", \"debug\", \"describe\"], [\"de\", \"deb\", \"des\", \"x\"]) returns [\"debug\", \"debug\", \"describe\", \"\"].\nfunction first_command_completions(commands: string[], prefixes: string[]): string[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "deploy",
+          "delete",
+          "debug",
+          "describe"
+        ],
+        [
+          "de",
+          "deb",
+          "des",
+          "x"
+        ]
+      ],
+      "expected": [
+        "debug",
+        "debug",
+        "describe",
+        ""
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_command_completions(std::vector<std::string>{\"deploy\", \"delete\", \"debug\", \"describe\"}, std::vector<std::string>{\"de\", \"deb\", \"des\", \"x\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_command_completions([]string{\"deploy\", \"delete\", \"debug\", \"describe\"}, []string{\"de\", \"deb\", \"des\", \"x\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.first_command_completions(new String[]{\"deploy\", \"delete\", \"debug\", \"describe\"}, new String[]{\"de\", \"deb\", \"des\", \"x\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_command_completions(new string[]{\"deploy\", \"delete\", \"debug\", \"describe\"}, new string[]{\"de\", \"deb\", \"des\", \"x\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = first_command_completions(vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"debug\"), String::from(\"describe\")], vec![String::from(\"de\"), String::from(\"deb\"), String::from(\"des\"), String::from(\"x\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Each prefix query needs the best command below one prefix node.",
+    "Store a lexicographic best value while inserting commands into the trie.",
+    "An empty prefix can be answered from metadata stored at the root."
+  ],
+  "followups": [
+    "How would you support deleting commands from the catalog?",
+    "What changes if each query asks for the first three completions?",
+    "How would uppercase letters or locale-specific ordering affect the trie metadata?"
+  ]
+}

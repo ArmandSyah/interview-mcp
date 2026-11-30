@@ -1,0 +1,93 @@
+{
+  "id": "0020-unpaired-device-codes",
+  "title": "Unpaired Device Codes",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "array",
+    "xor-partition",
+    "constant-extra-space"
+  ],
+  "description": "The list `codes` contains exactly two device codes that each occur once. Every other code occurs twice. Return the two codes that occur once, in increasing order. Use constant extra space beyond the result.",
+  "constraints": [
+    "2 <= len(codes) <= 200000",
+    "Exactly two distinct values appear once.",
+    "Every other value appears exactly twice.",
+    "Codes are integers between -1000000000 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "codes=[5,1,2,1,3,2]",
+      "output": "[3, 5]",
+      "explanation": "Codes 3 and 5 are the only values without matching pairs."
+    }
+  ],
+  "entrypoint": "find_unpaired_device_codes",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def find_unpaired_device_codes(codes: list[int]) -> list[int]:\n    'find_unpaired_device_codes([5, 1, 2, 1, 3, 2]) returns [3, 5].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// find_unpaired_device_codes(std::vector<long long>{5, 1, 2, 1, 3, 2}) returns [3, 5].\nstd::vector<long long> find_unpaired_device_codes(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// find_unpaired_device_codes([]int{5, 1, 2, 1, 3, 2}) returns [3, 5].\nfunc find_unpaired_device_codes(codes []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // find_unpaired_device_codes(new long[]{5L, 1L, 2L, 1L, 3L, 2L}) returns [3, 5].\n    public static long[] find_unpaired_device_codes(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // find_unpaired_device_codes(new long[]{5L, 1L, 2L, 1L, 3L, 2L}) returns [3, 5].\n    public static long[] find_unpaired_device_codes(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// find_unpaired_device_codes(vec![5, 1, 2, 1, 3, 2]) returns [3, 5].\nfn find_unpaired_device_codes(codes: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// find_unpaired_device_codes([5, 1, 2, 1, 3, 2]) returns [3, 5].\nfunction find_unpaired_device_codes(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// find_unpaired_device_codes([5, 1, 2, 1, 3, 2]) returns [3, 5].\nfunction find_unpaired_device_codes(codes: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          1,
+          2,
+          1,
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        3,
+        5
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_unpaired_device_codes(std::vector<long long>{5, 1, 2, 1, 3, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := find_unpaired_device_codes([]int{5, 1, 2, 1, 3, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_unpaired_device_codes(new long[]{5L, 1L, 2L, 1L, 3L, 2L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_unpaired_device_codes(new long[]{5L, 1L, 2L, 1L, 3L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = find_unpaired_device_codes(vec![5, 1, 2, 1, 3, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Pairs can cancel each other under a bitwise operation that is its own inverse.",
+    "After all pairs cancel, the remaining combined value tells you where the two answers differ.",
+    "Use one differing bit to separate the input into two groups that each contain one unpaired code."
+  ],
+  "followups": [
+    "How would the approach change if every paired value appeared three times instead?",
+    "How would you handle a streaming version with bounded memory?",
+    "Why does bitwise exclusive OR cancel two equal codes even when both codes are negative?"
+  ]
+}

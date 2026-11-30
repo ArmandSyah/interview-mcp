@@ -1,0 +1,95 @@
+{
+  "id": "0313-bounded-binary-run-repair",
+  "title": "Bounded Binary Run Repair",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "strings",
+    "prefix-sums",
+    "1d-dynamic-programming",
+    "block-partition",
+    "mismatch-cost"
+  ],
+  "description": "A run in `bits` is a maximal group of consecutive copies of the same bit. You may flip any one character from 0 to 1 or from 1 to 0 in one operation. Keep the string length fixed. Return the fewest flips that put every run length between `min_run` and `max_run`, inclusive. The empty string needs `0` flips. If no repair is possible, return `-1`.",
+  "constraints": [
+    "0 <= len(bits) <= 5000",
+    "bits contains only the characters 0 and 1",
+    "1 <= min_run <= max_run <= 50",
+    "A repaired string must keep the original length"
+  ],
+  "examples": [
+    {
+      "input": "bits=\"000000\", min_run=2, max_run=3",
+      "output": "2",
+      "explanation": "Changing the middle pair gives 001100, whose three runs all have length two."
+    }
+  ],
+  "entrypoint": "minimum_bounded_binary_run_flips",
+  "params": [
+    {
+      "name": "bits",
+      "type": "str"
+    },
+    {
+      "name": "min_run",
+      "type": "int"
+    },
+    {
+      "name": "max_run",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_bounded_binary_run_flips(bits: str, min_run: int, max_run: int) -> int:\n    \"minimum_bounded_binary_run_flips('000000', 2, 3) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_bounded_binary_run_flips(\"000000\", 2, 3) returns 2.\nlong long minimum_bounded_binary_run_flips(std::string bits, long long min_run, long long max_run) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_bounded_binary_run_flips(\"000000\", 2, 3) returns 2.\nfunc minimum_bounded_binary_run_flips(bits string, min_run int, max_run int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_bounded_binary_run_flips(\"000000\", 2L, 3L) returns 2.\n    public static long minimum_bounded_binary_run_flips(String bits, long min_run, long max_run) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_bounded_binary_run_flips(\"000000\", 2L, 3L) returns 2.\n    public static long minimum_bounded_binary_run_flips(string bits, long min_run, long max_run) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_bounded_binary_run_flips(String::from(\"000000\"), 2, 3) returns 2.\nfn minimum_bounded_binary_run_flips(bits: String, min_run: i64, max_run: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_bounded_binary_run_flips(\"000000\", 2, 3) returns 2.\nfunction minimum_bounded_binary_run_flips(bits, min_run, max_run) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_bounded_binary_run_flips(\"000000\", 2, 3) returns 2.\nfunction minimum_bounded_binary_run_flips(bits: string, min_run: number, max_run: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "000000",
+        2,
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_bounded_binary_run_flips(\"000000\", 2, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_bounded_binary_run_flips(\"000000\", 2, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_bounded_binary_run_flips(\"000000\", 2L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_bounded_binary_run_flips(\"000000\", 2L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_bounded_binary_run_flips(String::from(\"000000\"), 2, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Describe a valid repaired string by the lengths and bits of its maximal runs.",
+    "Prefix mismatch totals make the flip cost of one all-equal block available immediately.",
+    "A completed zero block can only follow a completed one block, and each candidate block length lies inside the stated bounds."
+  ],
+  "followups": [
+    "Why do transitions need only the opposite ending bit?",
+    "How would unequal flip costs per position change the prefix preprocessing?",
+    "When could the run-length transition be optimized with a sliding minimum?"
+  ]
+}

@@ -14,18 +14,17 @@
 }
 .brief-card:hover,
 .brief-card:focus-visible {
-  border-color: var(--purple);
+  border-color: var(--link);
 }
 .brief-card h2 {
   font:
-    400 1.7rem/1.15 Georgia,
-    serif;
+    600 1.7rem/1.15 var(--ui-font);
   margin: 0;
-  color: #f1e9dd;
+  color: var(--heading);
 }
 .brief-card .open {
   margin-top: auto;
-  color: var(--purple);
+  color: var(--link);
   font-weight: 600;
 }
 .brief-card p,
@@ -47,9 +46,8 @@
 }
 .studio h2 {
   font:
-    400 1.65rem/1.3 Georgia,
-    serif;
-  color: #f1e9dd;
+    600 1.65rem/1.3 var(--ui-font);
+  color: var(--heading);
 }
 .studio h3 {
   font-size: 1rem;
@@ -82,8 +80,8 @@
 }
 .graph {
   margin: 0.9rem 0 1.15rem;
-  background-color: #171b21;
-  background-image: radial-gradient(#38414b 1px, transparent 1px);
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--separator) 1px, transparent 1px);
   background-size: 14px 14px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -108,7 +106,7 @@
     sans-serif;
 }
 .node-type {
-  fill: var(--mint);
+  fill: var(--positive);
   font: 11px var(--mono);
 }
 .studio details {
@@ -118,7 +116,7 @@
 }
 .studio summary {
   cursor: pointer;
-  color: var(--purple);
+  color: var(--link);
   font-weight: 600;
 }
 .edit-list {
@@ -154,7 +152,7 @@
 }
 .time {
   font: 0.8rem var(--mono);
-  color: var(--mint);
+  color: var(--positive);
 }
 .notice:empty {
   display: none;

@@ -1,0 +1,103 @@
+{
+  "id": "0100-review-route-counts",
+  "title": "Review Route Counts",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "2d-dp",
+    "grid-path-counting"
+  ],
+  "description": "In the rectangular `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down at each step. Count the routes to the bottom-right cell that use only open cells. Return that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route.",
+  "constraints": [
+    "0 <= len(grid) <= 300",
+    "0 <= len(grid[0]) <= 300 when the grid is non-empty.",
+    "All rows have the same length.",
+    "Each cell is either 0 or 1.",
+    "Routes may only move right or down."
+  ],
+  "examples": [
+    {
+      "input": "grid=[[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]",
+      "output": "6",
+      "explanation": "Four routes enter the last cell from its left neighbor. Two enter it from above."
+    }
+  ],
+  "entrypoint": "count_review_routes",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_review_routes(grid: list[list[int]]) -> int:\n    'count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_review_routes(std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 1, 0}, std::vector<long long>{0, 0, 0, 0}, std::vector<long long>{1, 0, 0, 0}}) returns 6.\nlong long count_review_routes(std::vector<std::vector<long long>> grid) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_review_routes([][]int{[]int{0, 0, 1, 0}, []int{0, 0, 0, 0}, []int{1, 0, 0, 0}}) returns 6.\nfunc count_review_routes(grid [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_review_routes(new long[][]{new long[]{0L, 0L, 1L, 0L}, new long[]{0L, 0L, 0L, 0L}, new long[]{1L, 0L, 0L, 0L}}) returns 6.\n    public static long count_review_routes(long[][] grid) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_review_routes(new long[][]{new long[]{0L, 0L, 1L, 0L}, new long[]{0L, 0L, 0L, 0L}, new long[]{1L, 0L, 0L, 0L}}) returns 6.\n    public static long count_review_routes(long[][] grid) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_review_routes(vec![vec![0, 0, 1, 0], vec![0, 0, 0, 0], vec![1, 0, 0, 0]]) returns 6.\nfn count_review_routes(grid: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.\nfunction count_review_routes(grid) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.\nfunction count_review_routes(grid: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_routes(std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 1, 0}, std::vector<long long>{0, 0, 0, 0}, std::vector<long long>{1, 0, 0, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_review_routes([][]int{[]int{0, 0, 1, 0}, []int{0, 0, 0, 0}, []int{1, 0, 0, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_routes(new long[][]{new long[]{0L, 0L, 1L, 0L}, new long[]{0L, 0L, 0L, 0L}, new long[]{1L, 0L, 0L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_routes(new long[][]{new long[]{0L, 0L, 1L, 0L}, new long[]{0L, 0L, 0L, 0L}, new long[]{1L, 0L, 0L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_review_routes(vec![vec![0, 0, 1, 0], vec![0, 0, 0, 0], vec![1, 0, 0, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on how many routes reach each cell, not on enumerating the route strings.",
+    "A blocked cell contributes no routes and cannot be passed through.",
+    "Each open cell combines the route counts from its top and left neighbors."
+  ],
+  "followups": [
+    "How would the solution change if diagonal moves were also allowed?",
+    "How would you count routes with exactly k turns?",
+    "How would you update the count after toggling one blocked cell?"
+  ]
+}

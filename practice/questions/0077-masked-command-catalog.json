@@ -1,0 +1,101 @@
+{
+  "id": "0077-masked-command-catalog",
+  "title": "Masked Command Catalog",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "wildcard-trie-dfs",
+    "prefix-tree-counting"
+  ],
+  "description": "The list `commands` contains unique lowercase command names. Each string in `patterns` contains lowercase letters and may contain `?`. A letter matches itself, and `?` matches exactly one letter. A pattern must match the entire command.\n\nReturn one count per pattern, in input order. Each count gives the number of matching commands. A pattern with no matches has count `0`. An empty pattern list gives `[]`.",
+  "constraints": [
+    "0 <= len(commands), len(patterns) <= 50000",
+    "1 <= len(command), len(pattern) <= 30",
+    "Commands contain lowercase English letters only and are unique",
+    "Patterns contain lowercase English letters and ? only"
+  ],
+  "examples": [
+    {
+      "input": "commands=[\"deploy\",\"debug\",\"delete\",\"status\"], patterns=[\"de????\",\"?????\",\"status\"]",
+      "output": "[2, 1, 1]",
+      "explanation": "The first mask matches deploy and delete. The second matches only debug because it has length five. The exact status mask matches status."
+    }
+  ],
+  "entrypoint": "count_mask_matches",
+  "params": [
+    {
+      "name": "commands",
+      "type": "list[str]"
+    },
+    {
+      "name": "patterns",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def count_mask_matches(commands: list[str], patterns: list[str]) -> list[int]:\n    \"count_mask_matches(['deploy', 'debug', 'delete', 'status'], ['de????', '?????', 'status']) returns [2, 1, 1].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_mask_matches(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"de????\", \"?????\", \"status\"}) returns [2, 1, 1].\nstd::vector<long long> count_mask_matches(std::vector<std::string> commands, std::vector<std::string> patterns) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_mask_matches([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"de????\", \"?????\", \"status\"}) returns [2, 1, 1].\nfunc count_mask_matches(commands []string, patterns []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_mask_matches(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"de????\", \"?????\", \"status\"}) returns [2, 1, 1].\n    public static long[] count_mask_matches(String[] commands, String[] patterns) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_mask_matches(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"de????\", \"?????\", \"status\"}) returns [2, 1, 1].\n    public static long[] count_mask_matches(string[] commands, string[] patterns) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_mask_matches(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"de????\"), String::from(\"?????\"), String::from(\"status\")]) returns [2, 1, 1].\nfn count_mask_matches(commands: Vec<String>, patterns: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// count_mask_matches([\"deploy\", \"debug\", \"delete\", \"status\"], [\"de????\", \"?????\", \"status\"]) returns [2, 1, 1].\nfunction count_mask_matches(commands, patterns) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_mask_matches([\"deploy\", \"debug\", \"delete\", \"status\"], [\"de????\", \"?????\", \"status\"]) returns [2, 1, 1].\nfunction count_mask_matches(commands: string[], patterns: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "deploy",
+          "debug",
+          "delete",
+          "status"
+        ],
+        [
+          "de????",
+          "?????",
+          "status"
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_mask_matches(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"de????\", \"?????\", \"status\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_mask_matches([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"de????\", \"?????\", \"status\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_mask_matches(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"de????\", \"?????\", \"status\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_mask_matches(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"de????\", \"?????\", \"status\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_mask_matches(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"de????\"), String::from(\"?????\"), String::from(\"status\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A wildcard should branch among existing next letters, not among every possible command string.",
+    "The answer for a completed pattern depends on commands ending at that exact depth.",
+    "Shared prefixes let many commands reuse the same search state until a wildcard forces branching."
+  ],
+  "followups": [
+    "How would you support adding and removing commands between pattern queries?",
+    "How would the approach change if * matched zero or more characters?",
+    "What query shapes cause the largest search, and how could you cache them?"
+  ]
+}

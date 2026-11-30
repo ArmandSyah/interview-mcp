@@ -1,0 +1,100 @@
+{
+  "id": "0357-minimum-label-repair",
+  "title": "Minimum Label Repair Window",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "hash-map",
+    "frequency-counting",
+    "outside-counts",
+    "quota-repair"
+  ],
+  "description": "The list `labels` gives the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position. Return the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0.",
+  "constraints": [
+    "1 <= labels.length <= 200000",
+    "1 <= target_counts.size <= 200000 and every target count is a nonnegative integer",
+    "Every label in labels is a key in target_counts, and the target counts sum to labels.length",
+    "Labels are case-sensitive strings with length between 1 and 30"
+  ],
+  "examples": [
+    {
+      "input": "labels=['A', 'A', 'B', 'C', 'A', 'B'], target_counts={'A': 2, 'B': 2, 'C': 2}",
+      "output": "1",
+      "explanation": "Change one of the three A labels to C. Each label then occurs twice."
+    }
+  ],
+  "entrypoint": "minimum_label_repair_window",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    },
+    {
+      "name": "target_counts",
+      "type": "dict[str, int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_label_repair_window(labels: list[str], target_counts: dict[str, int]) -> int:\n    \"minimum_label_repair_window(['A', 'A', 'B', 'C', 'A', 'B'], {'A': 2, 'B': 2, 'C': 2}) returns 1.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <map>\n\n// minimum_label_repair_window(std::vector<std::string>{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}, {\"C\", 2}}) returns 1.\nlong long minimum_label_repair_window(std::vector<std::string> labels, std::map<std::string, long long> target_counts) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_label_repair_window([]string{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, map[string]int{\"A\": 2, \"B\": 2, \"C\": 2}) returns 1.\nfunc minimum_label_repair_window(labels []string, target_counts map[string]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_label_repair_window(new String[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L), java.util.Map.entry(\"C\", 2L))) returns 1.\n    public static long minimum_label_repair_window(String[] labels, java.util.Map<String, Long> target_counts) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_label_repair_window(new string[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}, {\"C\", 2L}}) returns 1.\n    public static long minimum_label_repair_window(string[] labels, System.Collections.Generic.Dictionary<string, long> target_counts) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_label_repair_window(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"B\"), String::from(\"C\"), String::from(\"A\"), String::from(\"B\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2), (String::from(\"C\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()) returns 1.\nfn minimum_label_repair_window(labels: Vec<String>, target_counts: std::collections::HashMap<String, i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_label_repair_window([\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"], {\"A\": 2, \"B\": 2, \"C\": 2}) returns 1.\nfunction minimum_label_repair_window(labels, target_counts) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_label_repair_window([\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"], {\"A\": 2, \"B\": 2, \"C\": 2}) returns 1.\nfunction minimum_label_repair_window(labels: string[], target_counts: Record<string, number>): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "A",
+          "A",
+          "B",
+          "C",
+          "A",
+          "B"
+        ],
+        {
+          "A": 2,
+          "B": 2,
+          "C": 2
+        }
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_label_repair_window(std::vector<std::string>{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}, {\"C\", 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_label_repair_window([]string{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, map[string]int{\"A\": 2, \"B\": 2, \"C\": 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_label_repair_window(new String[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L), java.util.Map.entry(\"C\", 2L))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_label_repair_window(new string[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}, {\"C\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_label_repair_window(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"B\"), String::from(\"C\"), String::from(\"A\"), String::from(\"B\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2), (String::from(\"C\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on what must remain unchanged outside the chosen window.",
+    "The window is sufficient when every outside label count is no larger than its target count.",
+    "Track how many labels still exceed their targets so feasibility can be updated in constant time per boundary move."
+  ],
+  "followups": [
+    "How would weighted relabeling costs change the problem?",
+    "How could all minimum-length repair windows be reported?",
+    "What changes if only a restricted label-to-label conversion graph is allowed?"
+  ]
+}

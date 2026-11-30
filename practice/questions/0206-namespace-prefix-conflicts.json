@@ -1,0 +1,119 @@
+{
+  "id": "0206-namespace-prefix-conflicts",
+  "title": "Namespace Prefix Conflicts",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "strings",
+    "prefix",
+    "hashing",
+    "segment-trie",
+    "prefix-terminal-check"
+  ],
+  "description": "The list `paths` gives proposed namespaces in reservation order. Each namespace consists of complete path segments. Two paths conflict when one is a prefix of the other, including equality. The empty path is a prefix of every path. Return the zero-based index of the first path that conflicts with any earlier path. If no conflict occurs, return -1.",
+  "constraints": [
+    "0 <= len(paths) <= 100000",
+    "0 <= len(paths[i]) <= 50",
+    "Each segment contains 1 to 20 lowercase English letters.",
+    "The total number of segments across all paths is at most 200000."
+  ],
+  "examples": [
+    {
+      "input": "paths=[['prod'], ['prod', 'api'], ['dev']]",
+      "output": "1",
+      "explanation": "`[\"prod\"]` was reserved first, so `[\"prod\", \"api\"]` is below an existing namespace."
+    },
+    {
+      "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
+      "output": "-1",
+      "explanation": "The paths share some leading segments, but no path owns another whole path."
+    }
+  ],
+  "entrypoint": "first_namespace_conflict",
+  "params": [
+    {
+      "name": "paths",
+      "type": "list[list[str]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_namespace_conflict(paths: list[list[str]]) -> int:\n    \"first_namespace_conflict([['prod'], ['prod', 'api'], ['dev']]) returns 1.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_namespace_conflict(std::vector<std::vector<std::string>>{std::vector<std::string>{\"prod\"}, std::vector<std::string>{\"prod\", \"api\"}, std::vector<std::string>{\"dev\"}}) returns 1.\nlong long first_namespace_conflict(std::vector<std::vector<std::string>> paths) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_namespace_conflict([][]string{[]string{\"prod\"}, []string{\"prod\", \"api\"}, []string{\"dev\"}}) returns 1.\nfunc first_namespace_conflict(paths [][]string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_namespace_conflict(new String[][]{new String[]{\"prod\"}, new String[]{\"prod\", \"api\"}, new String[]{\"dev\"}}) returns 1.\n    public static long first_namespace_conflict(String[][] paths) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_namespace_conflict(new string[][]{new string[]{\"prod\"}, new string[]{\"prod\", \"api\"}, new string[]{\"dev\"}}) returns 1.\n    public static long first_namespace_conflict(string[][] paths) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_namespace_conflict(vec![vec![String::from(\"prod\")], vec![String::from(\"prod\"), String::from(\"api\")], vec![String::from(\"dev\")]]) returns 1.\nfn first_namespace_conflict(paths: Vec<Vec<String>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_namespace_conflict([[\"prod\"], [\"prod\", \"api\"], [\"dev\"]]) returns 1.\nfunction first_namespace_conflict(paths) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_namespace_conflict([[\"prod\"], [\"prod\", \"api\"], [\"dev\"]]) returns 1.\nfunction first_namespace_conflict(paths: string[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "prod"
+          ],
+          [
+            "prod",
+            "api"
+          ],
+          [
+            "dev"
+          ]
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            "team",
+            "alpha"
+          ],
+          [
+            "team",
+            "beta"
+          ],
+          [
+            "ops"
+          ]
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_namespace_conflict(std::vector<std::vector<std::string>>{std::vector<std::string>{\"prod\"}, std::vector<std::string>{\"prod\", \"api\"}, std::vector<std::string>{\"dev\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_namespace_conflict(std::vector<std::vector<std::string>>{std::vector<std::string>{\"team\", \"alpha\"}, std::vector<std::string>{\"team\", \"beta\"}, std::vector<std::string>{\"ops\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_namespace_conflict([][]string{[]string{\"prod\"}, []string{\"prod\", \"api\"}, []string{\"dev\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_namespace_conflict([][]string{[]string{\"team\", \"alpha\"}, []string{\"team\", \"beta\"}, []string{\"ops\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_namespace_conflict(new String[][]{new String[]{\"prod\"}, new String[]{\"prod\", \"api\"}, new String[]{\"dev\"}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_namespace_conflict(new String[][]{new String[]{\"team\", \"alpha\"}, new String[]{\"team\", \"beta\"}, new String[]{\"ops\"}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_namespace_conflict(new string[][]{new string[]{\"prod\"}, new string[]{\"prod\", \"api\"}, new string[]{\"dev\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_namespace_conflict(new string[][]{new string[]{\"team\", \"alpha\"}, new string[]{\"team\", \"beta\"}, new string[]{\"ops\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_namespace_conflict(vec![vec![String::from(\"prod\")], vec![String::from(\"prod\"), String::from(\"api\")], vec![String::from(\"dev\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_namespace_conflict(vec![vec![String::from(\"team\"), String::from(\"alpha\")], vec![String::from(\"team\"), String::from(\"beta\")], vec![String::from(\"ops\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think of each namespace as a route through ownership decisions, not as a plain string comparison.",
+    "A terminal marker inside the route means an earlier namespace already owns a prefix of the current reservation.",
+    "After walking every segment, check both whether this exact node was already reserved and whether it already has descendants."
+  ],
+  "followups": [
+    "How would the solution change if namespace lookups also needed to list every conflicting earlier index?",
+    "What memory trade-offs appear if segment strings are very large but repeated often?",
+    "How would you support deletion of previously reserved namespaces while preserving conflict checks?"
+  ]
+}

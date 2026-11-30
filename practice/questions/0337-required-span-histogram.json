@@ -1,0 +1,100 @@
+{
+  "id": "0337-required-span-histogram",
+  "title": "Required Span Histogram",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "monotonic-stack",
+    "array",
+    "nearest-smaller-boundaries",
+    "anchored-rectangle"
+  ],
+  "description": "The list `heights` gives the heights of consecutive bars of width one. Choose a rectangle that spans whole consecutive bars and includes every index from `required_left` through `required_right`, inclusive. Its height cannot exceed the shortest bar it spans. Return the largest possible area, measured as height times number of bars. If a required bar has height zero, return `0`.",
+  "constraints": [
+    "1 <= len(heights) <= 200000",
+    "0 <= heights[i] <= 1000000000",
+    "0 <= required_left <= required_right < len(heights)",
+    "Every histogram bar has width one."
+  ],
+  "examples": [
+    {
+      "input": "heights=[2, 7, 5, 6, 2], required_left=1, required_right=2",
+      "output": "15",
+      "explanation": "Bars 1 through 3 have heights 7, 5, and 6. At height 5, a rectangle over all three has area 15."
+    }
+  ],
+  "entrypoint": "maximum_required_span_area",
+  "params": [
+    {
+      "name": "heights",
+      "type": "list[int]"
+    },
+    {
+      "name": "required_left",
+      "type": "int"
+    },
+    {
+      "name": "required_right",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def maximum_required_span_area(heights: list[int], required_left: int, required_right: int) -> int:\n    'maximum_required_span_area([2, 7, 5, 6, 2], 1, 2) returns 15.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// maximum_required_span_area(std::vector<long long>{2, 7, 5, 6, 2}, 1, 2) returns 15.\nlong long maximum_required_span_area(std::vector<long long> heights, long long required_left, long long required_right) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// maximum_required_span_area([]int{2, 7, 5, 6, 2}, 1, 2) returns 15.\nfunc maximum_required_span_area(heights []int, required_left int, required_right int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // maximum_required_span_area(new long[]{2L, 7L, 5L, 6L, 2L}, 1L, 2L) returns 15.\n    public static long maximum_required_span_area(long[] heights, long required_left, long required_right) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // maximum_required_span_area(new long[]{2L, 7L, 5L, 6L, 2L}, 1L, 2L) returns 15.\n    public static long maximum_required_span_area(long[] heights, long required_left, long required_right) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// maximum_required_span_area(vec![2, 7, 5, 6, 2], 1, 2) returns 15.\nfn maximum_required_span_area(heights: Vec<i64>, required_left: i64, required_right: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// maximum_required_span_area([2, 7, 5, 6, 2], 1, 2) returns 15.\nfunction maximum_required_span_area(heights, required_left, required_right) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// maximum_required_span_area([2, 7, 5, 6, 2], 1, 2) returns 15.\nfunction maximum_required_span_area(heights: number[], required_left: number, required_right: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          7,
+          5,
+          6,
+          2
+        ],
+        1,
+        2
+      ],
+      "expected": 15
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_required_span_area(std::vector<long long>{2, 7, 5, 6, 2}, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := maximum_required_span_area([]int{2, 7, 5, 6, 2}, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_required_span_area(new long[]{2L, 7L, 5L, 6L, 2L}, 1L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_required_span_area(new long[]{2L, 7L, 5L, 6L, 2L}, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = maximum_required_span_area(vec![2, 7, 5, 6, 2], 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Fix the two ends of a rectangle. Which bar limits the greatest height you can use between them?",
+    "Find the widest interval around each bar containing no smaller height.",
+    "Only intervals reaching both ends of the required span can be candidates."
+  ],
+  "followups": [
+    "How would you also report the chosen rectangle boundaries?",
+    "What preprocessing might help answer many required-span queries?",
+    "How does the reasoning change when bar widths are not uniform?"
+  ]
+}

@@ -1,0 +1,142 @@
+/* Surface and control roles follow VS Code's Modern themes. */
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Ubuntu, sans-serif;
+  --editor-font: 'Droid Sans Mono', Consolas, Menlo, monospace;
+  --editor-size: 14px;
+  --editor-leading: 1.35;
+  color-scheme: light;
+  --canvas: #ffffff;
+  --panel: #f8f8f8;
+  --control: #ffffff;
+  --hover: #e8e8e8;
+  --outline: #cecece;
+  --separator: #e5e5e5;
+  --text: #3b3b3b;
+  --heading: #1f1f1f;
+  --secondary: #616161;
+  --link: #005fb8;
+  --action: #005fb8;
+  --on-action: #ffffff;
+  --action-hover: #0258a8;
+  --selection: #e4eefa;
+  --positive: #226b37;
+  --negative: #ad2313;
+  --caution: #805300;
+}
+:root[data-color-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #1f1f1f;
+  --panel: #181818;
+  --control: #313131;
+  --hover: #2b2b2b;
+  --outline: #535353;
+  --separator: #2b2b2b;
+  --text: #cccccc;
+  --heading: #f0f0f0;
+  --secondary: #a0a0a0;
+  --link: #4daafc;
+  --action: #0078d4;
+  --action-hover: #026ec1;
+  --selection: #203b50;
+  --positive: #73c991;
+  --negative: #f48771;
+  --caution: #e2c08d;
+}
+:root[data-color-theme='hc-dark'] {
+  color-scheme: dark;
+  --canvas: #000;
+  --panel: #000;
+  --control: #000;
+  --hover: #292929;
+  --outline: #fff;
+  --separator: #fff;
+  --text: #fff;
+  --heading: #fff;
+  --secondary: #fff;
+  --link: #6fc3ff;
+  --action: #fff;
+  --on-action: #000;
+  --action-hover: #d5eaff;
+  --selection: #183959;
+  --positive: #96ffb0;
+  --negative: #ffaaa5;
+  --caution: #ffe082;
+}
+:root[data-color-theme='hc-light'] {
+  color-scheme: light;
+  --canvas: #fff;
+  --panel: #fff;
+  --control: #fff;
+  --hover: #e0e0e0;
+  --outline: #000;
+  --separator: #000;
+  --text: #000;
+  --heading: #000;
+  --secondary: #141414;
+  --link: #003c88;
+  --action: #003c88;
+  --action-hover: #002450;
+  --selection: #cbe2ff;
+  --positive: #004518;
+  --negative: #870000;
+  --caution: #613600;
+}
+workbench-appearance {
+  font: 14px/1.4 var(--ui-font);
+  color: var(--text);
+}
+workbench-appearance dialog {
+  width: min(25rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  padding: 20px;
+}
+workbench-appearance dialog::backdrop { background: #0008; }
+workbench-appearance fieldset {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+workbench-appearance legend {
+  color: var(--heading);
+  font: 600 1.1rem/1.3 var(--ui-font);
+  margin-bottom: 14px;
+}
+workbench-appearance label {
+  display: grid;
+  gap: 4px;
+  font: inherit;
+  margin: 0;
+  color: var(--text);
+}
+workbench-appearance input, workbench-appearance select {
+  font: inherit;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--outline);
+  border-radius: 3px;
+  min-height: 32px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+}
+workbench-appearance button {
+  justify-self: start;
+  color: var(--link);
+  background: transparent;
+  border: 1px solid var(--outline);
+  border-radius: 3px;
+  padding: 5px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+workbench-appearance dialog > button {
+  margin-top: 16px;
+  color: var(--on-action);
+  background: var(--action);
+}
