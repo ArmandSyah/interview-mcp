@@ -216,7 +216,7 @@
   "fallback_hints": [
     "Active connectivity only grows, so process link activations offline in timestamp order.",
     "A connected component needs only its size and whether it already contains a hub.",
-    "When a covered component joins an uncovered one, exactly the uncovered component's size is newly covered; check completion after each timestamp batch."
+    "When covered and uncovered groups join, add the uncovered group's size to the covered count. Check the count after processing each timestamp."
   ],
   "tags": [
     "graphs",

@@ -91,7 +91,7 @@
   "hints": [
     "The search state needs more than the cell and character position because future cost depends on the previous move direction.",
     "Treat the first move specially: there is no earlier direction to change from.",
-    "Mark a cell only during the active search path, and stop a branch as soon as its turn budget is exceeded."
+    "Mark a cell while it belongs to the current path. Stop exploring that path when it exceeds the turn limit."
   ],
   "followups": [
     "Which inexpensive frequency check could reject some instances before search?",

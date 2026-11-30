@@ -185,7 +185,7 @@
   "id": "0106-same-ray-sensor-pairs",
   "fallback_hints": [
     "Points on the same directed ray have the same reduced coordinate ratio.",
-    "Do not collapse opposite signs together; a ray has direction, not just slope.",
+    "Keep the signs when you reduce a direction vector. Two opposite rays have the same slope.",
     "After grouping by normalized direction, each group contributes the number of unordered pairs inside it."
   ],
   "tags": [

@@ -689,6 +689,7 @@ svg {
   color: var(--link);
 }
 .editor-column {
+  container: editor / inline-size;
   min-width: 0;
   flex: 1;
   display: flex;
@@ -1585,6 +1586,14 @@ svg {
   .topbar-center {
     padding-right: 60px;
   }
+  .welcome {
+    padding: 30px;
+  }
+  .local-badge {
+    display: none;
+  }
+}
+@container editor (max-width: 520px) {
   .editor-toolbar {
     flex-wrap: wrap;
     height: auto;
@@ -1594,11 +1603,9 @@ svg {
   .breadcrumb {
     flex-basis: 100%;
   }
-  .welcome {
-    padding: 30px;
-  }
-  .local-badge {
-    display: none;
+  .toolbar-actions {
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 }
 /* Candidate-owned recall scheduling and immutable reflections. */
@@ -1672,4 +1679,20 @@ svg {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
+}
+
+.question-figure {
+  margin: 1rem 0;
+}
+.question-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: white;
+  border-radius: 4px;
+}
+.question-figure figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9em;
 }

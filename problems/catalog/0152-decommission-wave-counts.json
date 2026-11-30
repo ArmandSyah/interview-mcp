@@ -119,7 +119,7 @@
   "id": "0152-decommission-wave-counts",
   "fallback_hints": [
     "A node's removal wave depends only on when its children disappear.",
-    "Think of each node as having a height measured upward from the nearest leaves.",
+    "Compare a node with one leaf child and one deeper branch. Which branch must finish before that node can disappear?",
     "Count nodes by their computed height rather than simulating every wave."
   ],
   "tags": [
@@ -152,7 +152,7 @@
     "0 <= len(level_order) <= 200000",
     "Each non-null entry is an integer in the range [-1000000000, 1000000000].",
     "The list uses queue-style level-order encoding, not complete-array child indexes.",
-    "Node values do not affect the removal wave; only tree structure matters."
+    "Only the child links affect the removal wave. The nodes can have any permitted value."
   ],
   "suboptimal_solutions": [
     {

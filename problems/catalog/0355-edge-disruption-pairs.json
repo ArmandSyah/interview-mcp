@@ -198,7 +198,7 @@
   "fallback_hints": [
     "Only an edge whose removal separates the graph can contribute a positive count.",
     "Use discovery and low-link information, but identify the parent connection by edge index so parallel links remain visible.",
-    "When a DFS tree edge is a bridge, its child subtree size determines the two component sizes and therefore the pair count."
+    "A bridge separates its child subtree from the rest of the network. How many vertex pairs have one end on each side?"
   ],
   "tags": [
     "Advanced Graphs",
@@ -208,7 +208,7 @@
   "follow_up_questions": [
     "How would the result generalize to a graph that is not initially connected?",
     "How could vertex removals be scored instead of edge removals?",
-    "What implementation concern arises from recursive DFS at the maximum input size?"
+    "What can happen to a recursive depth-first search when a path reaches the maximum permitted length?"
   ],
   "title": "Edge Disruption Pairs",
   "starter_code": {

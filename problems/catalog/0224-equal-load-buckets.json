@@ -133,7 +133,7 @@
   "fallback_hints": [
     "All buckets must share one target sum, so check divisibility before searching.",
     "Place larger workloads earlier so impossible assignments fail quickly.",
-    "Buckets with the same current total are interchangeable; exploring both is duplicate work."
+    "Two buckets with the same total offer the same choice for the next load."
   ],
   "tags": [
     "array",

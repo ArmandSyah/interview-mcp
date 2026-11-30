@@ -39,6 +39,10 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    1,
+    2
+  ],
   "starters": {
     "python": "def count_signed_product_band_pairs(values: list[int], low: int, high: int) -> int:\n    'count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8, -2) returns 3.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_signed_product_band_pairs(std::vector<long long>{-3, -2, 0, 1, 4}, -8, -2) returns 3.\nlong long count_signed_product_band_pairs(std::vector<long long> values, long long low, long long high) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -46,8 +50,8 @@
     "java": "class Solution {\n    // count_signed_product_band_pairs(new long[]{-3L, -2L, 0L, 1L, 4L}, -8L, -2L) returns 3.\n    public static long count_signed_product_band_pairs(long[] values, long low, long high) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // count_signed_product_band_pairs(new long[]{-3L, -2L, 0L, 1L, 4L}, -8L, -2L) returns 3.\n    public static long count_signed_product_band_pairs(long[] values, long low, long high) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// count_signed_product_band_pairs(vec![-3, -2, 0, 1, 4], -8, -2) returns 3.\nfn count_signed_product_band_pairs(values: Vec<i64>, low: i64, high: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8, -2) returns 3.\nfunction count_signed_product_band_pairs(values, low, high) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8, -2) returns 3.\nfunction count_signed_product_band_pairs(values: number[], low: number, high: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8n, -2n) returns 3.\nfunction count_signed_product_band_pairs(values, low, high) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8n, -2n) returns 3.\nfunction count_signed_product_band_pairs(values: number[], low: bigint, high: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

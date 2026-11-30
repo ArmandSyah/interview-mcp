@@ -131,9 +131,9 @@
     ]
   },
   "hints": [
-    "Repeatedly rescanning every inactive node wastes work; focus on what changes when one node activates.",
-    "Keep a count of already processed active neighbors and place a node in a queue only when the count first reaches its threshold.",
-    "Process activations by nondecreasing round; the neighbor that completes a quorum determines the new node's round as the following round."
+    "When a node activates, which other nodes can move closer to their thresholds?",
+    "Count each active neighbor as you process it. Queue a node when its count first reaches its threshold.",
+    "Process nodes in round order. When the last required neighbor activates, the node can activate in the next round."
   ],
   "followups": [
     "Why does ordinary queue order preserve nondecreasing activation rounds?",

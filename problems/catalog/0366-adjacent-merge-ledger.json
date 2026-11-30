@@ -179,5 +179,5 @@
       "description": "Copy the whole sequence into a new array after every operation, adding unnecessary movement even if pair selection is optimized."
     }
   ],
-  "description_md": "The list `segments` gives positive segment values in order. Repeat the following merge exactly `merge_count` times. Find the two adjacent current segments with the smallest sum. If several pairs tie, choose the leftmost pair. Replace that pair with its sum at the same position. Return the final segment values in order. If `merge_count` is zero, return the original sequence of values."
+  "description_md": "The list `segments` gives positive segment values in order. Repeat the following merge exactly `merge_count` times. Find the two adjacent current segments with the smallest sum. If several pairs tie, choose the leftmost pair. Replace that pair with its sum at the same position.\n\nReturn the final segment values in order. If `merge_count` is zero, return the original sequence of values."
 }

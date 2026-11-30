@@ -185,7 +185,7 @@
     "The total length of all fragment entries is at most 200000.",
     "All strings contain only lowercase English letters.",
     "Fragments are reusable, and duplicate fragment entries do not create distinct plans.",
-    "List lexicographic order compares the first unequal fragment; if one fragment is a prefix of the other, the shorter fragment is smaller."
+    "Compare the first unequal fragments in the two lists. Within a fragment, a shorter prefix sorts before a longer string that starts with it."
   ],
   "suboptimal_solutions": [
     {

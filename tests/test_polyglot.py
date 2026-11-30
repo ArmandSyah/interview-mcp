@@ -215,3 +215,85 @@ def test_native_echo_round_trip(language: str, kind: str, cases: list, tmp_path:
     actual = [json.loads(line) for line in lines[1::2]]
     expected = [args[0] for args in cases]
     assert actual == expected, (language, "echo", cases, expected, actual)
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires the local compiler runtimes.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+@pytest.mark.parametrize(
+    ("question", "args", "units"),
+    [
+        ("0338-balanced-packet-split-cost", [[999_999_999] * 11, 0], 11),
+        ("0344-weighted-completion-order", [[999_999_999] * 4, [999_999_999] * 4], 10),
+    ],
+)
+def test_native_exact_wide_cost(
+    language: str, question: str, args: list, units: int, tmp_path: Path
+) -> None:
+    # With zero splits each packet retains its size. Equal tasks finish at times d, 2d, 3d, 4d.
+    expected = units * 999_999_999**2
+    assert expected > 2**63
+    problem = json.loads((PUBLIC[0].parents[1] / "catalog" / f"{question}.json").read_text())
+    signature = signature_from_python(problem["starter_code"]["python"])
+    code = build_starter(signature, language)
+    statement = {
+        "python": ("    pass", f"    return {expected}"),
+        "rust": ("todo!()", f"{expected}i128"),
+        "go": (
+            'panic("Implement this function")',
+            f'value, ok := new(big.Int).SetString("{expected}", 10)\n'
+            '    if !ok { panic("invalid integer") }\n    return value',
+        ),
+        "cpp": (
+            'throw std::logic_error("Implement this function");',
+            f"return static_cast<__int128>({units}) * 999999999 * 999999999;",
+        ),
+        "java": (
+            "throw new UnsupportedOperationException();",
+            f'return new java.math.BigInteger("{expected}");',
+        ),
+        "csharp": ("throw new System.NotImplementedException();", f"return {expected}m;"),
+        "javascript": ('throw new Error("Implement this function");', f"return {expected}n;"),
+        "typescript": ('throw new Error("Implement this function");', f"return {expected}n;"),
+    }
+    placeholder, replacement = statement[language]
+    assert code.count(placeholder) == 1
+    before, after = batch_program_parts(signature, language, [args])
+    program = compose_program(language, before, code.replace(placeholder, replacement), after)
+    lines = _run_native(language, program, tmp_path)
+    actual = json.loads(lines[1])
+    assert type(actual) is int and actual == expected, (
+        language,
+        signature.name,
+        args,
+        expected,
+        actual,
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires local JavaScript and TypeScript runtimes.",
+)
+@pytest.mark.parametrize("language", ["javascript", "typescript"])
+def test_mixed_high_and_low_mask_bits_survive_native_call(language: str, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    question = json.loads(
+        (root / "problems/catalog/0328-reachable-toggle-signatures.json").read_text()
+    )
+    signature = signature_from_python(question["starter_code"]["python"])
+    arguments = [[2**59, 2**59 + 1], 60]
+    starter = build_starter(signature, language)
+    code = starter.replace(
+        'throw new Error("Implement this function");', "return masks[1] - masks[0];"
+    )
+    before, after = batch_program_parts(signature, language, [arguments])
+    observed = _run_native(language, compose_program(language, before, code, after), tmp_path)
+    assert observed == ["__INTERVIEW_MCP_RESULT__", "1"], (
+        language,
+        signature.name,
+        arguments,
+        observed,
+    )

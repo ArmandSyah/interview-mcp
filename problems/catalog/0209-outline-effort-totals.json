@@ -131,7 +131,7 @@
   ],
   "id": "0209-outline-effort-totals",
   "fallback_hints": [
-    "The most recent active item at each depth matters; older descendants should stop mattering after you move back up.",
+    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
     "A level can only go one deeper than the current active depth because it needs a parent.",
     "Store cumulative totals on the active depth stack so each answer is available when the item is read."
   ],
@@ -163,7 +163,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(levels) == len(effort) <= 100000",
-    "levels[i] is an integer; values less than 1 make the outline invalid.",
+    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
     "-1000000000 <= effort[i] <= 1000000000",
     "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
   ],

@@ -1,3 +1,4 @@
+import { mountProviderChat } from "../provider-chat.mjs";
 const main = document.querySelector("#main");
 const notice = document.querySelector("#notice");
 const esc = (value) =>
@@ -344,7 +345,7 @@ function workspace() {
           "</textarea></label>",
       )
       .join("") +
-    '</section><section class="panel" id="history">' +
+    '</section><div id="provider-chat"></div><section class="panel" id="history">' +
     saved() +
     "</section></div></div></section>"
   );
@@ -355,6 +356,11 @@ function route() {
     draft = structuredClone(records.get(keyPrefix + brief.id) || fresh());
   }
   main.innerHTML = brief ? workspace() : library();
+  if (brief) mountProviderChat(document.querySelector("#provider-chat"), () => ({
+    title: brief.title, description: brief.brief_md, draftLabel: "Design notes",
+    draftToggle: "Include my design notes",
+    draft: brief.rubric.filter(r => draft.notes[r.key]).map(r => r.title + ": " + draft.notes[r.key]).join("\n"),
+  }));
   document.title = (brief?.title || "System design") + " · Interview Workbench";
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);

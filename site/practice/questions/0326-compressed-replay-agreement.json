@@ -113,7 +113,7 @@
   "hints": [
     "The next aligned block ends when either current run ends.",
     "Track how much of each current run remains instead of materializing positions.",
-    "A matching block extends the current streak; only a mismatching block breaks it."
+    "A block of matching labels extends the current run. A mismatch ends it."
   ],
   "followups": [
     "Why does processing the smaller remaining count preserve alignment?",

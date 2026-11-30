@@ -106,7 +106,7 @@
   ],
   "id": "0369-minimum-audit-checkpoints",
   "fallback_hints": [
-    "Focus on the most recently audited checkpoint; it determines whether the next gap is legal.",
+    "How far can you skip from the last checkpoint you audited?",
     "The possible previous audited checkpoints form a contiguous window of indices.",
     "Use zero-cost virtual boundaries before and after the list so prefix, suffix, and empty-selection cases follow the same gap rule."
   ],

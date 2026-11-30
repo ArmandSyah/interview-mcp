@@ -97,7 +97,7 @@
   "hints": [
     "First compute the answer for one arbitrary root.",
     "Changing the root across one edge changes the desired direction of only that edge.",
-    "Crossing an edge with its current direction adds its reversal cost; crossing against it removes that cost."
+    "Move the starting node across one edge. Following its original direction adds its reversal cost. Crossing the other way subtracts it."
   ],
   "followups": [
     "How would you report an optimal root as well as every cost?",

@@ -42,6 +42,43 @@ PUBLIC_PROBLEMS = frozenset(
 )
 
 
+# These exact sums exceed signed 64-bit range within their published input bounds.
+_WIDE_COSTS = {"minimum_balanced_packet_cost", "minimum_weighted_completion_cost"}
+_WIDE_COST_TYPE = {
+    "cpp": "__int128",
+    "rust": "i128",
+    "go": "*big.Int",
+    "java": "java.math.BigInteger",
+    # The largest valid cost is below 2.1e28, within the integer range of decimal.
+    "csharp": "decimal",
+    "typescript": "number | bigint",
+}
+
+
+# These parameters accept values outside JavaScript's exact Number range.
+# Supply BigInt for every integer in the parameter, including small examples.
+JS_BIGINT_PARAMETERS = {
+    "first_retention_days": {"targets"},
+    "minimum_incident_load_cap": {"defer_budget"},
+    "min_credit_patches": {"target"},
+    "rotate_checkpoint_chain": {"shift"},
+    "earliest_replica_threshold_day": {"target"},
+    "count_signed_product_band_pairs": {"low", "high"},
+    "count_reachable_toggle_signatures": {"masks"},
+    "count_schedule_alignments": {"offset_a", "period_a", "offset_b", "period_b", "start", "end"},
+    "first_overloaded_scope": {"operations"},
+    "minimum_budget_band_end_removals": {"min_total", "max_total"},
+}
+
+
+def _js_bigints(value: Any) -> str:
+    if isinstance(value, list):
+        return "[" + ", ".join(map(_js_bigints, value)) + "]"
+    if type(value) is int:
+        return str(value) + "n"
+    return json.dumps(value, ensure_ascii=False)
+
+
 @dataclass(frozen=True)
 class Signature:
     name: str
@@ -227,11 +264,15 @@ def build_starter(
         raise ValueError(f"Unsupported language {language!r}")
     name, params = signature.name, signature.parameters
     result = _type(signature.result, language)
+    if name in _WIDE_COSTS:
+        result = _WIDE_COST_TYPE.get(language, result)
     arguments = []
     for identifier, kind in params:
         if language == "csharp" and identifier in {"base", "required"}:
             identifier = "@" + identifier
         typename = _type(kind, language)
+        if language == "typescript" and identifier in JS_BIGINT_PARAMETERS.get(name, set()):
+            typename = typename.replace("number", "bigint")
         if language == "javascript":
             arguments.append(identifier)
         elif language in {"typescript", "rust"}:
@@ -244,7 +285,11 @@ def build_starter(
     comment = ""
     if example_input is not None:
         values = ", ".join(
-            _literal(v, k, language) for v, (_, k) in zip(example_input, params, strict=True)
+            _js_bigints(v)
+            if language in {"javascript", "typescript"}
+            and arg in JS_BIGINT_PARAMETERS.get(name, set())
+            else _literal(v, k, language)
+            for v, (arg, k) in zip(example_input, params, strict=True)
         )
         comment = f"// {name}({values}) returns {json.dumps(example_output, ensure_ascii=False)}.\n"
     if language in {"java", "csharp"}:
@@ -282,8 +327,10 @@ def build_starter(
             )
         return f"{value_type}{comment}fn {name}({args}) -> {result} {{\n    todo!()\n}}\n"
     if language == "go":
+        imports = 'import "math/big"\n\n' if name in _WIDE_COSTS else ""
         return (
-            f'{comment}func {name}({args}) {result} {{\n    panic("Implement this function")\n}}\n'
+            f"{imports}{comment}func {name}({args}) {result} {{\n"
+            '    panic("Implement this function")\n}\n'
         )
     if language == "typescript" and signature.name == "count_reachable_toggle_signatures":
         result = "number | bigint"
@@ -331,6 +378,20 @@ fn iw_quote(value: &str) -> String {
     }
     text.push('"');
     text
+}
+"""
+
+_CPP_WIDE_PRINT = """
+void print(__int128 value) {
+    if (value < 0) std::cout << '-';
+    char digits[40];
+    unsigned int count = 0;
+    do {
+        int digit = static_cast<int>(value % 10);
+        digits[count++] = '0' + (digit < 0 ? -digit : digit);
+        value /= 10;
+    } while (value != 0);
+    while (count != 0) std::cout << digits[--count];
 }
 """
 
@@ -393,16 +454,19 @@ def batch_program_parts(
     calls = []
     for test_input in test_inputs:
         args = ", ".join(
-            _literal(v, t, language)
-            for v, (_, t) in zip(test_input, signature.parameters, strict=True)
+            _js_bigints(v)
+            if language in {"javascript", "typescript"}
+            and arg in JS_BIGINT_PARAMETERS.get(signature.name, set())
+            else _literal(v, t, language)
+            for v, (arg, t) in zip(test_input, signature.parameters, strict=True)
         )
         calls.append(f"{signature.name}({args})")
     marker = json.dumps(_RESULT_DELIMITER)
     numeric_result = signature.result in {"int", "list[int]", "list[list[int]]"}
     if language in {"javascript", "typescript"}:
         render = "JSON.stringify(result)"
-        if signature.name == "count_reachable_toggle_signatures":
-            render = "BigInt(result).toString()"
+        if signature.name in _WIDE_COSTS or signature.name == "count_reachable_toggle_signatures":
+            render = 'typeof result === "bigint" ? result.toString() : JSON.stringify(result)'
         return "", "".join(
             f"\n{{ const result = {call};\n  console.log({marker});\n  console.log({render}); }}\n"
             for call in calls
@@ -429,7 +493,9 @@ def batch_program_parts(
             for call in calls
         )
         extra = ""
-        if "bool" in signature.result:
+        if signature.name in _WIDE_COSTS:
+            extra = _CPP_WIDE_PRINT
+        elif "bool" in signature.result:
             extra = 'void print(bool value) { std::cout << (value ? "true" : "false"); }\n'
         elif "str" in signature.result:
             extra = _CPP_QUOTE

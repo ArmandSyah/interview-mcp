@@ -76,7 +76,7 @@
   "fallback_hints": [
     "The important decisions are where to place cuts, not how to rearrange characters.",
     "Cache whether a substring is a palindrome so the recursive search spends time on split choices.",
-    "Track the current position and how many pieces are still needed; impossible remaining lengths can be pruned early."
+    "Track the next character and the number of pieces still needed. Can the remaining characters fill that many pieces?"
   ],
   "tags": [
     "string",

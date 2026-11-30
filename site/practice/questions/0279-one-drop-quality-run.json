@@ -15,7 +15,7 @@
   "constraints": [
     "0 <= len(scores) <= 200000",
     "-10^9 <= scores[i] <= 10^9",
-    "The retained sequence must be strictly increasing; equal adjacent values are invalid.",
+    "Every retained value must exceed the previous retained value.",
     "At most one element may be deleted from the chosen slice.",
     "The expected running time should be O(n)."
   ],

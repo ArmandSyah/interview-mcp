@@ -119,7 +119,7 @@
   ],
   "id": "0145-vertical-owner-loads",
   "fallback_hints": [
-    "The list is not a complete-array index layout; missing nodes should not create children.",
+    "Read child entries only for nodes that exist. A missing node takes no child entries of its own.",
     "Carry a column number with each real node during traversal.",
     "After collecting sums by column, output them from the minimum column to the maximum column."
   ],

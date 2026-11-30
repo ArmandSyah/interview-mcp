@@ -90,7 +90,7 @@
   "hints": [
     "Only pairs touching the merged blocks can change after an operation.",
     "Keep current neighbors separately from a min-priority queue of pair candidates.",
-    "A queued pair is usable only if both blocks still survive, remain adjacent, and still have the queued combined load; add the two new neighboring candidates after a merge."
+    "A queued pair must still contain two adjacent blocks with the recorded sum. After a merge, add the new adjacent pairs if present."
   ],
   "followups": [
     "Why are at most two new pair candidates needed after a merge?",

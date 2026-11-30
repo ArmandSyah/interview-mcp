@@ -97,7 +97,7 @@
   "fallback_hints": [
     "A path is complete only when it ends at a leaf.",
     "Carry the path total as traversal state instead of recomputing sums from scratch.",
-    "The level-order null entries define which child links are absent; they should not become nodes."
+    "A `None` entry marks a missing child. Only a present node consumes entries for its own children."
   ],
   "tags": [
     "tree",

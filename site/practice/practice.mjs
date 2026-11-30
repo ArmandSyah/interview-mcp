@@ -1,3 +1,5 @@
+import { mountProviderChat } from "./provider-chat.mjs";
+import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
   languages,
   lastSession,
@@ -111,6 +113,7 @@ function practiceView() {
     .split(/\n\s*\n/)
     .map((t) => `<p>${inline(t)}</p>`)
     .join("")}
+  ${p.diagram ? `<figure class="question-figure"><img src="./figures/${encodeURIComponent(p.id)}.svg" alt="${esc(p.diagram.alt)}"><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : ""}
   <h2>Worked examples</h2>${p.examples.map((example, i) => `<details ${i === 0 ? "open" : ""}><summary>Example ${i + 1}</summary><pre>${esc(example.input)}</pre><p>Expected <code>${esc(example.output)}</code></p><p>${inline(example.explanation)}</p></details>`).join("")}
   <h2>Constraints</h2><ul>${p.constraints.map((c) => `<li>${inline(c)}</li>`).join("")}</ul></article>
   <section aria-label="Solution workspace"><div class="panel"><div class="toolbar"><strong class="filename">solution.${languages[language][1]}</strong>
@@ -187,7 +190,7 @@ function feedback() {
       first && !draft.stale
         ? first.error
           ? "The example stopped before it returned a value. Which operation runs first on this input?"
-          : `The example expected <code>${esc(print(first.expected))}</code> and returned <code>${esc(print(first.actual))}</code>. Which intermediate value would you check first?`
+          : `The example expected <code>${esc(first.expectedText ?? print(first.expected))}</code> and returned <code>${esc(first.actualText ?? print(first.actual))}</code>. Which intermediate value would you check first?`
         : "";
     const question =
       draft.report?.length && !draft.stale && !first
@@ -222,6 +225,10 @@ function feedback() {
         if (draft === current) feedback();
       },
     });
+    mountProviderChat(area, () => ({
+      title: active.title, description: active.description, language: languages[language][0],
+      draftLabel: "Code draft", draftToggle: "Include my current code", draft: current.code,
+    }));
     return;
   }
   if (request) {
@@ -247,7 +254,7 @@ function feedback() {
         r,
         i,
       ) => `<details class="case" ${i === draft.report.findIndex((x) => !x.passed) ? "open" : ""}><summary>Example ${i + 1} · ${r.passed ? "Passed" : r.error ? "Execution error" : "Wrong answer"}</summary>
-  <p>Input</p><pre>${esc(print(r.input))}</pre><p>Expected</p><pre>${esc(print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || print(r.actual))}</pre></details>`,
+  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre></details>`,
     )
     .join("")}
   ${!draft.stale && pass !== draft.report.length ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
@@ -334,7 +341,7 @@ async function navigate() {
       try {
         const response = await fetch("./questions/" + encodeURIComponent(id) + ".json");
         if (!response.ok) throw new Error();
-        const brief = await response.json();
+        const brief = parseExactJSON(await response.text());
         if (brief.id !== id) throw new Error();
         briefs.set(id, brief);
       } catch {

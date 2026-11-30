@@ -9,7 +9,7 @@
     "segment-splice",
     "index-encoded-chain"
   ],
-  "description": "In the chain, `head` gives the first node index and `next_indices[i]` gives the successor of node `i`. A successor of `-1` ends the chain. Count positions from zero in traversal order. Exchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them. Return `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list.",
+  "description": "In the chain, `head` gives the first node index and `next_indices[i]` gives the successor of node `i`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them. Return `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list.",
   "constraints": [
     "2 <= len(next_indices) <= 100000",
     "next_indices contains integers from -1 through len(next_indices)-1",

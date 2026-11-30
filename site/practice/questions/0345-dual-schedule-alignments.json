@@ -52,6 +52,14 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
   "starters": {
     "python": "def count_schedule_alignments(offset_a: int, period_a: int, offset_b: int, period_b: int, start: int, end: int) -> int:\n    'count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nlong long count_schedule_alignments(long long offset_a, long long period_a, long long offset_b, long long period_b, long long start, long long end) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -59,8 +67,8 @@
     "java": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfn count_schedule_alignments(offset_a: i64, period_a: i64, offset_b: i64, period_b: i64, start: i64, end: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfunction count_schedule_alignments(offset_a, period_a, offset_b, period_b, start, end) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfunction count_schedule_alignments(offset_a: number, period_a: number, offset_b: number, period_b: number, start: number, end: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a, period_a, offset_b, period_b, start, end) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a: bigint, period_a: bigint, offset_b: bigint, period_b: bigint, start: bigint, end: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

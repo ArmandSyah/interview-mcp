@@ -33,6 +33,26 @@ try {
       { language, code, input, expected },
     );
   }
+  for (const language of ["python", "javascript", "typescript"]) {
+    const observed = await page.evaluate(async lang => {
+      const { runSamples } = await import(new URL("runner/index.mjs", document.baseURI));
+      const { parseExactJSON } = await import(new URL("runner/exact-json.mjs", document.baseURI));
+      const response = await fetch(new URL("questions/0328-reachable-toggle-signatures.json", document.baseURI));
+      const problem = parseExactJSON(await response.text());
+      // Reading the low bit distinguishes the two neighboring 60-bit masks.
+      const code = lang === "python"
+        ? "def count_reachable_toggle_signatures(masks, bit_width): return masks[-1] - masks[0] + 3"
+        : "function count_reachable_toggle_signatures(masks, bit_width) { return masks[masks.length-1] - masks[0] + 3n; }";
+      const grade = (await runSamples({language:lang, problem, code})).at(-1);
+      const precise = 576460752303423489n;
+      const exactProblem = {entrypoint:"sample", cases:[{input:[precise], expected:precise}]};
+      const exact = await runSamples({language:lang, problem:exactProblem, code:lang === "python"
+        ? "def sample(n): return n" : "function sample(n) { return n; }"});
+      return [grade, exact[0]];
+    }, language);
+    assert.deepEqual(observed.map(r => r.passed), [true, true], language + " precise input and output");
+    assert.equal(observed[1].actualText, "576460752303423489");
+  }
   for (const [lang, code] of [
     ["javascript", "function sample(a,b) { return a+b; }"],
     ["typescript", "function sample(a:number,b:number):number { return a+b; }"],

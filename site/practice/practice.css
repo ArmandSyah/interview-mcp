@@ -619,3 +619,19 @@ h1[tabindex="-1"]:focus {
     grid-column: 2;
   }
 }
+
+.question-figure {
+  margin: 1rem 0;
+}
+.question-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: white;
+  border-radius: 4px;
+}
+.question-figure figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9em;
+}

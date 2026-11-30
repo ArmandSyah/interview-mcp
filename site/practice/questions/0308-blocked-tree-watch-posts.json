@@ -90,7 +90,7 @@
   "hints": [
     "A parent needs to know more than the minimum cost of a child's subtree.",
     "Separate the cases where a node has a post, is watched from below, or still needs its parent.",
-    "Blocked nodes make only the selected state impossible; the root cannot finish in the needs-parent state."
+    "A blocked room rules out placing a post there. The root has no parent to watch it."
   ],
   "followups": [
     "How would weighted installation costs change the state transitions?",

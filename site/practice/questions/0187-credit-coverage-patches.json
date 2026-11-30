@@ -35,6 +35,9 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    1
+  ],
   "starters": {
     "python": "def min_credit_patches(credits: list[int], target: int) -> int:\n    'min_credit_patches([3, 1, 7], 12) returns 1.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_credit_patches(std::vector<long long>{3, 1, 7}, 12) returns 1.\nlong long min_credit_patches(std::vector<long long> credits, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -42,8 +45,8 @@
     "java": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// min_credit_patches(vec![3, 1, 7], 12) returns 1.\nfn min_credit_patches(credits: Vec<i64>, target: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// min_credit_patches([3, 1, 7], 12) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// min_credit_patches([3, 1, 7], 12) returns 1.\nfunction min_credit_patches(credits: number[], target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits: number[], target: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

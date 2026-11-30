@@ -130,7 +130,7 @@
   "id": "0182-feature-gate-flip-count",
   "fallback_hints": [
     "The OR result can be checked one bit at a time.",
-    "A target bit of one needs at least one matching input bit; a target bit of zero needs both input bits cleared.",
+    "A target bit of one requires a one in at least one input. A target bit of zero requires zeros in both inputs.",
     "Count the cheapest local fix at every bit position and add those costs across all records."
   ],
   "tags": [

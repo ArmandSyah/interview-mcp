@@ -96,7 +96,7 @@
   "hints": [
     "A vertical reflection preserves y, so points from different rows never pair.",
     "Avoid fractions by representing an axis with twice its x-coordinate.",
-    "Each same-row point pair contributes two units to the axis keyed by the sum of their x-coordinates, while an on-axis point contributes one unit keyed by twice its x-coordinate."
+    "Group pairs on the same row by the sum of their x-coordinates. Each pair contributes two points. A point on the axis contributes one."
   ],
   "followups": [
     "How would you also report every axis achieving the maximum support?",

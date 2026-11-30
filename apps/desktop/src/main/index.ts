@@ -1,6 +1,8 @@
+import { excerptLimit, providerChatUrl } from '../../../../site/practice/provider-chat.mjs';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import {
   app,
+  clipboard,
   nativeTheme,
   BrowserWindow,
   dialog,
@@ -19,6 +21,7 @@ import { z } from 'zod';
 import { LocalStore } from './storage';
 import { McpConnection } from './mcp';
 import { WorkbenchService, reflectionDraftSchema } from './service';
+import { findLocalCoach } from './providers';
 import trust from '../../../../server/distribution/trust.json';
 import { ReleaseUpdates } from './updates';
 import { ManagedSandbox } from './sandbox';
@@ -375,6 +378,12 @@ void app.whenReady().then(async () => {
     contentSigningConfigured: !!trust.contentPublicKey,
     checkoutConfigured: !!trust.checkoutUrl,
   }));
+  handler('copy-coach-excerpt', (text) => {
+    if (typeof text !== 'string' || !text.length || text.length > excerptLimit)
+      throw new Error('Invalid coaching excerpt');
+    return clipboard.writeText(text);
+  });
+  handler('open-provider-chat', (provider) => shell.openExternal(providerChatUrl(provider)));
   handler('checkout', async () => {
     const url = new URL(trust.checkoutUrl);
     if (
@@ -565,13 +574,23 @@ void app.whenReady().then(async () => {
   initialization = new Promise<void>((resolve) => {
     initialized = resolve;
   });
+  let retriedLocalNavigation = false;
   try {
     while (!rendererLoaded && !window.isDestroyed()) {
       try {
         await window.loadURL(devUrl || 'interview://workbench/index.html');
         rendererLoaded = true;
-      } catch {
-        if (window.isDestroyed()) return;
+      } catch (error) {
+        if (window.isDestroyed() || closeRequested) return;
+        // Chromium can reject the first navigation to the local protocol before the renderer starts.
+        if (
+          !devUrl &&
+          !retriedLocalNavigation &&
+          (error as NodeJS.ErrnoException).code === 'ERR_UNEXPECTED'
+        ) {
+          retriedLocalNavigation = true;
+          continue;
+        }
         window.show();
         const startupWindow = window;
         let onClosed!: () => void;
@@ -599,7 +618,7 @@ void app.whenReady().then(async () => {
     }
     if (window.isDestroyed()) return;
     window.show();
-    await service.initialize(startupController.signal);
+    await service.initialize(startupController.signal, findLocalCoach);
   } catch (error) {
     await dialogDecision(() =>
       dialog.showMessageBox(window!, {

@@ -35,6 +35,7 @@ async function fixture(
   vault = memoryVault,
   sandbox?: ManagedSandbox,
   onEvent?: (event: AppEvent) => void,
+  discoverCoach?: (signal: AbortSignal) => Promise<string | null>,
 ) {
   const store = new LocalStore(await mkdtemp(join(tmpdir(), 'interview-service-')));
   const events: AppEvent[] = [];
@@ -87,9 +88,73 @@ async function fixture(
     typeof model === 'function' ? model : model ? () => model : undefined,
     sandbox,
   );
-  await service.initialize();
+  await service.initialize(undefined, discoverCoach);
   return { service, store, mcp, events };
 }
+
+it('opens the library while first-run coach discovery is pending and saves the installed model', async () => {
+  const reply = deferred();
+  const { service, store, mcp } = await fixture(
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    async () => {
+      await reply.promise;
+      return 'installed:7b';
+    },
+  );
+  expect(service.snapshot().problems).toEqual([problem]);
+  expect(service.snapshot().busy).toBe(false);
+  expect(service.settings().provider).toBe('disabled');
+  reply.resolve();
+  await vi.waitFor(() => expect(service.settings().model).toBe('installed:7b'));
+  expect(service.settings().provider).toBe('ollama');
+  expect(mcp.connect).toHaveBeenCalledTimes(1);
+  await service.prepareClose();
+  const reopened = new LocalStore(store.root);
+  await reopened.load();
+  expect(reopened.state.settings).toMatchObject({ provider: 'ollama', model: 'installed:7b' });
+});
+
+it('honors an explicit Off choice while first-run detection is pending', async () => {
+  const reply = deferred();
+  const { service } = await fixture(undefined, undefined, undefined, undefined, async () => {
+    await reply.promise;
+    return 'installed:7b';
+  });
+  await service.updateSettings({ ...defaultSettings, provider: 'disabled' });
+  reply.resolve();
+  await reply.promise;
+  expect(service.settings().provider).toBe('disabled');
+  expect(service.snapshot().problems).toEqual([problem]);
+});
+
+it('provides a built-in hint when first-run discovery finds no model', async () => {
+  const { service } = await fixture(undefined, undefined, undefined, undefined, async () => null);
+  await service.startProblem(problem.id);
+  await service.hint();
+  expect(service.settings().provider).toBe('disabled');
+  expect(service.snapshot().sessions[0].chat.at(-1)?.text).toBe('One small hint');
+});
+
+it.each(['disabled', 'ollama', 'anthropic'] as const)(
+  'preserves a saved %s coach without running discovery',
+  async (provider) => {
+    const { service, store, mcp } = await fixture();
+    await service.updateSettings({ ...defaultSettings, provider, model: 'previous-choice' });
+    const reopened = new WorkbenchService(
+      new LocalStore(store.root),
+      mcp as unknown as McpConnection,
+      memoryVault,
+      () => {},
+    );
+    const discover = vi.fn(async () => 'other-model');
+    await reopened.initialize(undefined, discover);
+    expect(discover).not.toHaveBeenCalled();
+    expect(reopened.settings()).toMatchObject({ provider, model: 'previous-choice' });
+  },
+);
 
 function deferred() {
   let resolve!: () => void;

@@ -14,7 +14,7 @@
     "0 <= len(closed) <= 100000",
     "0 <= closed[i] <= 1000000000",
     "The span for a day always includes the day itself.",
-    "A previous day is included only while every day between it and the current day has count less than or equal to the current day's count."
+    "A span ends at the current day. Every earlier day in that span must have a count at most equal to the current day's count."
   ],
   "examples": [
     {

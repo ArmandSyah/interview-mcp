@@ -22,6 +22,11 @@
       "input": "masks=[3,5,6], bit_width=3",
       "output": "4",
       "explanation": "The masks are dependent because 3 XOR 5 equals 6, so the reachable signatures are 0, 3, 5, and 6."
+    },
+    {
+      "input": "masks=[576460752303423488, 576460752303423489], bit_width=60",
+      "output": "4",
+      "explanation": "Both masks set bit 59. Only the second mask sets bit 0. Choosing both masks produces 1, distinct from either mask and from 0."
     }
   ],
   "entrypoint": "count_reachable_toggle_signatures",
@@ -36,6 +41,9 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    0
+  ],
   "starters": {
     "python": "def count_reachable_toggle_signatures(masks: list[int], bit_width: int) -> int:\n    'count_reachable_toggle_signatures([3, 5, 6], 3) returns 4.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_reachable_toggle_signatures(std::vector<long long>{3, 5, 6}, 3) returns 4.\nlong long count_reachable_toggle_signatures(std::vector<long long> masks, long long bit_width) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -43,8 +51,8 @@
     "java": "class Solution {\n    // count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L) returns 4.\n    public static long count_reachable_toggle_signatures(long[] masks, long bit_width) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L) returns 4.\n    public static long count_reachable_toggle_signatures(long[] masks, long bit_width) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// count_reachable_toggle_signatures(vec![3, 5, 6], 3) returns 4.\nfn count_reachable_toggle_signatures(masks: Vec<i64>, bit_width: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// count_reachable_toggle_signatures([3, 5, 6], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks, bit_width) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// count_reachable_toggle_signatures([3, 5, 6], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks: number[], bit_width: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// count_reachable_toggle_signatures([3n, 5n, 6n], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks, bit_width) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_reachable_toggle_signatures([3n, 5n, 6n], 3) returns 4.\nfunction count_reachable_toggle_signatures(masks: bigint[], bit_width: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -57,28 +65,38 @@
         3
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          576460752303423488,
+          576460752303423489
+        ],
+        60
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_reachable_toggle_signatures(std::vector<long long>{3, 5, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_reachable_toggle_signatures(std::vector<long long>{3, 5, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_reachable_toggle_signatures(std::vector<long long>{576460752303423488, 576460752303423489}, 60);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_reachable_toggle_signatures([]int{3, 5, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_reachable_toggle_signatures([]int{3, 5, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_reachable_toggle_signatures([]int{576460752303423488, 576460752303423489}, 60)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_reachable_toggle_signatures(new long[]{576460752303423488L, 576460752303423489L}, 60L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_reachable_toggle_signatures(new long[]{3L, 5L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_reachable_toggle_signatures(new long[]{576460752303423488L, 576460752303423489L}, 60L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_reachable_toggle_signatures(vec![3, 5, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_reachable_toggle_signatures(vec![3, 5, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_reachable_toggle_signatures(vec![576460752303423488, 576460752303423489], 60); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

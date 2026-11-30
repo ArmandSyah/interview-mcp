@@ -34,6 +34,9 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    1
+  ],
   "starters": {
     "python": "def minimum_incident_load_cap(loads: list[int], defer_budget: int) -> int:\n    'minimum_incident_load_cap([10, 20, 30], 15) returns 18.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_incident_load_cap(std::vector<long long>{10, 20, 30}, 15) returns 18.\nlong long minimum_incident_load_cap(std::vector<long long> loads, long long defer_budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -41,8 +44,8 @@
     "java": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_incident_load_cap(vec![10, 20, 30], 15) returns 18.\nfn minimum_incident_load_cap(loads: Vec<i64>, defer_budget: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// minimum_incident_load_cap([10, 20, 30], 15) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_incident_load_cap([10, 20, 30], 15) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

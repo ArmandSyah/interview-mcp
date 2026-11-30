@@ -120,7 +120,7 @@
   ],
   "id": "0353-exact-mask-distance-pairs",
   "fallback_hints": [
-    "Two masks are at the required distance exactly when their XOR has a specific number of set bits.",
+    "Bitwise exclusive OR sets a bit wherever two masks differ. How many set bits should the result contain?",
     "Instead of comparing every pair, generate all exact-distance neighbors of each current mask and look up earlier occurrences.",
     "Precompute the fixed-popcount toggle masks, scan left to right with a frequency map, and add counts before recording the current value."
   ],

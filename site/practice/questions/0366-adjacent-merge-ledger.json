@@ -10,7 +10,7 @@
     "adjacent-pair-selection",
     "stable-tie-breaking"
   ],
-  "description": "The list `segments` gives positive segment values in order. Repeat the following merge exactly `merge_count` times. Find the two adjacent current segments with the smallest sum. If several pairs tie, choose the leftmost pair. Replace that pair with its sum at the same position. Return the final segment values in order. If `merge_count` is zero, return the original sequence of values.",
+  "description": "The list `segments` gives positive segment values in order. Repeat the following merge exactly `merge_count` times. Find the two adjacent current segments with the smallest sum. If several pairs tie, choose the leftmost pair. Replace that pair with its sum at the same position.\n\nReturn the final segment values in order. If `merge_count` is zero, return the original sequence of values.",
   "constraints": [
     "1 <= segments.length <= 200000",
     "1 <= segments[i] <= 10^9",

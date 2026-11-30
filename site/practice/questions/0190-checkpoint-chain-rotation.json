@@ -44,6 +44,9 @@
     }
   ],
   "returns": "list[int]",
+  "bigintParameters": [
+    3
+  ],
   "starters": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef rotate_checkpoint_chain(values: list[int], next_indices: list[int], head: int, shift: int) -> list[int]:\n    'rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// rotate_checkpoint_chain(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 2) returns [40, 50, 10, 20, 30].\nstd::vector<long long> rotate_checkpoint_chain(std::vector<long long> values, std::vector<long long> next_indices, long long head, long long shift) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -51,8 +54,8 @@
     "java": "class Solution {\n    // rotate_checkpoint_chain(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L) returns [40, 50, 10, 20, 30].\n    public static long[] rotate_checkpoint_chain(long[] values, long[] next_indices, long head, long shift) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // rotate_checkpoint_chain(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L) returns [40, 50, 10, 20, 30].\n    public static long[] rotate_checkpoint_chain(long[] values, long[] next_indices, long head, long shift) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// rotate_checkpoint_chain(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].\nfn rotate_checkpoint_chain(values: Vec<i64>, next_indices: Vec<i64>, head: i64, shift: i64) -> Vec<i64> {\n    todo!()\n}\n",
-    "javascript": "// rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].\nfunction rotate_checkpoint_chain(values, next_indices, head, shift) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].\nfunction rotate_checkpoint_chain(values: number[], next_indices: number[], head: number, shift: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2n) returns [40, 50, 10, 20, 30].\nfunction rotate_checkpoint_chain(values, next_indices, head, shift) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2n) returns [40, 50, 10, 20, 30].\nfunction rotate_checkpoint_chain(values: number[], next_indices: number[], head: number, shift: bigint): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

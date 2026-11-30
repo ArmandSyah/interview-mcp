@@ -3,7 +3,44 @@
 Start with Python Strands and local Ollama for hands-on agent development.
 This path needs no AWS account and creates no cloud bill.
 The [local Strands lab](../experiments/strands-coach/README.md) is available as a separate command-line example.
-AI stays off by default.
+On first launch, the desktop app selects an installed local Ollama model if it supports chat and tool calls.
+Otherwise, built-in hints remain available.
+
+## Hosted practice coach
+
+The optional Supabase `coach` function uses the operator's OpenAI API account.
+For each chat turn, it verifies the user's Supabase access token and checks their live Paddle subscription.
+It reserves one request from the user's daily quota and the shared daily quota before it sends the question to OpenAI.
+Both quotas reset at midnight UTC. Provider failures consume the reservation because the provider might have processed the request.
+The database stores counts per day. It does not store questions, drafts, replies, or credentials for this feature.
+
+Before enabling the function, apply the hosted coach usage migration and configure the following server environment variables.
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Operator's project API key. Keep it on the server. |
+| `COACH_OPENAI_MODEL` | OpenAI model available to that project through the Responses API. |
+| `COACH_DAILY_USER_CAP` | Maximum daily requests per subscribed account. Use a positive integer. |
+| `COACH_DAILY_GLOBAL_CAP` | Maximum daily requests across all accounts. Use a positive integer. |
+| `COACH_ALLOWED_ORIGINS` | Comma-separated HTTPS origins that can call the function from a browser. |
+
+The function also needs the project's standard Supabase URL, anonymous key, and service-role key.
+Only a confirmed, signed-in account with a current live entitlement can use the coach. Sandbox subscriptions do not qualify.
+The site sends `POST /functions/v1/coach` with its publishable key and the user's bearer token.
+The JSON body accepts a question, an optional draft, and up to 12 messages with user or assistant roles.
+The final message must come from the user. The function returns `{"reply": "..."}` on success.
+
+Each request accepts up to 32,768 UTF-8 bytes, including JSON syntax.
+The question can contain up to 8,000 UTF-16 code units. The draft can contain up to 10,000.
+Each message can contain up to 2,500. A request makes one provider call with at most 600 output tokens.
+The server sends `store: false` to OpenAI and supplies no tools.
+See the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create).
+
+An invalid session returns HTTP 401. An inactive plan returns 403. An oversized body returns 413.
+An invalid message returns 400. A daily limit returns 429. A provider failure returns 502.
+Missing configuration or an unavailable account service returns 503.
+
+## Local Strands lab
 
 Strands supplies an agent loop, model interfaces, tools, and hooks.
 AgentCore supplies optional AWS hosting and related services.

@@ -10,7 +10,7 @@
     "priority-queue",
     "duplicate-edge-handling"
   ],
-  "description": "Task IDs range from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished. Choose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step. Return the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`.",
+  "description": "Task IDs range from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished. Choose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step.\n\nReturn the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`.",
   "constraints": [
     "0 <= n <= 200000",
     "len(priorities) == n and every priority is an integer between -1000000000 and 1000000000",

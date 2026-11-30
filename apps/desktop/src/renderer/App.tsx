@@ -1,3 +1,5 @@
+import { ProviderChat } from './ProviderChat';
+import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -447,10 +449,10 @@ function Workbench() {
   const startingEngine = snapshot.connection === 'connecting';
   const engineMessage = startingEngine
     ? localEngine
-      ? 'Starting the built-in practice engine…'
+      ? 'Loading questions from the built-in interview server…'
       : 'Connecting to the remote practice server…'
     : localEngine
-      ? 'The built-in practice engine could not start.'
+      ? 'The app could not start the built-in interview server.'
       : 'The remote practice server is unavailable.';
   const busy = actions.busy || snapshot.busy;
   const filtered = snapshot.problems.filter(
@@ -843,7 +845,7 @@ function Workbench() {
                   <p role="status">{engineMessage}</p>
                   {!startingEngine && (
                     <button className="primary" onClick={() => setSettingsOpen(true)}>
-                      Open engine settings
+                      Open connection settings
                     </button>
                   )}
                 </>
@@ -982,6 +984,19 @@ function Workbench() {
                   ))
                 )}
               </div>
+            )}
+            {active && (
+              <ProviderChat
+                questionId={active.attemptId}
+                context={{
+                  title: active.problem.title,
+                  description: active.description,
+                  language: languages[active.language ?? 'python'][0],
+                  draftLabel: 'Code draft',
+                  draftToggle: 'Include my current code',
+                  draft: active.code,
+                }}
+              />
             )}
             {chat.map((item) => (
               <ChatMessage key={item.id} item={item} />
@@ -1177,7 +1192,17 @@ export function ChatMessage({ item }: { item: ChatItem }) {
   );
 }
 
+const figureImages = import.meta.glob<string>('../../../../problems/figures/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+const questionFigures: Record<string, { caption: string; alt: string }> = figureIndex;
+
 function QuestionDocument({ session }: { session: PracticeSession }) {
+  const id = session.problem.id;
+  const figure = questionFigures[id];
+  const image = figureImages[`../../../../problems/figures/${id}.svg`];
   return (
     <article className="problem-description" tabIndex={0} aria-label={session.problem.title}>
       <div className="description-meta">
@@ -1191,6 +1216,12 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
         ))}
       </div>
       <Markdown text={session.description} />
+      {figure && image && (
+        <figure className="question-figure">
+          <img src={image} alt={figure.alt} />
+          <figcaption>{figure.caption}</figcaption>
+        </figure>
+      )}
     </article>
   );
 }

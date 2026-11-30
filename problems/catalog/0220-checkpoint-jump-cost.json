@@ -109,7 +109,7 @@
   "id": "0220-checkpoint-jump-cost",
   "fallback_hints": [
     "The best way to land on a checkpoint depends only on a limited window of earlier checkpoints.",
-    "This is a one-dimensional DP where the transition needs the minimum reachable prior state.",
+    "For each checkpoint, find the lowest cost among the earlier checkpoints that can reach it in one jump.",
     "Maintain candidate prior states in increasing cost order and remove candidates that are no longer reachable."
   ],
   "tags": [

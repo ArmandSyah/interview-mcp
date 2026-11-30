@@ -31,6 +31,9 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    0
+  ],
   "starters": {
     "python": "def first_overloaded_scope(operations: list[list[object]]) -> int:\n    \"first_overloaded_scope([['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]) returns 5.\"\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <variant>\n\n// first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 3LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}}) returns 5.\nlong long first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>> operations) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -38,8 +41,8 @@
     "java": "class Solution {\n    // first_overloaded_scope(new Object[][]{new Object[]{\"open\", 10L}, new Object[]{\"load\", 4L}, new Object[]{\"open\", 5L}, new Object[]{\"load\", 3L}, new Object[]{\"close\", 0L}, new Object[]{\"load\", 4L}, new Object[]{\"close\", 0L}}) returns 5.\n    public static long first_overloaded_scope(Object[][] operations) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // first_overloaded_scope(new object[][]{new object[]{\"open\", 10L}, new object[]{\"load\", 4L}, new object[]{\"open\", 5L}, new object[]{\"load\", 3L}, new object[]{\"close\", 0L}, new object[]{\"load\", 4L}, new object[]{\"close\", 0L}}) returns 5.\n    public static long first_overloaded_scope(object[][] operations) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "#[derive(Clone, Debug, PartialEq)]\nenum Value { Integer(i64), Text(String) }\n\n// first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(10)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(3)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]) returns 5.\nfn first_overloaded_scope(operations: Vec<Vec<Value>>) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// first_overloaded_scope([[\"open\", 10], [\"load\", 4], [\"open\", 5], [\"load\", 3], [\"close\", 0], [\"load\", 4], [\"close\", 0]]) returns 5.\nfunction first_overloaded_scope(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// first_overloaded_scope([[\"open\", 10], [\"load\", 4], [\"open\", 5], [\"load\", 3], [\"close\", 0], [\"load\", 4], [\"close\", 0]]) returns 5.\nfunction first_overloaded_scope(operations: (number | string)[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// first_overloaded_scope([[\"open\", 10n], [\"load\", 4n], [\"open\", 5n], [\"load\", 3n], [\"close\", 0n], [\"load\", 4n], [\"close\", 0n]]) returns 5.\nfunction first_overloaded_scope(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_overloaded_scope([[\"open\", 10n], [\"load\", 4n], [\"open\", 5n], [\"load\", 3n], [\"close\", 0n], [\"load\", 4n], [\"close\", 0n]]) returns 5.\nfunction first_overloaded_scope(operations: (bigint | string)[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

@@ -25,6 +25,13 @@ test('the default coding library opens its first and last questions and retains 
       await expect(library.getByRole('status')).toHaveText('1 question');
       await library.getByRole('button', { name: title, exact: true }).click();
       await expect(page.getByRole('article', { name: title, exact: true })).toBeVisible();
+      if (id === ids[0]) {
+        const figure = page.getByRole('img', { name: /Positions 1 through 4/ });
+        await expect(figure).toBeVisible();
+        await expect
+          .poll(() => figure.evaluate((el: HTMLImageElement) => el.naturalWidth))
+          .toBeGreaterThan(0);
+      }
       const code = `# Draft for ${id}\n`;
       const editor = page.getByRole('textbox', { name: 'Python solution editor' });
       await editor.press('ControlOrMeta+a');

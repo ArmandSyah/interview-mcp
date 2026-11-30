@@ -4,6 +4,12 @@ Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/)
 
 The browser stores a separate draft, visible hints, and public example results for each question and language. Clearing site data removes these records. Passing the worked examples is a practice result. The desktop app also supports its graded test suite, full whiteboard, and optional model providers.
 
+## Use a chat subscription
+
+Open the coach panel and expand **Use ChatGPT or Claude**. Review **Text to copy**. Select the draft checkbox to include your code or design notes. Select **Copy excerpt**, then open the provider you use. Paste the excerpt and send it in that chat. You sign in with the provider there. Responses stay in the provider’s chat.
+
+The in-app coach uses its configured model independently. The desktop app starts its bundled practice engine when you open it. For direct tool access from a compatible Model Context Protocol (MCP) client, follow the [MCP setup guide](mcp-server.md).
+
 ## System design
 
 Open the [browser design studio](https://armandsyah.github.io/interview-mcp/practice/design/). Select one of the five public design briefs, draw components and connections, and record your decisions. Save a checkpoint before revising your approach. The studio stores your work in the current browser profile.
@@ -50,4 +56,4 @@ npx playwright install chromium
 npm run test:practice
 ```
 
-The public site uses the `gh-pages` branch. Deploy only `site/dist/practice/` to `gh-pages:/practice/`. Preserve the existing root page, installer manifest, and release links.
+The public site uses the `gh-pages` branch. Publish `site/dist/practice/` at `gh-pages:/practice/`. Copy `site/public/appearance.css` and `appearance.js` to the root for the download page. Six worked examples include text alternatives and local SVGs rendered from the PlantUML sources in `problems/figures/`.

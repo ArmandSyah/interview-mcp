@@ -10,6 +10,7 @@ from typing import Any
 
 from server.sandbox.languages import (
     EXTENSIONS,
+    JS_BIGINT_PARAMETERS,
     batch_program_parts,
     build_starter,
     signature_from_python,
@@ -17,6 +18,7 @@ from server.sandbox.languages import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "site/practice/catalog.json"
+FIGURES = json.loads((ROOT / "problems/figures/index.json").read_text(encoding="utf-8"))
 
 
 def source_paths() -> list[Path]:
@@ -63,6 +65,7 @@ def public_question(source: dict[str, Any]) -> dict[str, Any]:
         cases.append({"input": args, "expected": expected})
     return {
         "id": source["id"],
+        **({"diagram": FIGURES[source["id"]]} if source["id"] in FIGURES else {}),
         "title": source["title"],
         "difficulty": source["difficulty"].capitalize(),
         "topics": list(dict.fromkeys(source["tags"] + source["pattern_tags"])),
@@ -72,6 +75,17 @@ def public_question(source: dict[str, Any]) -> dict[str, Any]:
         "entrypoint": signature.name,
         "params": [{"name": name, "type": kind} for name, kind in signature.parameters],
         "returns": signature.result,
+        **(
+            {
+                "bigintParameters": [
+                    i
+                    for i, name in enumerate(names)
+                    if name in JS_BIGINT_PARAMETERS[signature.name]
+                ]
+            }
+            if signature.name in JS_BIGINT_PARAMETERS
+            else {}
+        ),
         "starters": {
             lang: build_starter(signature, lang, cases[0]["input"], cases[0]["expected"])
             for lang in EXTENSIONS

@@ -96,7 +96,7 @@
   "hints": [
     "Describe both requirements using measurements of prefixes rather than inspecting every window.",
     "Equal counts can be represented by one signed balance, while divisible cost can be represented by a remainder.",
-    "A valid window lies between two identical combined prefix states; count how often each state has appeared."
+    "Two matching prefix states mark a valid window. Count earlier occurrences of each state."
   ],
   "followups": [
     "How would the state change if outcomes had three categories that must occur equally often?",

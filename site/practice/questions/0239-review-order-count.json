@@ -14,7 +14,7 @@
     "1 <= n <= 12",
     "0 <= len(prerequisites), len(blocked_pairs) <= 200",
     "Each prerequisite and blocked pair contains two integers between 0 and n - 1.",
-    "Self-prerequisites create an impossible cycle; self blocked pairs have no effect because a step cannot be adjacent to itself."
+    "A step cannot precede itself. A blocked pair containing the same step twice has no effect."
   ],
   "examples": [
     {

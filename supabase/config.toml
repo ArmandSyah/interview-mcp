@@ -12,3 +12,9 @@ import_map = "./deno.json"
 verify_jwt = false
 entrypoint = "./functions/billing/index.ts"
 import_map = "./deno.json"
+
+[functions.coach]
+# The function validates the access token against the project's Auth service.
+verify_jwt = false
+entrypoint = "./functions/coach/index.ts"
+import_map = "./deno.json"

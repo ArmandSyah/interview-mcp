@@ -10,7 +10,7 @@
     "prefix-state-pairs",
     "bounded-mask-enumeration"
   ],
-  "description": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
+  "description": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
   "constraints": [
     "0 <= len(toggles) <= 50000",
     "1 <= bit_width <= 10",
@@ -88,7 +88,7 @@
     ]
   },
   "hints": [
-    "A contiguous segment effect can be expressed using two prefix XOR states.",
+    "How can the XOR of two prefixes give the net change for the segment between their ends?",
     "Two prefix states form a valid segment when their XOR has the requested population count.",
     "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
   ],

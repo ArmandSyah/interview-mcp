@@ -36,8 +36,15 @@ export function SettingsDialog({
   }, [error]);
   const [saving, setSaving] = useState(false);
   const busy = saving || actions.busy;
-  const field = (key: keyof SettingsUpdate, value: unknown) =>
+  const editedCoach = useRef(false);
+  useEffect(() => {
+    if (!editedCoach.current)
+      setValues((current) => ({ ...current, provider: settings.provider, model: settings.model }));
+  }, [settings.provider, settings.model]);
+  const field = (key: keyof SettingsUpdate, value: unknown) => {
+    if (key === 'provider' || key === 'model') editedCoach.current = true;
     setValues((current) => ({ ...current, [key]: value }));
+  };
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     try {
@@ -81,6 +88,10 @@ export function SettingsDialog({
         {createElement('workbench-appearance', { inline: '' })}
         <fieldset disabled={busy}>
           <legend>AI coach</legend>
+          <p className="form-note">
+            The coach uses interview tools to discuss your work. Questions and built-in hints are
+            available with every setting.
+          </p>
           <label>
             Provider
             <select
@@ -96,6 +107,13 @@ export function SettingsDialog({
               <option value="anthropic">Claude — bring your own API key</option>
             </select>
           </label>
+          {values.provider === 'disabled' && (
+            <p className="form-note">
+              On first launch, the app checks running Ollama for an installed model that supports
+              tools. You can also start Ollama and select it here. To use a chat subscription,
+              connect the interview server in a compatible provider app such as Claude Desktop.
+            </p>
+          )}
           {values.provider !== 'disabled' && (
             <label>
               Model
@@ -118,8 +136,7 @@ export function SettingsDialog({
                 />
               </label>
               <p className="form-note">
-                Ollama must already be running on your computer with a tool-capable model installed.
-                No model is downloaded automatically.
+                Start Ollama on this computer and enter an installed model that supports tools.
               </p>
             </>
           )}
@@ -148,9 +165,8 @@ export function SettingsDialog({
                 Remove saved API key
               </label>
               <p className="form-note warning">
-                Each chat turn sends your selected draft and problem context to Anthropic and incurs
-                usage charges. Requests only happen when you send a message. The coach uses a
-                bounded tool loop.
+                Sending a message shares your selected draft and question with Anthropic. Anthropic
+                bills API use separately from Claude subscriptions.
               </p>
             </>
           )}
@@ -162,10 +178,10 @@ export function SettingsDialog({
           )}
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Practice engine</legend>
+          <legend>Interview server</legend>
           <p className="form-note">
-            The app starts the built-in engine automatically. Choose a remote server if you already
-            host one.
+            The app starts the built-in server to provide questions, hints, and practice tools.
+            Choose a remote server if you already host one.
           </p>
           <label>
             Connection
@@ -173,7 +189,7 @@ export function SettingsDialog({
               value={values.connection}
               onChange={(event) => field('connection', event.target.value)}
             >
-              <option value="local">Built-in engine (default)</option>
+              <option value="local">Built-in server (default)</option>
               <option value="remote">Remote MCP server</option>
             </select>
           </label>

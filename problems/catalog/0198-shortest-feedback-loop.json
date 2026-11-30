@@ -222,7 +222,7 @@
   ],
   "id": "0198-shortest-feedback-loop",
   "fallback_hints": [
-    "In an unweighted graph, BFS layers give shortest distances from one chosen start.",
+    "A breadth-first search visits nodes in order of distance from the start. How could a search reveal a loop?",
     "A non-parent link between two already reached services closes a candidate loop.",
     "Try every start service and keep the smallest loop length discovered."
   ],
@@ -232,7 +232,7 @@
   ],
   "follow_up_questions": [
     "How would duplicate parallel links change the definition of a loop?",
-    "What optimizations could prune BFS once a current best loop is known?",
+    "Once you know the length of one loop, when could you stop the next breadth-first search early?",
     "How would the problem change for directed links?"
   ],
   "title": "Shortest Feedback Loop",

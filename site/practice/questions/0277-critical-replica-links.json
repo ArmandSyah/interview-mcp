@@ -108,8 +108,8 @@
   },
   "hints": [
     "A critical link is one whose child-side traversal cannot reach an earlier node by another link.",
-    "Track both when each node was discovered and the earliest discovery reachable from its DFS subtree.",
-    "Store and skip the parent edge index rather than only the parent node, then test each DFS tree edge with the low-link condition."
+    "During a depth-first search, record when you first visit each node. Which ancestors can the child subtree reach?",
+    "Skip only the link used to enter the child. Can its subtree reach the parent or an earlier ancestor through another link?"
   ],
   "followups": [
     "Why must the traversal remember the parent edge rather than only the parent node?",

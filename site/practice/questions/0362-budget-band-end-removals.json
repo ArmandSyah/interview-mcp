@@ -39,6 +39,10 @@
     }
   ],
   "returns": "int",
+  "bigintParameters": [
+    1,
+    2
+  ],
   "starters": {
     "python": "def minimum_budget_band_end_removals(costs: list[int], min_total: int, max_total: int) -> int:\n    'minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6, 8) returns 2.'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_budget_band_end_removals(std::vector<long long>{4, 2, 1, 7, 3}, 6, 8) returns 2.\nlong long minimum_budget_band_end_removals(std::vector<long long> costs, long long min_total, long long max_total) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -46,8 +50,8 @@
     "java": "class Solution {\n    // minimum_budget_band_end_removals(new long[]{4L, 2L, 1L, 7L, 3L}, 6L, 8L) returns 2.\n    public static long minimum_budget_band_end_removals(long[] costs, long min_total, long max_total) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // minimum_budget_band_end_removals(new long[]{4L, 2L, 1L, 7L, 3L}, 6L, 8L) returns 2.\n    public static long minimum_budget_band_end_removals(long[] costs, long min_total, long max_total) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_budget_band_end_removals(vec![4, 2, 1, 7, 3], 6, 8) returns 2.\nfn minimum_budget_band_end_removals(costs: Vec<i64>, min_total: i64, max_total: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6, 8) returns 2.\nfunction minimum_budget_band_end_removals(costs, min_total, max_total) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6, 8) returns 2.\nfunction minimum_budget_band_end_removals(costs: number[], min_total: number, max_total: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6n, 8n) returns 2.\nfunction minimum_budget_band_end_removals(costs, min_total, max_total) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6n, 8n) returns 2.\nfunction minimum_budget_band_end_removals(costs: number[], min_total: bigint, max_total: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

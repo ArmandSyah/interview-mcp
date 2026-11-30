@@ -115,7 +115,7 @@
   "fallback_hints": [
     "Think in terms of completed byte totals rather than individual chunk boundaries.",
     "Because every chunk size is positive, the side with the smaller current total is the only side that can catch up next.",
-    "Track one running segment total per side; equality closes exactly one aligned segment."
+    "Track the number of bytes consumed in each list. Equal totals mark a shared boundary."
   ],
   "tags": [
     "array",
@@ -153,7 +153,7 @@
     "1 <= len(left_chunks), len(right_chunks) <= 200000",
     "1 <= left_chunks[i], right_chunks[j] <= 1000000000",
     "The total byte count of either list fits in a signed 64-bit integer.",
-    "Chunk order must be preserved; chunks may only be grouped with adjacent chunks from the same list."
+    "Keep the original chunk order. Only adjacent chunks from the same list can form a group."
   ],
   "suboptimal_solutions": [
     {

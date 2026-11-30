@@ -94,9 +94,9 @@
     ]
   },
   "hints": [
-    "For a list of length n, values larger than n cannot be the first missing positive slot.",
+    "If the list has n entries, what is the first missing slot when all numbers from 1 through n appear?",
     "Try to make index i hold the value i plus one whenever that value exists.",
-    "After valid values have been placed, the first mismatch between index and value gives the answer."
+    "After placing the valid values, find the first index that holds the wrong value. If every index matches, return n + 1."
   ],
   "followups": [
     "How would the approach change if the input list could not be modified?",

@@ -74,7 +74,7 @@
   ],
   "id": "0225-closest-active-mask",
   "fallback_hints": [
-    "Changing a higher bit affects XOR distance more than changing a lower bit.",
+    "In `mask ^ base_mask`, one differing high bit outweighs every lower bit combined.",
     "When you must remove active bits, keep the expensive high bits active first.",
     "When you must add active bits, choose the cheapest low inactive bits first."
   ],
@@ -95,7 +95,7 @@
     {
       "input": "base_mask=10, required_active=3",
       "output": "11",
-      "explanation": "10 is binary 1010. Keeping both active bits and adding the lowest inactive bit gives 1011, which has three active bits and XOR distance 1."
+      "explanation": "The base is 1010 in binary. Setting its lowest zero bit gives 1011. This mask has three one bits and differs by distance 1."
     }
   ],
   "pattern_tags": [

@@ -37,6 +37,9 @@
     }
   ],
   "returns": "list[int]",
+  "bigintParameters": [
+    1
+  ],
   "starters": {
     "python": "def first_retention_days(daily_gains: list[int], targets: list[int]) -> list[int]:\n    'first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].'\n    pass\n",
     "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_retention_days(std::vector<long long>{2, 0, 3, 5}, std::vector<long long>{1, 2, 3, 5, 6, 10, 11}) returns [0, 0, 2, 2, 3, 3, -1].\nstd::vector<long long> first_retention_days(std::vector<long long> daily_gains, std::vector<long long> targets) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
@@ -44,8 +47,8 @@
     "java": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// first_retention_days(vec![2, 0, 3, 5], vec![1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfn first_retention_days(daily_gains: Vec<i64>, targets: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
-    "javascript": "// first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains, targets) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains: number[], targets: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// first_retention_days([2, 0, 3, 5], [1n, 2n, 3n, 5n, 6n, 10n, 11n]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains, targets) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_retention_days([2, 0, 3, 5], [1n, 2n, 3n, 5n, 6n, 10n, 11n]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains: number[], targets: bigint[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

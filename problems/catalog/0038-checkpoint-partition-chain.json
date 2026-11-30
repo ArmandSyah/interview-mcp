@@ -158,7 +158,7 @@
   "fallback_hints": [
     "The original order inside each side of the pivot must not change.",
     "Think of building two result chains during one traversal, then joining them.",
-    "Only nodes reachable from head participate; array entries outside that chain are irrelevant."
+    "Follow the links from `head`. Entries that these links never reach cannot affect the answer."
   ],
   "tags": [
     "linked-list",

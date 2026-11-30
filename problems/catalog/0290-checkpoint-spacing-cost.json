@@ -125,7 +125,7 @@
   "fallback_hints": [
     "Model the unselected prefix and suffix as gaps between selected positions and virtual boundaries.",
     "A chosen checkpoint only needs the cheapest valid previous chosen position within a bounded distance.",
-    "The transition asks for a sliding minimum; maintain that frontier instead of rescanning it."
+    "The previous checkpoint must lie within a moving range. How can you track the lowest cost as that range changes?"
   ],
   "tags": [
     "dynamic-programming",

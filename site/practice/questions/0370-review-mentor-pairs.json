@@ -85,7 +85,7 @@
   "hints": [
     "Sorting turns the score requirement into a monotone condition.",
     "No solution can contain more than half as many pairs as people, suggesting separate lower and upper candidate regions.",
-    "Match the smallest unmatched trainee with the earliest mentor that reaches the gap; an insufficient mentor cannot help any later trainee."
+    "Match the smallest remaining trainee with the first mentor whose score meets the gap. Earlier mentors cannot qualify for a higher-scoring trainee."
   ],
   "followups": [
     "How would you output the original indices of one maximum pairing?",

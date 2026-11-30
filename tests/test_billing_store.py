@@ -223,6 +223,43 @@ def apply(database: Database, **changes: object):
     return database.call("apply_event", **event(**changes))
 
 
+def test_live_coach_reservations_enforce_both_caps_atomically(database: Database) -> None:
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+
+    def reserve(account: str) -> str:
+        return database.sql(
+            f"set role service_role; select public.iwb_reserve_coach('{account}', 2, 3)"
+        )
+
+    for role in ("anon", "authenticated"):
+        assert "permission denied" in database.sql(
+            f"set role {role}; select public.iwb_reserve_coach('{ALICE}', 20, 30)", success=False
+        )
+    database.bind()
+    apply(database)
+    assert reserve(ALICE) == "inactive"
+    for account, name in [(ALICE, "alice"), (BOB, "bob")]:
+        database.bind(account, mode="live", customer_id=f"ctm_{name}")
+        database.call(
+            "apply_event",
+            mode="live",
+            **event(customer_id=f"ctm_{name}", subscription_id=f"sub_{name}"),
+        )
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        alice = list(pool.map(reserve, [ALICE] * 8))
+        bob = list(pool.map(reserve, [BOB] * 8))
+    assert sorted(alice) == ["allowed"] * 2 + ["quota"] * 6
+    assert sorted(bob) == ["allowed"] + ["quota"] * 7
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "3"
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_accounts") == "3"
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        mixed = list(pool.map(reserve, [ALICE, BOB] * 4))
+    assert mixed.count("allowed") == 3
+    assert mixed[::2].count("allowed") <= 2
+    assert mixed[1::2].count("allowed") <= 2
+
+
 def test_customer_binding_is_durable_owned_and_environment_scoped(database: Database) -> None:
     first = database.call("customer")
     assert first["customer_id"] is None

@@ -180,7 +180,7 @@
   "fallback_hints": [
     "Normalize the intervals by start position before looking for missing space.",
     "Keep one pointer to the smallest target value that is not yet known to be covered.",
-    "Intervals outside the target domain can be ignored or clipped; they should not create output gaps beyond the target."
+    "Clip each interval to the target range. An interval entirely outside the range covers none of its positions."
   ],
   "tags": [
     "intervals",

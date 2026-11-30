@@ -139,5 +139,5 @@
       "description": "Directly tests all choices and becomes infeasible when the audit list is large."
     }
   ],
-  "description_md": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise XOR has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
+  "description_md": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
 }

@@ -17,7 +17,7 @@
     "0 <= len(heads) <= 200000",
     "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
-    "Acyclic `tail_length` includes every reachable node before `-1`; cyclic `tail_length` excludes all cycle nodes.",
+    "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",
     "The total expected running time should be O(n + len(heads))."
   ],
   "examples": [
@@ -110,7 +110,7 @@
   "hints": [
     "Solving every head independently repeats work when chains share nodes.",
     "During one unresolved walk, remember each node's position in the current path.",
-    "A walk ends at minus one, at a previously solved node, or inside its own current path; each ending supports backward profile propagation."
+    "A walk ends at `-1`, at a node with a known result, or at a node already on this path. Work backward from that endpoint."
   ],
   "followups": [
     "Why is every node processed only a constant number of times?",

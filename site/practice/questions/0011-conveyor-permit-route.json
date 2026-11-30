@@ -1,5 +1,9 @@
 {
   "id": "0011-conveyor-permit-route",
+  "diagram": {
+    "caption": "Permit changes on each link",
+    "alt": "Start at station 0 with one permit. The route through stations 2 and 1 reaches station 3 with one permit left."
+  },
   "title": "Conveyor Permit Route",
   "difficulty": "Medium",
   "topics": [
@@ -9,7 +13,7 @@
     "expanded-state",
     "resource-state"
   ],
-  "description": "A warehouse has `station_count` stations numbered from 0 through `station_count - 1`. You begin at `start` with `permits` permits.\n\nEach entry in `links` is a one-way link [source, destination, change]. Crossing a link takes one step. Add its change to your permit count. If the result is negative, you cannot cross. If the result exceeds `permit_cap`, keep only `permit_cap` permits. You may revisit stations and reuse links. Apply the change on every crossing.\n\nReturn the fewest steps needed to reach `target`. Return 0 if you already start there. Return -1 if no permitted route reaches it.",
+  "description": "A warehouse has `station_count` stations numbered from 0 through `station_count - 1`. You begin at `start` with `permits` permits.\n\nEach entry in `links` is a one-way link [source, destination, change]. Crossing a link takes one step. Add its change to your permit count. If the result is negative, you cannot cross. If the result exceeds `permit_cap`, keep only `permit_cap` permits.\n\nYou may revisit stations and reuse links. Apply the change on every crossing.\n\nReturn the fewest steps needed to reach `target`. Return 0 if you already start there. Return -1 if no permitted route reaches it.",
   "constraints": [
     "1 <= station_count <= 100000",
     "0 <= len(links) <= 200000",

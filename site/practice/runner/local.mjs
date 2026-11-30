@@ -1,3 +1,4 @@
+import { parseExactJSON, exactJSONString } from "./exact-json.mjs";
 import { startWorker } from "./local-worker.mjs";
 
 const runtimeFiles = {
@@ -39,7 +40,7 @@ function attachWorker() {
   );
 }
 
-export async function runLocal(language, entrypoint, code, cases, signal) {
+export async function runLocal(language, entrypoint, code, cases, signal, bigintParameters = []) {
   const bounded = AbortSignal.any([
     AbortSignal.timeout(60000),
     ...(signal ? [signal] : []),
@@ -107,7 +108,7 @@ export async function runLocal(language, entrypoint, code, cases, signal) {
         results.push(
           Object.hasOwn(data, "error")
             ? { error: String(data.error) || "The function raised an error." }
-            : { actual: data.actual },
+            : { actual: parseExactJSON(data.output) },
         );
       } else if (data?.type === "done" && results.length === cases.length) {
         finish();
@@ -120,11 +121,12 @@ export async function runLocal(language, entrypoint, code, cases, signal) {
         language,
         entrypoint,
         code,
-        inputs: cases.map((c) => c.input),
+        inputs: cases.map((c) => language === "python" ? exactJSONString(c.input) : c.input),
+        bigintParameters,
         assets: Object.fromEntries(entries),
       };
       frame.contentWindow.postMessage(
-        { source: "(" + startWorker.toString() + ")();", input },
+        { source: "(" + startWorker.toString() + ")(" + exactJSONString.toString() + ");", input },
         "*",
         [pipe.port2, ...entries.map((e) => e[1])],
       );

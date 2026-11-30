@@ -173,7 +173,7 @@
   "fallback_hints": [
     "Knowing only the cell and number of turns does not reveal whether the next move creates another turn.",
     "Track separate path counts according to whether the most recent move was right or down.",
-    "Continuing in the same direction preserves the exact count; switching direction consumes one turn, with straight first-row and first-column paths initialized at zero."
+    "Continuing in the same direction adds no turn. Changing direction adds one. A straight path along the first row or column has zero turns."
   ],
   "tags": [
     "dynamic-programming",
@@ -193,7 +193,7 @@
     {
       "input": "grid=[[0,0,0],[0,0,0],[0,0,0]], turns=2",
       "output": "2",
-      "explanation": "Among the six shortest monotone routes, exactly RDDR and DRRD change direction twice."
+      "explanation": "Two routes change direction twice. One goes right, down, down, right. The other goes down, right, right, down."
     }
   ],
   "pattern_tags": [

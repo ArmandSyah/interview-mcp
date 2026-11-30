@@ -179,7 +179,7 @@
   "fallback_hints": [
     "Separate what is currently visible from what has been permanently committed.",
     "Store only the net delta owned by each open transaction frame.",
-    "A commit preserves visibility, while a rollback reverses the top frame's contribution; either an addition or a rollback may establish the peak."
+    "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
   ],
   "tags": [
     "stack",

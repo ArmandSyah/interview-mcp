@@ -1,0 +1,19 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+participant Caller
+participant Root
+participant Child
+Caller -> Root : set theme = dark
+Caller -> Root : get theme
+Root --> Caller : dark
+Caller -> Child : push
+Caller -> Child : set theme = light
+Caller -> Child : get theme
+Child --> Caller : light
+Caller -> Child : pop
+Caller -> Root : get theme
+Root --> Caller : dark
+@enduml

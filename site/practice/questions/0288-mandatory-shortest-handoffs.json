@@ -14,7 +14,7 @@
   "constraints": [
     "1 <= n <= 200000",
     "0 <= len(edges) <= 300000",
-    "Each edge is [u, v] with 0 <= u, v < n; duplicate edges and self-loops are allowed.",
+    "Each edge has the form `[u, v]`, with `0 <= u, v < n`. Duplicate edges and self-loops are valid.",
     "0 <= start, target < n"
   ],
   "examples": [
@@ -127,7 +127,7 @@
   "hints": [
     "First identify which nodes can belong to some shortest route, rather than trying to list the routes.",
     "Distances from the start and distances to the target can be combined using the reversed graph.",
-    "A shortest route visits one node at each distance layer; inspect how many eligible nodes each layer contains."
+    "A shortest route visits one node at each distance from the start. How many nodes at each distance can lie on a shortest route?"
   ],
   "followups": [
     "How would positive weighted edges change the two distance computations?",

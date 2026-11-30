@@ -153,5 +153,5 @@
       "description": "Use a quadratic partition dynamic program over prefix endpoints, which is unnecessary because the capacity predicate is monotone."
     }
   ],
-  "description_md": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total. Return the smallest possible capacity. A batch with one load contributes 0."
+  "description_md": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total.\n\nReturn the smallest possible capacity. A batch with one load contributes 0."
 }

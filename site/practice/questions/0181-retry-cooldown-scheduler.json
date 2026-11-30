@@ -87,7 +87,7 @@
   "hints": [
     "The schedule is constrained most by the task codes that appear many times.",
     "Think about how many slots must separate repeated copies of the most common code.",
-    "Other task codes can occupy cooldown gaps; only truly empty gaps force idle slots."
+    "Other task codes can fill time during a cooldown. An idle slot is necessary only when no task can run."
   ],
   "followups": [
     "How would you emit one optimal schedule instead of only its length?",

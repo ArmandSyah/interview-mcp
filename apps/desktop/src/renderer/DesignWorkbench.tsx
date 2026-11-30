@@ -1,3 +1,4 @@
+import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -634,6 +635,21 @@ export function DesignWorkbench({
                       change your canvas or finish your session.
                     </p>
                   </div>
+                )}
+                {session && (
+                  <ProviderChat
+                    questionId={session.id}
+                    context={{
+                      title: session.brief.title,
+                      description: session.brief.brief_md,
+                      draftLabel: 'Design notes',
+                      draftToggle: 'Include my design notes',
+                      draft: noteSections
+                        .filter((section) => draft?.notes[section.key])
+                        .map((section) => section.title + ': ' + draft?.notes[section.key])
+                        .join('\n'),
+                    }}
+                  />
                 )}
                 {session?.chat.map((item) => (
                   <ChatMessage item={item} key={item.id} />

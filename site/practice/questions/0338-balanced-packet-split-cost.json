@@ -38,13 +38,13 @@
   "returns": "int",
   "starters": {
     "python": "def minimum_balanced_packet_cost(workloads: list[int], extra_packets: int) -> int:\n    'minimum_balanced_packet_cost([3, 6], 2) returns 21.'\n    pass\n",
-    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2) returns 21.\nlong long minimum_balanced_packet_cost(std::vector<long long> workloads, long long extra_packets) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-    "go": "// minimum_balanced_packet_cost([]int{3, 6}, 2) returns 21.\nfunc minimum_balanced_packet_cost(workloads []int, extra_packets int) int {\n    panic(\"Implement this function\")\n}\n",
-    "java": "class Solution {\n    // minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L) returns 21.\n    public static long minimum_balanced_packet_cost(long[] workloads, long extra_packets) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-    "csharp": "class Solution {\n    // minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L) returns 21.\n    public static long minimum_balanced_packet_cost(long[] workloads, long extra_packets) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-    "rust": "// minimum_balanced_packet_cost(vec![3, 6], 2) returns 21.\nfn minimum_balanced_packet_cost(workloads: Vec<i64>, extra_packets: i64) -> i64 {\n    todo!()\n}\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2) returns 21.\n__int128 minimum_balanced_packet_cost(std::vector<long long> workloads, long long extra_packets) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "import \"math/big\"\n\n// minimum_balanced_packet_cost([]int{3, 6}, 2) returns 21.\nfunc minimum_balanced_packet_cost(workloads []int, extra_packets int) *big.Int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L) returns 21.\n    public static java.math.BigInteger minimum_balanced_packet_cost(long[] workloads, long extra_packets) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L) returns 21.\n    public static decimal minimum_balanced_packet_cost(long[] workloads, long extra_packets) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_balanced_packet_cost(vec![3, 6], 2) returns 21.\nfn minimum_balanced_packet_cost(workloads: Vec<i64>, extra_packets: i64) -> i128 {\n    todo!()\n}\n",
     "javascript": "// minimum_balanced_packet_cost([3, 6], 2) returns 21.\nfunction minimum_balanced_packet_cost(workloads, extra_packets) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_balanced_packet_cost([3, 6], 2) returns 21.\nfunction minimum_balanced_packet_cost(workloads: number[], extra_packets: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "typescript": "// minimum_balanced_packet_cost([3, 6], 2) returns 21.\nfunction minimum_balanced_packet_cost(workloads: number[], extra_packets: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -61,7 +61,7 @@
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(__int128 value) {\n    if (value < 0) std::cout << '-';\n    char digits[40];\n    unsigned int count = 0;\n    do {\n        int digit = static_cast<int>(value % 10);\n        digits[count++] = '0' + (digit < 0 ? -digit : digit);\n        value /= 10;\n    } while (value != 0);\n    while (count != 0) std::cout << digits[--count];\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",

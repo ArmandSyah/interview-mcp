@@ -1,0 +1,26 @@
+{
+  "0001-category-burst-window": {
+    "caption": "One valid four-event window",
+    "alt": "Positions 1 through 4 contain view, login, login, and buy. Adding position 0 would give the window three login events."
+  },
+  "0007-release-prerequisites": {
+    "caption": "Prerequisites for three jobs",
+    "alt": "Job 0 must finish before job 1 starts. Job 1 must finish before job 2 starts."
+  },
+  "0011-conveyor-permit-route": {
+    "caption": "Permit changes on each link",
+    "alt": "Start at station 0 with one permit. The route through stations 2 and 1 reaches station 3 with one permit left."
+  },
+  "0015-delivery-hold-clusters": {
+    "caption": "Hold dates and the resulting clusters",
+    "alt": "Holds A and B form one cluster from day 1 through day 6. Day 4 is in the cluster gap. Hold C forms a second cluster on days 11 and 12."
+  },
+  "0217-scoped-setting-replay": {
+    "caption": "How a child scope changes the visible value",
+    "alt": "The root holds dark. A child holds light. After the child closes, the root still holds dark."
+  },
+  "0252-slot-budget-preorder": {
+    "caption": "A complete preorder token sequence",
+    "alt": "The root svc has two children, auth and api. Each child has two empty positions marked with #."
+  }
+}
