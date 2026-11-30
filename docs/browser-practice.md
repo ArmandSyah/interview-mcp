@@ -8,7 +8,7 @@ The browser stores a separate draft, visible hints, and public example results f
 
 Open the coach panel and expand **Use ChatGPT or Claude**. Review **Text to copy**. Select the draft checkbox to include your code or design notes. Select **Copy excerpt**, then open the provider you use. Paste the excerpt and send it in that chat. You sign in with the provider there. Responses stay in the provider’s chat.
 
-The in-app coach uses its configured model independently. The desktop app starts its bundled practice engine when you open it. For direct tool access from a compatible Model Context Protocol (MCP) client, follow the [MCP setup guide](mcp-server.md).
+The in-app coach uses its configured model independently. The desktop app starts its built-in interview server when you open it. To use its tools from another Model Context Protocol (MCP) client, follow the [MCP setup guide](mcp-server.md).
 
 ## System design
 

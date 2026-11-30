@@ -1,13 +1,32 @@
 # Interview Workbench user pilot
 
+## Launch drafts
+
+These drafts are for review. No invitation or submission has been sent.
+
+**Candidate invitation**
+
+Try one coding question before your next interview. Add a note about your approach to the Python editor. Close the tab, then return to the question in the same browser profile to find your draft. You can try it without an account. [Try Delivery Hold Clusters](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python)
+
+**One feedback question**
+
+When you came back, how did you tell whether the editor had restored your own draft?
+
+**Show HN planning draft**
+
+Working title — Show HN: A browser workbench for coding and system-design interview practice
+
+Working body — The coding workspace lets you run worked examples and return to the draft you wrote. In the design studio, you can draw a system, save a checkpoint, and reopen it after revising your design. [Try the coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python) · [Try Link Alias Service](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
+
+For an actual submission, the maker should write the title and body in their own words and link directly to the working question. Hacker News asks authors to write their own posts and explain why they made the project. [Show HN guidelines](https://news.ycombinator.com/showhn.html) · [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html)
+
 ## Give testers one download and one task
 
-Start with Windows x64 testers. The existing installer bundles the app, practice engine, and questions.
-The public repository has a verified development download through December 6, 2026 at 19:38 UTC.
-Downloaders need a GitHub login. They can practice locally without an Interview Workbench account.
-The unsigned installer identifies its publisher as unknown. Testers with managed devices may need their administrator.
+Use the browser invitation above for a coding pilot. For an installation pilot, ask each tester to choose their platform from the [public downloads page](https://armandsyah.github.io/interview-mcp/).
+Record the source commit from the [package details](https://armandsyah.github.io/interview-mcp/downloads.json).
 
-[Windows preview ZIP](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960140/artifacts/13534364384) · [Installer test](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960140) · [Desktop tests](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960096)
+**Historical Windows pilot.** The original Windows x64 pilot used an unsigned workflow artifact that required GitHub sign-in. Its recorded expiry was December 6, 2026 at 19:38 UTC.
+[Original Windows artifact](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960140/artifacts/13534364384) · [Installer test](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960140) · [Desktop tests](https://github.com/ArmandSyah/interview-mcp/actions/runs/42280960096)
 
 The Windows baseline is version 0.2.0 at commit `b69c5ef`. The installer contains 158,137,505 bytes.
 Its SHA-256 digest is `97275173419695c8515eebdb2810167dcf20ff3c77f996349ce2801affe2d2bd`.
@@ -18,8 +37,8 @@ Use the build record to identify feedback. Two builds can show the same app vers
 
 | Audience | Recommended channel | Operational tradeoff |
 | --- | --- | --- |
-| First testers with GitHub accounts | Send the existing workflow artifact link and the tester task below. | No new infrastructure. The download expires. |
-| Invited testers without GitHub accounts | Put the verified kit under a versioned key in a private Amazon S3 bucket. Give testers short-lived presigned GET links. | Each link works for its holder until expiry or earlier credential expiry. Budget for storage, requests, and transfer. |
+| Desktop installation testers | Send the public downloads page and the tester task below. | The release lists the package and source commit for each platform. |
+| Invited testers of a private build | Put the verified kit under a versioned key in a private Amazon S3 bucket. Give testers short-lived presigned GET links. | Each link works for its holder until expiry or earlier credential expiry. Budget for storage, requests, and transfer. |
 | Ongoing public beta | Publish a tagged GitHub prerelease with the kit, checksum, signing status, and release notes. Point the download page at that version. | Stable share link. Public release assets are available to everyone. |
 | Accounts and cross-session practice | Use the existing Supabase Auth, Edge Function, and database when testing account features. | Separate account setup adds a step. The last deployment report records private signup and sandbox billing. |
 

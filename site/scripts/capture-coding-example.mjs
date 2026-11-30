@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { recordDemo } from "./browser-demo.mjs";
+
+await recordDemo(
+  {
+    name: "coding-example",
+    url: process.argv[2] || "http://127.0.0.1:4173/practice/",
+    initialCaption: "Choose a question from the library.",
+    ready: (app) =>
+      app.getByRole("heading", { name: "Question library" }).waitFor(),
+  },
+  async ({ app, caption, pause, click }) => {
+    await pause(3500);
+    await caption("Search for Peak Signal Window.");
+    const search = app.getByRole("searchbox", { name: "Search questions" });
+    await click(search);
+    await search.pressSequentially("Peak Signal Window", { delay: 120 });
+    const question = app.getByRole("link", { name: "Peak Signal Window" });
+    await question.waitFor();
+    await pause(3200);
+    await click(question);
+    const editor = app.getByRole("textbox", { name: "Solution code" });
+    await editor.waitFor();
+    await caption(
+      "The example asks for the largest sum of two consecutive readings.",
+    );
+    await pause(4800);
+
+    const draft = [
+      "def peak_signal_window(signals, size):",
+      "    total = sum(signals[:size])",
+      "    best = total",
+      "    for end in range(size, len(signals) - 1):",
+      "        total += signals[end] - signals[end - size]",
+      "        best = max(best, total)",
+      "    return best",
+    ].join("\n");
+    await caption("Write a first draft, then run the example.");
+    await click(editor);
+    await editor.press("ControlOrMeta+a");
+    await editor.pressSequentially(draft, { delay: 27 });
+    assert.equal(await editor.inputValue(), draft);
+    await pause(3300);
+    const run = app.getByRole("button", { name: "Run examples" });
+    await click(run);
+    const wrong = app.getByText("0 of 1 examples passed");
+    await wrong.waitFor({ timeout: 75000 });
+    const details = app.locator(".case[open]");
+    await details.scrollIntoViewIfNeeded();
+    const [inputText, expected, actual] = await details
+      .locator("pre")
+      .allTextContents();
+    assert.deepEqual(JSON.parse(inputText), [[2, -1, 4, 3], 2]);
+    assert.equal(expected, "7");
+    assert.equal(actual, "3");
+    await caption("The draft returned 3. The last two readings add up to 7.");
+    await pause(5700);
+
+    await caption(
+      "Include the last reading by removing the extra subtraction.",
+    );
+    await click(editor);
+    await editor.press("ControlOrMeta+Home");
+    for (let line = 0; line < 3; line++) await editor.press("ArrowDown");
+    await editor.press("End");
+    await editor.press("ArrowLeft");
+    await editor.press("ArrowLeft");
+    for (let i = 0; i < 4; i++) await editor.press("Shift+ArrowLeft");
+    await pause(2200);
+    await editor.press("Backspace");
+    const corrected = draft.replace("len(signals) - 1", "len(signals)");
+    assert.equal(await editor.inputValue(), corrected);
+    await pause(3200);
+    await caption("Run the same example again.");
+    await click(run);
+    const passed = app.getByText("1 of 1 examples passed");
+    await passed.waitFor({ timeout: 75000 });
+    await passed.scrollIntoViewIfNeeded();
+    await pause(4700);
+
+    await caption(
+      "Return to the library. Open the question to resume your draft.",
+    );
+    await click(app.locator("#library-link"));
+    await question.waitFor();
+    await app.getByRole("cell", { name: "Examples passed" }).waitFor();
+    await pause(3100);
+    await click(question);
+    await passed.waitFor();
+    assert.equal(await editor.inputValue(), corrected);
+    await caption("The browser restored the code and its example result.");
+    await pause(5800);
+  },
+);

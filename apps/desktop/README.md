@@ -1,13 +1,14 @@
 # Interview Workbench desktop guide
 
-The desktop app has coding and system-design workspaces.
-The Electron main process starts the Python MCP engine with a private stdio connection.
-A virtual private server (VPS), domain, and hosted database are not necessary.
+This guide covers the desktop app built from this source tree. Use it to solve coding questions, sketch system designs, and return to saved attempts.
+When you open the app, it starts its built-in interview server and loads the question library.
+The Electron main process communicates with the Python server through a private Model Context Protocol (MCP) connection over standard input and output.
+Local practice works without a hosting account, domain, or database server.
 
-AI is off at first startup. The app keeps the provider that you select.
-Curated hints are available without a model or API key.
-The Docker sandbox is necessary for code execution, but not for canvas practice.
-See the [app terms](../../docs/terminology.md) and [public release plan](../../docs/public-release-plan.md).
+Built-in hints work immediately. In a new workspace, the app checks local Ollama for an installed model that can answer questions and call tools.
+Later launches keep your saved provider choice, including **Off**.
+Desktop code tests use the local Piston sandbox. You can read questions, edit code, or use the whiteboard before setting it up.
+See the [sandbox setup](#enable-code-execution), [app terms](../../docs/terminology.md), and [public release plan](../../docs/public-release-plan.md).
 
 ## Choose and practice a question
 
@@ -17,7 +18,7 @@ Selecting a question starts an attempt or reopens your saved attempt in the curr
 
 The left panel shows the question, examples, and constraints beside your code.
 Use **Hide question** for more room, or open **problem.md** to read the full-width brief.
-Use **solution.py** to return to your draft.
+Select the solution file tab to return to your draft. Its name follows your language, such as **solution.py** for Python.
 
 With a model connected, select **Discuss failed case** to trace the first failure from the current report.
 When the draft changes, rerun the tests to give the coach fresh evidence.
@@ -50,9 +51,8 @@ npm run install:electron
 npm run dev
 ```
 
-The app starts the MCP engine automatically.
-Do not start a second Python server for the desktop app.
-A provider key in your shell does not enable AI automatically.
+The development command starts the interview server with the app.
+To use a Claude API key, enter it in **Settings → AI coach**.
 
 Close the window to stop the development process.
 After changes to code in the Electron main process, stop the app.
@@ -80,7 +80,7 @@ Tests use that host's glibc version.
 
 | Problem | Action |
 | --- | --- |
-| The engine reports a missing Python environment. | Enter `uv sync --frozen --dev --python 3.12` from the repository root. |
+| The interview server reports a missing Python environment. | Enter `uv sync --frozen --dev --python 3.12` from the repository root. |
 | Electron reports a missing executable. | Enter `npm run install:electron` from `apps/desktop`. |
 | Electron reports a missing shared library. | Install the Linux libraries in the requirements section. |
 | Linux has no display. | Start a graphical desktop. Use Xvfb only for headless tests. |
@@ -92,14 +92,15 @@ Do not disable the Electron sandbox to bypass a setup error.
 
 ## Use a packaged app
 
-For the Windows preview, follow the [installation guide](../../docs/windows-install.md).
+The download page offers a Windows x64 installer ZIP, a Debian or Ubuntu AMD64 package, and separate Mac disk images for Apple silicon and Intel.
+Each download includes Python and the interview server. You can open the installed app without Node.js, uv, or a source checkout.
+The download page lists the source revision for each published preview.
+[Desktop downloads and package details](https://armandsyah.github.io/interview-mcp/)
 
-The desktop workflow creates Windows NSIS installers and Linux AppImage and deb packages.
-These packages include Python, the MCP engine, and the public examples.
-Node.js, uv, and the source checkout are not necessary to start these packages.
+Windows SmartScreen may warn about the unsigned installer. The Mac previews use ad hoc signatures and lack Apple notarization.
+Follow the instructions for your platform on the download page. For Windows, see the [installation guide](../../docs/windows-install.md).
 
-The workflow artifacts are unsigned development builds.
-They are not a published, signed release. Windows can display a SmartScreen warning.
+The desktop workflow also builds a Linux AppImage.
 
 For a local Linux preview, enter these commands from `apps/desktop` after the package build:
 
@@ -130,7 +131,7 @@ Tests use Piston in a local Docker container.
 5. Read the privileged-container warning.
 6. Select **Enable local execution** only on a trusted workstation.
 
-Setup downloads the image and Python 3.12.0. Choose a language when you start one of the five public coding problems.
+Setup downloads the image and Python 3.12.0. Choose a language when you start a coding question.
 The first **Run tests** or **Submit** in that language installs its compiler in the app-owned container.
 Opening questions, editing drafts, and requesting hints do not install compilers.
 Python-only practice downloads only the image and Python.
@@ -173,8 +174,9 @@ The sizes are approximate compressed downloads. Allow extra disk space for extra
 
 The pinned packages target Linux AMD64 containers with cgroup v2.
 Docker Desktop must use Linux containers on Windows. Native ARM64 Docker engines cannot use the app-managed setup.
-The eight-language catalog applies to the five public coding questions. Other coding content retains its authored Python entry point.
-The browser practice page does not run these compilers. [Piston package index](https://github.com/engineer-man/piston/releases/download/pkgs/index) · [Package release sizes](https://github.com/engineer-man/piston/releases/tag/pkgs)
+The 370 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
+Browser practice runs Python, JavaScript, and TypeScript on your device. For the other five languages, it asks before sending code and example inputs to Wandbox.
+[Browser execution guide](../../docs/browser-practice.md#execution) · [Piston package index](https://github.com/engineer-man/piston/releases/download/pkgs/index) · [Package release sizes](https://github.com/engineer-man/piston/releases/tag/pkgs)
 
 ### Manual sandbox setup
 
@@ -237,7 +239,7 @@ A catalog update does not replace the problem text of a saved attempt.
 
 ## System-design practice
 
-Select **System design**. Open one of the five development briefs.
+Select **System design**. Open one of the five design briefs.
 Use Excalidraw or the component palette to draw your design.
 Enter your design notes in the six sections.
 
@@ -270,6 +272,8 @@ To change the provider, open **Settings** and find **AI coach**.
 - **Claude API:** use your Anthropic API key. Each chat request uses your paid API account.
 
 The app does not install a model or make background chat requests.
+To continue in your own provider account, expand **Use ChatGPT or Claude** and review the excerpt.
+Copy it, open your provider, and paste it into the separate chat. Your code or design notes are optional.
 A paid provider receives your message, applicable practice text, and tool results when you send a chat.
 Model responses can contain errors.
 
@@ -395,7 +399,7 @@ The app has no background reminder notifications.
 
 ## Local storage and backups
 
-The engine uses SQLAlchemy 2.x with local SQLite.
+The interview server uses SQLAlchemy 2.x with local SQLite.
 It stores attempts, content revisions, design checkpoints, reviews, reflections, and installed-pack records.
 Canvas documents and image assets use app-owned local files.
 
@@ -413,9 +417,9 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-The default public catalog has five coding examples and five design briefs.
-To use a larger corpus, select an accepted runtime JSON export in Settings.
-Do not select a private authoring repository.
+Builds from this source tree bundle 370 coding questions and five design briefs.
+For a custom catalog, select an accepted runtime JSON export in Settings.
+Keep private authoring repositories separate from these exports.
 
 The app verifies signed packs and updates, but production trust keys are not configured.
 No checkout or public update service is configured.
@@ -1070,7 +1074,7 @@ npm run test:desktop -- tests/e2e/attempt-creation.spec.ts
 
 The four native stories cause draft and workspace write errors in coding and design practice.
 They include duplicate clicks, edits during the write, error displays, retry, and restart.
-They use the local MCP engine and temporary data directories.
+They use the local interview server and temporary data directories.
 Service tests include previous writes and queued edits during a new attempt write.
 They include write success and failure.
 Storage tests include supplied state snapshots and recovery after a failed design write.
@@ -1110,7 +1114,7 @@ The stories hold a navigation request after its first draft save.
 They then change a draft before autosave starts and release the request.
 They examine the previous attempt before a new action can save its draft.
 They include coding and design edits, new attempts, mode changes, save failures, retry, window close, and restart.
-The tests use the local MCP engine and temporary data directories.
+The tests use the local interview server and temporary data directories.
 
 ### Account changes with pending code
 
@@ -1259,7 +1263,7 @@ After the build, run these stories from `apps/desktop`:
 npm run test:desktop -- tests/e2e/design-load-recovery.spec.ts tests/e2e/design-load-races.spec.ts
 ```
 
-These tests use the local MCP engine and temporary data directories.
+These tests use the local interview server and temporary data directories.
 They include read errors, retries, history, and responses after a session change.
 They compare saved files and notes before and after recovery.
 
@@ -1321,7 +1325,7 @@ After the build, run these stories from `apps/desktop`:
 npm run test:desktop -- tests/e2e/practice-queue-stories.spec.ts tests/e2e/practice-queue-races.spec.ts
 ```
 
-These tests use the local MCP engine and temporary data directories.
+These tests use the local interview server and temporary data directories.
 They include practice filters, paused reminders, schedule conflicts, request errors, and save response errors.
 The date test includes a reminder at its due time.
 They also include duplicate clicks, attempts without local drafts, and edited recall after an app restart.
@@ -1342,7 +1346,7 @@ The app reads recall drafts and history before it changes the selected item.
 If one read returns an error, the previous selection stays.
 A response after the error cannot replace the next selection or its notes.
 
-When the connected engine does not have queue tools, the dialog does not show local reminders or recall.
+When the connected interview server does not have queue tools, the dialog does not show local reminders or recall.
 In local mode, you can use the saved local draft again.
 Saved file formats, schedules, and history records do not change.
 
@@ -1352,7 +1356,7 @@ After the build, run these stories from `apps/desktop`:
 npm run test:desktop -- tests/e2e/practice-queue-create.spec.ts tests/e2e/practice-queue-loads.spec.ts
 ```
 
-These tests use the local MCP engine, temporary practice data, and a local remote-account fixture.
+These tests use the local interview server, temporary practice data, and a local remote-account fixture.
 They include add retries, input validation, concurrent schedule changes, queue read errors, and recall responses after an error.
 The connection test does not use Supabase accounts or change local notes.
 
@@ -1373,7 +1377,7 @@ A `child-spawn-request` timestamp records the time before synchronous process cr
 
 When the harness finds an engine after launch, it records `child-observed-existing`.
 That record gives the observation time.
-The engine start time is unknown.
+The interview server start time is unknown.
 A native window close can stop Electron before the harness saves this file.
 
 The native trace probe examines the JSON file after `app.close()` saves it.

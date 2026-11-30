@@ -1,6 +1,42 @@
 # Demo capture
 
-The README assets show the Electron app and the Python MCP engine.
+## Browser demos
+
+The README and the public download page show static previews. Select a preview to open the captioned GIF. Both recordings use the real browser app with an empty profile.
+
+| Recording | What to follow |
+| --- | --- |
+| [Find a missed reading](coding-example.gif) | Search for *Peak Signal Window*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
+| [Save a design checkpoint](design-checkpoint.gif) | Open *Link Alias Service*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
+
+Each recording pauses after an action so you can read the result. The coding script checks the input, expected output, actual output, and restored code. The design script checks the saved components, connection, and note.
+
+### Record the browser demos
+
+Install Node.js 24 and FFmpeg. From the repository root, build and serve the website.
+
+```sh
+cd site
+npm ci
+npx playwright install chromium
+npm run build
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+```
+
+In a second terminal, run these commands from `site`.
+
+```sh
+node scripts/capture-coding-example.mjs
+node scripts/capture-design-checkpoint.mjs
+```
+
+Each script writes one GIF and its PNG preview to `docs/media/`. To use another local server, supply the full coding or design URL as the first argument. If FFmpeg is outside your PATH, set `FFMPEG_PATH` to its executable.
+
+The recorder uses headless Chromium. It captures changes to the screen and preserves the time between them. It draws captions below the app controls.
+
+## Desktop demos
+
+The earlier desktop recordings show the Electron app and its built-in interview server.
 The capture script uses a new temporary workspace. It does not read personal practice history or API keys.
 The sample code is a draft, not a solution.
 
@@ -14,7 +50,7 @@ The capture script rejects renderer errors and HTTP requests that are not on its
 It also compares the draft before and after the model response.
 See [capture-manifest.json](capture-manifest.json) for the capture results.
 
-## Capture the assets again
+### Record the desktop demos
 
 Install the [desktop dependencies](../../apps/desktop/README.md#run-from-source).
 Install FFmpeg. Make sure that its executable is on `PATH`.
