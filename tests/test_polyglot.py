@@ -1,0 +1,177 @@
+"""Public language contracts, with optional local compilers for trusted fixture code only."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from server import main
+from server.db import base, repo
+from server.db.content import ProblemContent
+from server.sandbox.languages import (
+    EXTENSIONS,
+    batch_program_parts,
+    build_starter,
+    compose_program,
+    signature_from_python,
+)
+
+PUBLIC = sorted((Path(__file__).resolve().parents[1] / "problems/examples").glob("*.json"))
+
+
+def test_start_each_language_and_keep_earlier_attempts(tmp_path, monkeypatch):
+    engine = create_engine("sqlite:///:memory:")
+    base.Base.metadata.create_all(engine)
+    monkeypatch.setattr(base, "SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setenv("INTERVIEW_MCP_MODE", "remote")
+    monkeypatch.chdir(tmp_path)
+    for path in PUBLIC:
+        raw = json.loads(path.read_text())
+        repo.upsert_problem(ProblemContent.model_validate(raw).model_dump())
+        assert main.list_problems()[-1].languages == list(EXTENSIONS)
+        attempts = {}
+        for language, extension in EXTENSIONS.items():
+            started = main.start_problem(raw["id"], language)
+            artifact = started.files_to_create[0]
+            assert artifact.relative_path == f"{raw['id']}/solution.{extension}"
+            assert artifact.language == language
+            assert signature_from_python(raw["starter_code"]["python"]).name in artifact.contents
+            attempts[language] = started.attempt_id
+        assert len(set(attempts.values())) == 8
+        assert {lang: repo.get_attempt(key).language for lang, key in attempts.items()} == {
+            lang: lang for lang in EXTENSIONS
+        }
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires eight local compiler runtimes. Runs only checked-in fixture bodies.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+@pytest.mark.parametrize("path", PUBLIC, ids=lambda path: path.stem)
+def test_native_arguments_and_results(language: str, path: Path, tmp_path: Path) -> None:
+    problem = json.loads(path.read_text())
+    signature = signature_from_python(problem["starter_code"]["python"])
+    cases = problem["test_cases"]["python"]
+    first_input = cases[0]["input"]
+    starter = build_starter(signature, language, first_input, cases[0]["expected"])
+    # These deliberately simple fixture functions echo part of the input. They do not solve it.
+    index = PUBLIC.index(path)
+    if index == 0:
+        expression, expected = "target", [args["input"][3] for args in cases]
+    elif index == 1:
+        expression, expected = "max_per_category", [args["input"][1] for args in cases]
+    elif index == 2:
+        expression = "signals[0]"
+        if language == "rust":
+            expression += ".clone()"
+        cases = [case for case in cases if case["input"][0]]
+        expected = [args["input"][0][0] for args in cases]
+    elif index == 3:
+        expression = "inspections[0][0]"
+        cases = [case for case in cases if case["input"][0]]
+        expected = [args["input"][0][0][0] for args in cases]
+    else:
+        expression, expected = "holds", [args["input"][0] for args in cases]
+    placeholder = {
+        "python": r"(?m)^    pass$",
+        "cpp": r'throw std::logic_error\("[^"]*"\);',
+        "csharp": r"throw new System.NotImplementedException\(\);",
+        "java": r"throw new UnsupportedOperationException\(\);",
+        "rust": r"todo!\(\)",
+        "go": r'panic\("[^"]*"\)',
+        "javascript": r'throw new Error\("[^"]*"\);',
+        "typescript": r'throw new Error\("[^"]*"\);',
+    }
+    statement = "return " + expression
+    if language == "python":
+        statement = "    " + statement
+    elif language != "go":
+        statement += ";"
+    user, count = re.subn(placeholder[language], statement, starter)
+    assert count == 1, (starter, language, expression)
+    before, after = batch_program_parts(signature, language, [case["input"] for case in cases])
+    source = compose_program(language, before, user, after)
+    filename = ("Main" if language == "java" else "solution") + "." + EXTENSIONS[language]
+    (tmp_path / filename).write_text(source, encoding="utf-8")
+    commands = {
+        "python": [["python3", filename]],
+        "cpp": [["g++", filename, "-o", "solver"], ["./solver"]],
+        "go": [["go", "run", filename]],
+        "java": [["java", filename]],
+        "csharp": [["mcs", filename], ["mono", "solution.exe"]],
+        "rust": [["rustc", filename, "-o", "solver"], ["./solver"]],
+        "javascript": [["node", filename]],
+        "typescript": [
+            ["tsc", "--skipLibCheck", "--target", "es2020", filename],
+            ["node", "solution.js"],
+        ],
+    }
+    for args in commands[language]:
+        result = subprocess.run(args, cwd=tmp_path, capture_output=True, text=True, timeout=90)
+        assert result.returncode == 0, (language, path.name, args, result.stderr, result.stdout)
+    lines = result.stdout.splitlines()
+    assert lines[::2] == ["__INTERVIEW_MCP_RESULT__"] * len(cases)
+    assert [json.loads(line) for line in lines[1::2]] == expected, (
+        language,
+        signature.name,
+        [case["input"] for case in cases],
+        expected,
+        result.stdout,
+    )
+
+
+@pytest.mark.parametrize("language", EXTENSIONS)
+def test_mcp_routes_run_and_submit_to_the_saved_language(tmp_path, monkeypatch, language):
+    import httpx
+
+    from server.sandbox.client import PistonClient
+    from server.sandbox.languages import PISTON_VERSIONS
+
+    engine = create_engine("sqlite:///:memory:")
+    base.Base.metadata.create_all(engine)
+    monkeypatch.setattr(base, "SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setenv("INTERVIEW_MCP_MODE", "remote")
+    monkeypatch.setenv("LLM_PROVIDER", "fallback")
+    monkeypatch.chdir(tmp_path)
+    raw = json.loads(PUBLIC[0].read_text())
+    raw["test_cases"]["python"] = [raw["test_cases"]["python"][0]]
+    repo.upsert_problem(ProblemContent.model_validate(raw).model_dump())
+    started = main.start_problem(raw["id"], language)
+    code = started.files_to_create[0].contents
+    calls = []
+
+    def handle(request):
+        payload = json.loads(request.content)
+        assert payload["language"] == language
+        assert payload["version"] == PISTON_VERSIONS.get(language, main.PYTHON_VERSION)
+        assert "fewest_conveyor_steps" in payload["files"][0]["content"]
+        calls.append(payload)
+        return httpx.Response(
+            200,
+            json={
+                "run": {
+                    "code": 0,
+                    "stdout": "__INTERVIEW_MCP_RESULT__\n3\n",
+                    "stderr": "",
+                }
+            },
+        )
+
+    client = PistonClient(transport=httpx.MockTransport(handle))
+    monkeypatch.setattr(main, "_piston_client", client)
+    try:
+        tested = main.run_tests(started.attempt_id, code)
+        assert tested.all_passed and tested.tests[0].actual == 3
+        assert main.submit_solution(started.attempt_id, code).completed
+        assert len(calls) == 2
+        assert repo.get_attempt(started.attempt_id).status == "completed"
+    finally:
+        client.close()

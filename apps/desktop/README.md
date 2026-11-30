@@ -130,7 +130,11 @@ Tests use Piston in a local Docker container.
 5. Read the privileged-container warning.
 6. Select **Enable local execution** only on a trusted workstation.
 
-Internet access is necessary for setup to download the image and Python runtime.
+Setup downloads the image and Python 3.12.0. Choose a language when you start one of the five public coding problems.
+The first **Run tests** or **Submit** in that language installs its compiler in the app-owned container.
+Opening questions, editing drafts, and requesting hints do not install compilers.
+Python-only practice downloads only the image and Python.
+Setup and the first run of each additional language require internet access.
 The app uses a digest-pinned image.
 It examines the Docker connection, container platform, and cgroup version.
 The bundled image cannot operate on ARM64 Docker engines.
@@ -147,8 +151,30 @@ The runtime volume stays available for the next practice session.
 Settings can stop the container or disable automatic startup.
 
 The app examines ownership labels before it manages a container.
-It can use an external Piston instance if that instance has Python 3.12 installed.
-It does not stop that external instance or install its runtime.
+For a Piston instance you manage, install Python 3.12.0 and each language you intend to run.
+The app checks the selected runtime and version when you enable local execution against an existing instance.
+You manage that instance and its packages.
+
+### Runtime packages
+
+The table lists the package name for installation and the language ID for execution.
+The sizes are approximate compressed downloads. Allow extra disk space for extraction.
+
+| Language | Execution ID | Install package | Version | Download |
+| --- | --- | --- | --- | --- |
+| Python | `python` | `python` | 3.12.0 | 221 MiB |
+| C++ | `cpp` | `gcc` | 10.2.0 | 690 MiB |
+| Go | `go` | `go` | 1.16.2 | 123 MiB |
+| Java | `java` | `java` | 15.0.2 | 186 MiB |
+| C# | `csharp` | `mono` | 6.12.0 | 208 MiB |
+| Rust | `rust` | `rust` | 1.68.2 | 311 MiB |
+| JavaScript | `javascript` | `node` | 18.15.0 | 42 MiB |
+| TypeScript | `typescript` | `typescript` | 5.0.3 | 49 MiB |
+
+The pinned packages target Linux AMD64 containers with cgroup v2.
+Docker Desktop must use Linux containers on Windows. Native ARM64 Docker engines cannot use the app-managed setup.
+The eight-language catalog applies to the five public coding questions. Other coding content retains its authored Python entry point.
+The browser practice page does not run these compilers. [Piston package index](https://github.com/engineer-man/piston/releases/download/pkgs/index) · [Package release sizes](https://github.com/engineer-man/piston/releases/tag/pkgs)
 
 ### Manual sandbox setup
 
@@ -172,6 +198,16 @@ As an alternative, use:
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:2000/api/v2/packages -ContentType application/json -Body '{"language":"python","version":"3.12.0"}' -TimeoutSec 300
 ```
 
+To add a compiler to the manual container, use its install package and version from the table.
+For example, install C++ and check the runtime list:
+
+```bash
+curl --fail --max-time 600 http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' --data '{"language":"gcc","version":"10.2.0"}'
+curl --fail http://127.0.0.1:2000/api/v2/runtimes
+```
+
+Check for the selected version and language or alias. For C++, Piston lists `c++` with the `cpp` alias.
+If installation fails, check internet access and the disk space available to Docker, then retry the same package.
 The sandbox listens on `127.0.0.1:2000`.
 Do not make this port available to internet clients.
 The execution configuration disables solution networking and limits memory, output, and concurrent runs.
@@ -595,6 +631,13 @@ npm run test:desktop -- tests/e2e/approval-stories.spec.ts
 The tests use a local provider fixture, not a model.
 They include transport failures, more than one decision, expiry, and different response sequences.
 Unit tests include the 60-second deadline and submission of the captured draft after more edits.
+
+To check extra compilers in the managed integration test, set `INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES` to comma-separated execution IDs.
+From `apps/desktop`, this example installs Python and C++, compiles a small C++ program, and checks its output:
+
+```bash
+INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES=cpp npm test -- tests/managed-sandbox.integration.test.ts
+```
 
 For the Piston execution test, first start the sandbox.
 Set `INTERVIEW_DESKTOP_TEST_PISTON=1`.

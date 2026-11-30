@@ -47,6 +47,14 @@ from server.practice.schemas import (
     SelfRating,
 )
 from server.sandbox.client import PistonClient
+from server.sandbox.languages import (
+    EXTENSIONS,
+    PISTON_VERSIONS,
+    PUBLIC_PROBLEMS,
+    build_program,
+    build_starter,
+    signature_from_python,
+)
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
 from server.sandbox.runner import build_wrapper, extract_function_name, parse_result
 from server.tool_models import ScaffoldFile, StartProblemResult
@@ -364,28 +372,41 @@ def list_problems(
         tag: Filter by tag (e.g. 'array', 'sliding-window'). Optional.
     """
     problems = repo.list_problems(difficulty=difficulty, tag=tag)
-    return [ProblemSummaryRead.model_validate(p) for p in problems]
+    return [
+        ProblemSummaryRead.model_validate(p).model_copy(
+            update={"languages": list(EXTENSIONS) if p.id in PUBLIC_PROBLEMS else ["python"]}
+        )
+        for p in problems
+    ]
 
 
 @mcp.tool
 def start_problem(problem_id: str, language: str = "python") -> StartProblemResult:
-    """Start a problem and provide the solution.py scaffold.
+    """Start a language-specific attempt and return its solution scaffold.
 
-    Local mode writes ./<problem_id>/solution.py. Remote mode returns the same
+    Local mode writes the solution file under ./<problem_id>/. Remote mode returns the same
     scaffold as a file artifact and writes nothing.
 
     Args:
         problem_id: The problem ID to start (e.g. '0001').
-        language: Language to use. Python is the only week-2 supported language.
+        language: One of python, cpp, go, java, csharp, rust, javascript or typescript.
     """
-    if language != "python":
-        raise ValueError("start_problem currently supports Python only.")
+    if language not in EXTENSIONS:
+        raise ValueError(f"Unsupported language {language!r}. Choose from {list(EXTENSIONS)}.")
 
     problem = repo.get_problem(problem_id, available_only=True)
     if problem is None:
         raise ValueError(f"Problem '{problem_id}' not found.")
 
     starter_code = problem.starter_code.get(language)
+    if language != "python" and problem.id in PUBLIC_PROBLEMS:
+        signature = signature_from_python(problem.starter_code["python"])
+        example = problem.test_cases["python"][0]
+        starter_code = build_starter(
+            signature, language, _test_input_as_list(example["input"]), example["expected"]
+        )
+    elif language != "python":
+        raise ValueError(f"Problem {problem.id!r} supports Python only.")
     if starter_code is None:
         raise ValueError(
             f"No starter code for language '{language}' on problem '{problem_id}'. "
@@ -403,9 +424,11 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
         example_input=example_input,
         example_output=example_output,
         starter_code=starter_code,
+        language=language,
     )
 
-    relative_path = f"{problem.id}/solution.py"
+    filename = f"solution.{EXTENSIONS[language]}"
+    relative_path = f"{problem.id}/{filename}"
     mode = get_execution_mode()
 
     if mode == "remote":
@@ -424,7 +447,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
             ],
             instructions=(
                 f"Create `{relative_path}` in your local workspace, edit it, then call "
-                f"run_tests(attempt_id={attempt.id!r}, code=<contents of solution.py>)."
+                f"run_tests(attempt_id={attempt.id!r}, code=<contents of {filename}>)."
             ),
         )
 
@@ -441,7 +464,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
         files_written=[str(path)],
         instructions=(
             f"Open `{path}`, edit it, then call "
-            f"run_tests(attempt_id={attempt.id!r}, code=<contents of solution.py>)."
+            f"run_tests(attempt_id={attempt.id!r}, code=<contents of {filename}>)."
         ),
     )
 
@@ -508,33 +531,39 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
     if problem is None:
         raise ValueError(f"Problem {attempt.problem_id!r} not found in database.")
 
-    if attempt.language != "python":
-        raise ValueError(
-            f"run_tests currently supports Python only. Attempt language is {attempt.language!r}."
-        )
-
     user_code = code.strip()
     if not user_code:
-        raise ValueError("code argument is empty. Pass the contents of solution.py.")
+        raise ValueError("code argument is empty. Pass the contents of the solution file.")
     if len(code.encode("utf-8")) > 100_000:
         raise ValueError("Solution code must be at most 100 KB.")
 
     function_name = extract_function_name(problem.starter_code["python"])
     test_cases = problem.test_cases.get("python", [])
+    signature = (
+        signature_from_python(problem.starter_code["python"])
+        if attempt.language != "python"
+        else None
+    )
     client = _get_piston_client()
 
     case_results: list[TestCaseResult] = []
     for index, test_case in enumerate(test_cases):
         test_input = _test_input_as_list(test_case["input"])
         expected = test_case["expected"]
-        wrapper = build_wrapper(
-            user_code=user_code,
-            function_name=function_name,
-            test_input=test_input,
+        wrapper = (
+            build_program(signature, attempt.language, user_code, test_input)
+            if signature
+            else build_wrapper(
+                user_code=user_code,
+                function_name=function_name,
+                test_input=test_input,
+            )
         )
         execution = client.execute(
-            language="python",
-            version=PYTHON_VERSION,
+            language=attempt.language,
+            version=PYTHON_VERSION
+            if attempt.language == "python"
+            else PISTON_VERSIONS[attempt.language],
             code=wrapper,
         )
 

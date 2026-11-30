@@ -1,3 +1,5 @@
+import { pistonPackages } from '../shared/piston-runtimes';
+import { composeProgram } from '../shared/languages';
 import { z } from 'zod';
 
 export const executionPlanSchema = z.object({
@@ -6,6 +8,13 @@ export const executionPlanSchema = z.object({
   problem_revision: z.string().regex(/^[a-f0-9]{64}$/),
   function_name: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),
   python_version: z.literal('3.12.0'),
+  language: z
+    .enum(['python', 'cpp', 'go', 'java', 'csharp', 'rust', 'javascript', 'typescript'])
+    .optional(),
+  harnesses: z
+    .array(z.object({ before: z.string().max(100000), after: z.string().max(100000) }))
+    .max(100)
+    .optional(),
   test_cases: z
     .array(z.object({ input: z.array(z.unknown()), expected: z.unknown() }))
     .min(1)
@@ -81,6 +90,10 @@ export async function executeLocalPlan(
   if (!code.trim() || Buffer.byteLength(code, 'utf8') > 100_000)
     throw new Error('Supply code with a size from 1 byte to 100 KB');
   executionPlanSchema.parse(plan);
+  const language = plan.language ?? 'python';
+  if (language !== 'python' && plan.harnesses?.length !== plan.test_cases.length) {
+    throw new Error('The execution plan is missing language-specific tests');
+  }
   safeNumbers(plan.test_cases);
   const reports: LocalCaseReport[] = [];
   for (const [index, fixture] of plan.test_cases.entries()) {
@@ -93,36 +106,44 @@ export async function executeLocalPlan(
       error: null,
       wall_time_ms: 0,
     };
-    const wrapper = `${code}\n\nimport json as _interview_mcp_json\n_interview_mcp_inputs = _interview_mcp_json.loads(${JSON.stringify(JSON.stringify(fixture.input))})\n_interview_mcp_result = ${plan.function_name}(*_interview_mcp_inputs)\nprint(${JSON.stringify(DELIMITER)})\nprint(_interview_mcp_json.dumps(_interview_mcp_result))\n`;
+    const harness = plan.harnesses?.[index];
+    const wrapper =
+      language !== 'python' && harness
+        ? composeProgram(language, harness.before, code, harness.after)
+        : `${code}\n\nimport json as _interview_mcp_json\n_interview_mcp_inputs = _interview_mcp_json.loads(${JSON.stringify(JSON.stringify(fixture.input))})\n_interview_mcp_result = ${plan.function_name}(*_interview_mcp_inputs)\nprint(${JSON.stringify(DELIMITER)})\nprint(_interview_mcp_json.dumps(_interview_mcp_result))\n`;
     try {
       const response = await request(`${url.href.replace(/\/$/, '')}/api/v2/execute`, {
         method: 'POST',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          language: 'python',
-          version: plan.python_version,
+          language,
+          version: language === 'python' ? plan.python_version : pistonPackages[language].version,
           stdin: '',
           run_timeout: 3000,
           run_memory_limit: 268435456,
           files: [{ content: wrapper }],
         }),
-        signal: AbortSignal.any([AbortSignal.timeout(10_000), ...(signal ? [signal] : [])]),
+        signal: AbortSignal.any([
+          AbortSignal.timeout(language === 'python' ? 10_000 : 20_000),
+          ...(signal ? [signal] : []),
+        ]),
       });
       if (!response.ok)
         throw new Error(`Piston rejected the execution request (HTTP ${response.status})`);
+      const stage = z.object({
+        stdout: z.string().default(''),
+        stderr: z.string().default(''),
+        code: z.number().int().nullable(),
+        signal: z.string().nullable().optional(),
+        wall_time: z.number().nonnegative().optional(),
+      });
       const body = z
-        .object({
-          run: z.object({
-            stdout: z.string().default(''),
-            stderr: z.string().default(''),
-            code: z.number().int().nullable(),
-            signal: z.string().nullable().optional(),
-            wall_time: z.number().nonnegative().optional(),
-          }),
-        })
+        .object({ compile: stage.optional(), run: stage.optional() })
         .parse(await boundedBody(response));
-      const run = body.run;
+      const run =
+        body.compile && (body.compile.code !== 0 || body.compile.signal) ? body.compile : body.run;
+      if (!run) throw new Error('Invalid Piston result');
       report.wall_time_ms = Math.min(9_999_999, Math.floor(run.wall_time ?? 0));
       report.user_stderr = shorten(run.stderr, 4000);
       const position = run.stdout.indexOf(DELIMITER);

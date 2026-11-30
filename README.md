@@ -176,7 +176,7 @@ Code tests use a local Piston container.
 5. Read the privileged-container warning.
 6. Select **Enable local execution** only on a trusted workstation.
 
-Setup downloads the container image and Python runtime.
+Setup downloads the container image and Python runtime. The first test run in another language installs that language’s compiler.
 Linux AMD64 containers and cgroup v2 are necessary for the bundled image.
 The app does not manage remote Docker endpoints.
 See [the sandbox guide](apps/desktop/README.md#enable-code-execution) for manual setup and shutdown commands.

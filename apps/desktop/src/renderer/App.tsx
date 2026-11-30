@@ -1,3 +1,4 @@
+import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -209,7 +210,7 @@ function Workbench() {
           return {
             ...event.snapshot,
             sessions: event.snapshot.sessions.map((session) => {
-              const code = drafts.current.get(session.problem.id);
+              const code = drafts.current.get(sessionKey(session));
               return code === undefined
                 ? session
                 : { ...session, code, resultStale: !!session.result };
@@ -226,7 +227,7 @@ function Workbench() {
                   ? current.welcomeChat
                   : updateChat(current.welcomeChat, event.item),
                 sessions: current.sessions.map((session) =>
-                  session.problem.id === event.problemId
+                  sessionKey(session) === event.problemId
                     ? { ...session, chat: updateChat(session.chat, event.item) }
                     : session,
                 ),
@@ -300,8 +301,12 @@ function Workbench() {
   }, [flush, loadWorkspace, beginClose, cancelClose, freezeDrafts]);
 
   const active = snapshot?.sessions.find(
-    (session) => session.problem.id === snapshot.activeProblemId,
+    (session) => sessionKey(session) === snapshot.activeProblemId,
   );
+  const file = solutionFile(active?.language);
+  const activeLanguage = active?.language ?? 'python';
+  const choices = snapshot?.problems.find((problem) => problem.id === active?.problem.id)
+    ?.languages ?? [activeLanguage];
   const activeResult = savedTestReport(active);
   const chat = active?.chat ?? snapshot?.welcomeChat ?? [];
   useEffect(() => {
@@ -337,7 +342,7 @@ function Workbench() {
         ? {
             ...current,
             sessions: current.sessions.map((session) =>
-              session.problem.id === id
+              sessionKey(session) === id
                 ? { ...session, code, resultStale: !!session.result }
                 : session,
             ),
@@ -606,7 +611,10 @@ function Workbench() {
               </div>
               <div className="problem-list">
                 {filtered.map((problem) => {
-                  const session = snapshot.sessions.find((item) => item.problem.id === problem.id);
+                  const attempts = snapshot.sessions.filter(
+                    (item) => item.problem.id === problem.id,
+                  );
+                  const session = attempts.find((item) => item.submitted) ?? attempts[0];
                   return (
                     <button
                       key={problem.id}
@@ -641,26 +649,31 @@ function Workbench() {
           ) : (
             <div className="file-tree">
               {snapshot.sessions.map((session) => (
-                <div key={session.problem.id}>
+                <div key={session.attemptId}>
                   <button
-                    className={`folder-row ${session.problem.id === active?.problem.id ? 'active' : ''}`}
+                    className={`folder-row ${session.attemptId === active?.attemptId ? 'active' : ''}`}
                     disabled={busy}
                     onClick={() =>
-                      void action(() => window.interview.activateProblem(session.problem.id))
+                      void action(() => window.interview.activateProblem(sessionKey(session)))
                     }
                   >
                     <ChevronRight size={13} />
                     <FolderOpen size={15} />
-                    <span>{session.problem.title}</span>
+                    <span>
+                      {session.problem.title}
+                      {session.language && session.language !== 'python'
+                        ? ` · ${languages[session.language][0]}`
+                        : ''}
+                    </span>
                   </button>
-                  {session.problem.id === active?.problem.id && (
+                  {session.attemptId === active?.attemptId && (
                     <>
                       <button
                         className={`file-row ${tab === 'solution' ? 'active' : ''}`}
                         onClick={() => setTab('solution')}
                       >
                         <FileCode2 size={15} />
-                        <span>solution.py</span>
+                        <span>{file}</span>
                       </button>
                       <button
                         className={`file-row ${tab === 'problem' ? 'active' : ''}`}
@@ -702,7 +715,7 @@ function Workbench() {
                   className={tab === 'solution' ? 'active' : ''}
                   onClick={() => setTab('solution')}
                 >
-                  <FileCode2 size={14} className="python-icon" /> solution.py{' '}
+                  <FileCode2 size={14} className="python-icon" /> {file}{' '}
                   {saveState !== 'saved' && <Circle size={7} fill="currentColor" />}
                 </button>
                 <button
@@ -736,9 +749,29 @@ function Workbench() {
                   <ChevronRight size={12} />
                   <span title={active.problem.id}>{active.problem.title}</span>
                   <ChevronRight size={12} />
-                  <span>{tab === 'solution' ? 'solution.py' : 'problem.md'}</span>
+                  <span>{tab === 'solution' ? file : 'problem.md'}</span>
                 </div>
                 <div className="toolbar-actions">
+                  {choices.length > 1 && (
+                    <select
+                      aria-label="Solution language"
+                      value={activeLanguage}
+                      disabled={busy || !connected}
+                      onChange={(event) => {
+                        const language = event.target.value;
+                        if (isLanguage(language))
+                          void action(() =>
+                            window.interview.startProblem(active.problem.id, language),
+                          );
+                      }}
+                    >
+                      {choices.filter(isLanguage).map((lang) => (
+                        <option key={lang} value={lang}>
+                          {languages[lang][0]}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <button
                     className="secondary small"
                     onClick={() => void action(() => window.interview.hint())}
@@ -767,6 +800,7 @@ function Workbench() {
                 {tab === 'solution' ? (
                   <CodeEditor
                     id={`${snapshot.workspaceId}/${active.problem.id}`}
+                    language={activeLanguage}
                     code={active.code}
                     onChange={edit}
                     onRun={run}
@@ -954,9 +988,7 @@ function Workbench() {
           <div className="chat-composer">
             <div className="context-chip">
               <FileCode2 size={12} />
-              <span>
-                {active ? 'solution.py attached to this turn' : 'Problem catalog available'}
-              </span>
+              <span>{active ? `${file} attached to this turn` : 'Problem catalog available'}</span>
               <ShieldCheck size={11} />
             </div>
             <form onSubmit={(event) => void send(event)}>
@@ -1057,7 +1089,7 @@ function Workbench() {
                   : 'Draft saved'
               : 'Ready'}
           </span>
-          <span>Python 3.12</span>
+          <span>{activeLanguage === 'python' ? 'Python 3.12' : languages[activeLanguage][0]}</span>
           <span>UTF-8</span>
           <span>
             <ShieldCheck size={11} /> Local workspace
