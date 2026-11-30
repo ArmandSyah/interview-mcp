@@ -114,14 +114,18 @@ export class OllamaModel implements Model {
             ...(message.tool ? { tool_name: message.tool } : {}),
           })),
         ],
-        tools: tools.map((tool) => ({
-          type: 'function',
-          function: {
-            name: tool.name,
-            description: tool.description,
-            parameters: tool.inputSchema,
-          },
-        })),
+        ...(tools.length
+          ? {
+              tools: tools.map((tool) => ({
+                type: 'function',
+                function: {
+                  name: tool.name,
+                  description: tool.description,
+                  parameters: tool.inputSchema,
+                },
+              })),
+            }
+          : {}),
       }),
     });
     if (!response.ok)

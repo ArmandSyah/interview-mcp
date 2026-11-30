@@ -13,7 +13,8 @@ import type {
   ReflectionDraft,
   ReflectionInput,
 } from '../shared/practice';
-import { runAgent, DESIGN_COACH_PROMPT } from './agent';
+import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
+import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { DesignStore, designDigest } from './design-storage';
 import {
   emptyDesignDraft,
@@ -1323,6 +1324,11 @@ export class WorkbenchService {
           ? new AnthropicModel(this.apiKey, settings.model)
           : new OllamaModel(settings.ollamaUrl, settings.model));
       await this.store.persist();
+      if (!design && session && text === DISCUSS_FAILED_CASE) {
+        const reply = await discussFailedCase(model, context, this.agent.signal);
+        record({ id: randomUUID(), role: 'assistant', text: reply, timestamp: Date.now() });
+        return;
+      }
       await runAgent({
         model,
         tools: this.mcp.tools.filter((tool) =>

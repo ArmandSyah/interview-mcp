@@ -1,3 +1,4 @@
+import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -844,11 +845,7 @@ function Workbench() {
                     connected &&
                     (snapshot.settings.provider === 'ollama' ||
                       (snapshot.settings.provider === 'anthropic' && snapshot.settings.hasApiKey))
-                      ? () =>
-                          void send(
-                            undefined,
-                            'Help me trace the first failed case. Ask me what I expect before suggesting a change.',
-                          )
+                      ? () => void send(undefined, DISCUSS_FAILED_CASE)
                       : undefined
                   }
                 />

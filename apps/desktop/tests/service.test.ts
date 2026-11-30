@@ -9,6 +9,7 @@ import type { McpConnection } from '../src/main/mcp';
 import type { Model } from '../src/main/providers';
 import type { ManagedSandbox } from '../src/main/sandbox';
 import type { AppEvent, Approval, Problem, TestRun } from '../src/shared/types';
+import { DISCUSS_FAILED_CASE } from '../src/shared/coach';
 import { testReport } from './test-report-fixture';
 import { reviewJSON } from './grading-fixture';
 
@@ -509,6 +510,41 @@ for (const submit of [false, true]) {
     await service.close();
   });
 }
+
+it.each(['literal', 'structured'])(
+  'keeps the guided failure discussion tool-free for a %s tool request',
+  async (kind) => {
+    const raw = '{"name":"get_hint","arguments":{"depth":1}}';
+    const model: Model = {
+      complete: vi
+        .fn<Model['complete']>()
+        .mockResolvedValueOnce(
+          kind === 'literal'
+            ? { text: raw, calls: [] }
+            : { text: '', calls: [{ id: 'call', name: 'get_hint', args: { depth: 1 } }] },
+        )
+        .mockResolvedValue({ text: 'What have you tried?', calls: [] }),
+    };
+    const { service, mcp } = await fixture(model);
+    try {
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.startProblem(problem.id);
+      await service.runTests(false);
+      mcp.call.mockClear();
+      await service.chat(DISCUSS_FAILED_CASE);
+      expect(vi.mocked(model.complete).mock.calls[0][2]).toEqual([]);
+      expect(vi.mocked(model.complete).mock.calls[0][1][0].text).toContain('Case 1: wrong answer');
+      expect(service.snapshot().sessions[0].chat.at(-1)?.text).toContain('intermediate value');
+      expect(mcp.call).not.toHaveBeenCalled();
+      await service.chat('Please give me a hint.');
+      expect(vi.mocked(model.complete).mock.calls[1][2].map((tool) => tool.name)).toContain(
+        'get_hint',
+      );
+    } finally {
+      await service.close();
+    }
+  },
+);
 
 it('grounds a coach turn in one current failing case and excludes stale or foreign evidence', async () => {
   const model: Model = {

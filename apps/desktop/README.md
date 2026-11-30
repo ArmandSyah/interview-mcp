@@ -29,6 +29,7 @@ Curated hints still work with AI off.
 | --- | --- |
 | [LeetCode practice lists](https://support.leetcode.com/hc/en-us/articles/360013577094-How-to-use-My-List) and [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) | Combine topic, difficulty, and status filters. Show how many questions the learner has submitted in the selected topic. |
 | [Airbnb search filters](https://www.airbnb.com/accessibility/) and [Apple search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) | Keep named filters next to the search field. Accept ordinary topic names such as “sliding window.” |
+| [Airbnb and News Deeply’s Another Lens](https://github.com/airbnb/anotherlens) | Check assumptions about the learner. The library tests cover someone who uses a keyboard and searches with spaces instead of stored topic identifiers. |
 | [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the brief beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
 | [Airbnb’s React testing workflow](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) and [Chrome accessibility tools](https://developer.chrome.com/docs/devtools/accessibility/reference) | Test the visible controls by name. Use the keyboard to open the library, search, clear filters, and return to the opener. |
 
