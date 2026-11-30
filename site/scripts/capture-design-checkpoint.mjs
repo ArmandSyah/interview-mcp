@@ -13,7 +13,7 @@ await recordDemo(
       app.getByRole("heading", { name: "System design studio" }).waitFor(),
     initialCaption: "Choose a system design brief.",
   },
-  async ({ app, caption, pause, click }) => {
+  async ({ app, caption, pause, click, poster }) => {
     const center = (locator) =>
       locator.evaluate((el) =>
         el.scrollIntoView({ block: "center", behavior: "instant" }),
@@ -135,5 +135,6 @@ await recordDemo(
       .locator(":focus")
       .evaluateAll((nodes) => nodes.forEach((node) => node.blur()));
     await pause(5800);
+    await poster();
   },
 );

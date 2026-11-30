@@ -181,9 +181,10 @@ function feedback() {
   main
     .querySelector("#coach-tab")
     .setAttribute("aria-pressed", String(tab === "coach"));
+  const runLabel = active.cases.length === 1 ? "Run example" : "Run examples";
   main.querySelector("#run").textContent = request
     ? "Cancel run"
-    : "Run examples";
+    : runLabel;
   if (tab === "coach") {
     const first = draft.report?.find((item) => !item.passed);
     const diagnosis =
@@ -242,11 +243,17 @@ function feedback() {
   }
   if (!draft.report) {
     const mode = runnerCapability(language);
-    area.innerHTML = `<p>Run the ${active.cases.length} worked examples to compare your output with the expected values.</p><small>${mode.requiresConsent ? "You will choose whether to send this solution to the external compiler." : "This language runs on your device."}</small>`;
+    const instruction = active.cases.length === 1
+      ? "Run the example to compare your output with the expected value."
+      : `Run the ${active.cases.length} worked examples to compare your output with the expected values.`;
+    area.innerHTML = `<p>${instruction}</p><small>${mode.requiresConsent ? "You will choose whether to send this solution to the external compiler." : "This language runs on your device."}</small>`;
     return;
   }
   const pass = draft.report.filter((x) => x.passed).length;
-  area.innerHTML = `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${pass} of ${draft.report.length} examples passed</strong></p>
+  const result = draft.report.length === 1
+    ? (pass ? "Example passed" : "Example failed")
+    : `${pass} of ${draft.report.length} examples passed`;
+  area.innerHTML = `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
   ${draft.stale ? '<p class="notice">These results belong to an earlier draft. Run the examples again.</p>' : ""}
   ${draft.report
     .map(

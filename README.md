@@ -18,15 +18,15 @@ Select a picture to open its captioned GIF. Each recording uses the browser app 
 
 ### Find a missed reading
 
-[![Python draft beside the Peak Signal Window brief, with its example result.](docs/media/coding-example.png)](docs/media/coding-example.gif)
+[![The Python example expects 7. The draft returns 3.](docs/media/coding-example.png)](docs/media/coding-example.gif)
 
-The draft returns 3. Watch the final two readings add up to 7, then see the corrected loop pass the example. The recording ends by reopening the saved draft. [Watch the 64-second coding GIF](docs/media/coding-example.gif)
+The draft returns 3. Watch the final two readings add up to 7, then see the corrected loop pass the example. The recording ends by reopening the saved draft. [Watch the coding GIF](docs/media/coding-example.gif) · [Try Peak Signal Window](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python)
 
 ### Save a design checkpoint
 
 [![Diagram and design notes in the browser design studio.](docs/media/design-checkpoint.png)](docs/media/design-checkpoint.gif)
 
-Watch a design take shape, read the tradeoff, and see what a saved checkpoint keeps. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif)
+Watch a design take shape, read the tradeoff, and see what a saved checkpoint keeps. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif) · [Try Link Alias Service](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
 
 ## Browser or desktop?
 

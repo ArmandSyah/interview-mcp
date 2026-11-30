@@ -9,7 +9,7 @@ await recordDemo(
     ready: (app) =>
       app.getByRole("heading", { name: "Question library" }).waitFor(),
   },
-  async ({ app, caption, pause, click }) => {
+  async ({ app, caption, pause, click, poster }) => {
     await pause(3500);
     await caption("Search for Peak Signal Window.");
     const search = app.getByRole("searchbox", { name: "Search questions" });
@@ -41,9 +41,14 @@ await recordDemo(
     await editor.pressSequentially(draft, { delay: 27 });
     assert.equal(await editor.inputValue(), draft);
     await pause(3300);
-    const run = app.getByRole("button", { name: "Run examples" });
+    await app
+      .getByText(
+        "Run the example to compare your output with the expected value.",
+      )
+      .waitFor();
+    const run = app.getByRole("button", { name: "Run example", exact: true });
     await click(run);
-    const wrong = app.getByText("0 of 1 examples passed");
+    const wrong = app.getByText("Example failed", { exact: true });
     await wrong.waitFor({ timeout: 75000 });
     const details = app.locator(".case[open]");
     await details.scrollIntoViewIfNeeded();
@@ -54,6 +59,7 @@ await recordDemo(
     assert.equal(expected, "7");
     assert.equal(actual, "3");
     await caption("The draft returned 3. The last two readings add up to 7.");
+    await poster();
     await pause(5700);
 
     await caption(
@@ -73,7 +79,7 @@ await recordDemo(
     await pause(3200);
     await caption("Run the same example again.");
     await click(run);
-    const passed = app.getByText("1 of 1 examples passed");
+    const passed = app.getByText("Example passed", { exact: true });
     await passed.waitFor({ timeout: 75000 });
     await passed.scrollIntoViewIfNeeded();
     await pause(4700);

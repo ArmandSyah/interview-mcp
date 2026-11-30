@@ -115,16 +115,17 @@ export async function recordDemo(
     capture = sampleFrames(page, temp, frames, stop.signal).catch((error) => {
       captureError = error;
     });
-    await actions({ page, app, caption, click, pause });
+    const poster = () =>
+      viewport.screenshot({
+        path: join(temp, "poster.png"),
+        style: "#demo-pointer { visibility: hidden !important }",
+      });
+    await actions({ app, caption, click, pause, poster });
     stop.abort();
     await capture;
     if (captureError) throw captureError;
     const end = performance.now();
     assert.deepEqual(errors, []);
-    await app.locator("#demo-pointer").evaluate((el) => {
-      el.style.display = "none";
-    });
-    await viewport.screenshot({ path: join(temp, "poster.png") });
     await context.close();
 
     const sequence = frames.map(({ file, time }, i) => {
