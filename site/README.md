@@ -1,10 +1,14 @@
 # Interview Workbench website
 
-The public practice workspace lives at [/practice/](https://armandsyah.github.io/interview-mcp/practice/). See the [browser and hosting guide](../docs/browser-practice.md) for execution, deployment, and local testing.
+Choose a coding question, run its worked examples, and resume your draft in the same browser profile. For system design, draw components and save checkpoints.
+[Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-This site presents the desktop app and its development download. It includes Supabase account forms and Paddle sandbox checkout controls.
+Python, JavaScript, and TypeScript run on your device. For C++, C#, Go, Java, and Rust, the browser asks before sending code and example inputs to Wandbox.
+The source catalog contains 370 coding questions and five design briefs. Public Pages serves the catalog from its deployed revision.
+[Browser and hosting guide](../docs/browser-practice.md)
 
-The checked-in service credentials are blank, and signup is private. Existing accounts can sign in after Supabase is configured. Checkout requires separate billing configuration. No live payment service is available.
+Public browser practice works without an account. The repository also includes a separate site template with Supabase sign-in and Paddle sandbox checkout.
+The checked-in template has blank account settings, private signup, and hosted coaching disabled. An operator must configure each service before use.
 
 ## Build and preview
 
@@ -27,6 +31,7 @@ Edit `public/config.json` with public values only:
 - `paddleClientToken`: a Paddle sandbox client token that starts with `test_`.
 - `paymentMode`: `sandbox`.
 - `signupMode`: `private` or `public`. An omitted value defaults to `private`.
+- Set `hostedCoach` to `enabled` or `disabled`. The default is disabled. Hosted coaching requires a configured Supabase project, a public key, and the deployed coaching service.
 
 The build rejects unknown fields, secret keys, live tokens, and billing URLs outside the configured project. These checks also apply when accounts are disabled. The build copies only the listed website assets and removes stale output.
 
@@ -38,11 +43,15 @@ Before public signup, configure a domain, Supabase email delivery, and the appro
 
 Deploy the billing migration and function before enabling checkout. Configure the site's HTTPS origin in the billing CORS allowlist and Supabase redirect allowlist. See `docs/paddle-integration.md` in the repository for server setup and remaining blockers.
 
-The account shown here does not connect the desktop app to an account. Desktop sign-in needs its own integration. Checkout completion does not grant access. The server verifies subscription events before it reports access.
+Website sign-in applies to the browser session. The desktop app starts its own interview server for local practice.
+For a remote desktop workspace, an operator can supply an account token. The billing service verifies subscription events before granting access.
+[Desktop account setup](../docs/supabase-hosting.md#desktop-connection)
 
 ## Download limits
 
-The current download is an unsigned Windows development artifact. GitHub requires sign-in and deletes expired artifacts. Replace the link with a stable release before public launch.
+The public download page links GitHub Release assets for Windows x64, Debian or Ubuntu AMD64, and both Apple silicon and Intel Macs.
+Use the source commit and checksum for the package you choose. The checked-in account template retains a Windows workflow-artifact link for its sandbox preview.
+[Public downloads](https://armandsyah.github.io/interview-mcp/) · [Package details](https://armandsyah.github.io/interview-mcp/downloads.json)
 
 ## Verification
 

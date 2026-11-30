@@ -123,6 +123,14 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByText("Which two ranges would you compare first?").waitFor();
+  await page.goto(base + "#0002-peak-signal-window/javascript");
+  await page.getByText("Run the example to compare your output with the expected value.").waitFor();
+  const runOne = page.getByRole("button", { name: "Run example", exact: true });
+  for (const [value, result] of [[3, "Example failed"], [7, "Example passed"]]) {
+    await editor.fill(`function peak_signal_window() { return ${value}; }`);
+    await runOne.click();
+    await page.getByText(result, { exact: true }).waitFor();
+  }
   assert.deepEqual(failures, []);
   console.log(
     "Browser practice passed real Python and JavaScript runs, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
