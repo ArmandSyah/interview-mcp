@@ -76,7 +76,7 @@ test('reusable library items, design exports, restart, and library reset', async
           'The Library offers the selected components as a new item.',
           async () => {
             await page.locator('canvas.excalidraw__canvas.interactive').click();
-            await page.keyboard.press('Control+a');
+            await page.keyboard.press('ControlOrMeta+a');
             await page.locator('.default-sidebar-trigger').click();
             await expect(page.locator('.library-unit__pulse')).toHaveCount(1);
           },
