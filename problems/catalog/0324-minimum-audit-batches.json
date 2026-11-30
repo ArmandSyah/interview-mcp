@@ -1,0 +1,160 @@
+{
+  "canonical_solution_md": "Start at the first unbatched event and extend the current batch until either the size cap is reached or the next new label would exceed the distinct-label cap. Close that longest feasible prefix and repeat. Any valid first batch cannot end later. Replacing an earlier first cut with the greedy cut only removes events from the remaining suffix, and removing a prefix cannot increase the number of batches needed under these upper-bound constraints. Repeating the exchange establishes optimality. Each event enters one batch and each label is inserted into one batch-local set, giving linear time.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3,
+            2,
+            2,
+            4
+          ],
+          2,
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          2,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          1,
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2
+          ],
+          2,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            1
+          ],
+          2,
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            5,
+            6
+          ],
+          3,
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -1,
+            -1,
+            2,
+            -1,
+            3
+          ],
+          2,
+          4
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Reordering equal labels even though batches must preserve the original stream order.",
+    "Starting a new batch as soon as a label repeats instead of when the distinct cap is exceeded.",
+    "Returning one batch for an empty stream."
+  ],
+  "id": "0324-minimum-audit-batches",
+  "fallback_hints": [
+    "Both batch rules remain satisfied when events are removed from a feasible batch.",
+    "Ask whether ending the first batch before the longest feasible position can ever help the suffix.",
+    "Build one batch at a time while tracking its length and distinct labels."
+  ],
+  "tags": [
+    "greedy",
+    "arrays",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "Which property of the constraints makes the longest-prefix exchange valid?",
+    "What added lower-bound constraint would invalidate this greedy proof?",
+    "How would the implementation change if batches also had a maximum total weight?"
+  ],
+  "title": "Minimum Audit Batches",
+  "starter_code": {
+    "python": "def minimum_audit_batches(labels: list[int], max_distinct: int, max_size: int) -> int:\n    'minimum_audit_batches([1, 2, 1, 3, 2, 2, 4], 2, 3) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=[1,2,1,3,2,2,4], max_distinct=2, max_size=3",
+      "output": "3",
+      "explanation": "One optimal partition is [1,2,1], [3,2,2], [4]."
+    }
+  ],
+  "pattern_tags": [
+    "maximal-feasible-prefix",
+    "contiguous-partition",
+    "hereditary-constraint"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(labels) <= 200000",
+    "-1000000000 <= labels[i] <= 1000000000",
+    "1 <= max_distinct <= 200000",
+    "1 <= max_size <= 200000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Prefix dynamic programming",
+      "complexity": "O(n * max_size) time in a direct implementation",
+      "description": "Tries every feasible previous cut even though the longest feasible first batch is always safe."
+    }
+  ],
+  "description_md": "The list `labels` gives one label per audit event in time order. Divide the entire list into nonempty consecutive batches. Each batch may contain at most `max_size` events and at most `max_distinct` different labels. Repeated labels each occupy an event slot but count once toward the distinct limit. Return the fewest batches required. An empty list needs `0` batches."
+}

@@ -1,0 +1,127 @@
+{
+  "canonical_solution_md": "The choices are the cut positions, but many suffixes repeat across different partial splits. Precompute which substrings are palindromes or check them with cached results. Then define the state by the next character position and the number of pieces still needed. A choice selects a palindromic next piece whose length leaves enough characters for the remaining pieces. The total for a state is the sum of the totals of its valid next states, with exact completion counted only when all characters and all pieces are used together. Memoization keeps the number of states polynomial in the string length and group count, while naive cut enumeration can revisit the same suffix many times.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "abba",
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "aaa",
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "aab",
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "racecar",
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "abc",
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "aaaa",
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "noonabbad",
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "abc",
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "abcbaefgfe",
+          2
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting palindromic subsequences instead of contiguous pieces.",
+    "Accepting fewer than the required number of groups once the end of the string is reached.",
+    "Rechecking the same substring and suffix combinations without memoization."
+  ],
+  "id": "0153-palindrome-label-splits",
+  "fallback_hints": [
+    "The important decisions are where to place cuts, not how to rearrange characters.",
+    "Cache whether a substring is a palindrome so the recursive search spends time on split choices.",
+    "Track the next character and the number of pieces still needed. Can the remaining characters fill that many pieces?"
+  ],
+  "tags": [
+    "string",
+    "backtracking",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would you list the first few valid splits in lexicographic cut order?",
+    "What changes if `groups` can be any value up to a maximum instead of exact?",
+    "How would you handle a much longer string if only the count modulo a prime were needed?"
+  ],
+  "title": "Palindrome Label Splits",
+  "starter_code": {
+    "python": "def count_palindrome_splits(label: str, groups: int) -> int:\n    \"count_palindrome_splits('abba', 3) returns 1.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "label=\"abba\", groups=3",
+      "output": "1",
+      "explanation": "The only valid split is \"a\" | \"bb\" | \"a\"."
+    },
+    {
+      "input": "label=\"aaa\", groups=2",
+      "output": "2",
+      "explanation": "The valid cut positions are after the first character or after the second character."
+    }
+  ],
+  "pattern_tags": [
+    "backtracking",
+    "palindrome-partitioning",
+    "memoization"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(label) <= 24",
+    "1 <= groups <= len(label) + 1",
+    "`label` contains only lowercase English letters.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all cut subsets",
+      "complexity": "Exponential time",
+      "description": "It checks every possible cut pattern even when remaining length or cached suffix state can prune the search."
+    }
+  ],
+  "description_md": "Split the string `label` into exactly `groups` nonempty consecutive pieces, using every character once. Each piece must read the same forward and backward. Count two splits separately when they place a cut at different positions. Return the number of qualifying splits. Return 0 when none qualify, including when there are more groups than characters."
+}

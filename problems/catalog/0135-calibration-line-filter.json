@@ -1,0 +1,241 @@
+{
+  "canonical_solution_md": "When more than two points exist, any valid final line must pass through at least two of the first three original points. Test the three candidate lines formed from those pairs and count points that fail the integer cross-product equality. If any candidate has at most one outlier, the set can be aligned by dropping that outlier. This avoids floating point precision issues and runs in linear time with constant extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              9
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              7
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              10,
+              7
+            ],
+            [
+              2,
+              8
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              -1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using floating-point slopes and failing on vertical lines or large coordinates.",
+    "Only checking the line through the first two points, even if one of them is the outlier.",
+    "Treating empty or two-point inputs as invalid."
+  ],
+  "id": "0135-calibration-line-filter",
+  "fallback_hints": [
+    "How can you compare two slopes exactly using integer products?",
+    "After dropping at most one point, at least two of the first three points must still remain.",
+    "Check the few possible lines determined by the first three points and count outliers."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the problem change if up to k points could be discarded?",
+    "How would duplicate points affect the candidate-line proof?",
+    "What if the input used floating-point coordinates with tolerance?"
+  ],
+  "title": "Calibration Line Filter",
+  "starter_code": {
+    "python": "def can_align_after_one_drop(points: list[list[int]]) -> bool:\n    'can_align_after_one_drop([[0, 0], [1, 1], [2, 2], [3, 5]]) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[0, 0], [1, 1], [2, 2], [3, 5]]",
+      "output": "true",
+      "explanation": "Discard [3, 5]. The three remaining points all satisfy y = x."
+    }
+  ],
+  "pattern_tags": [
+    "geometry",
+    "cross-product",
+    "candidate-reduction"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(points) <= 100000",
+    "Each point is [x, y] with integer coordinates.",
+    "-1000000000 <= x, y <= 1000000000",
+    "All points are distinct."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every point as the dropped outlier",
+      "complexity": "O(n^2)",
+      "description": "Repeats line checks even though the first three points determine all necessary candidates."
+    }
+  ],
+  "description_md": "Each entry `[x, y]` in `points` gives a distinct point on a plane. You may discard one point or keep every point. Return `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set."
+}

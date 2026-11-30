@@ -1,0 +1,103 @@
+{
+  "id": "0284-midpoint-parallelograms",
+  "title": "Midpoint Parallelograms",
+  "difficulty": "Medium",
+  "topics": [
+    "math-geometry",
+    "hashing",
+    "combinatorics",
+    "shared-midpoint",
+    "normalized-direction",
+    "degeneracy-exclusion"
+  ],
+  "description": "Each pair `[x, y]` in `points` gives a different marker location. Four markers form a parallelogram if they can make a quadrilateral with both pairs of opposite sides parallel and positive area. Any orientation qualifies.\n\nReturn the number of distinct four-marker sets that qualify. Count each set once regardless of vertex order. Collinear points cannot form a qualifying shape. Fewer than four markers give `0`.",
+  "constraints": [
+    "0 <= len(points) <= 2000",
+    "Each point is [x, y] with -10^9 <= x, y <= 10^9",
+    "All points are distinct.",
+    "Only positive-area parallelograms count.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "points=[[0, 0], [2, 0], [0, 2], [2, 2]]",
+      "output": "1",
+      "explanation": "The four corners form one square, which is also a nondegenerate parallelogram."
+    }
+  ],
+  "entrypoint": "count_midpoint_parallelograms",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_midpoint_parallelograms(points: list[list[int]]) -> int:\n    'count_midpoint_parallelograms([[0, 0], [2, 0], [0, 2], [2, 2]]) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_midpoint_parallelograms(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 0}, std::vector<long long>{0, 2}, std::vector<long long>{2, 2}}) returns 1.\nlong long count_midpoint_parallelograms(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_midpoint_parallelograms([][]int{[]int{0, 0}, []int{2, 0}, []int{0, 2}, []int{2, 2}}) returns 1.\nfunc count_midpoint_parallelograms(points [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_midpoint_parallelograms(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 2L}, new long[]{2L, 2L}}) returns 1.\n    public static long count_midpoint_parallelograms(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_midpoint_parallelograms(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 2L}, new long[]{2L, 2L}}) returns 1.\n    public static long count_midpoint_parallelograms(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_midpoint_parallelograms(vec![vec![0, 0], vec![2, 0], vec![0, 2], vec![2, 2]]) returns 1.\nfn count_midpoint_parallelograms(points: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_midpoint_parallelograms([[0, 0], [2, 0], [0, 2], [2, 2]]) returns 1.\nfunction count_midpoint_parallelograms(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_midpoint_parallelograms([[0, 0], [2, 0], [0, 2], [2, 2]]) returns 1.\nfunction count_midpoint_parallelograms(points: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_midpoint_parallelograms(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 0}, std::vector<long long>{0, 2}, std::vector<long long>{2, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_midpoint_parallelograms([][]int{[]int{0, 0}, []int{2, 0}, []int{0, 2}, []int{2, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_midpoint_parallelograms(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 2L}, new long[]{2L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_midpoint_parallelograms(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 2L}, new long[]{2L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_midpoint_parallelograms(vec![vec![0, 0], vec![2, 0], vec![0, 2], vec![2, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about a property shared by the two diagonals of every parallelogram.",
+    "Use doubled midpoint coordinates so integer inputs never require floating point.",
+    "Equal midpoints are not sufficient when both candidate diagonals lie on the same line."
+  ],
+  "followups": [
+    "Why can two distinct diagonals with the same midpoint not share exactly one endpoint?",
+    "How would duplicate input coordinates change the counting argument?",
+    "How could you count only rectangles instead of all parallelograms?"
+  ]
+}

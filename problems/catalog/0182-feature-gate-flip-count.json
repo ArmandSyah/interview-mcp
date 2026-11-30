@@ -1,0 +1,176 @@
+{
+  "canonical_solution_md": "Each bit position is independent. When a target bit is set, at least one of the two input masks must have that bit set; if neither does, one flip is required. When a target bit is clear, both input masks must have that bit clear, so every set bit among the two masks at that position must be flipped off. Summing those local choices across all relevant bit positions and all records gives the global minimum because no bit decision affects any other bit. Runtime is proportional to the number of records times the fixed mask width, and extra storage is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            12,
+            8
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            8
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            4
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            7,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            15
+          ],
+          [
+            15,
+            0
+          ],
+          [
+            0,
+            15
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to compare whole integers instead of independent bit positions.",
+    "Using one flip when the target bit is zero but both input bits are one.",
+    "Ignoring higher bits that appear only in the target mask."
+  ],
+  "id": "0182-feature-gate-flip-count",
+  "fallback_hints": [
+    "The OR result can be checked one bit at a time.",
+    "A target bit of one requires a one in at least one input. A target bit of zero requires zeros in both inputs.",
+    "Count the cheapest local fix at every bit position and add those costs across all records."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if masks could be wider than the machine word size?",
+    "What if flipping a bit on primary and secondary had different costs?",
+    "How could you return a per-record flip count while preserving the same complexity?"
+  ],
+  "title": "Feature Gate Flip Count",
+  "starter_code": {
+    "python": "def count_feature_gate_flips(primary: list[int], secondary: list[int], target: list[int]) -> int:\n    'count_feature_gate_flips([12, 8], [5, 2], [9, 10]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "primary=[12, 8], secondary=[5, 2], target=[9, 10]",
+      "output": "2",
+      "explanation": "For the first record, clear the bit worth 4 in both masks. The second pair already gives 10."
+    }
+  ],
+  "pattern_tags": [
+    "bit-manipulation",
+    "bitwise-or",
+    "minimum-flips"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(primary) == len(secondary) == len(target) <= 100000",
+    "0 <= primary[i], secondary[i], target[i] < 2^31",
+    "Inputs contain integers only.",
+    "The output fits in a 32-bit signed integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all flipped masks",
+      "complexity": "Exponential in mask width",
+      "description": "Explores possible mask values even though each bit can be optimized independently."
+    }
+  ],
+  "description_md": "Each index in `primary`, `secondary`, and `target` describes one set of masks. In one operation, change one bit in either input mask at one index. At each index, the bitwise OR of the two input masks must equal the target mask. Return the fewest operations needed across all indices. If all masks already meet the requirement, return 0."
+}

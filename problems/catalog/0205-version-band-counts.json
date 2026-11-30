@@ -1,0 +1,263 @@
+{
+  "canonical_solution_md": "The sorted archive lets each query be answered by two boundary positions. One boundary is the first stored version that is at least low. The other boundary is the first stored version that is greater than high. Their distance is exactly the number of entries inside the inclusive band, including duplicates. Repeating this per query gives logarithmic work per band and linear storage only for the answer list.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            4,
+            7
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              7,
+              7
+            ],
+            [
+              8,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            [
+              5,
+              5
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            5,
+            7
+          ],
+          [
+            [
+              2,
+              6
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            -5,
+            -2,
+            0,
+            0,
+            3
+          ],
+          [
+            [
+              -3,
+              0
+            ],
+            [
+              -10,
+              -6
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            20,
+            20,
+            30
+          ],
+          [
+            [
+              20,
+              20
+            ],
+            [
+              21,
+              29
+            ],
+            [
+              0,
+              100
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          0,
+          5
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using membership checks and counting only distinct version numbers.",
+    "Treating the high bound as exclusive.",
+    "Scanning the full archive for every query."
+  ],
+  "id": "0205-version-band-counts",
+  "fallback_hints": [
+    "Duplicates matter, so look for insertion positions rather than a single matching index.",
+    "Inclusive high bounds are easiest to handle by finding the first value greater than high.",
+    "The answer for a band is the distance between the two boundary positions."
+  ],
+  "tags": [
+    "array",
+    "binary-search",
+    "query"
+  ],
+  "follow_up_questions": [
+    "How would you handle unsorted versions if many queries arrive later?",
+    "What if updates can insert new versions between queries?",
+    "How would you answer percentile-style queries using the same sorted archive?"
+  ],
+  "title": "Version Band Counts",
+  "starter_code": {
+    "python": "def count_version_band_hits(versions: list[int], queries: list[list[int]]) -> list[int]:\n    'count_version_band_hits([1, 2, 2, 4, 7], [[0, 2], [3, 6], [7, 7], [8, 9]]) returns [3, 1, 1, 0].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "versions=[1, 2, 2, 4, 7], queries=[[0,2],[3,6],[7,7],[8,9]]",
+      "output": "[3, 1, 1, 0]",
+      "explanation": "The first band includes 1 and both copies of 2. The second band includes only 4."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search",
+    "range-counting",
+    "lower-upper-bound"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(versions) <= 100000",
+    "versions is sorted in nondecreasing order.",
+    "0 <= len(queries) <= 100000",
+    "Each query is [low, high] with low <= high.",
+    "All version numbers and query bounds are integers between -1000000000 and 1000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Rescan all versions per query",
+      "complexity": "O(n * q)",
+      "description": "Ignores the sorted order and becomes too slow for large batches."
+    }
+  ],
+  "description_md": "The list `versions` gives version numbers in nondecreasing order. Each pair `[low, high]` in `queries` includes both endpoints. For each query, count all entries in the band, including repeated versions. Return the counts in query order. Use 0 when a band contains no entries."
+}

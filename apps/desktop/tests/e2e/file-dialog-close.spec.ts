@@ -3,6 +3,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
+import { connectionEvidence } from '../connection-evidence';
 import { launch } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import { contentFixture } from './content-fixture';
@@ -12,6 +13,45 @@ type DialogFixture = {
   release?: () => void;
 };
 type FixtureHost = typeof globalThis & { fileDialogFixture: DialogFixture };
+
+test('test cleanup records the connection and stops the backend with a pending file dialog', async () => {
+  const data = await mkdtemp(join(tmpdir(), 'interview-file-dialog-cleanup-'));
+  const app = await launch(data);
+  try {
+    const page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await app.evaluate(({ dialog }) => {
+      const fixture = ((globalThis as FixtureHost).fileDialogFixture = { calls: 0 });
+      dialog.showSaveDialog = () => {
+        fixture.calls++;
+        return new Promise<Electron.SaveDialogReturnValue>(() => {});
+      };
+    });
+    await page.getByRole('button', { name: 'Export solution', exact: true }).click();
+    await expect
+      .poll(() => app.evaluate(() => (globalThis as FixtureHost).fileDialogFixture.calls))
+      .toBe(1);
+    const evidence = await connectionEvidence(app);
+    const child = evidence?.entries.find((row) =>
+      ['child-spawn-request', 'child-observed-existing'].includes(row.event),
+    );
+    expect(child?.processId).toEqual(expect.any(Number));
+    await app.close();
+    const attachment = test.info().attachments.find((item) => item.name.endsWith('-connection'));
+    const recorded = JSON.parse(await readFile(attachment!.path!, 'utf8'));
+    expect(recorded.entries).toContainEqual(child);
+    const pid = Number(child!.processId);
+    await expect(() => {
+      expect(
+        () => process.kill(pid, 0),
+        `Backend process ${pid} must exit after closing the app`,
+      ).toThrow(expect.objectContaining({ code: 'ESRCH' }));
+    }).toPass({ timeout: 5000 });
+  } finally {
+    await app.close().catch(() => {});
+  }
+});
 
 for (const kind of ['solution', 'design', 'backup', 'corpus', 'pack'] as const) {
   for (const lateSelection of [false, true]) {
@@ -136,7 +176,6 @@ for (const kind of ['solution', 'design', 'backup', 'corpus', 'pack'] as const) 
           }
         }
       } finally {
-        await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
         await app.close().catch(() => {});
       }
     });

@@ -1,0 +1,170 @@
+{
+  "canonical_solution_md": "Track how many times each code has appeared. Also keep a queue of codes in the order they first became candidates for being the first unique code. When a new code arrives, increment its count and add it as a candidate if this is its first occurrence. Before reporting the answer for the current prefix, remove candidates from the front while their frequency is no longer one. The front of the queue is then the earliest unique code, or there is no unique code if the queue is empty. Each code enters and leaves the queue at most once, so the total work is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            3,
+            2,
+            4,
+            3
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          3,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          -1,
+          2,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            5,
+            4,
+            6
+          ]
+        ],
+        "expected": [
+          5,
+          5,
+          4,
+          -1,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            8,
+            9
+          ]
+        ],
+        "expected": [
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          3,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Recomputing the first unique code from scratch for every prefix.",
+    "Removing a repeated value from the middle of the candidate queue eagerly.",
+    "Returning the most recent unique code instead of the earliest unique code."
+  ],
+  "id": "0040-first-unique-scan",
+  "fallback_hints": [
+    "The first unique code after a prefix must be a code that has appeared exactly once so far.",
+    "Keep candidates in their original arrival order and discard stale candidates only when they reach the front.",
+    "A frequency map tells whether the current front candidate is still unique."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "queue"
+  ],
+  "follow_up_questions": [
+    "How would you support deleting the most recent scanned code?",
+    "How would the output change if the scanner needed the first code with frequency at most two?",
+    "How would you expose the current answer after each online update?"
+  ],
+  "title": "First Unique Scan",
+  "starter_code": {
+    "python": "def first_unique_scan(codes: list[int]) -> list[int]:\n    'first_unique_scan([2, 3, 2, 4, 3]) returns [2, 2, 3, 3, 4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "codes=[2,3,2,4,3]",
+      "output": "[2, 2, 3, 3, 4]",
+      "explanation": "After the third code, 2 is no longer unique, so 3 becomes the first unique code until 3 repeats."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-map",
+    "streaming-first-unique",
+    "lazy-queue-cleanup"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(codes) <= 200000",
+    "0 <= codes[i] <= 1000000000",
+    "The answer must contain exactly one report for each input code.",
+    "`-1` is reserved as the no-unique report and will not appear as an input code."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan every prefix",
+      "complexity": "O(n^2)",
+      "description": "Correct but repeats all previous work after every new code."
+    },
+    {
+      "name": "Track only the latest singleton",
+      "complexity": "Incorrect",
+      "description": "Loses the earliest-order requirement when multiple codes are unique."
+    }
+  ],
+  "description_md": "The list `codes` contains badge codes in scan order. After each scan, consider all entries from the first through the current scan. Find the earliest entry whose code occurs exactly once among those entries. Return one code per scan, in scan order. Use -1 whenever no code qualifies. An empty list gives `[]`."
+}

@@ -114,6 +114,7 @@ export class WorkbenchService {
   private readonly designs: DesignStore;
   private progress = '';
   private agent: AbortController | null = null;
+  private localCoachDiscovery = new AbortController();
   private agentId: string | null = null;
   private approvals = new Map<string, (allow: boolean) => void>();
   private practiceOwned = new Set<string>();
@@ -136,8 +137,11 @@ export class WorkbenchService {
     this.designs = new DesignStore(store.root);
   }
 
-  /** Load saved state, then connect. The optional signal cancels engine discovery, not file loads. */
-  async initialize(signal?: AbortSignal): Promise<void> {
+  /** Load saved state and questions. Discover the optional coach after the library is ready. */
+  async initialize(
+    signal?: AbortSignal,
+    discoverCoach?: (signal: AbortSignal) => Promise<string | null>,
+  ): Promise<void> {
     await this.store.load();
     let credentialError: string | null = null;
     if (this.vault.available()) {
@@ -156,9 +160,37 @@ export class WorkbenchService {
     this.scope = this.store.scope(this.mcpKey);
     if (signal?.aborted) return;
     await this.reconnect(signal);
+    if (this.store.isNewWorkspace && discoverCoach && !signal?.aborted) {
+      const discovery = this.localCoachDiscovery.signal;
+      void this.selectFirstCoach(
+        discoverCoach,
+        signal ? AbortSignal.any([signal, discovery]) : discovery,
+      );
+    }
     if (credentialError) {
       this.error = credentialError;
       this.publish();
+    }
+  }
+
+  private async selectFirstCoach(
+    discoverCoach: (signal: AbortSignal) => Promise<string | null>,
+    signal: AbortSignal,
+  ): Promise<void> {
+    const model = await discoverCoach(signal).catch(() => null);
+    if (!model || signal.aborted) return;
+    this.store.state.settings.provider = 'ollama';
+    this.store.state.settings.model = model;
+    this.publish();
+    // An active operation saves its own state snapshot. The next workspace save includes the coach.
+    if (!this.busy && !this.draftWrites.size) {
+      try {
+        await this.store.persist();
+      } catch {
+        this.error =
+          'The local coach is available for this session. Its setting could not be saved.';
+        this.publish();
+      }
     }
   }
 
@@ -298,10 +330,25 @@ export class WorkbenchService {
       )
         throw new Error('Use HTTPS for a remote MCP connection');
     }
+    this.localCoachDiscovery.abort();
     await this.practiceAction(() =>
       this.withDraftBarrier(async () => {
         const nextApiKey = clearApiKey ? '' : apiKey || this.apiKey;
         const nextMcpKey = clearMcpKey ? '' : mcpKey || this.mcpKey;
+        const previous = this.store.state.settings;
+        const coachChanged =
+          settings.provider !== previous.provider ||
+          settings.model !== previous.model ||
+          settings.ollamaUrl !== previous.ollamaUrl ||
+          nextApiKey !== this.apiKey;
+        const keepConnection =
+          this.connection === 'connected' &&
+          coachChanged &&
+          !mcpKey &&
+          !clearMcpKey &&
+          (['connection', 'mcpUrl', 'corpusPath', 'pistonUrl', 'managedSandbox'] as const).every(
+            (field) => settings[field] === previous[field],
+          );
         const next = structuredClone(this.store.state);
         next.settings = settings;
         next.credentials = this.vault.available()
@@ -324,7 +371,8 @@ export class WorkbenchService {
             stopError = this.sanitize(error);
           }
         }
-        await this.connect();
+        if (keepConnection) this.error = null;
+        else await this.connect();
         if (stopError !== null)
           throw new Error(`Settings saved. Cannot stop the local sandbox: ${stopError}`);
       }),
@@ -1442,6 +1490,7 @@ export class WorkbenchService {
    * The caller must prevent new work and wait for active calls. Connections stay open.
    */
   async prepareClose(): Promise<void> {
+    this.localCoachDiscovery.abort();
     await this.designs.flush();
     if (this.store.isLoaded) await this.store.persist();
   }
@@ -1454,6 +1503,7 @@ export class WorkbenchService {
    * Reject on a write or cleanup failure.
    */
   async close({ save = true }: { save?: boolean } = {}): Promise<void> {
+    this.localCoachDiscovery.abort();
     this.cancelChat();
     for (const approve of this.approvals.values()) approve(false);
     try {

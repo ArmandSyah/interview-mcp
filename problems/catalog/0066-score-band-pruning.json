@@ -1,0 +1,166 @@
+{
+  "canonical_solution_md": "Sorting places any candidate kept set inside a contiguous segment of the sorted scores, because values between the smallest and largest kept scores can also remain without increasing the spread. Scan the sorted list while maintaining the widest segment whose endpoint difference stays within the limit. When the segment becomes too wide, advance the left endpoint until the invariant holds again. The largest valid segment determines how many scores can stay, and the answer is the original size minus that length. This uses sorting time plus one linear scan, with constant extra state beyond the sorted data.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            8,
+            1,
+            5,
+            3,
+            6
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            2,
+            2,
+            3,
+            20
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            9
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -3,
+            -1,
+            2,
+            4
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            100,
+            95,
+            96,
+            97,
+            30
+          ],
+          2
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to remove greedily from the original order instead of sorting by value.",
+    "Using the number of distinct scores instead of item count when duplicates appear.",
+    "Forgetting that an empty score list needs zero removals."
+  ],
+  "id": "0066-score-band-pruning",
+  "fallback_hints": [
+    "The order of the original scores is not important after you decide which values remain.",
+    "After sorting, any valid kept set can be viewed as one contiguous value band.",
+    "Keep the widest sorted band whose largest and smallest values differ by at most the limit."
+  ],
+  "tags": [
+    "array",
+    "sorting",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if the original order had to be preserved?",
+    "How would you handle many queries with different limits over the same score list?",
+    "How would you also output one set of kept item indices?"
+  ],
+  "title": "Score Band Pruning",
+  "starter_code": {
+    "python": "def min_score_band_removals(scores: list[int], limit: int) -> int:\n    'min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[8, 1, 5, 3, 6], limit=3",
+      "output": "2",
+      "explanation": "After sorting, scores 3, 5, and 6 fit within a band of width 3. Keeping 3 items is best, so 2 removals are needed."
+    }
+  ],
+  "pattern_tags": [
+    "sort-and-scan",
+    "two-pointers",
+    "longest-feasible-window"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "0 <= limit <= 2000000000",
+    "You can keep items from any positions in the list."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try each item as the minimum and rescan all scores",
+      "complexity": "O(n^2)",
+      "description": "Works for small lists but repeats the same band checks many times."
+    },
+    {
+      "name": "Remove only current extremes greedily",
+      "complexity": "Incorrect",
+      "description": "Local choices can discard values that belong to a larger feasible band."
+    }
+  ],
+  "description_md": "The list `scores` gives one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`."
+}

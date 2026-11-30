@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Track the current window with left and right indices. One monotonic structure keeps candidate minimum values in increasing order, and another keeps candidate maximum values in decreasing order. When the current maximum minus minimum exceeds the limit, move the left edge forward and discard expired indices from both structures. Every index enters and leaves each structure at most once, so the scan is linear and the extra memory is proportional to the window length.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            18,
+            6,
+            8,
+            5,
+            7,
+            11,
+            10
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            2,
+            4,
+            7,
+            2
+          ],
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            6,
+            7,
+            8,
+            10,
+            6,
+            5,
+            6
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            -3,
+            -1,
+            -2,
+            -4
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            10
+          ],
+          0
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting the readings and losing the required contiguous order.",
+    "Shrinking the window only once when the range may still exceed the limit.",
+    "Keeping stale extreme values after the left edge has passed them."
+  ],
+  "id": "0101-stable-alert-window",
+  "fallback_hints": [
+    "A stable window is controlled only by its current smallest and largest values.",
+    "Avoid recomputing the extremes from scratch when the left edge moves.",
+    "Keep ordered candidates for both extremes and remove indices that leave the window."
+  ],
+  "tags": [
+    "array",
+    "sliding-window",
+    "deque"
+  ],
+  "follow_up_questions": [
+    "How would you return one longest window's start and end indices?",
+    "How would the solution change if readings arrived online and old readings expired after a fixed time?",
+    "What invariant proves each index is processed a constant number of times?"
+  ],
+  "title": "Stable Alert Window",
+  "starter_code": {
+    "python": "def longest_stable_alert_window(readings: list[int], limit: int) -> int:\n    'longest_stable_alert_window([18, 6, 8, 5, 7, 11, 10], 3) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "readings=[18, 6, 8, 5, 7, 11, 10], limit=3",
+      "output": "4",
+      "explanation": "The four readings 6, 8, 5, and 7 span 3 points. Every longer window contains scores more than 3 apart."
+    }
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "monotonic-deque",
+    "range-bound"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(readings) <= 100000",
+    "-1000000000 <= readings[i] <= 1000000000",
+    "0 <= limit <= 2000000000",
+    "The window must be contiguous in the original chronological order."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every window with rescanned extremes",
+      "complexity": "O(n^2)",
+      "description": "Correct on small inputs but repeatedly recomputes maximum and minimum values."
+    },
+    {
+      "name": "Sort then take the longest bounded band",
+      "complexity": "Incorrect",
+      "description": "Finds a value band, not a contiguous chronological window."
+    }
+  ],
+  "description_md": "The list `readings` gives alert scores in time order. A window consists of consecutive scores. It qualifies if its largest score minus its smallest score is at most `limit`. Return the length of the longest qualifying window. For an empty list, return `0`."
+}

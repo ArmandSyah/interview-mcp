@@ -1,0 +1,260 @@
+{
+  "canonical_solution_md": "First mark every vertex already reachable from the start. Decompose the remaining induced directed graph into strongly connected components. Vertices inside one component need only one entry link because they reach one another. Build the component-level incoming-edge counts using edges whose endpoints are both unreachable and belong to different components. Every component with zero incoming count requires its own recovery link, since no other unreachable component can reach it. Conversely, linking the start to one vertex in every such source component reaches the entire condensation graph. The overall work is linear in vertices plus edges.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          1,
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          5,
+          [],
+          2
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting unreachable vertices instead of mutually reachable groups.",
+    "Counting every unreachable component rather than only source components of the condensation graph.",
+    "Letting duplicate edges or self-loops create false incoming-component counts."
+  ],
+  "id": "0332-unreachable-source-groups",
+  "fallback_hints": [
+    "Ignore vertices that the start can already reach before deciding where new links are needed.",
+    "A directed cycle of unreachable vertices should require at most one entry link.",
+    "After compressing mutual-reachability groups, identify which groups have no incoming dependency from another unreachable group."
+  ],
+  "tags": [
+    "directed-graph",
+    "strongly-connected-components",
+    "condensation-graph"
+  ],
+  "follow_up_questions": [
+    "How could one also return a valid endpoint for every added recovery link?",
+    "What changes if recovery links may originate from any already reachable vertex rather than only `start`?",
+    "How would the answer differ if all vertices had to reach `start` as well?"
+  ],
+  "title": "Unreachable Source Groups",
+  "starter_code": {
+    "python": "def minimum_recovery_links(node_count: int, edges: list[list[int]], start: int) -> int:\n    'minimum_recovery_links(5, [[0, 1], [2, 3], [3, 2], [4, 3]], 0) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "node_count=5, edges=[[0,1],[2,3],[3,2],[4,3]], start=0",
+      "output": "1",
+      "explanation": "A link from 0 to vertex 4 reaches 4 and then the cycle containing 2 and 3."
+    }
+  ],
+  "pattern_tags": [
+    "advanced-graphs",
+    "scc-condensation",
+    "source-components"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= node_count <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Every edge is a two-item list [u, v] with 0 <= u, v < node_count.",
+    "0 <= start < node_count",
+    "A newly added recovery link always starts at `start`."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try a recovery link to every unreachable vertex",
+      "complexity": "Quadratic or worse",
+      "description": "Repeats reachability work and misses the component-level structure that determines the minimum."
+    }
+  ],
+  "description_md": "Service IDs run from 0 through `node_count - 1`. Each entry `[u, v]` in `edges` offers travel from `u` to `v`. Start at service `start`. Each new link may lead directly from `start` to any service. Return the fewest new links that make all services reachable from `start`. If all are already reachable, return `0`."
+}

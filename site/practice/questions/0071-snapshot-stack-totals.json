@@ -1,0 +1,102 @@
+{
+  "id": "0071-snapshot-stack-totals",
+  "title": "Snapshot Stack Totals",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "simulation",
+    "checkpoint-stack",
+    "persistent-stack-state"
+  ],
+  "description": "An empty stack holds integer weights. Process the strings in `operations` in order. `push x` puts weight `x` on top. `pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot. Earlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`.",
+  "constraints": [
+    "0 <= len(operations) <= 100000",
+    "The allowed operations are push x, pop, snapshot, and restore.",
+    "-1000000000 <= x <= 1000000000 for every pushed value.",
+    "Every pop and restore operation is valid under the active state at that point.",
+    "The answer after each operation fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "operations=[\"push 5\",\"push -2\",\"snapshot\",\"push 7\",\"pop\",\"push 4\",\"restore\",\"pop\"]",
+      "output": "[5, 3, 3, 10, 3, 7, 3, 5]",
+      "explanation": "The snapshot preserves the stack [5, -2]. Restoring later discards the pushed 4 and returns the total to 3."
+    }
+  ],
+  "entrypoint": "snapshot_stack_totals",
+  "params": [
+    {
+      "name": "operations",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def snapshot_stack_totals(operations: list[str]) -> list[int]:\n    \"snapshot_stack_totals(['push 5', 'push -2', 'snapshot', 'push 7', 'pop', 'push 4', 'restore', 'pop']) returns [5, 3, 3, 10, 3, 7, 3, 5].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// snapshot_stack_totals(std::vector<std::string>{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}) returns [5, 3, 3, 10, 3, 7, 3, 5].\nstd::vector<long long> snapshot_stack_totals(std::vector<std::string> operations) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// snapshot_stack_totals([]string{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}) returns [5, 3, 3, 10, 3, 7, 3, 5].\nfunc snapshot_stack_totals(operations []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // snapshot_stack_totals(new String[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}) returns [5, 3, 3, 10, 3, 7, 3, 5].\n    public static long[] snapshot_stack_totals(String[] operations) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // snapshot_stack_totals(new string[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}) returns [5, 3, 3, 10, 3, 7, 3, 5].\n    public static long[] snapshot_stack_totals(string[] operations) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// snapshot_stack_totals(vec![String::from(\"push 5\"), String::from(\"push -2\"), String::from(\"snapshot\"), String::from(\"push 7\"), String::from(\"pop\"), String::from(\"push 4\"), String::from(\"restore\"), String::from(\"pop\")]) returns [5, 3, 3, 10, 3, 7, 3, 5].\nfn snapshot_stack_totals(operations: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// snapshot_stack_totals([\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"]) returns [5, 3, 3, 10, 3, 7, 3, 5].\nfunction snapshot_stack_totals(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// snapshot_stack_totals([\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"]) returns [5, 3, 3, 10, 3, 7, 3, 5].\nfunction snapshot_stack_totals(operations: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "push 5",
+          "push -2",
+          "snapshot",
+          "push 7",
+          "pop",
+          "push 4",
+          "restore",
+          "pop"
+        ]
+      ],
+      "expected": [
+        5,
+        3,
+        3,
+        10,
+        3,
+        7,
+        3,
+        5
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = snapshot_stack_totals(std::vector<std::string>{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := snapshot_stack_totals([]string{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.snapshot_stack_totals(new String[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.snapshot_stack_totals(new string[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = snapshot_stack_totals(vec![String::from(\"push 5\"), String::from(\"push -2\"), String::from(\"snapshot\"), String::from(\"push 7\"), String::from(\"pop\"), String::from(\"push 4\"), String::from(\"restore\"), String::from(\"pop\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Copying the whole stack at every snapshot is unnecessary and too expensive.",
+    "A saved state only needs to know where the top of the stack was at that moment.",
+    "Old pushed values should remain available even after later pops, because a snapshot may still point to them."
+  ],
+  "followups": [
+    "How would you support querying the current top value after each operation?",
+    "How would memory usage change if snapshots could be named and restored multiple times?",
+    "How would you adapt the idea to track both sum and minimum of the active stack?"
+  ]
+}

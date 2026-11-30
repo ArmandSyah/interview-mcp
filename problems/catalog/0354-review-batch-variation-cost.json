@@ -1,0 +1,177 @@
+{
+  "canonical_solution_md": "Let each prefix state store the minimum cost covering exactly that prefix. To compute the state ending at a given position, consider every possible final batch length up to the size limit and the available prefix length. Extend the candidate batch backward one score at a time while maintaining its minimum and maximum, so each candidate range is updated in constant time. Combine the earlier prefix optimum with the overhead and current range, then keep the smallest total. The empty prefix has zero cost. This yields time proportional to the number of scores times the batch-size limit and linear extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          3,
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          1,
+          4
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            8,
+            8,
+            8
+          ],
+          2,
+          5
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            4,
+            9,
+            5,
+            12
+          ],
+          3,
+          4
+        ],
+        "expected": 13
+      },
+      {
+        "input": [
+          [
+            1,
+            100,
+            1
+          ],
+          3,
+          10
+        ],
+        "expected": 30
+      },
+      {
+        "input": [
+          [
+            1,
+            100,
+            1
+          ],
+          3,
+          100
+        ],
+        "expected": 199
+      },
+      {
+        "input": [
+          [
+            -5,
+            -1,
+            -4
+          ],
+          2,
+          3
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            3,
+            10,
+            3,
+            10
+          ],
+          2,
+          6
+        ],
+        "expected": 24
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            9,
+            2,
+            8
+          ],
+          3,
+          4
+        ],
+        "expected": 19
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Choosing each batch greedily by its immediate range and ignoring future boundaries.",
+    "Omitting the overhead from singleton batches.",
+    "Recomputing each candidate batch minimum and maximum from scratch, adding an avoidable factor.",
+    "Allowing empty batches or skipping scores between prefix states."
+  ],
+  "id": "0354-review-batch-variation-cost",
+  "fallback_hints": [
+    "Focus on the final batch in an optimal partition of a prefix.",
+    "A prefix state can try every allowed final-batch length and combine that batch with an earlier prefix optimum.",
+    "As the possible final batch grows backward, maintain its minimum and maximum incrementally so each transition stays constant-time."
+  ],
+  "tags": [
+    "1-D Dynamic Programming",
+    "Partitioning",
+    "Arrays"
+  ],
+  "follow_up_questions": [
+    "How would the recurrence change if exactly k batches were required?",
+    "Can memory be reduced when only the final answer is needed?",
+    "What data structure might help if the batch-size cap were much larger?"
+  ],
+  "title": "Review Batch Variation Cost",
+  "starter_code": {
+    "python": "def minimum_review_batch_variation_cost(\n    scores: list[int], max_batch_size: int, batch_overhead: int\n) -> int:\n    'minimum_review_batch_variation_cost([4, 9, 5, 12], 3, 4) returns 13.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
+      "output": "13",
+      "explanation": "Batch `[4, 9, 5]` costs 9 and batch `[12]` costs 4. Other valid partitions cost at least 13."
+    },
+    {
+      "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",
+      "output": "10",
+      "explanation": "Two batches are required by the size cap, and each has zero variation plus overhead 5."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-dp",
+    "bounded-segment-transition",
+    "incremental-range"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 5000",
+    "1 <= max_batch_size <= 200",
+    "1 <= batch_overhead <= 1000000000",
+    "Every score is an integer between -1000000000 and 1000000000",
+    "The expected algorithm may use O(len(scores) * max_batch_size) time"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate batch boundaries",
+      "complexity": "Exponential time",
+      "description": "Enumerate every set of batch boundaries, which creates exponentially many partitions."
+    },
+    {
+      "name": "Rescan each candidate batch",
+      "complexity": "O(len(scores) * max_batch_size**2) time",
+      "description": "Use prefix dynamic programming but rescan every candidate batch to find its range, which can take cubic time."
+    }
+  ],
+  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each. Every score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores. Return the smallest possible total cost. For an empty list, return 0."
+}

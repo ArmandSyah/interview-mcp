@@ -1,0 +1,113 @@
+{
+  "id": "0120-required-mask-pairs",
+  "title": "Required Mask Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "combinatorics",
+    "array",
+    "bitmask-or-coverage",
+    "superset-counts",
+    "pair-counting"
+  ],
+  "description": "Each integer in `masks` represents a candidate. Its set bits identify the features that candidate supplies. The set bits in `required` identify the features a pair must supply together. Return the number of index pairs `i < j` whose bitwise OR contains all required bits. Count pairs of positions even when their masks are equal. If `required` is zero, every pair qualifies.",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "0 <= masks[i] < 2^15",
+    "0 <= required < 2^15",
+    "Return the number of unordered index pairs, not distinct value pairs.",
+    "Bits outside required should be ignored for the coverage test."
+  ],
+  "examples": [
+    {
+      "input": "masks=[1,2,3,0], required=3",
+      "output": "4",
+      "explanation": "The qualifying index pairs are (0, 1), (0, 2), (1, 2), and (2, 3). Each OR equals 3."
+    },
+    {
+      "input": "masks=[1,1,2,2], required=3",
+      "output": "4",
+      "explanation": "Each of the two entries equal to 1 can pair with either entry equal to 2. This gives four pairs."
+    }
+  ],
+  "entrypoint": "count_covering_mask_pairs",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "required",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_covering_mask_pairs(masks: list[int], required: int) -> int:\n    'count_covering_mask_pairs([1, 2, 3, 0], 3) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_covering_mask_pairs(std::vector<long long>{1, 2, 3, 0}, 3) returns 4.\nlong long count_covering_mask_pairs(std::vector<long long> masks, long long required) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_covering_mask_pairs([]int{1, 2, 3, 0}, 3) returns 4.\nfunc count_covering_mask_pairs(masks []int, required int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_covering_mask_pairs(new long[]{1L, 2L, 3L, 0L}, 3L) returns 4.\n    public static long count_covering_mask_pairs(long[] masks, long required) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_covering_mask_pairs(new long[]{1L, 2L, 3L, 0L}, 3L) returns 4.\n    public static long count_covering_mask_pairs(long[] masks, long @required) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_covering_mask_pairs(vec![1, 2, 3, 0], 3) returns 4.\nfn count_covering_mask_pairs(masks: Vec<i64>, required: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_covering_mask_pairs([1, 2, 3, 0], 3) returns 4.\nfunction count_covering_mask_pairs(masks, required) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_covering_mask_pairs([1, 2, 3, 0], 3) returns 4.\nfunction count_covering_mask_pairs(masks: number[], required: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          0
+        ],
+        3
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          2
+        ],
+        3
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_covering_mask_pairs(std::vector<long long>{1, 2, 3, 0}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_covering_mask_pairs(std::vector<long long>{1, 1, 2, 2}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_covering_mask_pairs([]int{1, 2, 3, 0}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_covering_mask_pairs([]int{1, 1, 2, 2}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_covering_mask_pairs(new long[]{1L, 2L, 3L, 0L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_covering_mask_pairs(new long[]{1L, 1L, 2L, 2L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_covering_mask_pairs(new long[]{1L, 2L, 3L, 0L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_covering_mask_pairs(new long[]{1L, 1L, 2L, 2L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_covering_mask_pairs(vec![1, 2, 3, 0], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_covering_mask_pairs(vec![1, 1, 2, 2], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A candidate only needs help covering the required bits it does not already have.",
+    "Group masks by their relevant required-bit portion before counting pairs.",
+    "Precompute how many masks contain each possible set of missing bits, then correct the final count for unordered pairs."
+  ],
+  "followups": [
+    "How would the constraints change if required could use 30 bits?",
+    "How would you list one valid pair instead of counting all pairs?",
+    "How would you count triples that cover the required mask?"
+  ]
+}

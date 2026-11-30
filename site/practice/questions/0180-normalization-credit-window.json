@@ -1,0 +1,112 @@
+{
+  "id": "0180-normalization-credit-window",
+  "title": "Normalization Credit Window",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "sorting",
+    "arrays",
+    "sorted-window",
+    "increment-budget",
+    "window-cost"
+  ],
+  "description": "Each entry in `scores` gives one starting score. Spending one credit increases one score by one. You may spend at most `credits` credits in total. Return the largest number of entries that can have the same final score. With no credits, count the most frequent starting score.",
+  "constraints": [
+    "1 <= len(scores) <= 100000",
+    "1 <= scores[i] <= 1000000000",
+    "0 <= credits <= 1000000000",
+    "Only score increases are allowed."
+  ],
+  "examples": [
+    {
+      "input": "scores=[6, 3, 8, 6], credits=4",
+      "output": "3",
+      "explanation": "Raise 3 to 6 for three credits. The two existing sixes give three equal entries."
+    },
+    {
+      "input": "scores=[2, 7, 11, 15], credits=3",
+      "output": "1",
+      "explanation": "Every pair differs by at least four points. Three credits cannot make two scores equal."
+    }
+  ],
+  "entrypoint": "max_normalized_scores",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "credits",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_normalized_scores(scores: list[int], credits: int) -> int:\n    'max_normalized_scores([6, 3, 8, 6], 4) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_normalized_scores(std::vector<long long>{6, 3, 8, 6}, 4) returns 3.\nlong long max_normalized_scores(std::vector<long long> scores, long long credits) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_normalized_scores([]int{6, 3, 8, 6}, 4) returns 3.\nfunc max_normalized_scores(scores []int, credits int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_normalized_scores(new long[]{6L, 3L, 8L, 6L}, 4L) returns 3.\n    public static long max_normalized_scores(long[] scores, long credits) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_normalized_scores(new long[]{6L, 3L, 8L, 6L}, 4L) returns 3.\n    public static long max_normalized_scores(long[] scores, long credits) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_normalized_scores(vec![6, 3, 8, 6], 4) returns 3.\nfn max_normalized_scores(scores: Vec<i64>, credits: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_normalized_scores([6, 3, 8, 6], 4) returns 3.\nfunction max_normalized_scores(scores, credits) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_normalized_scores([6, 3, 8, 6], 4) returns 3.\nfunction max_normalized_scores(scores: number[], credits: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          3,
+          8,
+          6
+        ],
+        4
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          2,
+          7,
+          11,
+          15
+        ],
+        3
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_normalized_scores(std::vector<long long>{6, 3, 8, 6}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_normalized_scores(std::vector<long long>{2, 7, 11, 15}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_normalized_scores([]int{6, 3, 8, 6}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_normalized_scores([]int{2, 7, 11, 15}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_normalized_scores(new long[]{6L, 3L, 8L, 6L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_normalized_scores(new long[]{2L, 7L, 11L, 15L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_normalized_scores(new long[]{6L, 3L, 8L, 6L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_normalized_scores(new long[]{2L, 7L, 11L, 15L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_normalized_scores(vec![6, 3, 8, 6], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_normalized_scores(vec![2, 7, 11, 15], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "After sorting, it is enough to consider making a group equal to the largest value inside that group.",
+    "The cost of a window can be computed from its sum and its rightmost value.",
+    "When a window is too expensive, shrinking from the left is the only direction that can reduce its cost without changing the target value."
+  ],
+  "followups": [
+    "How would the solution change if decreases were allowed too?",
+    "Can this be solved with binary search on the answer instead of a direct window scan?",
+    "What changes if each score has a different cost per increment?"
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "canonical_solution_md": "Precompute a profile for every node once. From each unprocessed node, follow next links while recording the current path and each node's position on it. Reaching minus one creates an acyclic base profile; reaching a previously solved node reuses its profile; reaching a node already on the current path identifies a new cycle and its exact length. Assign zero tail length to cycle nodes, then unwind the path backward, increasing the tail length at each predecessor. Shared tails and repeated heads reuse stored profiles. Every node enters and leaves one unresolved path at most once, so preprocessing costs O(n) time and O(n) space, followed by O(1) work per head.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            2
+          ],
+          [
+            0,
+            1,
+            2,
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [],
+          [
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            -1,
+            4,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            -1
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            3,
+            4,
+            2
+          ],
+          [
+            0,
+            2,
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using fast and slow pointers separately for every head.",
+    "Counting cycle nodes as part of the cyclic tail length.",
+    "Reporting zero tail length for an acyclic head that points directly to minus one.",
+    "Losing the cycle-entry position when a path loops into itself."
+  ],
+  "id": "0275-chain-cycle-profiles",
+  "fallback_hints": [
+    "Solving every head independently repeats work when chains share nodes.",
+    "During one unresolved walk, remember each node's position in the current path.",
+    "A walk ends at `-1`, at a node with a known result, or at a node already on this path. Work backward from that endpoint."
+  ],
+  "tags": [
+    "linked-list",
+    "graphs",
+    "memoization",
+    "functional-graph"
+  ],
+  "follow_up_questions": [
+    "Why is every node processed only a constant number of times?",
+    "How does unwinding differ after reaching a solved acyclic node versus a solved cyclic node?",
+    "How would you also report the first cycle-node index for each head?"
+  ],
+  "title": "Chain Cycle Profiles",
+  "starter_code": {
+    "python": "def chain_cycle_profiles(next_index: list[int], heads: list[int]) -> list[list[int]]:\n    'chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "next_index=[1, 2, 3, 2], heads=[0, 1, 2, -1]",
+      "output": "[[2, 2], [1, 2], [0, 2], [0, 0]]",
+      "explanation": "Nodes 2 and 3 form a two-node cycle. Heads 0 and 1 have tails of length two and one, respectively."
+    }
+  ],
+  "pattern_tags": [
+    "path-unwinding",
+    "cycle-profile",
+    "shared-tail-reuse"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(next_index) <= 200000",
+    "0 <= len(heads) <= 200000",
+    "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
+    "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
+    "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",
+    "The total expected running time should be O(n + len(heads))."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Independent head traversal",
+      "complexity": "O(number of heads times n) in the worst case",
+      "description": "It repeatedly scans shared tails and cycles."
+    }
+  ],
+  "description_md": "Node `i` links to index `next_index[i]`, where `-1` ends the chain. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle. For a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`."
+}

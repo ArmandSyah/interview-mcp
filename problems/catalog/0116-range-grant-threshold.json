@@ -1,0 +1,210 @@
+{
+  "canonical_solution_md": "The key observation is that grant prefixes are monotonic. Once a prefix supplies enough credit everywhere, any longer prefix also supplies enough credit everywhere. Use binary search over the prefix length. To test one prefix, accumulate the range contributions with a difference array, then scan requirements while carrying the current credit. If any module has less available credit than required, that prefix is not enough. The all-zero case is handled before the search, and an all-grants check distinguishes impossible inputs. The total work is logarithmic feasibility trials, each linear in the number of modules plus the tested prefix size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              4
+            ],
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Applying all grants and losing the earliest-prefix requirement.",
+    "Updating every covered module separately inside each feasibility check.",
+    "Forgetting that zero requirements can make the answer zero even when grants exist."
+  ],
+  "id": "0116-range-grant-threshold",
+  "fallback_hints": [
+    "Ask whether checking a proposed number of grants is easier than directly finding the exact number.",
+    "A prefix that works makes every longer prefix work as well.",
+    "Range additions can be summarized compactly before comparing accumulated credit to each requirement."
+  ],
+  "tags": [
+    "array",
+    "binary-search",
+    "difference-array"
+  ],
+  "follow_up_questions": [
+    "How would you support point updates to requirements between queries?",
+    "How would the answer change if grants could be reordered?",
+    "What trade-off would you make if there were many independent queries over the same grants?"
+  ],
+  "title": "Range Grant Threshold",
+  "starter_code": {
+    "python": "def first_sufficient_grant(requirements: list[int], grants: list[list[int]]) -> int:\n    'first_sufficient_grant([2, 1, 3], [[0, 1, 1], [2, 2, 2], [0, 2, 1], [2, 2, 1]]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "requirements=[2,1,3], grants=[[0,1,1],[2,2,2],[0,2,1],[2,2,1]]",
+      "output": "3",
+      "explanation": "After two grants, the modules have [1, 1, 2] credits. The third grant raises the totals to [2, 2, 3], meeting all requirements."
+    },
+    {
+      "input": "requirements=[3,1], grants=[[0,0,1],[1,1,1]]",
+      "output": "-1",
+      "explanation": "Even after both grants, module 0 has only 1 of its required 3 credits."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "range-difference",
+    "monotonic-feasibility"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(requirements) <= 100000",
+    "0 <= requirements[i] <= 1000000000",
+    "0 <= len(grants) <= 100000",
+    "Each grant is [left, right, amount] with 0 <= left <= right < len(requirements) and 0 <= amount <= 1000000000.",
+    "The answer must use a prefix of the grants in the original order."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Simulate every prefix with direct range updates",
+      "complexity": "O(number of grants * number of modules)",
+      "description": "Simple but too slow when both lists are large."
+    },
+    {
+      "name": "Use only total credit sums",
+      "complexity": "Incorrect",
+      "description": "A large global total does not guarantee every individual module is covered."
+    }
+  ],
+  "description_md": "Each module `i` starts with zero credits and needs at least `requirements[i]` credits. Apply the entries in `grants` in list order. A grant `[left, right, amount]` adds `amount` credits to each module from `left` through `right`, inclusive. Return the fewest grants from the start of the list that meet every requirement. If all requirements are zero, return `0`. If all grants together are insufficient, return `-1`."
+}

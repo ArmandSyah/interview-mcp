@@ -1,0 +1,200 @@
+{
+  "canonical_solution_md": "Equal total load is necessary because adjacent moves preserve the total. At every boundary, the difference between current and target load in the prefix to its left is exactly the net number of units that must cross that boundary. Its absolute value is therefore an unavoidable cost. Summing these absolute prefix imbalances gives a lower bound. Settling positions from left to right by sending each prefix surplus or deficit across the next boundary attains the same bound, so it is optimal. The runtime is linear and the extra storage is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            0,
+            3
+          ],
+          [
+            0,
+            2,
+            2
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            4
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing only position-wise differences and ignoring travel distance.",
+    "Forgetting to reject arrays with different total load.",
+    "Counting one multi-position move as a single operation.",
+    "Adding the final zero imbalance as though it crossed another boundary."
+  ],
+  "id": "0283-adjacent-load-transfers",
+  "fallback_hints": [
+    "Adjacent transfers preserve the total amount of load.",
+    "Consider how much net load must cross the boundary after each prefix.",
+    "The absolute prefix imbalance is both unavoidable at that boundary and achievable by settling left to right."
+  ],
+  "tags": [
+    "greedy",
+    "prefix-sum",
+    "array"
+  ],
+  "follow_up_questions": [
+    "Why must every prefix imbalance cross its right boundary?",
+    "How would unequal costs on different boundaries change the total?",
+    "What changes if positions form a cycle instead of a line?"
+  ],
+  "title": "Adjacent Load Transfers",
+  "starter_code": {
+    "python": "def minimum_adjacent_load_transfers(current: list[int], target: list[int]) -> int:\n    'minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "current=[1, 0, 3], target=[0, 2, 2]",
+      "output": "2",
+      "explanation": "Move one unit from position 0 to 1 and one unit from position 2 to 1."
+    }
+  ],
+  "pattern_tags": [
+    "boundary-imbalance",
+    "line-transport",
+    "flow-conservation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(current) = len(target) <= 200000",
+    "0 <= current[i], target[i] <= 10^9",
+    "One operation moves exactly one unit across one boundary between adjacent positions.",
+    "If sum(current) differs from sum(target), the answer is -1.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Simulate individual units greedily",
+      "complexity": "O(total load * n)",
+      "description": "It performs unit moves explicitly instead of aggregating forced boundary flow."
+    },
+    {
+      "name": "Match every source unit to every target position",
+      "complexity": "O(total load squared)",
+      "description": "It searches pairings despite the fixed order of optimal transport on a line."
+    }
+  ],
+  "description_md": "The lists `current` and `target` give the current and required loads at the same positions on a line. One operation moves one available unit between adjacent positions in either direction.\n\nReturn the fewest operations that make every current load equal its target. If the totals differ, return `-1`. Empty lists or equal initial and target loads require zero operations."
+}

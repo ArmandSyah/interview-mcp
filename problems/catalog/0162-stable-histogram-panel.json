@@ -1,0 +1,133 @@
+{
+  "canonical_solution_md": "Maintain indices whose heights are in increasing order. When a lower height appears, the taller entries that lose this ordering now know their right boundary, and the new top after removal gives the left boundary. That determines the widest block where the removed height is the limiting capacity. A final sentinel height flushes any remaining indices. Each slot enters and leaves the stack at most once, so the runtime is linear with linear auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            7,
+            4,
+            2,
+            8,
+            8,
+            3
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            0,
+            3,
+            0,
+            3
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only considering blocks that start at the first slot.",
+    "Using the current index as the width after a stack removal without accounting for the left boundary.",
+    "Forgetting that zero-height slots split useful spans."
+  ],
+  "id": "0162-stable-histogram-panel",
+  "fallback_hints": [
+    "Focus on the slot that becomes the minimum of a chosen block.",
+    "A lower height tells you that some previous taller slots cannot extend farther right.",
+    "Add a conceptual final zero-height slot to close every still-open span."
+  ],
+  "tags": [
+    "stack",
+    "array",
+    "monotonic-stack"
+  ],
+  "follow_up_questions": [
+    "How should equal adjacent heights be handled in the stack invariant?",
+    "How would the answer change if blocks could wrap around the end?",
+    "Can you derive a two-pass nearest-smaller-boundaries version?"
+  ],
+  "title": "Stable Histogram Panel",
+  "starter_code": {
+    "python": "def largest_stable_panel(heights: list[int]) -> int:\n    'largest_stable_panel([4, 7, 4, 2, 8, 8, 3]) returns 16.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "heights=[4, 7, 4, 2, 8, 8, 3]",
+      "output": "16",
+      "explanation": "The two slots with height 8 give 8 × 2 = 16. Every longer run has a smaller product."
+    }
+  ],
+  "pattern_tags": [
+    "monotonic-stack",
+    "range-boundary",
+    "histogram-area"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(heights) <= 100000",
+    "0 <= heights[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer.",
+    "Only contiguous blocks of slots may be chosen."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every block",
+      "complexity": "O(n^2)",
+      "description": "Maintains a minimum for each starting slot and becomes too slow at the input limit."
+    }
+  ],
+  "description_md": "Each entry in `heights` gives the capacity of one time slot. Choose a nonempty run of consecutive slots. Multiply the number of slots by the lowest capacity in the run. Return the largest product you can obtain. If there are no slots, return 0."
+}

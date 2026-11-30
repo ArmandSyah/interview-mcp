@@ -11,10 +11,9 @@ from server.db import repo
 from server.db.content import ProblemContent as ProblemContent
 from server.db.write_types import ProblemWrite
 
-PROBLEMS_DIR = Path(
-    os.getenv("INTERVIEW_MCP_PROBLEMS_DIR")
-    or Path(__file__).resolve().parents[2] / "problems" / "examples"
-)
+_configured_dir = os.getenv("INTERVIEW_MCP_PROBLEMS_DIR")
+PROBLEMS_DIR = Path(_configured_dir) if _configured_dir else None
+BUNDLED_ROOT = Path(__file__).resolve().parents[2] / "problems"
 
 
 REQUIRED_FIELDS = {
@@ -51,12 +50,18 @@ PROBLEM_FIELDS = {
 def load_problem_files(*, strict: bool = False) -> list[ProblemWrite]:
     problems: list[ProblemWrite] = []
     seen: set[str] = set()
-    if strict and not PROBLEMS_DIR.is_dir():
-        raise ValueError(f"Problem directory does not exist: {PROBLEMS_DIR}")
+    directories = (
+        (PROBLEMS_DIR,) if PROBLEMS_DIR else (BUNDLED_ROOT / "examples", BUNDLED_ROOT / "catalog")
+    )
+    paths: list[Path] = []
+    for directory in directories:
+        if strict and not directory.is_dir():
+            raise ValueError(f"Problem directory does not exist: {directory}")
+        paths.extend(directory.rglob("*.json"))
 
-    for path in sorted(PROBLEMS_DIR.glob("**/*.json")):
+    for path in sorted(paths):
         try:
-            raw = json.loads(path.read_text())
+            raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             if strict:
                 raise ValueError(f"Invalid problem JSON: {path.name}") from exc
@@ -118,6 +123,14 @@ def load_problem_files(*, strict: bool = False) -> list[ProblemWrite]:
 
 def seed_problems(*, strict: bool = False) -> None:
     problems = load_problem_files(strict=strict)
+    if strict:
+        from server.distribution.packs import active_manifests
+
+        pack_ids = [problem.id for pack in active_manifests() for problem in pack.coding]
+        repo.sync_problem_catalog(problems, pack_ids)
+        print(f"[seed] {len(problems)}/{len(problems)} problems loaded", file=sys.stderr)
+        return
+
     succeeded = 0
 
     for problem in problems:
@@ -125,13 +138,6 @@ def seed_problems(*, strict: bool = False) -> None:
             repo.upsert_problem(problem)
             succeeded += 1
         except Exception as exc:
-            if strict:
-                raise RuntimeError(f"Failed to load problem {problem['id']}") from exc
             print(f"[seed] failed to upsert {problem.get('id')}: {exc}", file=sys.stderr)
 
     print(f"[seed] {succeeded}/{len(problems)} problems loaded", file=sys.stderr)
-    if strict:
-        from server.distribution.packs import active_manifests
-
-        pack_ids = [problem.id for pack in active_manifests() for problem in pack.coding]
-        repo.hide_removed_problems([problem["id"] for problem in problems] + pack_ids)

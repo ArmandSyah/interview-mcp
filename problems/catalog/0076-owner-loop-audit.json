@@ -1,0 +1,188 @@
+{
+  "canonical_solution_md": "Each service has at most one outgoing edge, so the graph is a collection of directed tails feeding into directed cycles. Track the visit state of each node and the position of each node within the current traversal path. When the traversal reaches a node already on the current path, the suffix from that node to the end of the path is exactly one cycle. Evaluate only that suffix by checking every neighboring owner pair around the loop and ignoring length-one cycles. Mark the path as fully processed before moving to the next unvisited node. This visits each service a constant number of times and uses linear auxiliary state.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            0,
+            4,
+            3
+          ],
+          [
+            "api",
+            "db",
+            "web",
+            "ml",
+            "ml"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            3,
+            2
+          ],
+          [
+            "a",
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            -1
+          ],
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            "a",
+            "b",
+            "b"
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            0
+          ],
+          [
+            "a",
+            "b",
+            "a",
+            "b"
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            0,
+            5,
+            3,
+            4
+          ],
+          [
+            "a",
+            "b",
+            "b",
+            "x",
+            "y",
+            "z"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            1,
+            4,
+            5,
+            3
+          ],
+          [
+            "red",
+            "blue",
+            "green",
+            "red",
+            "red",
+            "blue"
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting the tail leading into a cycle as part of the answer.",
+    "Treating any repeated node as a new cycle even if it was completed in an earlier traversal.",
+    "Forgetting to compare the last cycle node back to the first cycle node.",
+    "Allowing self-loops despite the statement excluding them."
+  ],
+  "id": "0076-owner-loop-audit",
+  "fallback_hints": [
+    "Nodes before a loop should not be counted as part of the loop.",
+    "Because each node has only one outgoing edge, a repeated node inside the current path identifies the exact cycle suffix.",
+    "After finding a cycle, check the owner condition around the cycle boundary as well as inside it."
+  ],
+  "tags": [
+    "graph",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you return the actual services in one longest reviewable loop?",
+    "What changes if each service can escalate to multiple next services?",
+    "How would you count all reviewable loops instead of only the longest one?"
+  ],
+  "title": "Owner Loop Audit",
+  "starter_code": {
+    "python": "def longest_reviewable_loop(next_service: list[int], owners: list[str]) -> int:\n    \"longest_reviewable_loop([1, 2, 0, 4, 3], ['api', 'db', 'web', 'ml', 'ml']) returns 3.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
+      "output": "3",
+      "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+    }
+  ],
+  "pattern_tags": [
+    "functional-graph",
+    "cycle-detection"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(next_service) == len(owners) <= 200000",
+    "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
+    "owners[i] is a non-empty lowercase string with length at most 20",
+    "A self-loop is considered not reviewable because the service would be adjacent to itself"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Start a fresh walk from every service",
+      "complexity": "O(n^2) worst case",
+      "description": "Repeatedly traverses the same long tails before reaching an already-known cycle."
+    },
+    {
+      "name": "Undirected cycle detection",
+      "complexity": "Incorrect model",
+      "description": "Ignores the directed functional-graph structure and can report loops that cannot be followed by escalation edges."
+    }
+  ],
+  "description_md": "Service `i` belongs to team `owners[i]` and sends escalations to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies. Return the largest number of services in a qualifying loop. If none qualifies, return `-1`."
+}

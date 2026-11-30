@@ -2,6 +2,8 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { AppEvent, DesktopAPI, SettingsUpdate } from '../shared/types';
 
 const api: DesktopAPI = {
+  copyCoachExcerpt: (text) => ipcRenderer.invoke('workbench:copy-coach-excerpt', text),
+  openProviderChat: (provider) => ipcRenderer.invoke('workbench:open-provider-chat', provider),
   practiceQueue: () => ipcRenderer.invoke('workbench:practice-queue'),
   addPracticeReview: (kind, id, days) =>
     ipcRenderer.invoke('workbench:practice-add', kind, id, days),

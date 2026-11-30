@@ -1,0 +1,133 @@
+{
+  "canonical_solution_md": "Every non-root trie node represents one concrete prefix. If several commands pass through that node, every earlier command sharing that node contributes one more shared-prefix character with the new command. Accumulating those local contributions during insertion gives the total longest-common-prefix length over all unordered pairs. The total work and storage are linear in the number of characters.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "team",
+            "tear",
+            "tenant",
+            "arc"
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "ab"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "dog",
+            "cat"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "flow",
+            "flower",
+            "flight"
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            "x"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "aa",
+            "aaa",
+            "aaaa"
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "same",
+            "same",
+            "same"
+          ]
+        ],
+        "expected": 12
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only comparing adjacent strings after sorting and missing non-adjacent pair contributions.",
+    "Treating duplicate command names as one command instead of separate positions.",
+    "Adding whole command lengths at terminal nodes and missing shorter shared prefixes."
+  ],
+  "id": "0228-shared-prefix-pressure",
+  "fallback_hints": [
+    "Think about a prefix as a shared resource rather than about complete command pairs.",
+    "A trie node can store how many previous commands used that exact prefix.",
+    "Each shared prefix node contributes one character to the pair's longest common prefix."
+  ],
+  "tags": [
+    "trie",
+    "string",
+    "hash-map"
+  ],
+  "follow_up_questions": [
+    "How could sorting and adjacent longest-common-prefix values help with a different query?",
+    "How would you support deleting commands from the catalog?",
+    "What changes if command names can contain arbitrary Unicode characters?"
+  ],
+  "title": "Shared Prefix Pressure",
+  "starter_code": {
+    "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.count = 0\n\ndef shared_prefix_pressure(commands: list[str]) -> int:\n    \"shared_prefix_pressure(['team', 'tear', 'tenant', 'arc']) returns 7.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "commands=['team', 'tear', 'tenant', 'arc']",
+      "output": "7",
+      "explanation": "The shared-prefix lengths are 3, 2, 0, 2, 0, and 0."
+    }
+  ],
+  "pattern_tags": [
+    "trie",
+    "prefix-counting",
+    "pair-contribution"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "1 <= len(command) <= 1000 for every command.",
+    "The total number of characters across all commands is at most 200000.",
+    "Commands contain only lowercase English letters."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair directly",
+      "complexity": "O(n^2 * L)",
+      "description": "It is straightforward but cannot handle a large catalog."
+    }
+  ],
+  "description_md": "The list `commands` contains command names. The shared prefix length of two names counts the matching characters from the start up to their first difference. If one name starts with the entire other name, use the length of the shorter name.\n\nReturn the sum of shared prefix lengths over all index pairs `i < j`. Duplicate names count at their separate positions. If fewer than two commands exist, return `0`."
+}

@@ -1,0 +1,183 @@
+{
+  "canonical_solution_md": "A stack tracks one cumulative total per active outline depth. Before evaluating a new item, depths deeper than or equal to the item's depth are no longer ancestors and can be discarded. If a requested depth is more than one beyond the active depth, its parent is missing and the outline is invalid. Otherwise the parent cumulative total is the stack entry at the previous depth, or zero for a new root. Add the current effort to that parent total, record it, and store it as the active value at the current depth. Each item enters and leaves the stack at most once, so the scan is linear. A map of all previous levels is tempting but wrong because old sibling branches stop being active ancestors after the outline moves away from them.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1,
+            2
+          ],
+          [
+            5,
+            3,
+            4,
+            2,
+            7,
+            1
+          ]
+        ],
+        "expected": [
+          5,
+          8,
+          9,
+          11,
+          7,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            2
+          ],
+          [
+            9
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            2
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          6,
+          5
+        ]
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2,
+            3
+          ],
+          [
+            -2,
+            5,
+            1,
+            -1,
+            4
+          ]
+        ],
+        "expected": [
+          -2,
+          3,
+          1,
+          0,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Allowing a jump from level 1 directly to level 3.",
+    "Using the latest item ever seen at a depth even after its branch is no longer active.",
+    "Rejecting multiple roots even though level-1 siblings are allowed.",
+    "Special-casing negative effort scores even though normal addition is enough."
+  ],
+  "id": "0209-outline-effort-totals",
+  "fallback_hints": [
+    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
+    "A level can only go one deeper than the current active depth because it needs a parent.",
+    "Store cumulative totals on the active depth stack so each answer is available when the item is read."
+  ],
+  "tags": [
+    "stack",
+    "arrays",
+    "validation"
+  ],
+  "follow_up_questions": [
+    "How would you also output each item's parent index?",
+    "What changes if invalid items should be skipped rather than causing the whole outline to fail?",
+    "How would you support streaming output before knowing whether a later item is invalid?"
+  ],
+  "title": "Outline Effort Totals",
+  "starter_code": {
+    "python": "def outline_effort_totals(levels: list[int], effort: list[int]) -> list[int]:\n    'outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "levels=[1, 2, 2, 3, 1, 2], effort=[5, 3, 4, 2, 7, 1]",
+      "output": "[5, 8, 9, 11, 7, 8]",
+      "explanation": "The second level-2 item is a sibling of the first, and the level-3 item is its child."
+    }
+  ],
+  "pattern_tags": [
+    "depth-stack",
+    "running-ancestor-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(levels) == len(effort) <= 100000",
+    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
+    "-1000000000 <= effort[i] <= 1000000000",
+    "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Find ancestors for each item",
+      "complexity": "O(n²) time",
+      "description": "Walk backward from every item to rediscover its parent chain."
+    },
+    {
+      "name": "Retain closed sections",
+      "complexity": "Incorrect for invalid depth changes",
+      "description": "Track the last item seen at every depth without removing inactive branches."
+    }
+  ],
+  "description_md": "Each entry in `levels` gives an item's outline depth, and `effort` gives its effort at the same index. A root has depth 1. Each deeper item belongs to the nearest preceding item one level shallower whose section is still open. A new item closes all previous sections at its depth or deeper.\n\nReturn one total per item, in input order. Each total includes its own effort and that of every ancestor. Return `[]` if any depth is below 1 or an item lacks its required parent. Multiple roots are valid, and an empty outline gives `[]`."
+}

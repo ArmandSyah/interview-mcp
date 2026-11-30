@@ -1,0 +1,204 @@
+{
+  "canonical_solution_md": "Let each state represent the cheapest way to form a prefix of the target. The empty prefix starts with cost zero, and all other prefixes begin unreachable. For each reachable prefix, try every piece that matches the target starting at that position and improve the cost of the longer prefix it creates. Reuse is naturally supported because every position can transition using the full piece list. Duplicate pieces can be reduced to their cheapest cost, but this is an optimization rather than a different idea. The answer is the final prefix cost if reachable, otherwise negative one. The direct dynamic program runs in time proportional to target length times the number of pieces times the cost of matching candidate pieces.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "deploy",
+          [
+            "de",
+            "dep",
+            "ploy",
+            "loy",
+            "deploy"
+          ],
+          [
+            2,
+            3,
+            4,
+            2,
+            10
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          "",
+          [
+            "a"
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "abc",
+          [
+            "a",
+            "bc",
+            "ab",
+            "c"
+          ],
+          [
+            2,
+            3,
+            4,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          "aaaa",
+          [
+            "a",
+            "aa",
+            "aaa"
+          ],
+          [
+            3,
+            4,
+            6
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          "cats",
+          [
+            "cat",
+            "cats",
+            "dog"
+          ],
+          [
+            4,
+            5,
+            3
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          "code",
+          [
+            "co",
+            "de",
+            "cod"
+          ],
+          [
+            2,
+            2,
+            5
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          "abc",
+          [
+            "ab"
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "aaaaa",
+          [
+            "a",
+            "aa"
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          "abab",
+          [
+            "ab",
+            "a",
+            "b"
+          ],
+          [
+            5,
+            2,
+            2
+          ]
+        ],
+        "expected": 8
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using each piece at most once even though pieces are reusable.",
+    "Returning zero for an unreachable non-empty target.",
+    "Greedily choosing the longest or cheapest next piece without considering future compatibility."
+  ],
+  "id": "0034-token-repair-segments",
+  "fallback_hints": [
+    "Think about the cheapest way to build each prefix of the target.",
+    "Only extend from a prefix that is already reachable.",
+    "When a piece matches the next characters, it creates a candidate cost for a longer prefix."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would you speed up matching when the piece list is very large?",
+    "How would you return one minimum-cost segmentation?",
+    "What changes if each piece can be used at most once?"
+  ],
+  "title": "Token Repair Segments",
+  "starter_code": {
+    "python": "def minimum_token_repair_cost(target: str, pieces: list[str], costs: list[int]) -> int:\n    \"minimum_token_repair_cost('deploy', ['de', 'dep', 'ploy', 'loy', 'deploy'], [2, 3, 4, 2, 10]) returns 5.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "target=\"deploy\", pieces=[\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"], costs=[2, 3, 4, 2, 10]",
+      "output": "5",
+      "explanation": "The target can be formed as \"dep\" + \"loy\" with cost 3 + 2. The single piece \"deploy\" costs more."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "string-segmentation",
+    "minimum-cost"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(target) <= 2000",
+    "1 <= len(pieces) == len(costs) <= 300",
+    "1 <= len(pieces[i]) <= 100",
+    "1 <= costs[i] <= 1000000",
+    "target and pieces contain lowercase English letters only."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Backtracking over all segmentations",
+      "complexity": "Exponential in target length",
+      "description": "It explores repeated overlapping suffixes that dynamic programming can summarize once."
+    },
+    {
+      "name": "Greedy by cheapest matching piece",
+      "complexity": "Incorrect",
+      "description": "A cheap local piece can block a valid or cheaper full segmentation."
+    }
+  ],
+  "description_md": "Build the string `target` by joining entries from `pieces` in any order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once. Return the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0."
+}

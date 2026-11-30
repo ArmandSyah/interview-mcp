@@ -1,0 +1,145 @@
+{
+  "canonical_solution_md": "Each ID can be handled independently, but scanning separately would waste work. While reading the log from left to right, keep how many times each ID has appeared and the sum of those earlier positions. When an ID appears at a new position, its new contribution is the distance to every earlier occurrence of that same ID, which can be computed from those two stored values. Then update the stored count and index sum. This counts every valid pair exactly once and uses linear time with hash-map space proportional to the number of distinct IDs.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            7,
+            4,
+            4,
+            7
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            -1,
+            0,
+            -1
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            100,
+            100,
+            200,
+            100
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting only adjacent repeated IDs instead of all equal-ID pairs.",
+    "Using a nested scan that times out on long logs.",
+    "Forgetting that negative IDs are valid hash keys."
+  ],
+  "id": "0061-trace-repeat-gaps",
+  "fallback_hints": [
+    "Repeated IDs do not interact with other IDs, so group the accounting by value.",
+    "When a new occurrence appears, only its distances to earlier occurrences of the same ID are newly added.",
+    "Keep both an occurrence count and a sum of earlier indices for each ID."
+  ],
+  "tags": [
+    "array",
+    "hash-table"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if gaps were measured by timestamps rather than positions?",
+    "How would you maintain the total after appending one new ID to a live stream?",
+    "How would you find the single ID with the largest contribution?"
+  ],
+  "title": "Trace Repeat Gaps",
+  "starter_code": {
+    "python": "def total_repeat_gap(ids: list[int]) -> int:\n    'total_repeat_gap([4, 7, 4, 4, 7]) returns 9.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "ids=[4,7,4,4,7]",
+      "output": "9",
+      "explanation": "ID 4 contributes 2+3+1, and ID 7 contributes 3."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-accumulation",
+    "index-sum"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(ids) <= 200000",
+    "-1000000000 <= ids[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer.",
+    "Pairs are based on positions, so duplicate values at different indices are distinct occurrences."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair of positions",
+      "complexity": "O(n^2)",
+      "description": "Straightforward but too slow when the log is large."
+    },
+    {
+      "name": "Store every position list, then sum all pairs inside each list",
+      "complexity": "O(n + total repeated pairs)",
+      "description": "Avoids cross-ID work but can still degrade to quadratic for one heavily repeated ID."
+    }
+  ],
+  "description_md": "The list `ids` contains trace IDs in time order. Two positions `i < j` with the same ID contribute a gap of `j - i`.\n\nReturn the sum of the gaps for all such pairs. Count every pair, including pairs with another matching ID between them. If no ID repeats, return `0`."
+}

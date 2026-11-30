@@ -114,6 +114,8 @@ export type AppEvent =
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
 export type DesktopAPI = {
+  copyCoachExcerpt(text: string): Promise<void>;
+  openProviderChat(provider: 'chatgpt' | 'claude'): Promise<void>;
   practiceQueue(): Promise<import('./practice').PracticeQueueState>;
   addPracticeReview(
     kind: import('./practice').PracticeKind,

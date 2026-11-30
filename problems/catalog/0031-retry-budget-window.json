@@ -1,0 +1,153 @@
+{
+  "canonical_solution_md": "Track a window with two moving boundaries, the sum of all values inside it, and the maximum value inside it. A deque of candidate maximum positions lets the current maximum be read in constant time after each boundary move. When the charged cost is too large, move the left boundary forward while removing expired positions from the deque. Because costs are nonnegative, extending the right edge cannot make an unaffordable prefix become affordable without also moving the left edge, so this one-pass repair process is sufficient. Record the largest valid window length seen. The total work is linear because every index enters and leaves the window and deque at most once.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            2,
+            8,
+            3,
+            5
+          ],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          100
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            1,
+            10
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            100,
+            4,
+            4
+          ],
+          8
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          0
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Waiving every occurrence of the maximum value when only one minute can be waived.",
+    "Recomputing the maximum by scanning the full window after each move.",
+    "Rejecting a single expensive minute even though its only cost can be waived."
+  ],
+  "id": "0031-retry-budget-window",
+  "fallback_hints": [
+    "A window is judged by its total cost and by the largest single cost inside it.",
+    "The left edge only needs to move when the current charged cost is above budget.",
+    "Keep the current maximum available as the window changes instead of rescanning the whole window."
+  ],
+  "tags": [
+    "array",
+    "sliding-window",
+    "deque"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if up to two costs could be waived in each window?",
+    "What if costs could be negative as credits?",
+    "How would you return one actual optimal window in addition to its length?"
+  ],
+  "title": "Retry Budget Window",
+  "starter_code": {
+    "python": "def longest_retry_budget_window(costs: list[int], budget: int) -> int:\n    'longest_retry_budget_window([4, 2, 8, 3, 5], 7) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "costs=[4, 2, 8, 3, 5], budget=7",
+      "output": "3",
+      "explanation": "The window [4, 2, 8] has charged cost 6 after waiving 8. No window of length 4 fits within the budget."
+    }
+  ],
+  "pattern_tags": [
+    "variable-size-window",
+    "monotonic-deque",
+    "nonnegative-window-sum"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(costs) <= 100000",
+    "0 <= costs[i] <= 1000000000",
+    "0 <= budget <= 100000000000000",
+    "The waived cost is chosen independently for each candidate window."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every window and scan for its maximum",
+      "complexity": "O(n^3) without prefix sums, O(n^2) with prefix sums and repeated max scans",
+      "description": "Straightforward but far too slow for large inputs."
+    },
+    {
+      "name": "Sliding window with only a running sum",
+      "complexity": "Incorrect",
+      "description": "It loses the waived maximum and rejects windows that should fit."
+    }
+  ],
+  "description_md": "The list `costs` gives one retry cost per minute, in time order. For each nonempty run of consecutive minutes, waive one occurrence of its largest cost. The charge for that run is the sum of its costs minus the waived cost. Return the longest run length with a charge at most `budget`. If `costs` is empty, return 0."
+}

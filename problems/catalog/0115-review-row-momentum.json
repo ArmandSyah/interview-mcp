@@ -1,0 +1,194 @@
+{
+  "canonical_solution_md": "Let the state after a row store the best total ending at each column. A direct transition from every previous column to every current column is too expensive. The movement penalty can be split into a best value arriving from the left and a best value arriving from the right. For each new row, sweep left-to-right to track the best left-side arrival, sweep right-to-left to track the best right-side arrival, then combine the better arrival with the current cell score.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              5,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              1,
+              4,
+              3
+            ]
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              1,
+              -2
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            [
+              -5,
+              -1
+            ],
+            [
+              -2,
+              -3
+            ]
+          ]
+        ],
+        "expected": -4
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              10
+            ]
+          ]
+        ],
+        "expected": 18
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              100,
+              0
+            ],
+            [
+              100,
+              0,
+              100
+            ],
+            [
+              0,
+              100,
+              0
+            ]
+          ]
+        ],
+        "expected": 298
+      },
+      {
+        "input": [
+          [
+            [
+              4,
+              0,
+              4
+            ],
+            [
+              0,
+              4,
+              0
+            ],
+            [
+              4,
+              0,
+              4
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ]
+        ],
+        "expected": 13
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a quadratic transition per row and timing out.",
+    "Forgetting that scores can be negative.",
+    "Applying the movement penalty to the first row."
+  ],
+  "id": "0115-review-row-momentum",
+  "fallback_hints": [
+    "What information must you keep about paths that end in the same column?",
+    "The expensive part is comparing one current column against every previous column.",
+    "The absolute movement penalty can be handled by one pass from each direction."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix",
+    "optimization"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one optimal sequence of columns?",
+    "What changes if movement cost is squared instead of absolute distance?",
+    "How would memory usage change if the matrix were streamed row by row?"
+  ],
+  "title": "Review Row Momentum",
+  "starter_code": {
+    "python": "def max_review_momentum(scores: list[list[int]]) -> int:\n    'max_review_momentum([[5, 1, 0], [0, 2, 8], [1, 4, 3]]) returns 14.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[[5, 1, 0], [0, 2, 8], [1, 4, 3]]",
+      "output": "14",
+      "explanation": "Choose columns 0, 2, and 1 for scores 5, 8, and 4. Subtract movements of 2 and 1 to get 14."
+    }
+  ],
+  "pattern_tags": [
+    "row-dp",
+    "left-right-sweeps"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(scores) <= 1000",
+    "1 <= len(scores[r]) <= 1000, and all rows have the same length",
+    "-1000000 <= scores[r][c] <= 1000000",
+    "Expected optimized time complexity is O(rows * columns)."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "All-pairs row transition",
+      "complexity": "O(rows * columns^2) time",
+      "description": "Correct for small inputs but too slow for wide dashboards."
+    },
+    {
+      "name": "Greedy best cell per row",
+      "complexity": "O(rows * columns) time",
+      "description": "Ignores movement penalties and can miss the best total."
+    }
+  ],
+  "description_md": "Choose one column in each row of `scores`, from the first row to the last. Choosing column `c` in row `r` earns `scores[r][c]`. Between consecutive rows, subtract the absolute difference between the two chosen column indices. The first row has no movement cost. Return the largest possible total, even if it is negative."
+}

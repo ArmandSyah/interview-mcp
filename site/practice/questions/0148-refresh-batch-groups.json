@@ -1,0 +1,95 @@
+{
+  "id": "0148-refresh-batch-groups",
+  "title": "Refresh Batch Groups",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sorting",
+    "greedy",
+    "sort-and-scan",
+    "coverage-grouping"
+  ],
+  "description": "Each entry in `days` gives one certificate's refresh day. Assign every certificate to exactly one batch. Within each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch. Return the fewest batches that cover all certificates, or 0 for an empty list.",
+  "constraints": [
+    "0 <= len(days) <= 100000",
+    "0 <= span <= 1000000000",
+    "Each day is an integer between 0 and 1000000000.",
+    "A certificate must belong to exactly one batch."
+  ],
+  "examples": [
+    {
+      "input": "days=[1, 2, 4, 8, 9], span=3",
+      "output": "2",
+      "explanation": "One optimal grouping is [1, 2, 4] and [8, 9]."
+    }
+  ],
+  "entrypoint": "min_refresh_batches",
+  "params": [
+    {
+      "name": "days",
+      "type": "list[int]"
+    },
+    {
+      "name": "span",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_refresh_batches(days: list[int], span: int) -> int:\n    'min_refresh_batches([1, 2, 4, 8, 9], 3) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_refresh_batches(std::vector<long long>{1, 2, 4, 8, 9}, 3) returns 2.\nlong long min_refresh_batches(std::vector<long long> days, long long span) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_refresh_batches([]int{1, 2, 4, 8, 9}, 3) returns 2.\nfunc min_refresh_batches(days []int, span int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L) returns 2.\n    public static long min_refresh_batches(long[] days, long span) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L) returns 2.\n    public static long min_refresh_batches(long[] days, long span) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_refresh_batches(vec![1, 2, 4, 8, 9], 3) returns 2.\nfn min_refresh_batches(days: Vec<i64>, span: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_refresh_batches([1, 2, 4, 8, 9], 3) returns 2.\nfunction min_refresh_batches(days, span) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_refresh_batches([1, 2, 4, 8, 9], 3) returns 2.\nfunction min_refresh_batches(days: number[], span: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          4,
+          8,
+          9
+        ],
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_refresh_batches(std::vector<long long>{1, 2, 4, 8, 9}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_refresh_batches([]int{1, 2, 4, 8, 9}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_refresh_batches(vec![1, 2, 4, 8, 9], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "After sorting, the earliest uncovered day must start or belong to the next batch.",
+    "A batch anchored at that earliest day should absorb every day within span.",
+    "Once a day is beyond the anchored span, no later day can fit in that same batch."
+  ],
+  "followups": [
+    "How would the problem change if each batch had a maximum size?",
+    "What if batches had fixed calendar starts rather than starts chosen by the algorithm?",
+    "How would you output the batch assignments as well as the count?"
+  ]
+}

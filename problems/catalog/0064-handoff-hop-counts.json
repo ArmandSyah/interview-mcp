@@ -1,0 +1,244 @@
+{
+  "canonical_solution_md": "Build an adjacency list for the directed edges. Initialize a queue with every distinct starting queue and mark each of them at distance zero. Then process the queue in breadth-first order. The first time a queue is reached, the recorded distance is minimal because all edges have equal weight and the traversal expands one hop layer at a time. Duplicate starts or duplicate edges do not change correctness because already-marked queues are ignored. The work is linear in queues plus handoffs, and the distance array is the main extra storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          0,
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          3,
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          -1,
+          0,
+          -1
+        ]
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          0,
+          -1
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            0,
+            3,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          0,
+          -1
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Running a separate traversal from each start and doing repeated work.",
+    "Treating directed handoffs as undirected links.",
+    "Letting duplicate starts overwrite an already-correct distance."
+  ],
+  "id": "0064-handoff-hop-counts",
+  "fallback_hints": [
+    "All starting queues should be active before the traversal begins.",
+    "Because every handoff has the same cost, hop layers matter more than path weights.",
+    "A queue's first visit gives its minimum hop count."
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if handoffs had different costs?",
+    "How would you recover one shortest handoff path to a given queue?",
+    "How would you answer many different start sets efficiently?"
+  ],
+  "title": "Handoff Hop Counts",
+  "starter_code": {
+    "python": "def handoff_hops(n: int, handoffs: list[list[int]], starts: list[int]) -> list[int]:\n    'handoff_hops(6, [[0, 1], [1, 2], [4, 2], [2, 3], [3, 1]], [0, 4]) returns [0, 1, 1, 2, 0, -1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=6, handoffs=[[0,1],[1,2],[4,2],[2,3],[3,1]], starts=[0,4]",
+      "output": "[0,1,1,2,0,-1]",
+      "explanation": "Queue 2 is one handoff away from start queue 4, and queue 5 is unreachable."
+    }
+  ],
+  "pattern_tags": [
+    "multi-source-bfs",
+    "directed-reachability"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(handoffs) <= 200000",
+    "Each handoff is a two-item list [a, b] with 0 <= a, b < n.",
+    "Every starting queue is between 0 and n - 1.",
+    "Duplicate edges and duplicate starting queues may appear."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Run BFS once per starting queue",
+      "complexity": "O(len(starts) * (n + edges))",
+      "description": "Correct but repeats the same graph exploration many times."
+    },
+    {
+      "name": "Depth-first traversal with first depth recorded",
+      "complexity": "Incorrect",
+      "description": "A depth-first order can visit a node through a longer route before a shorter one is explored."
+    }
+  ],
+  "description_md": "Queues have IDs from `0` through `n - 1`. Each entry `[a, b]` in `handoffs` lets work move from queue `a` to queue `b` in one step. Work can begin at any queue in `starts`.\n\nReturn a list of length `n`. At index `i`, give the fewest steps from any starting queue to queue `i`. Use `0` for each starting queue and `-1` for each unreachable queue. If there are no starting queues, every queue is unreachable."
+}

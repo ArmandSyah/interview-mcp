@@ -1,0 +1,168 @@
+{
+  "canonical_solution_md": "Start at the beginning of both sorted lists and compare the current values. The current absolute gap is a candidate answer. If the first value is smaller, advancing within the first list is the only move that can reduce the gap with the current second value; moving the second pointer would move away or keep the gap no better. The symmetric reasoning applies when the second value is smaller. A zero gap is the best possible result. Each pointer moves forward at most once per element, so runtime is linear in the combined lengths and extra storage is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            5,
+            11
+          ],
+          [
+            4,
+            9,
+            20
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            -10,
+            -3,
+            2
+          ],
+          [
+            -4,
+            8
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -5,
+            0,
+            12
+          ],
+          [
+            -20,
+            -4,
+            9,
+            30
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            100
+          ],
+          [
+            1,
+            200
+          ]
+        ],
+        "expected": 99
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            15
+          ],
+          [
+            2,
+            14,
+            16
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking every cross-list pair despite the sorted inputs.",
+    "Moving both pointers after each comparison and skipping possible close pairs.",
+    "Returning zero for empty input instead of the specified -1."
+  ],
+  "id": "0185-closest-catalog-gap",
+  "fallback_hints": [
+    "Sorted order lets you rule out many pairs after a single comparison.",
+    "When one current value is smaller, moving that side is the only way to possibly close the gap.",
+    "A gap of zero is already optimal, so the scan can finish immediately."
+  ],
+  "tags": [
+    "array",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if the catalogs were unsorted?",
+    "How would you return the pair of values with deterministic tie-breaking?",
+    "What if there were k sorted catalogs and the goal was the smallest range covering one value from each?"
+  ],
+  "title": "Closest Catalog Gap",
+  "starter_code": {
+    "python": "def closest_catalog_gap(first: list[int], second: list[int]) -> int:\n    'closest_catalog_gap([1, 5, 11], [4, 9, 20]) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "first=[1, 5, 11], second=[4, 9, 20]",
+      "output": "1",
+      "explanation": "The thresholds 5 and 4 have absolute difference 1."
+    }
+  ],
+  "pattern_tags": [
+    "two-pointers",
+    "sorted-scan",
+    "minimum-difference"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(first), len(second) <= 100000",
+    "first and second are sorted in nondecreasing order.",
+    "-1000000000 <= first[i], second[i] <= 1000000000",
+    "The answer fits in a 32-bit signed integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "All-pairs comparison",
+      "complexity": "O(n * m)",
+      "description": "Ignores sorted order and compares every threshold pair."
+    }
+  ],
+  "description_md": "The lists `first` and `second` give catalog thresholds in nondecreasing order. Choose one threshold from each list. Return the smallest absolute difference between the chosen values. If either list is empty, return -1."
+}

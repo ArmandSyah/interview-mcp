@@ -1,0 +1,238 @@
+{
+  "canonical_solution_md": "Each point can be reduced to a smallest integer direction by dividing both coordinates by their greatest common divisor. The signs remain part of the direction, so opposite rays produce different keys. Count how many sensors produce each normalized direction. For a direction that appears k times, it contributes k choose two unordered pairs. This avoids floating point slope comparisons and runs in linear time aside from the logarithmic cost of each gcd calculation.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              -1,
+              -1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              -6
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              3,
+              6
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              -1,
+              -2
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              0,
+              -2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              -8,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              7,
+              11
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              -4
+            ],
+            [
+              1,
+              -2
+            ],
+            [
+              -1,
+              2
+            ],
+            [
+              3,
+              -6
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              -4,
+              -4
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1000000000,
+              500000000
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              -2,
+              -1
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using floating point slopes and losing precision on large coordinates.",
+    "Treating opposite directions as the same ray.",
+    "Forgetting that duplicate coordinates represent different sensors and can pair with each other."
+  ],
+  "id": "0106-same-ray-sensor-pairs",
+  "fallback_hints": [
+    "Points on the same directed ray have the same reduced coordinate ratio.",
+    "Keep the signs when you reduce a direction vector. Two opposite rays have the same slope.",
+    "After grouping by normalized direction, each group contributes the number of unordered pairs inside it."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "math",
+    "geometry"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if opposite rays should be considered the same line?",
+    "How would you include the origin if some sensors could be located there?",
+    "How would you return the largest ray group instead of the pair count?"
+  ],
+  "title": "Same-Ray Sensor Pairs",
+  "starter_code": {
+    "python": "def count_same_ray_pairs(points: list[list[int]]) -> int:\n    'count_same_ray_pairs([[1, 1], [2, 2], [-1, -1], [2, 0], [5, 0], [0, 3], [0, -6]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[1,1],[2,2],[-1,-1],[2,0],[5,0],[0,3],[0,-6]]",
+      "output": "2",
+      "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical sensors point in opposite directions."
+    }
+  ],
+  "pattern_tags": [
+    "gcd-normalization",
+    "direction-hashing"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(points) <= 200000",
+    "Each point has exactly two integer coordinates [x, y].",
+    "-1000000000 <= x, y <= 1000000000",
+    "No point is [0, 0].",
+    "Duplicate coordinates are allowed and count as different sensors."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair",
+      "complexity": "O(n^2)",
+      "description": "Checks the geometry directly but cannot handle large sensor lists."
+    },
+    {
+      "name": "Floating point slope map",
+      "complexity": "O(n)",
+      "description": "Looks fast but can merge or split directions incorrectly because of precision and sign handling."
+    }
+  ],
+  "description_md": "Each entry `[x, y]` in `points` locates one sensor relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other. Return the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray."
+}

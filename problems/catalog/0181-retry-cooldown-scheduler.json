@@ -1,0 +1,157 @@
+{
+  "canonical_solution_md": "Count how often each task appears. The most frequent task type creates a set of forced gaps, and other task types can fill those gaps when available. A heap simulation processes the highest remaining count, sets that task aside until its cooldown expires, and advances time through idle slots only when necessary. Equivalently, the same lower bound can be derived from the largest frequency and the number of task types tied at that frequency. The result is the larger of the task count and the cooldown-shaped lower bound. Runtime is linear after counting, or near-linear with a heap simulation, and storage is proportional to the number of distinct task codes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            "io",
+            "io",
+            "io",
+            "rx",
+            "rx",
+            "rx",
+            "db"
+          ],
+          3
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "b",
+            "c",
+            "d"
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a",
+            "a"
+          ],
+          2
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            "x",
+            "x",
+            "y",
+            "y",
+            "z",
+            "z"
+          ],
+          1
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Greedily cycling through task codes without considering frequency ties.",
+    "Counting cooldown as a distance between equal tasks instead of full slots between executions.",
+    "Forgetting that cooldown zero means the answer is simply the number of tasks."
+  ],
+  "id": "0181-retry-cooldown-scheduler",
+  "fallback_hints": [
+    "The schedule is constrained most by the task codes that appear many times.",
+    "Think about how many slots must separate repeated copies of the most common code.",
+    "Other task codes can fill time during a cooldown. An idle slot is necessary only when no task can run."
+  ],
+  "tags": [
+    "heap",
+    "greedy",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you emit one optimal schedule instead of only its length?",
+    "How would the answer change if each task code had its own cooldown?",
+    "What changes if multiple workers can process tasks in the same slot?"
+  ],
+  "title": "Retry Cooldown Scheduler",
+  "starter_code": {
+    "python": "def min_retry_cooldown_slots(tasks: list[str], cooldown: int) -> int:\n    \"min_retry_cooldown_slots(['a', 'a', 'a', 'b', 'b', 'c'], 2) returns 7.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "tasks=[\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"], cooldown=2",
+      "output": "7",
+      "explanation": "One optimal order is a, b, c, a, b, idle, a."
+    }
+  ],
+  "pattern_tags": [
+    "heap-priority-queue",
+    "cooldown-scheduling",
+    "frequency-greedy"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(tasks) <= 100000",
+    "0 <= cooldown <= 100000",
+    "Each task code is a non-empty lowercase string of length at most 20.",
+    "The minimum slot count fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated full scans",
+      "complexity": "O(answer * distinct_tasks)",
+      "description": "At each slot, scans all task types to find an available task, which is too slow for large inputs."
+    }
+  ],
+  "description_md": "The list `tasks` contains one code per task. Process every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle. Return the fewest slots needed, including idle slots. If there are no tasks, return 0."
+}

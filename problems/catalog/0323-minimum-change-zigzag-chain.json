@@ -1,0 +1,155 @@
+{
+  "canonical_solution_md": "Maintain two best lengths for every ending index: one whose most recent qualifying change is upward and one whose most recent qualifying change is downward. Both begin at one, which also lets any qualifying pair establish a length-two chain. Compare every earlier index with the current value. A sufficiently large upward change extends the earlier downward state, while a sufficiently large downward change extends the earlier upward state. The largest state over all endings is the answer. The method uses quadratic time and linear auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            10,
+            9,
+            4,
+            11,
+            3
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            4,
+            2,
+            5,
+            3
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            10,
+            1,
+            9,
+            2
+          ],
+          8
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -10,
+            0,
+            -8,
+            5,
+            -20
+          ],
+          8
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Alternating chosen values by index parity instead of alternating the signs of their differences.",
+    "Extending an upward-ending chain with another upward change.",
+    "Rejecting length-two chains because they have no prior direction to alternate against."
+  ],
+  "id": "0323-minimum-change-zigzag-chain",
+  "fallback_hints": [
+    "The future only needs the last chosen value and the direction of the most recent qualifying change.",
+    "Keep separate best lengths for chains ending with an upward change and a downward change.",
+    "A qualifying pair can start either direction even when no earlier change exists."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "subsequence",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "Why does each state need to be associated with its ending index?",
+    "Under what relaxed threshold rule could a greedy wiggle strategy become sufficient?",
+    "How would reconstruction of one maximum chain change the stored state?"
+  ],
+  "title": "Minimum-Change Zigzag Chain",
+  "starter_code": {
+    "python": "def minimum_change_zigzag_chain(scores: list[int], min_change: int) -> int:\n    'minimum_change_zigzag_chain([2, 10, 9, 4, 11, 3], 4) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[2, 10, 9, 4, 11, 3], min_change=4",
+      "output": "5",
+      "explanation": "Choose 2, 10, 4, 11, and 3. Using all six scores would include the change from 10 to 9, whose magnitude is below 4."
+    }
+  ],
+  "pattern_tags": [
+    "two-state-dp",
+    "quadratic-subsequence",
+    "alternating-direction"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(scores) <= 2000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "1 <= min_change <= 2000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all subsequences",
+      "complexity": "O(2^n * n) time",
+      "description": "Checks every possible chain even though its extendability is summarized by an ending index and direction."
+    }
+  ],
+  "description_md": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value. After the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the greatest possible number of chosen scores."
+}

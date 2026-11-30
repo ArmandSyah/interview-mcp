@@ -1,0 +1,213 @@
+{
+  "canonical_solution_md": "Walk the chain once to identify the node before each segment, each segment head and tail, and the node after each segment. Copy the link array. Treat the original order as five regions: prefix, first segment, middle, second segment, and suffix. Reconnect those regions in prefix, second, middle, first, suffix order. The head changes when the prefix is empty, and direct adjacency means the middle region is empty. Only a constant number of links change after boundary discovery, so the total work is linear with linear output storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0,
+          1,
+          2,
+          4,
+          4
+        ],
+        "expected": [
+          0,
+          [
+            4,
+            2,
+            -1,
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0,
+          0,
+          0,
+          1,
+          2
+        ],
+        "expected": [
+          1,
+          [
+            3,
+            2,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0,
+          0,
+          1,
+          3,
+          4
+        ],
+        "expected": [
+          3,
+          [
+            1,
+            -1,
+            0,
+            4,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          3,
+          0,
+          0,
+          3,
+          3
+        ],
+        "expected": [
+          0,
+          [
+            2,
+            3,
+            1,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            1,
+            -1,
+            3
+          ],
+          0,
+          1,
+          1,
+          3,
+          3
+        ],
+        "expected": [
+          0,
+          [
+            4,
+            2,
+            3,
+            -1,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            -1
+          ],
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "expected": [
+          0,
+          [
+            3,
+            2,
+            5,
+            4,
+            1,
+            -1
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Losing the node after the second segment before rewiring its tail.",
+    "Using the non-adjacent formula when the two segments touch.",
+    "Mutating the caller's link array or forgetting to update the head."
+  ],
+  "id": "0311-chain-segment-exchange",
+  "fallback_hints": [
+    "Name the five regions created by the two selected ranges before changing any links.",
+    "Only the links that cross region boundaries need different destinations.",
+    "Handle an empty prefix and an empty middle region explicitly when choosing the new head and joins."
+  ],
+  "tags": [
+    "linked-list",
+    "pointer-rewiring",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "Which boundary references are sufficient to perform the exchange after one traversal?",
+    "How would the links change if the two ranges were allowed in either input order?",
+    "Could the operation use constant auxiliary space if mutation of the input were allowed?"
+  ],
+  "title": "Chain Segment Exchange",
+  "starter_code": {
+    "python": "def exchange_chain_segments(next_indices: list[int], head: int, first_start: int, first_end: int, second_start: int, second_end: int) -> list:\n    'exchange_chain_segments([1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "next_indices=[1, 2, 3, 4, -1], head=0, first_start=1, first_end=2, second_start=4, second_end=4",
+      "output": "[0, [4, 2, -1, 1, 3]]",
+      "explanation": "The node order changes from [0, 1, 2, 3, 4] to [0, 4, 3, 1, 2]. Node 2 becomes the tail."
+    }
+  ],
+  "pattern_tags": [
+    "linked-list",
+    "segment-splice",
+    "index-encoded-chain"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "2 <= len(next_indices) <= 100000",
+    "next_indices contains integers from -1 through len(next_indices)-1",
+    "Starting at head visits every node exactly once and then reaches -1",
+    "0 <= first_start <= first_end < second_start <= second_end < len(next_indices)"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated positional lookup",
+      "complexity": "O(n^2) time",
+      "description": "Restarts from the head to locate each boundary and successor separately."
+    }
+  ],
+  "description_md": "In the chain, `head` gives the first node index and `next_indices[i]` gives the successor of node `i`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them. Return `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list."
+}

@@ -1,0 +1,166 @@
+{
+  "canonical_solution_md": "Scan the stream once and store the latest index seen for each code. When a code appears again, compare the new position with the stored position and mark that code as invalid if the gap is too small. The stored position is then refreshed because only consecutive appearances matter. At the end, the answer is the number of distinct codes that were never marked invalid. The scan is linear in the stream length and stores one entry per distinct code.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            1,
+            7,
+            2,
+            1,
+            7
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            6,
+            5,
+            6,
+            5
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            9,
+            8,
+            9,
+            8,
+            9
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3,
+            2,
+            4
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          0
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing all pairs of equal codes instead of only consecutive appearances.",
+    "Removing a code from the invalid set after a later large gap.",
+    "Forgetting that a min_gap of zero makes every repeated spacing valid."
+  ],
+  "id": "0186-channel-gap-audit",
+  "fallback_hints": [
+    "You only need to compare consecutive appearances of the same code.",
+    "Keep the latest index for each code and a separate record of codes that already violated the rule.",
+    "Single-occurrence codes remain compliant unless a later occurrence proves otherwise."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "stream"
+  ],
+  "follow_up_questions": [
+    "How would you list the compliant codes instead of only counting them?",
+    "What changes if each code has its own required gap?",
+    "How would you process the stream in chunks while preserving correctness across chunk boundaries?"
+  ],
+  "title": "Channel Gap Audit",
+  "starter_code": {
+    "python": "def count_compliant_channels(event_codes: list[int], min_gap: int) -> int:\n    'count_compliant_channels([7, 1, 7, 2, 1, 7], 3) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "event_codes=[7, 1, 7, 2, 1, 7], min_gap=3",
+      "output": "2",
+      "explanation": "Code 7 repeats too soon between indices 0 and 2. Codes 1 and 2 are compliant."
+    }
+  ],
+  "pattern_tags": [
+    "hash-map",
+    "last-seen-index",
+    "stream-scan"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(event_codes) <= 100000",
+    "0 <= event_codes[i] <= 1000000000",
+    "0 <= min_gap <= 100000",
+    "Index distance is measured as the absolute difference between consecutive occurrence positions."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Pairwise occurrence comparison",
+      "complexity": "O(n^2) in the worst case",
+      "description": "Checks many non-consecutive pairs that cannot change the compliance decision."
+    }
+  ],
+  "description_md": "Each entry in `event_codes` gives a code in stream order. For each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies. Return the number of distinct qualifying codes, or 0 for an empty stream."
+}

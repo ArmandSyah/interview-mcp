@@ -1,0 +1,139 @@
+{
+  "canonical_solution_md": "Precompute prefix mismatch totals for making any interval all zero or all one. Keep two dynamic-programming totals at every prefix length: the lowest repair cost when the final completed run is zero and when it is one. To extend with a run of a chosen bit, consider every permitted run length and combine its interval mismatch cost with the opposite-bit state at the preceding prefix. A first run is handled as a base transition. Unreachable prefix lengths stay infinite. The final answer is the lower completed-state cost, with an impossible result mapped to -1. The runtime is proportional to the string length times the allowed run-length range.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "",
+          1,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "0",
+          2,
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "0000",
+          2,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "0011100",
+          2,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "010101",
+          1,
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "000000",
+          2,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "111000111",
+          3,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "111111111",
+          3,
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "00100",
+          2,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "01000",
+          2,
+          3
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Repairing each original run independently even though flips can merge neighboring regions.",
+    "Allowing a short final suffix that is not a complete valid run.",
+    "Treating every positive length as feasible to partition into bounded runs."
+  ],
+  "id": "0313-bounded-binary-run-repair",
+  "fallback_hints": [
+    "Describe a valid repaired string by the lengths and bits of its maximal runs.",
+    "Prefix mismatch totals make the flip cost of one all-equal block available immediately.",
+    "A completed zero block can only follow a completed one block, and each candidate block length lies inside the stated bounds."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "strings",
+    "prefix-sums"
+  ],
+  "follow_up_questions": [
+    "Why do transitions need only the opposite ending bit?",
+    "How would unequal flip costs per position change the prefix preprocessing?",
+    "When could the run-length transition be optimized with a sliding minimum?"
+  ],
+  "title": "Bounded Binary Run Repair",
+  "starter_code": {
+    "python": "def minimum_bounded_binary_run_flips(bits: str, min_run: int, max_run: int) -> int:\n    \"minimum_bounded_binary_run_flips('000000', 2, 3) returns 2.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "bits=\"000000\", min_run=2, max_run=3",
+      "output": "2",
+      "explanation": "Changing the middle pair gives 001100, whose three runs all have length two."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "block-partition",
+    "mismatch-cost"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(bits) <= 5000",
+    "bits contains only the characters 0 and 1",
+    "1 <= min_run <= max_run <= 50",
+    "A repaired string must keep the original length"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate repaired strings",
+      "complexity": "O(2^n) time",
+      "description": "Tries every binary target and validates its maximal runs afterward."
+    }
+  ],
+  "description_md": "A run in `bits` is a maximal group of consecutive copies of the same bit. You may flip any one character from 0 to 1 or from 1 to 0 in one operation. Keep the string length fixed. Return the fewest flips that put every run length between `min_run` and `max_run`, inclusive. The empty string needs `0` flips. If no repair is possible, return `-1`."
+}

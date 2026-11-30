@@ -1,0 +1,222 @@
+{
+  "canonical_solution_md": "Convert the offline list to a set so duplicate removals collapse. Build adjacency only for the given links, then scan active services that have not yet been visited. Starting from each such service, traverse through active neighbors, mark every reached service, and accumulate its load. Collect one total per component and sort those totals before producing the final list.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            2
+          ],
+          [
+            5,
+            1,
+            4,
+            2,
+            3,
+            7
+          ]
+        ],
+        "expected": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          10
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            9,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          4
+        ]
+      },
+      {
+        "input": [
+          0,
+          [],
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          5,
+          [],
+          [
+            3
+          ],
+          [
+            4,
+            1,
+            7,
+            2,
+            6
+          ]
+        ],
+        "expected": [
+          1,
+          4,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Allowing traversal through an offline service to connect two active regions.",
+    "Forgetting isolated active services with no edges.",
+    "Leaving component loads in discovery order instead of sorting them."
+  ],
+  "id": "0129-active-component-loads",
+  "fallback_hints": [
+    "Remove offline services from consideration before thinking about components.",
+    "A component traversal can carry a running load total.",
+    "The requested output order is by component load, not by service label."
+  ],
+  "tags": [
+    "graphs",
+    "dfs",
+    "bfs"
+  ],
+  "follow_up_questions": [
+    "How would you report the service labels in each component as well?",
+    "How would the answer change if links were directed?",
+    "How could you process many different offline lists against the same graph?"
+  ],
+  "title": "Active Component Loads",
+  "starter_code": {
+    "python": "def active_component_loads(n: int, edges: list[list[int]], offline: list[int], loads: list[int]) -> list[int]:\n    'active_component_loads(6, [[0, 1], [1, 2], [3, 4], [2, 3]], [2], [5, 1, 4, 2, 3, 7]) returns [5, 6, 7].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=6, edges=[[0,1],[1,2],[3,4],[2,3]], offline=[2], loads=[5,1,4,2,3,7]",
+      "output": "[5,6,7]",
+      "explanation": "Removing service 2 leaves groups {0, 1}, {3, 4}, and {5}. Their sums are 6, 5, and 7."
+    }
+  ],
+  "pattern_tags": [
+    "connected-components",
+    "node-filtering",
+    "component-aggregation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= n <= 100000",
+    "len(loads) == n and every load is a nonnegative integer.",
+    "0 <= len(edges) <= 200000 and every edge endpoint is between 0 and n - 1.",
+    "Every ID in offline is between 0 and n - 1. An ID may occur more than once."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Connectivity query per pair",
+      "complexity": "At least quadratic on active services",
+      "description": "Checking pairwise reachability repeats traversal work that component discovery performs once."
+    }
+  ],
+  "description_md": "Service IDs run from 0 through `n - 1`. Service `i` carries `loads[i]`. Each pair in `edges` connects two services in both directions. Remove each service in `offline` and all links that touch it. Repeated IDs in `offline` have the same effect as one occurrence.\n\nGroup the remaining services by connectivity. Each isolated service forms its own group. Return one sum of loads per group in ascending order, including repeated sums. If no services remain, return `[]`."
+}

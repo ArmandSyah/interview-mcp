@@ -1,0 +1,282 @@
+{
+  "canonical_solution_md": "Track the best known cost to each team after using a bounded number of handoffs. Start with cost zero at the source and infinity elsewhere. For each allowed hop count, relax every directed handoff from the previous layer into a new layer, so a route can use one more edge without accidentally reusing updates from the same layer. The answer is the smallest target cost seen across all layers up to the hop budget. This handles cycles, parallel links, zero-hop cases, and unreachable targets deterministically.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              80
+            ],
+            [
+              1,
+              3,
+              90
+            ],
+            [
+              0,
+              2,
+              300
+            ],
+            [
+              2,
+              3,
+              40
+            ],
+            [
+              0,
+              3,
+              500
+            ]
+          ],
+          0,
+          3,
+          2
+        ],
+        "expected": 170
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              80
+            ],
+            [
+              1,
+              3,
+              90
+            ],
+            [
+              0,
+              2,
+              300
+            ],
+            [
+              2,
+              3,
+              40
+            ],
+            [
+              0,
+              3,
+              500
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": 500
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ],
+          1,
+          1,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ],
+          0,
+          2,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              4,
+              1
+            ],
+            [
+              0,
+              3,
+              10
+            ],
+            [
+              3,
+              4,
+              10
+            ]
+          ],
+          0,
+          4,
+          2
+        ],
+        "expected": 20
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1,
+              7
+            ]
+          ],
+          0,
+          1,
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              10
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              0,
+              2,
+              20
+            ]
+          ],
+          0,
+          2,
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              0,
+              2
+            ],
+            [
+              1,
+              2,
+              5
+            ],
+            [
+              0,
+              2,
+              20
+            ]
+          ],
+          0,
+          2,
+          3
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using Dijkstra without tracking hop count and accepting a cheap path that uses too many links.",
+    "Updating a single distance array in place inside a hop iteration, which can accidentally chain multiple handoffs.",
+    "Returning -1 for source equal to target when zero handoffs are allowed."
+  ],
+  "id": "0092-escalation-hop-budget",
+  "fallback_hints": [
+    "A normal shortest path is not enough because the number of handoffs is part of the state.",
+    "Think of each extra allowed handoff as one more relaxation layer.",
+    "Keep updates from the current layer separate from the previous layer so one iteration adds only one handoff."
+  ],
+  "tags": [
+    "graph",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would you recover one actual minimum-cost route?",
+    "How would the approach change if max_hops were very large compared with n?",
+    "How would negative handoff costs affect the algorithm and constraints?"
+  ],
+  "title": "Escalation Hop Budget",
+  "starter_code": {
+    "python": "def min_escalation_cost(n: int, handoffs: list[list[int]], source: int, target: int, max_hops: int) -> int:\n    'min_escalation_cost(4, [[0, 1, 80], [1, 3, 90], [0, 2, 300], [2, 3, 40], [0, 3, 500]], 0, 3, 2) returns 170.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, handoffs=[[0,1,80],[1,3,90],[0,2,300],[2,3,40],[0,3,500]], source=0, target=3, max_hops=2",
+      "output": "170",
+      "explanation": "The route 0 → 1 → 3 uses two transfers and costs 80 + 90 = 170. The direct transfer costs 500."
+    }
+  ],
+  "pattern_tags": [
+    "bounded-edge-shortest-path",
+    "layered-relaxation",
+    "directed-graph"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 500",
+    "0 <= len(handoffs) <= 10000",
+    "0 <= max_hops <= 1000",
+    "Each handoff endpoint is between 0 and n - 1, and each cost is between 0 and 1000000.",
+    "Parallel directed handoffs may appear and should be handled normally."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all routes up to max_hops",
+      "complexity": "Exponential in max_hops",
+      "description": "Quickly explodes on dense graphs or cyclic workflows."
+    },
+    {
+      "name": "Plain shortest path by cost only",
+      "complexity": "Incorrect",
+      "description": "May choose the cheapest route overall even when it exceeds the hop budget."
+    }
+  ],
+  "description_md": "The `n` teams have IDs from 0 through `n - 1`. Each entry `[a, b, cost]` in `handoffs` offers a one-way transfer from team `a` to team `b`. A route costs the sum of its transfer costs. Return the lowest cost from `source` to `target` using at most `max_hops` transfers. If the teams are the same, return `0`. If no route meets the limit, return `-1`."
+}

@@ -102,3 +102,20 @@ test("supports standard Java imports and Go package declarations", () => {
     "import java.util.Queue;\nclass Main {}\n\nclass Solution {}",
   );
 });
+
+test("native result comparison preserves integers beyond JavaScript precision", async (t) => {
+  const expected = 576460752303423489n;
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    status: "0",
+    program_output: [String(expected), String(expected - 1n), JSON.stringify(String(expected))]
+      .map(value => marker + "\n" + value + "\n").join(""),
+  }));
+  const grades = await runSamples({
+    ...args,
+    problem: {...problem, cases: Array.from({length: 3}, () => ({input: [], expected}))},
+  });
+  assert.deepEqual(grades.map(r => r.passed), [true, false, false]);
+  assert.equal(grades[0].expectedText, expected.toString());
+  assert.equal(grades[1].actualText, (expected - 1n).toString());
+  assert.doesNotThrow(() => JSON.stringify(grades));
+});

@@ -1,0 +1,91 @@
+{
+  "id": "0024-balanced-load-subtrees",
+  "title": "Balanced Load Subtrees",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "depth-first-search",
+    "postorder-aggregation",
+    "subtree-sum"
+  ],
+  "description": "The list `tree` describes a binary tree. The root occupies index 0. The children of index `i` occupy indices `2*i+1` and `2*i+2` when present. An entry of `None` or an index beyond the list means that the node is absent. Each present node has an integer load.\n\nFor each present node, compare the total loads of its left and right subtrees. An absent subtree has total load 0. Return the number of nodes with equal totals. Every leaf counts. An empty tree gives 0.",
+  "constraints": [
+    "0 <= len(tree) <= 200000",
+    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "Non-missing nodes only appear in positions reachable from a non-missing root.",
+    "The answer counts nodes, not subtree roots with distinct sums."
+  ],
+  "examples": [
+    {
+      "input": "tree=[5,3,3,1,2,2,1]",
+      "output": "5",
+      "explanation": "The four leaves are balanced, and the root has equal left and right subtree sums."
+    }
+  ],
+  "entrypoint": "count_balanced_load_subtrees",
+  "params": [
+    {
+      "name": "tree",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_balanced_load_subtrees(tree: list[int | None]) -> int:\n    'count_balanced_load_subtrees([5, 3, 3, 1, 2, 2, 1]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// count_balanced_load_subtrees(std::vector<std::optional<long long>>{5, 3, 3, 1, 2, 2, 1}) returns 5.\nlong long count_balanced_load_subtrees(std::vector<std::optional<long long>> tree) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_balanced_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 1; return &v }()}) returns 5.\nfunc count_balanced_load_subtrees(tree []*int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_balanced_load_subtrees(new Long[]{5L, 3L, 3L, 1L, 2L, 2L, 1L}) returns 5.\n    public static long count_balanced_load_subtrees(Long[] tree) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_balanced_load_subtrees(new long?[]{5L, 3L, 3L, 1L, 2L, 2L, 1L}) returns 5.\n    public static long count_balanced_load_subtrees(long?[] tree) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_balanced_load_subtrees(vec![Some(5), Some(3), Some(3), Some(1), Some(2), Some(2), Some(1)]) returns 5.\nfn count_balanced_load_subtrees(tree: Vec<Option<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_balanced_load_subtrees([5, 3, 3, 1, 2, 2, 1]) returns 5.\nfunction count_balanced_load_subtrees(tree) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_balanced_load_subtrees([5, 3, 3, 1, 2, 2, 1]) returns 5.\nfunction count_balanced_load_subtrees(tree: (number | null)[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          3,
+          3,
+          1,
+          2,
+          2,
+          1
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balanced_load_subtrees(std::vector<std::optional<long long>>{5, 3, 3, 1, 2, 2, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_balanced_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 1; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balanced_load_subtrees(new Long[]{5L, 3L, 3L, 1L, 2L, 2L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balanced_load_subtrees(new long?[]{5L, 3L, 3L, 1L, 2L, 2L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_balanced_load_subtrees(vec![Some(5), Some(3), Some(3), Some(1), Some(2), Some(2), Some(1)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A node cannot be evaluated until both child subtree sums are known.",
+    "Missing children contribute zero to their parent comparison.",
+    "Think bottom-up: compute each subtree sum once and count balanced nodes during that same pass."
+  ],
+  "followups": [
+    "How would you also output the largest balanced subtree size?",
+    "How would an iterative traversal avoid recursion-depth limits?",
+    "What changes if balance means absolute difference at most k?"
+  ]
+}

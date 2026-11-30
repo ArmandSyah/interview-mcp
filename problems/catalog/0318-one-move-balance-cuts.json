@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Compute the total sum, then sweep cuts from left to right while maintaining the left sum and frequency maps for both sides. Let the difference be left sum minus right sum. An equal difference needs no move. Otherwise the difference must be even. A move from left to right needs an occurrence equal to half the difference on the left; a move from right to left needs the negated half on the right. Update the two frequency maps as each cut advances. The sweep is linear on average and uses linear space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            1,
+            2,
+            7
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            -5
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            5,
+            2
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -3,
+            1,
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            -4,
+            -6,
+            8
+          ]
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            1,
+            -1
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking whether the needed value exists anywhere instead of on the side it must leave.",
+    "Using absolute difference and losing the direction of the required move.",
+    "Rejecting negative moved values or a move that empties one side."
+  ],
+  "id": "0318-one-move-balance-cuts",
+  "fallback_hints": [
+    "Write the equality created by moving a value from one side to the other.",
+    "The side-sum difference determines the only value that could repair a cut.",
+    "Maintain occurrence counts on both sides as the cut advances."
+  ],
+  "tags": [
+    "arrays",
+    "hash-map",
+    "prefix-sum"
+  ],
+  "follow_up_questions": [
+    "Why can there be only one candidate moved value for a fixed direction?",
+    "Which update order keeps the frequency maps aligned with the current cut?",
+    "How would the problem change if exactly one move were required?"
+  ],
+  "title": "One-Move Balance Cuts",
+  "starter_code": {
+    "python": "def one_move_balance_cuts(values: list[int]) -> list[int]:\n    'one_move_balance_cuts([4, 1, 2, 7]) returns [1, 2].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[4,1,2,7]",
+      "output": "[1,2]",
+      "explanation": "After index 1, move 2 from the right to the left. After index 2, the side sums are already equal."
+    }
+  ],
+  "pattern_tags": [
+    "arrays-hashing",
+    "two-sided-frequency-ledger",
+    "prefix-balance"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "2 <= len(values) <= 200000",
+    "-1000000000 <= values[i] <= 1000000000",
+    "Every reported cut lies between indices 0 and len(values)-2",
+    "Each move transfers one complete array occurrence without changing its value"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every moved occurrence at every cut",
+      "complexity": "O(n^2) time",
+      "description": "Recomputes or tests many moves even though algebra identifies the only possible value."
+    }
+  ],
+  "description_md": "Consider each cut between consecutive entries of `values`. The zero-based index of its last left entry identifies the cut. Test each cut independently. You may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero. Return all cut indices where the two sums can be equal, in increasing order."
+}

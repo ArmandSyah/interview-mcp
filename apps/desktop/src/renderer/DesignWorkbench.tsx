@@ -1,4 +1,6 @@
+import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
+import { useCanvasTheme } from './appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Excalidraw,
@@ -97,6 +99,7 @@ export function DesignWorkbench({
   openQueue,
   clearError,
 }: Props) {
+  const canvasTheme = useCanvasTheme();
   const actions = useActions();
   const { draftsFrozen } = actions;
   const busy = actions.busy || snapshot.busy;
@@ -241,10 +244,10 @@ export function DesignWorkbench({
         y,
         width: 160,
         height: 70,
-        backgroundColor: '#e8e0ff',
-        strokeColor: '#6741a5',
+        backgroundColor: '#dbeafe',
+        strokeColor: '#155796',
         customData: { componentKind: kind.toLowerCase().replaceAll(' ', '_') },
-        label: { text: kind, fontSize: 18, fontFamily: 5 },
+        label: { text: kind, fontSize: 18, fontFamily: 2 },
       },
     ]);
     api.current.updateScene({
@@ -493,7 +496,7 @@ export function DesignWorkbench({
                     change({ ...latest.current, scene });
                 }}
                 viewModeEnabled={locked}
-                theme="light"
+                theme={canvasTheme}
                 handleKeyboardGlobally={false}
                 validateEmbeddable={false}
                 onLinkOpen={(_element, event) => event.preventDefault()}
@@ -632,6 +635,21 @@ export function DesignWorkbench({
                       change your canvas or finish your session.
                     </p>
                   </div>
+                )}
+                {session && (
+                  <ProviderChat
+                    questionId={session.id}
+                    context={{
+                      title: session.brief.title,
+                      description: session.brief.brief_md,
+                      draftLabel: 'Design notes',
+                      draftToggle: 'Include my design notes',
+                      draft: noteSections
+                        .filter((section) => draft?.notes[section.key])
+                        .map((section) => section.title + ': ' + draft?.notes[section.key])
+                        .join('\n'),
+                    }}
+                  />
                 )}
                 {session?.chat.map((item) => (
                   <ChatMessage item={item} key={item.id} />

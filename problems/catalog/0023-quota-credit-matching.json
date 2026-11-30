@@ -1,0 +1,169 @@
+{
+  "canonical_solution_md": "Sort both lists from smallest to largest. Consider the smallest remaining requirement first. A credit that is too small cannot satisfy that requirement or any larger one, so it can be skipped. The first credit large enough should be assigned because saving it for a later requirement cannot help more than satisfying the current smallest requirement. This exchange argument gives an optimal count. Sorting dominates the running time, and the scan uses constant extra state beyond the sorted data.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            4,
+            8
+          ],
+          [
+            1,
+            3,
+            5,
+            9
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            7,
+            1,
+            5
+          ],
+          [
+            2,
+            3,
+            6
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            10,
+            20
+          ],
+          [
+            5,
+            15
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Assigning large credits first and starving smaller requirements.",
+    "Reusing a credit for multiple requirements.",
+    "Skipping a satisfiable small requirement in hopes of improving the total later."
+  ],
+  "id": "0023-quota-credit-matching",
+  "fallback_hints": [
+    "A credit too small for the easiest remaining requirement cannot help any harder requirement.",
+    "Sort the requirements and credits so local choices are comparable.",
+    "Match the smallest requirement with the smallest credit that is large enough."
+  ],
+  "tags": [
+    "greedy",
+    "array",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you recover the actual matching pairs?",
+    "What changes if credits can be split across requirements?",
+    "How would you handle credits arriving as a stream after requirements are fixed?"
+  ],
+  "title": "Quota Credit Matching",
+  "starter_code": {
+    "python": "def max_satisfied_quotas(requirements: list[int], credits: list[int]) -> int:\n    'max_satisfied_quotas([2, 4, 8], [1, 3, 5, 9]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "requirements=[2,4,8], credits=[1,3,5,9]",
+      "output": "3",
+      "explanation": "Credits 3, 5, and 9 can satisfy requirements 2, 4, and 8."
+    }
+  ],
+  "pattern_tags": [
+    "sort-and-match",
+    "smallest-sufficient-resource"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(requirements), len(credits) <= 200000",
+    "0 <= requirements[i], credits[i] <= 1000000000",
+    "Each requirement needs at most one credit.",
+    "Each credit may be assigned to at most one requirement."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every requirement-credit pair",
+      "complexity": "O(n * m)",
+      "description": "Works on small input but misses the sorted greedy structure."
+    },
+    {
+      "name": "Largest-first assignment",
+      "complexity": "Can be correct only with careful tie handling",
+      "description": "A naive version often wastes oversized credits on easy requirements."
+    }
+  ],
+  "description_md": "The list `requirements` gives quota values. Each entry in `credits` can satisfy one quota whose value is at most that credit. Each quota can use only one credit, and each credit can serve only one quota. Return the largest number of quotas you can satisfy. If either list is empty, return 0."
+}

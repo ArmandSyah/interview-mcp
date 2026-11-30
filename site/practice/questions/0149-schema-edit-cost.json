@@ -1,0 +1,98 @@
+{
+  "id": "0149-schema-edit-cost",
+  "title": "Schema Edit Cost",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "string",
+    "2d-dynamic-programming",
+    "edit-distance",
+    "sequence-alignment"
+  ],
+  "description": "Transform the ordered field list `current` into the ordered field list `target`. You may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat. Return the minimum total cost. If either list is empty, the cost is the length of the other list.",
+  "constraints": [
+    "0 <= len(current), len(target) <= 500",
+    "Each field name is a non-empty lowercase string of length at most 30.",
+    "Each insertion or deletion costs 1. Each rename costs 2.",
+    "Names can repeat in either list."
+  ],
+  "examples": [
+    {
+      "input": "current=[\"auth\", \"cache\", \"db\"], target=[\"auth\", \"db\", \"queue\"]",
+      "output": "2",
+      "explanation": "Delete cache and insert queue. The fields auth and db stay in order."
+    }
+  ],
+  "entrypoint": "min_schema_edit_cost",
+  "params": [
+    {
+      "name": "current",
+      "type": "list[str]"
+    },
+    {
+      "name": "target",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_schema_edit_cost(current: list[str], target: list[str]) -> int:\n    \"min_schema_edit_cost(['auth', 'cache', 'db'], ['auth', 'db', 'queue']) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_schema_edit_cost(std::vector<std::string>{\"auth\", \"cache\", \"db\"}, std::vector<std::string>{\"auth\", \"db\", \"queue\"}) returns 2.\nlong long min_schema_edit_cost(std::vector<std::string> current, std::vector<std::string> target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_schema_edit_cost([]string{\"auth\", \"cache\", \"db\"}, []string{\"auth\", \"db\", \"queue\"}) returns 2.\nfunc min_schema_edit_cost(current []string, target []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_schema_edit_cost(new String[]{\"auth\", \"cache\", \"db\"}, new String[]{\"auth\", \"db\", \"queue\"}) returns 2.\n    public static long min_schema_edit_cost(String[] current, String[] target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_schema_edit_cost(new string[]{\"auth\", \"cache\", \"db\"}, new string[]{\"auth\", \"db\", \"queue\"}) returns 2.\n    public static long min_schema_edit_cost(string[] current, string[] target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_schema_edit_cost(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\")], vec![String::from(\"auth\"), String::from(\"db\"), String::from(\"queue\")]) returns 2.\nfn min_schema_edit_cost(current: Vec<String>, target: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_schema_edit_cost([\"auth\", \"cache\", \"db\"], [\"auth\", \"db\", \"queue\"]) returns 2.\nfunction min_schema_edit_cost(current, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_schema_edit_cost([\"auth\", \"cache\", \"db\"], [\"auth\", \"db\", \"queue\"]) returns 2.\nfunction min_schema_edit_cost(current: string[], target: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "auth",
+          "cache",
+          "db"
+        ],
+        [
+          "auth",
+          "db",
+          "queue"
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_schema_edit_cost(std::vector<std::string>{\"auth\", \"cache\", \"db\"}, std::vector<std::string>{\"auth\", \"db\", \"queue\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_schema_edit_cost([]string{\"auth\", \"cache\", \"db\"}, []string{\"auth\", \"db\", \"queue\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_schema_edit_cost(new String[]{\"auth\", \"cache\", \"db\"}, new String[]{\"auth\", \"db\", \"queue\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_schema_edit_cost(new string[]{\"auth\", \"cache\", \"db\"}, new string[]{\"auth\", \"db\", \"queue\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_schema_edit_cost(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\")], vec![String::from(\"auth\"), String::from(\"db\"), String::from(\"queue\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about prefixes of the two field lists rather than individual field names in isolation.",
+    "The last operation is either an insert, a delete, or a match/rename of the final fields.",
+    "Initialize empty-prefix cases before combining the three possible transitions."
+  ],
+  "followups": [
+    "How would the algorithm change if rename costs depended on the two field names?",
+    "What memory optimization is possible when only the minimum cost is needed?",
+    "How would you reconstruct one optimal edit script?"
+  ]
+}

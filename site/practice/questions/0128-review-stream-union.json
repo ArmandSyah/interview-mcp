@@ -1,0 +1,113 @@
+{
+  "id": "0128-review-stream-union",
+  "title": "Review Stream Union",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "arrays",
+    "sorting",
+    "k-way-merge",
+    "deduplication",
+    "min-heap"
+  ],
+  "description": "Each list in `streams` contains item IDs in nondecreasing order. Combine the IDs from all streams and count each distinct ID once. Return up to `limit` IDs, starting with the smallest and continuing in increasing order. If there are fewer distinct IDs, return all of them. If `limit` is zero or all streams are empty, return `[]`.",
+  "constraints": [
+    "0 <= len(streams) <= 10000",
+    "0 <= limit <= 200000",
+    "Each stream is sorted in nondecreasing order.",
+    "The total number of IDs across all streams is at most 200000."
+  ],
+  "examples": [
+    {
+      "input": "streams=[[1,4,4,9],[1,2,9],[3,4,10]], limit=5",
+      "output": "[1,2,3,4,9]",
+      "explanation": "The distinct IDs in order are 1, 2, 3, 4, 9, and 10. The limit excludes the final ID."
+    }
+  ],
+  "entrypoint": "merge_review_streams",
+  "params": [
+    {
+      "name": "streams",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "limit",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def merge_review_streams(streams: list[list[int]], limit: int) -> list[int]:\n    'merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// merge_review_streams(std::vector<std::vector<long long>>{std::vector<long long>{1, 4, 4, 9}, std::vector<long long>{1, 2, 9}, std::vector<long long>{3, 4, 10}}, 5) returns [1, 2, 3, 4, 9].\nstd::vector<long long> merge_review_streams(std::vector<std::vector<long long>> streams, long long limit) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// merge_review_streams([][]int{[]int{1, 4, 4, 9}, []int{1, 2, 9}, []int{3, 4, 10}}, 5) returns [1, 2, 3, 4, 9].\nfunc merge_review_streams(streams [][]int, limit int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // merge_review_streams(new long[][]{new long[]{1L, 4L, 4L, 9L}, new long[]{1L, 2L, 9L}, new long[]{3L, 4L, 10L}}, 5L) returns [1, 2, 3, 4, 9].\n    public static long[] merge_review_streams(long[][] streams, long limit) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // merge_review_streams(new long[][]{new long[]{1L, 4L, 4L, 9L}, new long[]{1L, 2L, 9L}, new long[]{3L, 4L, 10L}}, 5L) returns [1, 2, 3, 4, 9].\n    public static long[] merge_review_streams(long[][] streams, long limit) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// merge_review_streams(vec![vec![1, 4, 4, 9], vec![1, 2, 9], vec![3, 4, 10]], 5) returns [1, 2, 3, 4, 9].\nfn merge_review_streams(streams: Vec<Vec<i64>>, limit: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].\nfunction merge_review_streams(streams, limit) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].\nfunction merge_review_streams(streams: number[][], limit: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            4,
+            4,
+            9
+          ],
+          [
+            1,
+            2,
+            9
+          ],
+          [
+            3,
+            4,
+            10
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_review_streams(std::vector<std::vector<long long>>{std::vector<long long>{1, 4, 4, 9}, std::vector<long long>{1, 2, 9}, std::vector<long long>{3, 4, 10}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := merge_review_streams([][]int{[]int{1, 4, 4, 9}, []int{1, 2, 9}, []int{3, 4, 10}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.merge_review_streams(new long[][]{new long[]{1L, 4L, 4L, 9L}, new long[]{1L, 2L, 9L}, new long[]{3L, 4L, 10L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_review_streams(new long[][]{new long[]{1L, 4L, 4L, 9L}, new long[]{1L, 2L, 9L}, new long[]{3L, 4L, 10L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = merge_review_streams(vec![vec![1, 4, 4, 9], vec![1, 2, 9], vec![3, 4, 10]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Each stream is already sorted, so only the next unseen item from a stream can be its current best candidate.",
+    "A min-priority structure lets the smallest current candidate surface across all streams.",
+    "Track the most recent emitted ID so duplicates do not appear in the output."
+  ],
+  "followups": [
+    "How would you stream the output one ID at a time?",
+    "How would memory usage change if the streams lived on disk?",
+    "What if the streams were sorted descending instead?"
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "canonical_solution_md": "Represent each surviving block by its original left index, current load, and links to the previous and next surviving blocks. Seed a min-priority queue with every initial adjacent pair, ordered by combined load and left index. When taking a candidate, verify that both blocks still survive, remain adjacent, and still have the recorded combined load. Merge a valid pair into its left block, unlink the right block, and add only the newly affected left and right neighbor pairs. Obsolete candidates stay in the priority queue until encountered and are then discarded. A final link traversal lists the surviving loads. There are linear initial candidates and only a constant number of additions per merge, so the total cost is logarithmic per queue operation.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5
+          ],
+          0
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            3
+          ],
+          0
+        ],
+        "expected": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": [
+          3,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": [
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          1
+        ],
+        "expected": [
+          4,
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            3,
+            5,
+            2,
+            6
+          ],
+          2
+        ],
+        "expected": [
+          8,
+          10,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            10
+          ],
+          2
+        ],
+        "expected": [
+          12,
+          10
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            3,
+            2
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          3,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Rebuilding all adjacent sums after every merge.",
+    "Accepting a stale pair whose blocks still survive but are no longer adjacent.",
+    "Breaking equal-load ties by current array position without preserving the original left index."
+  ],
+  "id": "0303-adjacent-load-merge-trace",
+  "fallback_hints": [
+    "Only pairs touching the merged blocks can change after an operation.",
+    "Keep current neighbors separately from a min-priority queue of pair candidates.",
+    "A queued pair must still contain two adjacent blocks with the recorded sum. After a merge, add the new adjacent pairs if present."
+  ],
+  "tags": [
+    "heap",
+    "linked-list",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "Why are at most two new pair candidates needed after a merge?",
+    "What additional metadata would be needed to output the original index range of each final block?",
+    "How would the design change if the merge priority used the absolute load difference instead of the sum?"
+  ],
+  "title": "Adjacent Load Merge Trace",
+  "starter_code": {
+    "python": "def merge_adjacent_loads(loads: list[int], merge_count: int) -> list[int]:\n    'merge_adjacent_loads([8, 3, 5, 2, 6], 2) returns [8, 10, 6].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "loads=[8,3,5,2,6], merge_count=2",
+      "output": "[8,10,6]",
+      "explanation": "Loads 5 and 2 merge first. The next cheapest adjacent pair is 3 and the new 7, producing the middle load 10."
+    }
+  ],
+  "pattern_tags": [
+    "dynamic-adjacency",
+    "lazy-invalidation",
+    "local-updates"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(loads) <= 200000",
+    "1 <= loads[i] <= 1000000000",
+    "0 <= merge_count < len(loads)",
+    "Tie-breaking uses the smallest original index contained in the left current block"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Array deletion and full minimum scan",
+      "complexity": "O(n * merge_count) time",
+      "description": "Searching all current pairs and shifting an array after every operation repeats work outside the changed neighborhood."
+    }
+  ],
+  "description_md": "Each entry in `loads` starts as one block. Perform exactly `merge_count` merges. At each merge, choose the adjacent blocks with the smallest combined load. For equal sums, choose the leftmost pair in the current list. Replace the pair with one block carrying their sum. Return the final loads in order, including the original order when `merge_count` is zero."
+}

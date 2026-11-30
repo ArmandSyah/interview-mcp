@@ -1,0 +1,185 @@
+{
+  "canonical_solution_md": "Enumerate every nonempty contiguous block of the first stream with a running sum and store the frequency of each total. Enumerate blocks of the second stream in the same way, adding the stored frequency of each observed total to the answer. The frequency map preserves multiplicity, including repeated zero-sum and negative-sum blocks. This uses quadratic time in each array and quadratic space in the worst case, avoiding a comparison between every block from one stream and every block from the other.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            -1
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            2,
+            -1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            -2,
+            -2
+          ],
+          [
+            -4,
+            -2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            3,
+            -1,
+            -2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "expected": 8
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Storing only whether a sum exists and losing duplicate block multiplicity.",
+    "Including empty blocks without being asked.",
+    "Assuming positive values and using a sliding window despite negative values.",
+    "Comparing every block from one array with every block from the other."
+  ],
+  "id": "0280-equal-load-block-pairs",
+  "fallback_hints": [
+    "The identity of a block matters, but blocks with the same sum can be grouped by a frequency.",
+    "Build running sums from each possible start position instead of recomputing each block total.",
+    "Store all first-stream block-sum frequencies, then accumulate matching frequencies while enumerating second-stream blocks."
+  ],
+  "tags": [
+    "arrays-hashing",
+    "prefix-sums",
+    "frequency-map",
+    "subarrays"
+  ],
+  "follow_up_questions": [
+    "Why does a set of sums lose necessary information?",
+    "Which stream would you store if their lengths differ greatly and memory is constrained?",
+    "How would you count triples of equal-sum blocks drawn from three streams?"
+  ],
+  "title": "Equal Load Block Pairs",
+  "starter_code": {
+    "python": "def equal_load_block_pairs(first: list[int], second: list[int]) -> int:\n    'equal_load_block_pairs([1, 1], [1, 1]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "first=[1, 1], second=[1, 1]",
+      "output": "5",
+      "explanation": "Each array has two blocks summing to 1 and one block summing to 2, producing 2 times 2 plus 1 times 1 pairs."
+    }
+  ],
+  "pattern_tags": [
+    "subarray-sum-frequency",
+    "cross-stream-counting",
+    "quadratic-enumeration"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(first), len(second) <= 1000",
+    "-10^6 <= first[i], second[i] <= 10^6",
+    "Only nonempty contiguous blocks are eligible.",
+    "Different index ranges remain distinct even when their sums match.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare all block pairs",
+      "complexity": "O(n^2 m^2) time",
+      "description": "It checks every first-stream block against every second-stream block."
+    },
+    {
+      "name": "Recompute every block sum",
+      "complexity": "O(n^3 + m^3) setup before matching",
+      "description": "It repeats additions that a running sum can reuse."
+    }
+  ],
+  "description_md": "Choose one nonempty contiguous block from `first` and one from `second`. Each block has a sum, which can be negative, positive, or zero.\n\nReturn the number of block pairs with equal sums. Count different index ranges separately, even when they contain the same values. If either list is empty, return `0`."
+}

@@ -1,0 +1,112 @@
+{
+  "id": "0351-shortest-missing-command-prefix",
+  "title": "Shortest Missing Command Prefix",
+  "difficulty": "Medium",
+  "topics": [
+    "Tries",
+    "Breadth-First Search",
+    "Lexicographic Ordering",
+    "trie",
+    "level-order-search",
+    "deterministic-tie-breaking"
+  ],
+  "description": "Each entry in `catalog` is a command name. A prefix consists of the first one or more letters of a name. Find the shortest nonempty string over `alphabet` that is absent from all command prefixes. Among equally short strings, return the first in alphabet order. Repeated commands have the same prefixes. For an empty catalog, return the first letter of `alphabet`.",
+  "constraints": [
+    "1 <= len(alphabet) <= 26",
+    "alphabet contains distinct lowercase English letters in strictly increasing order",
+    "0 <= len(catalog) <= 100000",
+    "Every catalog entry is non-empty and contains only characters from alphabet",
+    "The sum of catalog entry lengths is at most 200000"
+  ],
+  "examples": [
+    {
+      "input": "catalog=['aa', 'ab', 'ba', 'bb'], alphabet='ab'",
+      "output": "'aaa'",
+      "explanation": "Every one- and two-character string is a prefix of a catalog entry. No catalog entry has length three, so `aaa` is the first missing prefix at the next level."
+    },
+    {
+      "input": "catalog=['ax', 'ay', 'b'], alphabet='abxy'",
+      "output": "'x'",
+      "explanation": "The one-character strings `a` and `b` are occupied, while `x` is the first unoccupied character in alphabet order."
+    }
+  ],
+  "entrypoint": "shortest_missing_command_prefix",
+  "params": [
+    {
+      "name": "catalog",
+      "type": "list[str]"
+    },
+    {
+      "name": "alphabet",
+      "type": "str"
+    }
+  ],
+  "returns": "str",
+  "starters": {
+    "python": "def shortest_missing_command_prefix(catalog: list[str], alphabet: str) -> str:\n    \"shortest_missing_command_prefix(['aa', 'ab', 'ba', 'bb'], 'ab') returns 'aaa'.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_missing_command_prefix(std::vector<std::string>{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\") returns \"aaa\".\nstd::string shortest_missing_command_prefix(std::vector<std::string> catalog, std::string alphabet) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_missing_command_prefix([]string{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\") returns \"aaa\".\nfunc shortest_missing_command_prefix(catalog []string, alphabet string) string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_missing_command_prefix(new String[]{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\") returns \"aaa\".\n    public static String shortest_missing_command_prefix(String[] catalog, String alphabet) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_missing_command_prefix(new string[]{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\") returns \"aaa\".\n    public static string shortest_missing_command_prefix(string[] catalog, string alphabet) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_missing_command_prefix(vec![String::from(\"aa\"), String::from(\"ab\"), String::from(\"ba\"), String::from(\"bb\")], String::from(\"ab\")) returns \"aaa\".\nfn shortest_missing_command_prefix(catalog: Vec<String>, alphabet: String) -> String {\n    todo!()\n}\n",
+    "javascript": "// shortest_missing_command_prefix([\"aa\", \"ab\", \"ba\", \"bb\"], \"ab\") returns \"aaa\".\nfunction shortest_missing_command_prefix(catalog, alphabet) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_missing_command_prefix([\"aa\", \"ab\", \"ba\", \"bb\"], \"ab\") returns \"aaa\".\nfunction shortest_missing_command_prefix(catalog: string[], alphabet: string): string {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "aa",
+          "ab",
+          "ba",
+          "bb"
+        ],
+        "ab"
+      ],
+      "expected": "aaa"
+    },
+    {
+      "input": [
+        [
+          "ax",
+          "ay",
+          "b"
+        ],
+        "abxy"
+      ],
+      "expected": "x"
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_missing_command_prefix(std::vector<std::string>{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_missing_command_prefix(std::vector<std::string>{\"ax\", \"ay\", \"b\"}, \"abxy\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_missing_command_prefix([]string{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_missing_command_prefix([]string{\"ax\", \"ay\", \"b\"}, \"abxy\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.shortest_missing_command_prefix(new String[]{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.shortest_missing_command_prefix(new String[]{\"ax\", \"ay\", \"b\"}, \"abxy\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_missing_command_prefix(new string[]{\"aa\", \"ab\", \"ba\", \"bb\"}, \"ab\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_missing_command_prefix(new string[]{\"ax\", \"ay\", \"b\"}, \"abxy\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = shortest_missing_command_prefix(vec![String::from(\"aa\"), String::from(\"ab\"), String::from(\"ba\"), String::from(\"bb\")], String::from(\"ab\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n    { let result = shortest_missing_command_prefix(vec![String::from(\"ax\"), String::from(\"ay\"), String::from(\"b\")], String::from(\"abxy\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Occupied strings are prefix-closed, so store only prefixes that actually occur.",
+    "The two tie-break rules suggest visiting occupied prefixes one length at a time and in alphabet order.",
+    "Build a trie, traverse its nodes in level order, and stop at the first missing outgoing alphabet character."
+  ],
+  "followups": [
+    "How would the algorithm change if alphabet order were arbitrary rather than sorted?",
+    "How could the trie support catalog insertions and deletions between queries?",
+    "What metadata would let repeated queries skip complete subtrees quickly?"
+  ]
+}

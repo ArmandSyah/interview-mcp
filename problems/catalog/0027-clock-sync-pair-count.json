@@ -1,0 +1,179 @@
+{
+  "canonical_solution_md": "Scan the primary timestamps from left to right while keeping a lower and upper boundary inside the secondary list. Because both lists are sorted, the lower boundary only moves forward as old secondary samples become too small, and the upper boundary only moves forward as new secondary samples become acceptable. The number of secondary samples between those two boundaries is exactly the number compatible with the current primary sample. The total work is linear in the two list lengths.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            12,
+            25
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          [
+            1
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          [
+            1,
+            5,
+            9
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3,
+            5
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            100,
+            200
+          ],
+          [
+            0,
+            50
+          ],
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -5,
+            0,
+            5
+          ],
+          [
+            -6,
+            -1,
+            6
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            2,
+            9,
+            10
+          ],
+          1
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a set and accidentally collapsing duplicate timestamps.",
+    "Treating the tolerance boundary as strict rather than inclusive.",
+    "Restarting the secondary scan for every primary timestamp."
+  ],
+  "id": "0027-clock-sync-pair-count",
+  "fallback_hints": [
+    "For a fixed primary timestamp, the valid secondary timestamps form one contiguous range.",
+    "As primary timestamps increase, both ends of that secondary range move in only one direction.",
+    "Count the size of the valid secondary range for each primary sample, including duplicates."
+  ],
+  "tags": [
+    "array",
+    "two-pointers",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you adapt the approach if the input lists were not pre-sorted?",
+    "How would you output the pairs when the output could be large?",
+    "How would the solution change if each secondary sample could be matched at most once?"
+  ],
+  "title": "Clock Sync Pair Count",
+  "starter_code": {
+    "python": "def count_clock_sync_pairs(primary: list[int], secondary: list[int], tolerance: int) -> int:\n    'count_clock_sync_pairs([10, 20, 30], [12, 25], 5) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "primary=[10, 20, 30], secondary=[12, 25], tolerance=5",
+      "output": "3",
+      "explanation": "The synchronized pairs are (10,12), (20,25), and (30,25)."
+    }
+  ],
+  "pattern_tags": [
+    "two-pointers",
+    "sorted-range-count",
+    "duplicate-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(primary), len(secondary) <= 200000",
+    "primary and secondary are sorted in nondecreasing order.",
+    "0 <= tolerance <= 1000000000",
+    "-1000000000 <= timestamp <= 1000000000 for every sample."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Nested pair scan",
+      "complexity": "O(n * m)",
+      "description": "Checks every cross-list pair and ignores the sorted structure."
+    },
+    {
+      "name": "Hash exact timestamps only",
+      "complexity": "Incorrect for tolerance ranges",
+      "description": "Works only when tolerance is zero unless expanded carefully."
+    }
+  ],
+  "description_md": "The lists `primary` and `secondary` give timestamps from two services, each in nondecreasing order. Choose one sample from each list. A pair qualifies if the absolute difference between its timestamps is at most `tolerance`. Return the number of qualifying pairs. Count samples at different positions separately, even if their timestamps match. If either list is empty, return 0."
+}

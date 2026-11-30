@@ -1,0 +1,222 @@
+{
+  "canonical_solution_md": "Represent blocked pairs as quick membership checks keyed by option. During depth-first search, track the options already chosen. At a group boundary, only choices compatible with the current partial policy need to branch further. A completed path contributes one valid policy. Empty input has one empty choice set, while any empty group makes completion impossible. The worst case is still the product of group sizes, but conflict pruning removes branches as soon as they become invalid.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "mfa",
+              "sso"
+            ],
+            [
+              "us",
+              "eu"
+            ],
+            [
+              "email",
+              "sms"
+            ]
+          ],
+          [
+            [
+              "mfa",
+              "sms"
+            ],
+            [
+              "eu",
+              "email"
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "a"
+            ],
+            [],
+            [
+              "b"
+            ]
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c"
+            ],
+            [
+              "d",
+              "e"
+            ]
+          ],
+          []
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ],
+          [
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ],
+            [
+              "e"
+            ]
+          ],
+          [
+            [
+              "a",
+              "c"
+            ],
+            [
+              "a",
+              "c"
+            ],
+            [
+              "b",
+              "d"
+            ],
+            [
+              "c",
+              "e"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "c",
+              "d"
+            ],
+            [
+              "e",
+              "f"
+            ]
+          ],
+          [
+            [
+              "a",
+              "d"
+            ],
+            [
+              "b",
+              "c"
+            ],
+            [
+              "c",
+              "f"
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting a policy even when one group contributes no option.",
+    "Treating conflicts as directional instead of blocking both option orders.",
+    "Trying to build every full policy before checking conflicts."
+  ],
+  "id": "0021-policy-bundle-count",
+  "fallback_hints": [
+    "A partial policy only needs to remember the options already chosen.",
+    "Turn each blocked pair into a quick compatibility check.",
+    "Choose one group at a time and abandon a branch immediately when the new choice conflicts with the partial policy."
+  ],
+  "tags": [
+    "backtracking",
+    "graph",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you choose the next group to reduce branching sooner?",
+    "How would the approach change if the result only needed to say whether any valid policy exists?",
+    "What additional bookkeeping would let you reconstruct one valid policy?"
+  ],
+  "title": "Policy Bundle Count",
+  "starter_code": {
+    "python": "def count_policy_bundles(groups: list[list[str]], conflicts: list[list[str]]) -> int:\n    \"count_policy_bundles([['mfa', 'sso'], ['us', 'eu'], ['email', 'sms']], [['mfa', 'sms'], ['eu', 'email']]) returns 4.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "groups=[[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], conflicts=[[\"mfa\", \"sms\"], [\"eu\", \"email\"]]",
+      "output": "4",
+      "explanation": "The four selections are (mfa, us, email), (sso, us, email), (sso, us, sms), and (sso, eu, sms)."
+    }
+  ],
+  "pattern_tags": [
+    "choose-one-per-group",
+    "constraint-pruning"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(groups) <= 12",
+    "0 <= len(groups[i]) <= 12",
+    "The total number of options across all groups is at most 80.",
+    "Each option is a unique lowercase string with letters, digits, or hyphens.",
+    "Each conflict contains two distinct known options."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Generate all bundles then filter",
+      "complexity": "Full product space before pruning",
+      "description": "Correct on tiny inputs but wastes work on branches that were invalid early."
+    },
+    {
+      "name": "Pairwise count subtraction",
+      "complexity": "Incorrect with overlapping conflicts",
+      "description": "Double-counts or undercounts when multiple blocked pairs interact."
+    }
+  ],
+  "description_md": "Each entry in `groups` lists the options for one policy decision. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy. Return the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0."
+}

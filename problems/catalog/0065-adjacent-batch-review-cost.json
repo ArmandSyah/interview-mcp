@@ -1,0 +1,160 @@
+{
+  "canonical_solution_md": "Let the state for a prefix be the cheapest way to cover that many tasks. The final decision for a non-empty prefix is either to cover the last task alone or to cover the last two tasks together as one adjacent pair. Those two possibilities depend only on the previous one or two prefix states. Taking the smaller option at each prefix gives the optimal value because every valid full cover has exactly one of those two final batch shapes. The state can be compressed to the last two prefix costs, so the work is linear and the extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            6,
+            2,
+            4,
+            7
+          ],
+          1
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            10
+          ],
+          0
+        ],
+        "expected": 11
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          5
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            1,
+            9
+          ],
+          0
+        ],
+        "expected": 18
+      },
+      {
+        "input": [
+          [
+            2,
+            100,
+            2
+          ],
+          1
+        ],
+        "expected": 103
+      },
+      {
+        "input": [
+          [
+            5,
+            3,
+            6
+          ],
+          10
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          [
+            7,
+            2,
+            9,
+            3,
+            8
+          ],
+          2
+        ],
+        "expected": 28
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Pairing every adjacent pair that looks locally cheaper.",
+    "Allowing a task to appear in two different batches.",
+    "Missing the empty-list and single-task boundaries."
+  ],
+  "id": "0065-adjacent-batch-review-cost",
+  "fallback_hints": [
+    "Focus on the shape of the final batch in an optimal cover.",
+    "The last task is either alone or paired with the task immediately before it.",
+    "Keep the best cost for the processed prefix rather than trying to choose pairs greedily."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct the chosen batches?",
+    "How would the recurrence change if batches of three adjacent tasks were also allowed?",
+    "How would negative effort adjustments affect the assumptions?"
+  ],
+  "title": "Adjacent Batch Review Cost",
+  "starter_code": {
+    "python": "def min_review_batch_cost(efforts: list[int], pair_overhead: int) -> int:\n    'min_review_batch_cost([6, 2, 4, 7], 1) returns 15.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "efforts=[6,2,4,7], pair_overhead=1",
+      "output": "15",
+      "explanation": "Batching tasks (6,2) costs 7 and batching (4,7) costs 8."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "tiling-choices"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(efforts) <= 200000",
+    "0 <= efforts[i] <= 1000000000",
+    "0 <= pair_overhead <= 1000000000",
+    "Two-task batches can only cover adjacent tasks, and every task is covered exactly once."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Greedily pair whenever the pair looks cheaper than two singles",
+      "complexity": "Incorrect",
+      "description": "A local pair can block a better neighboring pair."
+    },
+    {
+      "name": "Recursive search over all covers",
+      "complexity": "Exponential without memoization",
+      "description": "Explores the same prefixes repeatedly instead of caching the prefix optimum."
+    }
+  ],
+  "description_md": "The list `efforts` gives the costs of individual tasks in checklist order. A batch covers either one task or two consecutive tasks. A batch of two costs the larger of their individual costs plus `pair_overhead`.\n\nReturn the lowest total cost for batches that cover every task exactly once. A one-task batch costs that task's individual cost. An empty checklist costs `0`."
+}

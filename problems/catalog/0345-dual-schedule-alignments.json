@@ -1,0 +1,169 @@
+{
+  "canonical_solution_md": "A shared firing time must satisfy one congruence for each schedule. The congruences are compatible only when the offset difference is divisible by the greatest common divisor of the periods. When compatible, reduce the periods by that divisor and use a modular inverse to obtain one shared time. All other shared times differ by the least common multiple of the periods. Normalize one solution, advance it to at least the interval start and both activation offsets, and count how many progression terms remain through the inclusive end. This uses logarithmic-time number-theory operations and constant auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          2,
+          4,
+          4,
+          6,
+          0,
+          30
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          0,
+          4,
+          0,
+          20
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          0,
+          3,
+          0,
+          5,
+          0,
+          30
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          10,
+          4,
+          2,
+          4,
+          0,
+          30
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          5,
+          7,
+          12,
+          7,
+          0,
+          40
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          3,
+          6,
+          9,
+          15,
+          0,
+          100
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          100,
+          12,
+          10,
+          18,
+          0,
+          250
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          0,
+          1,
+          0,
+          1,
+          5,
+          10
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          4,
+          9,
+          1,
+          6,
+          20,
+          80
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          8,
+          10,
+          3,
+          15,
+          0,
+          100
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating a congruence solution before one schedule's offset as an actual firing time.",
+    "Using the product of periods instead of their least common multiple.",
+    "Dropping an alignment exactly at `start` or `end`."
+  ],
+  "id": "0345-dual-schedule-alignments",
+  "fallback_hints": [
+    "First decide when two arithmetic progressions can share any integer value.",
+    "The offset difference must be compatible with the greatest common divisor of the periods.",
+    "Find one shared congruence solution, then count steps of the periods' least common multiple inside the valid bounds."
+  ],
+  "tags": [
+    "math",
+    "number-theory",
+    "modular-arithmetic"
+  ],
+  "follow_up_questions": [
+    "How would you intersect three or more schedules?",
+    "How could the count be updated for many different query intervals?",
+    "What overflow precautions are needed in fixed-width integer languages?"
+  ],
+  "title": "Dual Schedule Alignments",
+  "starter_code": {
+    "python": "def count_schedule_alignments(offset_a: int, period_a: int, offset_b: int, period_b: int, start: int, end: int) -> int:\n    'count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "offset_a=2, period_a=4, offset_b=4, period_b=6, start=0, end=30",
+      "output": "2",
+      "explanation": "Both schedules fire at times 10 and 22 inside the interval."
+    }
+  ],
+  "pattern_tags": [
+    "generalized-crt",
+    "gcd-feasibility",
+    "bounded-progression-count"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= offset_a, offset_b, start, end <= 1000000000000000000",
+    "1 <= period_a, period_b <= 1000000000000000000",
+    "start <= end",
+    "All firing times and interval boundaries are integers."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Simulate firing times",
+      "complexity": "O((end - start) / min(period_a, period_b)) time in the worst case",
+      "description": "Advances through individual firings and becomes infeasible for large intervals."
+    }
+  ],
+  "description_md": "Schedule A first fires at `offset_a` and repeats every `period_a` units. Schedule B first fires at `offset_b` and repeats every `period_b` units. Return the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`."
+}

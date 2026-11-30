@@ -1,0 +1,183 @@
+{
+  "canonical_solution_md": "Simulate the only available storage structure. Push artifacts in the given order, and whenever the top artifact matches the next observed output, consume that observed item. The invariant is that any artifact below the current top cannot be popped until the artifacts above it have already appeared. If the simulation consumes the whole observed trace, the trace is feasible; otherwise some requested artifact was buried or absent. A preliminary length and membership check handles malformed traces. Runtime is linear and extra space is linear in the worst case.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            8,
+            4,
+            9,
+            6
+          ],
+          [
+            4,
+            6,
+            9,
+            8
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            11,
+            7,
+            5,
+            2,
+            9
+          ],
+          [
+            2,
+            5,
+            9,
+            11,
+            7
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only comparing the two arrays as sets and ignoring order constraints.",
+    "Accepting traces with missing or repeated artifacts.",
+    "Popping an artifact that has not reached the top of the stack yet."
+  ],
+  "id": "0232-artifact-stack-trace",
+  "fallback_hints": [
+    "The observed trace must respect last-in, first-out order for items that have already been pushed.",
+    "Think about pushing items until the next requested output reaches the top.",
+    "A length or membership mismatch can be rejected before the main simulation."
+  ],
+  "tags": [
+    "stack",
+    "simulation",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if artifact IDs in push_order were not distinct?",
+    "Can you produce the actual sequence of push and pop operations for a valid trace?",
+    "How would this change if there were two stacks instead of one?"
+  ],
+  "title": "Artifact Stack Trace",
+  "starter_code": {
+    "python": "def is_artifact_stack_trace_possible(push_order: list[int], pop_order: list[int]) -> bool:\n    'is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "push_order=[8, 4, 9, 6], pop_order=[4, 6, 9, 8]",
+      "output": "True",
+      "explanation": "Push 8 and 4, then pop 4. Push 9 and 6, then pop 6, 9, and 8."
+    }
+  ],
+  "pattern_tags": [
+    "stack-simulation",
+    "push-pop-validation",
+    "sequence-feasibility"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(push_order) <= 100000",
+    "Artifact IDs in push_order are distinct integers.",
+    "0 <= len(pop_order) <= 100000",
+    "All artifact IDs are integers between -1000000000 and 1000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Search all operation schedules",
+      "complexity": "Exponential",
+      "description": "Explores many schedules even though the next requested output determines when popping is forced."
+    }
+  ],
+  "description_md": "Start with an empty stack. Push artifact IDs in the exact order given by `push_order`. Between pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`. An omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`."
+}

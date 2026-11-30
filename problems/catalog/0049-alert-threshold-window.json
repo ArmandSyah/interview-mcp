@@ -1,0 +1,156 @@
+{
+  "canonical_solution_md": "Use a window with a running total. Expanding the right side can only increase or preserve the total because all scores are nonnegative. Whenever the total reaches the threshold, tighten the left side as much as possible, recording every valid length encountered. This explores each boundary at most once, so the total work is linear and the extra storage is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            1,
+            5,
+            2,
+            3,
+            2
+          ],
+          7
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            8
+          ],
+          7
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          6
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            5,
+            0
+          ],
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            1,
+            1,
+            4
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            1,
+            2,
+            4,
+            3
+          ],
+          7
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a fixed-size window even though the best span length is unknown.",
+    "Stopping at the first valid window rather than shrinking it.",
+    "Forgetting that zeros may appear inside the shortest span."
+  ],
+  "id": "0049-alert-threshold-window",
+  "fallback_hints": [
+    "The nonnegative scores make the window total predictable as the right edge moves forward.",
+    "Once a window reaches the threshold, try removing values from the left side to see whether it stays valid.",
+    "Track the best length seen, and use 0 only when no valid span ever appears."
+  ],
+  "tags": [
+    "array",
+    "sliding-window"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if negative impact scores were allowed?",
+    "How would you also output the start and end indices of one shortest span?",
+    "What if the threshold changed across many independent queries?"
+  ],
+  "title": "Alert Threshold Window",
+  "starter_code": {
+    "python": "def shortest_alert_window(events: list[int], threshold: int) -> int:\n    'shortest_alert_window([2, 1, 5, 2, 3, 2], 7) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[2,1,5,2,3,2], threshold=7",
+      "output": "2",
+      "explanation": "The span [5,2] reaches total impact 7, and no one-event span reaches the threshold."
+    }
+  ],
+  "pattern_tags": [
+    "positive-sum-window",
+    "minimum-length-window",
+    "monotonic-expansion"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "1 <= threshold <= 1000000000",
+    "0 <= events[i] <= 1000000000",
+    "The chosen span must be contiguous and non-empty.",
+    "If multiple spans have the same minimum length, only the length is needed."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every start and end pair",
+      "complexity": "O(n^2)",
+      "description": "Direct and correct on small lists but ignores the monotonic effect of nonnegative scores."
+    },
+    {
+      "name": "Binary search each starting point with prefix sums",
+      "complexity": "O(n log n)",
+      "description": "Can work with nonnegative prefix sums but is more complex than a single linear sweep."
+    }
+  ],
+  "description_md": "The list `events` contains nonnegative impact scores in arrival order. A window contains one or more consecutive scores. Its total impact is their sum.\n\nReturn the fewest scores in any window whose total impact is at least `threshold`. If no window qualifies, including when `events` is empty, return `0`."
+}

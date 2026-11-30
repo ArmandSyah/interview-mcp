@@ -1,0 +1,187 @@
+{
+  "canonical_solution_md": "Treat each bar as the limiting height of a candidate rectangle. A monotonic stack can locate the nearest strictly smaller bar on both sides, giving the widest interval that supports that height. A candidate matters only when this maximal interval contains the entire required range. Expanding to the full supported interval never reduces area, so checking one interval per limiting bar covers every optimal rectangle. Equal heights must share strictly-smaller boundaries rather than blocking one another. Two linear stack passes give linear time and linear auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            7,
+            5,
+            6,
+            2
+          ],
+          1,
+          2
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            5,
+            6,
+            2,
+            3
+          ],
+          1,
+          4
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          1,
+          1
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            5
+          ],
+          0,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            3
+          ],
+          1,
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            1,
+            2,
+            2
+          ],
+          2,
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            6
+          ],
+          0,
+          0
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            3,
+            3
+          ],
+          2,
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2,
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            4,
+            3,
+            2,
+            1
+          ],
+          0,
+          1
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only rectangles whose horizontal span exactly matches the required range.",
+    "Using equal heights as smaller boundaries and losing valid width.",
+    "Assuming the tallest required bar determines the rectangle height instead of the shortest covered bar."
+  ],
+  "id": "0337-required-span-histogram",
+  "fallback_hints": [
+    "Fix the two ends of a rectangle. Which bar limits the greatest height you can use between them?",
+    "Find the widest interval around each bar containing no smaller height.",
+    "Only intervals reaching both ends of the required span can be candidates."
+  ],
+  "tags": [
+    "stack",
+    "monotonic-stack",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you also report the chosen rectangle boundaries?",
+    "What preprocessing might help answer many required-span queries?",
+    "How does the reasoning change when bar widths are not uniform?"
+  ],
+  "title": "Required Span Histogram",
+  "starter_code": {
+    "python": "def maximum_required_span_area(heights: list[int], required_left: int, required_right: int) -> int:\n    'maximum_required_span_area([2, 7, 5, 6, 2], 1, 2) returns 15.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "heights=[2, 7, 5, 6, 2], required_left=1, required_right=2",
+      "output": "15",
+      "explanation": "Bars 1 through 3 have heights 7, 5, and 6. At height 5, a rectangle over all three has area 15."
+    }
+  ],
+  "pattern_tags": [
+    "monotonic-stack",
+    "nearest-smaller-boundaries",
+    "anchored-rectangle"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(heights) <= 200000",
+    "0 <= heights[i] <= 1000000000",
+    "0 <= required_left <= required_right < len(heights)",
+    "Every histogram bar has width one."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all covering spans",
+      "complexity": "O(n^2) time",
+      "description": "Tries every left and right boundary and repeatedly updates the limiting height."
+    }
+  ],
+  "description_md": "The list `heights` gives the heights of consecutive bars of width one. Choose a rectangle that spans whole consecutive bars and includes every index from `required_left` through `required_right`, inclusive. Its height cannot exceed the shortest bar it spans. Return the largest possible area, measured as height times number of bars. If a required bar has height zero, return `0`."
+}

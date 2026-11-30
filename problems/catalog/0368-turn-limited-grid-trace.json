@@ -1,0 +1,157 @@
+{
+  "canonical_solution_md": "Start a depth-first search from every cell matching the first letter. The search state includes the current cell, the next character position, the previous move direction, and the number of turns already used.\n\nBefore exploring a neighbor, reject it when it is outside the grid, already used, has the wrong letter, or would push the turn count above the budget. The direction comparison begins only after one move has established a previous direction, which keeps the first move free. Mark the current cell during its search branch and restore it when backing up.\n\nThe worst case is exponential in the word length, which is why both grid dimensions and word length are deliberately small. The visited path uses linear space in the word length.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "LQF",
+            "BNR",
+            "DSK"
+          ],
+          "LQFRKS",
+          2
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "LQF",
+            "BNR",
+            "DSK"
+          ],
+          "LQFRKS",
+          1
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "ABC",
+            "DEF",
+            "GHI"
+          ],
+          "ABCFI",
+          1
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "ABC",
+            "DEF",
+            "GHI"
+          ],
+          "ABCFI",
+          0
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "AAB"
+          ],
+          "AAA",
+          0
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "Z"
+          ],
+          "Z",
+          0
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "AB",
+            "CD"
+          ],
+          "ACDB",
+          2
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "AB",
+            "CD"
+          ],
+          "ACDB",
+          1
+        ],
+        "expected": false
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting the first move as a turn",
+    "Using a global visited set instead of path-local marking",
+    "Forgetting to restore a cell after a failed branch",
+    "Memoizing only by cell and word position even though visited cells and direction affect the future"
+  ],
+  "id": "0368-turn-limited-grid-trace",
+  "fallback_hints": [
+    "The search state needs more than the cell and character position because future cost depends on the previous move direction.",
+    "Treat the first move specially: there is no earlier direction to change from.",
+    "Mark a cell while it belongs to the current path. Stop exploring that path when it exceeds the turn limit."
+  ],
+  "tags": [
+    "backtracking",
+    "matrix",
+    "depth-first-search"
+  ],
+  "follow_up_questions": [
+    "Which inexpensive frequency check could reject some instances before search?",
+    "What changes if diagonal moves are allowed and directions still determine turns?",
+    "Can any part of the state be memoized safely on a one-dimensional board?"
+  ],
+  "title": "Turn-Limited Grid Trace",
+  "starter_code": {
+    "python": "def has_turn_limited_trace(board: list[str], word: str, max_turns: int) -> bool:\n    \"has_turn_limited_trace(['LQF', 'BNR', 'DSK'], 'LQFRKS', 2) returns True.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "board=['LQF', 'BNR', 'DSK'], word='LQFRKS', max_turns=2",
+      "output": "True",
+      "explanation": "Start at L. Move right twice to F, down twice to K, and left once to S. The route changes direction twice."
+    }
+  ],
+  "pattern_tags": [
+    "no-reuse-path",
+    "direction-state",
+    "budgeted-search"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= board.rows, board.columns <= 6",
+    "All rows have the same length",
+    "board contains only uppercase English letters",
+    "1 <= word.length <= board.rows * board.columns",
+    "word contains only uppercase English letters",
+    "0 <= max_turns < word.length"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all cell sequences",
+      "complexity": "Exponential time",
+      "description": "Enumerate all cell sequences and validate adjacency only after constructing them."
+    },
+    {
+      "name": "Copy the visited grid at each step",
+      "complexity": "A full grid copy per search step",
+      "description": "Copy the entire visited grid on every recursive step instead of marking and restoring one cell."
+    }
+  ],
+  "description_md": "Each string in `board` gives one row of uppercase letters. Start at any cell. Move one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`. The first move uses no turns. A word with one letter needs only a matching cell."
+}

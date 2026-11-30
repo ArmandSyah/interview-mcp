@@ -1,0 +1,187 @@
+{
+  "canonical_solution_md": "Use the existing timestamp order and keep one pointer on each list. An acknowledgement that is earlier than the current request's allowed band cannot help this request, so it can be skipped. An acknowledgement inside the band should be consumed with the request, because saving it would only force this request toward a later acknowledgement. If the acknowledgement is beyond the current request's band, every later acknowledgement is also too late for that request, so the request pointer advances. The invariant is that every skipped record has been proven unusable in any optimal matching. The runtime is linear in the combined list lengths and the extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            4,
+            8
+          ],
+          [
+            2,
+            6,
+            11
+          ],
+          1,
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            10
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          0,
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          1,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            9
+          ],
+          [
+            6,
+            7,
+            10
+          ],
+          1,
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          0,
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            4,
+            6
+          ],
+          [
+            5,
+            6,
+            7
+          ],
+          0,
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2,
+            3
+          ],
+          0,
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            11,
+            50
+          ],
+          1,
+          5
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting every compatible pair instead of a maximum one-to-one matching.",
+    "Skipping a feasible acknowledgement in the hope that it might help a later request.",
+    "Forgetting that duplicate timestamps still represent distinct records."
+  ],
+  "id": "0131-acknowledgement-pairing",
+  "fallback_hints": [
+    "Think of each acknowledgement as usable at most once, so early feasible matches are valuable.",
+    "Two pointers can preserve the invariant that skipped records cannot make a future match.",
+    "Compare the current acknowledgement with the current request's allowed delay band, then consume one side or both."
+  ],
+  "tags": [
+    "array",
+    "greedy",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if inputs arrived as unsorted logs?",
+    "What if each request had its own delay band?",
+    "How would you produce the actual matched index pairs with deterministic tie-breaking?"
+  ],
+  "title": "Acknowledgement Pairing",
+  "starter_code": {
+    "python": "def count_acknowledgement_pairs(requests: list[int], acknowledgements: list[int], min_delay: int, max_delay: int) -> int:\n    'count_acknowledgement_pairs([1, 4, 8], [2, 6, 11], 1, 3) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "requests=[1, 4, 8], acknowledgements=[2, 6, 11], min_delay=1, max_delay=3",
+      "output": "3",
+      "explanation": "Match times 1 and 2, 4 and 6, and 8 and 11. The delays are 1, 2, and 3."
+    }
+  ],
+  "pattern_tags": [
+    "two-pointers",
+    "one-to-one-matching",
+    "sorted-scan"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(requests), len(acknowledgements) <= 100000",
+    "requests and acknowledgements are sorted in nondecreasing order.",
+    "0 <= min_delay <= max_delay <= 1000000000",
+    "All timestamps are integers between 0 and 1000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every pair",
+      "complexity": "O(n * m)",
+      "description": "Checks compatibility repeatedly and does not use the sorted order."
+    }
+  ],
+  "description_md": "The lists `requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry is a separate event, including entries with equal timestamps. Pair a request at time `r` with an acknowledgement at time `a` only if `min_delay <= a - r <= max_delay`. Use each entry at most once. Return the largest number of pairs. If either list is empty, return `0`."
+}

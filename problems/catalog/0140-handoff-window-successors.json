@@ -1,0 +1,208 @@
+{
+  "canonical_solution_md": "Create a sorted list of each window's start time paired with its original index. Sorting by both start and index naturally places tied starts in the required order. For each original window, use lower-bound search on the sorted start list with the window's end time. The found pair supplies the successor index, or no successor exists if the search lands past the final pair. The runtime is dominated by sorting and one logarithmic lookup per window.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              21,
+              24
+            ],
+            [
+              24,
+              30
+            ],
+            [
+              35,
+              39
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              8,
+              11
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              15,
+              16
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          0,
+          3,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              6,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          3,
+          3,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              -3,
+              -1
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Returning the position in sorted order instead of the original window index.",
+    "Ignoring duplicate start times and producing nondeterministic ties.",
+    "Disallowing a zero-length window from selecting itself even though it satisfies the rule."
+  ],
+  "id": "0140-handoff-window-successors",
+  "fallback_hints": [
+    "The successor depends only on start times, not on the full interval shape.",
+    "Keep original indices attached when sorting starts.",
+    "A lower-bound search on the current end time gives the earliest valid start."
+  ],
+  "tags": [
+    "intervals",
+    "binary-search",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you answer online queries if windows were inserted over time?",
+    "How would closed intervals change the successor condition?",
+    "What if you needed the next two possible successors for each window?"
+  ],
+  "title": "Handoff Window Successors",
+  "starter_code": {
+    "python": "def handoff_window_successors(windows: list[list[int]]) -> list[int]:\n    'handoff_window_successors([[8, 11], [3, 8], [8, 9], [15, 16]]) returns [3, 0, 3, -1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "windows=[[8, 11], [3, 8], [8, 9], [15, 16]]",
+      "output": "[3, 0, 3, -1]",
+      "explanation": "Windows 0 and 2 both start at 8. Window 1 selects index 0 to break the tie. Window 3 has no successor."
+    }
+  ],
+  "pattern_tags": [
+    "intervals",
+    "binary-search",
+    "successor-query"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(windows) <= 100000",
+    "Each window is [start, end] with -1000000000 <= start <= end <= 1000000000.",
+    "Windows are not necessarily sorted.",
+    "A zero-length window may select itself if its own start is the earliest valid successor."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan every other window",
+      "complexity": "O(n^2)",
+      "description": "Simple but repeats the same successor search independently for every window."
+    }
+  ],
+  "description_md": "Each pair `[start, end]` in `windows` gives a handoff window that includes its start and excludes its end. For each window, find the earliest start time at or after its end. Among windows with that start time, choose the smallest original index. A window with equal endpoints can qualify as its own successor. Return the zero-based successor indices in input order. Use -1 for a window without a successor."
+}

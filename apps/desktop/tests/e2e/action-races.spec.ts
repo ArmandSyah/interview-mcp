@@ -21,10 +21,13 @@ test('a failed design mode change shows an error and a new action clears it', as
     await page.getByRole('button', { name: 'Reconnect', exact: true }).click();
     await expect(page.getByRole('alert')).toHaveCount(0);
     await expect
-      .poll(async () => {
-        const state = await page.evaluate(() => window.interview.snapshot());
-        return [state.connection, state.busy, state.mode];
-      })
+      .poll(
+        async () => {
+          const state = await page.evaluate(() => window.interview.snapshot());
+          return [state.connection, state.busy, state.mode];
+        },
+        { timeout: 20_000, message: 'The interview server must reconnect in design mode' },
+      )
       .toEqual(['connected', false, 'design']);
   } finally {
     await gate?.restore();
@@ -106,7 +109,12 @@ test('settings lock all controls and accept one submit while the connection requ
     await expect(dialog.getByRole('button', { name: 'Check local sandbox' })).toBeDisabled();
     await expect(dialog.getByRole('button', { name: 'Export practice backup' })).toBeDisabled();
     await gate.release(0);
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog, 'Settings must close after the interview server reconnects').toHaveCount(
+      0,
+      {
+        timeout: 20_000,
+      },
+    );
   } finally {
     await gate?.restore();
     await app.close();

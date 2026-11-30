@@ -1,0 +1,97 @@
+{
+  "id": "0274-bounded-score-triples",
+  "title": "Bounded Score Triples",
+  "difficulty": "Medium",
+  "topics": [
+    "two-pointers",
+    "sorting",
+    "combinatorics",
+    "arrays",
+    "sorted-window",
+    "exact-size-combinations",
+    "duplicate-counting"
+  ],
+  "description": "Each entry in `scores` is an integer score. A triple uses three different positions `i < j < k`. Its spread is the largest selected score minus the smallest.\n\nReturn the number of triples whose spread is at most `spread`. Equal scores at different positions give separate choices. If fewer than three scores exist, return `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-10^9 <= scores[i] <= 10^9",
+    "0 <= spread <= 2 * 10^9",
+    "Triples are distinguished by original indices even when selected values are equal.",
+    "The exact answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "scores=[1, 2, 2, 3], spread=1",
+      "output": "2",
+      "explanation": "The valid index triples have values [1,2,2] and [2,2,3]."
+    }
+  ],
+  "entrypoint": "bounded_score_triples",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "spread",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def bounded_score_triples(scores: list[int], spread: int) -> int:\n    'bounded_score_triples([1, 2, 2, 3], 1) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// bounded_score_triples(std::vector<long long>{1, 2, 2, 3}, 1) returns 2.\nlong long bounded_score_triples(std::vector<long long> scores, long long spread) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// bounded_score_triples([]int{1, 2, 2, 3}, 1) returns 2.\nfunc bounded_score_triples(scores []int, spread int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // bounded_score_triples(new long[]{1L, 2L, 2L, 3L}, 1L) returns 2.\n    public static long bounded_score_triples(long[] scores, long spread) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // bounded_score_triples(new long[]{1L, 2L, 2L, 3L}, 1L) returns 2.\n    public static long bounded_score_triples(long[] scores, long spread) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// bounded_score_triples(vec![1, 2, 2, 3], 1) returns 2.\nfn bounded_score_triples(scores: Vec<i64>, spread: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// bounded_score_triples([1, 2, 2, 3], 1) returns 2.\nfunction bounded_score_triples(scores, spread) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// bounded_score_triples([1, 2, 2, 3], 1) returns 2.\nfunction bounded_score_triples(scores: number[], spread: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          3
+        ],
+        1
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = bounded_score_triples(std::vector<long long>{1, 2, 2, 3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := bounded_score_triples([]int{1, 2, 2, 3}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.bounded_score_triples(new long[]{1L, 2L, 2L, 3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.bounded_score_triples(new long[]{1L, 2L, 2L, 3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = bounded_score_triples(vec![1, 2, 2, 3], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Sorting makes a triple's feasibility depend only on its smallest and largest selected values.",
+    "Fix one sorted position as the largest member and maintain the earliest value still within the spread.",
+    "Once the boundary is valid, choose any two earlier positions inside it."
+  ],
+  "followups": [
+    "Why are all pairs inside the eligible earlier window valid?",
+    "Why is each triple counted exactly once?",
+    "How would the contribution change for groups of exactly `group_size` elements?"
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "canonical_solution_md": "Build neighbor sets and assign one participant at a time. A productive branching rule chooses an unassigned participant with many unassigned neighbors, causing conflicts to appear early. For each labeled team with remaining capacity, reject the choice when an already assigned neighbor uses that team. Decrement the chosen team's quota, explore, and restore it afterward. A completed assignment contributes only when all three remaining quotas are zero. Additional pruning can compare remaining quota demand with the number of unassigned participants. The worst case remains exponential, which is appropriate for the small input bound.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          0,
+          [],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          1,
+          [],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          2,
+          [],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            2,
+            2,
+            0
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Dividing by team permutations even though teams 0, 1, and 2 are labeled.",
+    "Checking only conflict edges while allowing a team to exceed its exact quota.",
+    "Treating the empty valid assignment as zero ways."
+  ],
+  "id": "0309-exact-team-colorings",
+  "fallback_hints": [
+    "Assign participants in a fixed search tree so each complete team assignment is counted once.",
+    "Track both neighbor-used team labels and the remaining capacity of each team.",
+    "Choosing a highly constrained unassigned participant tends to reveal impossible branches sooner."
+  ],
+  "tags": [
+    "backtracking",
+    "graphs",
+    "combinatorics"
+  ],
+  "follow_up_questions": [
+    "How would you exploit disconnected components without losing the global quotas?",
+    "Which memoization state is useful when participants are processed in a fixed order?",
+    "How would the search change for four labeled teams?"
+  ],
+  "title": "Exact Team Colorings",
+  "starter_code": {
+    "python": "def count_exact_team_colorings(n: int, edges: list[list[int]], quotas: list[int]) -> int:\n    'count_exact_team_colorings(4, [[0, 1], [1, 2], [2, 3], [0, 3]], [2, 1, 1]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, edges=[[0, 1], [1, 2], [2, 3], [0, 3]], quotas=[2, 1, 1]",
+      "output": "4",
+      "explanation": "Choose participants 0 and 2 or participants 1 and 3 for team 0. Each choice leaves two ways to fill teams 1 and 2."
+    }
+  ],
+  "pattern_tags": [
+    "constraint-search",
+    "graph-coloring",
+    "exact-quotas"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= n <= 18",
+    "quotas has length 3, each quota is nonnegative, and sum(quotas) = n",
+    "Every edge has 0 <= u < v < n, with no duplicate edges",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Generate all three-way assignments and filter afterward",
+      "complexity": "O(3^n * (n + m)) time",
+      "description": "Ignores conflicts and quota exhaustion until a complete assignment has been formed."
+    }
+  ],
+  "description_md": "Assign each of the `n` participants, numbered from 0, to one of three teams labeled 0, 1, and 2. Each pair `[u, v]` in `edges` requires participants `u` and `v` to join different teams. Team `c` must contain exactly `quotas[c]` participants. Return the number of distinct assignments that meet all rules. Different team labels distinguish assignments. With no participants and all quotas zero, count the empty assignment once."
+}

@@ -1,0 +1,98 @@
+{
+  "id": "0364-reordered-task-runway",
+  "title": "Reordered Task Runway",
+  "difficulty": "Medium",
+  "topics": [
+    "greedy",
+    "sorting",
+    "gain-before-loss",
+    "pairwise-exchange",
+    "minimum-initial-resource"
+  ],
+  "description": "Task `i` requires a balance of at least `requirements[i]` when it starts. Completing it adds `changes[i]` to the balance. A negative change spends part of the balance. You can complete the tasks in any order. Return the smallest nonnegative initial balance that lets you complete every task exactly once.",
+  "constraints": [
+    "1 <= requirements.length == changes.length <= 200000",
+    "0 <= requirements[i] <= 10^9",
+    "-10^9 <= changes[i] <= 10^9",
+    "requirements[i] + changes[i] >= 0 whenever changes[i] < 0",
+    "The answer and all running balances fit in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "requirements=[5, 8, 4], changes=[3, -6, 2]",
+      "output": "4",
+      "explanation": "Start with 4, complete the third task to reach 6, complete the first to reach 9, then complete the second."
+    }
+  ],
+  "entrypoint": "minimum_reordered_task_runway",
+  "params": [
+    {
+      "name": "requirements",
+      "type": "list[int]"
+    },
+    {
+      "name": "changes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_reordered_task_runway(requirements: list[int], changes: list[int]) -> int:\n    'minimum_reordered_task_runway([5, 8, 4], [3, -6, 2]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_reordered_task_runway(std::vector<long long>{5, 8, 4}, std::vector<long long>{3, -6, 2}) returns 4.\nlong long minimum_reordered_task_runway(std::vector<long long> requirements, std::vector<long long> changes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_reordered_task_runway([]int{5, 8, 4}, []int{3, -6, 2}) returns 4.\nfunc minimum_reordered_task_runway(requirements []int, changes []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_reordered_task_runway(new long[]{5L, 8L, 4L}, new long[]{3L, -6L, 2L}) returns 4.\n    public static long minimum_reordered_task_runway(long[] requirements, long[] changes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_reordered_task_runway(new long[]{5L, 8L, 4L}, new long[]{3L, -6L, 2L}) returns 4.\n    public static long minimum_reordered_task_runway(long[] requirements, long[] changes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_reordered_task_runway(vec![5, 8, 4], vec![3, -6, 2]) returns 4.\nfn minimum_reordered_task_runway(requirements: Vec<i64>, changes: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_reordered_task_runway([5, 8, 4], [3, -6, 2]) returns 4.\nfunction minimum_reordered_task_runway(requirements, changes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_reordered_task_runway([5, 8, 4], [3, -6, 2]) returns 4.\nfunction minimum_reordered_task_runway(requirements: number[], changes: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          8,
+          4
+        ],
+        [
+          3,
+          -6,
+          2
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_reordered_task_runway(std::vector<long long>{5, 8, 4}, std::vector<long long>{3, -6, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_reordered_task_runway([]int{5, 8, 4}, []int{3, -6, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_reordered_task_runway(new long[]{5L, 8L, 4L}, new long[]{3L, -6L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_reordered_task_runway(new long[]{5L, 8L, 4L}, new long[]{3L, -6L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_reordered_task_runway(vec![5, 8, 4], vec![3, -6, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Separate tasks that increase or preserve the balance from tasks that reduce it.",
+    "For a losing task, compare how much balance remains when it begins at exactly its requirement.",
+    "Put gain tasks in increasing requirement order and loss tasks in decreasing residual-at-requirement order, then measure the largest prefix deficit."
+  ],
+  "followups": [
+    "How would you return one optimal task order as well as the minimum runway?",
+    "Does the ordering remain valid if some losing task may take the balance below zero after completion?",
+    "What changes if precedence constraints are added between tasks?"
+  ]
+}

@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+!pragma layout smetana
+left to right direction
+rectangle "Job 0" as A
+rectangle "Job 1" as B
+rectangle "Job 2" as C
+A --> B : finish first
+B --> C : finish first
+@enduml

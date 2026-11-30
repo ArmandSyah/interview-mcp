@@ -1,0 +1,194 @@
+{
+  "canonical_solution_md": "Sort the readings. For a proposed tolerance, scan from left to right. When the next cohort_size consecutive remaining readings fit within the tolerance, take them as a cohort and continue after them; otherwise discard the current smallest reading. This greedy choice finishes the next cohort as early as possible. Any feasible solution's first cohort spans at least cohort_size sorted readings, so replacing it with the earliest fitting consecutive block cannot reduce the readings available for later cohorts. Feasibility is monotonic as tolerance grows, allowing binary search from zero through the full sorted range. Sorting dominates the runtime, and the feasibility scan is linear per search step.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            10,
+            1,
+            4,
+            7,
+            13,
+            15
+          ],
+          2,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            100,
+            101,
+            102
+          ],
+          2,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            11,
+            20
+          ],
+          1,
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          2,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            8,
+            3,
+            5
+          ],
+          0,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          2,
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          1,
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            4,
+            5,
+            9,
+            10,
+            14,
+            15
+          ],
+          3,
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -10,
+            -5,
+            -4,
+            100,
+            101,
+            102
+          ],
+          2,
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            100,
+            101,
+            102,
+            103
+          ],
+          2,
+          2
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Forcing every reading into a cohort even though unused readings are allowed.",
+    "Forming overlapping cohorts during the feasibility scan.",
+    "Returning zero instead of -1 when the required number of readings is unavailable."
+  ],
+  "id": "0289-calibration-cohort-tolerance",
+  "fallback_hints": [
+    "After sorting, ask whether a fixed tolerance can support the required number of disjoint cohorts.",
+    "For one candidate tolerance, prefer the earliest consecutive block of cohort_size readings that fits.",
+    "The feasibility decision only changes from false to true as tolerance grows, so search that boundary."
+  ],
+  "tags": [
+    "binary-search",
+    "greedy",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would the problem change if cohort sizes could vary within a range?",
+    "How would you reconstruct the selected original indices with deterministic tie-breaking?",
+    "Can you prove the greedy feasibility scan using an exchange argument?"
+  ],
+  "title": "Calibration Cohort Tolerance",
+  "starter_code": {
+    "python": "def minimum_calibration_cohort_tolerance(readings: list[int], cohorts: int, cohort_size: int) -> int:\n    'minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "readings=[10, 1, 4, 7, 13, 15], cohorts=2, cohort_size=2",
+      "output": "3",
+      "explanation": "One optimal choice is cohorts [1,4] and [13,15], whose tolerances are 3 and 2."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "ordered-grouping",
+    "feasibility-scan"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(readings) <= 200000",
+    "-1000000000 <= readings[i] <= 1000000000",
+    "0 <= cohorts <= 200000",
+    "1 <= cohort_size <= 200000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate cohort selections",
+      "complexity": "Exponential in the number of readings",
+      "description": "Tries combinations and partitions without using the ordered structure or monotonic objective."
+    }
+  ],
+  "description_md": "Each entry in `readings` is a separate measurement, even when values repeat. Form exactly `cohorts` groups of exactly `cohort_size` entries each. Each entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest. Return the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`."
+}

@@ -1,0 +1,108 @@
+{
+  "id": "0342-cross-region-sample-triples",
+  "title": "Cross-Region Sample Triples",
+  "difficulty": "Medium",
+  "topics": [
+    "two-pointers",
+    "sliding-window",
+    "sorted-arrays",
+    "k-way-merge",
+    "bounded-spread",
+    "designated-maximum"
+  ],
+  "description": "The sorted lists `region_a`, `region_b`, and `region_c` give sample values for three regions, one list per region. Choose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`. Return the number of qualifying index triples. Count equal values at different positions as separate choices.",
+  "constraints": [
+    "1 <= len(region_a), len(region_b), len(region_c) <= 200000",
+    "-1000000000 <= region_a[i], region_b[i], region_c[i] <= 1000000000",
+    "Each region array is sorted in nondecreasing order.",
+    "0 <= tolerance <= 2000000000"
+  ],
+  "examples": [
+    {
+      "input": "region_a=[0,4], region_b=[2,4], region_c=[4], tolerance=4",
+      "output": "4",
+      "explanation": "All four choices formed by one value from each region have spread at most 4."
+    }
+  ],
+  "entrypoint": "count_cross_region_triples",
+  "params": [
+    {
+      "name": "region_a",
+      "type": "list[int]"
+    },
+    {
+      "name": "region_b",
+      "type": "list[int]"
+    },
+    {
+      "name": "region_c",
+      "type": "list[int]"
+    },
+    {
+      "name": "tolerance",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_cross_region_triples(region_a: list[int], region_b: list[int], region_c: list[int], tolerance: int) -> int:\n    'count_cross_region_triples([0, 4], [2, 4], [4], 4) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_cross_region_triples(std::vector<long long>{0, 4}, std::vector<long long>{2, 4}, std::vector<long long>{4}, 4) returns 4.\nlong long count_cross_region_triples(std::vector<long long> region_a, std::vector<long long> region_b, std::vector<long long> region_c, long long tolerance) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_cross_region_triples([]int{0, 4}, []int{2, 4}, []int{4}, 4) returns 4.\nfunc count_cross_region_triples(region_a []int, region_b []int, region_c []int, tolerance int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L) returns 4.\n    public static long count_cross_region_triples(long[] region_a, long[] region_b, long[] region_c, long tolerance) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L) returns 4.\n    public static long count_cross_region_triples(long[] region_a, long[] region_b, long[] region_c, long tolerance) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_cross_region_triples(vec![0, 4], vec![2, 4], vec![4], 4) returns 4.\nfn count_cross_region_triples(region_a: Vec<i64>, region_b: Vec<i64>, region_c: Vec<i64>, tolerance: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_cross_region_triples([0, 4], [2, 4], [4], 4) returns 4.\nfunction count_cross_region_triples(region_a, region_b, region_c, tolerance) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_cross_region_triples([0, 4], [2, 4], [4], 4) returns 4.\nfunction count_cross_region_triples(region_a: number[], region_b: number[], region_c: number[], tolerance: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4
+        ],
+        4
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cross_region_triples(std::vector<long long>{0, 4}, std::vector<long long>{2, 4}, std::vector<long long>{4}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_cross_region_triples([]int{0, 4}, []int{2, 4}, []int{4}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_cross_region_triples(vec![0, 4], vec![2, 4], vec![4], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Give every triple one unique moment when it is counted, based on its largest item.",
+    "Merge the sorted streams and keep only earlier samples within `tolerance` of the current value.",
+    "For a current sample, the number of new triples is the product of active counts from the other two regions."
+  ],
+  "followups": [
+    "How would you generalize the count to four sorted regions?",
+    "What changes if the arrays arrive as iterators rather than materialized lists?",
+    "How could you report the count after each new sample in one region?"
+  ]
+}

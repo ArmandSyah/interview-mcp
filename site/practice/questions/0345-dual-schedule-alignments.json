@@ -1,0 +1,118 @@
+{
+  "id": "0345-dual-schedule-alignments",
+  "title": "Dual Schedule Alignments",
+  "difficulty": "Medium",
+  "topics": [
+    "math",
+    "number-theory",
+    "modular-arithmetic",
+    "generalized-crt",
+    "gcd-feasibility",
+    "bounded-progression-count"
+  ],
+  "description": "Schedule A first fires at `offset_a` and repeats every `period_a` units. Schedule B first fires at `offset_b` and repeats every `period_b` units. Return the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`.",
+  "constraints": [
+    "0 <= offset_a, offset_b, start, end <= 1000000000000000000",
+    "1 <= period_a, period_b <= 1000000000000000000",
+    "start <= end",
+    "All firing times and interval boundaries are integers."
+  ],
+  "examples": [
+    {
+      "input": "offset_a=2, period_a=4, offset_b=4, period_b=6, start=0, end=30",
+      "output": "2",
+      "explanation": "Both schedules fire at times 10 and 22 inside the interval."
+    }
+  ],
+  "entrypoint": "count_schedule_alignments",
+  "params": [
+    {
+      "name": "offset_a",
+      "type": "int"
+    },
+    {
+      "name": "period_a",
+      "type": "int"
+    },
+    {
+      "name": "offset_b",
+      "type": "int"
+    },
+    {
+      "name": "period_b",
+      "type": "int"
+    },
+    {
+      "name": "start",
+      "type": "int"
+    },
+    {
+      "name": "end",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "bigintParameters": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "starters": {
+    "python": "def count_schedule_alignments(offset_a: int, period_a: int, offset_b: int, period_b: int, start: int, end: int) -> int:\n    'count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nlong long count_schedule_alignments(long long offset_a, long long period_a, long long offset_b, long long period_b, long long start, long long end) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfunc count_schedule_alignments(offset_a int, period_a int, offset_b int, period_b int, start int, end int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfn count_schedule_alignments(offset_a: i64, period_a: i64, offset_b: i64, period_b: i64, start: i64, end: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a, period_a, offset_b, period_b, start, end) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a: bigint, period_a: bigint, offset_b: bigint, period_b: bigint, start: bigint, end: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        2,
+        4,
+        4,
+        6,
+        0,
+        30
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_schedule_alignments(2, 4, 4, 6, 0, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_schedule_alignments(2, 4, 4, 6, 0, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_schedule_alignments(2, 4, 4, 6, 0, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "First decide when two arithmetic progressions can share any integer value.",
+    "The offset difference must be compatible with the greatest common divisor of the periods.",
+    "Find one shared congruence solution, then count steps of the periods' least common multiple inside the valid bounds."
+  ],
+  "followups": [
+    "How would you intersect three or more schedules?",
+    "How could the count be updated for many different query intervals?",
+    "What overflow precautions are needed in fixed-width integer languages?"
+  ]
+}

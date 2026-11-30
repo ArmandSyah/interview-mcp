@@ -1,0 +1,136 @@
+{
+  "canonical_solution_md": "Keep the current canonical trail as a stack of segment names. A normal segment is appended to the trail. A same-location marker is ignored. A backtrack marker removes the most recent segment only when one exists, so extra backtracks at root disappear. After all tokens are processed, the stack contents already represent the canonical trail in order.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "api",
+            "..",
+            "web",
+            ".",
+            "logs"
+          ]
+        ],
+        "expected": [
+          "web",
+          "logs"
+        ]
+      },
+      {
+        "input": [
+          [
+            "..",
+            "core",
+            "worker",
+            "..",
+            "..",
+            "db"
+          ]
+        ],
+        "expected": [
+          "db"
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "..",
+            "c",
+            "..",
+            ".."
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "a",
+            ".",
+            "b",
+            "..",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          [
+            "..",
+            "..",
+            ".",
+            "root"
+          ]
+        ],
+        "expected": [
+          "root"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Letting backtracks create negative depth or placeholder segments.",
+    "Treating \".\" as a real segment name.",
+    "Reversing the final trail even though the maintained order is already root to current location."
+  ],
+  "id": "0127-canonical-workspace-trail",
+  "fallback_hints": [
+    "The only token that can remove prior work is the backtrack marker.",
+    "Root has no parent, so extra backtracks should not create special output.",
+    "The maintained structure should always represent the current canonical trail."
+  ],
+  "tags": [
+    "stack",
+    "strings"
+  ],
+  "follow_up_questions": [
+    "How would absolute and relative trails differ?",
+    "How would you validate segment names if more characters were allowed?",
+    "How could this be adapted to stream tokens without storing the original list?"
+  ],
+  "title": "Canonical Workspace Trail",
+  "starter_code": {
+    "python": "def canonical_workspace_trail(tokens: list[str]) -> list[str]:\n    \"canonical_workspace_trail(['api', '..', 'web', '.', 'logs']) returns ['web', 'logs'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "tokens=[\"api\",\"..\",\"web\",\".\",\"logs\"]",
+      "output": "[\"web\",\"logs\"]",
+      "explanation": "The first two tokens enter api and return to the root. The remaining tokens enter web, stay there, and enter logs."
+    }
+  ],
+  "pattern_tags": [
+    "stack-simulation",
+    "canonicalization"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(tokens) <= 100000",
+    "Each token is either \".\", \"..\", or a lowercase English segment name of length at least 1.",
+    "Segment names are never equal to \".\" or \"..\".",
+    "The answer must preserve the order of the remaining trail segments."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeatedly rebuild the trail string",
+      "complexity": "Potentially quadratic with long trails",
+      "description": "String rebuilding after every token wastes work compared with maintaining segment state."
+    }
+  ],
+  "description_md": "Start at the workspace root and read `tokens` in order. A segment name enters that child of the current workspace. The token `\".\"` keeps the current location. The token `\"..\"` returns to the parent, or keeps the current location at the root. Return the list of segment names from the root to the final location. At the root, return `[]`."
+}

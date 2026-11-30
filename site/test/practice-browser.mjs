@@ -10,7 +10,13 @@ page.on("pageerror", (e) => failures.push(e.message));
 try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
-  await page.getByLabel("Search questions").fill("sliding window");
+  assert.equal(await page.locator(".question-name").count(), 370);
+  await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
+  await page.getByRole("link", { name: "Review Mentor Pairs" }).click();
+  await page.getByRole("heading", { name: "Worked examples" }).waitFor();
+  assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await page.getByLabel("Search questions").fill("training mix segment");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
@@ -22,6 +28,25 @@ try {
   await page.getByText("1 of 3 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByText(/intermediate value/).waitFor();
+  await page.evaluate(() => {
+    globalThis.handoffCopies = [];
+    Object.defineProperty(navigator, "clipboard", {configurable:true,
+      value:{writeText: async value => { globalThis.handoffCopies.push(value); }}});
+  });
+  await page.getByText("Use ChatGPT or Claude", {exact:true}).click();
+  const preview = page.getByLabel("Text to copy");
+  assert.ok(!(await preview.inputValue()).includes(answer));
+  await page.getByLabel("Include my current code").check();
+  assert.ok((await preview.inputValue()).includes(answer));
+  assert.deepEqual(await page.evaluate(() => globalThis.handoffCopies), []);
+  await page.getByRole("button", {name:"Copy excerpt"}).click();
+  assert.deepEqual(await page.evaluate(() => globalThis.handoffCopies), [await preview.inputValue()]);
+  for (const [provider,url] of [["ChatGPT","https://chatgpt.com/"], ["Claude","https://claude.ai/new"]]) {
+    const link = page.getByRole("link", {name:"Continue in " + provider});
+    assert.equal(await link.getAttribute("href"), url);
+    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+  }
+  await page.getByText("Use ChatGPT or Claude", {exact:true}).click();
   await page.getByRole("button", { name: "Show hint 1 of 3" }).click();
   await page.getByRole("button", { name: "Show hint 2 of 3" }).waitFor();
   await page.reload();
@@ -56,7 +81,7 @@ try {
   await page
     .getByLabel("Practice status", { exact: true })
     .selectOption("In progress");
-  assert.equal(await page.locator(".question-name").count(), 1);
+  assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();

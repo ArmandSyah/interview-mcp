@@ -1,0 +1,90 @@
+{
+  "id": "0191-label-frequency-cleanup",
+  "title": "Label Frequency Cleanup",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "greedy",
+    "frequency-map",
+    "deduplicate-counts"
+  ],
+  "description": "Each entry in `labels` records one event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels. Return the fewest deletions required. If the counts are already distinct, including for an empty log, return 0.",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "Each label is an integer between -1000000000 and 1000000000.",
+    "Deleting an event reduces exactly one label frequency by 1.",
+    "Labels reduced to frequency 0 are removed from the remaining set."
+  ],
+  "examples": [
+    {
+      "input": "labels=[1, 1, 2, 2, 3]",
+      "output": "2",
+      "explanation": "Delete both entries with label 2. Labels 1 and 3 then occur twice and once. A single deletion would leave two equal positive counts."
+    }
+  ],
+  "entrypoint": "min_label_frequency_deletions",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_label_frequency_deletions(labels: list[int]) -> int:\n    'min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_label_frequency_deletions(std::vector<long long>{1, 1, 2, 2, 3}) returns 2.\nlong long min_label_frequency_deletions(std::vector<long long> labels) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_label_frequency_deletions([]int{1, 1, 2, 2, 3}) returns 2.\nfunc min_label_frequency_deletions(labels []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_label_frequency_deletions(new long[]{1L, 1L, 2L, 2L, 3L}) returns 2.\n    public static long min_label_frequency_deletions(long[] labels) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_label_frequency_deletions(new long[]{1L, 1L, 2L, 2L, 3L}) returns 2.\n    public static long min_label_frequency_deletions(long[] labels) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_label_frequency_deletions(vec![1, 1, 2, 2, 3]) returns 2.\nfn min_label_frequency_deletions(labels: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.\nfunction min_label_frequency_deletions(labels) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.\nfunction min_label_frequency_deletions(labels: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_label_frequency_deletions(std::vector<long long>{1, 1, 2, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_label_frequency_deletions([]int{1, 1, 2, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_label_frequency_deletions(new long[]{1L, 1L, 2L, 2L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_label_frequency_deletions(new long[]{1L, 1L, 2L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_label_frequency_deletions(vec![1, 1, 2, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about the multiset of label frequencies rather than the original label values.",
+    "A collision between two positive frequencies can only be fixed by lowering one of them.",
+    "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
+  ],
+  "followups": [
+    "How would the algorithm change if each deletion had a label-specific cost?",
+    "Can the sorting step be avoided when the maximum frequency is small?",
+    "How would you produce one possible remaining frequency assignment?"
+  ]
+}

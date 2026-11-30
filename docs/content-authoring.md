@@ -2,7 +2,7 @@
 
 Keep the private curriculum, drafts, review records, and source notes in your private authoring repository.
 Do not put these files in this runtime checkout.
-Installers contain only the five public coding examples and five development design briefs.
+Installers contain the 370 public coding questions and five design briefs. The website uses the same coding briefs, worked examples, and hints.
 
 These tools validate a file that you select.
 They do not examine private repositories or copy drafts into installers.

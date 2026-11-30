@@ -1,0 +1,192 @@
+{
+  "canonical_solution_md": "Insert every distinct command into a trie. While inserting, update each visited node with the smallest command seen in that node's subtree. The root stores the best command for an empty prefix. A query walks the prefix characters; if traversal fails, the matching answer is empty, otherwise the stored best command at the final node is the answer. This avoids catalog scans per query. Runtime is linear in the total input text length, aside from the cost of comparing command strings during metadata updates.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "deploy",
+            "delete",
+            "debug",
+            "describe"
+          ],
+          [
+            "de",
+            "deb",
+            "des",
+            "x"
+          ]
+        ],
+        "expected": [
+          "debug",
+          "debug",
+          "describe",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            "z",
+            "alpha",
+            "alpine",
+            "alpha"
+          ],
+          [
+            "",
+            "alp",
+            "alpha",
+            "beta"
+          ]
+        ],
+        "expected": [
+          "alpha",
+          "alpha",
+          "alpha",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            "a",
+            ""
+          ]
+        ],
+        "expected": [
+          "",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            "canary",
+            "cancel",
+            "candle"
+          ],
+          [
+            "can",
+            "cancel",
+            "cand"
+          ]
+        ],
+        "expected": [
+          "canary",
+          "cancel",
+          "candle"
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "aa",
+            "aaa"
+          ],
+          [
+            "a",
+            "aa",
+            "aaa",
+            "aaaa"
+          ]
+        ],
+        "expected": [
+          "a",
+          "aa",
+          "aaa",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            "build",
+            "bump",
+            "bugfix",
+            "branch"
+          ],
+          [
+            "bu",
+            "br",
+            "bui"
+          ]
+        ],
+        "expected": [
+          "bugfix",
+          "branch",
+          "build"
+        ]
+      },
+      {
+        "input": [
+          [
+            "same",
+            "same"
+          ],
+          [
+            "s",
+            "same"
+          ]
+        ],
+        "expected": [
+          "same",
+          "same"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Returning the first inserted matching command instead of the lexicographically smallest one.",
+    "Scanning all commands for every query and timing out.",
+    "Forgetting that an empty prefix should match the smallest command in the whole catalog."
+  ],
+  "id": "0175-first-command-completion",
+  "fallback_hints": [
+    "Each prefix query needs the best command below one prefix node.",
+    "Store a lexicographic best value while inserting commands into the trie.",
+    "An empty prefix can be answered from metadata stored at the root."
+  ],
+  "tags": [
+    "trie",
+    "string",
+    "prefix"
+  ],
+  "follow_up_questions": [
+    "How would you support deleting commands from the catalog?",
+    "What changes if each query asks for the first three completions?",
+    "How would uppercase letters or locale-specific ordering affect the trie metadata?"
+  ],
+  "title": "First Command Completion",
+  "starter_code": {
+    "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.best: str | None = None\n\ndef first_command_completions(commands: list[str], prefixes: list[str]) -> list[str]:\n    \"first_command_completions(['deploy', 'delete', 'debug', 'describe'], ['de', 'deb', 'des', 'x']) returns ['debug', 'debug', 'describe', ''].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "commands=[\"deploy\", \"delete\", \"debug\", \"describe\"], prefixes=[\"de\", \"deb\", \"des\", \"x\"]",
+      "output": "[\"debug\", \"debug\", \"describe\", \"\"]",
+      "explanation": "For prefix \"de\", \"debug\" is lexicographically smallest among all matching commands."
+    }
+  ],
+  "pattern_tags": [
+    "trie",
+    "lexicographic-best",
+    "prefix-query"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "0 <= len(prefixes) <= 100000",
+    "Each command and prefix contains only lowercase English letters.",
+    "The total length of all commands and prefixes is at most 300000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan the catalog per prefix",
+      "complexity": "O(number of commands * number of prefixes * average command length)",
+      "description": "Simple but too slow when the catalog and query list are both large."
+    }
+  ],
+  "description_md": "The list `commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix. Return the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
+}

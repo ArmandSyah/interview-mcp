@@ -1,0 +1,176 @@
+{
+  "canonical_solution_md": "Maintain a bounded heap containing the current best alerts. The comparison should make the weakest kept alert easy to evict, including the tie-breaker. After scanning all alerts, sort the kept candidates into final ranking order and collect their ids. This keeps memory proportional to k rather than the full stream.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              90,
+              4
+            ],
+            [
+              95,
+              2
+            ],
+            [
+              95,
+              1
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              10
+            ],
+            [
+              8,
+              3
+            ]
+          ],
+          5
+        ],
+        "expected": [
+          3,
+          10
+        ]
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              5
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              9,
+              1
+            ],
+            [
+              11,
+              4
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          4,
+          2,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              7,
+              7
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              5
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          3,
+          5
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting the whole stream after each alert.",
+    "Applying id tie-breaking only after discarding candidates.",
+    "Keeping all alerts even though only the top k candidates are needed."
+  ],
+  "id": "0008-alert-leaderboard",
+  "fallback_hints": [
+    "You do not need to keep every alert if only the top k matter.",
+    "The item easiest to discard should be at the top of the bounded structure.",
+    "Tie-breaking belongs in the comparison, not as an afterthought."
+  ],
+  "tags": [
+    "heap",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you support score updates for existing ids?",
+    "How would this work for an unbounded live stream?",
+    "What changes if ties prefer later arrival order?"
+  ],
+  "title": "Alert Leaderboard",
+  "starter_code": {
+    "python": "def top_alert_ids(alerts: list[list[int]], k: int) -> list[int]:\n    'top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "alerts=[[90,4],[95,2],[95,1]], k=2",
+      "output": "[1, 2]",
+      "explanation": "The two highest alerts both have score 95, and id 1 wins the tie."
+    }
+  ],
+  "pattern_tags": [
+    "top-k",
+    "streaming"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(alerts) <= 100000",
+    "0 <= k <= 100000 and each id is unique.",
+    "The intended approach should not require retaining more than k ranked candidates after each stream record."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Full sort",
+      "complexity": "O(n log n)",
+      "description": "May be acceptable once, but it does not show bounded top-k maintenance."
+    }
+  ],
+  "description_md": "Each entry in `alerts` gives one alert as `[score, id]`. Rank higher scores first. For equal scores, rank the smaller ID first. Return the first `k` IDs in rank order, or all IDs if fewer than `k` alerts arrive. If `k` is zero, return `[]`. Keep at most `k` ranked candidates after each alert."
+}

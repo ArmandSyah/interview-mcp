@@ -1,0 +1,160 @@
+{
+  "canonical_solution_md": "Evaluate nodes after their children so each subtree can be summarized by its minimum value, maximum value, and stable-node count. A missing child contributes no range. A real node combines its own value with the summaries from existing children to determine the full subtree range. If that range is within the limit, include the node in the count. This visits each non-missing node once and keeps only traversal state plus the tree representation.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            3
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            9,
+            4,
+            12,
+            null,
+            6,
+            null,
+            16,
+            null,
+            null,
+            5
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            4,
+            2,
+            6,
+            1,
+            3,
+            5,
+            7
+          ],
+          10
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            4,
+            2,
+            6,
+            1,
+            3,
+            5,
+            7
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            10,
+            null,
+            12
+          ],
+          2
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only the node and its immediate children instead of the entire subtree.",
+    "Treating missing children as value zero and corrupting the min or max range.",
+    "Counting a subtree as stable only when all child subtrees are stable, which is a different condition."
+  ],
+  "id": "0085-stable-subtree-ranges",
+  "fallback_hints": [
+    "A node's stability depends on the extreme values across its whole subtree.",
+    "Let each child subtree report just its minimum value, maximum value, and stable count.",
+    "After both children are summarized, the current node has enough information to decide whether it is stable."
+  ],
+  "tags": [
+    "tree",
+    "dfs",
+    "postorder"
+  ],
+  "follow_up_questions": [
+    "How would you output the roots of all stable subtrees instead of only the count?",
+    "How would you handle an arbitrary number of children per node?",
+    "What changes if node values can be updated and many stability queries follow?"
+  ],
+  "title": "Stable Subtree Ranges",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef count_stable_subtree_ranges(values: list[int | None], limit: int) -> int:\n    'count_stable_subtree_ranges([9, 4, 12, None, 6, None, 16, None, None, 5], 4) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[9, 4, 12, None, 6, None, 16, None, None, 5], limit=4",
+      "output": "5",
+      "explanation": "Leaves 5 and 16 qualify. Subtrees rooted at 6, 4, and 12 also qualify. The root spans values from 4 through 16."
+    }
+  ],
+  "pattern_tags": [
+    "subtree-aggregation",
+    "range-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) <= 200000",
+    "Each non-missing value is an integer between -1000000000 and 1000000000.",
+    "0 <= limit <= 2000000000",
+    "Every present node other than the root has a present parent."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Rescan each subtree from scratch",
+      "complexity": "O(n^2) in skewed trees",
+      "description": "Repeatedly recomputes min and max values for overlapping subtrees."
+    },
+    {
+      "name": "Check root-to-node ranges",
+      "complexity": "Incorrect",
+      "description": "A root path summary does not describe all descendants inside a node's subtree."
+    }
+  ],
+  "description_md": "The array `values` stores a binary tree with its root at index `0`. A node at index `i` has child positions `2*i + 1` and `2*i + 2`. A position outside the array or containing `None` has no node.\n\nA node's subtree includes the node and all its descendants. A node is stable when the largest and smallest values in its subtree differ by at most `limit`. Return the number of stable nodes. Every leaf counts. An empty tree gives `0`."
+}

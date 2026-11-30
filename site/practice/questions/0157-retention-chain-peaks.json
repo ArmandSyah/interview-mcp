@@ -1,0 +1,115 @@
+{
+  "id": "0157-retention-chain-peaks",
+  "title": "Retention Chain Peaks",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "deque",
+    "sliding-window",
+    "monotonic-queue",
+    "lookahead-window"
+  ],
+  "description": "The arrays `values` and `next_indices` give each node's score and next index. Start at `head` and follow next indices until -1. Ignore unreachable nodes. A node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`.",
+  "constraints": [
+    "0 <= len(values) == len(next_indices) <= 100000",
+    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "Each next_indices entry is -1 or a valid node index.",
+    "The nodes reachable from head form an acyclic singly linked chain.",
+    "0 <= lookahead <= 100000"
+  ],
+  "examples": [
+    {
+      "input": "values=[5, 1, 4, 3, 6], next_indices=[1, 2, 3, 4, -1], head=0, lookahead=2",
+      "output": "[5, 6]",
+      "explanation": "Only 5 and 6 are at least every value in their next two reachable positions."
+    }
+  ],
+  "entrypoint": "retention_chain_peaks",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head",
+      "type": "int"
+    },
+    {
+      "name": "lookahead",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef retention_chain_peaks(values: list[int], next_indices: list[int], head: int, lookahead: int) -> list[int]:\n    'retention_chain_peaks([5, 1, 4, 3, 6], [1, 2, 3, 4, -1], 0, 2) returns [5, 6].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// retention_chain_peaks(std::vector<long long>{5, 1, 4, 3, 6}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 2) returns [5, 6].\nstd::vector<long long> retention_chain_peaks(std::vector<long long> values, std::vector<long long> next_indices, long long head, long long lookahead) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// retention_chain_peaks([]int{5, 1, 4, 3, 6}, []int{1, 2, 3, 4, -1}, 0, 2) returns [5, 6].\nfunc retention_chain_peaks(values []int, next_indices []int, head int, lookahead int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // retention_chain_peaks(new long[]{5L, 1L, 4L, 3L, 6L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L) returns [5, 6].\n    public static long[] retention_chain_peaks(long[] values, long[] next_indices, long head, long lookahead) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // retention_chain_peaks(new long[]{5L, 1L, 4L, 3L, 6L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L) returns [5, 6].\n    public static long[] retention_chain_peaks(long[] values, long[] next_indices, long head, long lookahead) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// retention_chain_peaks(vec![5, 1, 4, 3, 6], vec![1, 2, 3, 4, -1], 0, 2) returns [5, 6].\nfn retention_chain_peaks(values: Vec<i64>, next_indices: Vec<i64>, head: i64, lookahead: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// retention_chain_peaks([5, 1, 4, 3, 6], [1, 2, 3, 4, -1], 0, 2) returns [5, 6].\nfunction retention_chain_peaks(values, next_indices, head, lookahead) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// retention_chain_peaks([5, 1, 4, 3, 6], [1, 2, 3, 4, -1], 0, 2) returns [5, 6].\nfunction retention_chain_peaks(values: number[], next_indices: number[], head: number, lookahead: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          1,
+          4,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        0,
+        2
+      ],
+      "expected": [
+        5,
+        6
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = retention_chain_peaks(std::vector<long long>{5, 1, 4, 3, 6}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := retention_chain_peaks([]int{5, 1, 4, 3, 6}, []int{1, 2, 3, 4, -1}, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.retention_chain_peaks(new long[]{5L, 1L, 4L, 3L, 6L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.retention_chain_peaks(new long[]{5L, 1L, 4L, 3L, 6L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = retention_chain_peaks(vec![5, 1, 4, 3, 6], vec![1, 2, 3, 4, -1], 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The chain order is the order reached from head, not the order of indices in the arrays.",
+    "A future-window maximum is enough to decide whether the current node is a peak.",
+    "Scanning from right to left lets one monotonic structure represent the next lookahead values."
+  ],
+  "followups": [
+    "How would the solution change if the input could contain a reachable cycle?",
+    "How would you emit node indices instead of values while keeping deterministic output?",
+    "What if lookahead updates arrived online after the chain was built?"
+  ]
+}

@@ -1,0 +1,21 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+!pragma layout smetana
+top to bottom direction
+rectangle "svc" as root
+rectangle "auth" as left
+rectangle "api" as right
+rectangle "#" as l1
+rectangle "#" as l2
+rectangle "#" as r1
+rectangle "#" as r2
+root --> left : left
+root --> right : right
+left --> l1
+left --> l2
+right --> r1
+right --> r2
+@enduml

@@ -1,0 +1,167 @@
+{
+  "canonical_solution_md": "Read the level-order list with a queue so that missing nodes consume their position but do not receive children. As each real node is reached, carry its vertical column and add its value to that column's running sum. Enqueue real left and right children with adjacent column numbers. Track the smallest and largest occupied columns, then emit sums in that column order. This keeps the serialized-tree rules explicit and visits each provided entry once, using space proportional to the width of the traversal and the number of occupied columns.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            null,
+            4,
+            8,
+            3,
+            2
+          ]
+        ],
+        "expected": [
+          2,
+          14,
+          4,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            -2,
+            10,
+            3,
+            6,
+            -4,
+            11
+          ]
+        ],
+        "expected": [
+          3,
+          -2,
+          10,
+          10,
+          11
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            null,
+            -4,
+            5
+          ]
+        ],
+        "expected": [
+          14,
+          -4
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            null
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            -10,
+            -20,
+            -30,
+            null,
+            5
+          ]
+        ],
+        "expected": [
+          -20,
+          -5,
+          -30
+        ]
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            null,
+            null,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          6,
+          4
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using complete-binary-tree array indices instead of queue-style decoding.",
+    "Letting children of None entries consume later values.",
+    "Returning columns in discovery order instead of sorted column order."
+  ],
+  "id": "0145-vertical-owner-loads",
+  "fallback_hints": [
+    "Read child entries only for nodes that exist. A missing node takes no child entries of its own.",
+    "Carry a column number with each real node during traversal.",
+    "After collecting sums by column, output them from the minimum column to the maximum column."
+  ],
+  "tags": [
+    "tree",
+    "breadth-first-search",
+    "hash-map"
+  ],
+  "follow_up_questions": [
+    "How would you return the values in each column instead of sums?",
+    "How would the output change if nodes in the same column had to be sorted by depth and then value?",
+    "What changes if the input is already a TreeNode root instead of a level-order list?"
+  ],
+  "title": "Vertical Owner Loads",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef vertical_owner_loads(level_order: list[int | None]) -> list[int]:\n    'vertical_owner_loads([6, None, 4, 8, 3, 2]) returns [2, 14, 4, 3].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "level_order=[6, None, 4, 8, 3, 2]",
+      "output": "[2, 14, 4, 3]",
+      "explanation": "The root is in column 0 with its right child’s left child, 8. The occupied columns from left to right sum to 2, 14, 4, and 3."
+    }
+  ],
+  "pattern_tags": [
+    "tree-traversal",
+    "coordinate-aggregation",
+    "level-order-decoding"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "The list uses queue-style level-order encoding: missing nodes do not contribute children.",
+    "Return column sums ordered from smallest column index to largest."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated column searches",
+      "complexity": "O(n * c)",
+      "description": "Scans the tree separately for each possible column instead of aggregating during one traversal."
+    }
+  ],
+  "description_md": "The entries in `level_order` describe a binary tree of loads. The first entry is the root. For each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry has no children and consumes no further entries.\n\nThe root is in column 0. Each left child is one column left of its parent, and each right child is one column right. Return the sum of loads in each occupied column, from left to right. If the list is empty or its first entry is `None`, return `[]`."
+}

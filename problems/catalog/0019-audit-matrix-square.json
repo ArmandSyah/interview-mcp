@@ -1,0 +1,192 @@
+{
+  "canonical_solution_md": "A cleared cell can be the bottom-right corner of a square. Its largest possible side length depends on the largest squares ending directly above, directly left, and diagonally above-left. If the current cell is blocked, the local square size is zero. Otherwise, the local size is one more than the smallest of those three neighboring sizes, because all three surrounding regions must support the larger square. Track the largest local size seen. The work is proportional to the number of cells, and the stored state can be reduced to one previous row plus the current row.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            []
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting total cleared cells instead of requiring a square shape.",
+    "Looking only left and up while missing the diagonal constraint.",
+    "Returning area when the prompt asks for side length."
+  ],
+  "id": "0019-audit-matrix-square",
+  "fallback_hints": [
+    "A large square ending at a cell requires support from three neighboring directions.",
+    "Blocked cells reset any square that would end there.",
+    "Measure the best square ending at each cell, then keep the largest side length encountered."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix"
+  ],
+  "follow_up_questions": [
+    "How would you output the coordinates of one largest square?",
+    "How would the solution change if the answer should be area?",
+    "How would you update the answer after a single cell changes?"
+  ],
+  "title": "Audit Matrix Square",
+  "starter_code": {
+    "python": "def largest_audit_square(matrix: list[list[int]]) -> int:\n    'largest_audit_square([[1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "matrix=[[1,0,1,1],[1,1,1,1],[1,1,1,0]]",
+      "output": "2",
+      "explanation": "There are multiple 2 by 2 all-cleared squares, but no 3 by 3 all-cleared square."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dp",
+    "local-neighborhood-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(matrix) <= 300",
+    "0 <= len(matrix[0]) <= 300 when the matrix is non-empty",
+    "All rows have the same length.",
+    "Each cell is either 0 or 1."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every square size at every cell",
+      "complexity": "O(rows * cols * min(rows, cols)^2)",
+      "description": "Repeatedly rechecks cells that dynamic programming summarizes once."
+    },
+    {
+      "name": "Largest rectangle scan",
+      "complexity": "Wrong target",
+      "description": "May find a wide rectangle that is not a square."
+    }
+  ],
+  "description_md": "Each entry in the rectangular grid `matrix` is 1 for a cleared cell or 0 for a blocked cell. Find the largest square of cleared cells whose sides follow the rows and columns. Return its side length in cells. If the grid has no cleared cell, return 0."
+}

@@ -92,9 +92,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     needsCleanup = true;
     await nsis('install');
     expect((await stat(executable)).isFile()).toBe(true);
-    app = await launch(data);
+    app = await launch(data, '', undefined, 'bundled');
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     const runtime = await app.evaluate(({ app }) => ({
       packaged: app.isPackaged,
       architecture: process.arch,
@@ -145,7 +145,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
     await nsis('install');
     expect(await readFile(join(data, 'workspace.json'))).toEqual(workspace);
     expect(await readFile(draftPath)).toEqual(draft);
-    app = await launch(data);
+    app = await launch(data, '', undefined, 'bundled');
     page = await app.firstWindow();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toHaveValue(
       notes,

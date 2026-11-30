@@ -1,0 +1,172 @@
+{
+  "canonical_solution_md": "The only milestones that can remain are an ordered sequence appearing in both tracks. Preserving the longest such shared sequence minimizes deletions because every preserved milestone avoids one deletion from each side. Use a two-dimensional dynamic program over prefixes of the two tracks. Matching final labels extend the best shared length from the smaller prefixes; nonmatching labels inherit the better shared length after dropping one side's final label from consideration. The minimum deletion count is the total number of labels minus twice the best preserved length. The full table uses product space, and it can be reduced to two rows because each state depends only on the previous row and current row prefix.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "auth",
+            "cache",
+            "db",
+            "api"
+          ],
+          [
+            "cache",
+            "auth",
+            "db",
+            "api"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "x",
+            "b",
+            "x",
+            "c"
+          ],
+          [
+            "x",
+            "a",
+            "b",
+            "c"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ],
+          [
+            "b",
+            "a",
+            "a"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "deploy",
+            "test",
+            "test",
+            "ship"
+          ],
+          [
+            "test",
+            "deploy",
+            "test",
+            "ship"
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Greedily matching the earliest equal label and losing a longer later alignment.",
+    "Treating duplicate labels as interchangeable without preserving order.",
+    "Counting deletions from only one track instead of both tracks."
+  ],
+  "id": "0070-milestone-sync-deletions",
+  "fallback_hints": [
+    "Focus on what can be kept in both tracks rather than which items to delete first.",
+    "The kept milestones must appear in the same relative order in both tracks.",
+    "Find the longest shared ordered sequence, then translate its length into total deletions."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one synchronized milestone sequence?",
+    "How would you reduce memory for very long tracks?",
+    "How would weighted deletion costs change the recurrence?"
+  ],
+  "title": "Milestone Sync Deletions",
+  "starter_code": {
+    "python": "def min_sync_deletions(track_a: list[str], track_b: list[str]) -> int:\n    \"min_sync_deletions(['auth', 'cache', 'db', 'api'], ['cache', 'auth', 'db', 'api']) returns 2.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "track_a=[\"auth\", \"cache\", \"db\", \"api\"], track_b=[\"cache\", \"auth\", \"db\", \"api\"]",
+      "output": "2",
+      "explanation": "Both teams can keep auth, db, api or cache, db, api. That preserves 3 milestones in each track and deletes 2 total milestones."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dp",
+    "sequence-alignment",
+    "longest-common-subsequence"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(track_a), len(track_b) <= 1000",
+    "Milestone labels are non-empty lowercase English strings with length at most 30.",
+    "Duplicate labels may appear in either track.",
+    "The remaining sequence may be empty."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Greedy left-to-right matching",
+      "complexity": "Incorrect",
+      "description": "Can commit to an early duplicate and miss a longer shared sequence."
+    },
+    {
+      "name": "Try every subsequence",
+      "complexity": "Exponential",
+      "description": "Directly enumerating kept sequences is too expensive for length 1000."
+    }
+  ],
+  "description_md": "The lists `track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track."
+}

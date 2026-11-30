@@ -29,7 +29,7 @@ jobs:
           SMOKE_KEY=$(docker compose -f compose.remote.yml exec -T server python -m server.auth create-key ci-smoke)
           echo "::add-mask::$SMOKE_KEY"
           export INTERVIEW_MCP_API_KEY="$SMOKE_KEY"
-          uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-problems 5
+          uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-problems 370
       - name: Container logs on failure
         if: failure()
         run: |

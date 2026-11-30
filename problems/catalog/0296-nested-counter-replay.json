@@ -1,0 +1,225 @@
+{
+  "canonical_solution_md": "Keep one delta per open transaction, along with committed and visible totals. An addition changes the visible total and either the top frame or committed state. A commit removes the top frame and folds its delta into its parent frame or committed state, leaving visibility unchanged. A rollback removes the frame and subtracts its delta from visibility, which can raise visibility when the discarded delta is negative. Update the peak after every operation because additions and rollbacks can both create it. The scan is linear and the stack size is the nesting depth.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "add"
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "rollback"
+          ],
+          [
+            0,
+            5,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "begin",
+            "add",
+            "commit",
+            "rollback"
+          ],
+          [
+            0,
+            5,
+            0,
+            4,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          9
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "commit",
+            "add"
+          ],
+          [
+            0,
+            4,
+            0,
+            2
+          ]
+        ],
+        "expected": [
+          6,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            "add"
+          ],
+          [
+            -3
+          ]
+        ],
+        "expected": [
+          -3,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "begin",
+            "add",
+            "rollback",
+            "commit"
+          ],
+          [
+            0,
+            5,
+            0,
+            -10,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "begin",
+            "add",
+            "commit",
+            "commit"
+          ],
+          [
+            0,
+            10,
+            0,
+            -20,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          -10,
+          10
+        ]
+      },
+      {
+        "input": [
+          [
+            "begin",
+            "add",
+            "rollback"
+          ],
+          [
+            0,
+            -5,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Adding a committed child delta directly to global state even when a parent transaction is still open.",
+    "Changing the visible total during commit even though the same delta remains visible.",
+    "Updating the peak only after positive additions and missing a rise caused by rolling back a negative frame."
+  ],
+  "id": "0296-nested-counter-replay",
+  "fallback_hints": [
+    "Separate what is currently visible from what has been permanently committed.",
+    "Store only the net delta owned by each open transaction frame.",
+    "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
+  ],
+  "tags": [
+    "stack",
+    "simulation",
+    "transactions"
+  ],
+  "follow_up_questions": [
+    "How would you also report the maximum nesting depth?",
+    "Which invariant relates committed state, frame deltas, and visible state?",
+    "How would the model change if commit could target a named ancestor transaction?"
+  ],
+  "title": "Nested Counter Replay",
+  "starter_code": {
+    "python": "def replay_nested_counter(operations: list[str], values: list[int]) -> list[int]:\n    \"replay_nested_counter(['begin', 'add', 'begin', 'add', 'commit', 'rollback'], [0, 5, 0, 4, 0, 0]) returns [0, 9].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=['begin','add','begin','add','commit','rollback'], values=[0,5,0,4,0,0]",
+      "output": "[0, 9]",
+      "explanation": "The nested add raises the visible total to 9. Its commit preserves that value inside the outer transaction, whose rollback later discards it."
+    }
+  ],
+  "pattern_tags": [
+    "nested-frames",
+    "commit-rollback",
+    "running-aggregate"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(operations) = len(values) <= 200000",
+    "operations[i] is one of begin, add, commit, or rollback",
+    "The operation sequence is valid: every close matches an open transaction and no transaction remains open at the end",
+    "-1000000000 <= values[i] <= 1000000000, and totals fit in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recompute visibility from every frame",
+      "complexity": "O(n d) in nesting depth d",
+      "description": "Summing the whole stack after each operation repeats work already represented by a running visible total."
+    }
+  ],
+  "description_md": "Start with a counter of 0. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter. Other operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits. Adds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends. Return `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum."
+}

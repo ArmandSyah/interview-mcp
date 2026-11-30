@@ -1,0 +1,93 @@
+{
+  "id": "0194-search-ordered-subtree-size",
+  "title": "Search Ordered Subtree Size",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "binary-tree",
+    "depth-first-search",
+    "tree-dp",
+    "postorder",
+    "range-validation"
+  ],
+  "description": "The list `level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`. A `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a search-ordered subtree, all left descendants have smaller values and all right descendants have larger values. Return the number of nodes in the largest such subtree. An empty tree gives 0.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each non-None value is an integer between -1000000000 and 1000000000.",
+    "Child positions beneath a None parent are ignored.",
+    "Duplicate values are not allowed within a search-ordered subtree boundary because ordering is strict."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[12, 7, 19, 4, 9, 11, 24]",
+      "output": "3",
+      "explanation": "The subtrees rooted at 7 and 19 each have three correctly ordered nodes. The root fails because 11 lies to its right."
+    }
+  ],
+  "entrypoint": "largest_search_ordered_subtree",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef largest_search_ordered_subtree(level_order: list[int | None]) -> int:\n    'largest_search_ordered_subtree([12, 7, 19, 4, 9, 11, 24]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// largest_search_ordered_subtree(std::vector<std::optional<long long>>{12, 7, 19, 4, 9, 11, 24}) returns 3.\nlong long largest_search_ordered_subtree(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// largest_search_ordered_subtree([]*int{func() *int { v := 12; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 19; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), func() *int { v := 11; return &v }(), func() *int { v := 24; return &v }()}) returns 3.\nfunc largest_search_ordered_subtree(level_order []*int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // largest_search_ordered_subtree(new Long[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}) returns 3.\n    public static long largest_search_ordered_subtree(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // largest_search_ordered_subtree(new long?[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}) returns 3.\n    public static long largest_search_ordered_subtree(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// largest_search_ordered_subtree(vec![Some(12), Some(7), Some(19), Some(4), Some(9), Some(11), Some(24)]) returns 3.\nfn largest_search_ordered_subtree(level_order: Vec<Option<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// largest_search_ordered_subtree([12, 7, 19, 4, 9, 11, 24]) returns 3.\nfunction largest_search_ordered_subtree(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// largest_search_ordered_subtree([12, 7, 19, 4, 9, 11, 24]) returns 3.\nfunction largest_search_ordered_subtree(level_order: (number | null)[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          12,
+          7,
+          19,
+          4,
+          9,
+          11,
+          24
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_search_ordered_subtree(std::vector<std::optional<long long>>{12, 7, 19, 4, 9, 11, 24});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := largest_search_ordered_subtree([]*int{func() *int { v := 12; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 19; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), func() *int { v := 11; return &v }(), func() *int { v := 24; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_search_ordered_subtree(new Long[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_search_ordered_subtree(new long?[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = largest_search_ordered_subtree(vec![Some(12), Some(7), Some(19), Some(4), Some(9), Some(11), Some(24)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A subtree decision needs information from both children before the parent can be judged.",
+    "Value ranges are enough to decide whether a valid child subtree fits under its parent.",
+    "Track the best valid size seen below a node even when the node itself is not valid."
+  ],
+  "followups": [
+    "How would you adapt the function if duplicate values were allowed on only one side?",
+    "How would the approach change if the input arrived as linked TreeNode objects?",
+    "Can the tree-building step be avoided with an index-based traversal over the sparse list?"
+  ]
+}

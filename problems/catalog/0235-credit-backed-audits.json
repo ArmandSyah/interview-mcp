@@ -1,0 +1,145 @@
+{
+  "canonical_solution_md": "The key state is how many credits remain after each prefix of audit items. From any reachable balance, paying the current cost increases the balance by one and adds that cost, while spending a credit decreases the balance by one with no additional payment. Keeping only the cheapest cost per balance after each prefix is enough because future choices depend on balance, not the exact history. The minimum over all reachable final balances is the answer. Runtime is quadratic in the number of items and extra space is linear after rolling the state array.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3,
+            2,
+            10
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5,
+            100
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            100,
+            1
+          ]
+        ],
+        "expected": 100
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            1,
+            8
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            4,
+            9,
+            2,
+            9,
+            1
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            0,
+            10,
+            0,
+            10
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7,
+            2,
+            6,
+            3
+          ]
+        ],
+        "expected": 9
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Always spending a credit as soon as one is available, which can waste credits on cheap items.",
+    "Tracking only whether any credit exists instead of the exact balance.",
+    "Requiring all credits to be spent by the end even though unused credits are allowed."
+  ],
+  "id": "0235-credit-backed-audits",
+  "fallback_hints": [
+    "A cheap item early can be worth paying for because it may unlock a free expensive item later.",
+    "The future only needs to know how many credits you have, not which earlier items created them.",
+    "Keep the best known payment total for each possible credit balance after each processed prefix."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the state change if paying an item earned two credits instead of one?",
+    "Can the constraints be raised if costs are small and many balances are unreachable?",
+    "What greedy strategies look tempting, and which test case breaks each one?"
+  ],
+  "title": "Credit Backed Audits",
+  "starter_code": {
+    "python": "def min_credit_backed_audit_cost(costs: list[int]) -> int:\n    'min_credit_backed_audit_cost([3, 2, 10]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "costs=[3, 2, 10]",
+      "output": "5",
+      "explanation": "Pay 3 and 2 to earn two credits. Spend one credit on the item costing 10. The unused credit has no effect on the payment."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "balance-state",
+    "min-cost"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(costs) <= 500",
+    "0 <= costs[i] <= 1000000",
+    "You can spend an earned credit only on a later item.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Greedy free-when-possible",
+      "complexity": "O(n)",
+      "description": "Fast but wrong because it can spend credits on low-cost items before a costly item appears."
+    }
+  ],
+  "description_md": "The list `costs` gives the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit. Any credits left after the final item have no value. An empty list costs `0`."
+}

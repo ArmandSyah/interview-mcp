@@ -1,0 +1,146 @@
+{
+  "canonical_solution_md": "Use a postorder traversal so child subtree sums are known before evaluating their parent. Each missing child contributes sum zero. For a real node, compare the two child sums, count the node when they match, then pass the combined subtree sum upward. This visits each reachable node once and avoids repeated descendant scans. The time is linear in the tree size, and the extra space follows the recursion depth or an equivalent explicit traversal stack.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            3,
+            3,
+            1,
+            2,
+            2,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            null
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            -1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            4,
+            2,
+            2,
+            null,
+            1,
+            1,
+            null
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            5,
+            5,
+            3,
+            2,
+            2,
+            3
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            0,
+            -1,
+            -1
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing only immediate child values instead of full subtree sums.",
+    "Forgetting that leaves count because both child subtree sums are zero.",
+    "Recomputing subtree sums from scratch at every node."
+  ],
+  "id": "0024-balanced-load-subtrees",
+  "fallback_hints": [
+    "A node cannot be evaluated until both child subtree sums are known.",
+    "Missing children contribute zero to their parent comparison.",
+    "Think bottom-up: compute each subtree sum once and count balanced nodes during that same pass."
+  ],
+  "tags": [
+    "tree",
+    "depth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would you also output the largest balanced subtree size?",
+    "How would an iterative traversal avoid recursion-depth limits?",
+    "What changes if balance means absolute difference at most k?"
+  ],
+  "title": "Balanced Load Subtrees",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_balanced_load_subtrees(tree: list[int | None]) -> int:\n    'count_balanced_load_subtrees([5, 3, 3, 1, 2, 2, 1]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "tree=[5,3,3,1,2,2,1]",
+      "output": "5",
+      "explanation": "The four leaves are balanced, and the root has equal left and right subtree sums."
+    }
+  ],
+  "pattern_tags": [
+    "postorder-aggregation",
+    "subtree-sum"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(tree) <= 200000",
+    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "Non-missing nodes only appear in positions reachable from a non-missing root.",
+    "The answer counts nodes, not subtree roots with distinct sums."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recompute sums at every node",
+      "complexity": "O(n^2) in skewed trees",
+      "description": "Correct but repeatedly scans the same descendants."
+    },
+    {
+      "name": "Compare direct children only",
+      "complexity": "Incorrect",
+      "description": "Misses deeper load contributions inside each subtree."
+    }
+  ],
+  "description_md": "The list `tree` describes a binary tree. The root occupies index 0. The children of index `i` occupy indices `2*i+1` and `2*i+2` when present. An entry of `None` or an index beyond the list means that the node is absent. Each present node has an integer load.\n\nFor each present node, compare the total loads of its left and right subtrees. An absent subtree has total load 0. Return the number of nodes with equal totals. Every leaf counts. An empty tree gives 0."
+}

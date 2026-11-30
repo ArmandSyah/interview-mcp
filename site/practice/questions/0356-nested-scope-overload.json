@@ -1,0 +1,116 @@
+{
+  "id": "0356-nested-scope-overload",
+  "title": "Nested Scope Overload",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "prefix-sum",
+    "simulation",
+    "running-minimum",
+    "nested-scopes"
+  ],
+  "description": "Read the pairs in `operations` in order. The pair `['open', capacity]` opens a new scope with zero load. The pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1.",
+  "constraints": [
+    "1 <= operations.length <= 200000",
+    "Each kind is open, load, or close. Capacities range from 0 through 10^18. Load amounts range from 1 through 10^9.",
+    "The operations form a valid nesting sequence, every load has an active scope, and every opened scope is eventually closed",
+    "The sum of all load amounts fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "operations=[['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]",
+      "output": "5",
+      "explanation": "The outer scope has accumulated 11 units at operation 5. The nested scope closed after accumulating only 3."
+    }
+  ],
+  "entrypoint": "first_overloaded_scope",
+  "params": [
+    {
+      "name": "operations",
+      "type": "list[list[object]]"
+    }
+  ],
+  "returns": "int",
+  "bigintParameters": [
+    0
+  ],
+  "starters": {
+    "python": "def first_overloaded_scope(operations: list[list[object]]) -> int:\n    \"first_overloaded_scope([['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]) returns 5.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <variant>\n\n// first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 3LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}}) returns 5.\nlong long first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>> operations) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_overloaded_scope([][]interface{}{[]interface{}{\"open\", 10}, []interface{}{\"load\", 4}, []interface{}{\"open\", 5}, []interface{}{\"load\", 3}, []interface{}{\"close\", 0}, []interface{}{\"load\", 4}, []interface{}{\"close\", 0}}) returns 5.\nfunc first_overloaded_scope(operations [][]interface{}) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_overloaded_scope(new Object[][]{new Object[]{\"open\", 10L}, new Object[]{\"load\", 4L}, new Object[]{\"open\", 5L}, new Object[]{\"load\", 3L}, new Object[]{\"close\", 0L}, new Object[]{\"load\", 4L}, new Object[]{\"close\", 0L}}) returns 5.\n    public static long first_overloaded_scope(Object[][] operations) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_overloaded_scope(new object[][]{new object[]{\"open\", 10L}, new object[]{\"load\", 4L}, new object[]{\"open\", 5L}, new object[]{\"load\", 3L}, new object[]{\"close\", 0L}, new object[]{\"load\", 4L}, new object[]{\"close\", 0L}}) returns 5.\n    public static long first_overloaded_scope(object[][] operations) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "#[derive(Clone, Debug, PartialEq)]\nenum Value { Integer(i64), Text(String) }\n\n// first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(10)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(3)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]) returns 5.\nfn first_overloaded_scope(operations: Vec<Vec<Value>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_overloaded_scope([[\"open\", 10n], [\"load\", 4n], [\"open\", 5n], [\"load\", 3n], [\"close\", 0n], [\"load\", 4n], [\"close\", 0n]]) returns 5.\nfunction first_overloaded_scope(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_overloaded_scope([[\"open\", 10n], [\"load\", 4n], [\"open\", 5n], [\"load\", 3n], [\"close\", 0n], [\"load\", 4n], [\"close\", 0n]]) returns 5.\nfunction first_overloaded_scope(operations: (bigint | string)[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "open",
+            10
+          ],
+          [
+            "load",
+            4
+          ],
+          [
+            "open",
+            5
+          ],
+          [
+            "load",
+            3
+          ],
+          [
+            "close",
+            0
+          ],
+          [
+            "load",
+            4
+          ],
+          [
+            "close",
+            0
+          ]
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 3LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_overloaded_scope([][]interface{}{[]interface{}{\"open\", 10}, []interface{}{\"load\", 4}, []interface{}{\"open\", 5}, []interface{}{\"load\", 3}, []interface{}{\"close\", 0}, []interface{}{\"load\", 4}, []interface{}{\"close\", 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_overloaded_scope(new Object[][]{new Object[]{\"open\", 10L}, new Object[]{\"load\", 4L}, new Object[]{\"open\", 5L}, new Object[]{\"load\", 3L}, new Object[]{\"close\", 0L}, new Object[]{\"load\", 4L}, new Object[]{\"close\", 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_overloaded_scope(new object[][]{new object[]{\"open\", 10L}, new object[]{\"load\", 4L}, new object[]{\"open\", 5L}, new object[]{\"load\", 3L}, new object[]{\"close\", 0L}, new object[]{\"load\", 4L}, new object[]{\"close\", 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(10)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(3)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Treat the total load seen so far as one global quantity, even though scopes open at different times.",
+    "Rewrite each capacity as an absolute cumulative-load threshold at the moment its scope opens.",
+    "Augment each stack entry with the smallest threshold among all scopes active at that depth."
+  ],
+  "followups": [
+    "How would the design change if negative load adjustments were allowed?",
+    "How could the operation index and the identity of the overloaded scope both be reported?",
+    "What numeric type is needed when capacities and cumulative loads approach their limits?"
+  ]
+}

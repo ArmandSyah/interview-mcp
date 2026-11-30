@@ -1,0 +1,137 @@
+{
+  "canonical_solution_md": "At index i, the count of positive ids missing before issued[i] is issued[i] minus i minus one. This count is monotonic across the sorted list, so binary search can find the first issued id with at least k missing values before it. If no such issued id exists, the answer lies beyond the final issued id and can be computed by adding the remaining missing count. Otherwise, the target lies before that boundary; arithmetic using the boundary index gives the kth missing positive id directly. The runtime is logarithmic and extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            4,
+            5,
+            9
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            5,
+            6
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            100
+          ],
+          99
+        ],
+        "expected": 99
+      },
+      {
+        "input": [
+          [
+            2
+          ],
+          2
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Scanning one integer at a time, which fails when k is very large.",
+    "Forgetting that missing ids before the first issued id count from 1.",
+    "Mishandling the case where the kth missing id is larger than every issued id."
+  ],
+  "id": "0222-missing-badge-rank",
+  "fallback_hints": [
+    "Ask how many positive ids are missing before a particular issued position.",
+    "That missing-count value only moves upward as the index moves right.",
+    "Once you find the first position with enough missing ids before it, convert the index and k into the id value."
+  ],
+  "tags": [
+    "array",
+    "binary-search"
+  ],
+  "follow_up_questions": [
+    "How would the method change if issued could contain duplicates?",
+    "How would you answer many k queries against the same issued list?",
+    "What if badge ids could start from zero instead of one?"
+  ],
+  "title": "Missing Badge Rank",
+  "starter_code": {
+    "python": "def kth_missing_badge_id(issued: list[int], k: int) -> int:\n    'kth_missing_badge_id([2, 4, 5, 9], 3) returns 6.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "issued=[2, 4, 5, 9], k=3",
+      "output": "6",
+      "explanation": "The missing positive ids begin 1, 3, 6, 7, 8, so the third missing id is 6."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search",
+    "missing-count-prefix",
+    "monotonic-index"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(issued) <= 100000",
+    "issued is strictly increasing and contains only positive integers.",
+    "1 <= k <= 1000000000",
+    "Each issued id is at most 1000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Generate missing ids in order",
+      "complexity": "O(k + n)",
+      "description": "Simple but too slow when k is far beyond the issued list."
+    }
+  ],
+  "description_md": "The sorted list `issued` contains distinct positive badge IDs already in use. Missing IDs are positive integers absent from that list, including IDs beyond its final entry.\n\nReturn the `k`th missing ID in increasing order, counting from one. If `issued` is empty, return `k`."
+}

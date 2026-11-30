@@ -56,6 +56,19 @@ test('development server: coding, local whiteboard fonts, and saved design notes
       .first()
       .click();
     await expect(page.getByTestId('design-canvas').locator('.excalidraw')).toBeVisible();
+    await page.getByTestId('toolbar-text').locator('..').click();
+    await page.locator('canvas.excalidraw__canvas.interactive').click();
+    const label = page.locator('textarea.excalidraw-wysiwyg');
+    await label.fill('Cache');
+    const loadedFont = await label.evaluate(async (element) => {
+      const style = getComputedStyle(element);
+      const faces = await document.fonts.load(style.fontSize + ' ' + style.fontFamily, 'Cache');
+      return faces.some(
+        (face) => /Excalifont|Virgil/.test(face.family) && face.status === 'loaded',
+      );
+    });
+    expect(loadedFont, 'The whiteboard label uses a bundled handwriting font').toBe(true);
+    await label.press('Escape');
     await page.getByRole('button', { name: '+ Client', exact: true }).click();
     await page
       .getByLabel('Requirements', { exact: true })
@@ -71,13 +84,6 @@ test('development server: coding, local whiteboard fonts, and saved design notes
         return draft.notes.requirements;
       })
       .toBe('Development draft must stay local.');
-    const fonts = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.fonts]
-        .filter((font) => font.status === 'loaded')
-        .map((font) => font.family);
-    });
-    expect(fonts.some((font) => /Excalifont|Virgil/.test(font))).toBe(true);
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   } finally {

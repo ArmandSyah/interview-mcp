@@ -1,0 +1,140 @@
+{
+  "canonical_solution_md": "Sort the scores so any group made equal to a chosen score can use a contiguous block ending at that score. Maintain a window sum and compare it with the cost required to raise every value in the window to the rightmost value. If the required credits exceed the budget, move the left boundary until the window is affordable again. The best affordable window length is the answer. Sorting dominates the running time.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            3,
+            8,
+            6
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            10,
+            10
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            9,
+            10
+          ],
+          3
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to decrease large scores, which the operation does not allow.",
+    "Considering non-contiguous groups after sorting even though any skipped smaller value would only make the group easier.",
+    "Recomputing each window cost from scratch and exceeding the time limit."
+  ],
+  "id": "0180-normalization-credit-window",
+  "fallback_hints": [
+    "After sorting, it is enough to consider making a group equal to the largest value inside that group.",
+    "The cost of a window can be computed from its sum and its rightmost value.",
+    "When a window is too expensive, shrinking from the left is the only direction that can reduce its cost without changing the target value."
+  ],
+  "tags": [
+    "sliding-window",
+    "sorting",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if decreases were allowed too?",
+    "Can this be solved with binary search on the answer instead of a direct window scan?",
+    "What changes if each score has a different cost per increment?"
+  ],
+  "title": "Normalization Credit Window",
+  "starter_code": {
+    "python": "def max_normalized_scores(scores: list[int], credits: int) -> int:\n    'max_normalized_scores([6, 3, 8, 6], 4) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[6, 3, 8, 6], credits=4",
+      "output": "3",
+      "explanation": "Raise 3 to 6 for three credits. The two existing sixes give three equal entries."
+    },
+    {
+      "input": "scores=[2, 7, 11, 15], credits=3",
+      "output": "1",
+      "explanation": "Every pair differs by at least four points. Three credits cannot make two scores equal."
+    }
+  ],
+  "pattern_tags": [
+    "sorted-window",
+    "increment-budget",
+    "window-cost"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(scores) <= 100000",
+    "1 <= scores[i] <= 1000000000",
+    "0 <= credits <= 1000000000",
+    "Only score increases are allowed."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Score each possible target",
+      "complexity": "At least quadratic work for repeated scans",
+      "description": "Try every target score and scan all values to compute the cost. This is quadratic."
+    },
+    {
+      "name": "Apply credits one at a time",
+      "complexity": "Up to one heap update per credit",
+      "description": "Use a heap to repeatedly raise the smallest score. That simulates too many individual credit operations."
+    }
+  ],
+  "description_md": "Each entry in `scores` gives one starting score. Spending one credit increases one score by one. You may spend at most `credits` credits in total. Return the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
+}

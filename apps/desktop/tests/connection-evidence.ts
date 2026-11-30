@@ -13,6 +13,7 @@ type EvidenceProcess = NodeJS.Process & {
 export function captureConnectionEvidence(
   { app, BrowserWindow }: Pick<typeof import('electron'), 'app' | 'BrowserWindow'>,
   runtime: NodeJS.Process = process,
+  logger: Pick<Console, 'error'> = console,
 ) {
   const host = runtime as EvidenceProcess;
   if (host.workbenchConnectionEvidence) throw new Error('Connection observer already installed');
@@ -35,6 +36,37 @@ export function captureConnectionEvidence(
       ...values,
     });
   }
+  // Electron's protocol adapter reports handler exceptions to the main console before returning -9.
+  const originalError = logger.error;
+  const errorTypes = [
+    'Error',
+    'TypeError',
+    'RangeError',
+    'URIError',
+    'SyntaxError',
+    'ReferenceError',
+  ];
+  const errorCodes = [
+    'ENOENT',
+    'EACCES',
+    'EPERM',
+    'EIO',
+    'EMFILE',
+    'ERR_INVALID_STATE',
+    'ERR_INVALID_ARG_TYPE',
+    'ERR_INVALID_ARG_VALUE',
+  ];
+  logger.error = function (...args) {
+    const error = args[0];
+    if (error instanceof Error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      record('startup-main-error', {
+        type: errorTypes.includes(error.name) ? error.name : 'OtherError',
+        ...(typeof code === 'string' && errorCodes.includes(code) ? { code } : {}),
+      });
+    }
+    return originalError.apply(this, args);
+  };
   function observe(child: ChildProcess, existing: boolean, spawnStartedMs?: number) {
     if (seen.has(child)) return;
     const command = path.basename(child.spawnfile || '').toLowerCase();
@@ -160,6 +192,7 @@ export function captureConnectionEvidence(
         const event = args[0] as { type?: unknown; snapshot?: Record<string, unknown> } | null;
         const snapshot = event?.type === 'snapshot' ? event.snapshot : undefined;
         if (snapshot) {
+          logger.error = originalError;
           const connection = ['connecting', 'connected', 'disconnected'].includes(
             String(snapshot.connection),
           )

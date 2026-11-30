@@ -1,0 +1,208 @@
+{
+  "canonical_solution_md": "Use a sliding window because costs are nonnegative and adding a new right endpoint can only increase total cost and possibly distinct-label count. Track the current cost sum plus a frequency table of labels. Whenever either limit is exceeded, advance the left boundary until both limits hold again. At that moment the current span is the longest valid span ending at the current right boundary, so updating the best length is sound. Each position enters and leaves the window at most once, giving linear runtime and space bounded by the number of labels in the current window.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "b",
+            "b"
+          ],
+          [
+            2,
+            1,
+            2,
+            3,
+            1,
+            1
+          ],
+          2,
+          6
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "x",
+            "x",
+            "y",
+            "y",
+            "y"
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            3
+          ],
+          1,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            5,
+            1
+          ],
+          2,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          [],
+          0,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          0,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "a"
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          4,
+          10
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "b",
+            "c",
+            "b"
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          2,
+          6
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "b",
+            "a",
+            "b"
+          ],
+          [
+            4,
+            1,
+            1,
+            4,
+            1
+          ],
+          2,
+          6
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Shrinking only for the budget and forgetting the distinct-label limit.",
+    "Leaving zero-count labels in the frequency map.",
+    "Assuming at least one item must be selected even when every single cost is too high."
+  ],
+  "id": "0197-budgeted-noise-stretch",
+  "fallback_hints": [
+    "The nonnegative costs make the window shrink direction predictable after a violation.",
+    "Track both total cost and label frequencies, and shrink until both constraints are valid.",
+    "After repairing the window for a right endpoint, its current length is safe to compare with the best."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "sliding-window"
+  ],
+  "follow_up_questions": [
+    "What changes if costs may be negative?",
+    "How would you also report the earliest longest stretch?",
+    "How would the approach change if max_distinct were replaced by per-label quotas?"
+  ],
+  "title": "Budgeted Noise Stretch",
+  "starter_code": {
+    "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=[\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], costs=[2, 1, 2, 3, 1, 1], max_distinct=2, budget=6",
+      "output": "3",
+      "explanation": "Both [\"a\", \"b\", \"a\"] and [\"c\", \"b\", \"b\"] satisfy the limits with length 3."
+    }
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "frequency-map",
+    "dual-invariant"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(labels) == len(costs) <= 100000",
+    "0 <= costs[i] <= 1000000",
+    "0 <= max_distinct <= len(labels)",
+    "0 <= budget <= 1000000000000",
+    "Each label is a non-empty lowercase string."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every window",
+      "complexity": "O(n^2)",
+      "description": "Scans many overlapping stretches and ignores the monotonic repair property."
+    }
+  ],
+  "description_md": "At each event index, `labels` gives the label and `costs` gives its noise cost. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`. Return the greatest number of events you can choose. If no nonempty run qualifies, return 0."
+}

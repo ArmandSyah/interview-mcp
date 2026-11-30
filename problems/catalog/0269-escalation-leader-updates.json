@@ -1,0 +1,356 @@
+{
+  "canonical_solution_md": "Keep the currently active priority of each id in a map and push every set operation into a heap ordered by descending priority and then ascending id. Updates and cancellations may leave obsolete entries in the heap. Before reporting a leader, repeatedly inspect the top entry and discard it when the map no longer contains that id with the same priority. The first surviving entry is exactly the current leader because every better-ranked entry has been examined and proven stale. Each heap entry is inserted and removed at most once, so q operations take O(q log q) time and O(q) space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "set",
+              4,
+              10
+            ],
+            [
+              "set",
+              2,
+              10
+            ],
+            [
+              "set",
+              4,
+              12
+            ],
+            [
+              "cancel",
+              4
+            ],
+            [
+              "cancel",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            4,
+            10
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              1,
+              100
+            ],
+            [
+              "set",
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            100
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              1,
+              5
+            ],
+            [
+              "set",
+              2,
+              7
+            ],
+            [
+              "set",
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "cancel",
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              3,
+              -5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            -5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              8,
+              4
+            ],
+            [
+              "set",
+              3,
+              4
+            ],
+            [
+              "cancel",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            8,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              1,
+              9
+            ],
+            [
+              "cancel",
+              1
+            ],
+            [
+              "set",
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            9
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              5,
+              6
+            ],
+            [
+              "set",
+              5,
+              6
+            ],
+            [
+              "cancel",
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              0,
+              0
+            ],
+            [
+              "set",
+              2,
+              -1
+            ],
+            [
+              "cancel",
+              0
+            ],
+            [
+              "cancel",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Leaving an old larger priority at the top after the same id is updated downward.",
+    "Breaking equal-priority ties by larger id or by insertion time.",
+    "Using [-1,-1] for an active record merely because its priority is negative.",
+    "Attempting linear-time removal from the middle of the heap on every update."
+  ],
+  "id": "0269-escalation-leader-updates",
+  "fallback_hints": [
+    "A standard heap does not need to delete an updated id immediately if stale entries can be recognized later.",
+    "Store the authoritative active priority separately from the heap.",
+    "Before each report, discard top entries whose id is inactive or whose stored priority is no longer current."
+  ],
+  "tags": [
+    "heap",
+    "hash-map",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you report the top k active ids after each operation?",
+    "What changes if several identical operations must be processed concurrently?",
+    "How could periodic heap compaction control memory in a long-lived service?"
+  ],
+  "title": "Escalation Leader Updates",
+  "starter_code": {
+    "python": "def escalation_leader_updates(operations: list[list[int | str]]) -> list[list[int]]:\n    \"escalation_leader_updates([['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]",
+      "output": "[[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]]",
+      "explanation": "ID 2 wins the priority tie after the second operation. ID 4 then takes the lead with priority 12. The two cancellations leave no active ID."
+    }
+  ],
+  "pattern_tags": [
+    "lazy-invalidation",
+    "mutable-priority",
+    "deterministic-tie"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(operations) <= 200000",
+    "Each operation is either ['set', id, priority] or ['cancel', id].",
+    "0 <= id <= 1000000000 and -1000000000 <= priority <= 1000000000.",
+    "A set operation replaces any earlier active priority for the same id.",
+    "Canceling an inactive id does not change the active set."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan all active ids after every operation",
+      "complexity": "O(q squared) in the worst case",
+      "description": "Ignores that only updates and stale leaders require heap work."
+    }
+  ],
+  "description_md": "Initially, no escalation ID is active. Process `operations` in order. `['set', id, priority]` activates the ID with the given priority, replacing its previous priority if active. `['cancel', id]` removes the ID if active. Canceling an inactive ID has no effect.\n\nReturn the leader after every operation as `[id, priority]`. The leader has the largest active priority, with the smallest ID first on a tie. Use `[-1, -1]` when no ID is active. An empty operation list gives `[]`."
+}

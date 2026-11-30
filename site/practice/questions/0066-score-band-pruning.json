@@ -1,0 +1,95 @@
+{
+  "id": "0066-score-band-pruning",
+  "title": "Score Band Pruning",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sorting",
+    "two-pointers",
+    "sort-and-scan",
+    "longest-feasible-window"
+  ],
+  "description": "The list `scores` gives one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "0 <= limit <= 2000000000",
+    "You can keep items from any positions in the list."
+  ],
+  "examples": [
+    {
+      "input": "scores=[8, 1, 5, 3, 6], limit=3",
+      "output": "2",
+      "explanation": "After sorting, scores 3, 5, and 6 fit within a band of width 3. Keeping 3 items is best, so 2 removals are needed."
+    }
+  ],
+  "entrypoint": "min_score_band_removals",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "limit",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_score_band_removals(scores: list[int], limit: int) -> int:\n    'min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_score_band_removals(std::vector<long long>{8, 1, 5, 3, 6}, 3) returns 2.\nlong long min_score_band_removals(std::vector<long long> scores, long long limit) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_score_band_removals([]int{8, 1, 5, 3, 6}, 3) returns 2.\nfunc min_score_band_removals(scores []int, limit int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L) returns 2.\n    public static long min_score_band_removals(long[] scores, long limit) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L) returns 2.\n    public static long min_score_band_removals(long[] scores, long limit) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_score_band_removals(vec![8, 1, 5, 3, 6], 3) returns 2.\nfn min_score_band_removals(scores: Vec<i64>, limit: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.\nfunction min_score_band_removals(scores, limit) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.\nfunction min_score_band_removals(scores: number[], limit: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          8,
+          1,
+          5,
+          3,
+          6
+        ],
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_score_band_removals(std::vector<long long>{8, 1, 5, 3, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_score_band_removals([]int{8, 1, 5, 3, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_score_band_removals(vec![8, 1, 5, 3, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The order of the original scores is not important after you decide which values remain.",
+    "After sorting, any valid kept set can be viewed as one contiguous value band.",
+    "Keep the widest sorted band whose largest and smallest values differ by at most the limit."
+  ],
+  "followups": [
+    "How would the approach change if the original order had to be preserved?",
+    "How would you handle many queries with different limits over the same score list?",
+    "How would you also output one set of kept item indices?"
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "canonical_solution_md": "For each cell, compute how many consecutive ready cells extend through that cell from the left, right, top, and bottom. The score at a center is the smallest of those four directional counts, because a cross is limited by its shortest arm. Scanning the matrix a constant number of times yields linear work in the number of cells.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting diagonal cells as part of the cross.",
+    "Reporting arm length excluding the center instead of the defined score.",
+    "Treating an all-blocked grid as score 1."
+  ],
+  "id": "0124-audit-cross-score",
+  "fallback_hints": [
+    "A center is only as strong as its shortest direction.",
+    "Directional run lengths can be built with simple passes over rows and columns.",
+    "Blocked cells reset the run length in every direction that crosses them."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix"
+  ],
+  "follow_up_questions": [
+    "How would you reduce memory while preserving the same result?",
+    "What changes if blocked cells arrive as updates after preprocessing?",
+    "How would you find all centers with the maximum score?"
+  ],
+  "title": "Audit Cross Score",
+  "starter_code": {
+    "python": "def largest_audit_cross(grid: list[list[int]]) -> int:\n    'largest_audit_cross([[1, 1, 1], [1, 1, 1], [1, 1, 1]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
+      "output": "2",
+      "explanation": "The center cell has one ready cell in each direction. Its score is 1 + 1 = 2."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dp",
+    "directional-counts",
+    "grid"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= number of rows <= 500",
+    "0 <= number of columns <= 500",
+    "Every row has the same number of columns.",
+    "Each grid value is either 0 or 1."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Expand from every center",
+      "complexity": "O(m n min(m, n))",
+      "description": "Checking arms one step at a time repeats local information that directional counts can cache."
+    }
+  ],
+  "description_md": "In the rectangular `grid`, 1 marks a ready cell and 0 marks a blocked cell. A cross has a ready center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be ready. The score is one plus the length of one arm. A ready cell alone scores 1. Return the highest score, or `0` if the grid has no ready cells."
+}

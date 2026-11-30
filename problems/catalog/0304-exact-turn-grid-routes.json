@@ -1,0 +1,219 @@
+{
+  "canonical_solution_md": "Use dynamic programming states indexed by cell, exact turns used, and last movement direction. A transition from the same direction preserves the turn count, while a transition from the other direction increases it by one. Seed the first reachable cells along the top row and left column as zero-turn paths with their natural direction, while treating the single-cell grid as its own base case. Blocked cells contribute no states. The destination states from both directions at the requested turn count are combined modulo the fixed prime. The time cost is proportional to rows times columns times the requested turn bound, with the same asymptotic state size or a row-compressed variant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0
+            ]
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          1
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting the first move as a turn.",
+    "Initializing the start cell with both directions and thereby double-counting later routes.",
+    "Allowing a blocked endpoint or blocked interior cell to propagate states."
+  ],
+  "id": "0304-exact-turn-grid-routes",
+  "fallback_hints": [
+    "Knowing only the cell and number of turns does not reveal whether the next move creates another turn.",
+    "Track separate path counts according to whether the most recent move was right or down.",
+    "Continuing in the same direction adds no turn. Changing direction adds one. A straight path along the first row or column has zero turns."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix",
+    "path-counting"
+  ],
+  "follow_up_questions": [
+    "How can the memory usage be reduced to one grid row?",
+    "How would the state change when diagonal moves are also allowed?",
+    "Can an early bound on the maximum possible turns skip unnecessary state layers?"
+  ],
+  "title": "Exact-Turn Grid Routes",
+  "starter_code": {
+    "python": "def count_exact_turn_routes(grid: list[list[int]], turns: int) -> int:\n    'count_exact_turn_routes([[0, 0, 0], [0, 0, 0], [0, 0, 0]], 2) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[0,0,0],[0,0,0],[0,0,0]], turns=2",
+      "output": "2",
+      "explanation": "Two routes change direction twice. One goes right, down, down, right. The other goes down, right, right, down."
+    }
+  ],
+  "pattern_tags": [
+    "direction-state",
+    "exact-budget",
+    "blocked-grid"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(grid), len(grid[0]) <= 70",
+    "Every grid row has the same length and each cell is 0 or 1",
+    "0 <= turns <= 100",
+    "The result is computed modulo 1_000_000_007"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every monotone route",
+      "complexity": "Exponential in rows plus columns",
+      "description": "Generating complete move strings explores many paths that share the same cell, direction, and turn count."
+    }
+  ],
+  "description_md": "In `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down per step through open cells. A turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn. Return the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route."
+}

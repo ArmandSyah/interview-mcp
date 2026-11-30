@@ -1,0 +1,92 @@
+{
+  "id": "0320-integer-checkpoint-gap-fill",
+  "title": "Integer Checkpoint Gap Fill",
+  "difficulty": "Medium",
+  "topics": [
+    "binary-search",
+    "greedy",
+    "sorting",
+    "monotone-feasibility",
+    "integer-gap-splitting"
+  ],
+  "description": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions. Return the smallest possible largest gap. You may leave additions unused, including when every gap already equals 1.",
+  "constraints": [
+    "2 <= len(positions) <= 200000",
+    "-1000000000 <= positions[i] <= 1000000000",
+    "All original positions are distinct",
+    "0 <= max_new <= 1000000000"
+  ],
+  "examples": [
+    {
+      "input": "positions=[0,10], max_new=2",
+      "output": "4",
+      "explanation": "Add checkpoints at 3 and 6 for gaps of 3, 3, and 4. A largest gap of 3 would require three new checkpoints."
+    }
+  ],
+  "entrypoint": "integer_checkpoint_gap_fill",
+  "params": [
+    {
+      "name": "positions",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_new",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def integer_checkpoint_gap_fill(positions: list[int], max_new: int) -> int:\n    'integer_checkpoint_gap_fill([0, 10], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// integer_checkpoint_gap_fill(std::vector<long long>{0, 10}, 2) returns 4.\nlong long integer_checkpoint_gap_fill(std::vector<long long> positions, long long max_new) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// integer_checkpoint_gap_fill([]int{0, 10}, 2) returns 4.\nfunc integer_checkpoint_gap_fill(positions []int, max_new int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L) returns 4.\n    public static long integer_checkpoint_gap_fill(long[] positions, long max_new) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L) returns 4.\n    public static long integer_checkpoint_gap_fill(long[] positions, long max_new) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// integer_checkpoint_gap_fill(vec![0, 10], 2) returns 4.\nfn integer_checkpoint_gap_fill(positions: Vec<i64>, max_new: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// integer_checkpoint_gap_fill([0, 10], 2) returns 4.\nfunction integer_checkpoint_gap_fill(positions, max_new) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// integer_checkpoint_gap_fill([0, 10], 2) returns 4.\nfunction integer_checkpoint_gap_fill(positions: number[], max_new: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          10
+        ],
+        2
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = integer_checkpoint_gap_fill(std::vector<long long>{0, 10}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := integer_checkpoint_gap_fill([]int{0, 10}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = integer_checkpoint_gap_fill(vec![0, 10], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether a proposed maximum gap can be achieved within the insertion budget.",
+    "A gap of length d must be divided into enough pieces that every piece respects the proposal.",
+    "Feasible gap limits stay feasible as the proposed limit grows."
+  ],
+  "followups": [
+    "Why is the required-additions formula different at exact multiples?",
+    "What bounds make the binary search complete?",
+    "How would real-valued checkpoint positions change the contract and verification?"
+  ]
+}

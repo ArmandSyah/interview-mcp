@@ -1,0 +1,92 @@
+{
+  "id": "0136-collision-audit-span",
+  "title": "Collision Audit Span",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "hash-table",
+    "arrays-hashing",
+    "frequency-map",
+    "first-last-index"
+  ],
+  "description": "Each entry in `events` gives one event ID in log order. The collision level is the largest number of times any one ID occurs. Find a run of consecutive events with the same collision level as the entire log. Return the length of the shortest such run. If the log is empty, return 0.",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "-1000000000 <= events[i] <= 1000000000",
+    "The answer is 0 only when events is empty."
+  ],
+  "examples": [
+    {
+      "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
+      "output": "5",
+      "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+    }
+  ],
+  "entrypoint": "shortest_collision_audit_span",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_collision_audit_span(events: list[int]) -> int:\n    'shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_collision_audit_span(std::vector<long long>{8, 4, 8, 6, 4, 4, 8, 5}) returns 5.\nlong long shortest_collision_audit_span(std::vector<long long> events) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_collision_audit_span([]int{8, 4, 8, 6, 4, 4, 8, 5}) returns 5.\nfunc shortest_collision_audit_span(events []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}) returns 5.\n    public static long shortest_collision_audit_span(long[] events) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}) returns 5.\n    public static long shortest_collision_audit_span(long[] events) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_collision_audit_span(vec![8, 4, 8, 6, 4, 4, 8, 5]) returns 5.\nfn shortest_collision_audit_span(events: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.\nfunction shortest_collision_audit_span(events) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.\nfunction shortest_collision_audit_span(events: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          8,
+          4,
+          8,
+          6,
+          4,
+          4,
+          8,
+          5
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_collision_audit_span(std::vector<long long>{8, 4, 8, 6, 4, 4, 8, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_collision_audit_span([]int{8, 4, 8, 6, 4, 4, 8, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_collision_audit_span(vec![8, 4, 8, 6, 4, 4, 8, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The target level is determined by the most frequent event ID in the entire log.",
+    "A span that captures all copies of one event ID starts at its first occurrence and ends at its last occurrence.",
+    "Keep first index, latest index, and count per event ID as the log is scanned."
+  ],
+  "followups": [
+    "How would you also output the start and end indices with deterministic tie-breaking?",
+    "How would the approach change if the log arrived as a stream and queries were asked after each append?",
+    "What extra state would support deleting events from the front of the log?"
+  ]
+}

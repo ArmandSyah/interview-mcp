@@ -122,7 +122,7 @@ The server limits request size, request rate, and concurrent tools with large wo
 
 ## Storage and content
 
-The default corpus contains five public coding examples in `problems/examples`.
+The default catalog contains 370 questions from `problems/examples` and `problems/catalog`.
 The default database directory is `~/.interview-mcp`.
 
 Set `INTERVIEW_MCP_DB_DIR` to use a different database directory.

@@ -1,0 +1,163 @@
+{
+  "canonical_solution_md": "Scan the severities from left to right while keeping indices whose next lower severity has not been found. The stored indices have severities that are less likely to be resolved by earlier values, so when the current severity is strictly lower than the severity at the top stored index, the current position resolves that earlier index. Continue resolving while the strict lower condition holds, then store the current index. Equal severities remain unresolved because the prompt requires a strictly lower value. Each index is pushed once and popped at most once, giving linear time and linear auxiliary space for the unresolved stack.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            4,
+            4,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            3,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            8,
+            9,
+            7,
+            6
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating an equal later severity as a cooldown.",
+    "Returning the lower severity value instead of the wait length.",
+    "Scanning forward separately from every index and timing out."
+  ],
+  "id": "0032-incident-cooldown-waits",
+  "fallback_hints": [
+    "A minute can only be answered when you encounter a later lower value.",
+    "Keep unresolved minutes whose answer has not been discovered yet.",
+    "Equal severity does not resolve a previous minute because the comparison is strict."
+  ],
+  "tags": [
+    "array",
+    "stack",
+    "monotonic-stack"
+  ],
+  "follow_up_questions": [
+    "How would the output change if equal severity also counted as a cooldown?",
+    "How would you return the index of the next lower severity instead of the wait length?",
+    "Can this be solved by scanning from right to left, and what invariant would you keep?"
+  ],
+  "title": "Incident Cooldown Waits",
+  "starter_code": {
+    "python": "def minutes_until_lower_severity(severities: list[int]) -> list[int]:\n    'minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "severities=[5, 4, 4, 2, 3]",
+      "output": "[1, 2, 1, 0, 0]",
+      "explanation": "Minute 1 and minute 2 both wait until the severity 2 at index 3. The final two minutes never see a lower later severity."
+    }
+  ],
+  "pattern_tags": [
+    "next-smaller-element",
+    "monotonic-stack"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(severities) <= 100000",
+    "0 <= severities[i] <= 1000000000",
+    "A later severity must be strictly lower to resolve a minute.",
+    "The output length must equal len(severities)."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Nested forward scan",
+      "complexity": "O(n^2)",
+      "description": "Correct on small inputs but too slow when severities are nondecreasing."
+    },
+    {
+      "name": "Sort severities first",
+      "complexity": "Incorrect",
+      "description": "Sorting destroys the time-order requirement needed to compute wait lengths."
+    }
+  ],
+  "description_md": "The list `severities` gives one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score. Return the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`."
+}

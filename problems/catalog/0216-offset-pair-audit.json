@@ -1,0 +1,141 @@
+{
+  "canonical_solution_md": "Rearrange the compatibility equation so each position contributes the stable value formed by its reading minus its index. Any earlier position with the same stable value creates one new compatible pair with the current position. A frequency map of stable values is enough to count all pairs in a single left-to-right pass. This avoids the quadratic comparison approach while also handling negative readings naturally. The runtime is linear in the number of readings and the extra space is proportional to the number of distinct stable values.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            5,
+            7,
+            8,
+            9
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -2,
+            -1,
+            0,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            12,
+            12,
+            14,
+            15,
+            13
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            4,
+            6
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing every pair and timing out on large streams.",
+    "Counting adjacent increases only, instead of all compatible index pairs.",
+    "Using absolute differences and losing the direction of the index relation."
+  ],
+  "id": "0216-offset-pair-audit",
+  "fallback_hints": [
+    "Try moving the index terms to the same side of the compatibility equation.",
+    "Equal normalized offsets are the state that makes two positions compatible.",
+    "Track how many times each normalized offset has already appeared, then add that count to the answer."
+  ],
+  "tags": [
+    "array",
+    "hash-map",
+    "counting"
+  ],
+  "follow_up_questions": [
+    "How would you count only pairs whose distance is at most k?",
+    "How would the method change if readings arrived as an endless stream?",
+    "What overflow risk exists in languages with fixed-width integers?"
+  ],
+  "title": "Offset Pair Audit",
+  "starter_code": {
+    "python": "def count_offset_pairs(readings: list[int]) -> int:\n    'count_offset_pairs([4, 5, 7, 8, 9]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "readings=[4, 5, 7, 8, 9]",
+      "output": "4",
+      "explanation": "The adjacent pairs at indices (0, 1), (2, 3), and (3, 4) qualify. Pair (2, 4) also qualifies because both differences equal 2."
+    }
+  ],
+  "pattern_tags": [
+    "arrays-hashing",
+    "frequency-map",
+    "index-normalization"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(readings) <= 100000",
+    "-1000000000 <= readings[i] <= 1000000000",
+    "Pairs must use distinct indices with the earlier index first.",
+    "The answer may be larger than the input length."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Nested pair scan",
+      "complexity": "O(n^2)",
+      "description": "Checks every ordered index pair directly and repeats the same algebraic work."
+    }
+  ],
+  "description_md": "The list `readings` gives one integer reading per stream position. Positions `i < j` align when `readings[j] - readings[i] == j - i`. For example, adjacent positions align if the second reading exceeds the first by one.\n\nReturn the number of aligned index pairs. Each pair counts once. If fewer than two readings exist, return `0`."
+}

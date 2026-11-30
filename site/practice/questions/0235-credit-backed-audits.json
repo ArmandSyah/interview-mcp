@@ -1,0 +1,88 @@
+{
+  "id": "0235-credit-backed-audits",
+  "title": "Credit Backed Audits",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "1d-dynamic-programming",
+    "balance-state",
+    "min-cost"
+  ],
+  "description": "The list `costs` gives the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit. Any credits left after the final item have no value. An empty list costs `0`.",
+  "constraints": [
+    "0 <= len(costs) <= 500",
+    "0 <= costs[i] <= 1000000",
+    "You can spend an earned credit only on a later item.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "costs=[3, 2, 10]",
+      "output": "5",
+      "explanation": "Pay 3 and 2 to earn two credits. Spend one credit on the item costing 10. The unused credit has no effect on the payment."
+    }
+  ],
+  "entrypoint": "min_credit_backed_audit_cost",
+  "params": [
+    {
+      "name": "costs",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_credit_backed_audit_cost(costs: list[int]) -> int:\n    'min_credit_backed_audit_cost([3, 2, 10]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_credit_backed_audit_cost(std::vector<long long>{3, 2, 10}) returns 5.\nlong long min_credit_backed_audit_cost(std::vector<long long> costs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_credit_backed_audit_cost([]int{3, 2, 10}) returns 5.\nfunc min_credit_backed_audit_cost(costs []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_credit_backed_audit_cost(new long[]{3L, 2L, 10L}) returns 5.\n    public static long min_credit_backed_audit_cost(long[] costs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_credit_backed_audit_cost(new long[]{3L, 2L, 10L}) returns 5.\n    public static long min_credit_backed_audit_cost(long[] costs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_credit_backed_audit_cost(vec![3, 2, 10]) returns 5.\nfn min_credit_backed_audit_cost(costs: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_credit_backed_audit_cost([3, 2, 10]) returns 5.\nfunction min_credit_backed_audit_cost(costs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_credit_backed_audit_cost([3, 2, 10]) returns 5.\nfunction min_credit_backed_audit_cost(costs: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          3,
+          2,
+          10
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_credit_backed_audit_cost(std::vector<long long>{3, 2, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_credit_backed_audit_cost([]int{3, 2, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_credit_backed_audit_cost(new long[]{3L, 2L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_credit_backed_audit_cost(new long[]{3L, 2L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_credit_backed_audit_cost(vec![3, 2, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A cheap item early can be worth paying for because it may unlock a free expensive item later.",
+    "The future only needs to know how many credits you have, not which earlier items created them.",
+    "Keep the best known payment total for each possible credit balance after each processed prefix."
+  ],
+  "followups": [
+    "How would the state change if paying an item earned two credits instead of one?",
+    "Can the constraints be raised if costs are small and many balances are unreachable?",
+    "What greedy strategies look tempting, and which test case breaks each one?"
+  ]
+}

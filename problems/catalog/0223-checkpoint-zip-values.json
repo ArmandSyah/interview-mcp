@@ -1,0 +1,200 @@
+{
+  "canonical_solution_md": "First follow next_indices from head to collect the reachable chain order, ignoring unreachable array entries. Then use one pointer at the front of that order and one at the back. Alternately take the front value and the back value, moving inward and adding the middle value once when the length is odd. The linked-list insight is that the logical order comes from next links, not storage indices; in a node-based variant this is the same front/back merge after finding and reversing the second half. Runtime and extra storage are linear in the reachable chain length for this runner-compatible output form.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40,
+            50
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          10,
+          50,
+          20,
+          40,
+          30
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          4,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            99,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            -1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          1
+        ],
+        "expected": [
+          1,
+          4,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          -1
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          [
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          [
+            2,
+            -1,
+            3,
+            1,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            -2,
+            4
+          ],
+          [
+            2,
+            -1,
+            1
+          ],
+          0
+        ],
+        "expected": [
+          3,
+          -2,
+          4
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Including nodes that are present in values but not reachable from head.",
+    "Alternating by raw indices instead of linked-chain position.",
+    "Duplicating the middle value in odd-length chains."
+  ],
+  "id": "0223-checkpoint-zip-values",
+  "fallback_hints": [
+    "The raw array order may not match the chain order, so start by following links from head.",
+    "Once you have the reachable order, the desired output alternates between the leftmost unused value and the rightmost unused value.",
+    "Odd-length chains have one center value that should appear exactly once at the end of the alternation."
+  ],
+  "tags": [
+    "linked-list",
+    "two-pointers",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you perform the same reorder by rewiring ListNode objects in place?",
+    "How would you detect and report an invalid reachable cycle?",
+    "What changes if the output should be encoded next_indices instead of a value list?"
+  ],
+  "title": "Checkpoint Zip Values",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef zip_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0",
+      "output": "[10, 50, 20, 40, 30]",
+      "explanation": "The reachable order is 10, 20, 30, 40, 50. Alternating from the front and back produces 10, 50, 20, 40, 30."
+    }
+  ],
+  "pattern_tags": [
+    "linked-list",
+    "front-back-merge",
+    "runner-compatible-encoding"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) = len(next_indices) <= 100000",
+    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "Each next_indices entry is -1 or a valid node index.",
+    "The nodes reachable from head form an acyclic singly linked chain."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Use raw values order directly",
+      "complexity": "O(n)",
+      "description": "Linear but incorrect whenever head skips index zero or the arrays contain unreachable nodes."
+    }
+  ],
+  "description_md": "Node `i` holds `values[i]` and links to index `next_indices[i]`. The first node has index `head`. A next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain. Use each node once, even if values repeat. If `head` is `-1`, return `[]`."
+}

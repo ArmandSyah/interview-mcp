@@ -1,6 +1,8 @@
 export function validateConfig(input) {
-  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode'];
+  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode', 'hostedCoach'];
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some((key) => !fields.includes(key)) || Object.values(input).some((value) => typeof value !== 'string')) throw new Error('Only public website settings are permitted.');
+  if (input.hostedCoach !== undefined && !['enabled', 'disabled'].includes(input.hostedCoach)) throw new Error('Invalid hosted coach setting.');
+  if (input.hostedCoach === 'enabled' && (!input.supabaseUrl || !input.publishableKey)) throw new Error('Hosted coaching requires a configured account service.');
   const signupMode = input.signupMode ?? 'private';
   if (!['private', 'public'].includes(signupMode)) throw new Error('Signup mode must be private or public.');
   if (input.paymentMode !== 'sandbox') throw new Error('Only sandbox payments are enabled in this preview.');

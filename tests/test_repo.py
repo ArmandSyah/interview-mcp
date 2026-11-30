@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import pytest
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, event, inspect
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
 
 from server.db import base, repo
@@ -87,6 +88,42 @@ def test_upsert_and_get_problem() -> None:
 def test_get_problem_returns_none_for_missing_id() -> None:
     problem = repo.get_problem("does-not-exist")
     assert problem is None
+
+
+def test_catalog_sync_commits_once_and_preserves_packs_and_attempts() -> None:
+    repo.upsert_problem(SAMPLE_PROBLEM)
+    repo.upsert_problem(SAMPLE_PROBLEM_2)
+    attempt = repo.create_attempt(SAMPLE_PROBLEM["id"], "python")
+    revised: ProblemWrite = {**SAMPLE_PROBLEM, "title": "Revised title"}
+    added: ProblemWrite = {**SAMPLE_PROBLEM, "id": "added"}
+    commits = []
+    event.listen(base.engine, "commit", lambda connection: commits.append(1))
+    repo.sync_problem_catalog([revised, added], [SAMPLE_PROBLEM_2["id"]])
+    assert len(commits) == 1
+    assert {problem.id for problem in repo.list_problems()} == {
+        revised["id"],
+        added["id"],
+        SAMPLE_PROBLEM_2["id"],
+    }
+    assert repo.get_problem(revised["id"]).title == "Revised title"
+    assert repo.get_attempt_problem(attempt.id).title == SAMPLE_PROBLEM["title"]
+    repo.sync_problem_catalog([added], [])
+    assert [problem.id for problem in repo.list_problems()] == [added["id"]]
+    assert repo.get_attempt_problem(attempt.id).title == SAMPLE_PROBLEM["title"]
+
+
+def test_catalog_sync_rolls_back_if_any_row_fails() -> None:
+    repo.upsert_problem(SAMPLE_PROBLEM)
+    revised: ProblemWrite = {**SAMPLE_PROBLEM, "title": "Revised title"}
+    with base.engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TRIGGER reject_second BEFORE INSERT ON problems "
+            "WHEN NEW.id = '0002-valid-parentheses' BEGIN SELECT RAISE(ABORT, 'write failed'); END"
+        )
+    with pytest.raises(IntegrityError, match="write failed"):
+        repo.sync_problem_catalog([revised, SAMPLE_PROBLEM_2], [])
+    assert repo.get_problem(revised["id"]).title == SAMPLE_PROBLEM["title"]
+    assert repo.get_problem(SAMPLE_PROBLEM_2["id"]) is None
 
 
 def test_upsert_updates_existing_problem() -> None:

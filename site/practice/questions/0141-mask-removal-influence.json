@@ -1,0 +1,88 @@
+{
+  "id": "0141-mask-removal-influence",
+  "title": "Mask Removal Influence",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "bit-manipulation",
+    "prefix-suffix",
+    "prefix-suffix-aggregate",
+    "mask-and"
+  ],
+  "description": "Each integer in `masks` gives one service's permissions. A bit is shared when every service has that bit set. Remove one service at a time from the original group. Count that service if the remaining services share a bit that the original group did not share. Return the number of services that qualify. For zero or one service, return 0.",
+  "constraints": [
+    "0 <= len(masks) <= 100000",
+    "0 <= masks[i] < 2^30",
+    "A bit is considered shared only when at least one service remains after removal.",
+    "Return a count, not the influential indices."
+  ],
+  "examples": [
+    {
+      "input": "masks=[7, 3, 5]",
+      "output": "2",
+      "explanation": "Removing 3 reveals bit 2 across the remaining masks, and removing 5 reveals bit 1. Removing 7 reveals no new shared bit."
+    }
+  ],
+  "entrypoint": "count_mask_removal_influence",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_mask_removal_influence(masks: list[int]) -> int:\n    'count_mask_removal_influence([7, 3, 5]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_mask_removal_influence(std::vector<long long>{7, 3, 5}) returns 2.\nlong long count_mask_removal_influence(std::vector<long long> masks) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_mask_removal_influence([]int{7, 3, 5}) returns 2.\nfunc count_mask_removal_influence(masks []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_mask_removal_influence(new long[]{7L, 3L, 5L}) returns 2.\n    public static long count_mask_removal_influence(long[] masks) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_mask_removal_influence(new long[]{7L, 3L, 5L}) returns 2.\n    public static long count_mask_removal_influence(long[] masks) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_mask_removal_influence(vec![7, 3, 5]) returns 2.\nfn count_mask_removal_influence(masks: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_mask_removal_influence([7, 3, 5]) returns 2.\nfunction count_mask_removal_influence(masks) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_mask_removal_influence([7, 3, 5]) returns 2.\nfunction count_mask_removal_influence(masks: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          7,
+          3,
+          5
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_mask_removal_influence(std::vector<long long>{7, 3, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_mask_removal_influence([]int{7, 3, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_mask_removal_influence(new long[]{7L, 3L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_mask_removal_influence(new long[]{7L, 3L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_mask_removal_influence(vec![7, 3, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about what changes only when one mask is excluded from the group.",
+    "A bit becomes newly shared only if the removed service was the only mask missing that bit.",
+    "Prefix and suffix bitwise intersections let you compute the all-except-one mask for each position."
+  ],
+  "followups": [
+    "How would you return the influential indices instead of just the count?",
+    "How could bit counts replace prefix and suffix arrays?",
+    "What changes if masks can use up to 64 bits instead of 30 bits?"
+  ]
+}

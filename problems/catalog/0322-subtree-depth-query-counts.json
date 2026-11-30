@@ -1,0 +1,335 @@
+{
+  "canonical_solution_md": "Build child lists from the parent array and traverse the tree while assigning each node an entry time, an exit time, and an absolute depth. Entry times belonging to one subtree form one half-open interval. Group entry times by absolute depth; the traversal naturally appends them in sorted order. A query converts its relative offset to a target absolute depth, then two boundary searches count entries from that depth bucket inside the queried subtree interval. Preprocessing is linear, while each query costs logarithmic time in the size of one depth bucket.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          4,
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            3,
+            2,
+            5
+          ],
+          [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            1,
+            0,
+            4
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            3,
+            3,
+            2
+          ],
+          [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Scanning the full subtree independently for every query.",
+    "Excluding the queried node when the offset is zero.",
+    "Using an inclusive exit boundary and double-counting the next subtree."
+  ],
+  "id": "0322-subtree-depth-query-counts",
+  "fallback_hints": [
+    "A subtree can be represented as one contiguous interval under a depth-first entry order.",
+    "Convert each relative query offset into one absolute depth.",
+    "Within a fixed depth, count entry times that fall inside the subtree interval."
+  ],
+  "tags": [
+    "trees",
+    "depth-first-search",
+    "binary-search"
+  ],
+  "follow_up_questions": [
+    "Why are entry times within each depth bucket already sorted?",
+    "How would node insertions change the data structure choice?",
+    "What memory tradeoff appears if only a small set of depths is queried?"
+  ],
+  "title": "Subtree Depth Query Counts",
+  "starter_code": {
+    "python": "def subtree_depth_query_counts(parents: list[int], queries: list[list[int]]) -> list[int]:\n    'subtree_depth_query_counts([-1, 0, 0, 1, 1, 2, 2], [[0, 0], [0, 1], [0, 2], [1, 1], [2, 2], [6, 0]]) returns [1, 2, 4, 2, 0, 1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "parents=[-1,0,0,1,1,2,2], queries=[[0,0],[0,1],[0,2],[1,1],[2,2],[6,0]]",
+      "output": "[1,2,4,2,0,1]",
+      "explanation": "The root has two children and four grandchildren. Node 1 has two descendants exactly one edge below it."
+    }
+  ],
+  "pattern_tags": [
+    "euler-tour",
+    "offline-indexing",
+    "depth-buckets"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(parents) <= 200000",
+    "parents[0] == -1 and, for every i > 0, 0 <= parents[i] < i",
+    "1 <= len(queries) <= 200000",
+    "For n = len(parents), each query satisfies 0 <= node < n and 0 <= depth_offset <= n."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Per-query subtree traversal",
+      "complexity": "O(n) time per query in the worst case",
+      "description": "Recomputes descendant depth information instead of indexing the static tree once."
+    }
+  ],
+  "description_md": "Node 0 is the root and has `parents[0] == -1`. For every other node `i`, `parents[i]` gives its parent. Each pair `[node, depth_offset]` in `queries` asks how many nodes lie exactly `depth_offset` child links below `node`. Return the counts in query order. Offset zero counts the queried node itself. An offset beyond every descendant gives zero."
+}

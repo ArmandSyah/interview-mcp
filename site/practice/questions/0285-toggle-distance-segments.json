@@ -1,0 +1,100 @@
+{
+  "id": "0285-toggle-distance-segments",
+  "title": "Toggle Distance Segments",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "prefix-xor",
+    "hashing",
+    "exact-popcount-xor",
+    "prefix-state-pairs",
+    "bounded-mask-enumeration"
+  ],
+  "description": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
+  "constraints": [
+    "0 <= len(toggles) <= 50000",
+    "1 <= bit_width <= 10",
+    "0 <= toggles[i] < 2^bit_width",
+    "0 <= exact_bits <= bit_width",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "toggles=[1, 2, 4], bit_width=3, exact_bits=1",
+      "output": "3",
+      "explanation": "Only the three single-event segments have a one-bit net effect."
+    }
+  ],
+  "entrypoint": "count_toggle_distance_segments",
+  "params": [
+    {
+      "name": "toggles",
+      "type": "list[int]"
+    },
+    {
+      "name": "bit_width",
+      "type": "int"
+    },
+    {
+      "name": "exact_bits",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_toggle_distance_segments(toggles: list[int], bit_width: int, exact_bits: int) -> int:\n    'count_toggle_distance_segments([1, 2, 4], 3, 1) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_toggle_distance_segments(std::vector<long long>{1, 2, 4}, 3, 1) returns 3.\nlong long count_toggle_distance_segments(std::vector<long long> toggles, long long bit_width, long long exact_bits) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_toggle_distance_segments([]int{1, 2, 4}, 3, 1) returns 3.\nfunc count_toggle_distance_segments(toggles []int, bit_width int, exact_bits int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L) returns 3.\n    public static long count_toggle_distance_segments(long[] toggles, long bit_width, long exact_bits) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L) returns 3.\n    public static long count_toggle_distance_segments(long[] toggles, long bit_width, long exact_bits) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_toggle_distance_segments(vec![1, 2, 4], 3, 1) returns 3.\nfn count_toggle_distance_segments(toggles: Vec<i64>, bit_width: i64, exact_bits: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_toggle_distance_segments([1, 2, 4], 3, 1) returns 3.\nfunction count_toggle_distance_segments(toggles, bit_width, exact_bits) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_toggle_distance_segments([1, 2, 4], 3, 1) returns 3.\nfunction count_toggle_distance_segments(toggles: number[], bit_width: number, exact_bits: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          4
+        ],
+        3,
+        1
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_toggle_distance_segments(std::vector<long long>{1, 2, 4}, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_toggle_distance_segments([]int{1, 2, 4}, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_toggle_distance_segments(vec![1, 2, 4], 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "How can the XOR of two prefixes give the net change for the segment between their ends?",
+    "Two prefix states form a valid segment when their XOR has the requested population count.",
+    "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
+  ],
+  "followups": [
+    "How does the running time vary with exact_bits?",
+    "What approach might help if bit_width increased to 20 or more?",
+    "How would you answer many exact_bits queries over the same toggle stream?"
+  ]
+}

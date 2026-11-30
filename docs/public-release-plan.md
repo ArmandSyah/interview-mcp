@@ -17,7 +17,8 @@ There is no VS Code whiteboard extension.
 
 Local practice must continue without an account or internet connection after installation.
 Docker and the installed Python runtime in Piston are also necessary for code execution.
-AI stays off until the user selects a provider.
+On first launch, the desktop app selects an installed local Ollama model if it supports chat and tool calls.
+Other users can choose a provider in Settings or use built-in hints.
 The user supplies a local model or an API key for the user's account.
 
 Code execution uses local Docker. It does not use a public execution server.

@@ -1,0 +1,135 @@
+{
+  "canonical_solution_md": "Use dynamic programming states that describe the best score after processing the current prefix and ending with a specific count of consecutive chosen days. One state represents skipping the current day, which resets the consecutive count to zero and can inherit the best prior score. Choosing the current day advances from states with fewer than the allowed consecutive count and adds the current score. Keeping only the previous layer is enough because each day depends only on the prior day.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            5,
+            6
+          ],
+          2
+        ],
+        "expected": 11
+      },
+      {
+        "input": [
+          [
+            5,
+            -2,
+            4,
+            3
+          ],
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            1,
+            10
+          ],
+          1
+        ],
+        "expected": 13
+      },
+      {
+        "input": [
+          [
+            -5,
+            -1
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            8,
+            7,
+            6,
+            5
+          ],
+          3
+        ],
+        "expected": 21
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a house-robber recurrence that only handles max_consecutive equal to one.",
+    "Forcing at least one day to be chosen even when all scores are negative.",
+    "Using an exponential subset search instead of a small number of states per day."
+  ],
+  "id": "0130-consecutive-review-cap",
+  "fallback_hints": [
+    "The important history is not the whole chosen subset, only the current run length of chosen days.",
+    "Skipping a day resets the consecutive count.",
+    "Negative scores are allowed, so choosing no days must remain possible."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one optimal set of chosen days?",
+    "How would the recurrence change if exactly k days had to be chosen?",
+    "Can the memory be reduced without losing the final score?"
+  ],
+  "title": "Consecutive Review Cap",
+  "starter_code": {
+    "python": "def max_review_score(scores: list[int], max_consecutive: int) -> int:\n    'max_review_score([4, 5, 6], 2) returns 11.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[4,5,6], max_consecutive=2",
+      "output": "11",
+      "explanation": "Choose the last two days for 5 + 6 = 11. Choosing all three would exceed the limit."
+    }
+  ],
+  "pattern_tags": [
+    "state-dp",
+    "consecutive-limit",
+    "choose-or-skip"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 100000",
+    "1 <= max_consecutive <= 20",
+    "Each score is an integer between -100000 and 100000.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all subsets",
+      "complexity": "O(2^n)",
+      "description": "Brute force checks the cap after constructing too many plans and does not scale."
+    }
+  ],
+  "description_md": "Each entry in `scores` gives the score for one day, in time order. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run. Return the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty."
+}

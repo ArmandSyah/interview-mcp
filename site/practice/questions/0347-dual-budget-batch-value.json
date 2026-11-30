@@ -1,0 +1,111 @@
+{
+  "id": "0347-dual-budget-batch-value",
+  "title": "Dual-Budget Batch Value",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "knapsack",
+    "resource-allocation",
+    "2d-dynamic-programming",
+    "zero-one-knapsack",
+    "two-resource-budget"
+  ],
+  "description": "Each entry `[cpu, memory, value]` in `workloads` gives its processor use, memory use, and value. Select each entry at most once. Total processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource. Return the largest sum of selected values. Selecting none gives `0`.",
+  "constraints": [
+    "0 <= len(workloads) <= 200",
+    "Every workload is [cpu, memory, value] with 0 <= cpu, memory <= 200 and 1 <= value <= 1000000",
+    "0 <= cpu_budget, memory_budget <= 200",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "workloads=[[1,2,4],[2,1,5],[2,2,8]], cpu_budget=3, memory_budget=3",
+      "output": "9",
+      "explanation": "Choosing the first two workloads uses exactly three units of each resource and yields value 9."
+    }
+  ],
+  "entrypoint": "maximum_dual_budget_value",
+  "params": [
+    {
+      "name": "workloads",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "cpu_budget",
+      "type": "int"
+    },
+    {
+      "name": "memory_budget",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def maximum_dual_budget_value(workloads: list[list[int]], cpu_budget: int, memory_budget: int) -> int:\n    'maximum_dual_budget_value([[1, 2, 4], [2, 1, 5], [2, 2, 8]], 3, 3) returns 9.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// maximum_dual_budget_value(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 4}, std::vector<long long>{2, 1, 5}, std::vector<long long>{2, 2, 8}}, 3, 3) returns 9.\nlong long maximum_dual_budget_value(std::vector<std::vector<long long>> workloads, long long cpu_budget, long long memory_budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// maximum_dual_budget_value([][]int{[]int{1, 2, 4}, []int{2, 1, 5}, []int{2, 2, 8}}, 3, 3) returns 9.\nfunc maximum_dual_budget_value(workloads [][]int, cpu_budget int, memory_budget int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L) returns 9.\n    public static long maximum_dual_budget_value(long[][] workloads, long cpu_budget, long memory_budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L) returns 9.\n    public static long maximum_dual_budget_value(long[][] workloads, long cpu_budget, long memory_budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// maximum_dual_budget_value(vec![vec![1, 2, 4], vec![2, 1, 5], vec![2, 2, 8]], 3, 3) returns 9.\nfn maximum_dual_budget_value(workloads: Vec<Vec<i64>>, cpu_budget: i64, memory_budget: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// maximum_dual_budget_value([[1, 2, 4], [2, 1, 5], [2, 2, 8]], 3, 3) returns 9.\nfunction maximum_dual_budget_value(workloads, cpu_budget, memory_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// maximum_dual_budget_value([[1, 2, 4], [2, 1, 5], [2, 2, 8]], 3, 3) returns 9.\nfunction maximum_dual_budget_value(workloads: number[][], cpu_budget: number, memory_budget: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            2,
+            1,
+            5
+          ],
+          [
+            2,
+            2,
+            8
+          ]
+        ],
+        3,
+        3
+      ],
+      "expected": 9
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_dual_budget_value(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 4}, std::vector<long long>{2, 1, 5}, std::vector<long long>{2, 2, 8}}, 3, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := maximum_dual_budget_value([][]int{[]int{1, 2, 4}, []int{2, 1, 5}, []int{2, 2, 8}}, 3, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = maximum_dual_budget_value(vec![vec![1, 2, 4], vec![2, 1, 5], vec![2, 2, 8]], 3, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Two choices can use the same processor capacity but different amounts of memory. How would you represent both limits?",
+    "Store the best value at each pair of used or available resource limits.",
+    "Process both capacity dimensions downward for every workload so an item cannot be selected twice."
+  ],
+  "followups": [
+    "How would the state change if exactly k workloads had to be selected?",
+    "When would a sparse map of reachable capacity pairs be preferable?",
+    "What changes if each workload can be selected more than once?"
+  ]
+}

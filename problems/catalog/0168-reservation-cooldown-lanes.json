@@ -1,0 +1,222 @@
+{
+  "canonical_solution_md": "Sort reservations by start time. Keep a min-heap of lane release times, where each release time is the reservation end plus cooldown. Before placing the next reservation, remove all lanes whose release time is no later than the reservation start. Then use one lane for the current reservation and add its new release time. The largest heap size observed is the lane count needed. Sorting dominates the runtime, and the heap stores only active or cooling lanes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              10
+            ],
+            [
+              10,
+              20
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              10
+            ],
+            [
+              10,
+              20
+            ]
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              5,
+              7
+            ],
+            [
+              6,
+              8
+            ]
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              6
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          1
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating touching windows as conflicting even when cooldown is zero.",
+    "Comparing the next start against raw end time and forgetting cooldown.",
+    "Processing windows in input order instead of chronological start order."
+  ],
+  "id": "0168-reservation-cooldown-lanes",
+  "fallback_hints": [
+    "A lane is reusable based on end time plus cooldown, not only the end time.",
+    "Sorting by start time lets you decide reuse greedily.",
+    "Track the earliest lane release times so expired lanes can be removed first."
+  ],
+  "tags": [
+    "intervals",
+    "heap",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if each reservation had its own cooldown?",
+    "How would you assign concrete lane ids with deterministic tie-breaking?",
+    "What if lane setup time depended on the previous reservation type?"
+  ],
+  "title": "Reservation Cooldown Lanes",
+  "starter_code": {
+    "python": "def minimum_cooldown_lanes(windows: list[list[int]], cooldown: int) -> int:\n    'minimum_cooldown_lanes([[0, 5], [6, 9], [10, 12]], 1) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "windows=[[0, 5], [6, 9], [10, 12]], cooldown=1",
+      "output": "1",
+      "explanation": "Each next reservation starts exactly when the previous lane becomes reusable."
+    }
+  ],
+  "pattern_tags": [
+    "interval-partitioning",
+    "min-heap",
+    "cooldown-release"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(windows) <= 100000",
+    "Each window is [start, end] with 0 <= start < end <= 1000000000.",
+    "0 <= cooldown <= 1000000000",
+    "Windows are half-open: a window ending at t does not occupy time t."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every lane linearly",
+      "complexity": "O(n^2)",
+      "description": "Scans all existing lanes for each reservation instead of keeping the earliest release times accessible."
+    }
+  ],
+  "description_md": "Each pair `[start, end]` in `windows` reserves one lane from its start time until its end time. The lane becomes available again at time `end + cooldown`, inclusive. Windows can appear in any order and keep their original times. Return the fewest lanes that can serve all reservations. If there are no reservations, return 0."
+}

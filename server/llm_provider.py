@@ -3,8 +3,6 @@ import time
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
-from anthropic.types import TextBlock
-
 
 @runtime_checkable
 class LLMProvider(Protocol):
@@ -26,6 +24,8 @@ def _extract_text(content: Sequence[object]) -> str:
     Raises ValueError if no TextBlock is present — which should never happen
     for a plain text completion without tools or extended thinking.
     """
+    from anthropic.types import TextBlock
+
     for block in content:
         if isinstance(block, TextBlock):
             return block.text

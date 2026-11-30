@@ -1,0 +1,263 @@
+{
+  "canonical_solution_md": "Sweep the right endpoint and summarize every span ending there by a map from effective AND value to the earliest start that produces it. A new single-element span starts at the current index. Every previous suffix state extends by applying AND with the new mask; when several states collapse to the same result, only the earliest start can yield a longer span now or after any future extension. Update the global maximum length for every state in the compressed frontier. With masks limited to 20 bits, a suffix frontier has only O(20) distinct decreasing AND values, so the sweep takes O(n * 20) expected time plus output sorting and uses O(d + 20) space for d catalog entries.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            7,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            3
+          ],
+          [
+            7,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            2
+          ],
+          [
+            7,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            6,
+            5,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            15
+          ]
+        ],
+        "expected": [
+          [
+            15,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            15,
+            14,
+            12,
+            8
+          ]
+        ],
+        "expected": [
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            15,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            3,
+            5
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            0,
+            7
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            3
+          ],
+          [
+            7,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Enumerating every start and end pair.",
+    "Keeping only the shortest suffix after equal AND values collapse.",
+    "Using bitwise OR instead of AND when extending a suffix state.",
+    "Emitting duplicate masks or relying on hash-map iteration order."
+  ],
+  "id": "0270-permission-mask-span-catalog",
+  "fallback_hints": [
+    "Focus first on the distinct effective masks of spans ending at one fixed position.",
+    "Extending all previous suffix spans may create many duplicate AND results that can be merged.",
+    "When two suffix spans have the same effective mask and ending position, the earlier start dominates for maximum length."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "arrays",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "Why is the number of distinct suffix AND values bounded by the bit width?",
+    "How would the state change if the catalog needed the earliest maximum-length span as well?",
+    "Would the same compression argument work for bitwise OR, minimum, or greatest common divisor?"
+  ],
+  "title": "Permission Mask Span Catalog",
+  "starter_code": {
+    "python": "def permission_mask_span_catalog(masks: list[int]) -> list[list[int]]:\n    'permission_mask_span_catalog([7, 7, 3]) returns [[3, 3], [7, 2]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "masks=[7, 7, 3]",
+      "output": "[[3, 3], [7, 2]]",
+      "explanation": "Mask 7 is sustained for the first two positions, while the full three-position span has effective mask 3."
+    }
+  ],
+  "pattern_tags": [
+    "compressed-frontier",
+    "subarray-and",
+    "earliest-start"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(masks) <= 50000",
+    "0 <= masks[i] < 2^20",
+    "Only nonempty contiguous spans contribute catalog entries.",
+    "The output is sorted by effective mask, and each mask appears exactly once."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all contiguous spans",
+      "complexity": "O(n squared)",
+      "description": "Recomputes or extends far more states than the small set of distinct suffix AND results."
+    }
+  ],
+  "description_md": "Each entry in `masks` represents a permission state. A span contains one or more consecutive entries. Its effective mask is the bitwise AND of every entry in the span.\n\nReturn one pair `[effective_mask, maximum_span_length]` per distinct effective mask. The length is the greatest number of entries in any span with that mask. Sort pairs by increasing mask value. An empty list gives `[]`."
+}

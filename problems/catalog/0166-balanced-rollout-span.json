@@ -1,0 +1,161 @@
+{
+  "canonical_solution_md": "Track cumulative counts of the three labels. A span is balanced exactly when the difference between label-one and label-zero counts, and the difference between label-two and label-zero counts, match at both boundaries. Store the earliest index where each pair of differences appears. Each repeated state defines a balanced span, and keeping only the earliest occurrence maximizes length. The scan is linear and uses space proportional to the number of distinct prefix states.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            1,
+            2,
+            1,
+            2,
+            0
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            2,
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            0,
+            1,
+            1,
+            2,
+            0,
+            0,
+            2
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            0,
+            1,
+            2
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            1,
+            2,
+            0,
+            2,
+            1
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only checking spans whose length is a multiple of three without verifying label counts.",
+    "Tracking one difference instead of two, which collapses distinct imbalance states.",
+    "Overwriting the earliest position of a state and losing the longest possible span."
+  ],
+  "id": "0166-balanced-rollout-span",
+  "fallback_hints": [
+    "Equal raw counts are hard to compare directly across many span boundaries.",
+    "A balanced span preserves the same pair of count differences at its two ends.",
+    "Remember the earliest position for each prefix state so later repeats form long spans."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "prefix-sum"
+  ],
+  "follow_up_questions": [
+    "How would the state change with four stage labels instead of three?",
+    "What if the interviewer asked for the actual span boundaries as well?",
+    "How would memory usage behave if labels were arbitrary strings?"
+  ],
+  "title": "Balanced Rollout Span",
+  "starter_code": {
+    "python": "def longest_balanced_rollout_span(events: list[int]) -> int:\n    'longest_balanced_rollout_span([0, 0, 1, 2, 1, 2, 0]) returns 6.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[0, 0, 1, 2, 1, 2, 0]",
+      "output": "6",
+      "explanation": "The span [0, 1, 2, 1, 2, 0] has two of each label."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-state",
+    "frequency-difference",
+    "longest-span"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "Each events[i] is 0, 1, or 2.",
+    "The answer is 0 when no non-empty balanced span exists."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every span",
+      "complexity": "O(n^2)",
+      "description": "Enumerates all boundaries and recomputes or updates counts for each candidate span."
+    }
+  ],
+  "description_md": "Each entry in `events` is a rollout stage, numbered 0, 1, or 2. Choose consecutive events with equal numbers of all three stages. Return the largest number of events you can choose. If no nonempty run qualifies, return 0."
+}

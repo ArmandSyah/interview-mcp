@@ -1,0 +1,166 @@
+{
+  "canonical_solution_md": "Sort the existing credits and maintain the largest fully covered prefix of positive amounts. If coverage currently reaches some value, any credit no larger than the next uncovered amount extends that prefix without leaving a gap. If the next available credit is larger, the next uncovered amount itself must be added; that choice extends coverage as far as any single patch can. Repeating this invariant gives the minimum patch count. Sorting costs logarithmic-factor time, and the scan plus patch loop is proportional to the number of consumed credits and added patches.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3,
+            1,
+            7
+          ],
+          12
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            8,
+            11
+          ],
+          23
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            2
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            4
+          ],
+          7
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            10
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            5,
+            20
+          ],
+          50
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4,
+            13,
+            43
+          ],
+          100
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            2
+          ],
+          20
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to cover each target amount independently.",
+    "Using a large available credit before smaller gaps are covered.",
+    "Assuming the input order is already useful."
+  ],
+  "id": "0187-credit-coverage-patches",
+  "fallback_hints": [
+    "Track the smallest positive amount that is not yet representable.",
+    "A credit that is no larger than that missing amount can extend the covered prefix.",
+    "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
+  ],
+  "tags": [
+    "array",
+    "greedy",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "Why is adding the smallest uncovered amount always at least as good as adding a larger value?",
+    "How would the answer change if credits could be reused unlimited times?",
+    "What numeric type concerns appear when target is very large?"
+  ],
+  "title": "Credit Coverage Patches",
+  "starter_code": {
+    "python": "def min_credit_patches(credits: list[int], target: int) -> int:\n    'min_credit_patches([3, 1, 7], 12) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "credits=[3, 1, 7], target=12",
+      "output": "1",
+      "explanation": "Add a credit worth 2. The credits 1, 2, and 3 can make every amount through 6. With 7, they also cover 7 through 13."
+    }
+  ],
+  "pattern_tags": [
+    "coverage-frontier",
+    "greedy",
+    "patching"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(credits) <= 100000",
+    "1 <= credits[i] <= 1000000000",
+    "0 <= target <= 1000000000000000000",
+    "Each credit value, original or added, may be used at most once in a represented amount."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Subset coverage table",
+      "complexity": "O(n * target)",
+      "description": "Builds explicit reachability for every amount, which is infeasible for large targets."
+    }
+  ],
+  "description_md": "The list `credits` gives the values of available credits. You may add new credits with positive integer values. For every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit. Return the fewest added credits required, or 0 when `target` is zero."
+}

@@ -1,0 +1,169 @@
+{
+  "canonical_solution_md": "Treat each namespace path as a walk through segment-labeled trie nodes. The maintained invariant is that a terminal marker means an earlier reservation already owns the full prefix represented by that node. During insertion, encountering such a marker before all segments are consumed proves an earlier path is a prefix of the current path. After all segments are consumed, a conflict exists if the node is already terminal or has children, because the new path equals or prefixes an earlier path. This avoids pairwise comparison across paths and processes total segment count linearly. Edge cases are the root path, duplicate paths, and paths with shared leading segments that diverge safely. A pairwise scan is simpler but can degrade quadratically as the catalog grows.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "prod"
+            ],
+            [
+              "prod",
+              "api"
+            ],
+            [
+              "dev"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "a",
+              "c"
+            ],
+            [
+              "a",
+              "b"
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "b"
+            ],
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "team",
+              "alpha"
+            ],
+            [
+              "team",
+              "beta"
+            ],
+            [
+              "ops"
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            [],
+            [
+              "a"
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "a"
+            ],
+            []
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": -1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing raw joined strings and accidentally treating partial segment matches as conflicts.",
+    "Forgetting that an empty path represents the root namespace.",
+    "Detecting earlier-prefix conflicts but missing the case where the new path prefixes an earlier path.",
+    "Using an O(n^2) pairwise scan despite the total segment constraint."
+  ],
+  "id": "0206-namespace-prefix-conflicts",
+  "fallback_hints": [
+    "Think of each namespace as a route through ownership decisions, not as a plain string comparison.",
+    "A terminal marker inside the route means an earlier namespace already owns a prefix of the current reservation.",
+    "After walking every segment, check both whether this exact node was already reserved and whether it already has descendants."
+  ],
+  "tags": [
+    "trie",
+    "strings",
+    "prefix",
+    "hashing"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if namespace lookups also needed to list every conflicting earlier index?",
+    "What memory trade-offs appear if segment strings are very large but repeated often?",
+    "How would you support deletion of previously reserved namespaces while preserving conflict checks?"
+  ],
+  "title": "Namespace Prefix Conflicts",
+  "starter_code": {
+    "python": "def first_namespace_conflict(paths: list[list[str]]) -> int:\n    \"first_namespace_conflict([['prod'], ['prod', 'api'], ['dev']]) returns 1.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "paths=[['prod'], ['prod', 'api'], ['dev']]",
+      "output": "1",
+      "explanation": "`[\"prod\"]` was reserved first, so `[\"prod\", \"api\"]` is below an existing namespace."
+    },
+    {
+      "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
+      "output": "-1",
+      "explanation": "The paths share some leading segments, but no path owns another whole path."
+    }
+  ],
+  "pattern_tags": [
+    "segment-trie",
+    "prefix-terminal-check"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(paths) <= 100000",
+    "0 <= len(paths[i]) <= 50",
+    "Each segment contains 1 to 20 lowercase English letters.",
+    "The total number of segments across all paths is at most 200000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare with earlier paths",
+      "complexity": "O(n² × maximum path length)",
+      "description": "Compare every new path with every earlier path, which is simple but too slow at scale."
+    },
+    {
+      "name": "Compare raw path strings",
+      "complexity": "Incorrect without segment boundaries",
+      "description": "Join segments with a delimiter and use string prefix checks, which can become incorrect unless segment boundaries are handled perfectly."
+    }
+  ],
+  "description_md": "The list `paths` gives proposed namespaces in reservation order. Each namespace consists of complete path segments. Two paths conflict when one is a prefix of the other, including equality. The empty path is a prefix of every path. Return the zero-based index of the first path that conflicts with any earlier path. If no conflict occurs, return -1."
+}

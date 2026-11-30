@@ -1,8 +1,14 @@
 # Browser practice and hosting
 
-Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Choose **Delivery Hold Clusters**. Select a language and edit the starter. Select **Run examples**, then open **Practice coach** for a hint. Return in the same browser profile to resume. **Save file** downloads your code.
+Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Search the 370-question library for **Delivery Hold Clusters**. Select a language and edit the starter. Select **Run examples**, then open **Practice coach** for a hint. Return in the same browser profile to resume. **Save file** downloads your code.
 
 The browser stores a separate draft, visible hints, and public example results for each question and language. Clearing site data removes these records. Passing the worked examples is a practice result. The desktop app also supports its graded test suite, full whiteboard, and optional model providers.
+
+## Use a chat subscription
+
+Open the coach panel and expand **Use ChatGPT or Claude**. Review **Text to copy**. Select the draft checkbox to include your code or design notes. Select **Copy excerpt**, then open the provider you use. Paste the excerpt and send it in that chat. You sign in with the provider there. Responses stay in the provider’s chat.
+
+The in-app coach uses its configured model independently. The desktop app starts its bundled practice engine when you open it. For direct tool access from a compatible Model Context Protocol (MCP) client, follow the [MCP setup guide](mcp-server.md).
 
 ## System design
 
@@ -16,7 +22,7 @@ Open the [browser design studio](https://armandsyah.github.io/interview-mcp/prac
 | JavaScript and TypeScript | A dedicated worker runs JavaScript. TypeScript first transpiles to JavaScript. | The draft stays on the device. |
 | C++, Go, Java, C#, Rust | **Send code and run** starts compilation on Wandbox. | Wandbox receives that draft and the public example inputs. The app requests no saved permalink. Cancel keeps the draft local. |
 
-Compiler availability and response times depend on the external service. Each local runner has a deadline. Editing the draft marks previous results as stale. The browser ships the displayed examples and authored hints. It excludes private questions, reference solutions, and grading-only cases. [Wandbox API](https://github.com/melpon/wandbox/blob/master/kennel/API.md) · [Pyodide workers](https://pyodide.org/en/stable/usage/webworker.html)
+Compiler availability and response times depend on the external service. Each local runner has a deadline. Editing the draft marks previous results as stale. The browser fetches one brief at a time, with its worked examples and hints. Desktop downloads also include the full grading cases. [Wandbox API](https://github.com/melpon/wandbox/blob/master/kennel/API.md) · [Pyodide workers](https://pyodide.org/en/stable/usage/webworker.html)
 
 **Practice coach** offers hints in order and discusses the first current failure. On supported devices, **Ask a follow-up** uses the browser’s built-in language model. The browser may download the model on first use. Device support depends on the browser and available resources. The desktop app supports an installed Ollama model or a configured Anthropic account. [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api)
 
@@ -50,4 +56,4 @@ npx playwright install chromium
 npm run test:practice
 ```
 
-The public site uses the `gh-pages` branch. Deploy only `site/dist/practice/` to `gh-pages:/practice/`. Preserve the existing root page, installer manifest, and release links.
+The public site uses the `gh-pages` branch. Publish `site/dist/practice/` at `gh-pages:/practice/`. Copy `site/public/appearance.css` and `appearance.js` to the root for the download page. Six worked examples include text alternatives and local SVGs rendered from the PlantUML sources in `problems/figures/`.

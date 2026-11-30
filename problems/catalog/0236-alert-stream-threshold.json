@@ -1,0 +1,239 @@
+{
+  "canonical_solution_md": "Keep the next event from each non-empty stream in a min-priority frontier ordered by timestamp. Repeatedly take the smallest timestamp and gather every frontier event with that timestamp before updating pressure. Checking only after the whole timestamp batch preserves the simultaneous-event rule and avoids false positives when positive and negative deltas collide. Empty streams simply contribute no frontier entry, and a nonpositive target is already satisfied at time zero. With total event count E and stream count S, the runtime is O(E log S) and the extra space is O(S). A full flatten-and-sort approach is simpler but costs more memory and ignores the sorted-stream structure.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              [
+                2,
+                5
+              ],
+              [
+                6,
+                -2
+              ]
+            ],
+            [
+              [
+                1,
+                3
+              ],
+              [
+                6,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          7
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                3,
+                5
+              ]
+            ]
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                1,
+                4
+              ]
+            ],
+            [
+              [
+                2,
+                -3
+              ]
+            ],
+            [
+              [
+                5,
+                2
+              ]
+            ]
+          ],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                5,
+                10
+              ]
+            ],
+            [
+              [
+                5,
+                -8
+              ]
+            ]
+          ],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [],
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                1,
+                -5
+              ],
+              [
+                3,
+                8
+              ]
+            ]
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                2,
+                2
+              ],
+              [
+                10,
+                5
+              ]
+            ],
+            [
+              [
+                2,
+                3
+              ]
+            ],
+            [
+              [
+                7,
+                4
+              ]
+            ]
+          ],
+          8
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            [
+              [
+                4,
+                1
+              ]
+            ],
+            [],
+            [
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          5
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking the threshold after each single event instead of after all events at the same timestamp.",
+    "Assuming pressure only increases even though deltas may be negative.",
+    "Forgetting that target values at or below zero are met before any event is processed."
+  ],
+  "id": "0236-alert-stream-threshold",
+  "fallback_hints": [
+    "The streams are already sorted individually, so avoid flattening them unless you are choosing a simpler baseline.",
+    "Events with the same timestamp must be treated as one batch before comparing pressure with target.",
+    "A small priority frontier can always expose the next timestamp among the streams."
+  ],
+  "tags": [
+    "heap",
+    "array",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if each stream could contain duplicate timestamps?",
+    "What if the input streams arrived lazily from iterators instead of fully materialized lists?",
+    "How would you report all threshold-crossing intervals rather than only the first time?"
+  ],
+  "title": "Alert Stream Threshold",
+  "starter_code": {
+    "python": "def first_alert_threshold_time(streams: list[list[list[int]]], target: int) -> int:\n    'first_alert_threshold_time([[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], 7) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "streams=[[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], target=7",
+      "output": "2",
+      "explanation": "Pressure is 3 at time 1, then 8 at time 2, so the first threshold time is 2."
+    }
+  ],
+  "pattern_tags": [
+    "heap-priority-queue",
+    "k-way-merge",
+    "timestamp-sweep"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(streams) <= 1000",
+    "0 <= total number of events across all streams <= 100000",
+    "Within each stream, timestamps are strictly increasing integers between 1 and 1000000000.",
+    "Each delta is an integer between -1000000 and 1000000.",
+    "-1000000000 <= target <= 1000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Flatten and sort all events",
+      "complexity": "O(E log E)",
+      "description": "Works if simultaneous timestamps are batched, but discards the sorted-stream advantage and uses extra memory."
+    },
+    {
+      "name": "Scan one stream at a time",
+      "complexity": "Incorrect",
+      "description": "Cannot compare timestamps across streams accurately and may process events out of order."
+    }
+  ],
+  "description_md": "Each list in `streams` contains events `[timestamp, delta]` in increasing time order. Each delta changes the current alert pressure. Different streams can contain events at the same time. The pressure starts at zero at time zero.\n\nAt each timestamp, apply all deltas at that time before checking `target`. Return the first time the pressure reaches or exceeds the target. If `target <= 0`, return `0`. If the pressure never reaches the target, return `-1`."
+}

@@ -1,0 +1,98 @@
+{
+  "id": "0259-earliest-blocked-phrase",
+  "title": "Earliest Blocked Phrase",
+  "difficulty": "Hard",
+  "topics": [
+    "tries",
+    "string-matching",
+    "breadth-first-search",
+    "aho-corasick",
+    "failure-links",
+    "multi-pattern-scan"
+  ],
+  "description": "The lowercase string `text` contains a sequence of characters. Each string in `blocked` is a nonempty phrase. Any exact consecutive occurrence of a blocked phrase is a match.\n\nReturn the match with the earliest end as `[start, end]` using a zero-based start and an exclusive end. If matches end together, choose the smallest start. If none match, return `[-1, -1]`.",
+  "constraints": [
+    "0 <= len(text) <= 200000",
+    "1 <= len(blocked) <= 50000",
+    "Every string contains only lowercase English letters, and every blocked phrase is nonempty.",
+    "All blocked phrases are distinct and their total length is at most 200000.",
+    "The reported end index is exclusive."
+  ],
+  "examples": [
+    {
+      "input": "text='xrenewed', blocked=['new', 'renew', 'wed']",
+      "output": "[1, 6]",
+      "explanation": "Both \"new\" and \"renew\" end just before index 6. The longer phrase starts at index 1, so it wins the tie."
+    }
+  ],
+  "entrypoint": "earliest_blocked_phrase",
+  "params": [
+    {
+      "name": "text",
+      "type": "str"
+    },
+    {
+      "name": "blocked",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class MatchNode:\n    def __init__(self) -> None:\n        self.children: dict[str, int] = {}\n        self.fail: int = 0\n        self.max_output_length: int = 0\n\n\ndef earliest_blocked_phrase(text: str, blocked: list[str]) -> list[int]:\n    \"earliest_blocked_phrase('xrenewed', ['new', 'renew', 'wed']) returns [1, 6].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// earliest_blocked_phrase(\"xrenewed\", std::vector<std::string>{\"new\", \"renew\", \"wed\"}) returns [1, 6].\nstd::vector<long long> earliest_blocked_phrase(std::string text, std::vector<std::string> blocked) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// earliest_blocked_phrase(\"xrenewed\", []string{\"new\", \"renew\", \"wed\"}) returns [1, 6].\nfunc earliest_blocked_phrase(text string, blocked []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // earliest_blocked_phrase(\"xrenewed\", new String[]{\"new\", \"renew\", \"wed\"}) returns [1, 6].\n    public static long[] earliest_blocked_phrase(String text, String[] blocked) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // earliest_blocked_phrase(\"xrenewed\", new string[]{\"new\", \"renew\", \"wed\"}) returns [1, 6].\n    public static long[] earliest_blocked_phrase(string text, string[] blocked) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// earliest_blocked_phrase(String::from(\"xrenewed\"), vec![String::from(\"new\"), String::from(\"renew\"), String::from(\"wed\")]) returns [1, 6].\nfn earliest_blocked_phrase(text: String, blocked: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// earliest_blocked_phrase(\"xrenewed\", [\"new\", \"renew\", \"wed\"]) returns [1, 6].\nfunction earliest_blocked_phrase(text, blocked) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// earliest_blocked_phrase(\"xrenewed\", [\"new\", \"renew\", \"wed\"]) returns [1, 6].\nfunction earliest_blocked_phrase(text: string, blocked: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "xrenewed",
+        [
+          "new",
+          "renew",
+          "wed"
+        ]
+      ],
+      "expected": [
+        1,
+        6
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = earliest_blocked_phrase(\"xrenewed\", std::vector<std::string>{\"new\", \"renew\", \"wed\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := earliest_blocked_phrase(\"xrenewed\", []string{\"new\", \"renew\", \"wed\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.earliest_blocked_phrase(\"xrenewed\", new String[]{\"new\", \"renew\", \"wed\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.earliest_blocked_phrase(\"xrenewed\", new string[]{\"new\", \"renew\", \"wed\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = earliest_blocked_phrase(String::from(\"xrenewed\"), vec![String::from(\"new\"), String::from(\"renew\"), String::from(\"wed\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A plain trie restarts too much when a partial match fails in the middle of the text.",
+    "Each trie state needs a fallback to the longest suffix that is also a trie prefix.",
+    "Propagate the longest completed phrase through fallback links so the first matching text position resolves the tie correctly."
+  ],
+  "followups": [
+    "How would you report every matching phrase instead of only the first interval?",
+    "How would you support adding blocked phrases between text batches?",
+    "What memory tradeoffs arise when the alphabet is much larger than lowercase English letters?"
+  ]
+}

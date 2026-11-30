@@ -99,6 +99,18 @@ def test_native_arguments_and_results(language: str, path: Path, tmp_path: Path)
     assert count == 1, (starter, language, expression)
     before, after = batch_program_parts(signature, language, [case["input"] for case in cases])
     source = compose_program(language, before, user, after)
+    lines = _run_native(language, source, tmp_path)
+    assert lines[::2] == ["__INTERVIEW_MCP_RESULT__"] * len(cases)
+    assert [json.loads(line) for line in lines[1::2]] == expected, (
+        language,
+        signature.name,
+        [case["input"] for case in cases],
+        expected,
+        lines,
+    )
+
+
+def _run_native(language: str, source: str, tmp_path: Path) -> list[str]:
     filename = ("Main" if language == "java" else "solution") + "." + EXTENSIONS[language]
     (tmp_path / filename).write_text(source, encoding="utf-8")
     commands = {
@@ -116,16 +128,8 @@ def test_native_arguments_and_results(language: str, path: Path, tmp_path: Path)
     }
     for args in commands[language]:
         result = subprocess.run(args, cwd=tmp_path, capture_output=True, text=True, timeout=90)
-        assert result.returncode == 0, (language, path.name, args, result.stderr, result.stdout)
-    lines = result.stdout.splitlines()
-    assert lines[::2] == ["__INTERVIEW_MCP_RESULT__"] * len(cases)
-    assert [json.loads(line) for line in lines[1::2]] == expected, (
-        language,
-        signature.name,
-        [case["input"] for case in cases],
-        expected,
-        result.stdout,
-    )
+        assert result.returncode == 0, (language, args, result.stderr, result.stdout)
+    return result.stdout.splitlines()
 
 
 @pytest.mark.parametrize("language", EXTENSIONS)
@@ -175,3 +179,121 @@ def test_mcp_routes_run_and_submit_to_the_saved_language(tmp_path, monkeypatch, 
         assert repo.get_attempt(started.attempt_id).status == "completed"
     finally:
         client.close()
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires the local compiler runtimes.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+@pytest.mark.parametrize(
+    ("kind", "cases"),
+    [
+        ("list[int | None]", [[[1, None, -4]], [[]]]),
+        ("list[str]", [[['say "hi"', "a\nb", "tab\t", "\\", "nul\0", "café"]]]),
+        ("list[bool]", [[[True, False, False]], [[]]]),
+    ],
+)
+def test_native_echo_round_trip(language: str, kind: str, cases: list, tmp_path: Path) -> None:
+    signature = signature_from_python(f"def echo(values: {kind}) -> {kind}:\n    pass\n")
+    starter = build_starter(signature, language)
+    body = {
+        "python": ("    pass", "    return values"),
+        "rust": ("todo!()", "values"),
+        "go": ('panic("Implement this function")', "return values"),
+        "cpp": ('throw std::logic_error("Implement this function");', "return values;"),
+        "java": ("throw new UnsupportedOperationException();", "return values;"),
+        "csharp": ("throw new System.NotImplementedException();", "return values;"),
+        "javascript": ('throw new Error("Implement this function");', "return values;"),
+        "typescript": ('throw new Error("Implement this function");', "return values;"),
+    }
+    placeholder, replacement = body[language]
+    assert starter.count(placeholder) == 1
+    before, after = batch_program_parts(signature, language, cases)
+    program = compose_program(language, before, starter.replace(placeholder, replacement), after)
+    lines = _run_native(language, program, tmp_path)
+    actual = [json.loads(line) for line in lines[1::2]]
+    expected = [args[0] for args in cases]
+    assert actual == expected, (language, "echo", cases, expected, actual)
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires the local compiler runtimes.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+@pytest.mark.parametrize(
+    ("question", "args", "units"),
+    [
+        ("0338-balanced-packet-split-cost", [[999_999_999] * 11, 0], 11),
+        ("0344-weighted-completion-order", [[999_999_999] * 4, [999_999_999] * 4], 10),
+    ],
+)
+def test_native_exact_wide_cost(
+    language: str, question: str, args: list, units: int, tmp_path: Path
+) -> None:
+    # With zero splits each packet retains its size. Equal tasks finish at times d, 2d, 3d, 4d.
+    expected = units * 999_999_999**2
+    assert expected > 2**63
+    problem = json.loads((PUBLIC[0].parents[1] / "catalog" / f"{question}.json").read_text())
+    signature = signature_from_python(problem["starter_code"]["python"])
+    code = build_starter(signature, language)
+    statement = {
+        "python": ("    pass", f"    return {expected}"),
+        "rust": ("todo!()", f"{expected}i128"),
+        "go": (
+            'panic("Implement this function")',
+            f'value, ok := new(big.Int).SetString("{expected}", 10)\n'
+            '    if !ok { panic("invalid integer") }\n    return value',
+        ),
+        "cpp": (
+            'throw std::logic_error("Implement this function");',
+            f"return static_cast<__int128>({units}) * 999999999 * 999999999;",
+        ),
+        "java": (
+            "throw new UnsupportedOperationException();",
+            f'return new java.math.BigInteger("{expected}");',
+        ),
+        "csharp": ("throw new System.NotImplementedException();", f"return {expected}m;"),
+        "javascript": ('throw new Error("Implement this function");', f"return {expected}n;"),
+        "typescript": ('throw new Error("Implement this function");', f"return {expected}n;"),
+    }
+    placeholder, replacement = statement[language]
+    assert code.count(placeholder) == 1
+    before, after = batch_program_parts(signature, language, [args])
+    program = compose_program(language, before, code.replace(placeholder, replacement), after)
+    lines = _run_native(language, program, tmp_path)
+    actual = json.loads(lines[1])
+    assert type(actual) is int and actual == expected, (
+        language,
+        signature.name,
+        args,
+        expected,
+        actual,
+    )
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_NATIVE_LANGUAGES") != "1",
+    reason="Requires local JavaScript and TypeScript runtimes.",
+)
+@pytest.mark.parametrize("language", ["javascript", "typescript"])
+def test_mixed_high_and_low_mask_bits_survive_native_call(language: str, tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    question = json.loads(
+        (root / "problems/catalog/0328-reachable-toggle-signatures.json").read_text()
+    )
+    signature = signature_from_python(question["starter_code"]["python"])
+    arguments = [[2**59, 2**59 + 1], 60]
+    starter = build_starter(signature, language)
+    code = starter.replace(
+        'throw new Error("Implement this function");', "return masks[1] - masks[0];"
+    )
+    before, after = batch_program_parts(signature, language, [arguments])
+    observed = _run_native(language, compose_program(language, before, code, after), tmp_path)
+    assert observed == ["__INTERVIEW_MCP_RESULT__", "1"], (
+        language,
+        signature.name,
+        arguments,
+        observed,
+    )

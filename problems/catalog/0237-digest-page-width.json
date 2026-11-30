@@ -1,0 +1,147 @@
+{
+  "canonical_solution_md": "A width is feasible when the sum of pages created by all runs fits the budget. Larger widths never increase the page count, so feasibility is monotonic over positive widths. Return -1 for an empty digest. For a nonempty digest, first check whether one page per run exceeds the budget. Then search between one and the largest run length, keeping the smallest feasible width. Each feasibility check scans the run lengths and can stop early once the budget is exceeded. The runtime is O(n log M), where M is the largest run length, and extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            9,
+            4,
+            7
+          ],
+          8
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            9,
+            4,
+            7
+          ],
+          6
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [],
+          10
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1000000000
+          ],
+          1
+        ],
+        "expected": 1000000000
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            5,
+            9
+          ],
+          10
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            8
+          ],
+          5
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Returning a width even when max_pages is smaller than the number of runs.",
+    "Using ordinary division and truncation instead of ceiling page counts.",
+    "Searching all possible widths linearly despite the monotonic feasibility rule."
+  ],
+  "id": "0237-digest-page-width",
+  "fallback_hints": [
+    "Think about how the page count changes as the chosen width gets larger.",
+    "A feasibility check only needs to know whether the total pages fit within max_pages.",
+    "The smallest feasible width can be found over the integer range from one to the largest run length."
+  ],
+  "tags": [
+    "binary-search",
+    "array",
+    "math"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if empty input should produce width 0 instead of -1?",
+    "What if each run had a different maximum allowed page width?",
+    "How would you optimize feasibility checks if many different page budgets were queried against the same runs?"
+  ],
+  "title": "Digest Page Width",
+  "starter_code": {
+    "python": "def minimum_digest_page_width(run_lengths: list[int], max_pages: int) -> int:\n    'minimum_digest_page_width([9, 4, 7], 8) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "run_lengths=[9, 4, 7], max_pages=8",
+      "output": "3",
+      "explanation": "Width 2 uses 5 + 2 + 4 pages, which exceeds the budget. Width 3 uses 3 + 2 + 3 pages, so it is the smallest feasible width."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "monotonic-feasibility",
+    "ceiling-division"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(run_lengths) <= 100000",
+    "Each run length is a positive integer between 1 and 1000000000.",
+    "0 <= max_pages <= 100000000000000",
+    "The return value is a positive width, or -1 if there are no runs or the budget is too small."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every width",
+      "complexity": "O(n * M)",
+      "description": "Correct but too slow when run lengths are large."
+    },
+    {
+      "name": "Use average run length",
+      "complexity": "Incorrect",
+      "description": "Averages ignore ceiling effects and the longest run boundary."
+    }
+  ],
+  "description_md": "Each positive value in `run_lengths` counts consecutive incidents with the same code. Each run uses its own pages. At width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width."
+}

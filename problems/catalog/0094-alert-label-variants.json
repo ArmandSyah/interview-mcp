@@ -1,0 +1,121 @@
+{
+  "canonical_solution_md": "Process the label one character at a time. A digit contributes a single unchanged choice. A letter contributes two choices, uppercase and lowercase. Backtracking can build each variant in a mutable path or by carrying a prefix. Because each letter choice is independent, the number of outputs is exponential in the number of letters, which is why the input length is capped. Sorting the final generated labels, or visiting uppercase before lowercase consistently, satisfies the deterministic output order.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "r5x"
+        ],
+        "expected": [
+          "R5X",
+          "R5x",
+          "r5X",
+          "r5x"
+        ]
+      },
+      {
+        "input": [
+          "3z4"
+        ],
+        "expected": [
+          "3Z4",
+          "3z4"
+        ]
+      },
+      {
+        "input": [
+          "77"
+        ],
+        "expected": [
+          "77"
+        ]
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "input": [
+          "ab"
+        ],
+        "expected": [
+          "AB",
+          "Ab",
+          "aB",
+          "ab"
+        ]
+      },
+      {
+        "input": [
+          "m9n0"
+        ],
+        "expected": [
+          "M9N0",
+          "M9n0",
+          "m9N0",
+          "m9n0"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Forgetting that digits must remain fixed.",
+    "Returning variants in traversal order that is not lexicographic.",
+    "Treating the empty label as producing no variants instead of one empty variant."
+  ],
+  "id": "0094-alert-label-variants",
+  "fallback_hints": [
+    "Each digit has one possible contribution, while each letter has two.",
+    "Build the answer one character position at a time.",
+    "The output order matters, so make the traversal order or final ordering deterministic."
+  ],
+  "tags": [
+    "backtracking",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the output size change if labels could include uppercase letters too?",
+    "How would you stream variants one at a time instead of storing them all?",
+    "How would you extend the problem to allow replacing certain digits with letter aliases?"
+  ],
+  "title": "Alert Label Variants",
+  "starter_code": {
+    "python": "def alert_label_variants(label: str) -> list[str]:\n    \"alert_label_variants('r5x') returns ['R5X', 'R5x', 'r5X', 'r5x'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "label='r5x'",
+      "output": "['R5X', 'R5x', 'r5X', 'r5x']",
+      "explanation": "The two letters each have two choices. The digit 5 stays in place in all four results."
+    }
+  ],
+  "pattern_tags": [
+    "branch-per-character",
+    "case-toggle",
+    "lexicographic-output"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(label) <= 12",
+    "label contains only lowercase English letters and digits.",
+    "Return every distinct variant exactly once.",
+    "The returned list must be sorted lexicographically."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Iteratively duplicate the entire result list at each character",
+      "complexity": "Still exponential with extra copying",
+      "description": "Can work for the constraints, but backtracking gives clearer control over path construction and ordering."
+    },
+    {
+      "name": "Generate all ASCII substitutions",
+      "complexity": "Incorrect",
+      "description": "Produces invalid labels because only case changes for letters are allowed."
+    }
+  ],
+  "description_md": "The string `label` contains lowercase English letters and digits. For each letter, choose uppercase or lowercase independently. Keep every digit in place. Return a sorted list of all distinct results, using Python string order. A label with no letters has one result, the original label. This includes the empty string."
+}

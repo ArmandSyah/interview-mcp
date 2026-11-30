@@ -1,0 +1,241 @@
+{
+  "canonical_solution_md": "Scan the stream with a right boundary, a monotone left boundary, and the latest index of each label. The previous window is already clean, so a new violation can involve only the arriving label and its latest occurrence still inside the window. If their index distance is below that label's cooldown, move the left boundary just past the previous occurrence. Then record the new latest index and compare the current window with the best one, updating only for a strictly longer length so the earliest tie remains. Each boundary moves forward, giving O(n) time and O(u) space for u distinct labels.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "a"
+          ],
+          {
+            "a": 3,
+            "b": 1,
+            "c": 1
+          }
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a"
+          ],
+          {
+            "a": 1
+          }
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a"
+          ],
+          {
+            "a": 2
+          }
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "b"
+          ],
+          {
+            "a": 2,
+            "b": 2
+          }
+        ],
+        "expected": [
+          0,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "b"
+          ],
+          {
+            "a": 3,
+            "b": 3
+          }
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "y",
+            "x",
+            "z"
+          ],
+          {
+            "x": 4,
+            "y": 2,
+            "z": 1
+          }
+        ],
+        "expected": [
+          2,
+          5
+        ]
+      },
+      {
+        "input": [
+          [],
+          {}
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "a",
+            "d",
+            "e"
+          ],
+          {
+            "a": 4,
+            "b": 1,
+            "c": 1,
+            "d": 1,
+            "e": 1
+          }
+        ],
+        "expected": [
+          1,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "b",
+            "a"
+          ],
+          {
+            "a": 2,
+            "b": 3
+          }
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "b",
+            "a"
+          ],
+          {
+            "a": 5,
+            "b": 2,
+            "c": 1
+          }
+        ],
+        "expected": [
+          0,
+          4
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing against every earlier occurrence of a label instead of only its consecutive predecessor.",
+    "Measuring distance relative to the window start instead of original stream indices.",
+    "Moving the left boundary backward when an older occurrence lies outside the current window.",
+    "Replacing an equal-length best window with a later start."
+  ],
+  "id": "0265-cooldown-clean-window",
+  "fallback_hints": [
+    "When one new event arrives, ask which existing cooldown relationship could newly become invalid.",
+    "Only the latest occurrence of the arriving label can be its consecutive predecessor inside the current window.",
+    "If that predecessor is too close, move the left boundary just beyond it and keep the best half-open bounds seen so far."
+  ],
+  "tags": [
+    "sliding-window",
+    "hash-map",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would the method change if cooldown were measured by timestamps instead of indices?",
+    "What if each label allowed a bounded number of cooldown violations?",
+    "How would you stream the answer when events arrive one at a time?"
+  ],
+  "title": "Cooldown-Clean Window",
+  "starter_code": {
+    "python": "def longest_cooldown_clean_window(events: list[str], cooldowns: dict[str, int]) -> list[int]:\n    \"longest_cooldown_clean_window(['a', 'b', 'a', 'c', 'a'], {'a': 3, 'b': 1, 'c': 1}) returns [1, 4].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=['a', 'b', 'a', 'c', 'a'], cooldowns={'a': 3, 'b': 1, 'c': 1}",
+      "output": "[1, 4]",
+      "explanation": "The window from index 1 through index 3 contains b, a, and c. Every longer window contains two occurrences of a only two positions apart."
+    }
+  ],
+  "pattern_tags": [
+    "jumping-left-boundary",
+    "last-occurrence",
+    "leftmost-tie"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Each event is a nonempty lowercase English string.",
+    "Every distinct label in events appears as a key in cooldowns.",
+    "1 <= cooldowns[label] <= 1000000000",
+    "Distances use original zero-based stream indices, and output bounds are half-open."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Validate every candidate window",
+      "complexity": "O(n squared)",
+      "description": "Rechecks label spacing throughout many overlapping windows."
+    }
+  ],
+  "description_md": "Each entry in `events` is an event label. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end. On a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`."
+}

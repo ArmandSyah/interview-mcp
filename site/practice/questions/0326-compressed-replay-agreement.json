@@ -1,0 +1,123 @@
+{
+  "id": "0326-compressed-replay-agreement",
+  "title": "Compressed Replay Agreement",
+  "difficulty": "Medium",
+  "topics": [
+    "two-pointers",
+    "run-length-encoding",
+    "arrays",
+    "compressed-streams",
+    "residual-runs"
+  ],
+  "description": "The lists `runs_a` and `runs_b` describe streams of equal length. Each pair `[label, count]` represents `count` consecutive copies of `label`. At each position, the streams agree if their labels match. Return `[matching_positions, longest_agreement_run]` without expanding the streams. The first value counts all matching positions. The second counts the longest consecutive sequence of matches, even across changes of label.\n\nIf no positions match, return `[0, 0]`.",
+  "constraints": [
+    "1 <= len(runs_a), len(runs_b) <= 100000",
+    "Each label is a non-empty lowercase English string of length at most 20.",
+    "1 <= count <= 1000000000000 for every run.",
+    "Adjacent runs within one encoding have different labels.",
+    "The two expanded lengths are equal and at most 1000000000000."
+  ],
+  "examples": [
+    {
+      "input": "runs_a=[[\"a\",4],[\"b\",2],[\"c\",3]], runs_b=[[\"a\",2],[\"x\",2],[\"b\",2],[\"c\",3]]",
+      "output": "[7,5]",
+      "explanation": "The first two positions agree. Two positions then differ. The final five agree, including where both streams change from b to c."
+    }
+  ],
+  "entrypoint": "compressed_replay_agreement",
+  "params": [
+    {
+      "name": "runs_a",
+      "type": "list[list[object]]"
+    },
+    {
+      "name": "runs_b",
+      "type": "list[list[object]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def compressed_replay_agreement(runs_a: list[list[object]], runs_b: list[list[object]]) -> list[int]:\n    \"compressed_replay_agreement([['a', 4], ['b', 2], ['c', 3]], [['a', 2], ['x', 2], ['b', 2], ['c', 3]]) returns [7, 5].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <variant>\n\n// compressed_replay_agreement(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"a\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"b\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"c\"), 3LL}}, std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"a\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"x\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"b\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"c\"), 3LL}}) returns [7, 5].\nstd::vector<long long> compressed_replay_agreement(std::vector<std::vector<std::variant<long long, std::string>>> runs_a, std::vector<std::vector<std::variant<long long, std::string>>> runs_b) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// compressed_replay_agreement([][]interface{}{[]interface{}{\"a\", 4}, []interface{}{\"b\", 2}, []interface{}{\"c\", 3}}, [][]interface{}{[]interface{}{\"a\", 2}, []interface{}{\"x\", 2}, []interface{}{\"b\", 2}, []interface{}{\"c\", 3}}) returns [7, 5].\nfunc compressed_replay_agreement(runs_a [][]interface{}, runs_b [][]interface{}) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // compressed_replay_agreement(new Object[][]{new Object[]{\"a\", 4L}, new Object[]{\"b\", 2L}, new Object[]{\"c\", 3L}}, new Object[][]{new Object[]{\"a\", 2L}, new Object[]{\"x\", 2L}, new Object[]{\"b\", 2L}, new Object[]{\"c\", 3L}}) returns [7, 5].\n    public static long[] compressed_replay_agreement(Object[][] runs_a, Object[][] runs_b) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // compressed_replay_agreement(new object[][]{new object[]{\"a\", 4L}, new object[]{\"b\", 2L}, new object[]{\"c\", 3L}}, new object[][]{new object[]{\"a\", 2L}, new object[]{\"x\", 2L}, new object[]{\"b\", 2L}, new object[]{\"c\", 3L}}) returns [7, 5].\n    public static long[] compressed_replay_agreement(object[][] runs_a, object[][] runs_b) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "#[derive(Clone, Debug, PartialEq)]\nenum Value { Integer(i64), Text(String) }\n\n// compressed_replay_agreement(vec![vec![Value::Text(String::from(\"a\")), Value::Integer(4)], vec![Value::Text(String::from(\"b\")), Value::Integer(2)], vec![Value::Text(String::from(\"c\")), Value::Integer(3)]], vec![vec![Value::Text(String::from(\"a\")), Value::Integer(2)], vec![Value::Text(String::from(\"x\")), Value::Integer(2)], vec![Value::Text(String::from(\"b\")), Value::Integer(2)], vec![Value::Text(String::from(\"c\")), Value::Integer(3)]]) returns [7, 5].\nfn compressed_replay_agreement(runs_a: Vec<Vec<Value>>, runs_b: Vec<Vec<Value>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// compressed_replay_agreement([[\"a\", 4], [\"b\", 2], [\"c\", 3]], [[\"a\", 2], [\"x\", 2], [\"b\", 2], [\"c\", 3]]) returns [7, 5].\nfunction compressed_replay_agreement(runs_a, runs_b) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// compressed_replay_agreement([[\"a\", 4], [\"b\", 2], [\"c\", 3]], [[\"a\", 2], [\"x\", 2], [\"b\", 2], [\"c\", 3]]) returns [7, 5].\nfunction compressed_replay_agreement(runs_a: (number | string)[][], runs_b: (number | string)[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            4
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            3
+          ]
+        ],
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "x",
+            2
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        7,
+        5
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = compressed_replay_agreement(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"a\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"b\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"c\"), 3LL}}, std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"a\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"x\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"b\"), 2LL}, std::vector<std::variant<long long, std::string>>{std::string(\"c\"), 3LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := compressed_replay_agreement([][]interface{}{[]interface{}{\"a\", 4}, []interface{}{\"b\", 2}, []interface{}{\"c\", 3}}, [][]interface{}{[]interface{}{\"a\", 2}, []interface{}{\"x\", 2}, []interface{}{\"b\", 2}, []interface{}{\"c\", 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.compressed_replay_agreement(new Object[][]{new Object[]{\"a\", 4L}, new Object[]{\"b\", 2L}, new Object[]{\"c\", 3L}}, new Object[][]{new Object[]{\"a\", 2L}, new Object[]{\"x\", 2L}, new Object[]{\"b\", 2L}, new Object[]{\"c\", 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.compressed_replay_agreement(new object[][]{new object[]{\"a\", 4L}, new object[]{\"b\", 2L}, new object[]{\"c\", 3L}}, new object[][]{new object[]{\"a\", 2L}, new object[]{\"x\", 2L}, new object[]{\"b\", 2L}, new object[]{\"c\", 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = compressed_replay_agreement(vec![vec![Value::Text(String::from(\"a\")), Value::Integer(4)], vec![Value::Text(String::from(\"b\")), Value::Integer(2)], vec![Value::Text(String::from(\"c\")), Value::Integer(3)]], vec![vec![Value::Text(String::from(\"a\")), Value::Integer(2)], vec![Value::Text(String::from(\"x\")), Value::Integer(2)], vec![Value::Text(String::from(\"b\")), Value::Integer(2)], vec![Value::Text(String::from(\"c\")), Value::Integer(3)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The next aligned block ends when either current run ends.",
+    "Track how much of each current run remains instead of materializing positions.",
+    "A block of matching labels extends the current run. A mismatch ends it."
+  ],
+  "followups": [
+    "Why does processing the smaller remaining count preserve alignment?",
+    "How would the method change if the total expanded lengths could differ?",
+    "How could the output also include the first start position of a longest agreement run?"
+  ]
+}

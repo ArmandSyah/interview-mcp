@@ -1,0 +1,162 @@
+{
+  "canonical_solution_md": "Sort the file sizes and consider the lightest and heaviest remaining files. If they fit together, that pair is always safe: the heaviest file cannot get a better partner than the current lightest file, and using the lightest partner leaves larger files available for later matches. If they do not fit, the heaviest file cannot pair with any remaining file, so it is skipped from paired batches. The two pointers move inward until no files remain. Sorting is the dominant cost, and the scan is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            8,
+            2,
+            5,
+            4,
+            3
+          ],
+          7
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            6,
+            6,
+            6
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            9,
+            4,
+            5,
+            1
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          6
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            8,
+            2,
+            2,
+            6
+          ],
+          8
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting single-file uploads as paired batches.",
+    "Pairing adjacent sorted files instead of testing the heaviest file against the lightest available partner.",
+    "Using the same file in more than one pair."
+  ],
+  "id": "0047-upload-pair-batches",
+  "fallback_hints": [
+    "The heaviest remaining file is the hardest one to pair.",
+    "After sorting, compare the smallest and largest remaining sizes.",
+    "When the heaviest file cannot pair with the smallest file, it cannot pair with any remaining file."
+  ],
+  "tags": [
+    "array",
+    "two-pointers",
+    "sorting",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if each batch could contain up to three files?",
+    "How would you recover the actual pairs rather than only the count?",
+    "What if file sizes arrived one at a time and the batcher needed an online decision?"
+  ],
+  "title": "Upload Pair Batches",
+  "starter_code": {
+    "python": "def max_upload_pair_batches(sizes: list[int], limit: int) -> int:\n    'max_upload_pair_batches([8, 2, 5, 4, 3], 7) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "sizes=[8,2,5,4,3], limit=7",
+      "output": "2",
+      "explanation": "Files of sizes 2 and 5 can pair, and files of sizes 3 and 4 can pair. The size 8 file cannot pair under the limit."
+    }
+  ],
+  "pattern_tags": [
+    "opposite-end-pointers",
+    "capacity-pairing",
+    "greedy-matching"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(sizes) <= 100000",
+    "1 <= limit <= 1000000000",
+    "1 <= sizes[i] <= 1000000000",
+    "Each file can be used in at most one paired batch.",
+    "A valid paired batch contains exactly two files whose total size is at most limit."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every possible pair",
+      "complexity": "O(n^2)",
+      "description": "Finds valid matches on small inputs but does not scale to the stated limits."
+    },
+    {
+      "name": "Pair adjacent sorted files",
+      "complexity": "O(n log n) but incorrect",
+      "description": "Can waste small files that are needed to pair with the largest remaining files."
+    }
+  ],
+  "description_md": "Each entry in `sizes` gives the size of one file. A paired batch contains exactly two different files whose sizes add up to at most `limit`. Files of equal size can form a pair.\n\nReturn the maximum number of paired batches. Each file can belong to at most one batch. Unpaired files contribute nothing. If no pair fits, return `0`."
+}

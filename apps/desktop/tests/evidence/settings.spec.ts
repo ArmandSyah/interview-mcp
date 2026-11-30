@@ -35,7 +35,9 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
             await dialog.getByLabel('Provider').selectOption('ollama');
             await expect(dialog.getByLabel('Model', { exact: true })).toBeVisible();
             await expect(dialog.getByLabel('Ollama URL')).toBeVisible();
-            await expect(dialog.getByText(/No model is downloaded automatically/)).toBeVisible();
+            await expect(
+              dialog.getByText(/enter an installed model that supports tools/),
+            ).toBeVisible();
             expect((await page.evaluate(() => window.interview.snapshot())).settings.provider).toBe(
               'disabled',
             );
@@ -49,7 +51,9 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
             const key = dialog.getByLabel('Claude API key', { exact: true });
             await key.pressSequentially('fixture-value-not-a-real-credential', { delay: 50 });
             await expect(key).toHaveAttribute('type', 'password');
-            await expect(dialog.getByText(/incurs usage charges/)).toBeVisible();
+            await expect(
+              dialog.getByText(/bills API use separately from Claude subscriptions/),
+            ).toBeVisible();
           },
         );
         await step(
@@ -148,7 +152,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           async () => {
             await dialog.getByLabel('Local Piston URL').fill('http://127.0.0.1:2000');
             await dialog.getByRole('button', { name: 'Save & connect' }).click();
-            await expect(dialog).toBeHidden();
+            await expect(dialog).toBeHidden({ timeout: 20_000 });
             await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({
               timeout: 20_000,
             });

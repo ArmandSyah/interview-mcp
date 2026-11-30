@@ -1,0 +1,102 @@
+{
+  "id": "0182-feature-gate-flip-count",
+  "title": "Feature Gate Flip Count",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "array",
+    "bitwise-or",
+    "minimum-flips"
+  ],
+  "description": "Each index in `primary`, `secondary`, and `target` describes one set of masks. In one operation, change one bit in either input mask at one index. At each index, the bitwise OR of the two input masks must equal the target mask. Return the fewest operations needed across all indices. If all masks already meet the requirement, return 0.",
+  "constraints": [
+    "0 <= len(primary) == len(secondary) == len(target) <= 100000",
+    "0 <= primary[i], secondary[i], target[i] < 2^31",
+    "Inputs contain integers only.",
+    "The output fits in a 32-bit signed integer."
+  ],
+  "examples": [
+    {
+      "input": "primary=[12, 8], secondary=[5, 2], target=[9, 10]",
+      "output": "2",
+      "explanation": "For the first record, clear the bit worth 4 in both masks. The second pair already gives 10."
+    }
+  ],
+  "entrypoint": "count_feature_gate_flips",
+  "params": [
+    {
+      "name": "primary",
+      "type": "list[int]"
+    },
+    {
+      "name": "secondary",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_feature_gate_flips(primary: list[int], secondary: list[int], target: list[int]) -> int:\n    'count_feature_gate_flips([12, 8], [5, 2], [9, 10]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_feature_gate_flips(std::vector<long long>{12, 8}, std::vector<long long>{5, 2}, std::vector<long long>{9, 10}) returns 2.\nlong long count_feature_gate_flips(std::vector<long long> primary, std::vector<long long> secondary, std::vector<long long> target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_feature_gate_flips([]int{12, 8}, []int{5, 2}, []int{9, 10}) returns 2.\nfunc count_feature_gate_flips(primary []int, secondary []int, target []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}) returns 2.\n    public static long count_feature_gate_flips(long[] primary, long[] secondary, long[] target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}) returns 2.\n    public static long count_feature_gate_flips(long[] primary, long[] secondary, long[] target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_feature_gate_flips(vec![12, 8], vec![5, 2], vec![9, 10]) returns 2.\nfn count_feature_gate_flips(primary: Vec<i64>, secondary: Vec<i64>, target: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_feature_gate_flips([12, 8], [5, 2], [9, 10]) returns 2.\nfunction count_feature_gate_flips(primary, secondary, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_feature_gate_flips([12, 8], [5, 2], [9, 10]) returns 2.\nfunction count_feature_gate_flips(primary: number[], secondary: number[], target: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          12,
+          8
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_feature_gate_flips(std::vector<long long>{12, 8}, std::vector<long long>{5, 2}, std::vector<long long>{9, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_feature_gate_flips([]int{12, 8}, []int{5, 2}, []int{9, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_feature_gate_flips(vec![12, 8], vec![5, 2], vec![9, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The OR result can be checked one bit at a time.",
+    "A target bit of one requires a one in at least one input. A target bit of zero requires zeros in both inputs.",
+    "Count the cheapest local fix at every bit position and add those costs across all records."
+  ],
+  "followups": [
+    "How would the solution change if masks could be wider than the machine word size?",
+    "What if flipping a bit on primary and secondary had different costs?",
+    "How could you return a per-record flip count while preserving the same complexity?"
+  ]
+}

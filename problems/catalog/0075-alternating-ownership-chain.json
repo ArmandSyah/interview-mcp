@@ -1,0 +1,155 @@
+{
+  "canonical_solution_md": "Build the child lists from the parent array and process the tree from leaves toward the root. For each node, measure the longest valid downward chain that starts at that node. A child chain can attach only when the child label differs from the current node label. Keep the two longest attachable child chains, because a best path passing through the current node may use one chain from each side plus the current node. Update the global best with that combined length, and pass only the single longest downward chain upward. The traversal touches each node once and stores adjacency plus one small amount of state per node.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            2,
+            2,
+            4,
+            4
+          ],
+          "abbcbaa"
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          "z"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          "abab"
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          "aaab"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abcde"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+          ],
+          "abcbdea"
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            2,
+            2,
+            5
+          ],
+          "aabcbde"
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting edges instead of nodes in the final answer.",
+    "Combining child chains even when a child has the same owner label as the current node.",
+    "Only tracking paths that start at the root and missing a best path entirely inside a subtree."
+  ],
+  "id": "0075-alternating-ownership-chain",
+  "fallback_hints": [
+    "A best chain may bend at a node, so one downward contribution is not always enough to update the answer.",
+    "A child subtree can contribute upward only when its owner label differs from the current node label.",
+    "Keep the two strongest compatible child chains locally, but pass only the strongest one to the parent."
+  ],
+  "tags": [
+    "tree",
+    "depth-first-search",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if adjacent labels had to alternate between two specific owners?",
+    "How would you recover the actual node IDs of one longest valid chain?",
+    "How would you handle updates that change one owner label at a time?"
+  ],
+  "title": "Alternating Ownership Chain",
+  "starter_code": {
+    "python": "def longest_alternating_ownership(parent: list[int], owners: str) -> int:\n    \"longest_alternating_ownership([-1, 0, 0, 2, 2, 4, 4], 'abbcbaa') returns 4.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "parent=[-1, 0, 0, 2, 2, 4, 4], owners='abbcbaa'",
+      "output": "4",
+      "explanation": "Nodes 1, 0, 2, and 3 form a chain with owners b, a, b, and c. The equal owners at 2 and 4 prevent a longer chain."
+    }
+  ],
+  "pattern_tags": [
+    "tree-dp",
+    "path-combine"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(parent) == len(owners) <= 200000",
+    "parent[0] == -1",
+    "For every i > 0, 0 <= parent[i] < len(parent), and the parent list forms a valid rooted tree.",
+    "Count the nodes on the chain.",
+    "The answer counts nodes, not edges."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Start a search from every node",
+      "complexity": "O(n^2) in long chains",
+      "description": "Repeatedly recomputes overlapping path information."
+    },
+    {
+      "name": "Only keep the best root-to-leaf chain",
+      "complexity": "Incorrect",
+      "description": "Misses paths that pass through an internal node using two child branches."
+    }
+  ],
+  "description_md": "Node `0` is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` identifies the owner of node `i`.\n\nA chain follows links in either direction and visits each node at most once. Consecutive nodes on the chain must have different owners. Return the largest number of nodes in such a chain. A single node forms a chain of length one."
+}

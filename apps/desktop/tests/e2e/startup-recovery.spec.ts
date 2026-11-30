@@ -34,7 +34,13 @@ function processPresence(pid: number | undefined) {
   }
 }
 
-for (const action of ['retry', 'close', 'window-close'] as const) {
+for (const [action, failedLoads] of [
+  ['automatic retry', 1],
+  ['repeated automatic retry', 2],
+  ['retry', 3],
+  ['close', 3],
+  ['window-close', 3],
+] as const) {
   test(`a document load failure permits ${action} and preserves saved data`, async () => {
     test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Source bootstrap injects a load error.');
     const directory = await mkdtemp(join(tmpdir(), 'interview-startup-recovery-'));
@@ -44,6 +50,7 @@ for (const action of ['retry', 'close', 'window-close'] as const) {
     store.state.settings.model = 'saved-model-choice';
     await store.persist();
     const saved = await readFile(join(data, 'workspace.json'), 'utf8');
+    const automatic = action.endsWith('automatic retry');
     const entry = join(directory, 'entry.cjs');
     const lifecyclePath = join(directory, 'startup-lifecycle.jsonl');
     await writeFile(
@@ -76,10 +83,20 @@ const originalSpawn = childProcess.spawn;
 childProcess.spawn = (...args) => { state.spawns++; return originalSpawn(...args); };
 const originalFetch = electron.net.fetch.bind(electron.net);
 electron.net.fetch = (url, options) => {
-  if (String(url).endsWith('/renderer/index.html') && ++state.attempts === 1)
-    return Promise.reject(new Error('Fixture initial document load failure'));
+  if (String(url).endsWith('/renderer/index.html'))
+    return Promise.reject(new Error('Fixture file transport cannot serve the startup document'));
   return originalFetch(url, options);
 };
+const register = electron.protocol.handle.bind(electron.protocol);
+let firstNavigation;
+electron.protocol.handle = (scheme, handle) => register(scheme, (request) => {
+  if (request.url === 'interview://workbench/index.html') {
+    firstNavigation ??= performance.now();
+    if (++state.attempts <= ${failedLoads} || performance.now() - firstNavigation < 75)
+      throw Object.assign(new TypeError('Fixture initial document load failure'), { code: 'ERR_INVALID_STATE' });
+  }
+  return handle(request);
+});
 electron.dialog.showMessageBox = async (_window, options) => {
   state.dialogs.push(options);
   return new Promise(resolve => { state.respond = response => {
@@ -96,25 +113,45 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
     );
     const app = await launch(data, '', entry);
     try {
-      await expect
-        .poll(() => app.evaluate(() => (globalThis as FixtureHost).startupFixture.dialogs))
-        .toEqual([
-          expect.objectContaining({
-            title: 'Cannot load the workspace page',
-            buttons: ['Retry', 'Close'],
-            defaultId: 0,
-            cancelId: 1,
-          }),
-        ]);
-      expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
-      expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.spawns)).toBe(0);
-      if (action === 'retry') {
-        await app.evaluate(() => (globalThis as FixtureHost).startupFixture.respond!(0));
+      if (!automatic) {
+        await expect
+          .poll(() => app.evaluate(() => (globalThis as FixtureHost).startupFixture.dialogs))
+          .toEqual([
+            expect.objectContaining({
+              title: 'Cannot load the workspace page',
+              buttons: ['Retry', 'Close'],
+              defaultId: 0,
+              cancelId: 1,
+            }),
+          ]);
+        expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
+        expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.spawns)).toBe(0);
+        expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.attempts)).toBe(
+          failedLoads,
+        );
+      }
+      if (action === 'retry' || automatic) {
+        if (action === 'retry')
+          await app.evaluate(() => (globalThis as FixtureHost).startupFixture.respond!(0));
         const page = await app.firstWindow();
         await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
         expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.attempts)).toBe(
-          2,
+          failedLoads + 1,
         );
+        if (automatic)
+          expect(
+            await app.evaluate(() => (globalThis as FixtureHost).startupFixture.dialogs),
+          ).toEqual([]);
+        if (action === 'repeated automatic retry') {
+          const evidence = await connectionEvidence(app);
+          expect(evidence?.entries).toContainEqual(
+            expect.objectContaining({
+              event: 'startup-main-error',
+              type: 'TypeError',
+              code: 'ERR_INVALID_STATE',
+            }),
+          );
+        }
         expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.spawns)).toBe(1);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.settings.model).toBe('saved-model-choice');

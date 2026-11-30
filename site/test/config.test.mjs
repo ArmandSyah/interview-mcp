@@ -45,3 +45,11 @@ test('disabled accounts still reject nonpublic Paddle values and unbound billing
 test('Supabase projects cannot use alternate ports', () => {
   assert.throws(() => validateConfig({ ...config, supabaseUrl: 'https://example.supabase.co:8443' }), /HTTPS origin/);
 });
+
+test('hosted coaching requires explicit enablement and a public project configuration', () => {
+  assert.equal(validateConfig({ ...config, hostedCoach: 'enabled' }).hostedCoach, 'enabled');
+  assert.equal(validateConfig({ paymentMode: 'sandbox', hostedCoach: 'disabled' }).accountsReady, false);
+  assert.throws(() => validateConfig({ ...config, hostedCoach: 'ready' }), /Invalid hosted coach setting/);
+  assert.throws(() => validateConfig({ paymentMode: 'sandbox', hostedCoach: 'enabled' }), /configured account service/);
+  assert.throws(() => validateConfig({ ...config, hostedCoach: 'enabled', publishableKey: 'sb_secret_test' }), /public Supabase key/);
+});

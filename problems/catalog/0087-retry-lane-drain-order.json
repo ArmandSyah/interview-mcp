@@ -1,0 +1,224 @@
+{
+  "canonical_solution_md": "Attach each job's original index, then sort jobs by ready time. Maintain a current time, a pointer into the sorted jobs, and a priority queue containing jobs whose ready time is no later than the current time. The queue priority is duration first and original index second, matching the worker's rule. If the queue is empty but unprocessed jobs remain, move the current time to the next job's ready time. Otherwise pop one ready job, append its index to the answer, and advance time by its duration. Each job is inserted and removed once, so the dominant cost is sorting plus heap operations.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              12,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          0,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              1
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              20,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting only by duration and ignoring that a job may not be ready yet.",
+    "Forgetting to preserve original input indices after sorting by ready time.",
+    "Advancing idle time one step at a time, which is too slow for large ready_time values."
+  ],
+  "id": "0087-retry-lane-drain-order",
+  "fallback_hints": [
+    "There are two orderings in the problem: when jobs become available and which available job should run next.",
+    "Sort by ready time, but choose among ready jobs with a priority queue.",
+    "When the priority queue is empty, jump time to the next unprocessed ready_time instead of advancing one unit at a time."
+  ],
+  "tags": [
+    "heap",
+    "sorting",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would the ordering change if jobs could be preempted by shorter newly ready work?",
+    "How would you support multiple identical retry workers?",
+    "What additional state would be needed to return start and finish times, not just indices?"
+  ],
+  "title": "Retry Lane Drain Order",
+  "starter_code": {
+    "python": "def retry_lane_drain_order(jobs: list[list[int]]) -> list[int]:\n    'retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "jobs=[[4,3],[4,2],[5,1],[4,2],[12,1]]",
+      "output": "[1, 2, 3, 0, 4]",
+      "explanation": "Jobs 1 and 3 tie at time 4, so job 1 goes first. At time 6, job 2 has the shortest duration."
+    }
+  ],
+  "pattern_tags": [
+    "min-heap",
+    "available-work-scheduling",
+    "idle-time-jump"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(jobs) <= 100000",
+    "Each job is a list [ready_time, duration].",
+    "0 <= ready_time <= 1000000000",
+    "1 <= duration <= 1000000000",
+    "The worker runs at most one job at a time and never preempts a job after it starts."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated full scan for the next runnable job",
+      "complexity": "O(n^2)",
+      "description": "Works for small lists but repeatedly rechecks jobs whose availability and priority can be tracked incrementally."
+    },
+    {
+      "name": "Sort by ready time only",
+      "complexity": "Incorrect",
+      "description": "Processes jobs chronologically but fails when multiple ready jobs require duration and index tie-breaking."
+    }
+  ],
+  "description_md": "Each entry `[ready_time, duration]` in `jobs` describes one job. Its zero-based index identifies it. A single worker runs each job to completion. A job can start at or after its ready time.\n\nWhen the worker is free, choose the ready job with the shortest duration. Break ties by smallest index. If none is ready, wait for the next ready time. Return the job indices in completion order. An empty job list gives `[]`."
+}

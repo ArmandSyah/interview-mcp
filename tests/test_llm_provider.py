@@ -8,10 +8,29 @@ behavior, and that the concrete class satisfies the Protocol contract.
 from __future__ import annotations
 
 import inspect
+import subprocess
+import sys
 
 import pytest
 
 from server.llm_provider import AnthropicProvider, LLMProvider, get_provider
+
+
+def test_fallback_startup_does_not_import_the_anthropic_sdk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("LLM_PROVIDER", "fallback")
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys\n"
+            "from server.llm_provider import FallbackProvider, get_provider\n"
+            "assert isinstance(get_provider(), FallbackProvider)\n"
+            "assert 'anthropic' not in sys.modules",
+        ],
+        check=True,
+    )
 
 
 def test_anthropic_provider_signature_matches_protocol() -> None:

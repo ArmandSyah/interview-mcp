@@ -1,0 +1,97 @@
+{
+  "id": "0183-audit-anchor-points",
+  "title": "Audit Anchor Points",
+  "difficulty": "Medium",
+  "topics": [
+    "greedy",
+    "intervals",
+    "sorting",
+    "interval-stabbing",
+    "sort-by-end"
+  ],
+  "description": "Each pair `[start, end]` in `windows` includes both endpoints. Choose integer times so that every window contains at least one chosen time. One time can cover several windows. Return the fewest times you need to choose. If there are no windows, return 0.",
+  "constraints": [
+    "0 <= len(windows) <= 100000",
+    "Each window has exactly two integers [start, end].",
+    "-1000000000 <= start <= end <= 1000000000",
+    "Window endpoints are inclusive."
+  ],
+  "examples": [
+    {
+      "input": "windows=[[1, 4], [2, 6], [5, 7]]",
+      "output": "2",
+      "explanation": "One anchor at 4 covers the first two windows, and one anchor at 7 covers the last window."
+    }
+  ],
+  "entrypoint": "min_audit_anchor_points",
+  "params": [
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_audit_anchor_points(windows: list[list[int]]) -> int:\n    'min_audit_anchor_points([[1, 4], [2, 6], [5, 7]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_audit_anchor_points(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 6}, std::vector<long long>{5, 7}}) returns 2.\nlong long min_audit_anchor_points(std::vector<std::vector<long long>> windows) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_audit_anchor_points([][]int{[]int{1, 4}, []int{2, 6}, []int{5, 7}}) returns 2.\nfunc min_audit_anchor_points(windows [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}) returns 2.\n    public static long min_audit_anchor_points(long[][] windows) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}) returns 2.\n    public static long min_audit_anchor_points(long[][] windows) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_audit_anchor_points(vec![vec![1, 4], vec![2, 6], vec![5, 7]]) returns 2.\nfn min_audit_anchor_points(windows: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_audit_anchor_points([[1, 4], [2, 6], [5, 7]]) returns 2.\nfunction min_audit_anchor_points(windows) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_audit_anchor_points([[1, 4], [2, 6], [5, 7]]) returns 2.\nfunction min_audit_anchor_points(windows: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            7
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_audit_anchor_points(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 6}, std::vector<long long>{5, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_audit_anchor_points([][]int{[]int{1, 4}, []int{2, 6}, []int{5, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_audit_anchor_points(vec![vec![1, 4], vec![2, 6], vec![5, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on the uncovered window that ends earliest.",
+    "An anchor at that earliest end is at least as useful as any earlier anchor inside the same window.",
+    "After placing an anchor, skip every later window whose start is at or before that anchor."
+  ],
+  "followups": [
+    "How would the answer change if windows were half-open instead of inclusive?",
+    "How would you return one actual set of anchors with deterministic ordering?",
+    "What if each window required two distinct anchor points?"
+  ]
+}

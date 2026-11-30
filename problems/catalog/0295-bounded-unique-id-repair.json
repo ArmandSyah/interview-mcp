@@ -1,0 +1,152 @@
+{
+  "canonical_solution_md": "Sort the IDs and scan from smallest to largest while tracking the next value that is still available. Assign each ID to the larger of its original value and that next available value. This is the earliest feasible assignment for the current record; moving it any farther only adds cost and consumes a value that may be needed later. If an assigned value exceeds the maximum, no later rearrangement can restore feasibility because all remaining IDs are at least as large. Accumulate the increments and advance the next available value. Sorting dominates the runtime and the scan uses constant extra state beyond the sorted array.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            2
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            4
+          ],
+          4
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            1,
+            1
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          5
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Repairing duplicates independently without accounting for cascades into later IDs.",
+    "Wrapping or decrementing values even though only increments are allowed.",
+    "Returning a partial cost when the final distinct assignment exceeds `max_id`."
+  ],
+  "id": "0295-bounded-unique-id-repair",
+  "fallback_hints": [
+    "Process IDs in sorted order so earlier repairs never need to cross later original values.",
+    "Track the smallest value that is still available for the next record.",
+    "Assign the current ID as early as possible and fail immediately when that assignment exceeds the bound."
+  ],
+  "tags": [
+    "greedy",
+    "sorting",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would you recover the repaired IDs in original input order?",
+    "Why can assigning a current ID later never improve a future assignment?",
+    "What changes if both increments and decrements are allowed within the same bound?"
+  ],
+  "title": "Bounded Unique ID Repair",
+  "starter_code": {
+    "python": "def min_bounded_unique_id_increments(ids: list[int], max_id: int) -> int:\n    'min_bounded_unique_id_increments([1, 1, 2], 4) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "ids=[1, 1, 2], max_id=4",
+      "output": "2",
+      "explanation": "Keep one 1, increment the other 1 to 2, and increment the original 2 to 3."
+    }
+  ],
+  "pattern_tags": [
+    "earliest-feasible-assignment",
+    "monotone-repair",
+    "capacity-bound"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(ids) <= 200000",
+    "0 <= ids[i] <= max_id <= 1000000000",
+    "Each operation increments exactly one ID by 1.",
+    "A feasible total cost fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Increment duplicates one step at a time",
+      "complexity": "Potentially proportional to the numeric range",
+      "description": "Repeatedly probes occupied values and can perform far more work than the number of records."
+    }
+  ],
+  "description_md": "The list `ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`. Return the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`."
+}

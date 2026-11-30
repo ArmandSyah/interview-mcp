@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Because a qualifying code must occupy more than one quarter of the stream, no more than three codes can qualify. Maintain a small candidate set while scanning, using vote cancellation when the set is full and a different code appears. This first pass only finds possible winners. A second pass counts those candidates exactly, filters by the strict threshold, and sorts the survivors. The runtime is linear in the stream length and the extra working space is constant aside from the output.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            1,
+            7,
+            2,
+            7,
+            3,
+            7,
+            4
+          ]
+        ],
+        "expected": [
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            6,
+            6,
+            7,
+            7,
+            8
+          ]
+        ],
+        "expected": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            -1,
+            0,
+            0,
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            9,
+            8,
+            8,
+            7,
+            7,
+            6,
+            6,
+            5,
+            5,
+            4,
+            4
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using at least one quarter instead of strictly more than one quarter.",
+    "Assuming there can be only one quorum code.",
+    "Skipping the verification pass after candidate elimination."
+  ],
+  "id": "0211-alert-quorum-codes",
+  "fallback_hints": [
+    "A strict one-quarter threshold means the answer can contain only a few distinct codes.",
+    "It is enough to preserve possible winners first, then verify their actual counts afterward.",
+    "Be careful with short streams: a single occurrence may exceed one quarter of the length."
+  ],
+  "tags": [
+    "array",
+    "hashing",
+    "counting"
+  ],
+  "follow_up_questions": [
+    "How would the candidate limit change for a threshold of more than n / k?",
+    "When would a full hash map be simpler and acceptable in production code?",
+    "How would the output change if ties had to preserve first-seen order instead of sorted order?"
+  ],
+  "title": "Alert Quorum Codes",
+  "starter_code": {
+    "python": "def find_alert_quorum_codes(codes: list[int]) -> list[int]:\n    'find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "codes=[5, 5, 6, 6, 7, 7, 8]",
+      "output": "[5, 6, 7]",
+      "explanation": "The stream length is 7, so a quorum code must appear more than 1.75 times. Codes 5, 6, and 7 each appear twice."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-counting",
+    "bounded-candidates",
+    "majority-vote"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= codes[i] <= 1000000000",
+    "A quorum code must have count * 4 > len(codes).",
+    "The returned list must be sorted in increasing order."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Full frequency table",
+      "complexity": "O(n) time and O(u) space",
+      "description": "Mechanically correct, but it misses the bounded-candidate insight when the interviewer asks for small auxiliary space."
+    }
+  ],
+  "description_md": "Each entry in `codes` gives an alert code. Return the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`."
+}

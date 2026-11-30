@@ -1,0 +1,137 @@
+{
+  "id": "0288-mandatory-shortest-handoffs",
+  "title": "Mandatory Shortest Handoffs",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "breadth-first-search",
+    "shortest-path",
+    "forward-reverse-distance",
+    "shortest-path-layers",
+    "mandatory-node"
+  ],
+  "description": "The network has `n` nodes with zero-based IDs. Each entry `[u, v]` in `edges` allows one handoff from `u` to `v`. A shortest route uses the fewest handoffs from `start` to `target`.\n\nReturn the nodes common to all shortest routes, in order from start to target. Include both endpoints. If the endpoints coincide, return the single starting node in a list. If no route exists, return `[]`. Duplicate links and self-links have no effect.",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Each edge has the form `[u, v]`, with `0 <= u, v < n`. Duplicate edges and self-loops are valid.",
+    "0 <= start, target < n"
+  ],
+  "examples": [
+    {
+      "input": "n=7, edges=[[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], start=0, target=6",
+      "output": "[0, 3, 6]",
+      "explanation": "Every shortest route uses node 3, while layers containing {1,2} and {4,5} each offer alternatives."
+    }
+  ],
+  "entrypoint": "mandatory_shortest_handoffs",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "start",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def mandatory_shortest_handoffs(n: int, edges: list[list[int]], start: int, target: int) -> list[int]:\n    'mandatory_shortest_handoffs(7, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], 0, 6) returns [0, 3, 6].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// mandatory_shortest_handoffs(7, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{4, 6}, std::vector<long long>{5, 6}}, 0, 6) returns [0, 3, 6].\nstd::vector<long long> mandatory_shortest_handoffs(long long n, std::vector<std::vector<long long>> edges, long long start, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// mandatory_shortest_handoffs(7, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{2, 3}, []int{3, 4}, []int{3, 5}, []int{4, 6}, []int{5, 6}}, 0, 6) returns [0, 3, 6].\nfunc mandatory_shortest_handoffs(n int, edges [][]int, start int, target int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // mandatory_shortest_handoffs(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{4L, 6L}, new long[]{5L, 6L}}, 0L, 6L) returns [0, 3, 6].\n    public static long[] mandatory_shortest_handoffs(long n, long[][] edges, long start, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // mandatory_shortest_handoffs(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{4L, 6L}, new long[]{5L, 6L}}, 0L, 6L) returns [0, 3, 6].\n    public static long[] mandatory_shortest_handoffs(long n, long[][] edges, long start, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// mandatory_shortest_handoffs(7, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![2, 3], vec![3, 4], vec![3, 5], vec![4, 6], vec![5, 6]], 0, 6) returns [0, 3, 6].\nfn mandatory_shortest_handoffs(n: i64, edges: Vec<Vec<i64>>, start: i64, target: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// mandatory_shortest_handoffs(7, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], 0, 6) returns [0, 3, 6].\nfunction mandatory_shortest_handoffs(n, edges, start, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// mandatory_shortest_handoffs(7, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], 0, 6) returns [0, 3, 6].\nfunction mandatory_shortest_handoffs(n: number, edges: number[][], start: number, target: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        7,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ]
+        ],
+        0,
+        6
+      ],
+      "expected": [
+        0,
+        3,
+        6
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = mandatory_shortest_handoffs(7, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{4, 6}, std::vector<long long>{5, 6}}, 0, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := mandatory_shortest_handoffs(7, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{2, 3}, []int{3, 4}, []int{3, 5}, []int{4, 6}, []int{5, 6}}, 0, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.mandatory_shortest_handoffs(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{4L, 6L}, new long[]{5L, 6L}}, 0L, 6L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.mandatory_shortest_handoffs(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{4L, 6L}, new long[]{5L, 6L}}, 0L, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = mandatory_shortest_handoffs(7, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![2, 3], vec![3, 4], vec![3, 5], vec![4, 6], vec![5, 6]], 0, 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "First identify which nodes can belong to some shortest route, rather than trying to list the routes.",
+    "Distances from the start and distances to the target can be combined using the reversed graph.",
+    "A shortest route visits one node at each distance from the start. How many nodes at each distance can lie on a shortest route?"
+  ],
+  "followups": [
+    "How would positive weighted edges change the two distance computations?",
+    "How could you identify edges that appear on every shortest path?",
+    "What additional work is needed to answer many start-target queries on the same graph?"
+  ]
+}

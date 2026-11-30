@@ -1,0 +1,246 @@
+{
+  "canonical_solution_md": "Use breadth-first search because every corridor move has equal cost. The visited key must include both the room and remaining badge count, since reaching the same room with more badges can enable a better future route. When a locked corridor is used, the next state has one fewer badge. The first target state reached has the shortest distance.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          0,
+          2,
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          1,
+          [],
+          0,
+          0,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              0
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              0
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              4,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              3,
+              4,
+              0
+            ]
+          ],
+          0,
+          4,
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              4,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              3,
+              4,
+              0
+            ]
+          ],
+          0,
+          4,
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              1
+            ]
+          ],
+          0,
+          3,
+          1
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Marking only rooms as visited and discarding useful badge states.",
+    "Using depth-first search and assuming the first found route is shortest.",
+    "Rejecting a later visit to the same room even when it preserves more badge capacity."
+  ],
+  "id": "0006-badge-route",
+  "fallback_hints": [
+    "Being in a room is not the whole situation if badge count can differ.",
+    "A breadth-first search works when every move has the same cost.",
+    "Track visited states by room and remaining badges, not by room alone."
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would weighted corridors change the approach?",
+    "How would you reconstruct the actual route?",
+    "How would you handle corridors that restore a badge?"
+  ],
+  "title": "Badge Route",
+  "starter_code": {
+    "python": "def shortest_badge_route(room_count: int, corridors: list[list[int]], start: int, target: int, badges: int) -> int:\n    'shortest_badge_route(4, [[0, 1, 0], [1, 2, 1], [2, 3, 0]], 0, 3, 1) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "room_count=4, corridors=[[0,1,0],[1,2,1],[2,3,0]], start=0, target=3, badges=1",
+      "output": "3",
+      "explanation": "The route 0 → 1 → 2 → 3 takes three moves. Crossing from room 1 to room 2 uses the badge."
+    }
+  ],
+  "pattern_tags": [
+    "bfs",
+    "expanded-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= room_count <= 100000",
+    "0 <= badges <= 20. Each room index is in the range 0 through room_count - 1."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "DFS over all routes",
+      "complexity": "Exponential",
+      "description": "Explores many repeated states and does not naturally guarantee shortest distance."
+    }
+  ],
+  "description_md": "Rooms have numbers from 0 through `room_count - 1`. Each entry `[a, b, locked]` in `corridors` connects rooms `a` and `b` in both directions. Each crossing takes one move. A crossing uses one badge if `locked` is 1 and none if it is 0. Start with `badges` badges. Return the fewest moves from `start` to `target` that you can afford.\n\nIf the rooms are the same, return 0. If you cannot reach the target, return -1."
+}

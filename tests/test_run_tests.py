@@ -97,6 +97,33 @@ def test_mixed_pass_and_fail(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -
     assert result.tests[1].expected == [0, 1]
 
 
+def test_numeric_returns_do_not_substitute_for_boolean_results(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cases = [
+        {"input": [0], "expected": False},
+        {"input": [1], "expected": [True, False]},
+        {"input": [2], "expected": {"enabled": True}},
+        {"input": [3], "expected": 1},
+        {"input": [4], "expected": [False, 1]},
+    ]
+    repo.upsert_problem({**SAMPLE_PROBLEM, "test_cases": {"python": cases}})
+    attempt = repo.create_attempt(SAMPLE_PROBLEM["id"], "python")
+    outputs = iter(["0", "[1, 0]", '{"enabled":1}', "true", "[false, 1.0]"])
+    _install_fake_client(
+        monkeypatch,
+        lambda _: ExecutionResult(
+            stdout="__INTERVIEW_MCP_RESULT__\n" + next(outputs),
+            stderr="",
+            exit_code=0,
+            timed_out=False,
+            wall_time_ms=1,
+        ),
+    )
+    results = main.run_tests(attempt.id, "def probe(index): pass")
+    assert [case.passed for case in results.tests] == [False, False, False, False, True], results
+
+
 def test_wrapper_receives_user_code_and_test_input(
     attempt_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:

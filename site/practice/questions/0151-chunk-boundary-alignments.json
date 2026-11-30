@@ -1,0 +1,114 @@
+{
+  "id": "0151-chunk-boundary-alignments",
+  "title": "Chunk Boundary Alignments",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "two-pointers",
+    "greedy",
+    "cumulative-sums",
+    "positive-partition"
+  ],
+  "description": "The positive sizes in `left_chunks` and `right_chunks` describe two ways to divide a byte stream. Each chunk boundary lies at the total number of bytes through that chunk. Count every positive byte position that is a boundary in both lists, including the end of the stream. If the lists describe different total byte counts, return -1. Otherwise, return the boundary count.",
+  "constraints": [
+    "1 <= len(left_chunks), len(right_chunks) <= 200000",
+    "1 <= left_chunks[i], right_chunks[j] <= 1000000000",
+    "The total byte count of either list fits in a signed 64-bit integer.",
+    "Keep the original chunk order. Only adjacent chunks from the same list can form a group."
+  ],
+  "examples": [
+    {
+      "input": "left_chunks=[2, 3, 1, 4], right_chunks=[5, 5]",
+      "output": "2",
+      "explanation": "The first segment is 2+3 bytes on the left and 5 bytes on the right. The second segment is 1+4 bytes on the left and 5 bytes on the right."
+    },
+    {
+      "input": "left_chunks=[3], right_chunks=[1, 1]",
+      "output": "-1",
+      "explanation": "The total byte counts differ, so no valid alignment of the whole stream exists."
+    }
+  ],
+  "entrypoint": "count_chunk_boundaries",
+  "params": [
+    {
+      "name": "left_chunks",
+      "type": "list[int]"
+    },
+    {
+      "name": "right_chunks",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_chunk_boundaries(left_chunks: list[int], right_chunks: list[int]) -> int:\n    'count_chunk_boundaries([2, 3, 1, 4], [5, 5]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_chunk_boundaries(std::vector<long long>{2, 3, 1, 4}, std::vector<long long>{5, 5}) returns 2.\nlong long count_chunk_boundaries(std::vector<long long> left_chunks, std::vector<long long> right_chunks) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_chunk_boundaries([]int{2, 3, 1, 4}, []int{5, 5}) returns 2.\nfunc count_chunk_boundaries(left_chunks []int, right_chunks []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_chunk_boundaries(new long[]{2L, 3L, 1L, 4L}, new long[]{5L, 5L}) returns 2.\n    public static long count_chunk_boundaries(long[] left_chunks, long[] right_chunks) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_chunk_boundaries(new long[]{2L, 3L, 1L, 4L}, new long[]{5L, 5L}) returns 2.\n    public static long count_chunk_boundaries(long[] left_chunks, long[] right_chunks) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_chunk_boundaries(vec![2, 3, 1, 4], vec![5, 5]) returns 2.\nfn count_chunk_boundaries(left_chunks: Vec<i64>, right_chunks: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_chunk_boundaries([2, 3, 1, 4], [5, 5]) returns 2.\nfunction count_chunk_boundaries(left_chunks, right_chunks) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_chunk_boundaries([2, 3, 1, 4], [5, 5]) returns 2.\nfunction count_chunk_boundaries(left_chunks: number[], right_chunks: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          1,
+          4
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_chunk_boundaries(std::vector<long long>{2, 3, 1, 4}, std::vector<long long>{5, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_chunk_boundaries(std::vector<long long>{3}, std::vector<long long>{1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_chunk_boundaries([]int{2, 3, 1, 4}, []int{5, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_chunk_boundaries([]int{3}, []int{1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_chunk_boundaries(new long[]{2L, 3L, 1L, 4L}, new long[]{5L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_chunk_boundaries(new long[]{3L}, new long[]{1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_chunk_boundaries(new long[]{2L, 3L, 1L, 4L}, new long[]{5L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_chunk_boundaries(new long[]{3L}, new long[]{1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_chunk_boundaries(vec![2, 3, 1, 4], vec![5, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_chunk_boundaries(vec![3], vec![1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think in terms of completed byte totals rather than individual chunk boundaries.",
+    "Because every chunk size is positive, the side with the smaller current total is the only side that can catch up next.",
+    "Track the number of bytes consumed in each list. Equal totals mark a shared boundary."
+  ],
+  "followups": [
+    "How would the approach change if zero-sized chunks were allowed?",
+    "What metadata would you keep if you also needed the chunk index ranges for each alignment?",
+    "Can you prove why positivity makes a greedy scan sufficient?"
+  ]
+}

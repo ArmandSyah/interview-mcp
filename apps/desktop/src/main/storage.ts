@@ -49,16 +49,22 @@ export class LocalStore {
   };
   private writes: Promise<void> = Promise.resolve();
   private loaded = false;
+  private newWorkspace = false;
   constructor(readonly root: string) {}
 
   get isLoaded(): boolean {
     return this.loaded;
   }
 
+  get isNewWorkspace(): boolean {
+    return this.newWorkspace;
+  }
+
   async load(): Promise<void> {
     await mkdir(this.root, { recursive: true, mode: 0o700 });
     try {
       const contents = await readFile(join(this.root, 'workspace.json'), 'utf8');
+      this.newWorkspace = false;
       const raw = JSON.parse(contents) as Omit<StoredState, 'version'> & { version: number };
       if (![1, 2].includes(raw.version) || !raw.workspaces || !raw.settings)
         throw new Error('Unsupported workspace data');
@@ -127,6 +133,7 @@ export class LocalStore {
         throw new Error(
           'Cannot read saved workspace. Your existing files have not been overwritten.',
         );
+      this.newWorkspace = true;
     }
     this.loaded = true;
   }

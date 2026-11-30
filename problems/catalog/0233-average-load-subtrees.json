@@ -1,0 +1,155 @@
+{
+  "canonical_solution_md": "Each subtree can be summarized by its total load and node count. A postorder traversal is natural because a node's summary depends on its children before the node itself can be evaluated. Compare the total load with the threshold multiplied by the subtree size, which avoids fractional precision issues. Missing and unreachable positions contribute no summary. The runtime is linear in the number of reachable nodes, with stack or recursion space proportional to tree height.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            3,
+            8,
+            2,
+            4,
+            null,
+            10
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            null,
+            5
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            3
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            10,
+            12,
+            8,
+            11,
+            null,
+            null,
+            7
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            9,
+            null,
+            2,
+            8,
+            10
+          ],
+          6
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            null,
+            5,
+            4
+          ],
+          3
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using only immediate children instead of the whole descendant subtree.",
+    "Treating null entries as nodes with value zero.",
+    "Comparing rounded averages and failing on fractional cases or negative values."
+  ],
+  "id": "0233-average-load-subtrees",
+  "fallback_hints": [
+    "A node needs information from both children before its own subtree can be judged.",
+    "Store the two quantities that define an average without doing division.",
+    "Treat missing level-order positions as absent nodes, not zero-load nodes."
+  ],
+  "tags": [
+    "tree",
+    "binary-tree",
+    "depth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would the implementation change if the function received a TreeNode root directly?",
+    "How would you list the qualifying node values in level-order with deterministic ties?",
+    "What changes if minimum_average can be a rational value instead of an integer?"
+  ],
+  "title": "Average Load Subtrees",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_average_load_subtrees(level_order: list[int | None], minimum_average: int) -> int:\n    'count_average_load_subtrees([5, 3, 8, 2, 4, None, 10], 5) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
+      "output": "3",
+      "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+    }
+  ],
+  "pattern_tags": [
+    "postorder-aggregation",
+    "subtree-summary",
+    "integer-comparison"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each entry is None or an integer between -1000000 and 1000000.",
+    "minimum_average is an integer between -1000000 and 1000000.",
+    "Positions whose parent chain is missing are ignored because they are not reachable tree nodes."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recompute every subtree from scratch",
+      "complexity": "O(n^2) on skewed trees",
+      "description": "Repeats descendant work for many ancestors instead of reusing postorder summaries."
+    }
+  ],
+  "description_md": "The list `level_order` stores a binary tree with root position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`. Missing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`. Return the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`."
+}

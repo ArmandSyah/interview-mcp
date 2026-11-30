@@ -1,0 +1,299 @@
+{
+  "canonical_solution_md": "Maintain three kinds of state: audited services, reached but locked services grouped by missing clearance, and the set of clearances already available. Initial services go through the same eligibility check as any later revealed service. When an eligible service is audited, its outgoing edges reveal more candidates, and any new clearance immediately releases reached services waiting on that label. Each service should be audited once, and duplicate starts or duplicate edges should not inflate the count. With adjacency lists and waiting buckets, the work is linear in services plus edges. A weaker approach repeatedly scans every locked service whenever a clearance appears, which can become too slow when many services wait on different labels.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          [
+            "",
+            "",
+            "prod",
+            "qa",
+            ""
+          ],
+          [
+            "",
+            "prod",
+            "qa",
+            "",
+            ""
+          ],
+          [
+            0
+          ],
+          []
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "admin",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            0
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          [
+            "",
+            "x",
+            "y",
+            ""
+          ],
+          [
+            "x",
+            "y",
+            "",
+            ""
+          ],
+          [
+            0,
+            0,
+            3
+          ],
+          []
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "admin",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            ""
+          ],
+          [
+            0
+          ],
+          [
+            "admin"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            "",
+            "",
+            "k"
+          ],
+          [
+            "k",
+            "",
+            ""
+          ],
+          [
+            0
+          ],
+          []
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            "",
+            "a",
+            ""
+          ],
+          [
+            "",
+            "",
+            "a"
+          ],
+          [
+            0
+          ],
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            "",
+            ""
+          ],
+          [
+            "",
+            ""
+          ],
+          [],
+          []
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Auditing initial services without checking their required clearance.",
+    "Dropping a reached service forever when its clearance is not yet available.",
+    "Counting duplicate starts or duplicate edges more than once.",
+    "Scanning all locked services after every new clearance."
+  ],
+  "id": "0210-clearance-gated-services",
+  "fallback_hints": [
+    "Separate the question 'has this service been revealed?' from 'can this service be audited now?'",
+    "Group revealed services by the clearance they still need. When can you check that group again?",
+    "When a newly audited service grants a clearance, all already reached services waiting on that clearance can rejoin the frontier."
+  ],
+  "tags": [
+    "graphs",
+    "bfs",
+    "queue",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if a service could require multiple clearances?",
+    "What additional state is needed to report the order in which services become auditable?",
+    "How would you detect services that were reachable but permanently locked at the end?"
+  ],
+  "title": "Clearance Gated Services",
+  "starter_code": {
+    "python": "def count_clearance_reachable(n: int, edges: list[list[int]], required: list[str], grants: list[str], starts: list[int], initial_keys: list[str]) -> int:\n    \"count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], ['', '', 'prod', 'qa', ''], ['', 'prod', 'qa', '', ''], [0], []) returns 5.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, edges=[[0, 1], [1, 2], [0, 3], [3, 4]], required=['', '', 'prod', 'qa', ''], grants=['', 'prod', 'qa', '', ''], starts=[0], initial_keys=[]",
+      "output": "5",
+      "explanation": "Service 2 grants qa, which unlocks the previously revealed service 3."
+    }
+  ],
+  "pattern_tags": [
+    "gated-bfs",
+    "deferred-frontier"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= n <= 200000",
+    "len(required) == len(grants) == n",
+    "0 <= len(edges) <= 300000",
+    "Each edge is a two-integer list [u, v] with 0 <= u, v < n.",
+    "Clearance labels are empty strings or lowercase strings of length at most 20.",
+    "Each entry in starts is a valid service label. Repeated starting services count once."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeat full scans",
+      "complexity": "Up to n scans of all services and edges",
+      "description": "Run repeated full passes over all services until no progress occurs."
+    },
+    {
+      "name": "Ignore clearances",
+      "complexity": "Incorrect for locked services",
+      "description": "Treat the problem as plain graph reachability and ignore clearance eligibility."
+    }
+  ],
+  "description_md": "Services have labels from 0 through `n - 1`. Initially, `starts` lists the revealed services and `initial_keys` lists the clearances you hold. You can audit a revealed service `i` if `required[i]` is empty or you hold that clearance. After the audit, add `grants[i]` to your clearances if it is nonempty. Each directed edge `[i, j]` in `edges` reveals service `j` when you audit service `i`.\n\nClearances persist, so a newly acquired clearance can unlock a previously revealed service. Return the number of distinct services you can audit. Count each service once, including services in `starts` that qualify. With no starting services, return 0."
+}

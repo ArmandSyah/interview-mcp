@@ -1,0 +1,205 @@
+{
+  "canonical_solution_md": "Build a prefix tree from the command names, storing how many commands terminate at each node. To answer a pattern, walk the tree by pattern position. A literal character follows only that child when present. A wildcard position branches over all children at that node. When the end of the pattern is reached, the number of matching commands is the terminal count at that trie node. The search naturally enforces equal length because only terminal counts at the final pattern depth contribute. The total build cost is proportional to command characters, while each query explores only trie nodes compatible with its literals and wildcards.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "deploy",
+            "debug",
+            "delete",
+            "status"
+          ],
+          [
+            "de????",
+            "?????",
+            "status"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            "?",
+            "abc"
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "ab"
+          ],
+          [
+            "?",
+            "a",
+            "??",
+            "b?"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "cart",
+            "care",
+            "core",
+            "code"
+          ],
+          [
+            "c??e",
+            "ca??",
+            "????",
+            "co?e"
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          4,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            "alpha",
+            "algae",
+            "align"
+          ],
+          [
+            "al???",
+            "a????",
+            "?????",
+            "alpha",
+            "alp??"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "aa",
+            "ab",
+            "ba",
+            "bb"
+          ],
+          [
+            "??",
+            "a?",
+            "?b",
+            "b?"
+          ]
+        ],
+        "expected": [
+          4,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            "reset",
+            "resend",
+            "render"
+          ],
+          [
+            "re?et",
+            "re????",
+            "??????",
+            "res???"
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting commands of different lengths when a short pattern reaches a prefix node.",
+    "Expanding each ? into all 26 letters even when most children are absent.",
+    "Returning a boolean match instead of the required count for each pattern.",
+    "Treating ? as matching zero or more letters rather than exactly one."
+  ],
+  "id": "0077-masked-command-catalog",
+  "fallback_hints": [
+    "A wildcard should branch among existing next letters, not among every possible command string.",
+    "The answer for a completed pattern depends on commands ending at that exact depth.",
+    "Shared prefixes let many commands reuse the same search state until a wildcard forces branching."
+  ],
+  "tags": [
+    "trie",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would you support adding and removing commands between pattern queries?",
+    "How would the approach change if * matched zero or more characters?",
+    "What query shapes cause the largest search, and how could you cache them?"
+  ],
+  "title": "Masked Command Catalog",
+  "starter_code": {
+    "python": "def count_mask_matches(commands: list[str], patterns: list[str]) -> list[int]:\n    \"count_mask_matches(['deploy', 'debug', 'delete', 'status'], ['de????', '?????', 'status']) returns [2, 1, 1].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "commands=[\"deploy\",\"debug\",\"delete\",\"status\"], patterns=[\"de????\",\"?????\",\"status\"]",
+      "output": "[2, 1, 1]",
+      "explanation": "The first mask matches deploy and delete. The second matches only debug because it has length five. The exact status mask matches status."
+    }
+  ],
+  "pattern_tags": [
+    "wildcard-trie-dfs",
+    "prefix-tree-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(commands), len(patterns) <= 50000",
+    "1 <= len(command), len(pattern) <= 30",
+    "Commands contain lowercase English letters only and are unique",
+    "Patterns contain lowercase English letters and ? only"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pattern with every command",
+      "complexity": "O(number of commands * number of patterns * word length)",
+      "description": "Simple but too slow when both catalogs and query batches are large."
+    },
+    {
+      "name": "Generate every concrete string for a mask",
+      "complexity": "Exponential in wildcard count",
+      "description": "Creates many strings that are not present in the catalog."
+    }
+  ],
+  "description_md": "The list `commands` contains unique lowercase command names. Each string in `patterns` contains lowercase letters and may contain `?`. A letter matches itself, and `?` matches exactly one letter. A pattern must match the entire command.\n\nReturn one count per pattern, in input order. Each count gives the number of matching commands. A pattern with no matches has count `0`. An empty pattern list gives `[]`."
+}

@@ -1,0 +1,121 @@
+{
+  "id": "0199-expiring-priority-queries",
+  "title": "Expiring Priority Queries",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "sorting",
+    "array",
+    "heap-priority-queue",
+    "offline-queries",
+    "lazy-expiration"
+  ],
+  "description": "Each notice in `events` has the form `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`. For each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice.",
+  "constraints": [
+    "0 <= len(events), len(queries) <= 100000",
+    "Each event is [start, duration, priority].",
+    "0 <= start, queries[i] <= 1000000000",
+    "1 <= duration <= 1000000000",
+    "0 <= priority <= 1000000000"
+  ],
+  "examples": [
+    {
+      "input": "events=[[1, 5, 3], [2, 2, 10], [6, 3, 4]], queries=[0, 2, 4, 6, 8, 9]",
+      "output": "[-1, 10, 3, 4, 4, -1]",
+      "explanation": "The notice with priority 10 expires at time 4. At time 4 the first notice is still active and has priority 3."
+    }
+  ],
+  "entrypoint": "highest_active_priority",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "queries",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def highest_active_priority(events: list[list[int]], queries: list[int]) -> list[int]:\n    'highest_active_priority([[1, 5, 3], [2, 2, 10], [6, 3, 4]], [0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// highest_active_priority(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 3}, std::vector<long long>{2, 2, 10}, std::vector<long long>{6, 3, 4}}, std::vector<long long>{0, 2, 4, 6, 8, 9}) returns [-1, 10, 3, 4, 4, -1].\nstd::vector<long long> highest_active_priority(std::vector<std::vector<long long>> events, std::vector<long long> queries) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// highest_active_priority([][]int{[]int{1, 5, 3}, []int{2, 2, 10}, []int{6, 3, 4}}, []int{0, 2, 4, 6, 8, 9}) returns [-1, 10, 3, 4, 4, -1].\nfunc highest_active_priority(events [][]int, queries []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L}) returns [-1, 10, 3, 4, 4, -1].\n    public static long[] highest_active_priority(long[][] events, long[] queries) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L}) returns [-1, 10, 3, 4, 4, -1].\n    public static long[] highest_active_priority(long[][] events, long[] queries) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// highest_active_priority(vec![vec![1, 5, 3], vec![2, 2, 10], vec![6, 3, 4]], vec![0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].\nfn highest_active_priority(events: Vec<Vec<i64>>, queries: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// highest_active_priority([[1, 5, 3], [2, 2, 10], [6, 3, 4]], [0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].\nfunction highest_active_priority(events, queries) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// highest_active_priority([[1, 5, 3], [2, 2, 10], [6, 3, 4]], [0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].\nfunction highest_active_priority(events: number[][], queries: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5,
+            3
+          ],
+          [
+            2,
+            2,
+            10
+          ],
+          [
+            6,
+            3,
+            4
+          ]
+        ],
+        [
+          0,
+          2,
+          4,
+          6,
+          8,
+          9
+        ]
+      ],
+      "expected": [
+        -1,
+        10,
+        3,
+        4,
+        4,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = highest_active_priority(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 3}, std::vector<long long>{2, 2, 10}, std::vector<long long>{6, 3, 4}}, std::vector<long long>{0, 2, 4, 6, 8, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := highest_active_priority([][]int{[]int{1, 5, 3}, []int{2, 2, 10}, []int{6, 3, 4}}, []int{0, 2, 4, 6, 8, 9})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = highest_active_priority(vec![vec![1, 5, 3], vec![2, 2, 10], vec![6, 3, 4]], vec![0, 2, 4, 6, 8, 9]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Process query times in sorted order so newly active notices only move in one direction.",
+    "A heap can keep the strongest active notice near the top, but expired notices may need lazy cleanup.",
+    "Store original query positions before sorting so the final answer order is restored."
+  ],
+  "followups": [
+    "How would the answer change if ties had to report the earliest event index?",
+    "What if events could be inserted online between queries?",
+    "How would you support canceling an event before its natural expiration?"
+  ]
+}

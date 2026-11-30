@@ -1,0 +1,299 @@
+{
+  "canonical_solution_md": "Run breadth-first search from the start in the original graph and from the target in the reversed graph. Let the shortest route length be the forward distance to the target. A node lies on at least one shortest route exactly when its two distances are finite and sum to that length. Every shortest route contains exactly one such node at each forward-distance layer. Therefore, a layer's node is mandatory exactly when that layer contains one shortest-route node. Collect those unique nodes from layer zero through the target layer. This avoids enumerating paths and runs in linear time and space in the graph size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          0,
+          6
+        ],
+        "expected": [
+          0,
+          3,
+          6
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          0,
+          2
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          0,
+          3
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          0,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          1,
+          1
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          0,
+          4
+        ],
+        "expected": [
+          0,
+          1,
+          4
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          0,
+          2
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          0,
+          3
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating every node on some shortest path as mandatory.",
+    "Counting shortest paths with ordinary integers and introducing overflow or duplicate-edge semantics.",
+    "Returning mandatory nodes by node id instead of by distance from the start."
+  ],
+  "id": "0288-mandatory-shortest-handoffs",
+  "fallback_hints": [
+    "First identify which nodes can belong to some shortest route, rather than trying to list the routes.",
+    "Distances from the start and distances to the target can be combined using the reversed graph.",
+    "A shortest route visits one node at each distance from the start. How many nodes at each distance can lie on a shortest route?"
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search",
+    "shortest-path"
+  ],
+  "follow_up_questions": [
+    "How would positive weighted edges change the two distance computations?",
+    "How could you identify edges that appear on every shortest path?",
+    "What additional work is needed to answer many start-target queries on the same graph?"
+  ],
+  "title": "Mandatory Shortest Handoffs",
+  "starter_code": {
+    "python": "def mandatory_shortest_handoffs(n: int, edges: list[list[int]], start: int, target: int) -> list[int]:\n    'mandatory_shortest_handoffs(7, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], 0, 6) returns [0, 3, 6].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=7, edges=[[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], start=0, target=6",
+      "output": "[0, 3, 6]",
+      "explanation": "Every shortest route uses node 3, while layers containing {1,2} and {4,5} each offer alternatives."
+    }
+  ],
+  "pattern_tags": [
+    "forward-reverse-distance",
+    "shortest-path-layers",
+    "mandatory-node"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Each edge has the form `[u, v]`, with `0 <= u, v < n`. Duplicate edges and self-loops are valid.",
+    "0 <= start, target < n"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all shortest paths",
+      "complexity": "Exponential in the number of branching layers",
+      "description": "Materializes a potentially exponential route set before intersecting its node sequences."
+    }
+  ],
+  "description_md": "The network has `n` nodes with zero-based IDs. Each entry `[u, v]` in `edges` allows one handoff from `u` to `v`. A shortest route uses the fewest handoffs from `start` to `target`.\n\nReturn the nodes common to all shortest routes, in order from start to target. Include both endpoints. If the endpoints coincide, return the single starting node in a list. If no route exists, return `[]`. Duplicate links and self-links have no effect."
+}

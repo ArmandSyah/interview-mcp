@@ -1,0 +1,118 @@
+{
+  "id": "0236-alert-stream-threshold",
+  "title": "Alert Stream Threshold",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "array",
+    "simulation",
+    "heap-priority-queue",
+    "k-way-merge",
+    "timestamp-sweep"
+  ],
+  "description": "Each list in `streams` contains events `[timestamp, delta]` in increasing time order. Each delta changes the current alert pressure. Different streams can contain events at the same time. The pressure starts at zero at time zero.\n\nAt each timestamp, apply all deltas at that time before checking `target`. Return the first time the pressure reaches or exceeds the target. If `target <= 0`, return `0`. If the pressure never reaches the target, return `-1`.",
+  "constraints": [
+    "0 <= len(streams) <= 1000",
+    "0 <= total number of events across all streams <= 100000",
+    "Within each stream, timestamps are strictly increasing integers between 1 and 1000000000.",
+    "Each delta is an integer between -1000000 and 1000000.",
+    "-1000000000 <= target <= 1000000000"
+  ],
+  "examples": [
+    {
+      "input": "streams=[[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], target=7",
+      "output": "2",
+      "explanation": "Pressure is 3 at time 1, then 8 at time 2, so the first threshold time is 2."
+    }
+  ],
+  "entrypoint": "first_alert_threshold_time",
+  "params": [
+    {
+      "name": "streams",
+      "type": "list[list[list[int]]]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_alert_threshold_time(streams: list[list[list[int]]], target: int) -> int:\n    'first_alert_threshold_time([[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], 7) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_alert_threshold_time(std::vector<std::vector<std::vector<long long>>>{std::vector<std::vector<long long>>{std::vector<long long>{2, 5}, std::vector<long long>{6, -2}}, std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{6, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{4, 2}}}, 7) returns 2.\nlong long first_alert_threshold_time(std::vector<std::vector<std::vector<long long>>> streams, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_alert_threshold_time([][][]int{[][]int{[]int{2, 5}, []int{6, -2}}, [][]int{[]int{1, 3}, []int{6, 4}}, [][]int{[]int{4, 2}}}, 7) returns 2.\nfunc first_alert_threshold_time(streams [][][]int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_alert_threshold_time(new long[][][]{new long[][]{new long[]{2L, 5L}, new long[]{6L, -2L}}, new long[][]{new long[]{1L, 3L}, new long[]{6L, 4L}}, new long[][]{new long[]{4L, 2L}}}, 7L) returns 2.\n    public static long first_alert_threshold_time(long[][][] streams, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_alert_threshold_time(new long[][][]{new long[][]{new long[]{2L, 5L}, new long[]{6L, -2L}}, new long[][]{new long[]{1L, 3L}, new long[]{6L, 4L}}, new long[][]{new long[]{4L, 2L}}}, 7L) returns 2.\n    public static long first_alert_threshold_time(long[][][] streams, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_alert_threshold_time(vec![vec![vec![2, 5], vec![6, -2]], vec![vec![1, 3], vec![6, 4]], vec![vec![4, 2]]], 7) returns 2.\nfn first_alert_threshold_time(streams: Vec<Vec<Vec<i64>>>, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_alert_threshold_time([[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], 7) returns 2.\nfunction first_alert_threshold_time(streams, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_alert_threshold_time([[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], 7) returns 2.\nfunction first_alert_threshold_time(streams: number[][][], target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              -2
+            ]
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          [
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        7
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_alert_threshold_time(std::vector<std::vector<std::vector<long long>>>{std::vector<std::vector<long long>>{std::vector<long long>{2, 5}, std::vector<long long>{6, -2}}, std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{6, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{4, 2}}}, 7);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_alert_threshold_time([][][]int{[][]int{[]int{2, 5}, []int{6, -2}}, [][]int{[]int{1, 3}, []int{6, 4}}, [][]int{[]int{4, 2}}}, 7)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_alert_threshold_time(new long[][][]{new long[][]{new long[]{2L, 5L}, new long[]{6L, -2L}}, new long[][]{new long[]{1L, 3L}, new long[]{6L, 4L}}, new long[][]{new long[]{4L, 2L}}}, 7L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_alert_threshold_time(new long[][][]{new long[][]{new long[]{2L, 5L}, new long[]{6L, -2L}}, new long[][]{new long[]{1L, 3L}, new long[]{6L, 4L}}, new long[][]{new long[]{4L, 2L}}}, 7L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_alert_threshold_time(vec![vec![vec![2, 5], vec![6, -2]], vec![vec![1, 3], vec![6, 4]], vec![vec![4, 2]]], 7); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The streams are already sorted individually, so avoid flattening them unless you are choosing a simpler baseline.",
+    "Events with the same timestamp must be treated as one batch before comparing pressure with target.",
+    "A small priority frontier can always expose the next timestamp among the streams."
+  ],
+  "followups": [
+    "How would the approach change if each stream could contain duplicate timestamps?",
+    "What if the input streams arrived lazily from iterators instead of fully materialized lists?",
+    "How would you report all threshold-crossing intervals rather than only the first time?"
+  ]
+}

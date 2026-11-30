@@ -1,0 +1,198 @@
+{
+  "canonical_solution_md": "Build a trie from the distinct fragments. Process text positions from right to left. At each position, walk forward through the trie and inspect only fragment endings encountered along that path. A suffix state stores the minimum fragment count needed from that position and the chosen first fragment. A match is eligible when its following suffix is solvable. Prefer a smaller count, then the lexicographically smaller first fragment; equal first fragments always lead to the same next position. Reconstruct by following the stored choices. The time is O(n times L) in the worst case, where L is the maximum fragment length, and the space is O(total fragment characters plus n).",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "auditlog",
+          [
+            "aud",
+            "au",
+            "itlog",
+            "ditlog"
+          ]
+        ],
+        "expected": [
+          "au",
+          "ditlog"
+        ]
+      },
+      {
+        "input": [
+          "aaaa",
+          [
+            "a",
+            "aa",
+            "aaa"
+          ]
+        ],
+        "expected": [
+          "a",
+          "aaa"
+        ]
+      },
+      {
+        "input": [
+          "abc",
+          [
+            "ab",
+            "bc"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          "apiapi",
+          [
+            "api",
+            "a",
+            "pi",
+            "ap",
+            "i"
+          ]
+        ],
+        "expected": [
+          "api",
+          "api"
+        ]
+      },
+      {
+        "input": [
+          "route",
+          [
+            "root",
+            "route"
+          ]
+        ],
+        "expected": [
+          "route"
+        ]
+      },
+      {
+        "input": [
+          "",
+          [
+            "a",
+            "aa"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          "abc",
+          [
+            "ab",
+            "ab",
+            "c"
+          ]
+        ],
+        "expected": [
+          "ab",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          "oncall",
+          [
+            "on",
+            "onc",
+            "call",
+            "all"
+          ]
+        ],
+        "expected": [
+          "on",
+          "call"
+        ]
+      },
+      {
+        "input": [
+          "aaaaab",
+          [
+            "a",
+            "aa",
+            "aaa",
+            "b",
+            "ab"
+          ]
+        ],
+        "expected": [
+          "a",
+          "aaa",
+          "ab"
+        ]
+      },
+      {
+        "input": [
+          "zz",
+          [
+            "z",
+            "zz"
+          ]
+        ],
+        "expected": [
+          "zz"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Stopping at the first matching fragment instead of the best suffix state.",
+    "Choosing a lexicographically small fragment before minimizing the fragment count.",
+    "Treating duplicate catalog entries as distinct choices.",
+    "Building and comparing complete plan lists at every suffix state."
+  ],
+  "id": "0273-minimum-fragment-plan",
+  "fallback_hints": [
+    "A solution beginning at one text position depends only on a matching fragment and the suffix after it.",
+    "A trie lets one forward scan discover all fragments that start at the current position.",
+    "Store the best count for every suffix, then break equal-count choices by their first fragment during reconstruction."
+  ],
+  "tags": [
+    "tries",
+    "dynamic-programming",
+    "strings"
+  ],
+  "follow_up_questions": [
+    "Why is comparing the first chosen fragment enough when optimal counts tie?",
+    "How does the trie bound repeated prefix work?",
+    "How would the state change if every fragment had a positive cost?"
+  ],
+  "title": "Minimum Fragment Plan",
+  "starter_code": {
+    "python": "def minimum_fragment_plan(text: str, fragments: list[str]) -> list[str]:\n    \"minimum_fragment_plan('auditlog', ['aud', 'au', 'itlog', 'ditlog']) returns ['au', 'ditlog'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "text='auditlog', fragments=['aud', 'au', 'itlog', 'ditlog']",
+      "output": "['au', 'ditlog']",
+      "explanation": "Both [\"aud\", \"itlog\"] and [\"au\", \"ditlog\"] use two fragments. The shorter prefix \"au\" comes first alphabetically."
+    }
+  ],
+  "pattern_tags": [
+    "trie-walk",
+    "suffix-dp",
+    "lexicographic-reconstruction"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(text) <= 5000",
+    "1 <= len(fragments) <= 20000",
+    "1 <= len(fragments[i]) <= 100",
+    "The total length of all fragment entries is at most 200000.",
+    "All strings contain only lowercase English letters.",
+    "Fragments are reusable, and duplicate fragment entries do not create distinct plans.",
+    "Compare the first unequal fragments in the two lists. Within a fragment, a shorter prefix sorts before a longer string that starts with it."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recursive enumeration",
+      "complexity": "Exponential without memoization",
+      "description": "The same text suffix is solved repeatedly and complete candidate plans proliferate."
+    }
+  ],
+  "description_md": "Build `text` by joining strings from `fragments` in order. You can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one. If one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists."
+}

@@ -1,0 +1,205 @@
+{
+  "canonical_solution_md": "Represent each step's prerequisites as a bitmask. During search, the placed-mask records completed steps and the previous step records the only adjacency risk that matters next. A step is available when it is unplaced and its prerequisite mask is already covered. It is selectable only if it is not blocked beside the previous step. Memoizing by placed-mask and previous step collapses repeated suffix counts, and cyclic prerequisite sets naturally produce no complete ordering because no remaining step becomes available. The state count is O(n * 2^n), with an O(n) scan to find candidates in each state, which fits the small n limit.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          []
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          3,
+          [],
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          1,
+          [],
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          3,
+          [],
+          []
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          []
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Generating every permutation first and filtering afterward.",
+    "Treating blocked pairs as directional even though adjacency is forbidden both ways.",
+    "Failing to ignore duplicate constraints, which can distort indegree-based reasoning."
+  ],
+  "id": "0239-review-order-count",
+  "fallback_hints": [
+    "At any point, only steps whose prerequisites are already placed can be chosen next.",
+    "The previous chosen step is enough to enforce the blocked-adjacency rule.",
+    "A bitmask can represent both completed steps and each step's prerequisite set compactly."
+  ],
+  "tags": [
+    "backtracking",
+    "graph",
+    "bitmask"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if n increased to 25 and the graph was sparse?",
+    "How would you produce one lexicographically smallest valid order instead of the count?",
+    "What if blocked adjacency depended on the direction of the pair?"
+  ],
+  "title": "Review Order Count",
+  "starter_code": {
+    "python": "def count_valid_review_orders(n: int, prerequisites: list[list[int]], blocked_pairs: list[list[int]]) -> int:\n    'count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=3, prerequisites=[[0, 2], [1, 2]], blocked_pairs=[]",
+      "output": "2",
+      "explanation": "Steps 0 and 1 can appear in either order, but both must precede step 2."
+    }
+  ],
+  "pattern_tags": [
+    "backtracking",
+    "topological-ordering",
+    "bitmask-prerequisites"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 12",
+    "0 <= len(prerequisites), len(blocked_pairs) <= 200",
+    "Each prerequisite and blocked pair contains two integers between 0 and n - 1.",
+    "A step cannot precede itself. A blocked pair containing the same step twice has no effect."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Permute then validate",
+      "complexity": "O(n! * (p + b))",
+      "description": "Explodes even at moderate n and spends most time on impossible orders."
+    },
+    {
+      "name": "Plain topological count without previous-step state",
+      "complexity": "Incorrect",
+      "description": "Misses blocked adjacency constraints between consecutive steps."
+    }
+  ],
+  "description_md": "Review steps have IDs from `0` through `n - 1`. A full order contains each step exactly once. Each pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once. A prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect."
+}

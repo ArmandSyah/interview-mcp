@@ -1,0 +1,102 @@
+{
+  "id": "0289-calibration-cohort-tolerance",
+  "title": "Calibration Cohort Tolerance",
+  "difficulty": "Medium",
+  "topics": [
+    "binary-search",
+    "greedy",
+    "sorting",
+    "binary-search-on-answer",
+    "ordered-grouping",
+    "feasibility-scan"
+  ],
+  "description": "Each entry in `readings` is a separate measurement, even when values repeat. Form exactly `cohorts` groups of exactly `cohort_size` entries each. Each entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest. Return the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`.",
+  "constraints": [
+    "0 <= len(readings) <= 200000",
+    "-1000000000 <= readings[i] <= 1000000000",
+    "0 <= cohorts <= 200000",
+    "1 <= cohort_size <= 200000"
+  ],
+  "examples": [
+    {
+      "input": "readings=[10, 1, 4, 7, 13, 15], cohorts=2, cohort_size=2",
+      "output": "3",
+      "explanation": "One optimal choice is cohorts [1,4] and [13,15], whose tolerances are 3 and 2."
+    }
+  ],
+  "entrypoint": "minimum_calibration_cohort_tolerance",
+  "params": [
+    {
+      "name": "readings",
+      "type": "list[int]"
+    },
+    {
+      "name": "cohorts",
+      "type": "int"
+    },
+    {
+      "name": "cohort_size",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_calibration_cohort_tolerance(readings: list[int], cohorts: int, cohort_size: int) -> int:\n    'minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_calibration_cohort_tolerance(std::vector<long long>{10, 1, 4, 7, 13, 15}, 2, 2) returns 3.\nlong long minimum_calibration_cohort_tolerance(std::vector<long long> readings, long long cohorts, long long cohort_size) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_calibration_cohort_tolerance([]int{10, 1, 4, 7, 13, 15}, 2, 2) returns 3.\nfunc minimum_calibration_cohort_tolerance(readings []int, cohorts int, cohort_size int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L) returns 3.\n    public static long minimum_calibration_cohort_tolerance(long[] readings, long cohorts, long cohort_size) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L) returns 3.\n    public static long minimum_calibration_cohort_tolerance(long[] readings, long cohorts, long cohort_size) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_calibration_cohort_tolerance(vec![10, 1, 4, 7, 13, 15], 2, 2) returns 3.\nfn minimum_calibration_cohort_tolerance(readings: Vec<i64>, cohorts: i64, cohort_size: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.\nfunction minimum_calibration_cohort_tolerance(readings, cohorts, cohort_size) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.\nfunction minimum_calibration_cohort_tolerance(readings: number[], cohorts: number, cohort_size: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          10,
+          1,
+          4,
+          7,
+          13,
+          15
+        ],
+        2,
+        2
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_calibration_cohort_tolerance(std::vector<long long>{10, 1, 4, 7, 13, 15}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_calibration_cohort_tolerance([]int{10, 1, 4, 7, 13, 15}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_calibration_cohort_tolerance(vec![10, 1, 4, 7, 13, 15], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "After sorting, ask whether a fixed tolerance can support the required number of disjoint cohorts.",
+    "For one candidate tolerance, prefer the earliest consecutive block of cohort_size readings that fits.",
+    "The feasibility decision only changes from false to true as tolerance grows, so search that boundary."
+  ],
+  "followups": [
+    "How would the problem change if cohort sizes could vary within a range?",
+    "How would you reconstruct the selected original indices with deterministic tie-breaking?",
+    "Can you prove the greedy feasibility scan using an exchange argument?"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "0013-signal-triage-board",
+  "title": "Signal Triage Board",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "array",
+    "top-k",
+    "streaming"
+  ],
+  "description": "Each entry in `signals` is [severity, timestamp, signal_id]. Each ID identifies one signal. Rank signals by decreasing severity. For equal severity, an earlier timestamp ranks first. For equal severity and timestamp, the smaller ID ranks first.\n\nReturn the first `k` IDs in this order. If fewer than `k` signals exist, return all their IDs in ranked order. Return an empty list if `k` is zero or the input is empty.",
+  "constraints": [
+    "0 <= len(signals) <= 100000",
+    "0 <= k <= 100000",
+    "Each signal_id is unique.",
+    "severity, timestamp, and signal_id are integers."
+  ],
+  "examples": [
+    {
+      "input": "signals=[[5,10,8],[7,12,3],[7,9,4]], k=2",
+      "output": "[4, 3]",
+      "explanation": "The two severity 7 signals rank first, and timestamp 9 comes before timestamp 12."
+    },
+    {
+      "input": "signals=[[-1,5,9],[-3,0,7],[-1,5,2]], k=5",
+      "output": "[2, 9, 7]",
+      "explanation": "There are only three signals. IDs 2 and 9 share the highest severity and the same timestamp. ID 2 comes first."
+    }
+  ],
+  "entrypoint": "top_triage_signals",
+  "params": [
+    {
+      "name": "signals",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def top_triage_signals(signals: list[list[int]], k: int) -> list[int]:\n    \"\"\"Example call and expected return.\n\n    >>> top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2)\n    [4, 3]\n    \"\"\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2) returns [4, 3].\nstd::vector<long long> top_triage_signals(std::vector<std::vector<long long>> signals, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2) returns [4, 3].\nfunc top_triage_signals(signals [][]int, k int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2) returns [4, 3].\nfn top_triage_signals(signals: Vec<Vec<i64>>, k: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals: number[][], k: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            5,
+            10,
+            8
+          ],
+          [
+            7,
+            12,
+            3
+          ],
+          [
+            7,
+            9,
+            4
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        4,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            -1,
+            5,
+            9
+          ],
+          [
+            -3,
+            0,
+            7
+          ],
+          [
+            -1,
+            5,
+            2
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        2,
+        9,
+        7
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{-1, 5, 9}, std::vector<long long>{-3, 0, 7}, std::vector<long long>{-1, 5, 2}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{-1, 5, 9}, []int{-3, 0, 7}, []int{-1, 5, 2}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![-1, 5, 9], vec![-3, 0, 7], vec![-1, 5, 2]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only the best k signals need to survive the full scan.",
+    "The tie-breakers need to be part of the ranking before anything is discarded.",
+    "Keep a bounded structure whose easiest item to remove is the weakest currently kept signal."
+  ],
+  "followups": [
+    "How would you support score updates for an existing signal_id?",
+    "What changes if k is much smaller than the stream size?",
+    "How would you return the top k after every prefix of the stream?"
+  ]
+}

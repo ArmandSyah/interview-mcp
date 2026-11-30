@@ -1,0 +1,340 @@
+{
+  "canonical_solution_md": "A direct search through every open scope per query is simple but can degrade badly with deep nesting. Instead, keep the currently visible value for each key and a stack of scope frames. A frame records the previous visible value only the first time a key is changed inside that scope. Closing a scope restores those saved values or removes keys that were previously unset. This preserves the invariant that the visible map always represents the active scope chain. The runtime is linear in the number of operations, apart from string handling, and the extra space is proportional to the number of active changes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "set",
+              "theme",
+              "dark"
+            ],
+            [
+              "get",
+              "theme"
+            ],
+            [
+              "push"
+            ],
+            [
+              "set",
+              "theme",
+              "light"
+            ],
+            [
+              "get",
+              "theme"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "theme"
+            ],
+            [
+              "get",
+              "mode"
+            ]
+          ]
+        ],
+        "expected": [
+          "dark",
+          "light",
+          "dark",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "push"
+            ],
+            [
+              "set",
+              "a",
+              "1"
+            ],
+            [
+              "push"
+            ],
+            [
+              "set",
+              "b",
+              "2"
+            ],
+            [
+              "get",
+              "a"
+            ],
+            [
+              "get",
+              "b"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "b"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          "1",
+          "2",
+          "",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              "a",
+              "root"
+            ],
+            [
+              "push"
+            ],
+            [
+              "set",
+              "a",
+              "one"
+            ],
+            [
+              "set",
+              "a",
+              "two"
+            ],
+            [
+              "get",
+              "a"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          "two",
+          "root"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "push"
+            ],
+            [
+              "set",
+              "x",
+              "1"
+            ],
+            [
+              "get",
+              "x"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "x"
+            ]
+          ]
+        ],
+        "expected": [
+          "1",
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "push"
+            ],
+            [
+              "set",
+              "x",
+              "a"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "push"
+            ],
+            [
+              "get",
+              "x"
+            ],
+            [
+              "set",
+              "x",
+              "b"
+            ],
+            [
+              "get",
+              "x"
+            ],
+            [
+              "pop"
+            ]
+          ]
+        ],
+        "expected": [
+          "",
+          "b"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              "a",
+              "root"
+            ],
+            [
+              "push"
+            ],
+            [
+              "get",
+              "a"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "set",
+              "a",
+              "new"
+            ],
+            [
+              "get",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          "root",
+          "new"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "set",
+              "theme",
+              "dark"
+            ],
+            [
+              "get",
+              "theme"
+            ],
+            [
+              "push"
+            ],
+            [
+              "set",
+              "theme",
+              "light"
+            ],
+            [
+              "get",
+              "theme"
+            ],
+            [
+              "pop"
+            ],
+            [
+              "get",
+              "theme"
+            ]
+          ]
+        ],
+        "expected": [
+          "dark",
+          "light",
+          "dark"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Searching all active scopes on every get operation.",
+    "Recording every repeated set in the same scope and restoring to the wrong value.",
+    "Treating a missing outer value the same as an outer value equal to the empty string."
+  ],
+  "id": "0217-scoped-setting-replay",
+  "fallback_hints": [
+    "Think about what information is needed to undo a scope when it closes.",
+    "A stack can store the keys changed inside each open scope, along with what was visible before.",
+    "Keep one map for the current visible values and restore only the keys recorded by the closing scope."
+  ],
+  "tags": [
+    "stack",
+    "hash-map",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you support snapshots that can be restored without closing scopes?",
+    "How would this change if values could be deleted explicitly?",
+    "What trade-off would you make if get operations were rare but scope closures were huge?"
+  ],
+  "title": "Scoped Setting Replay",
+  "starter_code": {
+    "python": "def resolve_scoped_settings(operations: list[list[str]]) -> list[str]:\n    \"resolve_scoped_settings([['set', 'theme', 'dark'], ['get', 'theme'], ['push'], ['set', 'theme', 'light'], ['get', 'theme'], ['pop'], ['get', 'theme']]) returns ['dark', 'light', 'dark'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[['set', 'theme', 'dark'], ['get', 'theme'], ['push'], ['set', 'theme', 'light'], ['get', 'theme'], ['pop'], ['get', 'theme']]",
+      "output": "['dark', 'light', 'dark']",
+      "explanation": "The first get reads \"dark\" from the root. The child sets \"light\" for its own scope. After the pop, the final get reads \"dark\" again."
+    }
+  ],
+  "pattern_tags": [
+    "stack",
+    "scope-replay",
+    "hash-map"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(operations) <= 100000",
+    "Each operation is exactly one of [\"push\"], [\"pop\"], [\"set\", key, value], or [\"get\", key].",
+    "All pop operations are valid and never close the root scope.",
+    "Keys and values are non-empty lowercase strings of length at most 20."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan active scopes per query",
+      "complexity": "O(q * depth)",
+      "description": "Keeps every scope dictionary and searches outward for each get operation."
+    }
+  ],
+  "description_md": "Begin with one empty root scope. Process `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope. `[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key. Return one string per get, in operation order."
+}

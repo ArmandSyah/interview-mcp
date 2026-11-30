@@ -1,0 +1,122 @@
+{
+  "canonical_solution_md": "Use a fixed-size window equal to the pattern length. Compare the pattern counts with the current window counts, then slide by removing the outgoing character and adding the incoming character. The first window whose counts match gives the required leftmost index because windows are checked in increasing start order. Rebuilding counts at every position is unnecessary. The runtime is linear in the stream length, with constant extra space for the lowercase alphabet.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "vxktyrkt",
+          "kyt"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "xayzydx",
+          "az"
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "aaab",
+          "aab"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "",
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "abc",
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "a",
+          "aa"
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "abab",
+          "bba"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "zzxyyx",
+          "xyy"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "abcabc",
+          "cba"
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only whether all pattern characters appear, which fails with repeated letters.",
+    "Returning any valid window instead of the smallest starting index.",
+    "Forgetting the empty-pattern convention."
+  ],
+  "id": "0249-badge-pattern-window",
+  "fallback_hints": [
+    "Every candidate window has the same length as the pattern.",
+    "Repeated letters matter, so track counts rather than membership alone.",
+    "Slide from left to right and stop at the first exact count match."
+  ],
+  "tags": [
+    "string",
+    "sliding-window",
+    "hash-table"
+  ],
+  "follow_up_questions": [
+    "How would this change for a Unicode alphabet?",
+    "How could you return all matching start indices?",
+    "What if the stream arrived online one character at a time?"
+  ],
+  "title": "Badge Pattern Window",
+  "starter_code": {
+    "python": "def first_badge_pattern_window(stream: str, pattern: str) -> int:\n    \"first_badge_pattern_window('vxktyrkt', 'kyt') returns 2.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "stream='vxktyrkt', pattern='kyt'",
+      "output": "2",
+      "explanation": "The window \"kty\" starts at index 2 and contains the same three letters as \"kyt\"."
+    }
+  ],
+  "pattern_tags": [
+    "fixed-window",
+    "frequency-difference",
+    "anagram-check"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(stream), len(pattern) <= 100000",
+    "stream and pattern contain only lowercase English letters.",
+    "The answer must be the smallest valid starting index.",
+    "An empty pattern returns 0."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort every window",
+      "complexity": "O(n * m log m)",
+      "description": "Compares each window by sorting its characters, which repeats too much work."
+    }
+  ],
+  "description_md": "The strings `stream` and `pattern` contain lowercase letters. A matching window consists of consecutive characters in `stream` with exactly the same letter counts as `pattern`, in any order.\n\nReturn the smallest zero-based starting index of a matching window. An empty pattern matches at index `0`. If no window matches, return `-1`."
+}

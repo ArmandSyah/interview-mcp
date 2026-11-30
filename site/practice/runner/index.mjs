@@ -1,3 +1,4 @@
+import { parseExactJSON, exactJSONString } from "./exact-json.mjs";
 import { runLocal } from "./local.mjs";
 
 const compilers = Object.freeze({
@@ -32,6 +33,8 @@ export function runnerCapability(language) {
 
 function equal(a, b) {
   if (a === b) return true;
+  if (typeof a === "bigint" && typeof b === "number" && Number.isInteger(b)) return a === BigInt(b);
+  if (typeof b === "bigint" && typeof a === "number" && Number.isInteger(a)) return b === BigInt(a);
   if (
     !a ||
     !b ||
@@ -78,7 +81,7 @@ function readReport(report, count) {
   for (const chunk of chunks.slice(0, count)) {
     try {
       const payload = chunk.replace(/^\r?\n/, "").split(/\r?\n/, 1)[0];
-      results.push({ actual: JSON.parse(payload) });
+      results.push({ actual: parseExactJSON(payload) });
     } catch {
       results.push({
         error: "The program produced an unreadable sample result.",
@@ -178,13 +181,25 @@ export async function runSamples({
           code,
           problem.cases,
           signal,
+          problem.bigintParameters || [],
         );
-  return problem.cases.map(({ input, expected }, i) => ({
-    input,
-    expected,
-    actual: output[i].actual ?? null,
-    passed:
-      !Object.hasOwn(output[i], "error") && equal(output[i].actual, expected),
-    ...(Object.hasOwn(output[i], "error") ? { error: output[i].error } : {}),
-  }));
+  return problem.cases.map(({ input, expected }, i) => {
+    const actual = output[i].actual ?? null;
+    const row = { input, expected, actual, passed: !Object.hasOwn(output[i], "error") && equal(actual, expected) };
+    if (Object.hasOwn(output[i], "error")) row.error = output[i].error;
+    // Draft history uses ordinary JSON. Save the exact text for values outside its safe range.
+    for (const key of ["input", "expected", "actual"]) {
+      const value = row[key];
+      let wide = false;
+      const serialized = JSON.stringify(value, (_key, item) => {
+        if (typeof item !== "bigint") return item;
+        if (Number.isSafeInteger(Number(item))) return Number(item);
+        wide = true;
+        return item.toString();
+      });
+      if (wide) row[key + "Text"] = exactJSONString(value);
+      row[key] = JSON.parse(serialized);
+    }
+    return row;
+  });
 }

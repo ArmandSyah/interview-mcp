@@ -66,6 +66,13 @@ try {
     await page.screenshot({ path: process.env.DESIGN_SCREENSHOT });
   const notes = page.getByRole("textbox", { name: "Requirements notes" });
   await notes.fill("Owner-only changes");
+  await page.getByText("Use ChatGPT or Claude", { exact: true }).click();
+  const excerpt = page.getByLabel("Text to copy");
+  assert.match(await excerpt.inputValue(), /Link Alias Service/);
+  assert.doesNotMatch(await excerpt.inputValue(), /Owner-only changes/);
+  await page.getByLabel("Include my design notes").check();
+  assert.match(await excerpt.inputValue(), /Owner-only changes/);
+  await page.getByText("Use ChatGPT or Claude", { exact: true }).click();
   const hint = page.getByRole("button", { name: /Next prompt/ });
   await hint.click();
   await page.getByLabel("Checkpoint name").fill("Baseline");

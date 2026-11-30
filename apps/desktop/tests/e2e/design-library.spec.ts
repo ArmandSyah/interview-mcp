@@ -18,7 +18,7 @@ async function openDesign(page: Page) {
 async function addServiceToLibrary(page: Page) {
   await page.getByRole('button', { name: '+ Service', exact: true }).click();
   await page.locator('canvas.excalidraw__canvas.interactive').click();
-  await page.keyboard.press('Control+a');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.locator('.default-sidebar-trigger').click();
   await expect(page.locator('.library-unit__pulse')).toHaveCount(1);
   await page.locator('.library-unit__pulse').click();
@@ -35,6 +35,7 @@ test('Personal Library retains a saved component through mode changes and restar
     await addServiceToLibrary(page);
     await page.locator('.sidebar').getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Your next interview/ })).toBeVisible();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     const saved = await page.evaluate(async () => {
       const state = await window.interview.snapshot();
@@ -123,7 +124,7 @@ test('native close waits for the latest library edit while an older save is pend
     await page.locator('.sidebar').getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: '+ Cache', exact: true }).click();
     await page.locator('canvas.excalidraw__canvas.interactive').click();
-    await page.keyboard.press('Control+a');
+    await page.keyboard.press('ControlOrMeta+a');
     await page.locator('.default-sidebar-trigger').click();
     await page.locator('.library-unit__pulse').click();
     await expect(page.locator('.library-unit__pulse')).toHaveCount(0);

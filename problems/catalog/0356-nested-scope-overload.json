@@ -1,0 +1,242 @@
+{
+  "canonical_solution_md": "Track one cumulative total of all load operations seen so far. When a scope opens, its capacity becomes an absolute threshold equal to the current cumulative total plus that capacity. The scope remains valid exactly while the cumulative total does not exceed this threshold.\n\nKeep a stack entry for each active scope. Each entry also records the minimum absolute threshold from the bottom of the stack through that entry. A load changes only the cumulative total, so the tightest active threshold is available at the top of the stack with one comparison. A close removes one entry. The first failed comparison identifies the required index.\n\nThe scan uses linear time and memory proportional to the maximum nesting depth.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "open",
+              10
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "open",
+              5
+            ],
+            [
+              "load",
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              5
+            ],
+            [
+              "load",
+              5
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              3
+            ],
+            [
+              "load",
+              4
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              100
+            ],
+            [
+              "open",
+              2
+            ],
+            [
+              "load",
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              5
+            ],
+            [
+              "load",
+              3
+            ],
+            [
+              "open",
+              100
+            ],
+            [
+              "load",
+              3
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              "open",
+              2
+            ],
+            [
+              "load",
+              2
+            ],
+            [
+              "close",
+              0
+            ],
+            [
+              "open",
+              1
+            ],
+            [
+              "load",
+              2
+            ],
+            [
+              "close",
+              0
+            ]
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Charging a load only to the innermost scope",
+    "Treating equality with capacity as overload",
+    "Scanning every active scope after each load and creating quadratic behavior",
+    "Failing to remove a closed scope from the active minimum"
+  ],
+  "id": "0356-nested-scope-overload",
+  "fallback_hints": [
+    "Treat the total load seen so far as one global quantity, even though scopes open at different times.",
+    "Rewrite each capacity as an absolute cumulative-load threshold at the moment its scope opens.",
+    "Augment each stack entry with the smallest threshold among all scopes active at that depth."
+  ],
+  "tags": [
+    "stack",
+    "prefix-sum",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would the design change if negative load adjustments were allowed?",
+    "How could the operation index and the identity of the overloaded scope both be reported?",
+    "What numeric type is needed when capacities and cumulative loads approach their limits?"
+  ],
+  "title": "Nested Scope Overload",
+  "starter_code": {
+    "python": "def first_overloaded_scope(operations: list[list[object]]) -> int:\n    \"first_overloaded_scope([['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]) returns 5.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]",
+      "output": "5",
+      "explanation": "The outer scope has accumulated 11 units at operation 5. The nested scope closed after accumulating only 3."
+    }
+  ],
+  "pattern_tags": [
+    "stack",
+    "running-minimum",
+    "nested-scopes"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= operations.length <= 200000",
+    "Each kind is open, load, or close. Capacities range from 0 through 10^18. Load amounts range from 1 through 10^9.",
+    "The operations form a valid nesting sequence, every load has an active scope, and every opened scope is eventually closed",
+    "The sum of all load amounts fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Charge each scope separately",
+      "complexity": "Quadratic time",
+      "description": "Update every open scope after each load, which can require quadratic time at deep nesting."
+    },
+    {
+      "name": "Log each load in every open scope",
+      "complexity": "Quadratic space",
+      "description": "Store all loads per scope and recompute totals when scopes close, which uses unnecessary memory and detects overload too late."
+    }
+  ],
+  "description_md": "Read the pairs in `operations` in order. The pair `['open', capacity]` opens a new scope with zero load. The pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1."
+}

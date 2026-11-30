@@ -10,14 +10,29 @@ import { gateIpc } from './ipc-gate';
 import { LocalStore } from '../../src/main/storage';
 
 async function menuAction(app: ElectronApplication, role: string) {
-  await app.evaluate(({ Menu, BrowserWindow }, role) => {
+  await app.evaluate(async ({ app, Menu, BrowserWindow }, role) => {
     const menu = Menu.getApplicationMenu();
     const item = menu?.items
       .flatMap((item) => item.submenu?.items ?? [])
       .find((item) => item.role?.toLowerCase() === role.toLowerCase());
     if (!item) throw new Error(`Missing menu role: ${role}`);
     const window = BrowserWindow.getAllWindows()[0]!;
-    item.click({}, window, window.webContents);
+    const transition =
+      role === 'togglefullscreen'
+        ? new Promise<void>((resolve) => {
+            if (window.isFullScreen()) window.once('leave-full-screen', () => resolve());
+            else window.once('enter-full-screen', () => resolve());
+          })
+        : role === 'quit'
+          ? new Promise<void>((resolve) => app.once('before-quit', () => resolve()))
+          : undefined;
+    // AppKit dispatches these native roles without a JavaScript click callback.
+    if (process.platform === 'darwin' && role === 'quit')
+      Menu.sendActionToFirstResponder('terminate:');
+    else if (process.platform === 'darwin' && role === 'togglefullscreen')
+      Menu.sendActionToFirstResponder('toggleFullScreenMode:');
+    else item.click({}, window, window.webContents);
+    await transition;
   }, role);
 }
 
@@ -30,26 +45,35 @@ test('native window size, maximize, full screen, and menu zoom preserve practice
     await pasteAccountDraft(page, '# Preserve this practice through window changes.\n');
     const before = await page.evaluate(() => window.interview.snapshot());
     const native = () =>
-      app.evaluate(({ BrowserWindow }) => {
+      app.evaluate(({ BrowserWindow, screen }) => {
         const window = BrowserWindow.getAllWindows()[0]!;
         return {
           bounds: window.getBounds(),
+          workArea: screen.getDisplayMatching(window.getBounds()).workAreaSize,
+          minimum: window.getMinimumSize(),
           maximized: window.isMaximized(),
           fullScreen: window.isFullScreen(),
           zoom: window.webContents.getZoomFactor(),
         };
       });
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setSize(400, 400));
-    await expect.poll(async () => (await native()).bounds.width).toBeGreaterThanOrEqual(1040);
-    await expect.poll(async () => (await native()).bounds.height).toBeGreaterThanOrEqual(660);
+    const { workArea, minimum: configuredMinimum } = await native();
+    const minWidth = Math.min(1040, workArea.width);
+    const minHeight = Math.min(660, workArea.height);
+    expect(configuredMinimum).toEqual([minWidth, minHeight]);
+    await expect.poll(async () => (await native()).bounds.width).toBeGreaterThanOrEqual(minWidth);
+    await expect.poll(async () => (await native()).bounds.height).toBeGreaterThanOrEqual(minHeight);
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeVisible();
     const minimum = (await native()).bounds;
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.maximize());
     await expect.poll(async () => (await native()).maximized).toBe(true);
-    expect((await native()).bounds.width).toBeGreaterThanOrEqual(minimum.width);
+    expect((await native()).bounds.width).toBeGreaterThanOrEqual(
+      Math.min(minimum.width, workArea.width),
+    );
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.unmaximize());
     await expect.poll(async () => (await native()).maximized).toBe(false);
     await expect.poll(async () => (await native()).bounds.width).toBe(minimum.width);
+    await expect.poll(async () => (await native()).bounds.height).toBe(minimum.height);
     await menuAction(app, 'togglefullscreen');
     await expect.poll(async () => (await native()).fullScreen).toBe(true);
     await menuAction(app, 'togglefullscreen');
@@ -181,10 +205,12 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
       const before = await page.evaluate(() => window.interview.snapshot());
       const spawned = await readFile(record, 'utf8');
       expect(spawned.trim().split('\n')).toHaveLength(1);
-      await app.evaluate(({ BrowserWindow }, state) => {
+      const expectedMaximized = await app.evaluate(({ BrowserWindow }, state) => {
         const window = BrowserWindow.getAllWindows()[0]!;
+        const maximizeOnRestore = state === 'maximized' || window.isMaximized();
         if (state === 'minimized') window.minimize();
         else window.maximize();
+        return maximizeOnRestore;
       }, state);
       await expect
         .poll(() =>
@@ -248,7 +274,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
             };
           }),
         )
-        .toEqual({ count: 1, minimized: false, maximized: state === 'maximized', focused: true });
+        .toEqual({ count: 1, minimized: false, maximized: expectedMaximized, focused: true });
       expect(await readFile(record, 'utf8'), 'The second process must not start a backend').toBe(
         spawned,
       );

@@ -1,0 +1,158 @@
+{
+  "canonical_solution_md": "Scan from right to left and maintain a stack of readings that can still block or be seen by earlier readings. Lower readings on top are visible from the current reading and can be removed because the current reading dominates them for anything farther left. After those lower readings are removed, one remaining equal-or-higher reading is also visible and acts as the blocker. Each reading enters and leaves the stack at most once, giving linear runtime and linear worst-case storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            3,
+            5,
+            5,
+            9
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            1,
+            2,
+            6,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          1,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            9
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Allowing visibility past an equal latency blocker.",
+    "Counting every lower reading to the right, even when a nearer reading blocks it.",
+    "Using a nested scan that times out on decreasing or mixed inputs."
+  ],
+  "id": "0138-latency-sightline-counts",
+  "fallback_hints": [
+    "A lower reading immediately to the right can be seen, but it may be hidden from earlier positions after a taller reading appears.",
+    "Equal or higher readings block the view beyond themselves.",
+    "A monotonic stack from the right can summarize which future readings are still relevant."
+  ],
+  "tags": [
+    "array",
+    "stack",
+    "monotonic-stack"
+  ],
+  "follow_up_questions": [
+    "How would the rule change if equal readings did not block each other?",
+    "Can you adapt the method to count visible readings to both the left and the right?",
+    "What input shapes produce the largest stack size?"
+  ],
+  "title": "Latency Sightline Counts",
+  "starter_code": {
+    "python": "def count_latency_sightlines(latencies: list[int]) -> list[int]:\n    'count_latency_sightlines([7, 3, 5, 5, 9]) returns [3, 1, 1, 1, 0].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "latencies=[7, 3, 5, 5, 9]",
+      "output": "[3, 1, 1, 1, 0]",
+      "explanation": "The first reading sees the 3, the first 5, and the 9. The first 5 blocks its equal neighbor from that first reading."
+    }
+  ],
+  "pattern_tags": [
+    "stack",
+    "monotonic-stack",
+    "right-to-left-scan"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(latencies) <= 100000",
+    "0 <= latencies[i] <= 1000000000",
+    "Equal latency readings can see each other when no taller or equal blocker lies between them, and the later equal reading blocks visibility beyond it."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every pair",
+      "complexity": "O(n^2)",
+      "description": "Tests visibility directly and repeats blocker checks many times."
+    }
+  ],
+  "description_md": "The list `latencies` gives readings from left to right. Reading `i` can see a later reading `j` if every reading between them is strictly lower than both endpoints. A reading can always see its immediate right neighbor, even if their values are equal. Return one count per position, in input order. Each count includes only visible readings to its right. An empty list gives `[]`."
+}

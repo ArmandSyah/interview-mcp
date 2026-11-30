@@ -1,0 +1,164 @@
+{
+  "canonical_solution_md": "Sort the service positions. For a trial radius, cover services greedily from left to right: take the first uncovered position, place a hub as far right as possible while still covering it, and skip every service covered by that hub. This uses the fewest hubs for that radius because delaying the hub never hurts future coverage. The feasibility predicate is monotonic: if a radius works, any larger radius also works. Binary search between zero and the span of the sorted positions, using the greedy check at each step, to find the smallest feasible integer radius.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            8,
+            10,
+            17
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            20
+          ],
+          1
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            0,
+            4,
+            8
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            100,
+            101,
+            102
+          ],
+          1
+        ],
+        "expected": 51
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            50,
+            51,
+            100
+          ],
+          2
+        ],
+        "expected": 25
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Assuming hubs must be placed exactly on service positions.",
+    "Forgetting to sort positions before the greedy scan.",
+    "Using floor division for a single-hub span and missing odd-length spans."
+  ],
+  "id": "0033-patch-coverage-radius",
+  "fallback_hints": [
+    "Try asking whether a proposed radius is enough before trying to compute the answer directly.",
+    "For a fixed radius, start with the leftmost uncovered service.",
+    "A hub placed as far right as possible while covering that service gives the most future coverage."
+  ],
+  "tags": [
+    "array",
+    "binary-search",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if hubs had to be placed at service positions only?",
+    "How would you recover one set of hub coordinates for the optimal radius?",
+    "What changes if each hub has a different maximum radius?"
+  ],
+  "title": "Patch Coverage Radius",
+  "starter_code": {
+    "python": "def minimum_patch_radius(positions: list[int], hubs: int) -> int:\n    'minimum_patch_radius([1, 2, 8, 10, 17], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "positions=[1, 2, 8, 10, 17], hubs=2",
+      "output": "4",
+      "explanation": "Radius 4 can cover positions 1, 2, and 8 with one hub, then 10 and 17 with another. Radius 3 cannot cover all services with two hubs."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "greedy-feasibility",
+    "line-covering"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(positions) <= 100000",
+    "1 <= hubs <= 100000",
+    "-1000000000 <= positions[i] <= 1000000000",
+    "Hub coordinates and radius are integers.",
+    "Duplicate service positions are allowed and are covered together."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every possible hub placement",
+      "complexity": "Exponential or high polynomial depending on discretization",
+      "description": "It searches placements directly even though the yes-or-no radius predicate is much simpler."
+    },
+    {
+      "name": "Split positions into equal-sized groups",
+      "complexity": "Incorrect",
+      "description": "Dense and sparse coordinate gaps mean equal counts do not imply minimum radius."
+    }
+  ],
+  "description_md": "Each entry in `positions` gives a service's integer position along a line. Place at most `hubs` hubs at integer positions of your choice. A hub covers all services within `radius` units of its position, including both endpoints. Return the smallest nonnegative integer radius that covers all services. Services at the same position share coverage. If there are no services, return 0."
+}

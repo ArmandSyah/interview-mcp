@@ -1,0 +1,140 @@
+{
+  "canonical_solution_md": "Let each capacity from zero through the target store the fewest packs known so far, with a sentinel value marking impossible capacities. Capacity zero needs no packs. Every reachable smaller capacity can be extended by one available pack size, and the best count is kept. This dynamic program considers reusable choices without assuming that the largest pack is always best. The runtime is proportional to the target times the number of pack sizes, and the memory use is linear in the target.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            5,
+            7
+          ],
+          11
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            6
+          ],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            5
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          27
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          28
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            10,
+            6,
+            1
+          ],
+          12
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            2
+          ],
+          14
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            10
+          ],
+          14
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using each pack size at most once even though packs are reusable.",
+    "Returning a partial allocation when the exact target is impossible.",
+    "Assuming sorted pack sizes make a greedy strategy correct."
+  ],
+  "id": "0243-snapshot-block-packs",
+  "fallback_hints": [
+    "A greedy largest-pack choice can fail when a smaller pack unlocks an exact total.",
+    "Think of every capacity up to the target as a smaller exact-fill subproblem.",
+    "Unreachable capacities need a marker so they do not accidentally improve later capacities."
+  ],
+  "tags": [
+    "array",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if every pack size had limited inventory?",
+    "How would you count the number of minimum-pack allocations?",
+    "What preprocessing would help if many queries shared the same pack sizes?"
+  ],
+  "title": "Snapshot Block Packs",
+  "starter_code": {
+    "python": "def min_snapshot_block_packs(pack_sizes: list[int], target_blocks: int) -> int:\n    'min_snapshot_block_packs([1, 5, 7], 11) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "pack_sizes=[1, 5, 7], target_blocks=11",
+      "output": "3",
+      "explanation": "Two packs of size 5 and one pack of size 1 allocate exactly 11 blocks."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "unbounded-choice",
+    "min-count"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(pack_sizes) <= 100",
+    "1 <= pack_sizes[i] <= 100000",
+    "0 <= target_blocks <= 100000",
+    "Pack sizes may contain duplicates."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Greedy largest pack first",
+      "complexity": "O(target / max(pack_sizes))",
+      "description": "Fast but incorrect when a locally large pack blocks an exact fill."
+    }
+  ],
+  "description_md": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can use any pack size any number of times. Duplicate sizes give the same choice.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`."
+}

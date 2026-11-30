@@ -1,0 +1,133 @@
+{
+  "id": "0030-nearest-mirror-latency",
+  "title": "Nearest Mirror Latency",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "heap",
+    "shortest-path",
+    "multi-source-dijkstra",
+    "weighted-graph",
+    "priority-queue"
+  ],
+  "description": "Services have labels from 0 through `n - 1`. Each entry `[a, b, latency]` in `links` connects services `a` and `b` in both directions. A route's total latency is the sum of its link latencies. The labels in `mirrors` identify services that host mirrors.\n\nFor each label in `queries`, find the smallest total latency from that service to any mirror. Return these values in query order. Use 0 for a service that hosts a mirror. Use -1 when no mirror is reachable, including when `mirrors` is empty.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link is [a, b, latency] with 0 <= a, b < n and 0 <= latency <= 1000000000.",
+    "0 <= len(mirrors), len(queries) <= 100000, and every mirror and query is a valid service label."
+  ],
+  "examples": [
+    {
+      "input": "n=5, links=[[0,1,4],[1,2,3],[2,3,2],[0,4,10]], mirrors=[0], queries=[0,2,3,4]",
+      "output": "[0, 7, 9, 10]",
+      "explanation": "With service 0 as the only mirror, shortest latencies to services 2, 3, and 4 are 7, 9, and 10."
+    }
+  ],
+  "entrypoint": "nearest_mirror_latencies",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "mirrors",
+      "type": "list[int]"
+    },
+    {
+      "name": "queries",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def nearest_mirror_latencies(n: int, links: list[list[int]], mirrors: list[int], queries: list[int]) -> list[int]:\n    'nearest_mirror_latencies(5, [[0, 1, 4], [1, 2, 3], [2, 3, 2], [0, 4, 10]], [0], [0, 2, 3, 4]) returns [0, 7, 9, 10].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// nearest_mirror_latencies(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 4}, std::vector<long long>{1, 2, 3}, std::vector<long long>{2, 3, 2}, std::vector<long long>{0, 4, 10}}, std::vector<long long>{0}, std::vector<long long>{0, 2, 3, 4}) returns [0, 7, 9, 10].\nstd::vector<long long> nearest_mirror_latencies(long long n, std::vector<std::vector<long long>> links, std::vector<long long> mirrors, std::vector<long long> queries) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// nearest_mirror_latencies(5, [][]int{[]int{0, 1, 4}, []int{1, 2, 3}, []int{2, 3, 2}, []int{0, 4, 10}}, []int{0}, []int{0, 2, 3, 4}) returns [0, 7, 9, 10].\nfunc nearest_mirror_latencies(n int, links [][]int, mirrors []int, queries []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L}) returns [0, 7, 9, 10].\n    public static long[] nearest_mirror_latencies(long n, long[][] links, long[] mirrors, long[] queries) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L}) returns [0, 7, 9, 10].\n    public static long[] nearest_mirror_latencies(long n, long[][] links, long[] mirrors, long[] queries) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// nearest_mirror_latencies(5, vec![vec![0, 1, 4], vec![1, 2, 3], vec![2, 3, 2], vec![0, 4, 10]], vec![0], vec![0, 2, 3, 4]) returns [0, 7, 9, 10].\nfn nearest_mirror_latencies(n: i64, links: Vec<Vec<i64>>, mirrors: Vec<i64>, queries: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// nearest_mirror_latencies(5, [[0, 1, 4], [1, 2, 3], [2, 3, 2], [0, 4, 10]], [0], [0, 2, 3, 4]) returns [0, 7, 9, 10].\nfunction nearest_mirror_latencies(n, links, mirrors, queries) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// nearest_mirror_latencies(5, [[0, 1, 4], [1, 2, 3], [2, 3, 2], [0, 4, 10]], [0], [0, 2, 3, 4]) returns [0, 7, 9, 10].\nfunction nearest_mirror_latencies(n: number, links: number[][], mirrors: number[], queries: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            0,
+            4,
+            10
+          ]
+        ],
+        [
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        0,
+        7,
+        9,
+        10
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = nearest_mirror_latencies(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 4}, std::vector<long long>{1, 2, 3}, std::vector<long long>{2, 3, 2}, std::vector<long long>{0, 4, 10}}, std::vector<long long>{0}, std::vector<long long>{0, 2, 3, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := nearest_mirror_latencies(5, [][]int{[]int{0, 1, 4}, []int{1, 2, 3}, []int{2, 3, 2}, []int{0, 4, 10}}, []int{0}, []int{0, 2, 3, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = nearest_mirror_latencies(5, vec![vec![0, 1, 4], vec![1, 2, 3], vec![2, 3, 2], vec![0, 4, 10]], vec![0], vec![0, 2, 3, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Treat every mirror as an equally good starting point.",
+    "A service should keep only the best latency found so far from any mirror.",
+    "One weighted shortest-path run can fill the answers for all queried services."
+  ],
+  "followups": [
+    "How would the approach change if links were directed?",
+    "How would you support adding one new mirror after preprocessing?",
+    "What if each query asked for the two nearest mirrors instead of one?"
+  ]
+}

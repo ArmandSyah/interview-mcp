@@ -1,0 +1,92 @@
+{
+  "id": "0109-replay-undo-log",
+  "title": "Replay Undo Log",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "simulation",
+    "two-stack-undo-redo",
+    "stateful-simulation"
+  ],
+  "description": "Start with an empty event log and empty redo history. Process the strings in `operations` in order. `record:name` appends `name` to the log and clears the redo history. `undo` moves the last event from the log to the redo history. `redo` restores the most recently undone event to the end of the log. An undo or redo with no available event has no effect.\n\nReturn the names in the final log, from first to last.",
+  "constraints": [
+    "0 <= len(operations) <= 100000",
+    "Each operation is either record:name, undo, or redo.",
+    "Names are non-empty lowercase English strings with length at most 40.",
+    "The active log should preserve the order in which currently active events appear."
+  ],
+  "examples": [
+    {
+      "input": "operations=[\"record:build\",\"record:test\",\"undo\",\"record:deploy\",\"redo\"]",
+      "output": "[\"build\", \"deploy\"]",
+      "explanation": "Recording deploy after undo clears the saved test event. The final redo has no event to restore."
+    }
+  ],
+  "entrypoint": "final_replay_log",
+  "params": [
+    {
+      "name": "operations",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[str]",
+  "starters": {
+    "python": "def final_replay_log(operations: list[str]) -> list[str]:\n    \"final_replay_log(['record:build', 'record:test', 'undo', 'record:deploy', 'redo']) returns ['build', 'deploy'].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// final_replay_log(std::vector<std::string>{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"}) returns [\"build\", \"deploy\"].\nstd::vector<std::string> final_replay_log(std::vector<std::string> operations) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// final_replay_log([]string{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"}) returns [\"build\", \"deploy\"].\nfunc final_replay_log(operations []string) []string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // final_replay_log(new String[]{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"}) returns [\"build\", \"deploy\"].\n    public static String[] final_replay_log(String[] operations) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // final_replay_log(new string[]{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"}) returns [\"build\", \"deploy\"].\n    public static string[] final_replay_log(string[] operations) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// final_replay_log(vec![String::from(\"record:build\"), String::from(\"record:test\"), String::from(\"undo\"), String::from(\"record:deploy\"), String::from(\"redo\")]) returns [\"build\", \"deploy\"].\nfn final_replay_log(operations: Vec<String>) -> Vec<String> {\n    todo!()\n}\n",
+    "javascript": "// final_replay_log([\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"]) returns [\"build\", \"deploy\"].\nfunction final_replay_log(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// final_replay_log([\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"]) returns [\"build\", \"deploy\"].\nfunction final_replay_log(operations: string[]): string[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "record:build",
+          "record:test",
+          "undo",
+          "record:deploy",
+          "redo"
+        ]
+      ],
+      "expected": [
+        "build",
+        "deploy"
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = final_replay_log(std::vector<std::string>{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := final_replay_log([]string{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.final_replay_log(new String[]{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.final_replay_log(new string[]{\"record:build\", \"record:test\", \"undo\", \"record:deploy\", \"redo\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = final_replay_log(vec![String::from(\"record:build\"), String::from(\"record:test\"), String::from(\"undo\"), String::from(\"record:deploy\"), String::from(\"redo\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Where can you keep an undone event so that a later redo can restore it?",
+    "A new record operation changes the timeline and clears redo availability.",
+    "Each operation only touches the end of one or two stacks."
+  ],
+  "followups": [
+    "How would you support undoing or redoing k operations at once?",
+    "How would memory usage change if event names were very large?",
+    "How would you report the active log after every prefix of operations?"
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "canonical_solution_md": "Track the target assigned to each source and separately track the source assigned to each target. Scan the paired labels once. Any disagreement with an existing source assignment or target assignment proves the crosswalk is invalid. If the scan finishes without disagreement, the crosswalk is valid.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "user",
+            "order",
+            "user"
+          ],
+          [
+            "account",
+            "invoice",
+            "account"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "user",
+            "order",
+            "user"
+          ],
+          [
+            "account",
+            "invoice",
+            "invoice"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c",
+            "a"
+          ],
+          [
+            "x",
+            "y",
+            "z",
+            "x"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a"
+          ],
+          [
+            "x",
+            "x"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c"
+          ],
+          [
+            "x",
+            "y",
+            "x",
+            "y"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "a"
+          ],
+          []
+        ],
+        "expected": false
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only verifying that repeated source labels are consistent.",
+    "Forgetting that two different sources cannot share the same target.",
+    "Treating different length lists as valid after truncating one side."
+  ],
+  "id": "0111-label-crosswalk-check",
+  "fallback_hints": [
+    "Checking only source-to-target consistency misses reused targets.",
+    "Keep one record keyed by source labels and another keyed by target labels.",
+    "A conflict appears as soon as either direction disagrees with an earlier pair."
+  ],
+  "tags": [
+    "arrays",
+    "hash-table",
+    "data-migration"
+  ],
+  "follow_up_questions": [
+    "How would you report the first conflicting pair index instead of a boolean?",
+    "How would the solution change if labels arrived as a stream?",
+    "What extra information would you store to explain all conflicts after one scan?"
+  ],
+  "title": "Label Crosswalk Check",
+  "starter_code": {
+    "python": "def is_label_crosswalk(source_labels: list[str], target_labels: list[str]) -> bool:\n    \"is_label_crosswalk(['user', 'order', 'user'], ['account', 'invoice', 'account']) returns True.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "source_labels = [\"user\", \"order\", \"user\"], target_labels = [\"account\", \"invoice\", \"account\"]",
+      "output": "true",
+      "explanation": "`user` maps to `account` both times. The other pair maps `order` to `invoice`."
+    },
+    {
+      "input": "source_labels = [\"user\", \"order\", \"user\"], target_labels = [\"account\", \"invoice\", \"invoice\"]",
+      "output": "false",
+      "explanation": "`user` pairs with both `account` and `invoice`, so it lacks a single target."
+    }
+  ],
+  "pattern_tags": [
+    "bijective-map",
+    "consistency-check"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(source_labels), len(target_labels) <= 100000",
+    "Each label is a non-empty lowercase string with length at most 40.",
+    "The function must return false when the two input lists have different lengths.",
+    "Expected time complexity is O(n), where n is the number of provided pairs."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated pair comparison",
+      "complexity": "O(n^2) time, O(1) extra space",
+      "description": "Compares each pair against all earlier pairs and becomes too slow for large migrations."
+    },
+    {
+      "name": "One-direction map only",
+      "complexity": "O(n) time, O(n) space",
+      "description": "Catches source conflicts but allows target reuse by different source labels."
+    }
+  ],
+  "description_md": "Pair the label at each position in `source_labels` with the label at the same position in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once. Return `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping."
+}

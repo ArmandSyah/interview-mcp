@@ -1,0 +1,210 @@
+{
+  "canonical_solution_md": "Separate start times and end times, then process them in sorted order. Whenever the next start is earlier than the earliest active end, one additional lane is needed. When an end time is less than or equal to the next start, that lane can be reused before opening another one. The largest active count seen during the scan is the answer. Sorting dominates the runtime, and the scan itself is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              7
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              30
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              10,
+              15
+            ],
+            [
+              15,
+              20
+            ],
+            [
+              20,
+              25
+            ],
+            [
+              25,
+              30
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating [1, 3) and [3, 5) as overlapping.",
+    "Sorting full intervals but failing to free every lane whose end time has passed.",
+    "Counting total conflicts instead of peak simultaneous windows."
+  ],
+  "id": "0041-deployment-lane-count",
+  "fallback_hints": [
+    "The answer is the largest number of windows active at the same time.",
+    "Endpoint equality matters because the intervals are half-open.",
+    "Sort starts and ends separately, and free finished lanes before counting a new overlapping start."
+  ],
+  "tags": [
+    "intervals",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you assign a concrete lane number to every window?",
+    "How would closed intervals [start, end] change the endpoint comparison?",
+    "How would you maintain the lane count as windows are inserted online?"
+  ],
+  "title": "Deployment Lane Count",
+  "starter_code": {
+    "python": "def minimum_deployment_lanes(windows: list[list[int]]) -> int:\n    'minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "windows=[[1,4],[2,5],[6,8]]",
+      "output": "2",
+      "explanation": "The first two windows overlap, while the third can reuse a lane."
+    }
+  ],
+  "pattern_tags": [
+    "sweep-line",
+    "minimum-overlap-resources"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(windows) <= 200000",
+    "Each window is a two-item list [start, end] with start < end.",
+    "-1000000000 <= start < end <= 1000000000",
+    "Intervals are half-open: [start, end), so touching endpoints do not overlap."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair of windows",
+      "complexity": "O(n^2)",
+      "description": "Detects overlaps but does not directly capture the peak number of simultaneous windows efficiently."
+    },
+    {
+      "name": "Merge all overlapping windows first",
+      "complexity": "Incorrect target",
+      "description": "Merged clusters lose how many lanes are needed inside each cluster."
+    }
+  ],
+  "description_md": "Each entry `[start, end]` in `windows` reserves one deployment lane from `start` until `end`. Two windows can share a lane when one ends at or before the other's start. Windows can appear in any order. Return the fewest lanes that can serve every window at its given times. If there are no windows, return 0."
+}

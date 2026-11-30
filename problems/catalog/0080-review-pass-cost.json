@@ -1,0 +1,248 @@
+{
+  "canonical_solution_md": "Let the state represent the minimum cost to cover all review days starting at a given index in the sorted day list. From that index, try each pass option as if it starts on the current review day. The pass covers a consecutive calendar range, so the next state is the first review-day index beyond that covered range. The best choice is the pass cost plus the optimal cost from that next state. Fill the states from the end toward the beginning, using binary search or a moving pointer to find each next uncovered index. The answer is the state for index zero.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            3,
+            8,
+            10,
+            12
+          ],
+          [
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              7,
+              7
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            15,
+            16
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              8
+            ],
+            [
+              12,
+              14
+            ]
+          ]
+        ],
+        "expected": 20
+      },
+      {
+        "input": [
+          [
+            2,
+            5,
+            9
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          [
+            [
+              1,
+              5
+            ],
+            [
+              10,
+              20
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            4,
+            5
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              6
+            ],
+            [
+              10,
+              20
+            ]
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            1,
+            10,
+            20
+          ],
+          [
+            [
+              5,
+              6
+            ],
+            [
+              30,
+              10
+            ]
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            8,
+            9,
+            15
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              7,
+              8
+            ]
+          ]
+        ],
+        "expected": 8
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating a seven-day pass as covering the next seven review entries instead of a calendar range.",
+    "Buying passes on days that are not needed and complicating the state space.",
+    "Using greedy cheapest-per-day choices that fail on clustered review days.",
+    "Forgetting that the same pass option can be bought multiple times."
+  ],
+  "id": "0080-review-pass-cost",
+  "fallback_hints": [
+    "Once you decide which pass covers the current first uncovered day, the remaining problem starts at the next uncovered day.",
+    "A pass duration is based on calendar day values, not on how many review days it covers.",
+    "Use the sorted days to jump directly to the first day after a pass expires."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array",
+    "binary-search"
+  ],
+  "follow_up_questions": [
+    "How would you recover one minimum-cost purchase plan?",
+    "How would the solution change if pass options had limited quantities?",
+    "Can you optimize next-state lookup when pass durations are fixed and few?"
+  ],
+  "title": "Review Pass Cost",
+  "starter_code": {
+    "python": "def minimum_review_pass_cost(days: list[int], passes: list[list[int]]) -> int:\n    'minimum_review_pass_cost([2, 3, 8, 10, 12], [[1, 4], [3, 7], [6, 9]]) returns 16.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "days=[2, 3, 8, 10, 12], passes=[[1, 4], [3, 7], [6, 9]]",
+      "output": "16",
+      "explanation": "Buy a three-day pass on day 2 and a six-day pass on day 8. They cover all five days for a total of 16."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "interval-coverage-choice"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(days) <= 2000",
+    "days is strictly increasing and each day is between 1 and 1000000",
+    "1 <= len(passes) <= 30",
+    "Each pass duration and cost is a positive integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every subset of pass purchases",
+      "complexity": "Exponential",
+      "description": "Explores many equivalent ways to cover the same suffix of review days."
+    },
+    {
+      "name": "Greedy cheapest pass per uncovered day",
+      "complexity": "Incorrect",
+      "description": "Can miss a more expensive pass that covers a dense cluster more cheaply overall."
+    }
+  ],
+  "description_md": "The sorted list `days` contains the days that require review access. Each entry `[duration, cost]` in `passes` gives one purchase option. A pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`."
+}

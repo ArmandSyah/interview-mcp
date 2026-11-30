@@ -1,0 +1,107 @@
+{
+  "id": "0131-acknowledgement-pairing",
+  "title": "Acknowledgement Pairing",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "greedy",
+    "two-pointers",
+    "one-to-one-matching",
+    "sorted-scan"
+  ],
+  "description": "The lists `requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry is a separate event, including entries with equal timestamps. Pair a request at time `r` with an acknowledgement at time `a` only if `min_delay <= a - r <= max_delay`. Use each entry at most once. Return the largest number of pairs. If either list is empty, return `0`.",
+  "constraints": [
+    "0 <= len(requests), len(acknowledgements) <= 100000",
+    "requests and acknowledgements are sorted in nondecreasing order.",
+    "0 <= min_delay <= max_delay <= 1000000000",
+    "All timestamps are integers between 0 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "requests=[1, 4, 8], acknowledgements=[2, 6, 11], min_delay=1, max_delay=3",
+      "output": "3",
+      "explanation": "Match times 1 and 2, 4 and 6, and 8 and 11. The delays are 1, 2, and 3."
+    }
+  ],
+  "entrypoint": "count_acknowledgement_pairs",
+  "params": [
+    {
+      "name": "requests",
+      "type": "list[int]"
+    },
+    {
+      "name": "acknowledgements",
+      "type": "list[int]"
+    },
+    {
+      "name": "min_delay",
+      "type": "int"
+    },
+    {
+      "name": "max_delay",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_acknowledgement_pairs(requests: list[int], acknowledgements: list[int], min_delay: int, max_delay: int) -> int:\n    'count_acknowledgement_pairs([1, 4, 8], [2, 6, 11], 1, 3) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_acknowledgement_pairs(std::vector<long long>{1, 4, 8}, std::vector<long long>{2, 6, 11}, 1, 3) returns 3.\nlong long count_acknowledgement_pairs(std::vector<long long> requests, std::vector<long long> acknowledgements, long long min_delay, long long max_delay) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_acknowledgement_pairs([]int{1, 4, 8}, []int{2, 6, 11}, 1, 3) returns 3.\nfunc count_acknowledgement_pairs(requests []int, acknowledgements []int, min_delay int, max_delay int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_acknowledgement_pairs(new long[]{1L, 4L, 8L}, new long[]{2L, 6L, 11L}, 1L, 3L) returns 3.\n    public static long count_acknowledgement_pairs(long[] requests, long[] acknowledgements, long min_delay, long max_delay) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_acknowledgement_pairs(new long[]{1L, 4L, 8L}, new long[]{2L, 6L, 11L}, 1L, 3L) returns 3.\n    public static long count_acknowledgement_pairs(long[] requests, long[] acknowledgements, long min_delay, long max_delay) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_acknowledgement_pairs(vec![1, 4, 8], vec![2, 6, 11], 1, 3) returns 3.\nfn count_acknowledgement_pairs(requests: Vec<i64>, acknowledgements: Vec<i64>, min_delay: i64, max_delay: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_acknowledgement_pairs([1, 4, 8], [2, 6, 11], 1, 3) returns 3.\nfunction count_acknowledgement_pairs(requests, acknowledgements, min_delay, max_delay) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_acknowledgement_pairs([1, 4, 8], [2, 6, 11], 1, 3) returns 3.\nfunction count_acknowledgement_pairs(requests: number[], acknowledgements: number[], min_delay: number, max_delay: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          8
+        ],
+        [
+          2,
+          6,
+          11
+        ],
+        1,
+        3
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_acknowledgement_pairs(std::vector<long long>{1, 4, 8}, std::vector<long long>{2, 6, 11}, 1, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_acknowledgement_pairs([]int{1, 4, 8}, []int{2, 6, 11}, 1, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_acknowledgement_pairs(new long[]{1L, 4L, 8L}, new long[]{2L, 6L, 11L}, 1L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_acknowledgement_pairs(new long[]{1L, 4L, 8L}, new long[]{2L, 6L, 11L}, 1L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_acknowledgement_pairs(vec![1, 4, 8], vec![2, 6, 11], 1, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think of each acknowledgement as usable at most once, so early feasible matches are valuable.",
+    "Two pointers can preserve the invariant that skipped records cannot make a future match.",
+    "Compare the current acknowledgement with the current request's allowed delay band, then consume one side or both."
+  ],
+  "followups": [
+    "How would the approach change if inputs arrived as unsorted logs?",
+    "What if each request had its own delay band?",
+    "How would you produce the actual matched index pairs with deterministic tie-breaking?"
+  ]
+}

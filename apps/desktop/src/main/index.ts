@@ -1,6 +1,9 @@
+import { excerptLimit, providerChatUrl } from '../../../../site/practice/provider-chat.mjs';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import {
   app,
+  clipboard,
+  nativeTheme,
   BrowserWindow,
   dialog,
   ipcMain,
@@ -8,16 +11,19 @@ import {
   net,
   protocol,
   safeStorage,
+  screen,
   shell,
 } from 'electron';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chmod, mkdir, open, readFile, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { LocalStore } from './storage';
 import { McpConnection } from './mcp';
 import { WorkbenchService, reflectionDraftSchema } from './service';
+import { findLocalCoach } from './providers';
 import trust from '../../../../server/distribution/trust.json';
 import { ReleaseUpdates } from './updates';
 import { ManagedSandbox } from './sandbox';
@@ -96,20 +102,25 @@ void app.whenReady().then(async () => {
   if (!locked) return;
   const root = app.isPackaged ? process.resourcesPath : resolve(__dirname, '../../../..');
   const renderer = resolve(__dirname, '../renderer');
-  protocol.handle('interview', (request) => {
+  protocol.handle('interview', async (request) => {
     const url = new URL(request.url);
     const path = resolve(renderer, `.${decodeURIComponent(url.pathname)}`);
     if (url.hostname !== 'workbench' || relative(renderer, path).startsWith('..'))
       return new Response('Not found', { status: 404 });
+    if (url.pathname === '/index.html')
+      return new Response(await readFile(path, 'utf8'), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
     return net.fetch(pathToFileURL(path).toString());
   });
+  const workArea = screen.getPrimaryDisplay().workAreaSize;
   window = new BrowserWindow({
-    width: 1480,
-    height: 920,
-    minWidth: 1040,
-    minHeight: 660,
+    width: Math.min(1480, workArea.width),
+    height: Math.min(920, workArea.height),
+    minWidth: Math.min(1040, workArea.width),
+    minHeight: Math.min(660, workArea.height),
     title: 'Interview Workbench',
-    backgroundColor: '#121419',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#181818' : '#f8f8f8',
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
@@ -374,6 +385,12 @@ void app.whenReady().then(async () => {
     contentSigningConfigured: !!trust.contentPublicKey,
     checkoutConfigured: !!trust.checkoutUrl,
   }));
+  handler('copy-coach-excerpt', (text) => {
+    if (typeof text !== 'string' || !text.length || text.length > excerptLimit)
+      throw new Error('Invalid coaching excerpt');
+    return clipboard.writeText(text);
+  });
+  handler('open-provider-chat', (provider) => shell.openExternal(providerChatUrl(provider)));
   handler('checkout', async () => {
     const url = new URL(trust.checkoutUrl);
     if (
@@ -564,13 +581,24 @@ void app.whenReady().then(async () => {
   initialization = new Promise<void>((resolve) => {
     initialized = resolve;
   });
+  const startupRetryDelays = [100, 400];
+  let automaticRetries = 0;
   try {
     while (!rendererLoaded && !window.isDestroyed()) {
       try {
         await window.loadURL(devUrl || 'interview://workbench/index.html');
         rendererLoaded = true;
-      } catch {
-        if (window.isDestroyed()) return;
+      } catch (error) {
+        if (window.isDestroyed() || closeRequested) return;
+        // Chromium can reject consecutive local navigations during the first few frames.
+        if (
+          !devUrl &&
+          automaticRetries < startupRetryDelays.length &&
+          (error as NodeJS.ErrnoException).code === 'ERR_UNEXPECTED'
+        ) {
+          await delay(startupRetryDelays[automaticRetries++]);
+          continue;
+        }
         window.show();
         const startupWindow = window;
         let onClosed!: () => void;
@@ -598,7 +626,7 @@ void app.whenReady().then(async () => {
     }
     if (window.isDestroyed()) return;
     window.show();
-    await service.initialize(startupController.signal);
+    await service.initialize(startupController.signal, findLocalCoach);
   } catch (error) {
     await dialogDecision(() =>
       dialog.showMessageBox(window!, {

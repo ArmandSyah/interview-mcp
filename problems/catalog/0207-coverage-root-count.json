@@ -1,0 +1,172 @@
+{
+  "canonical_solution_md": "Build child lists from the parent array and aggregate each subtree after its children have contributed. The key state can be the set of required labels seen in a subtree, often represented compactly because only labels from the required set affect qualification. A node qualifies exactly when its aggregate covers the full required set. This reasoning handles a forest by starting aggregation at every root, and it handles an empty required set as a direct all-nodes result. The time is linear in the number of nodes plus relevant label characters, with space for the child structure and aggregate summaries. Re-scanning each subtree separately is easier to imagine but can become quadratic on a tall tree.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2
+          ],
+          [
+            "a",
+            "b",
+            "c",
+            "a",
+            "d",
+            "bd"
+          ],
+          "abd"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            "x",
+            "y",
+            ""
+          ],
+          ""
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -1,
+            -1,
+            1
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "bc"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            "ab"
+          ],
+          "ab"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            "a",
+            "a",
+            "b"
+          ],
+          "ab"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1
+          ],
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          "z"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          [],
+          "a"
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting only labels on the current node instead of the full subtree.",
+    "Treating repeated labels in required as multiple required copies.",
+    "Assuming there is exactly one root even though the input is a forest.",
+    "Recursing deeply without considering Python recursion depth on a chain-shaped forest."
+  ],
+  "id": "0207-coverage-root-count",
+  "fallback_hints": [
+    "A node's answer depends on everything below it, so reason from leaves upward.",
+    "Only labels that appear in the required set matter for qualification.",
+    "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
+  ],
+  "tags": [
+    "trees",
+    "dfs",
+    "bit-manipulation",
+    "aggregation"
+  ],
+  "follow_up_questions": [
+    "How would you adapt the solution if labels were arbitrary strings rather than lowercase letters?",
+    "What changes if updates add or remove labels after preprocessing?",
+    "How would you list the qualifying node ids instead of just counting them?"
+  ],
+  "title": "Coverage Root Count",
+  "starter_code": {
+    "python": "def count_coverage_roots(parent: list[int], labels: list[str], required: str) -> int:\n    \"count_coverage_roots([-1, 0, 0, 1, 1, 2], ['a', 'b', 'c', 'a', 'd', 'bd'], 'abd') returns 2.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
+      "output": "2",
+      "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+    }
+  ],
+  "pattern_tags": [
+    "postorder-aggregation",
+    "subtree-bitmask"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(parent) == len(labels) <= 200000",
+    "parent[i] is -1 or an integer from 0 to len(parent) - 1.",
+    "The parent links form a valid forest with no cycles.",
+    "The total number of characters across labels and required is at most 200000.",
+    "All permission labels are lowercase English letters. Letters may repeat in required."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Traverse each subtree separately",
+      "complexity": "Quadratic node visits for a chain",
+      "description": "Run a full traversal from every node and collect labels each time."
+    },
+    {
+      "name": "Keep all label occurrences",
+      "complexity": "Repeated storage of labels across ancestors",
+      "description": "Store complete label multisets per node even though duplicate copies do not affect coverage."
+    }
+  ],
+  "description_md": "Each index identifies one review area. Its parent is `parent[i]`, or -1 if the area has no parent. Each character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants. Count the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
+}

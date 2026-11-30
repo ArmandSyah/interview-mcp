@@ -40,6 +40,7 @@ for (const transition of ['mode change', 'restart'] as const) {
 
       if (transition === 'mode change') {
         await page.getByRole('button', { name: 'Coding', exact: true }).click();
+        await expect(page.getByRole('heading', { name: /Your next interview/ })).toBeVisible();
         await page.getByRole('button', { name: 'System design', exact: true }).click();
       } else {
         await app.close();

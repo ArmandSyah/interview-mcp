@@ -1,0 +1,97 @@
+{
+  "id": "0033-patch-coverage-radius",
+  "title": "Patch Coverage Radius",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "binary-search",
+    "greedy",
+    "binary-search-on-answer",
+    "greedy-feasibility",
+    "line-covering"
+  ],
+  "description": "Each entry in `positions` gives a service's integer position along a line. Place at most `hubs` hubs at integer positions of your choice. A hub covers all services within `radius` units of its position, including both endpoints. Return the smallest nonnegative integer radius that covers all services. Services at the same position share coverage. If there are no services, return 0.",
+  "constraints": [
+    "0 <= len(positions) <= 100000",
+    "1 <= hubs <= 100000",
+    "-1000000000 <= positions[i] <= 1000000000",
+    "Hub coordinates and radius are integers.",
+    "Duplicate service positions are allowed and are covered together."
+  ],
+  "examples": [
+    {
+      "input": "positions=[1, 2, 8, 10, 17], hubs=2",
+      "output": "4",
+      "explanation": "Radius 4 can cover positions 1, 2, and 8 with one hub, then 10 and 17 with another. Radius 3 cannot cover all services with two hubs."
+    }
+  ],
+  "entrypoint": "minimum_patch_radius",
+  "params": [
+    {
+      "name": "positions",
+      "type": "list[int]"
+    },
+    {
+      "name": "hubs",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_patch_radius(positions: list[int], hubs: int) -> int:\n    'minimum_patch_radius([1, 2, 8, 10, 17], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_patch_radius(std::vector<long long>{1, 2, 8, 10, 17}, 2) returns 4.\nlong long minimum_patch_radius(std::vector<long long> positions, long long hubs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_patch_radius([]int{1, 2, 8, 10, 17}, 2) returns 4.\nfunc minimum_patch_radius(positions []int, hubs int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_patch_radius(new long[]{1L, 2L, 8L, 10L, 17L}, 2L) returns 4.\n    public static long minimum_patch_radius(long[] positions, long hubs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_patch_radius(new long[]{1L, 2L, 8L, 10L, 17L}, 2L) returns 4.\n    public static long minimum_patch_radius(long[] positions, long hubs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_patch_radius(vec![1, 2, 8, 10, 17], 2) returns 4.\nfn minimum_patch_radius(positions: Vec<i64>, hubs: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_patch_radius([1, 2, 8, 10, 17], 2) returns 4.\nfunction minimum_patch_radius(positions, hubs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_patch_radius([1, 2, 8, 10, 17], 2) returns 4.\nfunction minimum_patch_radius(positions: number[], hubs: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          8,
+          10,
+          17
+        ],
+        2
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_patch_radius(std::vector<long long>{1, 2, 8, 10, 17}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_patch_radius([]int{1, 2, 8, 10, 17}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_patch_radius(new long[]{1L, 2L, 8L, 10L, 17L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_patch_radius(new long[]{1L, 2L, 8L, 10L, 17L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_patch_radius(vec![1, 2, 8, 10, 17], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Try asking whether a proposed radius is enough before trying to compute the answer directly.",
+    "For a fixed radius, start with the leftmost uncovered service.",
+    "A hub placed as far right as possible while covering that service gives the most future coverage."
+  ],
+  "followups": [
+    "How would the answer change if hubs had to be placed at service positions only?",
+    "How would you recover one set of hub coordinates for the optimal radius?",
+    "What changes if each hub has a different maximum radius?"
+  ]
+}

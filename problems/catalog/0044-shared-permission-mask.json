@@ -1,0 +1,117 @@
+{
+  "canonical_solution_md": "All numbers in the range keep only the binary prefix that is identical between the two endpoints. Any lower bit position that changes somewhere between the endpoints must be zero in the shared mask, because the range includes values on both sides of that bit transition. Repeatedly discard differing low bits from both endpoints until they match, count how many positions were discarded, and restore the matching prefix to its original position. The number of operations is bounded by the integer width, independent of the size of the numeric interval.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          25,
+          30
+        ],
+        "expected": 24
+      },
+      {
+        "input": [
+          0,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          49,
+          1073741824
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          12,
+          15
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          10,
+          11
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          8,
+          13
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          1024,
+          2047
+        ],
+        "expected": 1024
+      },
+      {
+        "input": [
+          1023,
+          1024
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Scanning every number in the range, which is too slow for large inputs.",
+    "Using logical conditions that only compare the two endpoints without considering bit cycles.",
+    "Forgetting that a range crossing a power of two boundary often clears every shared bit."
+  ],
+  "id": "0044-shared-permission-mask",
+  "fallback_hints": [
+    "A bit survives only if it is identical across the entire range.",
+    "Focus on the common high-order prefix of the two endpoints.",
+    "Shift away differing low bits until the endpoints match, then place the prefix back."
+  ],
+  "tags": [
+    "bit-manipulation"
+  ],
+  "follow_up_questions": [
+    "How would the reasoning change for an exclusive right endpoint?",
+    "How could you express the same idea using repeated clearing of the right endpoint's lowest set bit?",
+    "What happens to the output when the range contains zero?"
+  ],
+  "title": "Shared Permission Mask",
+  "starter_code": {
+    "python": "def shared_permission_mask(left: int, right: int) -> int:\n    'shared_permission_mask(25, 30) returns 24.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "left=25, right=30",
+      "output": "24",
+      "explanation": "Every value from 25 through 30 has the bits for 16 and 8 set. No other bit occurs in all six values."
+    }
+  ],
+  "pattern_tags": [
+    "common-binary-prefix",
+    "range-bitwise-and"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= left <= right <= 2147483647",
+    "The range is inclusive.",
+    "The output is a non-negative integer.",
+    "The solution should not iterate across very large ranges."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Iterate and accumulate every mask",
+      "complexity": "O(right - left)",
+      "description": "Correct on small intervals but infeasible when the range spans many values."
+    },
+    {
+      "name": "Check only left and right directly",
+      "complexity": "Incorrect",
+      "description": "The endpoints alone do not reveal every lower-bit transition unless the common-prefix invariant is used."
+    }
+  ],
+  "description_md": "Each nonnegative integer represents a permission mask. A bit in the result is 1 only if every integer from `left` through `right`, inclusive, has that bit set. Return the resulting integer mask. When `left` equals `right`, return that value. Avoid visiting every integer in a large range."
+}

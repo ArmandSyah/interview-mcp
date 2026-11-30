@@ -1,0 +1,123 @@
+{
+  "canonical_solution_md": "Compare characters from both ends and move inward while they match. The first mismatch is the only point where a deletion can help. At that point, try the two possible repairs in concept: skip the left character or skip the right character, and check whether either remaining inner range is a palindrome. If the scan finishes without a mismatch, the token already qualifies. This keeps the work linear because only one extra palindrome check is needed after the first mismatch.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "levelx"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "racecar"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "abcdef"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "deeee"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "a"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "abcda"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "abccdba"
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          "abcddcza"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "ab"
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Deleting more than one character after multiple mismatches.",
+    "Trying every possible deletion and turning a linear check into quadratic work.",
+    "Forgetting that an already-palindromic token should return true."
+  ],
+  "id": "0095-audit-token-trim",
+  "fallback_hints": [
+    "Matching characters at the ends never need to be deleted first.",
+    "When the first mismatch appears, only one of those two mismatched characters can be the deletion.",
+    "After trying one skip, the rest must be an ordinary palindrome with no more deletions."
+  ],
+  "tags": [
+    "two-pointers",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if up to k characters could be deleted?",
+    "How would you return the index of a character to delete when one exists?",
+    "How would Unicode normalization affect a production version of this check?"
+  ],
+  "title": "Audit Token Trim",
+  "starter_code": {
+    "python": "def can_trim_to_palindrome(token: str) -> bool:\n    \"can_trim_to_palindrome('levelx') returns True.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "token='levelx'",
+      "output": "True",
+      "explanation": "Deleting the final x leaves level, which reads the same in either direction."
+    }
+  ],
+  "pattern_tags": [
+    "palindrome-check",
+    "one-deletion",
+    "two-pointers"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(token) <= 100000",
+    "token contains only lowercase English letters.",
+    "At most one character may be deleted.",
+    "The empty string and any one-character string are palindromes."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try deleting every index",
+      "complexity": "O(n^2)",
+      "description": "Correct on small strings but repeats almost the same palindrome scan many times."
+    },
+    {
+      "name": "Count character frequencies only",
+      "complexity": "Incorrect",
+      "description": "A near-palindrome depends on positions, not just whether characters can be rearranged."
+    }
+  ],
+  "description_md": "A palindrome reads the same forward and backward. The string `token` contains lowercase English letters. Return `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes."
+}

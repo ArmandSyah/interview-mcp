@@ -86,16 +86,21 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
                 await page.waitForTimeout(90);
               }
               await page.mouse.up();
-              await expect.poll(async () => (await liveElements(page)).length).toBe(index + 1);
-              const shape = (await liveElements(page)).find((element) => element.type === tool)!;
-              expect(shape).toBeDefined();
-              expect(Number(shape.width)).toBeGreaterThan(30);
-              expect(Number(shape.height)).toBeGreaterThan(30);
-              if (index === 0) {
-                start = point;
-                rectangleId = String(shape.id);
-                rectangleX = Number(shape.x);
-              }
+              // A pause during the drag can save a smaller, unfinished shape.
+              await expect(page.getByText(/Saved locally/)).toBeVisible();
+              await expect(async () => {
+                const elements = await liveElements(page);
+                expect(elements).toHaveLength(index + 1);
+                const shape = elements.find((element) => element.type === tool)!;
+                expect(shape).toBeDefined();
+                expect(Number(shape.width)).toBeGreaterThan(30);
+                expect(Number(shape.height)).toBeGreaterThan(30);
+                if (index === 0) {
+                  start = point;
+                  rectangleId = String(shape.id);
+                  rectangleX = Number(shape.x);
+                }
+              }).toPass({ timeout: 5000 });
             },
           );
         }

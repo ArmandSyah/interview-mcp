@@ -1,0 +1,58 @@
+import { expect, test } from '@playwright/test';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { publishedProblemIds } from '../published-catalog';
+import { launch } from './desktop';
+
+test('the default coding library opens its first and last questions and retains both drafts', async () => {
+  const ids = await publishedProblemIds();
+  expect(ids).toHaveLength(370);
+  expect(new Set(ids).size).toBe(ids.length);
+  const data = await mkdtemp(join(tmpdir(), 'interview-published-catalog-'));
+  let app = await launch(data, '', undefined, 'bundled');
+  try {
+    let page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
+    const problems = await page.evaluate(async () => (await window.interview.snapshot()).problems);
+    expect(problems.map((problem) => problem.id).sort()).toEqual(ids);
+    const drafts = [];
+    for (const id of [ids[0], ids.at(-1)!]) {
+      const title = problems.find((problem) => problem.id === id)!.title;
+      await page.getByRole('button', { name: 'Browse questions' }).click();
+      const library = page.getByRole('dialog', { name: 'Question library' });
+      await library.getByRole('textbox', { name: 'Search the question library' }).fill(id);
+      await expect(library.getByRole('status')).toHaveText('1 question');
+      await library.getByRole('button', { name: title, exact: true }).click();
+      await expect(page.getByRole('article', { name: title, exact: true })).toBeVisible();
+      if (id === ids[0]) {
+        const figure = page.getByRole('img', { name: /Positions 1 through 4/ });
+        await expect(figure).toBeVisible();
+        await expect
+          .poll(() => figure.evaluate((el: HTMLImageElement) => el.naturalWidth))
+          .toBeGreaterThan(0);
+      }
+      const code = `# Draft for ${id}\n`;
+      const editor = page.getByRole('textbox', { name: 'Python solution editor' });
+      await editor.press('ControlOrMeta+a');
+      await page.keyboard.insertText(code);
+      await expect
+        .poll(async () => {
+          const state = await page.evaluate(() => window.interview.snapshot());
+          return state.sessions.find((session) => session.problem.id === id)?.code;
+        })
+        .toBe(code);
+      drafts.push([id, code]);
+    }
+    await app.close();
+    app = await launch(data, '', undefined, 'bundled');
+    page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
+    const restored = await page.evaluate(() => window.interview.snapshot());
+    expect(restored.sessions.map((session) => [session.problem.id, session.code]).sort()).toEqual(
+      drafts,
+    );
+  } finally {
+    await app.close();
+  }
+});

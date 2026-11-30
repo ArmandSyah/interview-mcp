@@ -1,8 +1,47 @@
 import { describe, expect, it } from 'vitest';
-import { AnthropicModel, OllamaModel } from '../src/main/providers';
+import { AnthropicModel, findLocalCoach, OllamaModel } from '../src/main/providers';
 import type { Tool } from '@modelcontextprotocol/client';
 
 const tools: Tool[] = [{ name: 'get_progress', inputSchema: { type: 'object', properties: {} } }];
+
+it('discovers only installed local models that support chat and tools', async () => {
+  const inspected: string[] = [];
+  const fetcher: typeof fetch = async (url, init) => {
+    expect(init?.redirect).toBe('error');
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+    if (url === 'http://127.0.0.1:11434/api/tags') {
+      return Response.json({
+        models: [
+          { name: 'offsite', remote_host: 'https://example.org' },
+          { name: 'other:cloud' },
+          { name: 'embedding' },
+          { name: 'untagged-alias' },
+          { name: 'installed:7b' },
+        ],
+      });
+    }
+    expect(url).toBe('http://127.0.0.1:11434/api/show');
+    expect(init?.method).toBe('POST');
+    const { model } = JSON.parse(String(init?.body));
+    inspected.push(model);
+    return Response.json({
+      capabilities: model === 'embedding' ? ['embedding'] : ['completion', 'tools'],
+      ...(model === 'untagged-alias' ? { remote_model: 'elsewhere' } : {}),
+    });
+  };
+  expect(await findLocalCoach(new AbortController().signal, fetcher)).toBe('installed:7b');
+  expect(inspected).toEqual(['embedding', 'untagged-alias', 'installed:7b']);
+});
+
+it('leaves the coach off when Ollama is absent or has no models', async () => {
+  const signal = new AbortController().signal;
+  expect(
+    await findLocalCoach(signal, async () => {
+      throw new Error('Connection refused');
+    }),
+  ).toBeNull();
+  expect(await findLocalCoach(signal, async () => Response.json({ models: [] }))).toBeNull();
+});
 describe('real provider wire formats (no paid requests)', () => {
   it('streams Ollama text and captures its tool calls', async () => {
     let request: Record<string, unknown> = {};

@@ -1,0 +1,139 @@
+{
+  "canonical_solution_md": "Only required bits matter, so first ignore all other bits in each candidate mask. For a candidate mask, identify which required bits it is missing. Any partner whose normalized mask contains all of those missing bits will form a valid pair with it. Count masks by normalized value and build superset totals so this partner count can be answered quickly for every value. After summing partner counts, adjust for self-pairing and double counting to get unordered index pairs. The efficient approach depends on the small bit width of the required mask rather than the number of candidates squared.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            0
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            4,
+            5,
+            6
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            2
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            0,
+            4,
+            3
+          ],
+          7
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            2,
+            1,
+            6
+          ],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating bits outside the required mask as blockers.",
+    "Counting distinct mask values instead of index pairs.",
+    "Forgetting that a mask can pair with another equal mask when the two indices differ."
+  ],
+  "id": "0120-required-mask-pairs",
+  "fallback_hints": [
+    "A candidate only needs help covering the required bits it does not already have.",
+    "Group masks by their relevant required-bit portion before counting pairs.",
+    "Precompute how many masks contain each possible set of missing bits, then correct the final count for unordered pairs."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "combinatorics",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the constraints change if required could use 30 bits?",
+    "How would you list one valid pair instead of counting all pairs?",
+    "How would you count triples that cover the required mask?"
+  ],
+  "title": "Required Mask Pairs",
+  "starter_code": {
+    "python": "def count_covering_mask_pairs(masks: list[int], required: int) -> int:\n    'count_covering_mask_pairs([1, 2, 3, 0], 3) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "masks=[1,2,3,0], required=3",
+      "output": "4",
+      "explanation": "The qualifying index pairs are (0, 1), (0, 2), (1, 2), and (2, 3). Each OR equals 3."
+    },
+    {
+      "input": "masks=[1,1,2,2], required=3",
+      "output": "4",
+      "explanation": "Each of the two entries equal to 1 can pair with either entry equal to 2. This gives four pairs."
+    }
+  ],
+  "pattern_tags": [
+    "bitmask-or-coverage",
+    "superset-counts",
+    "pair-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "0 <= masks[i] < 2^15",
+    "0 <= required < 2^15",
+    "Return the number of unordered index pairs, not distinct value pairs.",
+    "Bits outside required should be ignored for the coverage test."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every pair directly",
+      "complexity": "O(n^2)",
+      "description": "Clear but too slow at the upper input size."
+    },
+    {
+      "name": "Use only individual mask coverage",
+      "complexity": "Incorrect",
+      "description": "Misses pairs where two partial masks complete each other."
+    }
+  ],
+  "description_md": "Each integer in `masks` represents a candidate. Its set bits identify the features that candidate supplies. The set bits in `required` identify the features a pair must supply together. Return the number of index pairs `i < j` whose bitwise OR contains all required bits. Count pairs of positions even when their masks are equal. If `required` is zero, every pair qualifies."
+}

@@ -1,0 +1,110 @@
+{
+  "id": "0209-outline-effort-totals",
+  "title": "Outline Effort Totals",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "arrays",
+    "validation",
+    "depth-stack",
+    "running-ancestor-state"
+  ],
+  "description": "Each entry in `levels` gives an item's outline depth, and `effort` gives its effort at the same index. A root has depth 1. Each deeper item belongs to the nearest preceding item one level shallower whose section is still open. A new item closes all previous sections at its depth or deeper.\n\nReturn one total per item, in input order. Each total includes its own effort and that of every ancestor. Return `[]` if any depth is below 1 or an item lacks its required parent. Multiple roots are valid, and an empty outline gives `[]`.",
+  "constraints": [
+    "0 <= len(levels) == len(effort) <= 100000",
+    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
+    "-1000000000 <= effort[i] <= 1000000000",
+    "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
+  ],
+  "examples": [
+    {
+      "input": "levels=[1, 2, 2, 3, 1, 2], effort=[5, 3, 4, 2, 7, 1]",
+      "output": "[5, 8, 9, 11, 7, 8]",
+      "explanation": "The second level-2 item is a sibling of the first, and the level-3 item is its child."
+    }
+  ],
+  "entrypoint": "outline_effort_totals",
+  "params": [
+    {
+      "name": "levels",
+      "type": "list[int]"
+    },
+    {
+      "name": "effort",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def outline_effort_totals(levels: list[int], effort: list[int]) -> list[int]:\n    'outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// outline_effort_totals(std::vector<long long>{1, 2, 2, 3, 1, 2}, std::vector<long long>{5, 3, 4, 2, 7, 1}) returns [5, 8, 9, 11, 7, 8].\nstd::vector<long long> outline_effort_totals(std::vector<long long> levels, std::vector<long long> effort) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// outline_effort_totals([]int{1, 2, 2, 3, 1, 2}, []int{5, 3, 4, 2, 7, 1}) returns [5, 8, 9, 11, 7, 8].\nfunc outline_effort_totals(levels []int, effort []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // outline_effort_totals(new long[]{1L, 2L, 2L, 3L, 1L, 2L}, new long[]{5L, 3L, 4L, 2L, 7L, 1L}) returns [5, 8, 9, 11, 7, 8].\n    public static long[] outline_effort_totals(long[] levels, long[] effort) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // outline_effort_totals(new long[]{1L, 2L, 2L, 3L, 1L, 2L}, new long[]{5L, 3L, 4L, 2L, 7L, 1L}) returns [5, 8, 9, 11, 7, 8].\n    public static long[] outline_effort_totals(long[] levels, long[] effort) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// outline_effort_totals(vec![1, 2, 2, 3, 1, 2], vec![5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].\nfn outline_effort_totals(levels: Vec<i64>, effort: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].\nfunction outline_effort_totals(levels, effort) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].\nfunction outline_effort_totals(levels: number[], effort: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          3,
+          1,
+          2
+        ],
+        [
+          5,
+          3,
+          4,
+          2,
+          7,
+          1
+        ]
+      ],
+      "expected": [
+        5,
+        8,
+        9,
+        11,
+        7,
+        8
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = outline_effort_totals(std::vector<long long>{1, 2, 2, 3, 1, 2}, std::vector<long long>{5, 3, 4, 2, 7, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := outline_effort_totals([]int{1, 2, 2, 3, 1, 2}, []int{5, 3, 4, 2, 7, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.outline_effort_totals(new long[]{1L, 2L, 2L, 3L, 1L, 2L}, new long[]{5L, 3L, 4L, 2L, 7L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.outline_effort_totals(new long[]{1L, 2L, 2L, 3L, 1L, 2L}, new long[]{5L, 3L, 4L, 2L, 7L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = outline_effort_totals(vec![1, 2, 2, 3, 1, 2], vec![5, 3, 4, 2, 7, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
+    "A level can only go one deeper than the current active depth because it needs a parent.",
+    "Store cumulative totals on the active depth stack so each answer is available when the item is read."
+  ],
+  "followups": [
+    "How would you also output each item's parent index?",
+    "What changes if invalid items should be skipped rather than causing the whole outline to fail?",
+    "How would you support streaming output before knowing whether a later item is invalid?"
+  ]
+}

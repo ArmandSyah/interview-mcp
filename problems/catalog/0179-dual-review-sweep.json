@@ -1,0 +1,185 @@
+{
+  "canonical_solution_md": "The row number is implicit because both reviewers move down together. The meaningful state is the pair of columns occupied on the current row. For each row, transition from every reachable pair of previous columns to every valid pair of next columns using the three movement choices per reviewer. The row contribution is the sum of the two cells unless both reviewers occupy the same cell. Keeping only the current row of states gives quadratic space in the column count and cubic-style transition work per row with a small constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              4,
+              1,
+              2
+            ],
+            [
+              2,
+              7,
+              1
+            ],
+            [
+              5,
+              1,
+              8
+            ]
+          ]
+        ],
+        "expected": 28
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              5
+            ],
+            [
+              1
+            ],
+            [
+              4
+            ]
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              9,
+              0
+            ],
+            [
+              7,
+              0,
+              8
+            ]
+          ]
+        ],
+        "expected": 28
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              4,
+              1,
+              3
+            ],
+            [
+              3,
+              1,
+              5,
+              2
+            ]
+          ]
+        ],
+        "expected": 13
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              100,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 101
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Solving two independent best paths and adding them, which overcounts shared cells and can miss coordinated choices.",
+    "Using a visited set across different rows even though revisiting a column on a later row is allowed.",
+    "Forgetting the one-column case where both reviewers always overlap."
+  ],
+  "id": "0179-dual-review-sweep",
+  "fallback_hints": [
+    "Consider both reviewers' positions together. Fixing one route first can prevent a better pair of routes.",
+    "The row index does not need to be part of the stored key once you process rows in order.",
+    "When the two column positions are equal, the row contributes that cell only once."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix",
+    "optimization"
+  ],
+  "follow_up_questions": [
+    "How would the complexity change if there were three reviewers?",
+    "Can the state space be reduced by treating the two reviewers as unordered?",
+    "How would negative grid scores affect the initialization and transition logic?"
+  ],
+  "title": "Dual Review Sweep",
+  "starter_code": {
+    "python": "def max_dual_sweep_score(grid: list[list[int]]) -> int:\n    'max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[4, 1, 2], [2, 7, 1], [5, 1, 8]]",
+      "output": "28",
+      "explanation": "Collect 4 and 2 in the first row, 2 and 7 in the second, and 5 and 8 in the last."
+    },
+    {
+      "input": "grid=[[5], [1], [4]]",
+      "output": "10",
+      "explanation": "With one column, both reviewers always overlap, so each row is counted once."
+    }
+  ],
+  "pattern_tags": [
+    "row-dp",
+    "two-agent-state",
+    "overlap-deduplication"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= len(grid) <= 70",
+    "1 <= len(grid[0]) <= 70",
+    "0 <= grid[r][c] <= 100",
+    "All rows have the same number of columns."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate pairs of paths",
+      "complexity": "Exponential time in the number of rows",
+      "description": "Enumerate every path for each reviewer and compare pairs. The number of paths grows exponentially."
+    },
+    {
+      "name": "Choose local neighbors",
+      "complexity": "Incorrect for some grids",
+      "description": "Greedily send each reviewer toward the best local neighbor. Local choices can force overlap or miss later high-value cells."
+    }
+  ],
+  "description_md": "Two reviewers start in the top-left and top-right cells of `grid`. Both must visit every row from top to bottom. For each new row, each reviewer can keep the same column or move one column left or right within the grid. Add the scores of all visited cells, including the first and last rows. When both reviewers visit one cell, count its score once. Return the largest total score they can collect."
+}

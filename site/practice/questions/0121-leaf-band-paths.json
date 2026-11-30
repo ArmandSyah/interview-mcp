@@ -1,0 +1,102 @@
+{
+  "id": "0121-leaf-band-paths",
+  "title": "Leaf Band Paths",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "depth-first-search",
+    "tree-dfs",
+    "root-to-leaf",
+    "running-state"
+  ],
+  "description": "The list `level_order` describes a binary tree of load changes, starting with the root. Read the children of each real node in breadth-first order, left child first. `None` means a missing child. Missing children take no child entries of their own. Omitted trailing children are also missing.\n\nA leaf has no children. Sum all node values from the root through each leaf, including both endpoints. Return the number of these paths with sums from `low` through `high`, inclusive. An empty tree has `0` paths.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each non-null node value is an integer in the range [-10000, 10000].",
+    "The list is decoded in queue order by assigning children only to non-null nodes.",
+    "low and high are integers, and low <= high."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[6, 2, 9, None, 5, -3, 4], low=12, high=14",
+      "output": "2",
+      "explanation": "The three leaf totals are 13, 12, and 19. The first two fall in the inclusive range."
+    }
+  ],
+  "entrypoint": "count_leaf_band_paths",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    },
+    {
+      "name": "low",
+      "type": "int"
+    },
+    {
+      "name": "high",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_leaf_band_paths(level_order: list[int | None], low: int, high: int) -> int:\n    'count_leaf_band_paths([6, 2, 9, None, 5, -3, 4], 12, 14) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// count_leaf_band_paths(std::vector<std::optional<long long>>{6, 2, 9, std::nullopt, 5, -3, 4}, 12, 14) returns 2.\nlong long count_leaf_band_paths(std::vector<std::optional<long long>> level_order, long long low, long long high) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_leaf_band_paths([]*int{func() *int { v := 6; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 5; return &v }(), func() *int { v := -3; return &v }(), func() *int { v := 4; return &v }()}, 12, 14) returns 2.\nfunc count_leaf_band_paths(level_order []*int, low int, high int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_leaf_band_paths(new Long[]{6L, 2L, 9L, null, 5L, -3L, 4L}, 12L, 14L) returns 2.\n    public static long count_leaf_band_paths(Long[] level_order, long low, long high) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_leaf_band_paths(new long?[]{6L, 2L, 9L, null, 5L, -3L, 4L}, 12L, 14L) returns 2.\n    public static long count_leaf_band_paths(long?[] level_order, long low, long high) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_leaf_band_paths(vec![Some(6), Some(2), Some(9), None, Some(5), Some(-3), Some(4)], 12, 14) returns 2.\nfn count_leaf_band_paths(level_order: Vec<Option<i64>>, low: i64, high: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_leaf_band_paths([6, 2, 9, null, 5, -3, 4], 12, 14) returns 2.\nfunction count_leaf_band_paths(level_order, low, high) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_leaf_band_paths([6, 2, 9, null, 5, -3, 4], 12, 14) returns 2.\nfunction count_leaf_band_paths(level_order: (number | null)[], low: number, high: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          2,
+          9,
+          null,
+          5,
+          -3,
+          4
+        ],
+        12,
+        14
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_leaf_band_paths(std::vector<std::optional<long long>>{6, 2, 9, std::nullopt, 5, -3, 4}, 12, 14);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_leaf_band_paths([]*int{func() *int { v := 6; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 5; return &v }(), func() *int { v := -3; return &v }(), func() *int { v := 4; return &v }()}, 12, 14)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_leaf_band_paths(new Long[]{6L, 2L, 9L, null, 5L, -3L, 4L}, 12L, 14L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_leaf_band_paths(new long?[]{6L, 2L, 9L, null, 5L, -3L, 4L}, 12L, 14L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_leaf_band_paths(vec![Some(6), Some(2), Some(9), None, Some(5), Some(-3), Some(4)], 12, 14); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A path is complete only when it ends at a leaf.",
+    "Carry the path total as traversal state instead of recomputing sums from scratch.",
+    "A `None` entry marks a missing child. Only a present node consumes entries for its own children."
+  ],
+  "followups": [
+    "How would the approach change if the tree were already provided as node references?",
+    "What would you track to also list one qualifying path?",
+    "How would very deep skewed trees affect a recursive implementation?"
+  ]
+}

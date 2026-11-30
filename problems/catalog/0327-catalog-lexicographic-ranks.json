@@ -1,0 +1,233 @@
+{
+  "canonical_solution_md": "Insert every catalog word into a trie and mark terminal nodes. Compute, for each node, how many terminal words lie in its subtree. To rank a query, walk its characters from the root. Before taking a character edge, add the subtree counts of all smaller character edges. After the first character, also count the current node when it is terminal, because that shorter catalog word precedes the query. Repeating these local contributions gives the exact zero-based rank. Trie construction and aggregation are linear in the catalog characters; each query uses its length times the fixed alphabet size, with storage linear in the trie.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "car",
+            "cat",
+            "dog",
+            "do",
+            "apple"
+          ],
+          [
+            "do",
+            "apple",
+            "dog",
+            "cat"
+          ]
+        ],
+        "expected": [
+          3,
+          0,
+          4,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "ab",
+            "abc",
+            "b"
+          ],
+          [
+            "a",
+            "ab",
+            "abc",
+            "b"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "z",
+            "aa",
+            "m"
+          ],
+          [
+            "z",
+            "m",
+            "aa"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "solo"
+          ],
+          [
+            "solo"
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "bat",
+            "bar",
+            "bark",
+            "banana"
+          ],
+          [
+            "bar",
+            "bark",
+            "banana",
+            "bat"
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "ab",
+            "aa",
+            "b",
+            "ba",
+            "a"
+          ],
+          [
+            "a",
+            "aa",
+            "ab",
+            "b",
+            "ba"
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "cat",
+            "dog"
+          ],
+          [
+            "dog",
+            "dog",
+            "cat"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "code",
+            "coder",
+            "coding",
+            "codex",
+            "co"
+          ],
+          [
+            "coding",
+            "co",
+            "coder",
+            "codex",
+            "code"
+          ]
+        ],
+        "expected": [
+          4,
+          0,
+          2,
+          3,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Forgetting that a shorter terminal prefix ranks before all of its extensions.",
+    "Counting trie nodes instead of completed words in sibling subtrees.",
+    "Recomputing ranks independently when duplicate queries should reuse the same catalog structure."
+  ],
+  "id": "0327-catalog-lexicographic-ranks",
+  "fallback_hints": [
+    "Lexicographic order is decided at the first differing character, except that a completed prefix comes first.",
+    "A trie node can summarize how many complete catalog words exist below each outgoing character.",
+    "Along a query path, count completed prefixes and smaller sibling subtrees."
+  ],
+  "tags": [
+    "trie",
+    "strings",
+    "lexicographic-order"
+  ],
+  "follow_up_questions": [
+    "How would duplicate catalog words change the terminal and subtree counts?",
+    "How could nodes store prefix sums over children to remove the alphabet-size factor?",
+    "What changes are needed to support insertions between rank queries?"
+  ],
+  "title": "Catalog Lexicographic Ranks",
+  "starter_code": {
+    "python": "def catalog_lexicographic_ranks(words: list[str], queries: list[str]) -> list[int]:\n    \"catalog_lexicographic_ranks(['car', 'cat', 'dog', 'do', 'apple'], ['do', 'apple', 'dog', 'cat']) returns [3, 0, 4, 2].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "words=[\"car\",\"cat\",\"dog\",\"do\",\"apple\"], queries=[\"do\",\"apple\",\"dog\",\"cat\"]",
+      "output": "[3,0,4,2]",
+      "explanation": "The catalog order is apple, car, cat, do, dog."
+    }
+  ],
+  "pattern_tags": [
+    "trie",
+    "subtree-counts",
+    "rank-queries"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(words) <= 100000",
+    "All words are unique non-empty lowercase English strings.",
+    "The total number of characters across words is at most 200000.",
+    "1 <= len(queries) <= 100000",
+    "Every query is a word in words, and the total number of query characters is at most 200000.",
+    "Use a reusable prefix structure. The worst-case time target is O(total catalog characters + 26 * total query characters)."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort once and build a rank map",
+      "complexity": "O(total catalog characters * log n) comparison work in the worst case",
+      "description": "Produces correct ranks but does not exercise reusable trie aggregation and may repeatedly compare long shared prefixes."
+    },
+    {
+      "name": "Sort for each query",
+      "complexity": "O(q * n log n) sorts",
+      "description": "Repeats identical catalog ordering work for every requested word."
+    }
+  ],
+  "description_md": "The list `words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order. Compare letters from left to right. A prefix comes before any longer name that begins with it. Return the zero-based ranks in query order, including an answer for each repeated query."
+}

@@ -1,0 +1,205 @@
+{
+  "canonical_solution_md": "Reverse every stored suffix and place it into a trie whose terminal nodes carry actions. A request can then be scanned from right to left, following trie edges as long as they exist. Whenever a terminal rule is reached, update the best action seen so far; later terminal matches during the same scan represent longer suffixes. If traversal stops without a terminal match, the default action remains allow. The total work is proportional to the characters inserted plus the matched characters scanned across requests.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            ".internal",
+            "api.internal",
+            ".beta"
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            "pay.api.internal",
+            "jobs.internal",
+            "shop.beta",
+            "public.com"
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          [
+            "a.com"
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "com"
+          ],
+          [
+            0
+          ],
+          [
+            "api.com",
+            "internal.net"
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "x.y",
+            "y"
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            "x.y",
+            "a.y"
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "service"
+          ],
+          [
+            0
+          ],
+          [
+            "service",
+            "myservice",
+            "services"
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            ".corp",
+            "secure.corp"
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            "secure.corp",
+            "api.secure.corp",
+            "x.corp"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "ba",
+            "cba"
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            "xcba",
+            "xba",
+            "xya"
+          ]
+        ],
+        "expected": [
+          1,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using the first matching suffix instead of the longest matching suffix.",
+    "Forgetting the default allow action when no rule matches.",
+    "Treating dots as separators with special semantics even though they are ordinary characters here."
+  ],
+  "id": "0097-suffix-rule-firewall",
+  "fallback_hints": [
+    "Suffix matching becomes prefix matching when the strings are read backward.",
+    "The longest matching rule should override shorter matching rules.",
+    "Keep the latest terminal action encountered during the backward scan of a request."
+  ],
+  "tags": [
+    "trie",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would you support deleting a suffix rule?",
+    "How would memory usage change if suffixes were very long but heavily shared?",
+    "What changes if rules also have priorities that can override length?"
+  ],
+  "title": "Suffix Rule Firewall",
+  "starter_code": {
+    "python": "def suffix_firewall_actions(suffixes: list[str], actions: list[int], requests: list[str]) -> list[int]:\n    \"suffix_firewall_actions(['.internal', 'api.internal', '.beta'], [0, 1, 0], ['pay.api.internal', 'jobs.internal', 'shop.beta', 'public.com']) returns [1, 0, 0, 1].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
+      "output": "[1, 0, 0, 1]",
+      "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+    }
+  ],
+  "pattern_tags": [
+    "reversed-trie",
+    "longest-suffix-match"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(suffixes) == len(actions) <= 100000",
+    "1 <= len(suffixes[i]) <= 100",
+    "0 <= len(requests) <= 100000",
+    "Suffixes and requests contain lowercase English letters and dots only.",
+    "All suffix rules are unique, and each action is either 0 or 1."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every request with every suffix",
+      "complexity": "O(number of requests * number of rules * suffix length)",
+      "description": "Simple but repeats the same suffix checks many times."
+    },
+    {
+      "name": "Hash only full hostnames",
+      "complexity": "Incorrect",
+      "description": "Misses valid suffix matches from longer request hostnames."
+    }
+  ],
+  "description_md": "Each rule consists of the text `suffixes[i]` and its action `actions[i]`. An action of 1 allows a request. An action of 0 blocks it. A rule matches a hostname when the hostname ends with the exact rule text, including any dots. For each hostname in `requests`, return the action of the longest matching rule, or 1 if none matches. Return the actions in request order, including repeats."
+}

@@ -14,6 +14,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY server ./server
 COPY problems/examples ./problems/examples
+COPY problems/catalog ./problems/catalog
 ENV PATH="/app/.venv/bin:$PATH" INTERVIEW_MCP_DB_DIR=/data INTERVIEW_MCP_MODE=remote \
     INTERVIEW_MCP_HOST=0.0.0.0 LLM_PROVIDER=fallback PYTHONUNBUFFERED=1
 USER 10001:10001

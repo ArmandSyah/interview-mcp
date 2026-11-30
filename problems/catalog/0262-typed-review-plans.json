@@ -1,0 +1,171 @@
+{
+  "canonical_solution_md": "Backtrack over the next legal token. The state records how many pairs of each type have been opened, how many have been closed, and the ordered stack of unmatched open types. A close choice is determined by the stack top, while an open choice may use any type with remaining capacity, available depth, and a type different from the current top. Completing all pairs with an empty stack contributes one plan. Because identical tokens are selected by type count rather than by identity, no sequence is duplicated. The small total-pair constraint bounds the exponential search, and invalid depth or type branches are pruned immediately.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            0
+          ],
+          2
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            0
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            0
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            0
+          ],
+          3
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 24
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            0
+          ],
+          3
+        ],
+        "expected": 34
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating identical pairs as distinct objects and overcounting permutations.",
+    "Allowing a close token that does not match the stack top.",
+    "Forgetting that a zero-pair input has one empty plan.",
+    "Applying the same-type restriction to sequential pairs instead of only direct nesting."
+  ],
+  "id": "0262-typed-review-plans",
+  "fallback_hints": [
+    "The unmatched opening tokens, not the full partial sequence, determine which closing token is legal next.",
+    "Choose opening tokens by type count so identical pairs never acquire artificial identities.",
+    "At each state, consider the forced matching close and every legal new opening that respects remaining counts, depth, and the top type."
+  ],
+  "tags": [
+    "backtracking",
+    "stack",
+    "combinatorics"
+  ],
+  "follow_up_questions": [
+    "How could memoization compress states when the maximum pair count increases?",
+    "What changes if same-type nesting is allowed but adjacent equal pair blocks are forbidden?",
+    "How would you generate the sequences in lexicographic order instead of only counting them?"
+  ],
+  "title": "Typed Review Plans",
+  "starter_code": {
+    "python": "def count_typed_review_plans(pair_counts: list[int], max_depth: int) -> int:\n    'count_typed_review_plans([1, 1, 0], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "pair_counts=[1, 1, 0], max_depth=2",
+      "output": "4",
+      "explanation": "The four token sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
+    }
+  ],
+  "pattern_tags": [
+    "stateful-backtracking",
+    "well-formed-sequences",
+    "depth-pruning"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "pair_counts contains exactly 3 nonnegative integers.",
+    "0 <= sum(pair_counts) <= 8",
+    "0 <= max_depth <= 8",
+    "A closing token must match the most recently opened unmatched token.",
+    "Opening a pair whose type equals the current stack top is forbidden."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Permute every token",
+      "complexity": "Factorial in the number of tokens",
+      "description": "Generates many duplicate and structurally invalid sequences before checking them."
+    }
+  ],
+  "description_md": "The three entries of `pair_counts` give the required counts of `()`, `[]`, and `{}` pairs, in that order. Each closing token must match the most recent unmatched opening token. At most `max_depth` pairs can be open at once.\n\nYou cannot open a pair of the same type as the most recently opened unmatched pair. Return the number of distinct token sequences that obey these rules and use all required pairs. Tokens of one type are interchangeable. With no pairs, count one empty sequence."
+}

@@ -1,0 +1,163 @@
+{
+  "canonical_solution_md": "Begin with one open child slot for the root. Every token consumes one open slot. A null marker creates no new capacity, while a real node creates two child slots after occupying its parent slot. If capacity ever falls below zero, the stream tried to fill a child that did not exist. At the end, the serialization is valid exactly when no open slots remain. This scan is linear and uses constant extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "9",
+            "3",
+            "4",
+            "#",
+            "#",
+            "1",
+            "#",
+            "#",
+            "2",
+            "#",
+            "6",
+            "#",
+            "#"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "1",
+            "#"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "#"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "1",
+            "#",
+            "#",
+            "#"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "1",
+            "2",
+            "#",
+            "#",
+            "#"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "a",
+            "#",
+            "b"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            "root",
+            "left",
+            "#",
+            "#",
+            "right",
+            "#",
+            "#"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            "svc",
+            "auth",
+            "#",
+            "#",
+            "api",
+            "#",
+            "#"
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Accepting a valid prefix even when extra tokens remain afterward.",
+    "Treating null markers as nodes with child capacity.",
+    "Building a tree unnecessarily and missing early invalid streams."
+  ],
+  "id": "0252-slot-budget-preorder",
+  "fallback_hints": [
+    "Think about child positions that still need to be filled, not about node objects.",
+    "A real node consumes one available position and introduces two new child positions.",
+    "A valid stream never runs out of positions early and has none left after the last token."
+  ],
+  "tags": [
+    "stack",
+    "tree",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the invariant change for an n-ary tree serialization?",
+    "How could you report the first invalid token index?",
+    "What extra validation would be needed if labels could be empty strings?"
+  ],
+  "title": "Slot Budget Preorder",
+  "starter_code": {
+    "python": "def is_valid_slot_preorder(tokens: list[str]) -> bool:\n    \"is_valid_slot_preorder(['svc', 'auth', '#', '#', 'api', '#', '#']) returns True.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "tokens=['svc', 'auth', '#', '#', 'api', '#', '#']",
+      "output": "True",
+      "explanation": "The root has two leaf children, and every child position is filled exactly once."
+    }
+  ],
+  "pattern_tags": [
+    "slot-counting",
+    "preorder-validation",
+    "stack-invariant"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(tokens) <= 100000",
+    "Each token is '#', or a non-empty label that is not '#'.",
+    "The serialization uses preorder: node, left subtree, right subtree.",
+    "The answer must be deterministic and must not require building explicit tree nodes."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recursive parsing with explicit node construction",
+      "complexity": "O(n) time and O(n) space",
+      "description": "Can work, but it uses more memory and often misses simple early-capacity checks."
+    }
+  ],
+  "description_md": "The list `tokens` describes a binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe exactly one complete tree with no missing or extra tokens. Otherwise, return `False`. A single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes."
+}

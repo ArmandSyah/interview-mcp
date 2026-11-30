@@ -1,0 +1,148 @@
+{
+  "canonical_solution_md": "The answer is at least the largest single event and at most the sum of all event durations. A trial capacity is feasible when a left-to-right scan can pack events into no more than the allowed number of sessions, starting a new batch only when the next event would exceed the trial capacity. Feasibility is monotonic: once a capacity works, any larger capacity also works. Binary search over that numeric range finds the minimum feasible value. The scan is linear, and the number of trials depends on the total-duration range.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            3,
+            8,
+            2,
+            4
+          ],
+          2
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            5,
+            7
+          ],
+          3
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            1000000000,
+            1
+          ],
+          1
+        ],
+        "expected": 1000000001
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting event durations and breaking the required order.",
+    "Using average duration as the lower bound instead of the largest single event.",
+    "Creating a new batch too early during the feasibility scan."
+  ],
+  "id": "0018-replay-batch-capacity",
+  "fallback_hints": [
+    "Think about testing whether a proposed capacity is large enough before trying to construct the perfect split directly.",
+    "If a capacity works, larger capacities cannot make the schedule harder.",
+    "Use a greedy scan to count how many contiguous batches a proposed capacity would require."
+  ],
+  "tags": [
+    "array",
+    "binary-search"
+  ],
+  "follow_up_questions": [
+    "How would you recover one optimal batch split?",
+    "What changes if each session also has a fixed overhead duration?",
+    "How would the approach change if events could be reordered?"
+  ],
+  "title": "Replay Batch Capacity",
+  "starter_code": {
+    "python": "def minimum_replay_capacity(events: list[int], sessions: int) -> int:\n    'minimum_replay_capacity([6, 3, 8, 2, 4], 2) returns 14.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[6, 3, 8, 2, 4], sessions=2",
+      "output": "14",
+      "explanation": "Split after the second event. The batches total 9 and 14. Every other split gives a larger maximum."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "greedy-feasibility"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "1 <= sessions <= 100000",
+    "0 <= events[i] <= 1000000000",
+    "The order of events must be preserved, and every event must belong to exactly one batch."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Dynamic programming over all split points",
+      "complexity": "O(n * sessions) or worse",
+      "description": "Can solve small cases but is unnecessarily expensive for large monotonic inputs."
+    },
+    {
+      "name": "Greedy with a guessed average capacity",
+      "complexity": "Incorrect",
+      "description": "Does not reliably find the minimum feasible maximum batch duration."
+    }
+  ],
+  "description_md": "The list `events` gives event durations in replay order. Split all events into at most `sessions` nonempty batches of consecutive events. Each event belongs to exactly one batch. The capacity must be at least the sum of the durations in every batch. Return the smallest capacity that suffices. If there are no events, return 0."
+}

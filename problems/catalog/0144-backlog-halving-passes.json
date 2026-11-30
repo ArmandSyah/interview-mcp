@@ -1,0 +1,137 @@
+{
+  "canonical_solution_md": "Each pass reduces a chosen bucket by the amount lost when it is replaced by its ceiling half. Larger buckets always offer a reduction at least as large as smaller buckets under this operation, so an optimal plan can be rearranged to process a current maximum bucket first. A max-priority queue supports repeatedly selecting that bucket, updating the running total by the reduction, and pushing the reduced value back if it remains above one. The algorithm performs one heap operation per useful pass and handles empty inputs or all-one buckets naturally.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            10,
+            20,
+            7
+          ],
+          3
+        ],
+        "expected": 17
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          100
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            4
+          ],
+          1
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            8,
+            8
+          ],
+          3
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            100,
+            1
+          ],
+          0
+        ],
+        "expected": 101
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            4
+          ],
+          4
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting once and never updating the order after a bucket changes.",
+    "Using floor instead of ceiling for the remaining bucket size.",
+    "Forcing passes on buckets of size one even though they cannot reduce the total."
+  ],
+  "id": "0144-backlog-halving-passes",
+  "fallback_hints": [
+    "Look at how much total backlog disappears when one bucket is halved.",
+    "The bucket with the largest current size gives a reduction no smaller than any smaller bucket.",
+    "After reducing a bucket, it may still need to be considered again against the other buckets."
+  ],
+  "tags": [
+    "heap",
+    "greedy",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if a pass reduced a bucket by a fixed amount instead of halving it?",
+    "What if each bucket had a different cleanup cost?",
+    "How would you report the sequence of bucket indices chosen with deterministic tie-breaking?"
+  ],
+  "title": "Backlog Halving Passes",
+  "starter_code": {
+    "python": "def min_remaining_backlog(backlogs: list[int], passes: int) -> int:\n    'min_remaining_backlog([10, 20, 7], 3) returns 17.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "backlogs=[10, 20, 7], passes=3",
+      "output": "17",
+      "explanation": "Halving 20, then the two buckets of size 10, leaves 7+5+5=17 items."
+    }
+  ],
+  "pattern_tags": [
+    "heap-priority-queue",
+    "max-heap",
+    "greedy-reduction"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(backlogs) <= 100000",
+    "1 <= backlogs[i] <= 1000000000",
+    "0 <= passes <= 100000",
+    "A pass may be skipped when it would not reduce any bucket."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated full scan",
+      "complexity": "O(n * passes)",
+      "description": "Finds the largest bucket by scanning all buckets before every cleanup pass."
+    }
+  ],
+  "description_md": "Each entry in `backlogs` gives the number of items in one bucket. A cleanup pass chooses one bucket and halves its item count, rounding up to the next integer when necessary. You can choose the same bucket again. Return the smallest total number of remaining items after at most `passes` passes. With no buckets, return 0. With no passes, return the starting total."
+}

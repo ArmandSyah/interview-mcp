@@ -1,0 +1,258 @@
+{
+  "canonical_solution_md": "Run depth-first search across every connected component and assign each service a discovery order. For each DFS subtree, track the earliest discovery order reachable from that subtree using zero or more tree edges plus at most one back edge. A tree link is critical exactly when the child subtree cannot reach the parent or any ancestor without that tree link. Normalize every reported link so the smaller endpoint appears first, then sort the final list for deterministic equality checks. The runtime is linear in services plus links.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only searching from service 0 and missing critical links in other components.",
+    "Marking every DFS tree edge as critical without checking for a back path.",
+    "Producing unsorted or direction-dependent output."
+  ],
+  "id": "0139-critical-alert-bridges",
+  "fallback_hints": [
+    "A critical link is one that has no alternate route around it.",
+    "During a depth-first search, can a child's subtree reach an ancestor without using the link to its parent?",
+    "Disconnected graphs need the same reasoning started from each unvisited service."
+  ],
+  "tags": [
+    "graph",
+    "depth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would duplicate links change the bridge definition and implementation?",
+    "How would you find articulation points instead of bridge links?",
+    "What changes are needed for a directed graph?"
+  ],
+  "title": "Critical Alert Bridges",
+  "starter_code": {
+    "python": "def critical_alert_bridges(n: int, links: list[list[int]]) -> list[list[int]]:\n    'critical_alert_bridges(5, [[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]) returns [[1, 3], [3, 4]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, links=[[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]",
+      "output": "[[1, 3], [3, 4]]",
+      "explanation": "The triangle among 0, 1, and 2 has alternate paths, but the tail links are critical."
+    }
+  ],
+  "pattern_tags": [
+    "graphs",
+    "low-link",
+    "bridge-finding"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link is [u, v] with 0 <= u < v < n.",
+    "There are no duplicate undirected links and no self-links.",
+    "The graph may be disconnected."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Remove each link and run a traversal",
+      "complexity": "O(m * (n + m))",
+      "description": "Correct on small graphs but far too slow for the constraints."
+    }
+  ],
+  "description_md": "The network has `n` services numbered from 0 through `n - 1`. Each pair in `links` connects two services in both directions. A link is critical if removing it disconnects two services that previously had a route between them. Test each removal against the original network, including separate components. Return the critical pairs with the smaller index first. Sort the pairs by first index, then second index.\n\nIf no link is critical, return `[]`."
+}

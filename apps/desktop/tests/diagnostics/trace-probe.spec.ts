@@ -6,7 +6,6 @@ import { launch } from '../e2e/desktop';
 
 for (const nativeClose of [false, true]) {
   test(`expected assertion failure retains the Electron settings trace, native close=${nativeClose}`, async () => {
-    test.fail();
     process.env.INTERVIEW_TRACE_SENTINEL = 'fixture-value-must-not-enter-launch-options';
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-trace-probe-')));
     try {
@@ -29,6 +28,7 @@ for (const nativeClose of [false, true]) {
         await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
         await closed;
       }
+      test.fail();
       expect(false, 'Intentional trace probe after settings opened').toBe(true);
     } finally {
       delete process.env.INTERVIEW_TRACE_SENTINEL;

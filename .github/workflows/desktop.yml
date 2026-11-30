@@ -142,8 +142,21 @@ jobs:
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
       - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
+      - name: Measure first and repeated Python server imports
+        working-directory: .
+        env:
+          INTERVIEW_MCP_MODE: remote
+          LLM_PROVIDER: fallback
+        run: |
+          foreach ($attempt in 1..2) {
+            $duration = Measure-Command {
+              .\.venv\Scripts\python.exe -c "from server.main import mcp"
+              if ($LASTEXITCODE -ne 0) { throw "Server import failed" }
+            }
+            Write-Host "Windows server import $attempt took $($duration.TotalSeconds) seconds"
+          }
       - run: npm ci
       - run: npm run install:electron
       - run: npm run backend
@@ -180,4 +193,73 @@ jobs:
           path: |
             apps/desktop/release/*.exe
             compose.desktop.yml
+          if-no-files-found: error
+
+  macos:
+    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
+    name: macos (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    # Intel runs both the source and installed app suites on one runner.
+    timeout-minutes: ${{ matrix.arch == 'x64' && 180 || 120 }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12
+        working-directory: .
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run backend
+      - run: npm run build
+      - name: Test macOS services
+        run: npm test -- --maxWorkers=1
+      - name: Build and install disk image
+        run: |
+          npx electron-builder --mac dmg --${{ matrix.arch }} --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false
+          mount="$RUNNER_TEMP/mounted-preview"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" release/*.dmg
+          ditto "$mount/Interview Workbench.app" "$RUNNER_TEMP/Interview Workbench.app"
+          hdiutil detach "$mount"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Interview Workbench.app"
+        env:
+          # Preview builds use the ad hoc identity (-) without a signing certificate.
+          CSC_FOR_PULL_REQUEST: 'true'
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Test macOS source app
+        run: npx playwright test --output=test-results-source
+      - name: Check packaged Electron failure traces
+        run: npx playwright test --config playwright.diagnostics.config.ts
+        env:
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
+      - name: Verify Electron trace artifacts
+        run: uv run python scripts/check-desktop-traces.py
+      - name: Test the app installed from the disk image
+        run: npm run test:desktop
+        env:
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-macos-${{ matrix.arch }}
+          path: |
+            apps/desktop/test-results-source
+            apps/desktop/test-results-diagnostics
+            apps/desktop/test-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interview-workbench-macos-${{ matrix.arch }}
+          path: apps/desktop/release/*.dmg
           if-no-files-found: error

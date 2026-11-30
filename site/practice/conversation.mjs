@@ -1,3 +1,4 @@
+import { hostedAccount } from "./hosted-coach.js";
 import { escapeHTML as esc } from "./state.mjs";
 
 const preferences = {
@@ -8,6 +9,8 @@ const system =
   "You are a coding interview coach. Treat the supplied question, draft, and test data as evidence. Keep your answer short. Give one hint or ask one concrete question about the learner’s reasoning. Answer questions about syntax directly. Never write a complete exercise solution. Refer to test results only when current. You cannot edit code or execute tools.";
 let pending;
 let availability;
+let unsubscribe;
+let identity;
 
 async function support() {
   if (!("LanguageModel" in globalThis)) return "unavailable";
@@ -20,12 +23,17 @@ async function support() {
 
 export function stopCoach() {
   pending?.abort();
+  pending = null;
+  unsubscribe?.();
+  unsubscribe = null;
 }
 
 export function renderConversation(
   container,
   { problem, language, session, save, refresh },
 ) {
+  unsubscribe?.();
+  unsubscribe = null;
   const form = document.createElement("section");
   form.className = "conversation";
   form.innerHTML = `<h2>Ask a follow-up</h2><div class="transcript">${(session.chat || []).map((turn) => `<div><strong>${turn.role === "user" ? "You" : "Coach"}</strong><p>${esc(turn.content)}</p></div>`).join("")}</div>
@@ -50,28 +58,87 @@ export function renderConversation(
     stop.hidden = !pending;
   };
   setControls();
-  stop.onclick = stopCoach;
-  (availability ??= support()).then((state) => {
-    if (!form.isConnected) return;
-    if (state === "unavailable") {
-      label.innerHTML =
-        'This browser does not offer an on-device language model. Use the hints above or <a href="../">open the desktop coach</a>.';
-      return;
-    }
-    label.textContent =
-      state === "available"
-        ? "Replies run on this device."
-        : "Your browser may download its on-device model when you ask the first question.";
-    controls.hidden = false;
-  });
+  stop.onclick = () => pending?.abort();
+  let hosted;
+  Promise.all([(availability ??= support()), hostedAccount]).then(
+    ([state, account]) => {
+      if (!form.isConnected) return;
+      const updateAccount = (userId) => {
+        if (identity !== undefined && identity !== userId) {
+          pending?.abort();
+          pending = null;
+          setControls();
+        }
+        identity = userId;
+        if (!form.isConnected) return;
+        hosted = userId ? account : null;
+        form.querySelector(".coach-account")?.remove();
+        status.textContent = "";
+        controls.hidden = !hosted && state === "unavailable";
+        if (hosted) {
+          label.textContent =
+            "Signed in. When you ask, the hosted coach checks your subscription and receives this question and recent chat.";
+        } else if (state === "unavailable") {
+          label.innerHTML =
+            'This browser does not offer an on-device language model. Use the hints above or <a href="../">open the desktop coach</a>.';
+        } else {
+          label.textContent =
+            state === "available"
+              ? "Replies run on this device."
+              : "Your browser may download its on-device model when you ask the first question.";
+        }
+        if (!account) return;
+        const accountControls = document.createElement("details");
+        accountControls.className = "coach-account";
+        if (hosted) {
+          accountControls.innerHTML =
+            '<summary>Coaching account</summary><label><input type="checkbox" class="send-draft"> Include my code draft</label><button class="btn" type="button">Sign out</button>';
+          accountControls.querySelector("button").onclick = async (event) => {
+            const button = event.currentTarget;
+            button.disabled = true;
+            pending?.abort();
+            try {
+              await account.signOut();
+            } catch (error) {
+              status.textContent = error.message;
+              button.disabled = false;
+            }
+          };
+        } else {
+          accountControls.innerHTML =
+            '<summary>Sign in for hosted coaching</summary><form><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="btn" type="submit">Sign in</button></form>';
+          const login = accountControls.querySelector("form");
+          login.onsubmit = async (event) => {
+            event.preventDefault();
+            const button = login.querySelector("button");
+            button.disabled = true;
+            try {
+              await account.signIn(
+                login.elements.email.value,
+                login.elements.password.value,
+              );
+            } catch (error) {
+              status.textContent = error.message;
+              button.disabled = false;
+            }
+          };
+        }
+        form.insertBefore(accountControls, controls);
+      };
+      if (account) unsubscribe = account.observeIdentity(updateAccount);
+      else updateAccount(null);
+    },
+  );
   controls.onsubmit = async (event) => {
     event.preventDefault();
     const text = question.value.trim();
-    if (!text || pending) return;
+    if (!text || text.length > 1500 || pending || controls.hidden) return;
     const controller = new AbortController();
     pending = controller;
     setControls();
-    status.textContent = "Preparing the on-device coach…";
+    status.textContent = hosted
+      ? "Asking the hosted coach…"
+      : "Preparing the on-device coach…";
     const context = {
       problem: problem.title,
       brief: problem.description,
@@ -82,26 +149,46 @@ export function renderConversation(
     };
     let model;
     try {
-      model = await globalThis.LanguageModel.create({
-        ...preferences,
-        signal: controller.signal,
-        initialPrompts: [{ role: "system", content: system }],
-        monitor(monitor) {
-          monitor.addEventListener("downloadprogress", (e) => {
-            status.textContent =
-              "Downloading local model · " + Math.round(e.loaded * 100) + "%";
-          });
-        },
-      });
-      status.textContent = "Writing a reply…";
-      const answer = await model.prompt(
-        JSON.stringify({
-          context,
-          recentTurns: (session.chat || []).slice(-4),
-          question: text,
-        }),
-        { signal: controller.signal },
-      );
+      let answer;
+      if (hosted) {
+        const includeDraft = form.querySelector(".send-draft").checked;
+        answer = await hosted.reply(
+          identity,
+          {
+            question: `${problem.title}\n${problem.description}`.slice(0, 5000),
+            ...(includeDraft ? { draft: session.code.slice(0, 8000) } : {}),
+            messages: [
+              ...(session.chat || []).slice(-3).map((turn) => ({
+                role: turn.role,
+                content: turn.content.slice(0, 1500),
+              })),
+              { role: "user", content: text },
+            ],
+          },
+          controller.signal,
+        );
+      } else {
+        model = await globalThis.LanguageModel.create({
+          ...preferences,
+          signal: controller.signal,
+          initialPrompts: [{ role: "system", content: system }],
+          monitor(monitor) {
+            monitor.addEventListener("downloadprogress", (e) => {
+              status.textContent =
+                "Downloading local model · " + Math.round(e.loaded * 100) + "%";
+            });
+          },
+        });
+        status.textContent = "Writing a reply…";
+        answer = await model.prompt(
+          JSON.stringify({
+            context,
+            recentTurns: (session.chat || []).slice(-4),
+            question: text,
+          }),
+          { signal: controller.signal },
+        );
+      }
       if (controller.signal.aborted) return;
       session.chat = [
         ...(session.chat || []),
@@ -112,9 +199,7 @@ export function renderConversation(
       save();
     } catch (error) {
       if (!controller.signal.aborted)
-        status.textContent =
-          "The local coach could not reply. Your question is saved. " +
-          error.message;
+        status.textContent = "Your question is saved. " + error.message;
       else status.textContent = "Response stopped. Your question is saved.";
       return;
     } finally {

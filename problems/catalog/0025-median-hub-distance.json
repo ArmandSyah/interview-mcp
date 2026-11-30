@@ -1,0 +1,194 @@
+{
+  "canonical_solution_md": "Manhattan distance separates into an x-coordinate contribution plus a y-coordinate contribution. In one dimension, total absolute distance is minimized at a median value. Therefore the two-dimensional problem can be solved by sorting x coordinates and y coordinates independently, choosing median positions, and summing absolute deviations from those medians. For an even number of points, any coordinate between the two middle values gives the same minimum, so either middle value is enough for the total. Sorting dominates the running time, with linear work after the coordinates are ordered.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              -2
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              -3,
+              4
+            ],
+            [
+              2,
+              -1
+            ],
+            [
+              -1,
+              0
+            ]
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              100,
+              5
+            ]
+          ]
+        ],
+        "expected": 99
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using the arithmetic mean, which is best for squared distance rather than absolute distance.",
+    "Ignoring duplicate points even though each team contributes to the total.",
+    "Trying every grid coordinate instead of using the median invariant."
+  ],
+  "id": "0025-median-hub-distance",
+  "fallback_hints": [
+    "Manhattan distance can be separated into horizontal and vertical contributions.",
+    "In one dimension, the sum of absolute distances is minimized at a median.",
+    "Sort the x coordinates and y coordinates independently, then measure distance to their medians."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you also output one optimal hub coordinate?",
+    "What changes if distance were Euclidean squared distance?",
+    "How would weighted teams change the median choice?"
+  ],
+  "title": "Median Hub Distance",
+  "starter_code": {
+    "python": "def minimum_hub_distance(points: list[list[int]]) -> int:\n    'minimum_hub_distance([[0, 0], [2, 2], [3, 1]]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[0,0],[2,2],[3,1]]",
+      "output": "5",
+      "explanation": "A hub at (2,1) gives distances 3, 1, and 1."
+    }
+  ],
+  "pattern_tags": [
+    "manhattan-median",
+    "coordinate-separation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(points) <= 200000",
+    "Each point has exactly two integer coordinates.",
+    "-1000000000 <= coordinate <= 1000000000",
+    "Duplicate points are allowed and each occurrence counts separately."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Brute-force bounding box search",
+      "complexity": "Depends on coordinate range",
+      "description": "Can explode when coordinates are large despite few points."
+    },
+    {
+      "name": "Mean-based hub",
+      "complexity": "Incorrect objective",
+      "description": "Optimizes a different distance model and fails on skewed coordinates."
+    }
+  ],
+  "description_md": "Each entry `[x, y]` in `points` gives one team's location. Place a hub at any integer coordinates `[h, k]`. The team at `[x, y]` travels a distance of `abs(x - h) + abs(y - k)`. Count each team separately, even when several teams share a location. Return the minimum total distance across all teams. For no teams, return 0."
+}

@@ -1,0 +1,90 @@
+{
+  "id": "0196-shift-signature-pairs",
+  "title": "Shift Signature Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "string",
+    "hashing",
+    "canonical-signature",
+    "pair-counting"
+  ],
+  "description": "Each string in `labels` gives one lowercase event label. Two labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths. Return the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries.",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "Each label contains only lowercase English letters.",
+    "The total number of characters across all labels is at most 200000.",
+    "Pairs are unordered and use distinct indices."
+  ],
+  "examples": [
+    {
+      "input": "labels=[\"az\", \"ba\", \"yx\", \"mn\"]",
+      "output": "3",
+      "explanation": "\"az\", \"ba\", and \"yx\" share the same one-step backward signature, giving three pairs."
+    }
+  ],
+  "entrypoint": "count_shift_signature_pairs",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_shift_signature_pairs(labels: list[str]) -> int:\n    \"count_shift_signature_pairs(['az', 'ba', 'yx', 'mn']) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_shift_signature_pairs(std::vector<std::string>{\"az\", \"ba\", \"yx\", \"mn\"}) returns 3.\nlong long count_shift_signature_pairs(std::vector<std::string> labels) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_shift_signature_pairs([]string{\"az\", \"ba\", \"yx\", \"mn\"}) returns 3.\nfunc count_shift_signature_pairs(labels []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_shift_signature_pairs(new String[]{\"az\", \"ba\", \"yx\", \"mn\"}) returns 3.\n    public static long count_shift_signature_pairs(String[] labels) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_shift_signature_pairs(new string[]{\"az\", \"ba\", \"yx\", \"mn\"}) returns 3.\n    public static long count_shift_signature_pairs(string[] labels) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_shift_signature_pairs(vec![String::from(\"az\"), String::from(\"ba\"), String::from(\"yx\"), String::from(\"mn\")]) returns 3.\nfn count_shift_signature_pairs(labels: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_shift_signature_pairs([\"az\", \"ba\", \"yx\", \"mn\"]) returns 3.\nfunction count_shift_signature_pairs(labels) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_shift_signature_pairs([\"az\", \"ba\", \"yx\", \"mn\"]) returns 3.\nfunction count_shift_signature_pairs(labels: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "az",
+          "ba",
+          "yx",
+          "mn"
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_shift_signature_pairs(std::vector<std::string>{\"az\", \"ba\", \"yx\", \"mn\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_shift_signature_pairs([]string{\"az\", \"ba\", \"yx\", \"mn\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_shift_signature_pairs(new String[]{\"az\", \"ba\", \"yx\", \"mn\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_shift_signature_pairs(new string[]{\"az\", \"ba\", \"yx\", \"mn\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_shift_signature_pairs(vec![String::from(\"az\"), String::from(\"ba\"), String::from(\"yx\"), String::from(\"mn\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Absolute letters are less important than how the label moves from one character to the next.",
+    "Use a canonical signature that keeps length separate from adjacent cyclic offsets.",
+    "A frequency table lets each new label add the number of compatible earlier labels."
+  ],
+  "followups": [
+    "How would the signature change for a larger alphabet?",
+    "How would you emit the actual groups instead of only the pair count?",
+    "What storage trade-offs appear when labels are extremely long but few signatures repeat?"
+  ]
+}

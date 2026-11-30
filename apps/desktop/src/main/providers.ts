@@ -64,6 +64,54 @@ async function* lines(response: Response): AsyncGenerator<string> {
   }
 }
 
+/** Find an installed local model that can chat and call the interview tools. */
+export async function findLocalCoach(
+  signal: AbortSignal,
+  fetcher: typeof fetch = fetch,
+): Promise<string | null> {
+  const options = {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(2500)]),
+    redirect: 'error' as const,
+  };
+  const base = 'http://127.0.0.1:11434';
+  try {
+    const list = await fetcher(base + '/api/tags', options);
+    if (!list.ok) return null;
+    const { models } = await list.json();
+    if (!Array.isArray(models)) return null;
+    for (const entry of models) {
+      if (
+        typeof entry?.name !== 'string' ||
+        !entry.name.trim() ||
+        entry.name.length > 120 ||
+        entry.remote_model ||
+        entry.remote_host ||
+        /[:-]cloud$/i.test(entry.name)
+      )
+        continue;
+      const info = await fetcher(base + '/api/show', {
+        ...options,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: entry.name }),
+      });
+      if (!info.ok) continue;
+      const model = await info.json();
+      if (
+        !model?.remote_host &&
+        !model?.remote_model &&
+        Array.isArray(model?.capabilities) &&
+        model.capabilities.includes('completion') &&
+        model.capabilities.includes('tools')
+      )
+        return entry.name;
+    }
+  } catch {
+    // A missing or busy local service leaves the built-in hints available.
+  }
+  return null;
+}
+
 export class OllamaModel implements Model {
   constructor(
     private readonly url: string,

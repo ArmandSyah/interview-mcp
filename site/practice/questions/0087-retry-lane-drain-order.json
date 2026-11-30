@@ -1,0 +1,113 @@
+{
+  "id": "0087-retry-lane-drain-order",
+  "title": "Retry Lane Drain Order",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "sorting",
+    "simulation",
+    "min-heap",
+    "available-work-scheduling",
+    "idle-time-jump"
+  ],
+  "description": "Each entry `[ready_time, duration]` in `jobs` describes one job. Its zero-based index identifies it. A single worker runs each job to completion. A job can start at or after its ready time.\n\nWhen the worker is free, choose the ready job with the shortest duration. Break ties by smallest index. If none is ready, wait for the next ready time. Return the job indices in completion order. An empty job list gives `[]`.",
+  "constraints": [
+    "0 <= len(jobs) <= 100000",
+    "Each job is a list [ready_time, duration].",
+    "0 <= ready_time <= 1000000000",
+    "1 <= duration <= 1000000000",
+    "The worker runs at most one job at a time and never preempts a job after it starts."
+  ],
+  "examples": [
+    {
+      "input": "jobs=[[4,3],[4,2],[5,1],[4,2],[12,1]]",
+      "output": "[1, 2, 3, 0, 4]",
+      "explanation": "Jobs 1 and 3 tie at time 4, so job 1 goes first. At time 6, job 2 has the shortest duration."
+    }
+  ],
+  "entrypoint": "retry_lane_drain_order",
+  "params": [
+    {
+      "name": "jobs",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def retry_lane_drain_order(jobs: list[list[int]]) -> list[int]:\n    'retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// retry_lane_drain_order(std::vector<std::vector<long long>>{std::vector<long long>{4, 3}, std::vector<long long>{4, 2}, std::vector<long long>{5, 1}, std::vector<long long>{4, 2}, std::vector<long long>{12, 1}}) returns [1, 2, 3, 0, 4].\nstd::vector<long long> retry_lane_drain_order(std::vector<std::vector<long long>> jobs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// retry_lane_drain_order([][]int{[]int{4, 3}, []int{4, 2}, []int{5, 1}, []int{4, 2}, []int{12, 1}}) returns [1, 2, 3, 0, 4].\nfunc retry_lane_drain_order(jobs [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // retry_lane_drain_order(new long[][]{new long[]{4L, 3L}, new long[]{4L, 2L}, new long[]{5L, 1L}, new long[]{4L, 2L}, new long[]{12L, 1L}}) returns [1, 2, 3, 0, 4].\n    public static long[] retry_lane_drain_order(long[][] jobs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // retry_lane_drain_order(new long[][]{new long[]{4L, 3L}, new long[]{4L, 2L}, new long[]{5L, 1L}, new long[]{4L, 2L}, new long[]{12L, 1L}}) returns [1, 2, 3, 0, 4].\n    public static long[] retry_lane_drain_order(long[][] jobs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// retry_lane_drain_order(vec![vec![4, 3], vec![4, 2], vec![5, 1], vec![4, 2], vec![12, 1]]) returns [1, 2, 3, 0, 4].\nfn retry_lane_drain_order(jobs: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].\nfunction retry_lane_drain_order(jobs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].\nfunction retry_lane_drain_order(jobs: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            12,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        0,
+        4
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = retry_lane_drain_order(std::vector<std::vector<long long>>{std::vector<long long>{4, 3}, std::vector<long long>{4, 2}, std::vector<long long>{5, 1}, std::vector<long long>{4, 2}, std::vector<long long>{12, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := retry_lane_drain_order([][]int{[]int{4, 3}, []int{4, 2}, []int{5, 1}, []int{4, 2}, []int{12, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.retry_lane_drain_order(new long[][]{new long[]{4L, 3L}, new long[]{4L, 2L}, new long[]{5L, 1L}, new long[]{4L, 2L}, new long[]{12L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.retry_lane_drain_order(new long[][]{new long[]{4L, 3L}, new long[]{4L, 2L}, new long[]{5L, 1L}, new long[]{4L, 2L}, new long[]{12L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = retry_lane_drain_order(vec![vec![4, 3], vec![4, 2], vec![5, 1], vec![4, 2], vec![12, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "There are two orderings in the problem: when jobs become available and which available job should run next.",
+    "Sort by ready time, but choose among ready jobs with a priority queue.",
+    "When the priority queue is empty, jump time to the next unprocessed ready_time instead of advancing one unit at a time."
+  ],
+  "followups": [
+    "How would the ordering change if jobs could be preempted by shorter newly ready work?",
+    "How would you support multiple identical retry workers?",
+    "What additional state would be needed to return start and finish times, not just indices?"
+  ]
+}

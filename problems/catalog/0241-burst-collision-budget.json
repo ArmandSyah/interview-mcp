@@ -1,0 +1,157 @@
+{
+  "canonical_solution_md": "Use a standard shrinking window, but track the current number of equal-ID pairs as part of the window state. When a new event enters, it creates one new collision with each matching event already present. When the left edge moves past an event, the collision total decreases by the number of matching events that remain. Shrink until the pair budget is respected, then compare the current window length with the best length seen. Each position enters and leaves the window once, so the runtime is linear and the extra space is proportional to the number of distinct IDs currently tracked.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            1,
+            5,
+            5,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3,
+            1,
+            2,
+            2
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            5,
+            4,
+            5,
+            6
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            9,
+            9,
+            9
+          ],
+          3
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting distinct duplicate IDs instead of all equal-position pairs.",
+    "Shrinking only once after exceeding the budget.",
+    "Subtracting the removed ID's old frequency instead of the number still left in the window."
+  ],
+  "id": "0241-burst-collision-budget",
+  "fallback_hints": [
+    "Do not recount all equal pairs from scratch after each window move.",
+    "Adding one ID changes the score by the number of matching IDs already inside the window.",
+    "When the score exceeds the budget, move the left edge and subtract the collisions that depended on that removed ID."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "sliding-window"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if the target were exactly max_pairs instead of at most max_pairs?",
+    "What additional state would be needed to list all maximum-length windows?",
+    "How would memory usage behave if event IDs were very sparse but the window was short?"
+  ],
+  "title": "Burst Collision Budget",
+  "starter_code": {
+    "python": "def longest_collision_budget_window(event_ids: list[int], max_pairs: int) -> int:\n    'longest_collision_budget_window([5, 1, 5, 5, 2, 1], 2) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "event_ids=[5, 1, 5, 5, 2, 1], max_pairs=2",
+      "output": "5",
+      "explanation": "The window [1, 5, 5, 2, 1] has one pair of 1s and one pair of 5s."
+    }
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "frequency-map",
+    "pair-count-invariant"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(event_ids) <= 100000",
+    "0 <= max_pairs <= len(event_ids) * (len(event_ids) - 1) / 2",
+    "Each event ID is an integer between -1000000000 and 1000000000.",
+    "The empty input has answer 0."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recount every window",
+      "complexity": "O(n^2) or worse",
+      "description": "Tries many window boundaries and recomputes duplicate pairs instead of updating the score incrementally."
+    }
+  ],
+  "description_md": "The list `event_ids` records request IDs in arrival order. A window contains consecutive entries. Two distinct positions in the window form one collision pair if their IDs match. Three equal entries create three pairs.\n\nReturn the greatest window length whose collision count is at most `max_pairs`. Equal IDs can appear together if the pair budget permits it. An empty stream gives `0`."
+}

@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const base = process.env.SITE_QA_URL || 'http://127.0.0.1:4173';
+const browser = await chromium.launch();
+try {
+  const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(base);
+  const theme = () => page.locator('html').getAttribute('data-color-theme');
+  assert.equal(await theme(), 'light');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => document.documentElement.dataset.colorTheme === 'dark');
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Appearance' });
+  await dialog.getByLabel('Color theme').selectOption('hc-dark');
+  await dialog.getByLabel('Editor font family').fill('monospace');
+  await dialog.getByLabel('Editor font size (pixels)').fill('21');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  assert.equal(await theme(), 'hc-dark');
+  await page.goto(new URL('practice/', base + '/').href);
+  await page.getByRole('link', { name: 'Delivery Hold Clusters' }).click();
+  const editor = page.getByLabel('Solution code');
+  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '21px');
+  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily), 'monospace');
+  assert.equal(await editor.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.goto(new URL('practice/design/', base + '/').href);
+  assert.equal(await theme(), 'hc-dark');
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await dialog.getByLabel('Color theme').selectOption('hc-light');
+  assert.equal(await dialog.evaluate(el => getComputedStyle(el).color), 'rgb(0, 0, 0)');
+  await dialog.getByRole('button', { name: 'Restore defaults' }).click();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  assert.equal(await theme(), 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.colorTheme === 'light');
+  await context.close();
+} finally {
+  await browser.close();
+}

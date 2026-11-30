@@ -1,4 +1,6 @@
-import { cp, mkdir } from "node:fs/promises";
+import { build } from "esbuild";
+import { validateConfig } from "./src/config.js";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
@@ -6,23 +8,35 @@ import { join, resolve } from "node:path";
 const source = fileURLToPath(new URL("./practice/", import.meta.url));
 const output = resolve("dist/practice");
 await mkdir(output, { recursive: true });
+const config = validateConfig(JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
+const accountConfig = config.hostedCoach === "enabled" ? {project:config.supabaseUrl, publicKey:config.publishableKey} : {};
+await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
+await build({entryPoints:[fileURLToPath(new URL("./src/hosted-coach.js", import.meta.url))],
+  outfile:join(output,"hosted-coach.js"), platform:"browser", format:"esm", bundle:true, minify:true, target:"es2022"});
 for (const file of [
   "index.html",
   "practice.css",
   "practice.mjs",
   "state.mjs",
   "conversation.mjs",
+  "provider-chat.mjs",
+  "provider-chat.css",
   "catalog.json",
 ]) {
   await cp(join(source, file), join(output, file));
 }
+await cp(join(source, "questions"), join(output, "questions"), { recursive: true });
+await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures"), {
+  recursive: true,
+  filter: path => !path.endsWith(".puml") && !path.endsWith(".json"),
+});
 await mkdir(join(output, "design"), { recursive: true });
 for (const file of ["index.html", "studio.mjs", "studio.css", "briefs.json"]) {
   await cp(join(source, "design", file), join(output, "design", file));
 }
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });
-for (const file of ["index.mjs", "local.mjs", "local-worker.mjs"]) {
+for (const file of ["index.mjs", "local.mjs", "local-worker.mjs", "exact-json.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
 await mkdir(join(runner, "licenses"), { recursive: true });
