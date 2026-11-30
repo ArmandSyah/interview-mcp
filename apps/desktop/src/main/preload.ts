@@ -45,7 +45,8 @@ const api: DesktopAPI = {
   exportDesign: (format, png) => ipcRenderer.invoke('workbench:design-export', format, png),
   snapshot: () => ipcRenderer.invoke('workbench:snapshot'),
   reconnect: () => ipcRenderer.invoke('workbench:reconnect'),
-  startProblem: (id: string) => ipcRenderer.invoke('workbench:start', id),
+  startProblem: (id: string, language?: string) =>
+    ipcRenderer.invoke('workbench:start', id, language),
   activateProblem: (id: string) => ipcRenderer.invoke('workbench:activate', id),
   saveCode: (id: string, code: string) => ipcRenderer.invoke('workbench:save', id, code),
   runTests: (submit: boolean) => ipcRenderer.invoke('workbench:run', submit),

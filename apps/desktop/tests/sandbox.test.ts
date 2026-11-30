@@ -241,6 +241,78 @@ it.each([
   expect(mutations()).toEqual([]);
 });
 
+const compilerFixtures = [
+  ['cpp', 'gcc', '10.2.0', 'c++', ['cpp', 'g++']],
+  ['go', 'go', '1.16.2', 'go', ['golang']],
+  ['java', 'java', '15.0.2', 'java', []],
+  ['csharp', 'mono', '6.12.0', 'csharp', ['cs']],
+  ['rust', 'rust', '1.68.2', 'rust', ['rs']],
+  ['javascript', 'node', '18.15.0', 'javascript', ['js']],
+  ['typescript', 'typescript', '5.0.3', 'typescript', ['ts']],
+] as const;
+
+it.each(compilerFixtures)(
+  'installs just the pinned %s runtime on first use and reuses it',
+  async (language, name, version, runtime, aliases) => {
+    const { manager, request } = fixture({ running: true, owned: true, python: true });
+    const original = request.getMockImplementation()!;
+    let installed = false;
+    const packages: unknown[] = [];
+    request.mockImplementation(async (url, init) => {
+      if (String(url).endsWith('/runtimes'))
+        return Response.json([
+          { language: 'python', version: '3.12.0' },
+          { language: runtime, version: '0.0.1', aliases },
+          ...(installed ? [{ language: runtime, version, aliases }] : []),
+        ]);
+      if (String(url).endsWith('/packages')) {
+        packages.push(JSON.parse(init?.body as string));
+        installed = true;
+        return Response.json({ language: name, version });
+      }
+      return original(url, init);
+    });
+    try {
+      await manager.enable();
+      expect(packages).toEqual([]);
+      await manager.withExecution(async () => expect(installed).toBe(true), language);
+      await manager.withExecution(async () => {}, language);
+      expect(packages).toEqual([{ language: name, version }]);
+    } finally {
+      await manager.close();
+    }
+  },
+);
+
+it('names the required compiler on an external sandbox and leaves it untouched', async () => {
+  const { manager, request } = fixture({ running: true, python: true });
+  try {
+    await expect(manager.withExecution(async () => {}, 'cpp')).rejects.toThrow('gcc 10.2.0');
+    expect(request.mock.calls.some(([url]) => String(url).endsWith('/packages'))).toBe(false);
+  } finally {
+    await manager.close();
+  }
+});
+
+it('gives a retry action after a compiler installation fails and retains ownership', async () => {
+  const { manager, request } = fixture({ running: true, owned: true, python: true });
+  const original = request.getMockImplementation()!;
+  request.mockImplementation(async (url, init) =>
+    String(url).endsWith('/packages')
+      ? new Response('private detail', { status: 503 })
+      : original(url, init),
+  );
+  try {
+    await expect(manager.withExecution(async () => {}, 'rust')).rejects.toThrow('rust 1.68.2');
+    expect(manager.status()).toMatchObject({ phase: 'error', managed: true });
+    expect(manager.status().message).toContain('run tests again');
+    expect(manager.status().message).not.toContain('private detail');
+    expect((await manager.stop()).phase).toBe('stopped');
+  } finally {
+    await manager.close();
+  }
+});
+
 it('reports missing Docker without forwarding raw process errors', async () => {
   const { manager, run } = fixture();
   run.mockRejectedValueOnce(Object.assign(new Error('private-machine-path'), { code: 'ENOENT' }));

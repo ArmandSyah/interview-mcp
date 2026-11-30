@@ -12,11 +12,11 @@ import hashlib
 import re
 from pathlib import Path
 
+from server.sandbox.languages import EXTENSIONS
+
 _SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9\-]{0,60}$")
 
-SUPPORTED_EXTENSIONS: dict[str, str] = {
-    "python": "py",
-}
+SUPPORTED_EXTENSIONS = EXTENSIONS
 
 
 def _validate_problem_id(problem_id: str) -> None:
@@ -86,6 +86,7 @@ def build_solution_scaffold_contents(
     example_input: str,
     example_output: str,
     starter_code: str,
+    language: str = "python",
 ) -> str:
     """Return canonical solution.py contents for local and remote mode."""
     header = _build_comment_header(
@@ -97,6 +98,10 @@ def build_solution_scaffold_contents(
         example_input=example_input,
         example_output=example_output,
     )
+    if language != "python":
+        header = "\n".join(
+            "//" + line[1:] if line.startswith("#") else line for line in header.split("\n")
+        )
     return header + starter_code
 
 

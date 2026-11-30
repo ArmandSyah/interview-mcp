@@ -1,6 +1,14 @@
+import { languages, solutionFile, type Language } from '../shared/languages';
 import { useEffect, useRef } from 'react';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
 import 'monaco-editor/languages/definitions/python/register.js';
+import 'monaco-editor/languages/definitions/cpp/register.js';
+import 'monaco-editor/languages/definitions/go/register.js';
+import 'monaco-editor/languages/definitions/java/register.js';
+import 'monaco-editor/languages/definitions/csharp/register.js';
+import 'monaco-editor/languages/definitions/rust/register.js';
+import 'monaco-editor/languages/definitions/javascript/register.js';
+import 'monaco-editor/languages/definitions/typescript/register.js';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
@@ -27,12 +35,14 @@ monaco.editor.defineTheme('interview-dark', {
 
 export function CodeEditor({
   id,
+  language,
   code,
   onChange,
   onRun,
   onSave,
 }: {
   id: string;
+  language: Language;
   code: string;
   onChange: (code: string) => void;
   onRun: () => void;
@@ -64,7 +74,7 @@ export function CodeEditor({
       accessibilitySupport: 'on',
       // Use Monaco's established textarea input path across Electron versions.
       editContext: false,
-      ariaLabel: 'Python solution editor',
+      ariaLabel: 'Solution editor',
     });
     editor.current = instance;
     const listener = instance.onDidChangeModelContent(() =>
@@ -85,14 +95,15 @@ export function CodeEditor({
   useEffect(() => {
     const instance = editor.current;
     if (!instance) return;
-    const uri = monaco.Uri.parse(`file:///practice/${id}/solution.py`);
-    const model = monaco.editor.getModel(uri) ?? monaco.editor.createModel(code, 'python', uri);
+    const uri = monaco.Uri.parse(`file:///practice/${id}/${solutionFile(language)}`);
+    const model = monaco.editor.getModel(uri) ?? monaco.editor.createModel(code, language, uri);
+    instance.updateOptions({ ariaLabel: languages[language][0] + ' solution editor' });
     instance.setModel(model);
     return () => {
       instance.setModel(null);
       model.dispose();
     };
-  }, [id]);
+  }, [id, language]);
   useEffect(() => {
     const instance = editor.current;
     if (instance && instance.getValue() !== code) {

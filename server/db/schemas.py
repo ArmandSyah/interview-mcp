@@ -46,6 +46,7 @@ class ProblemSummaryRead(BaseModel):
     difficulty: str
     tags: list[str]
     pattern_tags: list[str]
+    languages: list[str] = ["python"]
 
 
 class ProblemRead(BaseModel):

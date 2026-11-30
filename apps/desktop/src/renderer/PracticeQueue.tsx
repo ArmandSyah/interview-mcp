@@ -1,3 +1,4 @@
+import { sessionKey } from '../shared/languages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { DraftWriter } from './draft-writer';
@@ -151,9 +152,10 @@ export function PracticeQueueDialog({
     );
     if (item?.id === next.id && draft) change({ ...draft, expected_version: next.version });
   }
+  const codingSession = snapshot.sessions.find((value) => value.attemptId === item?.source_id);
   const canOpen =
     item?.source_kind === 'coding'
-      ? snapshot.sessions.some((value) => value.attemptId === item.source_id)
+      ? !!codingSession
       : snapshot.designSessions.some((value) => value.id === item?.source_id);
   const dueCount =
     state?.items.filter((value) => !value.paused && Date.parse(value.due_at) <= now).length ?? 0;
@@ -498,7 +500,8 @@ export function PracticeQueueDialog({
                     onClick={() =>
                       void action(async () => {
                         if (item.source_kind === 'coding') {
-                          await window.interview.activateProblem(item.problem_id);
+                          if (!codingSession) return;
+                          await window.interview.activateProblem(sessionKey(codingSession));
                           await window.interview.setMode('coding');
                         } else {
                           await window.interview.activateDesign(item.source_id);

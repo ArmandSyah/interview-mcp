@@ -106,7 +106,7 @@ Deno.test('MCP dispatch validates practice arguments and does not advertise unav
       const arguments_ of [
         { problem_id: 'public-example', owner_id: userId },
         { problem_id: '../private' },
-        { problem_id: 'public-example', language: 'javascript' },
+        { problem_id: 'public-example', language: 'unknown' },
       ]
     ) {
       assertEquals(
@@ -115,6 +115,13 @@ Deno.test('MCP dispatch validates practice arguments and does not advertise unav
       );
     }
     assertEquals(calls.length, 1);
+    for (const language of ['cpp', 'go', 'java', 'csharp', 'rust', 'javascript', 'typescript']) {
+      await client.callTool({
+        name: 'start_problem',
+        arguments: { problem_id: 'public-example', language },
+      });
+      assertEquals(calls.at(-1)?.args, { problem_id: 'public-example', language });
+    }
     for (
       const [name, expected] of [
         ['get_design_brief', 'Practice service unavailable.'],

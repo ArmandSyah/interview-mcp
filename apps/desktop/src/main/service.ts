@@ -1,3 +1,4 @@
+import { sessionKey, solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { LocalStore } from './storage';
@@ -199,7 +200,7 @@ export class WorkbenchService {
   }
   private active(): PracticeSession | undefined {
     const workspace = this.store.workspace(this.scope);
-    return workspace.sessions.find((session) => session.problem.id === workspace.activeProblemId);
+    return workspace.sessions.find((session) => sessionKey(session) === workspace.activeProblemId);
   }
   private requiredSession(): PracticeSession {
     const session = this.active();
@@ -541,20 +542,33 @@ export class WorkbenchService {
     });
   }
 
-  async startProblem(id: string): Promise<void> {
+  async startProblem(id: string, language?: Language): Promise<void> {
     this.idle();
     const workspace = this.store.workspace(this.scope);
-    const existing = workspace.sessions.find((session) => session.problem.id === id);
-    if (existing) return this.activateProblem(id);
+    const existing = workspace.sessions
+      .filter(
+        (session) =>
+          session.problem.id === id && (!language || (session.language ?? 'python') === language),
+      )
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    const resume =
+      existing.find((session) => sessionKey(session) === workspace.activeProblemId) ?? existing[0];
+    if (resume) return this.activateProblem(sessionKey(resume));
+    const selected = language ?? 'python';
     const problem = this.problems.find((problem) => problem.id === id);
     if (!problem) throw new Error('Problem is not in the connected catalog');
+    if (!(problem.languages ?? ['python']).includes(selected))
+      throw new Error('This problem does not support the selected language.');
     this.busy = true;
     this.error = null;
     this.publish();
     try {
-      const result = await this.mcp.call<Scaffold>('start_problem', { problem_id: id });
+      const result = await this.mcp.call<Scaffold>('start_problem', {
+        problem_id: id,
+        language: selected,
+      });
       const artifact = result.files_to_create?.find(
-        (file) => file.relative_path === `${id}/solution.py`,
+        (file) => file.relative_path === `${id}/${solutionFile(selected)}`,
       );
       if (
         result.mode !== 'remote' ||
@@ -567,6 +581,7 @@ export class WorkbenchService {
       });
       const session: PracticeSession = {
         problem,
+        language: selected,
         attemptId: result.attempt_id,
         code: artifact.contents,
         description,
@@ -581,10 +596,10 @@ export class WorkbenchService {
       await this.withDraftBarrier(async () => {
         const next = structuredClone(this.store.state);
         next.workspaces[this.scope].sessions.push(session);
-        next.workspaces[this.scope].activeProblemId = id;
+        next.workspaces[this.scope].activeProblemId = sessionKey(session);
         await this.store.saveCode(this.scope, session, next);
         workspace.sessions.push(session);
-        workspace.activeProblemId = id;
+        workspace.activeProblemId = sessionKey(session);
         this.progress = progress;
       });
     } catch (error) {
@@ -599,7 +614,7 @@ export class WorkbenchService {
   async activateProblem(id: string): Promise<void> {
     await this.practiceAction(async () => {
       const workspace = this.store.workspace(this.scope);
-      if (!workspace.sessions.some((session) => session.problem.id === id))
+      if (!workspace.sessions.some((session) => sessionKey(session) === id))
         throw new Error('No saved attempt for this problem');
       await this.selectWorkspace({ activeProblemId: id });
     });
@@ -610,7 +625,7 @@ export class WorkbenchService {
       if (Buffer.byteLength(code, 'utf8') > 100_000) throw new Error('Code must be at most 100 KB');
       const session = this.store
         .workspace(this.scope)
-        .sessions.find((session) => session.problem.id === id);
+        .sessions.find((session) => sessionKey(session) === id);
       if (!session) throw new Error('No active workspace for this problem');
       if (session.code !== code) {
         session.code = code;
@@ -1019,7 +1034,7 @@ export class WorkbenchService {
     if (index >= 0) chat[index] = item;
     else chat.push(item);
     if (chat.length > 200) chat.splice(0, chat.length - 200);
-    this.emit({ type: 'chat', item, problemId: session?.problem.id ?? '' });
+    this.emit({ type: 'chat', item, problemId: session ? sessionKey(session) : '' });
   }
 
   async runTests(submit: boolean): Promise<void> {
@@ -1105,7 +1120,7 @@ export class WorkbenchService {
       (this.store.state.settings.connection === 'local' || this.mcp.usesLocalExecution) &&
       this.store.state.settings.managedSandbox
         ? await (this.sandbox
-            ? this.sandbox.withExecution(invoke)
+            ? this.sandbox.withExecution(invoke, session?.language)
             : Promise.reject(new Error('The app-managed sandbox is unavailable')))
         : await invoke();
     if (session && (name === 'run_tests' || name === 'submit_solution')) {
@@ -1316,7 +1331,7 @@ export class WorkbenchService {
       const context = design
         ? `Pinned system-design brief:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
-          ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nSaved editor draft:\n${code}\nHighest hint level used: ${session.hintDepth}/3\nLast tests: ${coachTestEvidence(session)}`
+          ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nLanguage: ${session.language ?? 'python'}\nSaved editor draft:\n${code}\nHighest hint level used: ${session.hintDepth}/3\nLast tests: ${coachTestEvidence(session)}`
           : 'No selected problem. You may browse the catalog and suggest a problem; the user opens it from the sidebar.';
       const model =
         this.modelFactory?.(settings, this.apiKey) ??
@@ -1413,7 +1428,7 @@ export class WorkbenchService {
           const session = this.active();
           target = session ?? this.store.workspace(this.scope);
           staged = session
-            ? workspace.sessions.find((item) => item.problem.id === session.problem.id)!
+            ? workspace.sessions.find((item) => item.attemptId === session.attemptId)!
             : workspace;
         }
         staged.chat = [];

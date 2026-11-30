@@ -1,3 +1,4 @@
+import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import {
   app,
   BrowserWindow,
@@ -481,10 +482,17 @@ void app.whenReady().then(async () => {
     return result.filePath;
   });
   handler('reconnect', () => service.reconnect());
-  handler('start', (value) => service.startProblem(id.parse(value)));
-  handler('activate', (value) => service.activateProblem(id.parse(value)));
+  const sessionId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}(?::[a-z]+)?$/);
+  handler('start', (value, language) =>
+    service.startProblem(
+      id.parse(value),
+      z.string().refine(isLanguage).optional().parse(language) as
+        keyof typeof languages | undefined,
+    ),
+  );
+  handler('activate', (value) => service.activateProblem(sessionId.parse(value)));
   handler('save', (value, code) =>
-    service.saveCode(id.parse(value), z.string().max(100_000).parse(code)),
+    service.saveCode(sessionId.parse(value), z.string().max(100_000).parse(code)),
   );
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));
   handler('hint', () => service.hint());
@@ -534,13 +542,18 @@ void app.whenReady().then(async () => {
   });
   handler('export', async () => {
     const snapshot = service.snapshot();
-    const session = snapshot.sessions.find((item) => item.problem.id === snapshot.activeProblemId);
+    const session = snapshot.sessions.find((item) => sessionKey(item) === snapshot.activeProblemId);
     if (!session) throw new Error('Open a problem first');
     const result = await dialogDecision(() =>
       dialog.showSaveDialog(window!, {
         title: 'Export your solution',
-        defaultPath: `${session.problem.id}-solution.py`,
-        filters: [{ name: 'Python', extensions: ['py'] }],
+        defaultPath: `${session.problem.id}-${solutionFile(session.language)}`,
+        filters: [
+          {
+            name: languages[session.language ?? 'python'][0],
+            extensions: [languages[session.language ?? 'python'][1]],
+          },
+        ],
       }),
     );
     if (!result || result.canceled || !result.filePath) return null;

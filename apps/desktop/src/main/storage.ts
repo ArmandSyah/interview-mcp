@@ -1,3 +1,4 @@
+import { solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve, relative } from 'node:path';
@@ -190,11 +191,11 @@ export class LocalStore {
     return workspace;
   }
 
-  path(scope: string, id: string): string {
+  path(scope: string, id: string, language: Language = 'python'): string {
     if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(id) || !/^[a-f0-9]{24}$/.test(scope))
       throw new Error('Invalid workspace path');
     const root = resolve(this.root, 'practice');
-    const path = resolve(root, scope, id, 'solution.py');
+    const path = resolve(root, scope, id, solutionFile(language));
     if (relative(root, path).startsWith('..')) throw new Error('Invalid workspace path');
     return path;
   }
@@ -206,7 +207,7 @@ export class LocalStore {
     state: StoredState = this.state,
   ): Promise<void> {
     if (!this.loaded) throw new Error('Workspace could not be loaded; saving is disabled');
-    const path = this.path(scope, session.problem.id);
+    const path = this.path(scope, session.problem.id, session.language);
     await mkdir(resolve(path, '..'), { recursive: true, mode: 0o700 });
     const code = session.code;
     const data = JSON.stringify(state, null, 2);

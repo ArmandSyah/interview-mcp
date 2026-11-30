@@ -88,3 +88,36 @@ it('cancels before any execution request', async () => {
   ).rejects.toThrow();
   expect(request).not.toHaveBeenCalled();
 });
+
+it('uses the pinned language driver and surfaces compiler diagnostics', async () => {
+  const request = vi.fn<typeof fetch>(async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    expect(body.language).toBe('cpp');
+    expect(body.files[0].content).toBe('// user code\ninvalid\n// main');
+    return Response.json({ compile: { code: 1, stdout: '', stderr: 'missing declaration' } });
+  });
+  const recipe: ExecutionPlan = {
+    ...plan,
+    language: 'cpp',
+    harnesses: [{ before: '// user code\n', after: '\n// main' }],
+  };
+  const [result] = await executeLocalPlan(
+    recipe,
+    'invalid',
+    'http://localhost:2000',
+    undefined,
+    request,
+  );
+  expect(result.user_stderr).toBe('missing declaration');
+  expect(result.error).toContain('exited with code 1');
+  await expect(
+    executeLocalPlan(
+      { ...recipe, harnesses: [] },
+      'invalid',
+      'http://localhost:2000',
+      undefined,
+      request,
+    ),
+  ).rejects.toThrow('missing language-specific tests');
+  expect(request).toHaveBeenCalledTimes(1);
+});

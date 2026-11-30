@@ -59,7 +59,8 @@ export const practiceSchemas = {
   }).strict(),
   start_problem: z.object({
     problem_id: problemId,
-    language: z.literal('python').default('python'),
+    language: z.enum(['python', 'cpp', 'go', 'java', 'csharp', 'rust', 'javascript', 'typescript'])
+      .default('python'),
   }).strict(),
   get_problem_description: z.object({ attempt_id: uuid }).strict(),
   get_hint: z.object({
@@ -93,7 +94,7 @@ const descriptions: Record<keyof typeof practiceSchemas, string> = {
   record_local_execution: 'Save a personal local execution report, not a server-verified grade.',
   get_problem_catalog: 'Return available problem filters.',
   list_problems: 'Return available coding problems without solutions.',
-  start_problem: 'Start an owned attempt and return a Python scaffold.',
+  start_problem: 'Start an owned attempt and return a scaffold in the selected language.',
   get_problem_description: 'Return the description from this attempt content revision.',
   get_hint: 'Return one curated hint from this attempt content revision.',
   get_progress: 'Return recent owned coding attempts.',
@@ -183,7 +184,7 @@ export function createPracticeFactory(
           'Invalid local execution report.',
           'A local execution report is immutable.',
           'Problem is not available.',
-          'Python is the only supported language.',
+          'This language is unavailable for this problem.',
           'limit must be between 1 and 500.',
           'Attempt not found. Call start_problem first.',
           'Solution code must be at most 100 KB.',

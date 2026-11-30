@@ -141,3 +141,51 @@ it('the coach cannot read or mutate the private recall queue, even with forged t
     await service.close();
   }
 });
+
+it('keeps separate attempts and draft files when a learner switches languages and reopens the app', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'interview-language-service-'));
+  const problem = '0015-delivery-hold-clusters';
+  const open = () =>
+    new WorkbenchService(
+      new LocalStore(directory),
+      new McpConnection(resolve('../..'), directory),
+      vault,
+      () => {},
+    );
+  let service = open();
+  try {
+    await service.initialize();
+    await service.startProblem(problem);
+    await service.saveCode(problem, '# Python draft');
+    await service.startProblem(problem, 'rust');
+    const rust = service.snapshot().activeProblemId!;
+    await service.saveCode(rust, '// Rust draft');
+    const ids = service.snapshot().sessions.map((session) => session.attemptId);
+    expect(new Set(ids).size).toBe(2);
+    await service.close();
+    service = open();
+    await service.initialize();
+    expect(service.snapshot().activeProblemId).toBe(rust);
+    await service.startProblem(problem, 'python');
+    const snapshot = service.snapshot();
+    expect(snapshot.sessions.map((session) => session.attemptId)).toEqual(ids);
+    expect(snapshot.sessions.map((session) => session.code)).toEqual([
+      '# Python draft',
+      '// Rust draft',
+    ]);
+    expect(
+      await readFile(
+        join(directory, 'practice', snapshot.workspaceId, problem, 'solution.py'),
+        'utf8',
+      ),
+    ).toBe('# Python draft');
+    expect(
+      await readFile(
+        join(directory, 'practice', snapshot.workspaceId, problem, 'solution.rs'),
+        'utf8',
+      ),
+    ).toBe('// Rust draft');
+  } finally {
+    await service.close();
+  }
+}, 30000);
