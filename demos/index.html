@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Watch a candidate debug a Python example and save a system design checkpoint in Interview Workbench. Pause or replay each step.">
+<title>Practice demos · Interview Workbench</title>
+<style>
+:root{color-scheme:light dark;--canvas:#fff;--text:#1f1f1f;--muted:#525252;--link:#005a9e;--edge:#d4d4d4}
+@media(prefers-color-scheme:dark){:root{--canvas:#1f1f1f;--text:#eee;--muted:#bbb;--link:#78bcff;--edge:#535353}}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--canvas);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+header,main,footer{width:min(100% - 2.5rem,60rem);margin-inline:auto}header,footer{padding-block:1.1rem;border-bottom:1px solid var(--edge)}
+header a{font-weight:600}main{padding-block:1rem 3rem}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:.7rem}
+section{margin-top:2.4rem}p{max-width:64ch}a{color:var(--link);text-underline-offset:.2em}a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+video{width:100%;height:auto;aspect-ratio:1180/800;display:block;background:#202328;border:1px solid var(--edge);border-radius:.4rem}figcaption,footer{color:var(--muted);font-size:.94rem}figure{margin:1rem 0}figcaption{margin-top:.55rem}details{margin:.85rem 0}summary{cursor:pointer}li+li{margin-top:.4rem}footer{border-top:1px solid var(--edge);border-bottom:0}
+</style>
+</head>
+<body>
+<header><a href="../">Interview Workbench</a></header>
+<main>
+<h1>Watch a practice session</h1>
+<p>Play, pause, or drag the time slider to examine a step. Each recording also has a downloadable GIF.</p>
+<section aria-labelledby="coding"><h2 id="coding">Find a missed reading</h2>
+<p>A Python draft returns 3 when the example expects 7. Follow the failing input and the one-line change that fixes it.</p>
+<figure><video controls playsinline preload="none" poster="coding-example.png" aria-label="Coding demo with written step captions"><source src="coding-example.mp4" type="video/mp4"><a href="coding-example.gif">Open the coding GIF</a></video>
+<figcaption><a href="coding-example.gif">Open the 64-second coding GIF</a> · <a href="../practice/#0015-delivery-hold-clusters/python">Try a coding question</a></figcaption></figure>
+<details><summary>Read the coding walkthrough</summary><ol><li>Search the question library for <strong>Peak Signal Window</strong>.</li><li>Read the example. Its last two readings, 4 and 3, give the largest sum.</li><li>Run the Python draft. Its loop skips the final reading and returns 3.</li><li>Include the final reading and run the example again. The result is 7.</li><li>Return to the library and reopen the question. The browser restores the draft and its result.</li></ol></details>
+</section>
+<section aria-labelledby="design"><h2 id="design">Save a design checkpoint</h2>
+<p>Follow a redirect request from a service to its database. Save the diagram with a note about when a cache could return an old destination.</p>
+<figure><video controls playsinline preload="none" poster="design-checkpoint.png" aria-label="System design demo with written step captions"><source src="design-checkpoint.mp4" type="video/mp4"><a href="design-checkpoint.gif">Open the design GIF</a></video>
+<figcaption><a href="design-checkpoint.gif">Open the 59-second design GIF</a> · <a href="../practice/design/#design-link-aliases">Try the same design brief</a></figcaption></figure>
+<details><summary>Read the design walkthrough</summary><ol><li>Open <strong>Link Alias Service</strong> and read the redirect requirements.</li><li>Add a redirect service and a database. Connect them with the label <strong>look up alias</strong>.</li><li>Record the cost of adding a cache. A cache can speed up reads and still return an old destination after a link changes.</li><li>Save a checkpoint named <strong>Redirect lookup</strong>.</li><li>Return to the design briefs, open Link Alias Service again, and reopen the checkpoint. Its diagram, connection, and tradeoff note are present.</li></ol></details>
+</section>
+</main><footer>Recorded from the browser app in <a href="https://github.com/ArmandSyah/interview-mcp/commit/6591acd22b269324a2729c7ef94b9c98d43ce6c3">build 6591acd</a>.</footer>
+</body></html>
