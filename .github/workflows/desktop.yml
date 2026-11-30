@@ -142,8 +142,21 @@ jobs:
           cache: npm
           cache-dependency-path: apps/desktop/package-lock.json
       - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
+      - name: Measure first and repeated Python server imports
+        working-directory: .
+        env:
+          INTERVIEW_MCP_MODE: remote
+          LLM_PROVIDER: fallback
+        run: |
+          foreach ($attempt in 1..2) {
+            $duration = Measure-Command {
+              .\.venv\Scripts\python.exe -c "from server.main import mcp"
+              if ($LASTEXITCODE -ne 0) { throw "Server import failed" }
+            }
+            Write-Host "Windows server import $attempt took $($duration.TotalSeconds) seconds"
+          }
       - run: npm ci
       - run: npm run install:electron
       - run: npm run backend
