@@ -10,22 +10,31 @@ from pathlib import Path
 from server.db.revisions import snapshot_problem
 from server.db.schemas import ProblemRead
 from server.design.catalog import PROBLEMS
+from server.sandbox.languages import (
+    EXTENSIONS,
+    PUBLIC_PROBLEMS,
+    build_starter,
+    program_parts,
+    signature_from_python,
+)
 from server.workspace import build_solution_scaffold_contents, scaffold_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "supabase/migrations/20261130124840_public_coding_examples.sql"
+OUTPUT = ROOT / "supabase/migrations/20261130131852_public_language_runtimes.sql"
 
 
 def build_seed() -> str:
     """Return SQL for the public catalog, with the same revisions and scaffolds as Python."""
-    rows: list[tuple[str, str, str, dict[str, object], dict[str, str] | None]] = []
+    rows: list[
+        tuple[str, str, str, dict[str, object], dict[str, str] | None, list[dict[str, object]]]
+    ] = []
     epoch = datetime(2026, 1, 1, tzinfo=UTC)
     for path in sorted((ROOT / "problems/examples").glob("*.json")):
         source = json.loads(path.read_text(encoding="utf-8"))
         problem = ProblemRead.model_validate({**source, "created_at": epoch, "updated_at": epoch})
         snapshot, revision = snapshot_problem(problem)
         example = problem.examples[0]
-        contents = build_solution_scaffold_contents(
+        header = dict(
             problem_id=problem.id,
             title=problem.title,
             difficulty=problem.difficulty,
@@ -40,22 +49,50 @@ def build_seed() -> str:
             ),
             example_input=example.input,
             example_output=example.output,
-            starter_code=problem.starter_code["python"],
         )
-        rows.append(
-            (
-                "coding",
-                problem.id,
-                revision,
-                snapshot,
-                {
-                    "relative_path": f"{problem.id}/solution.py",
-                    "language": "python",
-                    "contents": contents,
-                    "sha256": scaffold_sha256(contents),
-                },
-            )
-        )
+        python_starter = problem.starter_code["python"]
+        python_contents = build_solution_scaffold_contents(**header, starter_code=python_starter)
+        scaffold = {
+            "relative_path": f"{problem.id}/solution.py",
+            "language": "python",
+            "contents": python_contents,
+            "sha256": scaffold_sha256(python_contents),
+        }
+        artifacts: list[dict[str, object]] = []
+        if problem.id in PUBLIC_PROBLEMS:
+            signature = signature_from_python(python_starter)
+            fixtures = problem.test_cases["python"]
+            inputs: list[list[object]] = []
+            for fixture in fixtures:
+                arguments = fixture["input"]
+                if not isinstance(arguments, list):
+                    raise ValueError(
+                        f"{problem.id}: expected a list of arguments, got {arguments!r}"
+                    )
+                inputs.append(arguments)
+            for language, extension in EXTENSIONS.items():
+                if language == "python":
+                    continue
+                starter = build_starter(signature, language, inputs[0], fixtures[0]["expected"])
+                contents = build_solution_scaffold_contents(
+                    **header, starter_code=starter, language=language
+                )
+                harnesses = []
+                for arguments in inputs:
+                    before, after = program_parts(signature, language, arguments)
+                    harnesses.append({"before": before, "after": after})
+                artifacts.append(
+                    {
+                        "scaffold": {
+                            "relative_path": f"{problem.id}/solution.{extension}",
+                            "language": language,
+                            "contents": contents,
+                            "sha256": scaffold_sha256(contents),
+                        },
+                        "harnesses": harnesses,
+                    }
+                )
+        rows.append(("coding", problem.id, revision, snapshot, scaffold, artifacts))
     for design_problem in sorted(PROBLEMS.values(), key=lambda value: value.id):
         rows.append(
             (
@@ -64,6 +101,7 @@ def build_seed() -> str:
                 design_problem.revision,
                 design_problem.model_dump(mode="json"),
                 None,
+                [],
             )
         )
 
@@ -76,15 +114,18 @@ def build_seed() -> str:
         )
 
     statements = ["-- Generated with python -m tools.cloud_catalog. Public examples only."]
-    for kind, problem_id, revision, payload, scaffold in rows:
+    for kind, problem_id, revision, payload, seed_scaffold, artifacts in rows:
         statements.append(
             f"update public.iwb_content set available=false where kind='{kind}' "
             f"and problem_id='{problem_id}' and revision<>'{revision}';"
         )
         statements.append(
-            "insert into public.iwb_content(kind, problem_id, revision, payload, scaffold) values ("
-            f"'{kind}', '{problem_id}', '{revision}', {literal(payload)}, {literal(scaffold)}) "
-            "on conflict (kind, problem_id, revision) do update set available=true;"
+            "insert into public.iwb_content(kind, problem_id, revision, payload, scaffold, "
+            "language_artifacts) values ("
+            f"'{kind}', '{problem_id}', '{revision}', {literal(payload)}, "
+            f"{literal(seed_scaffold)}, {literal(artifacts)}) "
+            "on conflict (kind, problem_id, revision) do update set available=true, "
+            "language_artifacts=excluded.language_artifacts;"
         )
     return "\n".join(statements) + "\n"
 

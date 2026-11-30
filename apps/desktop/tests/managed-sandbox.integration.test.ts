@@ -1,9 +1,17 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { ManagedSandbox } from '../src/main/sandbox';
+import { isLanguage, languages } from '../src/shared/languages';
 import type { SandboxStatus } from '../src/shared/sandbox';
+
+const execute = promisify(execFile);
+const selection = process.env.INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES ?? '';
+const selected =
+  selection === 'all' ? Object.keys(languages) : selection.split(',').filter(Boolean);
 
 // Opt-in CI integration. Never starts Docker during ordinary unit tests.
 it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
@@ -45,15 +53,47 @@ it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
         return JSON.parse(body);
       });
       expect(result.run).toMatchObject({ code: 0, stdout: '42\nnetwork-disabled\n', signal: null });
+      const root = resolve('../..');
+      const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python';
+      const failures: string[] = [];
+      for (const language of selected) {
+        if (!isLanguage(language)) throw new Error(`Unknown smoke-test language: ${language}`);
+        try {
+          await manager.withExecution(async () => {
+            const result = await execute(
+              resolve(root, python),
+              [
+                '-m',
+                'pytest',
+                '-qs',
+                `tests/test_piston_languages.py::test_public_diagnostic[${language}]`,
+              ],
+              {
+                cwd: root,
+                timeout: 300_000,
+                env: { ...process.env, INTERVIEW_TEST_REAL_PISTON_LANGUAGES: '1' },
+              },
+            );
+            console.info(result.stdout);
+          }, language);
+        } catch (error) {
+          const details = error as { message: string; stdout?: string; stderr?: string };
+          failures.push(
+            `${language}: ${details.message} ${details.stdout ?? ''} ${details.stderr ?? ''}`,
+          );
+        }
+      }
+      expect(failures).toEqual([]);
+      const installedBeforeStop = statuses.filter((status) => status.phase === 'installing').length;
       expect((await manager.stop()).phase).toBe('stopped');
       expect((await manager.enable()).phase).toBe('ready');
       expect(statuses.filter((status) => status.phase === 'installing')).toHaveLength(
-        installationCount,
+        installedBeforeStop,
       );
     } finally {
       await manager.close();
     }
     expect(manager.status().phase).toBe('stopped');
   },
-  360_000,
+  360_000 + selected.length * 900_000,
 );

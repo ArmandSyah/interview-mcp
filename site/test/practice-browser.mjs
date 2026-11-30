@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = process.env.PRACTICE_QA_URL || "http://127.0.0.1:4173/practice/";
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext();
+const page = await context.newPage();
+const failures = [];
+page.on("pageerror", (e) => failures.push(e.message));
+try {
+  await page.goto(base);
+  await page.getByRole("heading", { name: "Question library" }).waitFor();
+  await page.getByLabel("Search questions").fill("sliding window");
+  assert.equal(await page.locator(".question-name").count(), 1);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  const editor = page.getByLabel("Solution code");
+  const answer =
+    "def merge_delivery_holds(holds, grace_days):\n    return []\n";
+  await editor.fill(answer);
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("1 of 3 examples passed").waitFor({ timeout: 90000 });
+  await page.getByRole("button", { name: "Discuss failed example" }).click();
+  await page.getByText(/intermediate value/).waitFor();
+  await page.getByRole("button", { name: "Show hint 1 of 3" }).click();
+  await page.getByRole("button", { name: "Show hint 2 of 3" }).waitFor();
+  await page.reload();
+  await editor.waitFor();
+  assert.equal(await editor.inputValue(), answer);
+  await page.getByText("1 of 3 examples passed").waitFor();
+  await editor.fill(answer + "# revised\n");
+  await page.getByText(/earlier draft/).waitFor();
+  await page.getByLabel("Language", { exact: true }).selectOption("javascript");
+  await editor.fill(
+    "function merge_delivery_holds(holds, grace_days) { return []; }",
+  );
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("1 of 3 examples passed").waitFor();
+  await page.getByLabel("Language", { exact: true }).selectOption("typescript");
+  await editor.fill(
+    "function merge_delivery_holds(holds: number[][], grace_days: number): number[][] { return []; }",
+  );
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("1 of 3 examples passed").waitFor();
+  await page.getByLabel("Language", { exact: true }).selectOption("cpp");
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel" })
+    .click();
+  await page.getByLabel("Language", { exact: true }).selectOption("python");
+  assert.equal(await editor.inputValue(), answer + "# revised\n");
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByRole("button", { name: "Show hint 2 of 3" }).waitFor();
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await page
+    .getByLabel("Practice status", { exact: true })
+    .selectOption("In progress");
+  assert.equal(await page.locator(".question-name").count(), 1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Go to editor" }).click();
+  assert.equal(
+    await editor.evaluate((el) => el === document.activeElement),
+    true,
+  );
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    true,
+  );
+  // Exercise the browser model adapter without downloading a device model in CI.
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "LanguageModel", {
+      configurable: true,
+      value: {
+        availability: async () => "available",
+        create: async () => ({
+          prompt: async (text) => {
+            globalThis.coachRequest = JSON.parse(text);
+            return "Which two ranges would you compare first?";
+          },
+          destroy() {},
+        }),
+      },
+    });
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByLabel("Your question").fill("Which case should I trace?");
+  await page.getByRole("button", { name: "Ask coach" }).click();
+  await page.getByText("Which two ranges would you compare first?").waitFor();
+  assert.equal(
+    await page.evaluate(() => globalThis.coachRequest.context.examples),
+    null,
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByText("Which two ranges would you compare first?").waitFor();
+  assert.deepEqual(failures, []);
+  console.log(
+    "Browser practice passed real Python and JavaScript runs, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
+  );
+} finally {
+  await browser.close();
+}

@@ -6,6 +6,7 @@ The fixture supplies auth.uid()/auth.jwt(). It does not test Supabase token veri
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -16,6 +17,7 @@ from uuid import uuid4
 
 import pytest
 
+from server.sandbox.languages import EXTENSIONS, program_parts, signature_from_python
 from tools import cloud_catalog
 from tools.cloud_catalog import OUTPUT, build_seed
 
@@ -212,6 +214,62 @@ def test_catalog_and_attempt_contract(database: Database) -> None:
     )
 
 
+def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
+    catalog = database.call("list_problems", {})
+    for item in catalog:
+        assert item["languages"] == list(EXTENSIONS)
+    source = json.loads((ROOT / f"problems/examples/{CODING}.json").read_text())
+    signature = signature_from_python(source["starter_code"]["python"])
+    for language, extension in EXTENSIONS.items():
+        started = database.call("start_problem", {"problem_id": CODING, "language": language})
+        attempt_id = started["attempt_id"]
+        scaffold = started["files_to_create"][0]
+        assert scaffold["relative_path"] == f"{CODING}/solution.{extension}"
+        assert scaffold["language"] == language
+        assert scaffold["sha256"] == hashlib.sha256(scaffold["contents"].encode()).hexdigest()
+        args = {"attempt_id": attempt_id}
+        assert "Attempt not found" in database.call(
+            "get_local_execution_plan", args, owner=BOB, success=False
+        )
+        plan = database.call("get_local_execution_plan", args)
+        assert plan["language"] == language
+        assert plan["function_name"] == signature.name
+        assert plan["test_cases"] == source["test_cases"]["python"]
+        assert (
+            plan["execution_source"] == "local_report"
+            and plan["verification"] == "not_server_verified"
+        )
+        if language == "python":
+            assert plan["python_version"] == "3.12.0" and "harnesses" not in plan
+        else:
+            expected = [
+                dict(
+                    zip(
+                        ("before", "after"),
+                        program_parts(signature, language, c["input"]),
+                        strict=True,
+                    )
+                )
+                for c in plan["test_cases"]
+            ]
+            assert plan["harnesses"] == expected, (CODING, language)
+        result = database.call("record_local_execution", local_report(plan))
+        assert result["all_passed"] and result["verification"] == "not_server_verified"
+    bad = database.call(
+        "start_problem", {"problem_id": CODING, "language": "unknown"}, success=False
+    )
+    assert "This language is unavailable" in bad
+    old_id = database.sql(f"""
+        insert into public.iwb_attempts(owner_id, problem_id, revision)
+            select '{ALICE}', problem_id, revision from public.iwb_content
+            where kind='coding' and problem_id='{CODING}' and not available
+            and language_artifacts='[]'::jsonb limit 1 returning id;
+    """)
+    old = database.call("get_local_execution_plan", {"attempt_id": old_id})
+    assert old["language"] == "python" and old["python_version"] == "3.12.0"
+    assert "harnesses" not in old and old["test_cases"]
+
+
 def test_design_evidence_review_finish_and_ownership(database: Database) -> None:
     assert len(database.call("list_design_problems", {})) == 5
     session = database.call("start_design_session", {"problem_id": DESIGN})
@@ -318,6 +376,8 @@ def test_row_policies_work_even_if_read_grants_are_added(database: Database) -> 
 
 def test_attempt_keeps_revision_after_catalog_update(database: Database) -> None:
     started = database.call("start_problem", {"problem_id": CODING})
+    rust = database.call("start_problem", {"problem_id": CODING, "language": "rust"})
+    old_plan = database.call("get_local_execution_plan", {"attempt_id": rust["attempt_id"]})
     revision = "f" * 64
     database.sql(f"""
       begin;
@@ -336,6 +396,9 @@ def test_attempt_keeps_revision_after_catalog_update(database: Database) -> None
     assert database.call("get_hint", {"attempt_id": attempt_id})["hint"] != "New hint one"
     fresh = database.call("start_problem", {"problem_id": CODING})
     assert fresh["problem_title"] == "Changed public title"
+    assert database.call("get_local_execution_plan", {"attempt_id": rust["attempt_id"]}) == old_plan
+    replaced = next(item for item in database.call("list_problems", {}) if item["id"] == CODING)
+    assert replaced["languages"] == ["python"]
     assert database.call("get_hint", {"attempt_id": fresh["attempt_id"]})["hint"] == "New hint one"
 
 
@@ -440,10 +503,10 @@ def test_local_reports_are_owned_idempotent_and_explicitly_not_server_verified(
     plan = database.call("get_local_execution_plan", {"attempt_id": attempt_id})
     assert plan["function_name"] == "fewest_conveyor_steps"
     assert plan["verification"] == "not_server_verified"
-    assert len(plan["test_cases"]) == 8
+    assert plan["test_cases"]
     report = local_report(plan)
     result = database.call("record_local_execution", report)
-    assert result["all_passed"] and result["tests_total"] == 8
+    assert result["all_passed"] and result["tests_total"] == len(plan["test_cases"])
     assert result["execution_source"] == "local_report"
     assert result["tests"][0]["input"] == plan["test_cases"][0]["input"]
     assert database.call("record_local_execution", report) == result
@@ -497,7 +560,10 @@ def test_failed_local_submission_does_not_complete_an_attempt(database: Database
     report = local_report(plan, submitted=True)
     report["tests"][0]["error"] = "Local execution failed"
     result = database.call("record_local_execution", report)
-    assert result["completed"] is False and result["test_run"]["tests_passed"] == 7
+    assert (
+        result["completed"] is False
+        and result["test_run"]["tests_passed"] == len(plan["test_cases"]) - 1
+    )
     assert (
         database.sql(f"select status from public.iwb_attempts where id='{attempt_id}'")
         == "in_progress"

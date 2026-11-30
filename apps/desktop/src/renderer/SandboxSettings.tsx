@@ -59,8 +59,9 @@ export function SandboxSettings({
       </p>
       <p className="form-note warning">
         Optional execution uses a privileged Docker container on your own trusted computer. Setup
-        downloads the pinned image and Python runtime once. Solutions have networking disabled.
-        Docker is not needed for design practice, editing, or hints.
+        downloads the image and Python once. The first test run in another language downloads its
+        compiler. Solutions have networking disabled. Docker is not needed for design practice,
+        editing, or hints.
       </p>
       {enabled && (
         <p className="form-note">

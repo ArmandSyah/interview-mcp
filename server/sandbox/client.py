@@ -92,7 +92,11 @@ class PistonClient:
 
         try:
             body = response.json()
-            run = body["run"]
+            compile_stage = body.get("compile")
+            if compile_stage and (compile_stage.get("code") != 0 or compile_stage.get("signal")):
+                run = compile_stage
+            else:
+                run = body["run"]
             raw_code = run.get("code")
             exit_code = int(raw_code) if raw_code is not None else -1
             return ExecutionResult(

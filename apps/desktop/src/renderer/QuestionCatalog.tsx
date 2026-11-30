@@ -35,13 +35,16 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
   const [topic, setTopic] = useState('');
   const [level, setLevel] = useState('');
   const [progress, setProgress] = useState('');
-  const sessions = new Map(snapshot.sessions.map((item) => [item.problem.id, item]));
   const rows = snapshot.problems.map((problem) => {
-    const session = sessions.get(problem.id);
+    const attempts = snapshot.sessions.filter((item) => item.problem.id === problem.id);
     return {
       problem,
       topics: [...new Set([...problem.tags, ...problem.pattern_tags])],
-      status: session?.submitted ? 'Submitted' : session ? 'In progress' : 'Not started',
+      status: attempts.some((item) => item.submitted)
+        ? 'Submitted'
+        : attempts.length
+          ? 'In progress'
+          : 'Not started',
     };
   });
   const topics = [...new Set(rows.flatMap((row) => row.topics))].sort();

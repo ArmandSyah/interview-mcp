@@ -2,6 +2,8 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { languages, type Language } from '../shared/languages';
+import { pistonPackages } from '../shared/piston-runtimes';
 import { MANAGED_PISTON_URL, type SandboxStatus } from '../shared/sandbox';
 
 export const PISTON_IMAGE =
@@ -100,8 +102,8 @@ export class ManagedSandbox {
       signal: cleanup ? undefined : this.abort.signal,
     });
   }
-  private fail(phase: SandboxStatus['phase'], message: string): never {
-    this.publish(phase, message);
+  private fail(phase: SandboxStatus['phase'], message: string, managed = false): never {
+    this.publish(phase, message, managed);
     throw new Error(message);
   }
   private async discover(): Promise<void> {
@@ -264,7 +266,8 @@ export class ManagedSandbox {
       if (!Array.isArray(value)) return null;
       return {
         python: value.some(
-          (runtime) => runtime?.language === 'python' && runtime?.version === '3.12.0',
+          (runtime) =>
+            runtime?.language === 'python' && runtime?.version === pistonPackages.python.version,
         ),
       };
     } catch {
@@ -278,7 +281,7 @@ export class ManagedSandbox {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         language: 'python',
-        version: '3.12.0',
+        version: pistonPackages.python.version,
         files: [{ name: 'health.py', content: `print('${HEALTH_MARKER}')` }],
         run_timeout: 3000,
         run_memory_limit: 64 * 1024 ** 2,
@@ -343,7 +346,10 @@ export class ManagedSandbox {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language: 'python', version: '3.12.0' }),
+          body: JSON.stringify({
+            language: pistonPackages.python.name,
+            version: pistonPackages.python.version,
+          }),
         },
         300_000,
       );
@@ -413,11 +419,65 @@ export class ManagedSandbox {
       this.scheduleIdle();
     }
   }
-  async withExecution<T>(operation: () => Promise<T>): Promise<T> {
+  private async prepareLanguage(language: Language): Promise<void> {
+    const { name, version } = pistonPackages[language];
+    const label = languages[language][0];
+    const installed = async () => {
+      const runtimes = await this.json('runtimes');
+      return (
+        Array.isArray(runtimes) &&
+        runtimes.some(
+          (entry) =>
+            entry?.version === version &&
+            (entry.language === language ||
+              (Array.isArray(entry.aliases) && entry.aliases.includes(language))),
+        )
+      );
+    };
+    if (await installed()) return;
+    if (!this.current.managed)
+      this.fail(
+        'unsupported',
+        `Install Piston package ${name} ${version} in your existing sandbox to run ${label} tests.`,
+      );
+    this.publish(
+      'installing',
+      `Downloading ${label} (${name} ${version}). The first run can take several minutes.`,
+      true,
+    );
+    try {
+      await this.json(
+        'packages',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language: name, version }),
+        },
+        600_000,
+      );
+    } catch (error) {
+      if (this.abort.signal.aborted) throw error;
+      this.fail(
+        'error',
+        `Could not install ${name} ${version} for ${label}. Check internet access and Docker disk space, then run tests again.`,
+        true,
+      );
+    }
+    if (!(await installed()))
+      this.fail(
+        'unsupported',
+        `Piston did not list ${label} ${version} after installation. Check the available runtimes and retry.`,
+        true,
+      );
+    this.publish('ready', `${label} ${version} is ready for local execution.`, true);
+  }
+
+  async withExecution<T>(operation: () => Promise<T>, language: Language = 'python'): Promise<T> {
     this.cancelIdle();
     this.leases++;
     try {
       await this.enable();
+      if (language !== 'python') await this.exclusive(() => this.prepareLanguage(language));
       if (this.closed) throw new Error('Sandbox manager is closing');
       return await operation();
     } finally {
@@ -457,7 +517,7 @@ export class ManagedSandbox {
     }
     this.publish(
       'stopped',
-      'App-owned sandbox stopped. Python runtime data and all practice files were kept.',
+      'App-owned sandbox stopped. Installed runtimes and practice files were kept.',
       true,
     );
   }

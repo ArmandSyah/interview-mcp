@@ -1,4 +1,6 @@
+import type { Language } from './languages';
 export type Problem = {
+  languages?: Language[];
   id: string;
   title: string;
   difficulty: 'easy' | 'medium' | 'hard';
@@ -41,6 +43,7 @@ export type ChatItem = {
   timestamp: number;
 };
 export type PracticeSession = {
+  language?: Language;
   problem: Problem;
   attemptId: string;
   code: string;
@@ -169,7 +172,7 @@ export type DesktopAPI = {
   ): Promise<string | null>;
   snapshot(): Promise<Snapshot>;
   reconnect(): Promise<void>;
-  startProblem(id: string): Promise<void>;
+  startProblem(id: string, language?: Language): Promise<void>;
   activateProblem(id: string): Promise<void>;
   saveCode(problemId: string, code: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
