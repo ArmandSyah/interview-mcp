@@ -10,9 +10,17 @@ import type { Model } from '../src/main/providers';
 import { DesignStore } from '../src/main/design-storage';
 import { reviewJSON } from './grading-fixture';
 
+async function configuredReviewStore(root: string) {
+  const store = new LocalStore(root);
+  await store.load();
+  store.state.settings.provider = 'ollama';
+  await store.persist();
+  return store;
+}
+
 it('design AI review locks before checkpoint capture, cancels before inference, and preserves curated reviews', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interview-design-ai-review-'));
-  const store = new LocalStore(root);
+  const store = await configuredReviewStore(root);
   let release!: () => void;
   const waiting = new Promise<void>((resolve) => {
     release = resolve;
@@ -37,7 +45,6 @@ it('design AI review locks before checkpoint capture, cancels before inference, 
   );
   try {
     await service.initialize();
-    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
     await service.startDesign('design-link-aliases');
     const sessionId = service.snapshot().activeDesignSessionId!;
     const draft = emptyDesignDraft();
@@ -90,7 +97,7 @@ it('design AI review locks before checkpoint capture, cancels before inference, 
 
 it('a design AI checkpoint failure prevents inference and permits retry', async () => {
   const root = await mkdtemp(join(tmpdir(), 'interview-design-ai-checkpoint-'));
-  const store = new LocalStore(root);
+  const store = await configuredReviewStore(root);
   const complete = vi.fn<Model['complete']>(async () => ({
     text: reviewJSON('design'),
     calls: [],
@@ -105,7 +112,6 @@ it('a design AI checkpoint failure prevents inference and permits retry', async 
   let checkpoint: ReturnType<typeof vi.spyOn> | undefined;
   try {
     await service.initialize();
-    await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
     await service.startDesign('design-link-aliases');
     checkpoint = vi
       .spyOn(DesignStore.prototype, 'checkpoint')
