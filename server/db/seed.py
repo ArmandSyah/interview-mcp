@@ -123,6 +123,14 @@ def load_problem_files(*, strict: bool = False) -> list[ProblemWrite]:
 
 def seed_problems(*, strict: bool = False) -> None:
     problems = load_problem_files(strict=strict)
+    if strict:
+        from server.distribution.packs import active_manifests
+
+        pack_ids = [problem.id for pack in active_manifests() for problem in pack.coding]
+        repo.sync_problem_catalog(problems, pack_ids)
+        print(f"[seed] {len(problems)}/{len(problems)} problems loaded", file=sys.stderr)
+        return
+
     succeeded = 0
 
     for problem in problems:
@@ -130,13 +138,6 @@ def seed_problems(*, strict: bool = False) -> None:
             repo.upsert_problem(problem)
             succeeded += 1
         except Exception as exc:
-            if strict:
-                raise RuntimeError(f"Failed to load problem {problem['id']}") from exc
             print(f"[seed] failed to upsert {problem.get('id')}: {exc}", file=sys.stderr)
 
     print(f"[seed] {succeeded}/{len(problems)} problems loaded", file=sys.stderr)
-    if strict:
-        from server.distribution.packs import active_manifests
-
-        pack_ids = [problem.id for pack in active_manifests() for problem in pack.coding]
-        repo.hide_removed_problems([problem["id"] for problem in problems] + pack_ids)

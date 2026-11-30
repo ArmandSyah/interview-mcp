@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 from sqlalchemy import select, update
-from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.dialects.sqlite import Insert, insert
 from sqlalchemy.orm import joinedload
 
 from server.core.identity import current_user_id
@@ -31,17 +31,36 @@ class AttemptWithProblem(BaseModel):
     problem_difficulty: str
 
 
+def _problem_upsert(problem: ProblemWrite) -> Insert:
+    statement = insert(Problem)
+    return statement.on_conflict_do_update(
+        index_elements=["id"],
+        set_={
+            **{key: statement.excluded[key] for key in problem if key != "id"},
+            "available": True,
+        },
+    )
+
+
 def upsert_problem(problem_data: ProblemWrite) -> None:
     with get_session() as session:
-        statement = (
-            insert(Problem)
-            .values(**problem_data, available=True)
-            .on_conflict_do_update(
-                index_elements=["id"],
-                set_={**{k: v for k, v in problem_data.items() if k != "id"}, "available": True},
-            )
+        session.connection().execute(
+            _problem_upsert(problem_data), {**problem_data, "available": True}
         )
-        session.execute(statement)
+
+
+def sync_problem_catalog(problems: list[ProblemWrite], pack_ids: list[str]) -> None:
+    """Publish the validated catalog in one transaction and retain installed pack questions."""
+    if not problems:
+        raise ValueError("Cannot publish an empty problem catalog")
+    available_ids = [problem["id"] for problem in problems] + pack_ids
+    with get_session() as session:
+        session.connection().execute(
+            _problem_upsert(problems[0]), [{**problem, "available": True} for problem in problems]
+        )
+        session.execute(
+            update(Problem).where(Problem.id.not_in(available_ids)).values(available=False)
+        )
 
 
 def get_problem(problem_id: str, *, available_only: bool = False) -> ProblemRead | None:
