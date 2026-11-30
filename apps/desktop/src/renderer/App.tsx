@@ -1,3 +1,4 @@
+import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -35,6 +36,7 @@ import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
 import { ActionProvider, useActions } from './actions';
 import { Modal } from './Modal';
+import { matchesQuestionSearch, QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
@@ -71,8 +73,10 @@ function Workbench() {
   const [bootLoading, setBootLoading] = useState(true);
   const loadPending = useRef(false);
   const loadVersion = useRef(0);
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState('all');
+  const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -350,7 +354,7 @@ function Workbench() {
     const text = suggestion ?? message;
     if (!text.trim() || snapshot?.busy) return;
     await action(async () => {
-      setMessage((current) => (current === text ? '' : current));
+      if (suggestion === undefined) setMessage((current) => (current === text ? '' : current));
       try {
         await window.interview.chat(text);
       } catch (error) {
@@ -363,7 +367,10 @@ function Workbench() {
     const handle = event.currentTarget;
     const pointerId = event.pointerId;
     handle.setPointerCapture(pointerId);
-    const initial = target === 'chat' ? chatWidth : bottomHeight;
+    const initial =
+      target === 'chat'
+        ? (handle.nextElementSibling?.getBoundingClientRect().width ?? chatWidth)
+        : bottomHeight;
     const x = event.clientX;
     const y = event.clientY;
     const move = (next: PointerEvent) => {
@@ -435,14 +442,13 @@ function Workbench() {
   const filtered = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
-      `${problem.title} ${problem.tags.join(' ')} ${problem.pattern_tags.join(' ')} ${problem.id}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+      matchesQuestionSearch(problem, query),
   );
   const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
-    void action(async () => {
+    action(async () => {
       await window.interview.startProblem(id);
+      setShowQuestion(true);
       setTab(view);
     });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
@@ -543,7 +549,32 @@ function Workbench() {
             <Settings2 size={22} />
           </button>
         </nav>
-        <aside className="sidebar">
+        <aside
+          className={`sidebar${active && tab === 'solution' && showQuestion ? ' reading-question' : ''}`}
+        >
+          <div className="question-navigation">
+            <button className="secondary" disabled={busy} onClick={() => setCatalogOpen(true)}>
+              <BookOpen size={15} /> Browse questions
+            </button>
+            {active && tab === 'solution' && (
+              <button
+                className="question-toggle"
+                aria-expanded={showQuestion}
+                aria-controls="current-question"
+                onClick={() => setShowQuestion(!showQuestion)}
+              >
+                {showQuestion ? 'Hide question' : 'Show question'}
+              </button>
+            )}
+          </div>
+          {active && tab === 'solution' && (
+            <div id="current-question" className="question-reader" hidden={!showQuestion}>
+              <QuestionDocument
+                key={`${snapshot.workspaceId}/${active.attemptId}`}
+                session={active}
+              />
+            </div>
+          )}
           <div className="section-heading">
             <span>{sidebar === 'problems' ? 'PROBLEM EXPLORER' : 'YOUR WORKSPACE'}</span>
             <span className="count">
@@ -742,19 +773,7 @@ function Workbench() {
                     onSave={() => void flush().catch(() => {})}
                   />
                 ) : (
-                  <article className="problem-description">
-                    <div className="description-meta">
-                      <span className={`difficulty ${active.problem.difficulty}`}>
-                        {active.problem.difficulty}
-                      </span>
-                      {active.problem.tags.map((tag) => (
-                        <span className="tag" key={tag}>
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <Markdown text={active.description} />
-                  </article>
+                  <QuestionDocument session={active} />
                 )}
               </div>
             </>
@@ -819,7 +838,17 @@ function Workbench() {
               {bottomTab === 'progress' ? (
                 <Markdown text={snapshot.progress || 'Your attempts will appear here.'} />
               ) : (
-                <TestResults session={active} busy={snapshot.busy} />
+                <TestResults
+                  session={active}
+                  busy={busy}
+                  discussFailure={
+                    connected &&
+                    (snapshot.settings.provider === 'ollama' ||
+                      (snapshot.settings.provider === 'anthropic' && snapshot.settings.hasApiKey))
+                      ? () => void send(undefined, DISCUSS_FAILED_CASE)
+                      : undefined
+                  }
+                />
               )}
             </div>
           </section>
@@ -1036,6 +1065,18 @@ function Workbench() {
         </div>
       </footer>
       {queueDialog}
+      {catalogOpen && (
+        <QuestionCatalog
+          key={snapshot.workspaceId}
+          snapshot={snapshot}
+          busy={busy}
+          error={currentError || ''}
+          onClose={() => setCatalogOpen(false)}
+          onSelect={async (id) => {
+            if (await openCodingProblem(id, 'solution')) setCatalogOpen(false);
+          }}
+        />
+      )}
       {settingsOpen && (
         <SettingsDialog
           settings={snapshot.settings}
@@ -1095,6 +1136,24 @@ export function ChatMessage({ item }: { item: ChatItem }) {
   );
 }
 
+function QuestionDocument({ session }: { session: PracticeSession }) {
+  return (
+    <article className="problem-description" tabIndex={0} aria-label={session.problem.title}>
+      <div className="description-meta">
+        <span className={`difficulty ${session.problem.difficulty}`}>
+          {session.problem.difficulty}
+        </span>
+        {session.problem.tags.map((tag) => (
+          <span className="tag" key={tag}>
+            {tag}
+          </span>
+        ))}
+      </div>
+      <Markdown text={session.description} />
+    </article>
+  );
+}
+
 function savedTestReport(session?: PracticeSession) {
   if (session?.result == null) return null;
   try {
@@ -1104,7 +1163,15 @@ function savedTestReport(session?: PracticeSession) {
   }
 }
 
-function TestResults({ session, busy }: { session?: PracticeSession; busy: boolean }) {
+function TestResults({
+  session,
+  busy,
+  discussFailure,
+}: {
+  session?: PracticeSession;
+  busy: boolean;
+  discussFailure?: () => void;
+}) {
   const result = savedTestReport(session);
   if (session?.result != null && !result)
     return <p role="alert">Cannot display the saved test report. Run tests again.</p>;
@@ -1123,6 +1190,18 @@ function TestResults({ session, busy }: { session?: PracticeSession; busy: boole
           {result.all_passed ? <Check size={14} /> : <X size={14} />}
           {result.tests_passed} of {result.tests_total} tests passed
         </span>
+        {discussFailure &&
+          session?.resultStale === false &&
+          result.tests_passed < result.tests_total && (
+            <button
+              type="button"
+              className="secondary small"
+              disabled={busy}
+              onClick={discussFailure}
+            >
+              Discuss failed case
+            </button>
+          )}
         {session?.submitted && <span className="completed-badge">Attempt completed</span>}
         {session?.resultStale && (
           <span className="stale-badge">Results are for an older draft</span>

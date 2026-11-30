@@ -10,12 +10,22 @@
   "secondary_skills": ["Recurrence design", "Base cases", "Space optimization"],
   "interview_signal": "Candidate can model a local compatibility rule without using a greedy choice.",
   "expected_time_minutes": 30,
-  "description_md": "A compliance team has inspections in a fixed order. Each inspection is [grant_value, cooldown]. If the team accepts inspection i, it earns grant_value but must skip the next cooldown inspections. Return the maximum total grant value the team can earn.",
+  "description_md": "The list `inspections` gives inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available. Skipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
   "examples": [
     {
       "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",
       "output": "14",
       "explanation": "Accepting inspections 0 and 2 earns 14 while respecting cooldowns."
+    },
+    {
+      "input": "inspections=[[12,9],[6,1],[5,0]]",
+      "output": "12",
+      "explanation": "Accepting the first inspection earns 12 and excludes both later entries. Skipping the first allows a grant of 6 or 5."
+    },
+    {
+      "input": "inspections=[[8,2],[9,3],[7,0],[7,0]]",
+      "output": "15",
+      "explanation": "Take indices 0 and 3 for 8 + 7. Taking index 0 excludes indices 1 and 2. The two final grants alone total 14."
     }
   ],
   "constraints": [
@@ -36,7 +46,9 @@
       {"input": [[[10, 1], [1, 0], [10, 0]]], "expected": 20},
       {"input": [[[7, 3], [6, 0], [6, 0], [6, 0]]], "expected": 18},
       {"input": [[[4, 0], [5, 1], [6, 0], [1, 0]]], "expected": 11},
-      {"input": [[[8, 2], [9, 3], [7, 0], [7, 0]]], "expected": 22}
+      {"input": [[[8, 2], [9, 3], [7, 0], [7, 0]]], "expected": 15},
+      {"input": [[[12, 9], [6, 1], [5, 0]]], "expected": 12},
+      {"input": [[[1000000000, 0], [1000000000, 0], [1000000000, 0]]], "expected": 3000000000}
     ]
   },
   "canonical_solution_md": "Use dynamic programming over completed suffixes or prefixes. At each inspection, compare skipping it with accepting it and continuing after the blocked cooldown range. The state stores the best value available from a position after all earlier choices have been resolved. This avoids greedy mistakes because a smaller current grant may allow a better later combination.",

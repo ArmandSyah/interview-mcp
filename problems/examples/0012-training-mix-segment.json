@@ -10,12 +10,22 @@
   "secondary_skills": ["Hash-map counting", "Invariant maintenance", "Pointer movement"],
   "interview_signal": "Candidate can repair a moving window without recomputing frequency counts from scratch.",
   "expected_time_minutes": 25,
-  "description_md": "A training platform records lesson categories in the order a learner completes them. A segment is balanced if no category appears more than max_per_category times inside that contiguous segment. Return the length of the longest balanced segment.",
+  "description_md": "The list `lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
   "examples": [
     {
       "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
       "output": "4",
       "explanation": "The segment [\"api\", \"sql\", \"sql\", \"testing\"] is balanced and has length 4."
+    },
+    {
+      "input": "lessons=[\"a\",\"b\",\"b\",\"c\"], max_per_category=1",
+      "output": "2",
+      "explanation": "Both [\"a\",\"b\"] and [\"b\",\"c\"] contain two consecutive lessons with distinct categories. Choosing [\"a\",\"b\",\"c\"] would skip a lesson."
+    },
+    {
+      "input": "lessons=[\"x\",\"x\",\"y\",\"x\",\"y\",\"y\"], max_per_category=2",
+      "output": "4",
+      "explanation": "The middle four lessons contain two of each category. The first five contain three x entries. The last five contain three y entries."
     }
   ],
   "constraints": [
@@ -33,8 +43,9 @@
       {"input": [["a", "b", "c"], 1], "expected": 3},
       {"input": [["a", "a", "a"], 1], "expected": 1},
       {"input": [["a", "b", "a", "c", "a", "d"], 2], "expected": 5},
-      {"input": [["x", "x", "y", "x", "y", "y"], 2], "expected": 5},
-      {"input": [["a", "b", "b", "a", "b", "c", "b"], 2], "expected": 5}
+      {"input": [["x", "x", "y", "x", "y", "y"], 2], "expected": 4},
+      {"input": [["a", "b", "b", "a", "b", "c", "b"], 2], "expected": 4},
+      {"input": [["a", "b", "b", "c"], 1], "expected": 2}
     ]
   },
   "canonical_solution_md": "Move a right boundary across the lesson list while keeping counts for the active segment. If adding a lesson makes its category exceed the allowed count, move the left boundary forward and decrement counts until the active segment is balanced again. After each repair, measure the current segment length. Each boundary moves forward at most once, so the scan is linear.",

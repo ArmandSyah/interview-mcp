@@ -13,7 +13,8 @@ import type {
   ReflectionDraft,
   ReflectionInput,
 } from '../shared/practice';
-import { runAgent, DESIGN_COACH_PROMPT } from './agent';
+import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
+import { DISCUSS_FAILED_CASE } from '../shared/coach';
 import { DesignStore, designDigest } from './design-storage';
 import {
   emptyDesignDraft,
@@ -74,6 +75,30 @@ export const reflectionDraftSchema = z
     self_rating: z.enum(['needs_work', 'with_effort', 'recalled']),
   })
   .strict();
+
+function coachTestEvidence(session: PracticeSession): string {
+  if (session.result == null) return 'Not run';
+  try {
+    const report = parseTestReport(session.result, session.attemptId, session.problem.id);
+    const counts = `${report.tests_passed}/${report.tests_total} passed`;
+    if (session.resultStale !== false)
+      return `${counts} (draft match unconfirmed). Run tests on the current draft before diagnosing a failure.`;
+    const source =
+      report.execution_source === 'local_report' ? ' (local report, not server verified)' : '';
+    const summary = counts + source;
+    const failure = report.tests.find((item) => !item.passed);
+    if (!failure) return summary;
+    const label = `Case ${failure.index + 1}: ${failure.error ? 'execution error' : 'wrong answer'}`;
+    const values = failure.error
+      ? { input: failure.input }
+      : { input: failure.input, expected: failure.expected, actual: failure.actual };
+    const encoded = JSON.stringify(values);
+    // Omit oversized examples as a whole to avoid presenting a partial value as evidence.
+    return `${summary}\n${label}. ${encoded.length <= 1500 ? encoded : 'Case values omitted for size.'}`;
+  } catch {
+    return 'Saved report is invalid. Run tests again.';
+  }
+}
 
 export class WorkbenchService {
   private apiKey = '';
@@ -1288,19 +1313,10 @@ export class WorkbenchService {
     this.agentId = randomUUID();
     this.publish();
     try {
-      let lastTests = 'Not run';
-      if (!design && session?.result != null) {
-        try {
-          const report = parseTestReport(session.result, session.attemptId, session.problem.id);
-          lastTests = `${report.tests_passed}/${report.tests_total} passed${session.resultStale ? ' (older draft)' : ''}`;
-        } catch {
-          lastTests = 'Saved report is invalid. Run tests again.';
-        }
-      }
       const context = design
         ? `Pinned system-design brief:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
-          ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nSaved editor draft:\n${code}\nLast tests: ${lastTests}`
+          ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nSaved editor draft:\n${code}\nHighest hint level used: ${session.hintDepth}/3\nLast tests: ${coachTestEvidence(session)}`
           : 'No selected problem. You may browse the catalog and suggest a problem; the user opens it from the sidebar.';
       const model =
         this.modelFactory?.(settings, this.apiKey) ??
@@ -1308,6 +1324,11 @@ export class WorkbenchService {
           ? new AnthropicModel(this.apiKey, settings.model)
           : new OllamaModel(settings.ollamaUrl, settings.model));
       await this.store.persist();
+      if (!design && session && text === DISCUSS_FAILED_CASE) {
+        const reply = await discussFailedCase(model, context, this.agent.signal);
+        record({ id: randomUUID(), role: 'assistant', text: reply, timestamp: Date.now() });
+        return;
+      }
       await runAgent({
         model,
         tools: this.mcp.tools.filter((tool) =>
