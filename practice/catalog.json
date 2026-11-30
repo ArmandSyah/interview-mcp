@@ -1,0 +1,784 @@
+[
+  {
+    "id": "0011-conveyor-permit-route",
+    "title": "Conveyor Permit Route",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "bfs",
+      "expanded-state",
+      "resource-state"
+    ],
+    "description": "A warehouse has `station_count` stations numbered from 0 through `station_count - 1`. You begin at `start` with `permits` permits.\n\nEach entry in `links` is a one-way link [source, destination, change]. Crossing a link takes one step. Add its change to your permit count. If the result is negative, you cannot cross. If the result exceeds `permit_cap`, keep only `permit_cap` permits. You may revisit stations and reuse links. Apply the change on every crossing.\n\nReturn the fewest steps needed to reach `target`. Return 0 if you already start there. Return -1 if no permitted route reaches it.",
+    "constraints": [
+      "1 <= station_count <= 100000",
+      "0 <= len(links) <= 200000",
+      "0 <= start, target < station_count",
+      "0 <= permits <= permit_cap <= 20",
+      "Each link is [from, to, permit_delta] with valid station indices.",
+      "-permit_cap <= permit_delta <= permit_cap for every link."
+    ],
+    "examples": [
+      {
+        "input": "station_count=4, links=[[0,1,-1],[0,2,0],[2,1,1],[1,3,-1]], start=0, target=3, permits=1, permit_cap=2",
+        "output": "3",
+        "explanation": "Follow 0 → 2 → 1 → 3. Your permit counts after those steps are 1, 2, and 1. The shorter route through 0 → 1 leaves no permit for the last link."
+      },
+      {
+        "input": "station_count=3, links=[[0,1,1],[1,0,0],[0,2,-2]], start=0, target=2, permits=0, permit_cap=2",
+        "output": "5",
+        "explanation": "Follow 0 → 1 → 0 twice to collect two permits. Crossing from 0 to 2 spends both permits on the fifth step."
+      },
+      {
+        "input": "station_count=5, links=[[0,1,2],[1,2,2],[2,3,-2],[3,4,-1]], start=0, target=4, permits=0, permit_cap=2",
+        "output": "-1",
+        "explanation": "The first two crossings leave two permits because of the cap. The third spends both. The final crossing needs one more permit."
+      }
+    ],
+    "entrypoint": "fewest_conveyor_steps",
+    "params": [
+      {
+        "name": "station_count",
+        "type": "int"
+      },
+      {
+        "name": "links",
+        "type": "list[list[int]]"
+      },
+      {
+        "name": "start",
+        "type": "int"
+      },
+      {
+        "name": "target",
+        "type": "int"
+      },
+      {
+        "name": "permits",
+        "type": "int"
+      },
+      {
+        "name": "permit_cap",
+        "type": "int"
+      }
+    ],
+    "returns": "int",
+    "starters": {
+      "python": "def fewest_conveyor_steps(station_count: int, links: list[list[int]], start: int, target: int, permits: int, permit_cap: int) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> fewest_conveyor_steps(\n    ...     4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2\n    ... )\n    3\n    \"\"\"\n    pass\n",
+      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// fewest_conveyor_steps(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, -1}, std::vector<long long>{0, 2, 0}, std::vector<long long>{2, 1, 1}, std::vector<long long>{1, 3, -1}}, 0, 3, 1, 2) returns 3.\nlong long fewest_conveyor_steps(long long station_count, std::vector<std::vector<long long>> links, long long start, long long target, long long permits, long long permit_cap) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+      "go": "// fewest_conveyor_steps(4, [][]int{[]int{0, 1, -1}, []int{0, 2, 0}, []int{2, 1, 1}, []int{1, 3, -1}}, 0, 3, 1, 2) returns 3.\nfunc fewest_conveyor_steps(station_count int, links [][]int, start int, target int, permits int, permit_cap int) int {\n    panic(\"Implement this function\")\n}\n",
+      "java": "class Solution {\n    // fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L) returns 3.\n    public static long fewest_conveyor_steps(long station_count, long[][] links, long start, long target, long permits, long permit_cap) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+      "csharp": "class Solution {\n    // fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L) returns 3.\n    public static long fewest_conveyor_steps(long station_count, long[][] links, long start, long target, long permits, long permit_cap) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+      "rust": "// fewest_conveyor_steps(4, vec![vec![0, 1, -1], vec![0, 2, 0], vec![2, 1, 1], vec![1, 3, -1]], 0, 3, 1, 2) returns 3.\nfn fewest_conveyor_steps(station_count: i64, links: Vec<Vec<i64>>, start: i64, target: i64, permits: i64, permit_cap: i64) -> i64 {\n    todo!()\n}\n",
+      "javascript": "// fewest_conveyor_steps(4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2) returns 3.\nfunction fewest_conveyor_steps(station_count, links, start, target, permits, permit_cap) {\n    throw new Error(\"Implement this function\");\n}\n",
+      "typescript": "// fewest_conveyor_steps(4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2) returns 3.\nfunction fewest_conveyor_steps(station_count: number, links: number[][], start: number, target: number, permits: number, permit_cap: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    },
+    "cases": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              -1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              1,
+              3,
+              -1
+            ]
+          ],
+          0,
+          3,
+          1,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              -2
+            ]
+          ],
+          0,
+          2,
+          0,
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              -2
+            ],
+            [
+              3,
+              4,
+              -1
+            ]
+          ],
+          0,
+          4,
+          0,
+          2
+        ],
+        "expected": -1
+      }
+    ],
+    "programs": {
+      "cpp": [
+        "",
+        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = fewest_conveyor_steps(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, -1}, std::vector<long long>{0, 2, 0}, std::vector<long long>{2, 1, 1}, std::vector<long long>{1, 3, -1}}, 0, 3, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = fewest_conveyor_steps(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 1}, std::vector<long long>{1, 0, 0}, std::vector<long long>{0, 2, -2}}, 0, 2, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = fewest_conveyor_steps(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 2}, std::vector<long long>{1, 2, 2}, std::vector<long long>{2, 3, -2}, std::vector<long long>{3, 4, -1}}, 0, 4, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      ],
+      "go": [
+        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+        "\nfunc main() {\n    {\n        result := fewest_conveyor_steps(4, [][]int{[]int{0, 1, -1}, []int{0, 2, 0}, []int{2, 1, 1}, []int{1, 3, -1}}, 0, 3, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := fewest_conveyor_steps(3, [][]int{[]int{0, 1, 1}, []int{1, 0, 0}, []int{0, 2, -2}}, 0, 2, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := fewest_conveyor_steps(5, [][]int{[]int{0, 1, 2}, []int{1, 2, 2}, []int{2, 3, -2}, []int{3, 4, -1}}, 0, 4, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      ],
+      "java": [
+        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 0L, 0L}, new long[]{0L, 2L, -2L}}, 0L, 2L, 0L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(5L, new long[][]{new long[]{0L, 1L, 2L}, new long[]{1L, 2L, 2L}, new long[]{2L, 3L, -2L}, new long[]{3L, 4L, -1L}}, 0L, 4L, 0L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+        "\n"
+      ],
+      "csharp": [
+        "",
+        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (array == null) {\n            return value.ToString();\n        }\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.fewest_conveyor_steps(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 0L, 0L}, new long[]{0L, 2L, -2L}}, 0L, 2L, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.fewest_conveyor_steps(5L, new long[][]{new long[]{0L, 1L, 2L}, new long[]{1L, 2L, 2L}, new long[]{2L, 3L, -2L}, new long[]{3L, 4L, -1L}}, 0L, 4L, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      ],
+      "rust": [
+        "",
+        "\nfn main() {\n    { let result = fewest_conveyor_steps(4, vec![vec![0, 1, -1], vec![0, 2, 0], vec![2, 1, 1], vec![1, 3, -1]], 0, 3, 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = fewest_conveyor_steps(3, vec![vec![0, 1, 1], vec![1, 0, 0], vec![0, 2, -2]], 0, 2, 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = fewest_conveyor_steps(5, vec![vec![0, 1, 2], vec![1, 2, 2], vec![2, 3, -2], vec![3, 4, -1]], 0, 4, 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      ]
+    },
+    "hints": [
+      "Think about whether being at a station is enough information to know what moves are still possible.",
+      "The same station can be more useful when reached with more permits available.",
+      "Use a shortest-path search over station and permit count together, and ignore transitions that would make permits negative."
+    ],
+    "followups": [
+      "How would the approach change if conveyors had different traversal times?",
+      "How would you reconstruct the actual route instead of only the step count?",
+      "What changes if permit restoration only happens once per station?"
+    ]
+  },
+  {
+    "id": "0012-training-mix-segment",
+    "title": "Training Mix Segment",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-map",
+      "sliding-window",
+      "frequency-map"
+    ],
+    "description": "The list `lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
+    "constraints": [
+      "0 <= len(lessons) <= 100000",
+      "1 <= max_per_category <= 100000",
+      "Each lesson category is a non-empty string."
+    ],
+    "examples": [
+      {
+        "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
+        "output": "4",
+        "explanation": "The segment [\"api\", \"sql\", \"sql\", \"testing\"] is balanced and has length 4."
+      },
+      {
+        "input": "lessons=[\"a\",\"b\",\"b\",\"c\"], max_per_category=1",
+        "output": "2",
+        "explanation": "Both [\"a\",\"b\"] and [\"b\",\"c\"] contain two consecutive lessons with distinct categories. Choosing [\"a\",\"b\",\"c\"] would skip a lesson."
+      },
+      {
+        "input": "lessons=[\"x\",\"x\",\"y\",\"x\",\"y\",\"y\"], max_per_category=2",
+        "output": "4",
+        "explanation": "The middle four lessons contain two of each category. The first five contain three x entries. The last five contain three y entries."
+      }
+    ],
+    "entrypoint": "longest_balanced_training_segment",
+    "params": [
+      {
+        "name": "lessons",
+        "type": "list[str]"
+      },
+      {
+        "name": "max_per_category",
+        "type": "int"
+      }
+    ],
+    "returns": "int",
+    "starters": {
+      "python": "def longest_balanced_training_segment(lessons: list[str], max_per_category: int) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2)\n    4\n    \"\"\"\n    pass\n",
+      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2) returns 4.\nlong long longest_balanced_training_segment(std::vector<std::string> lessons, long long max_per_category) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+      "go": "// longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2) returns 4.\nfunc longest_balanced_training_segment(lessons []string, max_per_category int) int {\n    panic(\"Implement this function\")\n}\n",
+      "java": "class Solution {\n    // longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L) returns 4.\n    public static long longest_balanced_training_segment(String[] lessons, long max_per_category) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+      "csharp": "class Solution {\n    // longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L) returns 4.\n    public static long longest_balanced_training_segment(string[] lessons, long max_per_category) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+      "rust": "// longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2) returns 4.\nfn longest_balanced_training_segment(lessons: Vec<String>, max_per_category: i64) -> i64 {\n    todo!()\n}\n",
+      "javascript": "// longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2) returns 4.\nfunction longest_balanced_training_segment(lessons, max_per_category) {\n    throw new Error(\"Implement this function\");\n}\n",
+      "typescript": "// longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2) returns 4.\nfunction longest_balanced_training_segment(lessons: string[], max_per_category: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    },
+    "cases": [
+      {
+        "input": [
+          [
+            "sql",
+            "api",
+            "sql",
+            "sql",
+            "testing"
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "x",
+            "x",
+            "y",
+            "x",
+            "y",
+            "y"
+          ],
+          2
+        ],
+        "expected": 4
+      }
+    ],
+    "programs": {
+      "cpp": [
+        "",
+        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"a\", \"b\", \"b\", \"c\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      ],
+      "go": [
+        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+        "\nfunc main() {\n    {\n        result := longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"a\", \"b\", \"b\", \"c\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      ],
+      "java": [
+        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"a\", \"b\", \"b\", \"c\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+        "\n"
+      ],
+      "csharp": [
+        "",
+        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (array == null) {\n            return value.ToString();\n        }\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"a\", \"b\", \"b\", \"c\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      ],
+      "rust": [
+        "",
+        "\nfn main() {\n    { let result = longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"x\"), String::from(\"x\"), String::from(\"y\"), String::from(\"x\"), String::from(\"y\"), String::from(\"y\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      ]
+    },
+    "hints": [
+      "Think about a current contiguous segment that can grow and then be repaired.",
+      "A count table tells you exactly when the newest lesson makes the segment invalid.",
+      "Only move the left boundary until the overrepresented category is allowed again."
+    ],
+    "followups": [
+      "How would this change if each category had a different maximum?",
+      "How would you process lessons as a stream?",
+      "What extra state would late-arriving lesson events require?"
+    ]
+  },
+  {
+    "id": "0013-signal-triage-board",
+    "title": "Signal Triage Board",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "array",
+      "top-k",
+      "streaming"
+    ],
+    "description": "Each entry in `signals` is [severity, timestamp, signal_id]. Each ID identifies one signal. Rank signals by decreasing severity. For equal severity, an earlier timestamp ranks first. For equal severity and timestamp, the smaller ID ranks first.\n\nReturn the first `k` IDs in this order. If fewer than `k` signals exist, return all their IDs in ranked order. Return an empty list if `k` is zero or the input is empty.",
+    "constraints": [
+      "0 <= len(signals) <= 100000",
+      "0 <= k <= 100000",
+      "Each signal_id is unique.",
+      "severity, timestamp, and signal_id are integers."
+    ],
+    "examples": [
+      {
+        "input": "signals=[[5,10,8],[7,12,3],[7,9,4]], k=2",
+        "output": "[4, 3]",
+        "explanation": "The two severity 7 signals rank first, and timestamp 9 comes before timestamp 12."
+      },
+      {
+        "input": "signals=[[-1,5,9],[-3,0,7],[-1,5,2]], k=5",
+        "output": "[2, 9, 7]",
+        "explanation": "There are only three signals. IDs 2 and 9 share the highest severity and the same timestamp. ID 2 comes first."
+      }
+    ],
+    "entrypoint": "top_triage_signals",
+    "params": [
+      {
+        "name": "signals",
+        "type": "list[list[int]]"
+      },
+      {
+        "name": "k",
+        "type": "int"
+      }
+    ],
+    "returns": "list[int]",
+    "starters": {
+      "python": "def top_triage_signals(signals: list[list[int]], k: int) -> list[int]:\n    \"\"\"Example call and expected return.\n\n    >>> top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2)\n    [4, 3]\n    \"\"\"\n    pass\n",
+      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2) returns [4, 3].\nstd::vector<long long> top_triage_signals(std::vector<std::vector<long long>> signals, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+      "go": "// top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2) returns [4, 3].\nfunc top_triage_signals(signals [][]int, k int) []int {\n    panic(\"Implement this function\")\n}\n",
+      "java": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+      "csharp": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+      "rust": "// top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2) returns [4, 3].\nfn top_triage_signals(signals: Vec<Vec<i64>>, k: i64) -> Vec<i64> {\n    todo!()\n}\n",
+      "javascript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+      "typescript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals: number[][], k: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+    },
+    "cases": [
+      {
+        "input": [
+          [
+            [
+              5,
+              10,
+              8
+            ],
+            [
+              7,
+              12,
+              3
+            ],
+            [
+              7,
+              9,
+              4
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              -1,
+              5,
+              9
+            ],
+            [
+              -3,
+              0,
+              7
+            ],
+            [
+              -1,
+              5,
+              2
+            ]
+          ],
+          5
+        ],
+        "expected": [
+          2,
+          9,
+          7
+        ]
+      }
+    ],
+    "programs": {
+      "cpp": [
+        "",
+        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{-1, 5, 9}, std::vector<long long>{-3, 0, 7}, std::vector<long long>{-1, 5, 2}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      ],
+      "go": [
+        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+        "\nfunc main() {\n    {\n        result := top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{-1, 5, 9}, []int{-3, 0, 7}, []int{-1, 5, 2}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      ],
+      "java": [
+        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+        "\n"
+      ],
+      "csharp": [
+        "",
+        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (array == null) {\n            return value.ToString();\n        }\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      ],
+      "rust": [
+        "",
+        "\nfn main() {\n    { let result = top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![-1, 5, 9], vec![-3, 0, 7], vec![-1, 5, 2]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      ]
+    },
+    "hints": [
+      "Only the best k signals need to survive the full scan.",
+      "The tie-breakers need to be part of the ranking before anything is discarded.",
+      "Keep a bounded structure whose easiest item to remove is the weakest currently kept signal."
+    ],
+    "followups": [
+      "How would you support score updates for an existing signal_id?",
+      "What changes if k is much smaller than the stream size?",
+      "How would you return the top k after every prefix of the stream?"
+    ]
+  },
+  {
+    "id": "0014-inspection-grant-plan",
+    "title": "Inspection Grant Plan",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "dynamic-programming",
+      "prefix-dp",
+      "planning"
+    ],
+    "description": "The list `inspections` gives inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available. Skipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
+    "constraints": [
+      "0 <= len(inspections) <= 100000",
+      "Each inspection is [grant_value, cooldown].",
+      "0 <= grant_value <= 1000000000",
+      "0 <= cooldown <= 100000"
+    ],
+    "examples": [
+      {
+        "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",
+        "output": "14",
+        "explanation": "Accepting inspections 0 and 2 earns 14 while respecting cooldowns."
+      },
+      {
+        "input": "inspections=[[12,9],[6,1],[5,0]]",
+        "output": "12",
+        "explanation": "Accepting the first inspection earns 12 and excludes both later entries. Skipping the first allows a grant of 6 or 5."
+      },
+      {
+        "input": "inspections=[[8,2],[9,3],[7,0],[7,0]]",
+        "output": "15",
+        "explanation": "Take indices 0 and 3 for 8 + 7. Taking index 0 excludes indices 1 and 2. The two final grants alone total 14."
+      }
+    ],
+    "entrypoint": "max_inspection_grants",
+    "params": [
+      {
+        "name": "inspections",
+        "type": "list[list[int]]"
+      }
+    ],
+    "returns": "int",
+    "starters": {
+      "python": "def max_inspection_grants(inspections: list[list[int]]) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]])\n    14\n    \"\"\"\n    pass\n",
+      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}}) returns 14.\nlong long max_inspection_grants(std::vector<std::vector<long long>> inspections) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+      "go": "// max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}}) returns 14.\nfunc max_inspection_grants(inspections [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+      "java": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+      "csharp": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+      "rust": "// max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]) returns 14.\nfn max_inspection_grants(inspections: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+      "javascript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections) {\n    throw new Error(\"Implement this function\");\n}\n",
+      "typescript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    },
+    "cases": [
+      {
+        "input": [
+          [
+            [
+              6,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          [
+            [
+              12,
+              9
+            ],
+            [
+              6,
+              1
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            [
+              8,
+              2
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              7,
+              0
+            ],
+            [
+              7,
+              0
+            ]
+          ]
+        ],
+        "expected": 15
+      }
+    ],
+    "programs": {
+      "cpp": [
+        "",
+        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{12, 9}, std::vector<long long>{6, 1}, std::vector<long long>{5, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{8, 2}, std::vector<long long>{9, 3}, std::vector<long long>{7, 0}, std::vector<long long>{7, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      ],
+      "go": [
+        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+        "\nfunc main() {\n    {\n        result := max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{12, 9}, []int{6, 1}, []int{5, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{8, 2}, []int{9, 3}, []int{7, 0}, []int{7, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      ],
+      "java": [
+        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+        "\n"
+      ],
+      "csharp": [
+        "",
+        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (array == null) {\n            return value.ToString();\n        }\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      ],
+      "rust": [
+        "",
+        "\nfn main() {\n    { let result = max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![12, 9], vec![6, 1], vec![5, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![8, 2], vec![9, 3], vec![7, 0], vec![7, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      ]
+    },
+    "hints": [
+      "A large grant can block several later inspections, so local value alone is not enough.",
+      "Think about the best total available starting from each position in the order.",
+      "At each inspection, compare skipping it with taking it plus the best compatible future total."
+    ],
+    "followups": [
+      "How would you recover which inspections were accepted?",
+      "What changes if cooldowns are measured by calendar date instead of index count?",
+      "How would negative grant values affect the recurrence?"
+    ]
+  },
+  {
+    "id": "0015-delivery-hold-clusters",
+    "title": "Delivery Hold Clusters",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sorting",
+      "intervals",
+      "interval-merge",
+      "gap-threshold"
+    ],
+    "description": "A logistics system records delivery holds as [start_day, end_day] ranges. Each range includes its start and end days.\n\nTwo holds are in the same cluster if their ranges have overlap. For holds without overlap, the gap is the distance from end_day of one hold to start_day of the subsequent hold. If the gap is at most grace_days, the holds are in the same cluster. If two clusters contain the same hold, they are one cluster.\n\nReturn a range for each cluster. Use the minimum start day and the maximum end day of the holds in the cluster. Put each cluster after clusters with smaller start_day values.",
+    "constraints": [
+      "0 <= len(holds) <= 100000",
+      "Each hold is [start_day, end_day] with start_day <= end_day.",
+      "0 <= grace_days <= 1000000000",
+      "Two holds without overlap are [a, b] and [c, d], with b < c. Their gap is c - b."
+    ],
+    "examples": [
+      {
+        "input": "holds=[[1,3],[5,6],[11,12]], grace_days=2",
+        "output": "[[1,6],[11,12]]",
+        "explanation": "The gap from day 3 to day 5 is 2 days. The first two holds are in one cluster."
+      },
+      {
+        "input": "holds=[[9,9],[1,8],[3,4],[11,11]], grace_days=1",
+        "output": "[[1, 9], [11, 11]]",
+        "explanation": "The range [1,8] contains [3,4]. Its end stays at 8. The gap to day 9 is 1, and the gap from day 9 to day 11 is 2."
+      },
+      {
+        "input": "holds=[], grace_days=3",
+        "output": "[]",
+        "explanation": "With no holds, there are no clusters to return."
+      }
+    ],
+    "entrypoint": "merge_delivery_holds",
+    "params": [
+      {
+        "name": "holds",
+        "type": "list[list[int]]"
+      },
+      {
+        "name": "grace_days",
+        "type": "int"
+      }
+    ],
+    "returns": "list[list[int]]",
+    "starters": {
+      "python": "def merge_delivery_holds(holds: list[list[int]], grace_days: int) -> list[list[int]]:\n    \"\"\"Example call and expected return.\n\n    >>> merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2)\n    [[1, 6], [11, 12]]\n    \"\"\"\n    pass\n",
+      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2) returns [[1, 6], [11, 12]].\nstd::vector<std::vector<long long>> merge_delivery_holds(std::vector<std::vector<long long>> holds, long long grace_days) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+      "go": "// merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2) returns [[1, 6], [11, 12]].\nfunc merge_delivery_holds(holds [][]int, grace_days int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+      "java": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+      "csharp": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+      "rust": "// merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2) returns [[1, 6], [11, 12]].\nfn merge_delivery_holds(holds: Vec<Vec<i64>>, grace_days: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+      "javascript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds, grace_days) {\n    throw new Error(\"Implement this function\");\n}\n",
+      "typescript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds: number[][], grace_days: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+    },
+    "cases": [
+      {
+        "input": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              11,
+              12
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            6
+          ],
+          [
+            11,
+            12
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              9,
+              9
+            ],
+            [
+              1,
+              8
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              11,
+              11
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          [
+            1,
+            9
+          ],
+          [
+            11,
+            11
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": []
+      }
+    ],
+    "programs": {
+      "cpp": [
+        "",
+        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{9, 9}, std::vector<long long>{1, 8}, std::vector<long long>{3, 4}, std::vector<long long>{11, 11}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      ],
+      "go": [
+        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+        "\nfunc main() {\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{9, 9}, []int{1, 8}, []int{3, 4}, []int{11, 11}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      ],
+      "java": [
+        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+        "\n"
+      ],
+      "csharp": [
+        "",
+        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (array == null) {\n            return value.ToString();\n        }\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      ],
+      "rust": [
+        "",
+        "\nfn main() {\n    { let result = merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![9, 9], vec![1, 8], vec![3, 4], vec![11, 11]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      ]
+    },
+    "hints": [
+      "Nearby holds can belong together even when they do not overlap.",
+      "After sorting, compare the next hold with the current active cluster.",
+      "Remember that threshold-based connections can chain through several holds."
+    ],
+    "followups": [
+      "How can you keep clusters correct when the system gets one new hold at a time?",
+      "How can you keep the input hold IDs in each cluster?",
+      "How can you change the system if each delivery region has a different grace_days value?"
+    ]
+  }
+]
