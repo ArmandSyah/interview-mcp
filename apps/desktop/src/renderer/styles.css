@@ -11,7 +11,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 270px minmax(360px, 1fr) 340px;
+  grid-template-columns: clamp(180px, 18vw, 270px) minmax(360px, 1fr) clamp(230px, 23vw, 340px);
   overflow: hidden;
 }
 .design-brief {

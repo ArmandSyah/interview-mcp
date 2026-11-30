@@ -34,6 +34,26 @@ async function draw(page: Page, tool: string) {
   return start;
 }
 
+test('the selection tool stays inside the canvas on a compact desktop', async () => {
+  const app = await launch(await mkdtemp(join(tmpdir(), 'interview-compact-canvas-')));
+  try {
+    const page = await app.firstWindow();
+    await page.setViewportSize({ width: 1008, height: 655 });
+    await openDesign(page);
+    await draw(page, 'freedraw');
+    const canvas = await page.getByTestId('design-canvas').boundingBox();
+    const select = page.getByTestId('toolbar-selection');
+    const button = select.locator('..');
+    const bounds = await button.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(canvas!.x);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(canvas!.x + canvas!.width);
+    await button.click();
+    await expect(select).toBeChecked();
+  } finally {
+    await app.close();
+  }
+});
+
 for (const tool of ['rectangle', 'diamond', 'ellipse', 'arrow', 'line', 'freedraw']) {
   test(`pointer-created ${tool} survives immediate navigation and restart`, async () => {
     const data = await mkdtemp(join(tmpdir(), 'interview-canvas-pointer-'));

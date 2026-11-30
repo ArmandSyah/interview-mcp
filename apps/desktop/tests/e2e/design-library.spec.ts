@@ -35,6 +35,7 @@ test('Personal Library retains a saved component through mode changes and restar
     await addServiceToLibrary(page);
     await page.locator('.sidebar').getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
+    await expect(page.getByRole('heading', { name: /Your next interview/ })).toBeVisible();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     const saved = await page.evaluate(async () => {
       const state = await window.interview.snapshot();

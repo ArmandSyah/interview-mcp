@@ -152,7 +152,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           async () => {
             await dialog.getByLabel('Local Piston URL').fill('http://127.0.0.1:2000');
             await dialog.getByRole('button', { name: 'Save & connect' }).click();
-            await expect(dialog).toBeHidden();
+            await expect(dialog).toBeHidden({ timeout: 20_000 });
             await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({
               timeout: 20_000,
             });
