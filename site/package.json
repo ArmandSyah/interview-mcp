@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs && node build-practice.mjs",
     "test": "node test/config.test.mjs && node test/build.test.mjs && node --test practice/runner/index.test.mjs",
-    "test:browser": "node test/browser-qa.mjs",
+    "test:browser": "node test/browser-qa.mjs && node test/appearance-browser.mjs",
     "build:practice": "node build-practice.mjs",
     "test:practice": "node test/practice-browser.mjs",
     "test:design": "node practice/design/studio.test.mjs"

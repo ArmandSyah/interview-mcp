@@ -151,7 +151,7 @@ function diagram() {
         (b.x - dx * t) +
         '" y2="' +
         (b.y - dy * t) +
-        '" stroke="#d1baff" stroke-width="2" marker-end="url(#arrow)"/>'
+        '" stroke="var(--link)" stroke-width="2" marker-end="url(#arrow)"/>'
       );
     })
     .join("");
@@ -165,7 +165,7 @@ function diagram() {
         (x - 65) +
         '" y="' +
         (y - 23) +
-        '" width="130" height="46" rx="6" fill="#252d36" stroke="#6f8290"/><text x="' +
+        '" width="130" height="46" rx="6" fill="var(--control)" stroke="var(--outline)"/><text x="' +
         x +
         '" y="' +
         (y - 1) +
@@ -193,7 +193,7 @@ function diagram() {
     (nodes.length === 1 ? " component and " : " components and ") +
     draft.edges.length +
     (draft.edges.length === 1 ? " connection" : " connections") +
-    '"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#d1baff"/></marker></defs>' +
+    '"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--link)"/></marker></defs>' +
     lines +
     boxes +
     "</svg>"

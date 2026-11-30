@@ -1,3 +1,4 @@
+import { currentTheme, subscribeAppearance } from './appearance';
 import { languages, solutionFile, type Language } from '../shared/languages';
 import { useEffect, useRef } from 'react';
 import * as monaco from 'monaco-editor/editor/editor.api.js';
@@ -12,26 +13,35 @@ import 'monaco-editor/languages/definitions/typescript/register.js';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
-monaco.editor.defineTheme('interview-dark', {
-  base: 'vs-dark',
-  inherit: true,
-  rules: [
-    { token: 'comment', foreground: '6C7A8B', fontStyle: 'italic' },
-    { token: 'keyword', foreground: 'C7A1F7' },
-    { token: 'string', foreground: 'ACD6A0' },
-    { token: 'number', foreground: 'E6C48B' },
-  ],
-  colors: {
-    'editor.background': '#171a21',
-    'editor.foreground': '#d7dce5',
-    'editorLineNumber.foreground': '#4c5668',
-    'editorLineNumber.activeForeground': '#a4afc2',
-    'editor.selectionBackground': '#334968',
-    'editor.lineHighlightBackground': '#1e232d',
-    'editorCursor.foreground': '#bca5ef',
-    'editorIndentGuide.background1': '#282f3b',
-  },
-});
+const editorThemes: Record<string, string> = {
+  light: 'workbench-light',
+  dark: 'workbench-dark',
+  'hc-dark': 'hc-black',
+  'hc-light': 'hc-light',
+};
+for (const dark of [false, true]) {
+  monaco.editor.defineTheme(dark ? 'workbench-dark' : 'workbench-light', {
+    base: dark ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': dark ? '#1f1f1f' : '#ffffff',
+      'editor.foreground': dark ? '#cccccc' : '#3b3b3b',
+      'editorLineNumber.foreground': '#6e7681',
+      'editorLineNumber.activeForeground': dark ? '#cccccc' : '#171184',
+    },
+  });
+}
+
+function editorAppearance() {
+  const style = getComputedStyle(document.documentElement);
+  return {
+    theme: editorThemes[currentTheme()],
+    fontFamily: style.getPropertyValue('--editor-font').trim(),
+    fontSize: Number.parseFloat(style.getPropertyValue('--editor-size')),
+    lineHeight: 0,
+  };
+}
 
 export function CodeEditor({
   id,
@@ -57,11 +67,8 @@ export function CodeEditor({
     const instance = monaco.editor.create(element.current, {
       value: '',
       language: 'python',
-      theme: 'interview-dark',
+      ...editorAppearance(),
       automaticLayout: true,
-      fontFamily: "'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
-      fontSize: 14,
-      lineHeight: 24,
       minimap: { enabled: false },
       padding: { top: 20, bottom: 16 },
       scrollBeyondLastLine: false,
@@ -77,6 +84,7 @@ export function CodeEditor({
       ariaLabel: 'Solution editor',
     });
     editor.current = instance;
+    const unsubscribe = subscribeAppearance(() => instance.updateOptions(editorAppearance()));
     const listener = instance.onDidChangeModelContent(() =>
       callbacks.current.onChange(instance.getValue()),
     );
@@ -87,6 +95,7 @@ export function CodeEditor({
       callbacks.current.onSave(),
     );
     return () => {
+      unsubscribe();
       listener.dispose();
       instance.dispose();
       editor.current = null;

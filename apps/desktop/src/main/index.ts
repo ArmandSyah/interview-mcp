@@ -1,6 +1,7 @@
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import {
   app,
+  nativeTheme,
   BrowserWindow,
   dialog,
   ipcMain,
@@ -109,7 +110,7 @@ void app.whenReady().then(async () => {
     minWidth: 1040,
     minHeight: 660,
     title: 'Interview Workbench',
-    backgroundColor: '#121419',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#181818' : '#f8f8f8',
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),

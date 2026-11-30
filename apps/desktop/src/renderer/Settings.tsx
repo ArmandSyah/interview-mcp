@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import { FolderOpen, X } from 'lucide-react';
 import type { Settings as SettingsType, SettingsUpdate } from '../shared/types';
 import { DistributionSettings } from './DistributionSettings';
@@ -78,6 +78,7 @@ export function SettingsDialog({
         </button>
       </header>
       <form onSubmit={submit}>
+        {createElement('workbench-appearance', { inline: '' })}
         <fieldset disabled={busy}>
           <legend>AI coach</legend>
           <label>

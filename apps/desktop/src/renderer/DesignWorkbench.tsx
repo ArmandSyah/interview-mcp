@@ -1,4 +1,5 @@
 import './canvas-setup';
+import { useCanvasTheme } from './appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Excalidraw,
@@ -97,6 +98,7 @@ export function DesignWorkbench({
   openQueue,
   clearError,
 }: Props) {
+  const canvasTheme = useCanvasTheme();
   const actions = useActions();
   const { draftsFrozen } = actions;
   const busy = actions.busy || snapshot.busy;
@@ -241,10 +243,10 @@ export function DesignWorkbench({
         y,
         width: 160,
         height: 70,
-        backgroundColor: '#e8e0ff',
-        strokeColor: '#6741a5',
+        backgroundColor: '#dbeafe',
+        strokeColor: '#155796',
         customData: { componentKind: kind.toLowerCase().replaceAll(' ', '_') },
-        label: { text: kind, fontSize: 18, fontFamily: 5 },
+        label: { text: kind, fontSize: 18, fontFamily: 2 },
       },
     ]);
     api.current.updateScene({
@@ -493,7 +495,7 @@ export function DesignWorkbench({
                     change({ ...latest.current, scene });
                 }}
                 viewModeEnabled={locked}
-                theme="light"
+                theme={canvasTheme}
                 handleKeyboardGlobally={false}
                 validateEmbeddable={false}
                 onLinkOpen={(_element, event) => event.preventDefault()}
