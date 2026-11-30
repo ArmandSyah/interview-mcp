@@ -1,28 +1,17 @@
 # Install Interview Workbench on Windows
 
-The preview is for Windows x64.
-The package contains the app, Python engine, and sample questions.
-Node.js, uv, and a Python installation are not necessary to start the app.
-Docker is necessary only for code execution.
-AI is off at first startup.
+Open the [public downloads page](https://armandsyah.github.io/interview-mcp/#downloads) and select **Download for Windows**. The Windows x64 preview comes as a ZIP file. Public downloads work without GitHub sign-in.
+
+Installers built from this source include Python, the interview server, 370 coding questions, and five design briefs. The app starts its interview server automatically.
+You can open the installed app without setting up Node.js, uv, or Python.
+You can edit code, ask for a built-in hint, or use the whiteboard before setting up Docker for desktop code tests.
 
 ## Download a preview
 
-A GitHub account with repository read access is necessary to download workflow artifacts.
-See the [GitHub artifact guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts?tool=webui).
-This workflow keeps download artifacts for 30 days.
-
-1. Open the [Windows installer preview workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml).
-2. Select a run with a `success` result for the source revision to install.
-3. Download `interview-workbench-windows-preview` from **Artifacts**.
-4. Extract the ZIP file into a new directory.
-5. Open `build-info.json`.
-6. Make sure that `sourceCommit` agrees with the source commit in the selected workflow run.
-
-Before installation, make sure that the **Desktop** workflow result is `success` for the same source commit.
-
-The download contains one installer, `SHA256SUMS.txt`, `build-info.json`, and these instructions.
-The build record identifies the version, source commit, architecture, installer byte count, and checksum.
+The [package details](https://armandsyah.github.io/interview-mcp/downloads.json) list the source commit and SHA-256 checksum for each published ZIP.
+Extract the Windows ZIP into a new directory. It contains one installer, `SHA256SUMS.txt`, `build-info.json`, and these instructions.
+The build record identifies the version, source commit, architecture, installer byte count, and installer checksum.
+Compare `sourceCommit` in that file with the Windows entry in the package details.
 
 ## Examine the download
 
@@ -39,15 +28,15 @@ Get-Content -LiteralPath .\SHA256SUMS.txt
 Compare the hash values.
 If the values are not the same:
 
-1. Download the artifact again.
-2. Extract that artifact into a new directory.
+1. Download the ZIP again.
+2. Extract it into a new directory.
 
 The checksum helps you find a changed download.
 It does not identify the publisher.
 
 The development installer has no publisher signature.
 Windows can show **Unknown publisher**.
-Examine the source commit and workflow result before installation.
+Use the public release record to check the source commit before installation.
 
 ## Install and start
 
@@ -57,7 +46,9 @@ Examine the source commit and workflow result before installation.
 4. Complete installation.
 5. Open **Interview Workbench** from the Start menu.
 
-You can use coding drafts, hints, and the design whiteboard without a model.
+In a new workspace, the app checks your running local Ollama service for an installed model that supports chat and tool calls.
+If it finds one, it selects that model. Otherwise, you can practice with built-in hints.
+Change the provider in **Settings → AI coach**. Later launches keep your saved choice, including **Off**.
 The [desktop guide](../apps/desktop/README.md) gives instructions for optional Docker and AI setup.
 Installation does not download a model or start Docker.
 
@@ -77,6 +68,15 @@ The backup export is an archive. The app has no archive restore UI.
 The [local storage guide](../apps/desktop/README.md#local-storage-and-backups) describes the saved files and backups.
 
 ## Build and verification
+
+### Optional workflow artifact for developers
+
+To test a specific CI build, sign in to GitHub and open the Windows installer preview workflow.
+Choose a successful run for your commit and download `interview-workbench-windows-preview` under **Artifacts**.
+The workflow retains these artifacts for 30 days. Compare the extracted `build-info.json` with the run's commit.
+Check the **Desktop** workflow result for that commit before installing. [Windows installer preview workflow](https://github.com/ArmandSyah/interview-mcp/actions/workflows/windows-installer.yml) · [GitHub artifact guide](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts?tool=webui)
+
+### Installer checks and local builds
 
 The preview workflow builds the Windows installer and tests it on a temporary GitHub runner.
 The test installs the app into a directory with spaces in its name.
