@@ -68,7 +68,10 @@ test('a settings write failure preserves the connection and credentials, and per
     await dialog.getByLabel('Connection').selectOption('local');
     await dialog.getByLabel('Provider').selectOption('ollama');
     await dialog.getByRole('button', { name: 'Save & connect' }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog, 'Settings must close after the interview server reconnects').toHaveCount(
+      0,
+      { timeout: 20_000 },
+    );
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible();
     const saved = await page.evaluate(() => window.interview.snapshot());
     expect(saved.settings.provider).toBe('ollama');

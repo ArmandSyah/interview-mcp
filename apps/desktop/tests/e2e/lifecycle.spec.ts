@@ -145,7 +145,10 @@ test('settings and a long checkpoint history stay usable in a small desktop view
     await save.focus();
     await expect(save).toBeInViewport();
     await page.keyboard.press('Enter');
-    await expect(settings).toHaveCount(0);
+    await expect(settings, 'Settings must close after the interview server reconnects').toHaveCount(
+      0,
+      { timeout: 20_000 },
+    );
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Link Alias Service/ })

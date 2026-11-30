@@ -172,7 +172,10 @@ test('a server without queue support does not expose local recall and local mode
     const settings = page.getByRole('dialog', { name: 'Workbench settings' });
     await settings.getByLabel('Connection').selectOption('local');
     await settings.getByRole('button', { name: 'Save & connect', exact: true }).click();
-    await expect(settings).toHaveCount(0);
+    await expect(settings, 'Settings must close after the interview server reconnects').toHaveCount(
+      0,
+      { timeout: 20_000 },
+    );
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Practice queue', exact: true }).click();
     await dialog.getByRole('button', { name: 'Recall & reflect', exact: true }).click();

@@ -205,7 +205,8 @@ jobs:
           - { runner: macos-15, arch: arm64 }
           - { runner: macos-15-intel, arch: x64 }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 120
+    # Intel runs both the source and installed app suites on one runner.
+    timeout-minutes: ${{ matrix.arch == 'x64' && 180 || 120 }}
     defaults:
       run:
         working-directory: apps/desktop

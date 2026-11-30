@@ -134,7 +134,10 @@ test('invalid settings keep the dialog open and do not change the stored connect
     );
     await dialog.getByLabel('Local Piston URL').fill('http://127.0.0.1:2000');
     await dialog.getByRole('button', { name: 'Save & connect' }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog, 'Settings must close after the interview server reconnects').toHaveCount(
+      0,
+      { timeout: 20_000 },
+    );
   } finally {
     await app.close();
   }
