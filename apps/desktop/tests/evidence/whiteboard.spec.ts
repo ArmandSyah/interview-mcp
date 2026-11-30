@@ -21,6 +21,21 @@ function withoutActiveStroke(elements: Record<string, unknown>[]) {
   return elements.map(({ lastCommittedPoint: _lastCommittedPoint, ...element }) => element);
 }
 
+async function zoomCanvas(page: Page, action: 'Zoom in' | 'Zoom out' | 'Reset zoom') {
+  const button = page.getByRole('button', { name: action, exact: true });
+  if (await button.isVisible()) {
+    await button.click();
+    return;
+  }
+  // Excalidraw keeps its canvas shortcuts when the compact layout hides the zoom footer.
+  const shortcuts = {
+    'Zoom in': 'Shift+Equal',
+    'Zoom out': 'Shift+Minus',
+    'Reset zoom': 'Shift+Digit0',
+  };
+  await page.locator('.excalidraw').press(shortcuts[action]);
+}
+
 test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-visual-whiteboard-'));
   let app = await launch(data);
@@ -167,7 +182,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Zoom in',
           'The saved view zoom increases without changing the elements.',
           async () => {
-            await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+            await zoomCanvas(page, 'Zoom in');
             await expect
               .poll(async () => ((await savedScene(page)).appState.zoom as { value: number }).value)
               .toBeGreaterThan(1);
@@ -175,17 +190,17 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           },
         );
         await step('Zoom out', 'The saved view returns to its original scale.', async () => {
-          await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+          await zoomCanvas(page, 'Zoom out');
           await expect
             .poll(async () => ((await savedScene(page)).appState.zoom as { value: number }).value)
             .toBe(1);
         });
         await step('Reset the zoom', 'Reset zoom restores a 100 percent view.', async () => {
-          await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+          await zoomCanvas(page, 'Zoom out');
           await expect
             .poll(async () => ((await savedScene(page)).appState.zoom as { value: number }).value)
             .toBeLessThan(1);
-          await page.getByRole('button', { name: 'Reset zoom', exact: true }).click();
+          await zoomCanvas(page, 'Reset zoom');
           await expect
             .poll(async () => ((await savedScene(page)).appState.zoom as { value: number }).value)
             .toBe(1);

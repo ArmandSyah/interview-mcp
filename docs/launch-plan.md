@@ -54,3 +54,14 @@ Track the path from campaign visit to sample start, first saved attempt, and ret
 For the pilot, aim for **at least seven of ten volunteers saving a first attempt**. Aim for **at least half of those participants reopening it on another day within seven days**. Seven activations would require four returns. Report exact counts by platform and exclude staff tests. Use a voluntary check-in for local sessions. Keep learner code, diagrams, and chat text out of the measurement record.
 
 Start with **$0 in paid media**. These small-cohort targets guide the next release. They do not establish retention or demand at scale. If volunteers activate but rarely return, change the resume experience before purchasing traffic. Consider paid acquisition only after a paid offer produces observed conversion, retained revenue, and variable costs.
+
+## What to observe in the first five sessions
+
+Use these tasks during the pilot. Record where each participant needs help. These are proposed tests. Participant results are still pending.
+
+| Source pattern | Task for this app | What to record |
+| --- | --- | --- |
+| Airbnb tests keyboard and screen reader access. Its visx toolkit also lets graphs adapt to their container. | Ask a keyboard user to open a design brief and save one checkpoint. Repeat at a narrow width. | Record the first unreachable control or unlabeled action. Check whether the participant can locate the saved checkpoint. [Airbnb accessibility](https://www.airbnb.com/accessibility/) · [Airbnb visx responsive graphs](https://github.com/airbnb/visx/tree/master/packages/visx-responsive) |
+| Apple places status near the item it describes. | Run an example, edit one line, then ask which version the result describes. | Count participants who recognize the earlier result and rerun the edited draft without a prompt. [Apple feedback guidance](https://developer.apple.com/design/human-interface-guidelines/feedback) |
+| Google Material Design distinguishes input errors from service failures. | Show one incorrect answer and one unavailable runner. Ask what the participant would do next in each case. | Record whether the participant edits the answer or retries the service. Check if the draft survives both paths. [Google error patterns](https://m1.material.io/patterns/errors.html) |
+| Google Research maps product goals to observable signals and metrics. | Ask participants to reopen their first draft on another day. | Use the seven-day return measure above. Record whether participants find their previous language and code without help. [Google Research on user experience metrics](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/) |

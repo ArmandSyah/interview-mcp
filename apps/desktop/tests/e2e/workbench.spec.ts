@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import type { Snapshot } from '../../src/shared/types';
+import deliveryHolds from '../../../../problems/examples/0015-delivery-hold-clusters.json' with { type: 'json' };
 import { launch } from './desktop';
 
 async function pasteCode(page: Page, text: string): Promise<void> {
@@ -444,7 +445,12 @@ test('desktop run/submit against a real local Piston sandbox', async ({}, testIn
       .toBe(true);
     const failed = await page.evaluate(() => window.interview.snapshot());
     expect(failed.error).toBeNull();
-    expect(failed.sessions[0].result?.all_passed).toBe(false);
+    const cases = deliveryHolds.test_cases.python;
+    expect(failed.sessions[0].result).toMatchObject({
+      all_passed: false,
+      tests_total: cases.length,
+      tests_passed: cases.filter((fixture) => fixture.expected.length === 0).length,
+    });
     const solution =
       'def merge_delivery_holds(holds, grace_days):\n    merged = []\n    for start, end in sorted(holds):\n        if merged and start - merged[-1][1] <= grace_days:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n';
     await pasteCode(page, solution);
@@ -466,12 +472,12 @@ test('desktop run/submit against a real local Piston sandbox', async ({}, testIn
     expect(snapshot.sessions[0].code).toBe(solution);
     expect(snapshot.sessions[0].result).toMatchObject({
       all_passed: true,
-      tests_passed: 7,
-      tests_total: 7,
+      tests_passed: cases.length,
+      tests_total: cases.length,
     });
     expect(snapshot.sessions[0].submitted).toBe(true);
     await expect(page.getByText('Attempt completed', { exact: true })).toBeVisible();
-    await expect(page.getByText('7 of 7 tests passed')).toBeVisible();
+    await expect(page.getByText(`${cases.length} of ${cases.length} tests passed`)).toBeVisible();
     expect(snapshot.progress).toContain('completed');
     await page.screenshot({ path: 'test-results/workbench-tests-passed.png', fullPage: true });
   } catch (error) {
