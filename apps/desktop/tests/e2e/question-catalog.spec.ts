@@ -34,11 +34,11 @@ test('question library filters without starting attempts and reopens the same sa
     await page.keyboard.press('Tab');
     const difficulty = dialog.getByRole('combobox', { name: 'Difficulty', exact: true });
     await expect(difficulty).toBeFocused();
-    await page.keyboard.press('ArrowDown');
+    // Native select popups use different arrow and commit gestures on each operating system.
+    await difficulty.selectOption('medium');
     await expect(difficulty).toHaveValue('medium');
     await search.fill('  0015-delivery  ');
     await dialog.getByLabel('Topic', { exact: true }).selectOption('interval-merge');
-    await dialog.getByLabel('Difficulty', { exact: true }).selectOption('medium');
     await expect(dialog.getByRole('status')).toHaveText('1 question');
     await dialog.getByLabel('Practice status').selectOption('Submitted');
     await expect(dialog.getByText('No questions match these filters.')).toBeVisible();

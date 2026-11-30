@@ -11,6 +11,7 @@ import {
   net,
   protocol,
   safeStorage,
+  screen,
   shell,
 } from 'electron';
 import { join, resolve, relative } from 'node:path';
@@ -107,11 +108,12 @@ void app.whenReady().then(async () => {
       return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(path).toString());
   });
+  const workArea = screen.getPrimaryDisplay().workAreaSize;
   window = new BrowserWindow({
-    width: 1480,
-    height: 920,
-    minWidth: 1040,
-    minHeight: 660,
+    width: Math.min(1480, workArea.width),
+    height: Math.min(920, workArea.height),
+    minWidth: Math.min(1040, workArea.width),
+    minHeight: Math.min(660, workArea.height),
     title: 'Interview Workbench',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#181818' : '#f8f8f8',
     show: false,
