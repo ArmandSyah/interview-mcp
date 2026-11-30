@@ -1,0 +1,208 @@
+.briefs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 1rem;
+}
+.brief-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--fg);
+  min-height: 190px;
+}
+.brief-card:hover,
+.brief-card:focus-visible {
+  border-color: var(--purple);
+}
+.brief-card h2 {
+  font:
+    400 1.7rem/1.15 Georgia,
+    serif;
+  margin: 0;
+  color: #f1e9dd;
+}
+.brief-card .open {
+  margin-top: auto;
+  color: var(--purple);
+  font-weight: 600;
+}
+.brief-card p,
+.studio p.meta {
+  margin: 0;
+}
+.studio {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.studio .panel {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.studio h2,
+.studio h3 {
+  margin: 0 0 0.7rem;
+  line-height: 1.25;
+}
+.studio h2 {
+  font:
+    400 1.65rem/1.3 Georgia,
+    serif;
+  color: #f1e9dd;
+}
+.studio h3 {
+  font-size: 1rem;
+}
+.studio form,
+.studio .actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.studio label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.studio .grow {
+  flex: 1 1 10rem;
+}
+.studio input,
+.studio select,
+.studio textarea {
+  min-width: 0;
+  width: 100%;
+}
+.studio label > span {
+  font-size: 0.83rem;
+}
+.graph {
+  margin: 0.9rem 0 1.15rem;
+  background-color: #171b21;
+  background-image: radial-gradient(#38414b 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: auto;
+}
+.graph p {
+  margin: 0;
+  padding: 2.4rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+.graph svg {
+  display: block;
+  width: 100%;
+  min-width: 340px;
+  margin: auto;
+}
+.node-label {
+  fill: var(--fg);
+  font:
+    bold 14px system-ui,
+    sans-serif;
+}
+.node-type {
+  fill: var(--mint);
+  font: 11px var(--mono);
+}
+.studio details {
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+  margin-top: 0.8rem;
+}
+.studio summary {
+  cursor: pointer;
+  color: var(--purple);
+  font-weight: 600;
+}
+.edit-list {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+}
+.edit-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.edit-list .linkbtn {
+  flex: none;
+}
+.studio textarea {
+  resize: vertical;
+  min-height: 6rem;
+  padding: 0.65rem;
+}
+.studio .criterion {
+  font-size: 0.95rem;
+  color: var(--fg);
+  font-weight: 650;
+  margin: 0.9rem 0 0.2rem;
+}
+.check-row {
+  margin-top: 0.8rem;
+}
+.time {
+  font: 0.8rem var(--mono);
+  color: var(--mint);
+}
+.notice:empty {
+  display: none;
+}
+.notice {
+  position: fixed;
+  bottom: 0.8rem;
+  right: 0.8rem;
+  max-width: min(92vw, 30rem);
+  padding: 0.65rem 0.9rem;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  z-index: 4;
+  margin: 0;
+}
+@media (max-width: 840px) {
+  .split {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .brief {
+    max-height: none;
+  }
+  .mast .bar {
+    gap: 0.7rem;
+  }
+  .mast nav {
+    gap: 0.7rem;
+  }
+  .mast nav a {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 520px) {
+  .mast .brand span {
+    display: none;
+  }
+  .mast .desktop-link {
+    font-size: 0.76rem;
+  }
+  .graph svg {
+    min-width: 300px;
+  }
+  .studio form label {
+    flex: 1 1 8rem;
+  }
+  .studio .btn {
+    min-height: 42px;
+  }
+}

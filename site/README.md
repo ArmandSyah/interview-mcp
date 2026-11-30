@@ -1,5 +1,7 @@
 # Interview Workbench website
 
+The public practice workspace lives at [/practice/](https://armandsyah.github.io/interview-mcp/practice/). See the [browser and hosting guide](../docs/browser-practice.md) for execution, deployment, and local testing.
+
 This site presents the desktop app and its development download. It includes Supabase account forms and Paddle sandbox checkout controls.
 
 The checked-in service credentials are blank, and signup is private. Existing accounts can sign in after Supabase is configured. Checkout requires separate billing configuration. No live payment service is available.

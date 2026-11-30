@@ -4,15 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node test/config.test.mjs && node test/build.test.mjs",
-    "test:browser": "node test/browser-qa.mjs"
+    "build": "node build.mjs && node build-practice.mjs",
+    "test": "node test/config.test.mjs && node test/build.test.mjs && node --test practice/runner/index.test.mjs",
+    "test:browser": "node test/browser-qa.mjs",
+    "build:practice": "node build-practice.mjs",
+    "test:practice": "node test/practice-browser.mjs",
+    "test:design": "node practice/design/studio.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "pyodide": "0.27.7",
+    "typescript": "5.9.3"
   }
 }

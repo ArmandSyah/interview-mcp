@@ -1,5 +1,7 @@
 # Interview Workbench
 
+[Browser coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [Browser design studio](https://armandsyah.github.io/interview-mcp/practice/design/) · [Desktop downloads](https://armandsyah.github.io/interview-mcp/) · [Browser and hosting guide](docs/browser-practice.md)
+
 A desktop app for coding and system-design practice, with an optional artificial intelligence (AI) coach.
 
 Write Python code in the Monaco editor.

@@ -1,0 +1,108 @@
+// Point this at the built practice root, where runner/index.mjs and vendor files are served.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const url = process.argv[2];
+if (!url) throw new Error("Pass the URL of the built practice page.");
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  headless: true,
+});
+try {
+  const page = await browser.newPage();
+  page.on("pageerror", (err) => console.error(err));
+  await page.goto(url);
+  async function sample(language, code, input = [4, 3], expected = 7) {
+    return page.evaluate(
+      async (args) => {
+        const { runSamples } = await import(
+          new URL("runner/index.mjs", document.baseURI)
+        );
+        const problem = {
+          entrypoint: "sample",
+          cases: [{ input: args.input, expected: args.expected }],
+        };
+        return (
+          await runSamples({
+            problem,
+            language: args.language,
+            code: args.code,
+          })
+        )[0];
+      },
+      { language, code, input, expected },
+    );
+  }
+  for (const [lang, code] of [
+    ["javascript", "function sample(a,b) { return a+b; }"],
+    ["typescript", "function sample(a:number,b:number):number { return a+b; }"],
+    ["python", "def sample(a, b):\n    return a+b"],
+  ]) {
+    const result = await sample(lang, code);
+    assert.equal(result.passed, true, JSON.stringify(result));
+    console.log(lang, "public sample passed");
+  }
+  assert.equal(
+    (await sample("javascript", "function sample(){ return 42; }")).passed,
+    false,
+  );
+  assert.match(
+    (
+      await sample(
+        "python",
+        'def sample(a,b):\n    raise ValueError("check input")',
+      )
+    ).error,
+    /check input/,
+  );
+  assert.match(
+    (await sample("javascript", "function sample(){while(true){}}")).error,
+    /Time limit/,
+  );
+  const isolated = await sample(
+    "javascript",
+    `async function sample() {
+    try { await fetch('https://example.invalid/'); return false; }
+    catch { return self.origin === 'null' && typeof document === 'undefined'; }
+  }`,
+    [],
+    true,
+  );
+  assert.equal(
+    isolated.passed,
+    true,
+    "worker must have opaque origin and network blocking",
+  );
+  const aborted = await page.evaluate(async () => {
+    const { runSamples } = await import(
+      new URL("runner/index.mjs", document.baseURI)
+    );
+    const controller = new AbortController();
+    const problem = {
+      entrypoint: "sample",
+      cases: [{ input: [], expected: 0 }],
+    };
+    const pending = runSamples({
+      problem,
+      language: "javascript",
+      code: "function sample(){while(true){}}",
+      signal: controller.signal,
+    });
+    setTimeout(() => controller.abort(), 100);
+    try {
+      await pending;
+    } catch (error) {
+      return error.name;
+    }
+  });
+  assert.equal(aborted, "AbortError");
+  assert.equal(
+    await page.locator('iframe[sandbox="allow-scripts"]').count(),
+    0,
+  );
+  console.log(
+    "Wrong answers, exceptions, termination, isolation, and cleanup passed",
+  );
+} finally {
+  await browser.close();
+}
