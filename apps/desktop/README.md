@@ -633,11 +633,16 @@ They include transport failures, more than one decision, expiry, and different r
 Unit tests include the 60-second deadline and submission of the captured draft after more edits.
 
 To check extra compilers in the managed integration test, set `INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES` to comma-separated execution IDs.
-From `apps/desktop`, this example installs Python and C++, compiles a small C++ program, and checks its output:
+Install the repository's Python development dependencies with `uv sync --frozen --dev --python 3.12` first.
+From `apps/desktop`, this example installs Python and C++ and runs the public Training Mix problem through the normal execution path:
 
 ```bash
 INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES=cpp npm test -- tests/managed-sandbox.integration.test.ts
 ```
+
+To check all eight languages on GitHub, run the **Desktop** workflow with **Run only the eight-language Docker/Piston integration** selected.
+It installs each compiler once and compares every observed Training Mix result with the diagnostic draft’s expected return.
+Download **public-piston-language-results** from the run for the installed runtime, inputs, outputs, and per-case errors.
 
 For the Piston execution test, first start the sandbox.
 Set `INTERVIEW_DESKTOP_TEST_PISTON=1`.
