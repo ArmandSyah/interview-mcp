@@ -4,10 +4,10 @@
 
 The README and the public download page show static previews. Select a preview to open the captioned GIF. Both recordings use the real browser app with an empty profile.
 
-| Recording | What to follow |
-| --- | --- |
-| [Find a missed reading](coding-example.gif) | Search for *Peak Signal Window*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
-| [Save a design checkpoint](design-checkpoint.gif) | Open *Link Alias Service*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
+| Recording | Playback time | What to follow |
+| --- | --- | --- |
+| [Find a missed reading](coding-example.gif) | 64 seconds | Search for *Peak Signal Window*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
+| [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Link Alias Service*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
 
 Each recording pauses after an action so you can read the result. The coding script checks the input, expected output, actual output, and restored code. The design script checks the saved components, connection, and note.
 
@@ -33,6 +33,21 @@ node scripts/capture-design-checkpoint.mjs
 Each script writes one GIF and its PNG preview to `docs/media/`. To use another local server, supply the full coding or design URL as the first argument. If FFmpeg is outside your PATH, set `FFMPEG_PATH` to its executable.
 
 The recorder uses headless Chromium. It captures changes to the screen and preserves the time between them. It draws captions below the app controls.
+
+### Publish the recordings
+
+The public gallery serves the GIFs and their PNG previews from `demos/` on the `gh-pages` branch. Each HTML video player uses an MP4 copy so a viewer can pause or seek to a step. [Open the demo gallery](https://armandsyah.github.io/interview-mcp/demos/)
+
+After copying the GIFs and previews, run these commands from the gallery directory.
+
+```sh
+for demo in coding-example design-checkpoint; do
+  ffmpeg -y -i "$demo.gif" -vf 'fps=12,format=yuv420p' -c:v libx264 \
+    -preset medium -crf 18 -movflags +faststart -an "$demo.mp4"
+done
+```
+
+If a recorded action changes, update the text walkthrough under its player.
 
 ## Desktop demos
 
