@@ -39,6 +39,12 @@ jobs:
       - uses: astral-sh/setup-uv@v3
       - run: uv sync --frozen --dev --python 3.12
         working-directory: .
+        env:
+          UV_COMPILE_BYTECODE: ${{ runner.os == 'Windows' && '1' || '0' }}
+      - name: Check first and repeated Windows desktop connections
+        if: runner.os == 'Windows'
+        working-directory: .
+        run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
       - name: Install Linux window dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb fonts-dejavu-core
