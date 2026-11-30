@@ -1,0 +1,93 @@
+{
+  "id": "0001-category-burst-window",
+  "title": "Category Burst Window",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-map",
+    "sliding-window",
+    "frequency-map"
+  ],
+  "description": "Each entry in `events` gives the category of one event, in arrival order. Find the longest run of consecutive events in which each category occurs at most `limit` times. Return the number of events in that run. If `events` is empty, return 0.",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "1 <= limit <= 100000",
+    "Each event category is a non-empty string."
+  ],
+  "examples": [
+    {
+      "input": "events=[\"login\", \"view\", \"login\", \"login\", \"buy\"], limit=2",
+      "output": "4",
+      "explanation": "The last four events contain two logins. The full list contains three, which exceeds the limit."
+    }
+  ],
+  "entrypoint": "longest_category_burst",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[str]"
+    },
+    {
+      "name": "limit",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_category_burst(events: list[str], limit: int) -> int:\n    \"longest_category_burst(['login', 'view', 'login', 'login', 'buy'], 2) returns 4.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_category_burst(std::vector<std::string>{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2) returns 4.\nlong long longest_category_burst(std::vector<std::string> events, long long limit) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_category_burst([]string{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2) returns 4.\nfunc longest_category_burst(events []string, limit int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_category_burst(new String[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L) returns 4.\n    public static long longest_category_burst(String[] events, long limit) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_category_burst(new string[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L) returns 4.\n    public static long longest_category_burst(string[] events, long limit) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_category_burst(vec![String::from(\"login\"), String::from(\"view\"), String::from(\"login\"), String::from(\"login\"), String::from(\"buy\")], 2) returns 4.\nfn longest_category_burst(events: Vec<String>, limit: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_category_burst([\"login\", \"view\", \"login\", \"login\", \"buy\"], 2) returns 4.\nfunction longest_category_burst(events, limit) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_category_burst([\"login\", \"view\", \"login\", \"login\", \"buy\"], 2) returns 4.\nfunction longest_category_burst(events: string[], limit: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "login",
+          "view",
+          "login",
+          "login",
+          "buy"
+        ],
+        2
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_category_burst(std::vector<std::string>{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_category_burst([]string{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_category_burst(new String[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_category_burst(new string[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_category_burst(vec![String::from(\"login\"), String::from(\"view\"), String::from(\"login\"), String::from(\"login\"), String::from(\"buy\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about the current contiguous burst as something you can expand and repair.",
+    "A count table can tell you when the newest event made the active burst invalid.",
+    "Only shrink from the left until the over-limit category becomes valid again, then measure the window."
+  ],
+  "followups": [
+    "How would this change if each category had a different limit?",
+    "How would you process an event stream without storing the full history?",
+    "What extra state would you need if late events can arrive out of order?"
+  ]
+}

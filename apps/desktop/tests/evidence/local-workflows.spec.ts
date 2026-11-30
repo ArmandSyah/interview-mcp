@@ -70,7 +70,9 @@ test('coding navigation, a saved draft, and a real curated hint', async () => {
             await page.getByRole('button', { name: 'solution.py', exact: true }).click();
             const editor = page.locator('.monaco-editor textarea');
             await editor.focus();
-            await page.keyboard.press('Control+Home');
+            await page.keyboard.press(
+              process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home',
+            );
             await page.keyboard.type('# Visual audit: explain the invariant before coding.\n', {
               delay: 40,
             });

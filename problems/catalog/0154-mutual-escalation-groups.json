@@ -1,0 +1,231 @@
+{
+  "canonical_solution_md": "The group definition is exactly mutual reachability in a directed graph. Local properties such as matching in-degrees and out-degrees are not enough, because reachability may pass through many intermediate queues. Use a strongly connected component algorithm to partition the graph into maximal mutual-reachability groups. Then count each component whose size is greater than one, plus singleton components that have an explicit self-loop. Duplicate links may be ignored or processed harmlessly. A linear-time component algorithm runs in time proportional to nodes plus links and uses linear extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating the graph as undirected and merging one-way handoff chains.",
+    "Counting every directed cycle separately instead of maximal mutual-reachability groups.",
+    "Forgetting that a single node with a self-loop is non-trivial under the problem definition."
+  ],
+  "id": "0154-mutual-escalation-groups",
+  "fallback_hints": [
+    "The requirement is about eventual reachability in both directions, not direct back edges.",
+    "Think about partitioning the directed graph into maximal groups of mutual reachability.",
+    "After component discovery, only components with multiple nodes or an explicit self-loop are counted."
+  ],
+  "tags": [
+    "graph",
+    "depth-first-search",
+    "strongly-connected-components"
+  ],
+  "follow_up_questions": [
+    "How would you output the size of every mutual group instead of only the count?",
+    "What changes if the graph is updated with new links over time?",
+    "How would you explain why a one-way edge between two components does not merge them?"
+  ],
+  "title": "Mutual Escalation Groups",
+  "starter_code": {
+    "python": "def count_mutual_escalation_groups(n: int, links: list[list[int]]) -> int:\n    'count_mutual_escalation_groups(5, [[0, 1], [1, 0], [2, 3], [3, 4], [4, 2]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, links=[[0,1],[1,0],[2,3],[3,4],[4,2]]",
+      "output": "2",
+      "explanation": "Queues 0 and 1 form one mutual group. Queues 2, 3, and 4 form another."
+    }
+  ],
+  "pattern_tags": [
+    "directed-graph",
+    "scc",
+    "tarjan-or-kosaraju"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 3000",
+    "0 <= len(links) <= 15000",
+    "Each link is a two-element list `[a, b]` with `0 <= a, b < n`.",
+    "The graph may be disconnected and may contain duplicate links or self-loops."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Reachability search from every node",
+      "complexity": "O(n * (n + m)) time",
+      "description": "It can classify mutual reachability but repeats graph traversal work from many starts."
+    },
+    {
+      "name": "Undirected connected components",
+      "complexity": "O(n + m) time but incorrect",
+      "description": "It ignores link direction and merges queues that cannot reach each other both ways."
+    }
+  ],
+  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` allows a handoff from queue `a` to queue `b`. Group queues that can reach each other through handoffs. Each group includes every queue that can reach and be reached from its members. Count a group if it contains multiple queues or its only queue has a link to itself. Return the number of such groups.\n\nRepeated links do not change a group."
+}

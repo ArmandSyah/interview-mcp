@@ -1,0 +1,146 @@
+{
+  "canonical_solution_md": "Sort the samples first. For any proposed gap value, count how many pairs have difference at most that value by moving a left pointer forward as the right pointer advances. This count is monotonic: larger proposed gaps include at least as many pairs. Binary search the smallest gap value whose count reaches k. Sorting dominates the setup, and each feasibility count is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            12,
+            7,
+            12,
+            15
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            1,
+            6,
+            1
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            4,
+            8,
+            15,
+            16
+          ],
+          3
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          6
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -2,
+            4,
+            0
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            5,
+            3
+          ],
+          4
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Generating all pair gaps, which is too large for the constraints.",
+    "Counting pairs with equal values incorrectly when zero gaps exist.",
+    "Returning the first gap whose count is exactly k instead of the smallest gap whose count reaches k."
+  ],
+  "id": "0103-kth-latency-gap",
+  "fallback_hints": [
+    "The kth smallest pair gap can be found by asking how many pairs are no larger than a trial gap.",
+    "After sorting, pairs within a trial gap form a moving window for each right endpoint.",
+    "Search for the smallest gap whose pair count is at least k."
+  ],
+  "tags": [
+    "array",
+    "binary-search",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would you recover one pair that has the returned gap?",
+    "What changes if the input is already sorted?",
+    "Why does the pair-count predicate remain monotonic with duplicate values?"
+  ],
+  "title": "Kth Latency Gap",
+  "starter_code": {
+    "python": "def kth_latency_gap(samples: list[int], k: int) -> int:\n    'kth_latency_gap([12, 7, 12, 15], 4) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "samples=[12, 7, 12, 15], k=4",
+      "output": "5",
+      "explanation": "The six gaps in order are 0, 3, 3, 5, 5, and 8. The fourth gap is 5."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "pair-counting",
+    "sorted-window"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "2 <= len(samples) <= 100000",
+    "-1000000000 <= samples[i] <= 1000000000",
+    "1 <= k <= len(samples) * (len(samples) - 1) // 2",
+    "Pairs are formed by distinct indices, so duplicate values can create zero gaps."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate and sort all pair gaps",
+      "complexity": "O(n^2 log n)",
+      "description": "Simple but infeasible for large sample sets."
+    },
+    {
+      "name": "Use only adjacent sorted gaps",
+      "complexity": "Incorrect",
+      "description": "The kth gap may come from non-adjacent values, especially for larger k."
+    }
+  ],
+  "description_md": "Each entry in `samples` gives a latency measurement. For every index pair `i < j`, take the absolute difference between the two measurements. Keep repeated differences, including zeros from equal measurements. Return the value at position `k` in ascending order, counting from 1."
+}

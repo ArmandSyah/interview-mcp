@@ -1,0 +1,245 @@
+{
+  "canonical_solution_md": "Build children lists from the parent array and compute each node depth from the root. Also precompute ancestor jumps whose lengths are powers of two. To answer a query, first lift the deeper node until both nodes have equal depth. If the nodes differ, lift both upward using the largest safe jumps until their parents match; that parent is the lowest common ancestor. The distance is the sum of each node's depth minus twice the ancestor depth. Preprocessing costs O(n log n), and each query costs O(log n).",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2
+          ],
+          [
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          2,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            3,
+            3
+          ],
+          [
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            1,
+            0,
+            4
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1
+          ],
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Walking parent pointers one edge at a time for every query.",
+    "Forgetting that one queried node may already be an ancestor of the other.",
+    "Computing depths incorrectly when the root is not node 0."
+  ],
+  "id": "0050-escalation-distance-queries",
+  "fallback_hints": [
+    "Distances in a tree become easy once you know where the two paths first meet.",
+    "Precompute ancestors at jump lengths that double each time.",
+    "Equalize depths first, then move both nodes upward until their lowest shared ancestor is identified."
+  ],
+  "tags": [
+    "tree",
+    "binary-lifting",
+    "lca"
+  ],
+  "follow_up_questions": [
+    "How would you answer queries if the root could change between queries?",
+    "How would you support adding new leaf teams over time?",
+    "What changes if each edge has a weight instead of unit distance?"
+  ],
+  "title": "Escalation Distance Queries",
+  "starter_code": {
+    "python": "def escalation_distances(parent: list[int], queries: list[list[int]]) -> list[int]:\n    'escalation_distances([-1, 0, 0, 1, 1, 2], [[3, 4], [3, 5], [2, 5], [0, 5]]) returns [2, 4, 1, 2].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "parent=[-1,0,0,1,1,2], queries=[[3,4],[3,5],[2,5],[0,5]]",
+      "output": "[2, 4, 1, 2]",
+      "explanation": "The paths are 3–1–4, 3–1–0–2–5, 2–5, and 0–2–5. Their lengths count links."
+    }
+  ],
+  "pattern_tags": [
+    "lowest-common-ancestor",
+    "ancestor-jumps",
+    "distance-queries"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= len(parent) <= 100000",
+    "0 <= len(queries) <= 100000",
+    "parent describes a valid rooted tree with exactly one -1 root.",
+    "Every non-root parent value is an integer between 0 and len(parent) - 1.",
+    "Each query has the form [a, b] with 0 <= a, b < len(parent)."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Walk ancestors with a set per query",
+      "complexity": "O(height) per query with extra per-query storage",
+      "description": "Often fine on shallow trees but can degrade to linear work per query on chains."
+    },
+    {
+      "name": "BFS for every query",
+      "complexity": "O(n * len(queries))",
+      "description": "Treats the tree like an unprocessed graph and repeats path discovery."
+    }
+  ],
+  "description_md": "Each index in `parent` identifies a team. Its value identifies that team's direct parent. Exactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction. Return the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`."
+}

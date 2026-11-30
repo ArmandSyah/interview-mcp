@@ -1,0 +1,130 @@
+{
+  "canonical_solution_md": "Use a dynamic table where a state represents how many characters have already been consumed from the two trails. The next target position is determined by the sum of those consumed counts. A state receives contributions from the prior state that used the next left character when it matches, and from the prior state that used the next right character when it matches. Add contributions under the fixed modulus. If the target length is not the sum of the two trail lengths, the count is zero. The table has product-sized state space, and it can be compressed to one row.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "ab",
+          "cd",
+          "acbd"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "aa",
+          "aa",
+          "aaaa"
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          "",
+          "abc",
+          "abc"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "abc",
+          "def",
+          "abdecf"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "ab",
+          "cd",
+          "adbc"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "a",
+          "b",
+          "ba"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "aa",
+          "a",
+          "aaa"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "ab",
+          "bc",
+          "abbc"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "ab",
+          "c",
+          "abcx"
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Solving only the boolean interleaving decision problem instead of counting all pick sequences.",
+    "Treating identical characters from different trails as the same choice.",
+    "Forgetting to reject target strings with the wrong total length."
+  ],
+  "id": "0214-trail-weave-count",
+  "fallback_hints": [
+    "A state should know how many characters have been consumed from each input trail.",
+    "Repeated letters can create multiple valid pick sequences, so a boolean reachable state is not enough.",
+    "The target position is determined by the total number of consumed characters."
+  ],
+  "tags": [
+    "string",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would you reduce the memory usage to one row?",
+    "How would the problem change if the two trails were arrays of tokens instead of strings?",
+    "What if there were three input trails instead of two?"
+  ],
+  "title": "Trail Weave Count",
+  "starter_code": {
+    "python": "def count_trail_weaves(left: str, right: str, target: str) -> int:\n    \"count_trail_weaves('aa', 'aa', 'aaaa') returns 6.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "left='aa', right='aa', target='aaaa'",
+      "output": "6",
+      "explanation": "The four target positions can choose the two characters from left in any two positions, with the rest from right."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dp",
+    "interleaving",
+    "prefix-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(left), len(right) <= 1000",
+    "0 <= len(target) <= 2000",
+    "left, right, and target contain lowercase English letters.",
+    "Use modulo 1000000007 for the returned count."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recursive enumeration",
+      "complexity": "Exponential in total length",
+      "description": "Branches on matching characters and repeats the same prefix states many times."
+    }
+  ],
+  "description_md": "The strings `left` and `right` contain two audit trails. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match. If the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence."
+}

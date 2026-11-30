@@ -1,0 +1,158 @@
+{
+  "canonical_solution_md": "Only values from 1 through n can affect the answer when n is the list length; if all of those values appear, the answer is n plus one. Repeatedly place each valid value v into index v minus one when that position does not already hold v. Values that are nonpositive, too large, or duplicates are skipped because they cannot improve the placement invariant. After this rearrangement, the first index whose value is not index plus one identifies the smallest missing positive slot. The method scans and swaps a bounded number of times overall, so it runs in linear time with constant extra state.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            1,
+            2,
+            6,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            3,
+            4,
+            -1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            7,
+            8,
+            9,
+            11,
+            12
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            100000,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a set even though the prompt asks for constant extra working space.",
+    "Entering an infinite swap loop when a duplicate value is already in its target position.",
+    "Treating zero or negative values as candidates for the answer."
+  ],
+  "id": "0086-first-missing-release-slot",
+  "fallback_hints": [
+    "For a list of length n, values larger than n cannot be the first missing positive slot.",
+    "Try to make index i hold the value i plus one whenever that value exists.",
+    "After valid values have been placed, the first mismatch between index and value gives the answer."
+  ],
+  "tags": [
+    "array",
+    "hashing",
+    "in-place"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if the input list could not be modified?",
+    "Why is it safe to ignore values greater than len(slots)?",
+    "How do duplicates affect the swap condition?"
+  ],
+  "title": "First Missing Release Slot",
+  "starter_code": {
+    "python": "def first_missing_release_slot(slots: list[int]) -> int:\n    'first_missing_release_slot([4, 1, 2, 6, 2]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "slots=[4, 1, 2, 6, 2]",
+      "output": "3",
+      "explanation": "Slots 1 and 2 appear, but slot 3 is missing."
+    },
+    {
+      "input": "slots=[1, 2, 3]",
+      "output": "4",
+      "explanation": "The first three positive slots are present, so the next missing slot is 4."
+    }
+  ],
+  "pattern_tags": [
+    "in-place-indexing",
+    "cyclic-placement",
+    "missing-positive"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(slots) <= 100000",
+    "-1000000000 <= slots[i] <= 1000000000",
+    "The function may reorder the input list while solving the problem.",
+    "Use O(1) additional space."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Hash set membership scan",
+      "complexity": "O(n) time and O(n) extra space",
+      "description": "Correct and simple, but misses the constant-space goal."
+    },
+    {
+      "name": "Sort then scan",
+      "complexity": "O(n log n) time",
+      "description": "Avoids extra hash storage but does more work and mutates the ordering without using the stronger index invariant."
+    }
+  ],
+  "description_md": "The list `slots` contains proposed release slot numbers. Values can repeat and can be zero or negative. Valid slot numbers start at one.\n\nReturn the smallest positive integer absent from `slots`. If the list is empty, return `1`. Use constant extra space. You may reorder the input list."
+}

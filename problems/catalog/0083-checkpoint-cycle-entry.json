@@ -1,0 +1,174 @@
+{
+  "canonical_solution_md": "A reachable cycle can be detected with two positions that move at different speeds through the same next links. If the faster position reaches the end marker, no reachable cycle exists. If the two positions meet, reset one position to the head and then advance both positions at the same speed; their next meeting point is the cycle entry. With the serialized input, each position can be represented by a node index, and the payload values are not part of the cycle decision. The work is linear in the number of reachable nodes and uses constant extra state.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          [],
+          -1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            -1
+          ],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          [
+            1,
+            2,
+            3,
+            1
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            5,
+            6,
+            7
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            -1,
+            3,
+            2
+          ],
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            0
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            2
+          ],
+          0
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Reporting a cycle that exists in unreachable nodes.",
+    "Returning the meeting node instead of the entry node.",
+    "Using payload values to detect cycles even though different nodes may hold equal values."
+  ],
+  "id": "0083-checkpoint-cycle-entry",
+  "fallback_hints": [
+    "A cycle means a traversal can keep moving without ever reaching the end marker.",
+    "Two traversal positions moving at different speeds reveal whether such a loop is reachable.",
+    "After a meeting inside the loop, compare one traversal from the head with one from the meeting point to locate the entry."
+  ],
+  "tags": [
+    "linked-list",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would you return the cycle length after finding the entry?",
+    "What changes if the input were real node objects rather than serialized arrays?",
+    "How would you validate malformed next indices before running the cycle check?"
+  ],
+  "title": "Checkpoint Cycle Entry",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, value: int, index: int):\n        self.value = value\n        self.index = index\n        self.next = None\n\ndef checkpoint_cycle_entry(values: list[int], next_indices: list[int], head: int) -> int:\n    'checkpoint_cycle_entry([10, 20, 30, 40], [1, 2, 3, 1], 0) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[10,20,30,40], next_indices=[1,2,3,1], head=0",
+      "output": "1",
+      "explanation": "The reachable chain follows 0 -> 1 -> 2 -> 3 -> 1, so the cycle entry is node 1."
+    }
+  ],
+  "pattern_tags": [
+    "cycle-detection",
+    "fast-slow-pointers"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) == len(next_indices) <= 200000",
+    "head is -1 or a valid node index.",
+    "Each next index is -1 or a valid node index.",
+    "Only nodes reachable from head are considered when deciding whether a cycle exists."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Visited index set",
+      "complexity": "O(n) extra space",
+      "description": "Straightforward, but it misses the constant-space linked-list signal."
+    },
+    {
+      "name": "Scan from every node",
+      "complexity": "O(n^2)",
+      "description": "Repeatedly follows overlapping chains and still needs careful reachable-node handling."
+    }
+  ],
+  "description_md": "Node `i` holds `values[i]` and links to node `next_indices[i]`. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit. If `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain."
+}

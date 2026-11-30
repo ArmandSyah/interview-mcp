@@ -1,0 +1,111 @@
+{
+  "id": "0119-review-bundle-ceiling",
+  "title": "Review Bundle Ceiling",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "1d-dp",
+    "contiguous-partition",
+    "bounded-lookback"
+  ],
+  "description": "The entries of `durations` give task lengths in review order. Divide all tasks into nonempty consecutive groups of at most `max_bundle_size` tasks each. Use every task exactly once. Each group costs the largest duration in that group. Return the lowest possible sum of group costs. If the limit is 1, each task costs its own duration.",
+  "constraints": [
+    "1 <= len(durations) <= 1000",
+    "1 <= max_bundle_size <= 50",
+    "1 <= durations[i] <= 100000",
+    "Bundles must be non-empty, contiguous, and cover every task exactly once."
+  ],
+  "examples": [
+    {
+      "input": "durations=[4,2,7,3,6], max_bundle_size=3",
+      "output": "11",
+      "explanation": "The groups [4, 2] and [7, 3, 6] cost 4 and 7. Their total cost is 11."
+    },
+    {
+      "input": "durations=[3,1,4], max_bundle_size=1",
+      "output": "8",
+      "explanation": "Each group contains one task. The costs sum to 3 + 1 + 4 = 8."
+    }
+  ],
+  "entrypoint": "min_bundle_review_cost",
+  "params": [
+    {
+      "name": "durations",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_bundle_size",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_bundle_review_cost(durations: list[int], max_bundle_size: int) -> int:\n    'min_bundle_review_cost([2, 100, 2, 2], 2) returns 102.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_bundle_review_cost(std::vector<long long>{4, 2, 7, 3, 6}, 3) returns 11.\nlong long min_bundle_review_cost(std::vector<long long> durations, long long max_bundle_size) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_bundle_review_cost([]int{4, 2, 7, 3, 6}, 3) returns 11.\nfunc min_bundle_review_cost(durations []int, max_bundle_size int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_bundle_review_cost(new long[]{4L, 2L, 7L, 3L, 6L}, 3L) returns 11.\n    public static long min_bundle_review_cost(long[] durations, long max_bundle_size) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_bundle_review_cost(new long[]{4L, 2L, 7L, 3L, 6L}, 3L) returns 11.\n    public static long min_bundle_review_cost(long[] durations, long max_bundle_size) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_bundle_review_cost(vec![4, 2, 7, 3, 6], 3) returns 11.\nfn min_bundle_review_cost(durations: Vec<i64>, max_bundle_size: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_bundle_review_cost([4, 2, 7, 3, 6], 3) returns 11.\nfunction min_bundle_review_cost(durations, max_bundle_size) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_bundle_review_cost([4, 2, 7, 3, 6], 3) returns 11.\nfunction min_bundle_review_cost(durations: number[], max_bundle_size: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          7,
+          3,
+          6
+        ],
+        3
+      ],
+      "expected": 11
+    },
+    {
+      "input": [
+        [
+          3,
+          1,
+          4
+        ],
+        1
+      ],
+      "expected": 8
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_bundle_review_cost(std::vector<long long>{4, 2, 7, 3, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_bundle_review_cost(std::vector<long long>{3, 1, 4}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_bundle_review_cost([]int{4, 2, 7, 3, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_bundle_review_cost([]int{3, 1, 4}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_bundle_review_cost(new long[]{4L, 2L, 7L, 3L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_bundle_review_cost(new long[]{3L, 1L, 4L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_bundle_review_cost(new long[]{4L, 2L, 7L, 3L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_bundle_review_cost(new long[]{3L, 1L, 4L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_bundle_review_cost(vec![4, 2, 7, 3, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_bundle_review_cost(vec![3, 1, 4], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on the last bundle in an optimal grouping.",
+    "The last bundle can have several possible sizes, but only up to the configured limit.",
+    "Track the best cost for each prefix and combine it with the maximum duration inside the chosen final bundle."
+  ],
+  "followups": [
+    "How would the solution change if bundle cost were the sum plus a fixed setup fee?",
+    "How would you recover the actual grouping, not just its cost?",
+    "What optimizations would matter if max_bundle_size were as large as len(durations)?"
+  ]
+}

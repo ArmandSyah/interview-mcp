@@ -10,7 +10,6 @@ from typing import Any
 
 from server.sandbox.languages import (
     EXTENSIONS,
-    PUBLIC_PROBLEMS,
     batch_program_parts,
     build_starter,
     signature_from_python,
@@ -18,6 +17,29 @@ from server.sandbox.languages import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "site/practice/catalog.json"
+
+
+def source_paths() -> list[Path]:
+    """List only the two public question directories used by the app."""
+    return sorted(
+        (
+            path
+            for folder in ("examples", "catalog")
+            for path in (ROOT / "problems" / folder).glob("*.json")
+        ),
+        key=lambda path: path.stem,
+    )
+
+
+def example_value(node: ast.AST) -> Any:
+    """Worked examples can use JSON or Python literals."""
+
+    class JsonNames(ast.NodeTransformer):
+        def visit_Name(self, name: ast.Name) -> ast.AST:
+            constants = {"true": True, "false": False, "null": None}
+            return ast.Constant(constants[name.id]) if name.id in constants else name
+
+    return ast.literal_eval(JsonNames().visit(node))
 
 
 def public_question(source: dict[str, Any]) -> dict[str, Any]:
@@ -29,10 +51,10 @@ def public_question(source: dict[str, Any]) -> dict[str, Any]:
         call = ast.parse(f"f({example['input']})", mode="eval").body
         if not isinstance(call, ast.Call):
             raise ValueError(f"Expected example arguments for {source['id']}")
-        values = dict(zip(names, (ast.literal_eval(arg) for arg in call.args), strict=False))
-        values.update({arg.arg: ast.literal_eval(arg.value) for arg in call.keywords if arg.arg})
+        values = dict(zip(names, (example_value(arg) for arg in call.args), strict=False))
+        values.update({arg.arg: example_value(arg.value) for arg in call.keywords if arg.arg})
         args = [values[name] for name in names]
-        expected = ast.literal_eval(example["output"])
+        expected = example_value(ast.parse(example["output"], mode="eval").body)
         if not any(
             case["input"] == args and case["expected"] == expected
             for case in source["test_cases"]["python"]
@@ -68,16 +90,36 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare with the checked-in catalog.")
     args = parser.parse_args()
-    questions = []
-    for problem_id in sorted(PUBLIC_PROBLEMS):
-        source = json.loads((ROOT / "problems/examples" / f"{problem_id}.json").read_text())
-        questions.append(public_question(source))
-    text = json.dumps(questions, ensure_ascii=False, indent=2) + "\n"
-    if args.check:
-        if OUTPUT.read_text() != text:
-            raise SystemExit("Browser catalog has changed. Run python -m tools.browser_catalog.")
-    else:
-        OUTPUT.write_text(text)
+    details = OUTPUT.parent / "questions"
+    if not args.check:
+        details.mkdir(exist_ok=True)
+    expected_files = set()
+
+    def publish(path: Path, value: object) -> None:
+        text = json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+        if args.check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"Regenerate {path.name} with python -m tools.browser_catalog.")
+        else:
+            path.write_text(text, encoding="utf-8")
+
+    index = []
+    for path in source_paths():
+        row = public_question(json.loads(path.read_text(encoding="utf-8")))
+        expected_files.add(path.name)
+        publish(details / path.name, row)
+        index.append(
+            {
+                **{key: row[key] for key in ("id", "title", "difficulty", "topics")},
+                "caseCount": len(row["cases"]),
+            }
+        )
+    for path in details.glob("*.json"):
+        if path.name not in expected_files:
+            if args.check:
+                raise SystemExit(f"Unexpected question file: {path.name}")
+            path.unlink()
+    publish(OUTPUT, index)
 
 
 if __name__ == "__main__":

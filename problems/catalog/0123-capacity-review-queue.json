@@ -1,0 +1,225 @@
+{
+  "canonical_solution_md": "Sort jobs by ready day and sweep through the available days. Add newly ready jobs to a priority queue keyed by deadline, discard any queued job whose deadline is before the current day, and spend that day's capacity on the earliest deadlines first. This greedy choice protects the jobs with the least remaining slack, and later-deadline jobs remain available for future capacity. Sorting and heap operations dominate the running time.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          [
+            2,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          [
+            0,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Processing jobs in input order instead of ready-day order.",
+    "Letting expired jobs stay eligible in the heap.",
+    "Using only one job per day even when the capacity allows more."
+  ],
+  "id": "0123-capacity-review-queue",
+  "fallback_hints": [
+    "At any day, only jobs already ready and not expired are candidates.",
+    "Among available jobs, the safest choice is the one with the earliest deadline.",
+    "Capacity greater than one means repeating the same urgent-choice step several times on that day."
+  ],
+  "tags": [
+    "heap",
+    "greedy",
+    "scheduling"
+  ],
+  "follow_up_questions": [
+    "How would very large day numbers change the sweep strategy?",
+    "What if each job had a duration greater than one day?",
+    "How would you produce the actual selected job indices as well as the count?"
+  ],
+  "title": "Capacity Review Queue",
+  "starter_code": {
+    "python": "def max_completed_reviews(jobs: list[list[int]], daily_capacity: list[int]) -> int:\n    'max_completed_reviews([[0, 1], [0, 0], [1, 2], [2, 2]], [1, 1, 2]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "jobs=[[0,1],[0,0],[1,2],[2,2]], daily_capacity=[1,1,2]",
+      "output": "4",
+      "explanation": "Use day 0 for job 1 and day 1 for job 0. Jobs 2 and 3 fill both slots on day 2."
+    }
+  ],
+  "pattern_tags": [
+    "priority-queue",
+    "deadline-greedy",
+    "sweep-line-days"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(jobs) <= 100000",
+    "0 <= len(daily_capacity) <= 100000",
+    "0 <= ready_day <= deadline_day < len(daily_capacity) for every job.",
+    "0 <= daily_capacity[d] <= 100000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every assignment",
+      "complexity": "Exponential in the number of jobs",
+      "description": "Backtracking through day choices becomes infeasible and misses the deadline-greedy structure."
+    }
+  ],
+  "description_md": "Each entry `[ready_day, deadline_day]` in `jobs` describes one job. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive. Day indices start at zero. Day `d` has `daily_capacity[d]` slots. Return the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`."
+}

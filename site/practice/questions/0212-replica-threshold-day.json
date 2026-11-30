@@ -1,0 +1,107 @@
+{
+  "id": "0212-replica-threshold-day",
+  "title": "Replica Threshold Day",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "binary-search",
+    "binary-search-on-answer",
+    "monotonic-predicate",
+    "threshold-counting"
+  ],
+  "description": "The arrays `base` and `growth` give each replica's initial capacity and daily increase. On day `d`, replica `i` has capacity `base[i] + growth[i] * d`. Return the first nonnegative integer day when at least `needed` replicas each have capacity at least `target`. Include day 0. If too few replicas can ever reach the target, return -1.",
+  "constraints": [
+    "1 <= len(base) == len(growth) <= 100000",
+    "0 <= base[i], growth[i] <= 1000000000",
+    "0 <= target <= 1000000000000000000",
+    "1 <= needed <= len(base)"
+  ],
+  "examples": [
+    {
+      "input": "base=[2, 5, 1], growth=[2, 1, 3], target=8, needed=2",
+      "output": "3",
+      "explanation": "On day 2, no replica has reached 8. On day 3, all three replicas have reached at least 8."
+    }
+  ],
+  "entrypoint": "earliest_replica_threshold_day",
+  "params": [
+    {
+      "name": "base",
+      "type": "list[int]"
+    },
+    {
+      "name": "growth",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    },
+    {
+      "name": "needed",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def earliest_replica_threshold_day(base: list[int], growth: list[int], target: int, needed: int) -> int:\n    'earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8, 2) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// earliest_replica_threshold_day(std::vector<long long>{2, 5, 1}, std::vector<long long>{2, 1, 3}, 8, 2) returns 3.\nlong long earliest_replica_threshold_day(std::vector<long long> base, std::vector<long long> growth, long long target, long long needed) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// earliest_replica_threshold_day([]int{2, 5, 1}, []int{2, 1, 3}, 8, 2) returns 3.\nfunc earliest_replica_threshold_day(base []int, growth []int, target int, needed int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L) returns 3.\n    public static long earliest_replica_threshold_day(long[] base, long[] growth, long target, long needed) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L) returns 3.\n    public static long earliest_replica_threshold_day(long[] @base, long[] growth, long target, long needed) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// earliest_replica_threshold_day(vec![2, 5, 1], vec![2, 1, 3], 8, 2) returns 3.\nfn earliest_replica_threshold_day(base: Vec<i64>, growth: Vec<i64>, target: i64, needed: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8, 2) returns 3.\nfunction earliest_replica_threshold_day(base, growth, target, needed) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8, 2) returns 3.\nfunction earliest_replica_threshold_day(base: number[], growth: number[], target: number, needed: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          5,
+          1
+        ],
+        [
+          2,
+          1,
+          3
+        ],
+        8,
+        2
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = earliest_replica_threshold_day(std::vector<long long>{2, 5, 1}, std::vector<long long>{2, 1, 3}, 8, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := earliest_replica_threshold_day([]int{2, 5, 1}, []int{2, 1, 3}, 8, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.earliest_replica_threshold_day(new long[]{2L, 5L, 1L}, new long[]{2L, 1L, 3L}, 8L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = earliest_replica_threshold_day(vec![2, 5, 1], vec![2, 1, 3], 8, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether a proposed day is good enough, rather than trying to simulate every day.",
+    "The set of ready replicas only grows as the day number increases.",
+    "Zero-growth replicas can still matter if they already meet the target."
+  ],
+  "followups": [
+    "How would you compute the answer by transforming each replica into its individual ready day?",
+    "Which approach would you prefer if target could be extremely large?",
+    "How would the predicate change if needed varied per query?"
+  ]
+}

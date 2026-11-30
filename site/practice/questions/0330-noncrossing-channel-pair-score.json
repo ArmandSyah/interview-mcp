@@ -1,0 +1,105 @@
+{
+  "id": "0330-noncrossing-channel-pair-score",
+  "title": "Noncrossing Channel Pair Score",
+  "difficulty": "Hard",
+  "topics": [
+    "dynamic-programming",
+    "interval-dp",
+    "sequence",
+    "2d-dynamic-programming",
+    "noncrossing-matching",
+    "interval-partition"
+  ],
+  "description": "The entries of `types` give channel types in left-to-right order. Choose index pairs `(i, j)` with `i < j`, using each index at most once. A pair earns `pair_scores[types[i]][types[j]]`. Two pairs may nest or occupy separate ranges. They must never have endpoints in the order `i < k < j < l` for pairs `(i, j)` and `(k, l)`. Return the largest total score, counting unpaired channels as zero.",
+  "constraints": [
+    "0 <= len(types) <= 180",
+    "1 <= len(pair_scores) <= 8",
+    "pair_scores is a square symmetric matrix with entries from 0 through 1000.",
+    "0 <= types[i] < len(pair_scores)",
+    "Unpaired channels contribute zero score."
+  ],
+  "examples": [
+    {
+      "input": "types=[0,1,1,0], pair_scores=[[3,0],[0,3]]",
+      "output": "6",
+      "explanation": "Pair indices 0 and 3, then pair 1 and 2 inside that arc. The two nested pairs score 3 each."
+    }
+  ],
+  "entrypoint": "max_noncrossing_channel_pair_score",
+  "params": [
+    {
+      "name": "types",
+      "type": "list[int]"
+    },
+    {
+      "name": "pair_scores",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_noncrossing_channel_pair_score(types: list[int], pair_scores: list[list[int]]) -> int:\n    'max_noncrossing_channel_pair_score([0, 1, 1, 0], [[3, 0], [0, 3]]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_noncrossing_channel_pair_score(std::vector<long long>{0, 1, 1, 0}, std::vector<std::vector<long long>>{std::vector<long long>{3, 0}, std::vector<long long>{0, 3}}) returns 6.\nlong long max_noncrossing_channel_pair_score(std::vector<long long> types, std::vector<std::vector<long long>> pair_scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_noncrossing_channel_pair_score([]int{0, 1, 1, 0}, [][]int{[]int{3, 0}, []int{0, 3}}) returns 6.\nfunc max_noncrossing_channel_pair_score(types []int, pair_scores [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_noncrossing_channel_pair_score(new long[]{0L, 1L, 1L, 0L}, new long[][]{new long[]{3L, 0L}, new long[]{0L, 3L}}) returns 6.\n    public static long max_noncrossing_channel_pair_score(long[] types, long[][] pair_scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_noncrossing_channel_pair_score(new long[]{0L, 1L, 1L, 0L}, new long[][]{new long[]{3L, 0L}, new long[]{0L, 3L}}) returns 6.\n    public static long max_noncrossing_channel_pair_score(long[] types, long[][] pair_scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_noncrossing_channel_pair_score(vec![0, 1, 1, 0], vec![vec![3, 0], vec![0, 3]]) returns 6.\nfn max_noncrossing_channel_pair_score(types: Vec<i64>, pair_scores: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_noncrossing_channel_pair_score([0, 1, 1, 0], [[3, 0], [0, 3]]) returns 6.\nfunction max_noncrossing_channel_pair_score(types, pair_scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_noncrossing_channel_pair_score([0, 1, 1, 0], [[3, 0], [0, 3]]) returns 6.\nfunction max_noncrossing_channel_pair_score(types: number[], pair_scores: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_noncrossing_channel_pair_score(std::vector<long long>{0, 1, 1, 0}, std::vector<std::vector<long long>>{std::vector<long long>{3, 0}, std::vector<long long>{0, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_noncrossing_channel_pair_score([]int{0, 1, 1, 0}, [][]int{[]int{3, 0}, []int{0, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_noncrossing_channel_pair_score(new long[]{0L, 1L, 1L, 0L}, new long[][]{new long[]{3L, 0L}, new long[]{0L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_noncrossing_channel_pair_score(new long[]{0L, 1L, 1L, 0L}, new long[][]{new long[]{3L, 0L}, new long[]{0L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_noncrossing_channel_pair_score(vec![0, 1, 1, 0], vec![vec![3, 0], vec![0, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on whether the rightmost channel of an interval is unpaired or paired.",
+    "A pair ending at the right boundary separates legal remaining arcs into two independent regions.",
+    "Compute shorter intervals before longer ones and try every possible partner for the right endpoint."
+  ],
+  "followups": [
+    "How could the method reconstruct one optimal set of pairs?",
+    "What changes if every channel must be paired?",
+    "Which score structures might permit a faster recurrence than trying every partner?"
+  ]
+}

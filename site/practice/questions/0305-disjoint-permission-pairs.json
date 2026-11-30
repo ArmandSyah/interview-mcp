@@ -1,0 +1,95 @@
+{
+  "id": "0305-disjoint-permission-pairs",
+  "title": "Disjoint Permission Pairs",
+  "difficulty": "Hard",
+  "topics": [
+    "bit-manipulation",
+    "dynamic-programming",
+    "counting",
+    "subset-zeta-transform",
+    "complement-mask",
+    "unordered-pairs"
+  ],
+  "description": "Each entry in `masks` describes one profile using `bit_width` permission bits. A set bit grants that permission. Return the number of index pairs `i < j` whose masks share no set bit. Equal masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`.",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "1 <= bit_width <= 20",
+    "0 <= masks[i] < 2 ** bit_width",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "masks=[5,2,8,7], bit_width=4",
+      "output": "4",
+      "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+    }
+  ],
+  "entrypoint": "count_disjoint_pairs",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "bit_width",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_disjoint_pairs(masks: list[int], bit_width: int) -> int:\n    'count_disjoint_pairs([5, 2, 8, 7], 4) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_disjoint_pairs(std::vector<long long>{5, 2, 8, 7}, 4) returns 4.\nlong long count_disjoint_pairs(std::vector<long long> masks, long long bit_width) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_disjoint_pairs([]int{5, 2, 8, 7}, 4) returns 4.\nfunc count_disjoint_pairs(masks []int, bit_width int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L) returns 4.\n    public static long count_disjoint_pairs(long[] masks, long bit_width) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L) returns 4.\n    public static long count_disjoint_pairs(long[] masks, long bit_width) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_disjoint_pairs(vec![5, 2, 8, 7], 4) returns 4.\nfn count_disjoint_pairs(masks: Vec<i64>, bit_width: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_disjoint_pairs([5, 2, 8, 7], 4) returns 4.\nfunction count_disjoint_pairs(masks, bit_width) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_disjoint_pairs([5, 2, 8, 7], 4) returns 4.\nfunction count_disjoint_pairs(masks: number[], bit_width: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          2,
+          8,
+          7
+        ],
+        4
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_disjoint_pairs(std::vector<long long>{5, 2, 8, 7}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_disjoint_pairs([]int{5, 2, 8, 7}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_disjoint_pairs(vec![5, 2, 8, 7], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "For a fixed mask, every compatible mask must be contained within its bitwise complement.",
+    "Precompute how many input masks are submasks of every possible mask instead of checking profiles pairwise.",
+    "Sum complement-subset totals by exact frequency, remove zero-mask self-counts, and divide by two because distinct compatible pairs were counted in both orders."
+  ],
+  "followups": [
+    "Why is the zero mask the only mask compatible with itself?",
+    "How would the method change to count pairs sharing at most one enabled bit?",
+    "When would direct pair comparison be preferable to a full mask-universe transform?"
+  ]
+}

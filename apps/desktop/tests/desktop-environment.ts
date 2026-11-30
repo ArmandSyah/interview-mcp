@@ -1,8 +1,11 @@
+import { resolve } from 'node:path';
+
 /** Copy platform values, not provider credentials or unrelated shell variables. */
 export function desktopEnvironment(
   data: string,
   developmentUrl: string,
   source: NodeJS.ProcessEnv = process.env,
+  catalog: 'examples' | 'bundled' = 'examples',
 ): Record<string, string> {
   const allowed = [
     'PATH',
@@ -40,7 +43,9 @@ export function desktopEnvironment(
       allowed.flatMap((name) => (source[name] === undefined ? [] : [[name, source[name]!]])),
     ),
     INTERVIEW_DESKTOP_DATA_DIR: data,
-    INTERVIEW_DESKTOP_PROBLEMS_DIR: '',
+    ...(catalog === 'examples' && {
+      INTERVIEW_DESKTOP_PROBLEMS_DIR: resolve('../../problems/examples'),
+    }),
     INTERVIEW_DESKTOP_DEV_URL: developmentUrl,
   };
 }

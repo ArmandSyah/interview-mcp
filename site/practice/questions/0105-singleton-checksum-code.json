@@ -1,0 +1,95 @@
+{
+  "id": "0105-singleton-checksum-code",
+  "title": "Singleton Checksum Code",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "array",
+    "bit-counting",
+    "modular-frequency",
+    "constant-space"
+  ],
+  "description": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times. Return the code that occurs once. It can be zero or the only entry in the list. Use constant extra space.",
+  "constraints": [
+    "1 <= len(codes) <= 300000",
+    "0 <= codes[i] < 2^31",
+    "Exactly one distinct value appears once.",
+    "Every other distinct value appears exactly three times."
+  ],
+  "examples": [
+    {
+      "input": "codes=[14, 8, 3, 14, 3, 8, 8, 14, 3, 21]",
+      "output": "21",
+      "explanation": "The codes 3, 8, and 14 each occur three times. Only 21 occurs once."
+    }
+  ],
+  "entrypoint": "single_checksum_code",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def single_checksum_code(codes: list[int]) -> int:\n    'single_checksum_code([14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// single_checksum_code(std::vector<long long>{14, 8, 3, 14, 3, 8, 8, 14, 3, 21}) returns 21.\nlong long single_checksum_code(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// single_checksum_code([]int{14, 8, 3, 14, 3, 8, 8, 14, 3, 21}) returns 21.\nfunc single_checksum_code(codes []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}) returns 21.\n    public static long single_checksum_code(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}) returns 21.\n    public static long single_checksum_code(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// single_checksum_code(vec![14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.\nfn single_checksum_code(codes: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// single_checksum_code([14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.\nfunction single_checksum_code(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// single_checksum_code([14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.\nfunction single_checksum_code(codes: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          14,
+          8,
+          3,
+          14,
+          3,
+          8,
+          8,
+          14,
+          3,
+          21
+        ]
+      ],
+      "expected": 21
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = single_checksum_code(std::vector<long long>{14, 8, 3, 14, 3, 8, 8, 14, 3, 21});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := single_checksum_code([]int{14, 8, 3, 14, 3, 8, 8, 14, 3, 21})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = single_checksum_code(vec![14, 8, 3, 14, 3, 8, 8, 14, 3, 21]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about what happens to one bit position across all codes.",
+    "Three copies of the same value contribute a multiple of three to every bit count.",
+    "The singleton is reconstructed from the bit positions whose counts do not divide evenly by three."
+  ],
+  "followups": [
+    "How would the approach change if repeated values appeared five times instead?",
+    "How would you support negative integers in a fixed-width language?",
+    "Can you express the same idea with two rolling bit masks instead of per-bit counters?"
+  ]
+}

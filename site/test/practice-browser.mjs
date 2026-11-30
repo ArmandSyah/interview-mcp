@@ -10,7 +10,13 @@ page.on("pageerror", (e) => failures.push(e.message));
 try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
-  await page.getByLabel("Search questions").fill("sliding window");
+  assert.equal(await page.locator(".question-name").count(), 370);
+  await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
+  await page.getByRole("link", { name: "Review Mentor Pairs" }).click();
+  await page.getByRole("heading", { name: "Worked examples" }).waitFor();
+  assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await page.getByLabel("Search questions").fill("training mix segment");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
@@ -56,7 +62,7 @@ try {
   await page
     .getByLabel("Practice status", { exact: true })
     .selectOption("In progress");
-  assert.equal(await page.locator(".question-name").count(), 1);
+  assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();

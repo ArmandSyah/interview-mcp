@@ -1,0 +1,161 @@
+{
+  "canonical_solution_md": "Let the state represent the minimum cost for prefixes of the two field lists. Empty-prefix states are the cost of inserting or deleting the remaining prefix length. For a pair of non-empty prefixes, compare the cost of deleting the current final field, inserting the target final field, or matching/renaming the two final fields. Equal names add no cost; different names add the rename cost. Filling this table by increasing prefix lengths gives the optimal value because each edit reduces at least one prefix length and every complete transformation ends with one of those last operations.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "auth",
+            "cache",
+            "db"
+          ],
+          [
+            "auth",
+            "db",
+            "queue"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "api",
+            "worker"
+          ],
+          [
+            "api",
+            "worker"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          [
+            "api",
+            "db"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          []
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "red",
+            "blue",
+            "green"
+          ],
+          [
+            "red",
+            "green",
+            "blue"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a",
+            "x",
+            "b",
+            "y"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating repeated field names as globally interchangeable instead of sequence positions.",
+    "Using greedy matching and missing a cheaper later alignment.",
+    "Forgetting that rename cost equals two, so delete plus insert may tie it."
+  ],
+  "id": "0149-schema-edit-cost",
+  "fallback_hints": [
+    "Think about prefixes of the two field lists rather than individual field names in isolation.",
+    "The last operation is either an insert, a delete, or a match/rename of the final fields.",
+    "Initialize empty-prefix cases before combining the three possible transitions."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the algorithm change if rename costs depended on the two field names?",
+    "What memory optimization is possible when only the minimum cost is needed?",
+    "How would you reconstruct one optimal edit script?"
+  ],
+  "title": "Schema Edit Cost",
+  "starter_code": {
+    "python": "def min_schema_edit_cost(current: list[str], target: list[str]) -> int:\n    \"min_schema_edit_cost(['auth', 'cache', 'db'], ['auth', 'db', 'queue']) returns 2.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "current=[\"auth\", \"cache\", \"db\"], target=[\"auth\", \"db\", \"queue\"]",
+      "output": "2",
+      "explanation": "Delete cache and insert queue. The fields auth and db stay in order."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dynamic-programming",
+    "edit-distance",
+    "sequence-alignment"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(current), len(target) <= 500",
+    "Each field name is a non-empty lowercase string of length at most 30.",
+    "Each insertion or deletion costs 1. Each rename costs 2.",
+    "Names can repeat in either list."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Greedy first-match alignment",
+      "complexity": "O(n * m) or better but incorrect",
+      "description": "Matches equal field names as soon as possible and can miss a lower-cost later alignment."
+    }
+  ],
+  "description_md": "Transform the ordered field list `current` into the ordered field list `target`. You may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat. Return the minimum total cost. If either list is empty, the cost is the length of the other list."
+}

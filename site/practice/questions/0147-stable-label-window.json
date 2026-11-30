@@ -1,0 +1,96 @@
+{
+  "id": "0147-stable-label-window",
+  "title": "Stable Label Window",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sliding-window",
+    "hash-map",
+    "frequency-map",
+    "replace-budget"
+  ],
+  "description": "The list `labels` gives event labels in log order. Choose consecutive entries and change at most `k` of their labels so all chosen entries have the same label. Return the largest number of entries you can choose. If `labels` is empty, return 0.",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "0 <= k <= len(labels)",
+    "Each label is a non-empty lowercase string of length at most 20.",
+    "Only entries inside the chosen contiguous window may be relabeled."
+  ],
+  "examples": [
+    {
+      "input": "labels=[\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"], k=1",
+      "output": "4",
+      "explanation": "The window [\"a\", \"b\", \"a\", \"a\"] can be made all \"a\" with one relabel."
+    }
+  ],
+  "entrypoint": "longest_stable_label_window",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_stable_label_window(labels: list[str], k: int) -> int:\n    \"longest_stable_label_window(['a', 'b', 'a', 'a', 'c', 'a'], 1) returns 4.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_stable_label_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1) returns 4.\nlong long longest_stable_label_window(std::vector<std::string> labels, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_stable_label_window([]string{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1) returns 4.\nfunc longest_stable_label_window(labels []string, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_stable_label_window(new String[]{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1L) returns 4.\n    public static long longest_stable_label_window(String[] labels, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_stable_label_window(new string[]{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1L) returns 4.\n    public static long longest_stable_label_window(string[] labels, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_stable_label_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"a\"), String::from(\"c\"), String::from(\"a\")], 1) returns 4.\nfn longest_stable_label_window(labels: Vec<String>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_stable_label_window([\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"], 1) returns 4.\nfunction longest_stable_label_window(labels, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_stable_label_window([\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"], 1) returns 4.\nfunction longest_stable_label_window(labels: string[], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a",
+          "a",
+          "c",
+          "a"
+        ],
+        1
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_stable_label_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_stable_label_window([]string{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_stable_label_window(new String[]{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_stable_label_window(new string[]{\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_stable_label_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"a\"), String::from(\"c\"), String::from(\"a\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A window is easiest to fix by keeping its most common label unchanged.",
+    "Track label counts in the current window and compare the window length with the largest count.",
+    "When the budget is exceeded, move the left edge until the window becomes feasible again."
+  ],
+  "followups": [
+    "How would the method change if each label had a different relabel cost?",
+    "What if the log arrived as a stream and only recent answers were needed?",
+    "Can the largest frequency be kept as a stale upper bound, and what proof makes that safe?"
+  ]
+}

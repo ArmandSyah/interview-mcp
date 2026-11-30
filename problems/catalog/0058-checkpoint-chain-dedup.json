@@ -1,0 +1,201 @@
+{
+  "canonical_solution_md": "Follow the chain from head through next indices and ignore nodes that are not reachable. Maintain the set of values already kept. When a reachable node has a new value, append that value to the output order and mark it seen. When the value is already seen, skip it and continue along the original next link. The first time a value is encountered is exactly its earliest position in the chain, so this preserves first occurrences. The traversal is linear in the number of reachable nodes and uses space for distinct kept values. Processing the backing arrays by index order is weaker because unreachable nodes or shuffled node indexes can change the result.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            2,
+            4,
+            3,
+            2
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          4,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          -1
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            99,
+            5,
+            6,
+            5,
+            7
+          ],
+          [
+            -1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          1
+        ],
+        "expected": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            -1,
+            0,
+            -1
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3
+          ],
+          [
+            2,
+            3,
+            1,
+            -1
+          ],
+          0
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Iterating values by array index instead of linked-chain order.",
+    "Including unreachable nodes in the answer.",
+    "Removing the first occurrence instead of later duplicates."
+  ],
+  "id": "0058-checkpoint-chain-dedup",
+  "fallback_hints": [
+    "The arrays store nodes, but the list order comes only from following links starting at head.",
+    "You only need to remember which values have already survived earlier in the reachable chain.",
+    "Skip duplicate values without changing the traversal path through the original next links."
+  ],
+  "tags": [
+    "linked-list",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "How would you modify the encoded chain in place instead of outputting values?",
+    "How would the approach change if the reachable chain might contain a cycle?",
+    "How would you preserve only the last occurrence of each value?"
+  ],
+  "title": "Checkpoint Chain Dedup",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\n\ndef dedupe_checkpoint_chain(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'dedupe_checkpoint_chain([4, 2, 4, 3, 2], [1, 2, 3, 4, -1], 0) returns [4, 2, 3].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[4,2,4,3,2], next_indices=[1,2,3,4,-1], head=0",
+      "output": "[4,2,3]",
+      "explanation": "The second 4 and second 2 are later duplicates on the reachable chain."
+    }
+  ],
+  "pattern_tags": [
+    "reachable-chain-traversal",
+    "dedup-preserve-order"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) <= 100000",
+    "len(next_indices) == len(values)",
+    "head is -1 or a valid node index.",
+    "Each next index is -1 or a valid node index.",
+    "Following next indices from head visits no node more than once.",
+    "Only nodes reachable from head are part of the chain."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Nested scan of previous kept values",
+      "complexity": "O(k^2) for k reachable nodes",
+      "description": "Avoids a set but repeatedly searches previously kept values."
+    },
+    {
+      "name": "Sort reachable values",
+      "complexity": "O(k log k)",
+      "description": "Destroys the required chain order and cannot preserve first occurrence positions."
+    }
+  ],
+  "description_md": "Node `i` holds `values[i]`. Its next node has index `next_indices[i]`, where `-1` marks the end. The first node has index `head`. Following the links from this index never visits a node twice.\n\nFollow the chain from `head`. Return each value the first time it appears on that chain, in visit order. Ignore nodes outside the chain. If `head` is `-1`, return `[]`."
+}

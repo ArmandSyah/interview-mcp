@@ -16,6 +16,7 @@ for (const file of [
 ]) {
   await cp(join(source, file), join(output, file));
 }
+await cp(join(source, "questions"), join(output, "questions"), { recursive: true });
 await mkdir(join(output, "design"), { recursive: true });
 for (const file of ["index.html", "studio.mjs", "studio.css", "briefs.json"]) {
   await cp(join(source, "design", file), join(output, "design", file));

@@ -7,6 +7,7 @@ a = Analysis(
     binaries=[],
     datas=[
         (str(root / "problems/examples"), "problems/examples"),
+        (str(root / "problems/catalog"), "problems/catalog"),
         (str(root / "server/hints/*.txt"), "server/hints"),
         (str(root / "server/distribution/trust.json"), "server/distribution"),
     ],

@@ -1,0 +1,154 @@
+{
+  "canonical_solution_md": "Measure the reachable length of each chain. Advance the longer chain by the length difference so both cursors have the same number of remaining nodes. From that aligned position, move the two cursors together until they meet or both reach the end. If the chains share a suffix, the first meeting point is the desired index; otherwise both cursors finish without a match. The algorithm uses linear time in the reachable nodes and constant extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            -1,
+            2
+          ],
+          0,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            3,
+            -1
+          ],
+          0,
+          2
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            -1
+          ],
+          0,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            -1
+          ],
+          0,
+          -1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            3,
+            -1
+          ],
+          0,
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            -1,
+            4,
+            4,
+            -1,
+            3
+          ],
+          0,
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -1,
+            0
+          ],
+          1,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          -1,
+          -1
+        ],
+        "expected": -1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing node values instead of node indices.",
+    "Walking raw array order instead of following next_indices from each head.",
+    "Forgetting that one or both heads may be empty."
+  ],
+  "id": "0244-checkpoint-chain-intersection",
+  "fallback_hints": [
+    "If two chains share a suffix, their remaining lengths are equal once both cursors are aligned.",
+    "The longer chain can safely skip its extra prefix before comparing nodes side by side.",
+    "After alignment, a simultaneous walk either meets at the shared index or ends with no intersection."
+  ],
+  "tags": [
+    "linked-list",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would you solve this if the runtime passed real ListNode objects instead of encoded indices?",
+    "What validation would be required if reachable cycles were possible?",
+    "How would a visited-set approach compare with length alignment?"
+  ],
+  "title": "Checkpoint Chain Intersection",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef first_shared_checkpoint(next_indices: list[int], head_a: int, head_b: int) -> int:\n    'first_shared_checkpoint([1, 2, 3, -1, 2], 0, 4) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "next_indices=[1, 2, 3, -1, 2], head_a=0, head_b=4",
+      "output": "2",
+      "explanation": "The first chain is 0 -> 1 -> 2 -> 3, and the second is 4 -> 2 -> 3."
+    }
+  ],
+  "pattern_tags": [
+    "linked-list",
+    "length-alignment",
+    "encoded-chain"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(next_indices) <= 100000",
+    "Each next_indices entry is -1 or a valid node index.",
+    "Each head is -1 or a valid node index.",
+    "The nodes reachable from each head form an acyclic singly linked chain."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Nested scan of both chains",
+      "complexity": "O(a * b)",
+      "description": "Checks every node of one chain against every node of the other instead of using shared-suffix structure."
+    }
+  ],
+  "description_md": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Two acyclic chains start at indices `head_a` and `head_b` in this same array.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`."
+}

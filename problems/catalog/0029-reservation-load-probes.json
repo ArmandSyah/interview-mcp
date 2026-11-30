@@ -1,0 +1,233 @@
+{
+  "canonical_solution_md": "Sort all reservation starts and all reservation ends separately. At a probe time, the active count equals the number of starts no later than the probe minus the number of ends no later than the probe. The second count uses no-later-than because reservations are half-open and a reservation ending exactly at the probe is no longer active. Processing each probe with binary search preserves the input order and avoids expanding the timeline.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          [
+            1,
+            3,
+            5,
+            8
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              10
+            ]
+          ],
+          [
+            -1,
+            0,
+            9,
+            10
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          [
+            3
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              8
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          [
+            2,
+            5,
+            7
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          3,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              20
+            ],
+            [
+              15,
+              25
+            ],
+            [
+              20,
+              30
+            ]
+          ],
+          [
+            14,
+            15,
+            20,
+            24
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating [start, end) as inclusive at the end.",
+    "Sorting probes and forgetting to restore the original probe order.",
+    "Merging intervals even though overlapping reservations must all be counted."
+  ],
+  "id": "0029-reservation-load-probes",
+  "fallback_hints": [
+    "A probe only needs to know how many intervals have started and how many have already ended.",
+    "The end boundary is exclusive, so an interval ending at the probe should not be counted.",
+    "Sort starts and ends separately, then compare each probe against those endpoint lists."
+  ],
+  "tags": [
+    "intervals",
+    "binary-search",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you answer many online probes after preprocessing?",
+    "How would the approach change if intervals were closed on both ends?",
+    "How would you also output the maximum active reservation count?"
+  ],
+  "title": "Reservation Load Probes",
+  "starter_code": {
+    "python": "def count_active_reservations(reservations: list[list[int]], probes: list[int]) -> list[int]:\n    'count_active_reservations([[1, 4], [2, 5], [7, 9]], [1, 3, 5, 8]) returns [1, 2, 0, 1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "reservations=[[1,4],[2,5],[7,9]], probes=[1,3,5,8]",
+      "output": "[1, 2, 0, 1]",
+      "explanation": "At time 5, the first two reservations have ended, and the last has not started."
+    }
+  ],
+  "pattern_tags": [
+    "endpoint-sorting",
+    "point-query",
+    "sweep-line-count"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(reservations), len(probes) <= 200000",
+    "Each reservation is [start, end] with start < end.",
+    "-1000000000 <= start, end, probe <= 1000000000",
+    "Reservation activity is half-open: start <= probe < end."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every reservation for every probe",
+      "complexity": "O(len(reservations) * len(probes))",
+      "description": "Simple but too slow for large batches."
+    },
+    {
+      "name": "Merge overlapping reservations first",
+      "complexity": "Incorrect",
+      "description": "Merging loses multiplicity, which is exactly what the count asks for."
+    }
+  ],
+  "description_md": "Each entry `[start, end]` in `reservations` gives one reservation. It is active at time `t` when `start <= t < end`. For each time in `probes`, count all active reservations. Return one count per probe, in the original probe order. Use 0 when none are active. An empty probe list gives `[]`."
+}

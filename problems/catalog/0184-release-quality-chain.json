@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Maintain the smallest possible ending score for each chain length discovered so far. A smaller ending score is always at least as flexible for future releases as a larger ending score at the same length. Each new score either extends the known longest chain or improves the ending score for an existing length. A lower-bound search preserves strictness by replacing the first tail value that is greater than or equal to the current score. The number of maintained tails is the final chain length. Runtime is logarithmic per score, with linear storage in the worst case.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            2,
+            5,
+            3,
+            7
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -2,
+            -1,
+            -1,
+            0,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            12,
+            9,
+            1,
+            6,
+            4,
+            8,
+            15,
+            13,
+            18
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2,
+            1,
+            8,
+            5,
+            6
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Allowing equal scores to extend the chain.",
+    "Using a contiguous subarray instead of a subsequence.",
+    "Keeping only one running chain and losing better future options."
+  ],
+  "id": "0184-release-quality-chain",
+  "fallback_hints": [
+    "For a fixed chain length, a smaller ending score leaves more room for future releases.",
+    "You do not need to store every possible chain, only the best tail value for each length.",
+    "Use a lower-bound style search so equal scores replace a tail rather than extending a strict chain."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "binary-search",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one actual chain, not just its length?",
+    "What changes if the chain may be nondecreasing?",
+    "How would the complexity change with the straightforward quadratic dynamic program?"
+  ],
+  "title": "Release Quality Chain",
+  "starter_code": {
+    "python": "def longest_release_quality_chain(scores: list[int]) -> int:\n    'longest_release_quality_chain([4, 2, 5, 3, 7]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[4, 2, 5, 3, 7]",
+      "output": "3",
+      "explanation": "One best chain is 2, 3, 7."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "patience-sorting",
+    "subsequence"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 100000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "The chain must be strictly increasing, not merely nondecreasing.",
+    "The answer fits in a 32-bit signed integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Quadratic pair DP",
+      "complexity": "O(n^2)",
+      "description": "Checks every earlier release before each score, which is too slow at the upper constraint."
+    }
+  ],
+  "description_md": "The list `scores` gives release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score. Return the largest number of entries you can choose. An empty history gives 0."
+}

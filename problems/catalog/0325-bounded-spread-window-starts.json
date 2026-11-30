@@ -1,0 +1,187 @@
+{
+  "canonical_solution_md": "Maintain one deque of indices whose values decrease from front to back and another whose values increase. As each new index arrives, remove dominated indices from the appropriate backs, append the new index, and expire any fronts that fall before the fixed window start. Once a full window exists, its maximum and minimum sit at the two deque fronts, so the spread check is constant time. Every index enters and leaves each deque at most once, giving linear time and linear worst-case auxiliary space bounded by the window width.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            1,
+            3,
+            2,
+            8,
+            6
+          ],
+          3,
+          3
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            9
+          ],
+          1,
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          2,
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            3
+          ],
+          3,
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            4,
+            3
+          ],
+          3,
+          3
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            5,
+            1,
+            5
+          ],
+          3,
+          4
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            -5,
+            -2,
+            -4,
+            0
+          ],
+          2,
+          3
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            2,
+            3
+          ],
+          2,
+          0
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Storing only extreme values and losing the information needed to expire them.",
+    "Removing equal values inconsistently and then expiring the wrong duplicate.",
+    "Evaluating a window before it reaches the required fixed width."
+  ],
+  "id": "0325-bounded-spread-window-starts",
+  "fallback_hints": [
+    "Rescanning each fixed window repeats almost all of the previous work.",
+    "Keep candidate indices for the rolling maximum and minimum in separate ordered structures.",
+    "Expire by index, since duplicate values can coexist at different window positions."
+  ],
+  "tags": [
+    "sliding-window",
+    "deque",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "Why is each index removed from a monotonic deque at most once?",
+    "How would the output change for a stream where values arrive incrementally?",
+    "What additional structure would support arbitrary window widths queried online?"
+  ],
+  "title": "Bounded Spread Window Starts",
+  "starter_code": {
+    "python": "def bounded_spread_window_starts(values: list[int], width: int, limit: int) -> list[int]:\n    'bounded_spread_window_starts([4, 1, 3, 2, 8, 6], 3, 3) returns [0, 1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[4,1,3,2,8,6], width=3, limit=3",
+      "output": "[0,1]",
+      "explanation": "The first two windows have spreads 3 and 2. The remaining width-three windows each have spread 6."
+    }
+  ],
+  "pattern_tags": [
+    "fixed-window",
+    "monotonic-deque",
+    "rolling-extremes"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(values) <= 200000",
+    "-1000000000 <= values[i] <= 1000000000",
+    "1 <= width <= len(values)",
+    "0 <= limit <= 2000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Rescan every window",
+      "complexity": "O(n * width) time",
+      "description": "Recomputes both extremes from scratch despite adjacent windows sharing all but two positions."
+    }
+  ],
+  "description_md": "Consider every consecutive window of exactly `width` entries in `values`. Its spread is its largest value minus its smallest value. Return the zero-based start indices of all windows with spread at most `limit`, in increasing order. If none qualifies, return `[]`."
+}

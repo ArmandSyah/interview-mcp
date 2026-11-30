@@ -1,5 +1,126 @@
 [
   {
+    "id": "0001-category-burst-window",
+    "title": "Category Burst Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-map",
+      "sliding-window",
+      "frequency-map"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0002-peak-signal-window",
+    "title": "Peak Signal Window",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "sliding-window",
+      "fixed-window",
+      "running-aggregate"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0003-budget-pair-order",
+    "title": "Budget Pair Order",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "hash-map",
+      "complement-lookup",
+      "tie-breaking"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0004-maintenance-overlap",
+    "title": "Maintenance Overlap",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "sorting",
+      "intervals",
+      "interval-overlap"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0005-outage-clusters",
+    "title": "Outage Clusters",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sorting",
+      "intervals",
+      "interval-merge",
+      "gap-threshold"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0006-badge-route",
+    "title": "Badge Route",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "bfs",
+      "expanded-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0007-release-prerequisites",
+    "title": "Release Prerequisites",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "topological-sort",
+      "indegree",
+      "cycle-detection"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0008-alert-leaderboard",
+    "title": "Alert Leaderboard",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "array",
+      "top-k",
+      "streaming"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0009-priority-swap-count",
+    "title": "Priority Swap Count",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "two-pointers",
+      "partition",
+      "opposing-pointers"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0010-consultant-schedule",
+    "title": "Consultant Schedule",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "dynamic-programming",
+      "prefix-dp",
+      "non-adjacent-choice"
+    ],
+    "caseCount": 1
+  },
+  {
     "id": "0011-conveyor-permit-route",
     "title": "Conveyor Permit Route",
     "difficulty": "Medium",
@@ -10,195 +131,7 @@
       "expanded-state",
       "resource-state"
     ],
-    "description": "A warehouse has `station_count` stations numbered from 0 through `station_count - 1`. You begin at `start` with `permits` permits.\n\nEach entry in `links` is a one-way link [source, destination, change]. Crossing a link takes one step. Add its change to your permit count. If the result is negative, you cannot cross. If the result exceeds `permit_cap`, keep only `permit_cap` permits. You may revisit stations and reuse links. Apply the change on every crossing.\n\nReturn the fewest steps needed to reach `target`. Return 0 if you already start there. Return -1 if no permitted route reaches it.",
-    "constraints": [
-      "1 <= station_count <= 100000",
-      "0 <= len(links) <= 200000",
-      "0 <= start, target < station_count",
-      "0 <= permits <= permit_cap <= 20",
-      "Each link is [from, to, permit_delta] with valid station indices.",
-      "-permit_cap <= permit_delta <= permit_cap for every link."
-    ],
-    "examples": [
-      {
-        "input": "station_count=4, links=[[0,1,-1],[0,2,0],[2,1,1],[1,3,-1]], start=0, target=3, permits=1, permit_cap=2",
-        "output": "3",
-        "explanation": "Follow 0 → 2 → 1 → 3. Your permit counts after those steps are 1, 2, and 1. The shorter route through 0 → 1 leaves no permit for the last link."
-      },
-      {
-        "input": "station_count=3, links=[[0,1,1],[1,0,0],[0,2,-2]], start=0, target=2, permits=0, permit_cap=2",
-        "output": "5",
-        "explanation": "Follow 0 → 1 → 0 twice to collect two permits. Crossing from 0 to 2 spends both permits on the fifth step."
-      },
-      {
-        "input": "station_count=5, links=[[0,1,2],[1,2,2],[2,3,-2],[3,4,-1]], start=0, target=4, permits=0, permit_cap=2",
-        "output": "-1",
-        "explanation": "The first two crossings leave two permits because of the cap. The third spends both. The final crossing needs one more permit."
-      }
-    ],
-    "entrypoint": "fewest_conveyor_steps",
-    "params": [
-      {
-        "name": "station_count",
-        "type": "int"
-      },
-      {
-        "name": "links",
-        "type": "list[list[int]]"
-      },
-      {
-        "name": "start",
-        "type": "int"
-      },
-      {
-        "name": "target",
-        "type": "int"
-      },
-      {
-        "name": "permits",
-        "type": "int"
-      },
-      {
-        "name": "permit_cap",
-        "type": "int"
-      }
-    ],
-    "returns": "int",
-    "starters": {
-      "python": "def fewest_conveyor_steps(station_count: int, links: list[list[int]], start: int, target: int, permits: int, permit_cap: int) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> fewest_conveyor_steps(\n    ...     4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2\n    ... )\n    3\n    \"\"\"\n    pass\n",
-      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// fewest_conveyor_steps(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, -1}, std::vector<long long>{0, 2, 0}, std::vector<long long>{2, 1, 1}, std::vector<long long>{1, 3, -1}}, 0, 3, 1, 2) returns 3.\nlong long fewest_conveyor_steps(long long station_count, std::vector<std::vector<long long>> links, long long start, long long target, long long permits, long long permit_cap) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-      "go": "// fewest_conveyor_steps(4, [][]int{[]int{0, 1, -1}, []int{0, 2, 0}, []int{2, 1, 1}, []int{1, 3, -1}}, 0, 3, 1, 2) returns 3.\nfunc fewest_conveyor_steps(station_count int, links [][]int, start int, target int, permits int, permit_cap int) int {\n    panic(\"Implement this function\")\n}\n",
-      "java": "class Solution {\n    // fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L) returns 3.\n    public static long fewest_conveyor_steps(long station_count, long[][] links, long start, long target, long permits, long permit_cap) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-      "csharp": "class Solution {\n    // fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L) returns 3.\n    public static long fewest_conveyor_steps(long station_count, long[][] links, long start, long target, long permits, long permit_cap) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-      "rust": "// fewest_conveyor_steps(4, vec![vec![0, 1, -1], vec![0, 2, 0], vec![2, 1, 1], vec![1, 3, -1]], 0, 3, 1, 2) returns 3.\nfn fewest_conveyor_steps(station_count: i64, links: Vec<Vec<i64>>, start: i64, target: i64, permits: i64, permit_cap: i64) -> i64 {\n    todo!()\n}\n",
-      "javascript": "// fewest_conveyor_steps(4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2) returns 3.\nfunction fewest_conveyor_steps(station_count, links, start, target, permits, permit_cap) {\n    throw new Error(\"Implement this function\");\n}\n",
-      "typescript": "// fewest_conveyor_steps(4, [[0, 1, -1], [0, 2, 0], [2, 1, 1], [1, 3, -1]], 0, 3, 1, 2) returns 3.\nfunction fewest_conveyor_steps(station_count: number, links: number[][], start: number, target: number, permits: number, permit_cap: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
-    },
-    "cases": [
-      {
-        "input": [
-          4,
-          [
-            [
-              0,
-              1,
-              -1
-            ],
-            [
-              0,
-              2,
-              0
-            ],
-            [
-              2,
-              1,
-              1
-            ],
-            [
-              1,
-              3,
-              -1
-            ]
-          ],
-          0,
-          3,
-          1,
-          2
-        ],
-        "expected": 3
-      },
-      {
-        "input": [
-          3,
-          [
-            [
-              0,
-              1,
-              1
-            ],
-            [
-              1,
-              0,
-              0
-            ],
-            [
-              0,
-              2,
-              -2
-            ]
-          ],
-          0,
-          2,
-          0,
-          2
-        ],
-        "expected": 5
-      },
-      {
-        "input": [
-          5,
-          [
-            [
-              0,
-              1,
-              2
-            ],
-            [
-              1,
-              2,
-              2
-            ],
-            [
-              2,
-              3,
-              -2
-            ],
-            [
-              3,
-              4,
-              -1
-            ]
-          ],
-          0,
-          4,
-          0,
-          2
-        ],
-        "expected": -1
-      }
-    ],
-    "programs": {
-      "cpp": [
-        "",
-        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = fewest_conveyor_steps(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, -1}, std::vector<long long>{0, 2, 0}, std::vector<long long>{2, 1, 1}, std::vector<long long>{1, 3, -1}}, 0, 3, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = fewest_conveyor_steps(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 1}, std::vector<long long>{1, 0, 0}, std::vector<long long>{0, 2, -2}}, 0, 2, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = fewest_conveyor_steps(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 2}, std::vector<long long>{1, 2, 2}, std::vector<long long>{2, 3, -2}, std::vector<long long>{3, 4, -1}}, 0, 4, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
-      ],
-      "go": [
-        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-        "\nfunc main() {\n    {\n        result := fewest_conveyor_steps(4, [][]int{[]int{0, 1, -1}, []int{0, 2, 0}, []int{2, 1, 1}, []int{1, 3, -1}}, 0, 3, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := fewest_conveyor_steps(3, [][]int{[]int{0, 1, 1}, []int{1, 0, 0}, []int{0, 2, -2}}, 0, 2, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := fewest_conveyor_steps(5, [][]int{[]int{0, 1, 2}, []int{1, 2, 2}, []int{2, 3, -2}, []int{3, 4, -1}}, 0, 4, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
-      ],
-      "java": [
-        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 0L, 0L}, new long[]{0L, 2L, -2L}}, 0L, 2L, 0L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.fewest_conveyor_steps(5L, new long[][]{new long[]{0L, 1L, 2L}, new long[]{1L, 2L, 2L}, new long[]{2L, 3L, -2L}, new long[]{3L, 4L, -1L}}, 0L, 4L, 0L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
-        "\n"
-      ],
-      "csharp": [
-        "",
-        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.fewest_conveyor_steps(4L, new long[][]{new long[]{0L, 1L, -1L}, new long[]{0L, 2L, 0L}, new long[]{2L, 1L, 1L}, new long[]{1L, 3L, -1L}}, 0L, 3L, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.fewest_conveyor_steps(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 0L, 0L}, new long[]{0L, 2L, -2L}}, 0L, 2L, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.fewest_conveyor_steps(5L, new long[][]{new long[]{0L, 1L, 2L}, new long[]{1L, 2L, 2L}, new long[]{2L, 3L, -2L}, new long[]{3L, 4L, -1L}}, 0L, 4L, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
-      ],
-      "rust": [
-        "",
-        "\nfn main() {\n    { let result = fewest_conveyor_steps(4, vec![vec![0, 1, -1], vec![0, 2, 0], vec![2, 1, 1], vec![1, 3, -1]], 0, 3, 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = fewest_conveyor_steps(3, vec![vec![0, 1, 1], vec![1, 0, 0], vec![0, 2, -2]], 0, 2, 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = fewest_conveyor_steps(5, vec![vec![0, 1, 2], vec![1, 2, 2], vec![2, 3, -2], vec![3, 4, -1]], 0, 4, 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
-      ]
-    },
-    "hints": [
-      "Think about whether being at a station is enough information to know what moves are still possible.",
-      "The same station can be more useful when reached with more permits available.",
-      "Use a shortest-path search over station and permit count together, and ignore transitions that would make permits negative."
-    ],
-    "followups": [
-      "How would the approach change if conveyors had different traversal times?",
-      "How would you reconstruct the actual route instead of only the step count?",
-      "What changes if permit restoration only happens once per station?"
-    ]
+    "caseCount": 3
   },
   {
     "id": "0012-training-mix-segment",
@@ -210,124 +143,7 @@
       "sliding-window",
       "frequency-map"
     ],
-    "description": "The list `lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
-    "constraints": [
-      "0 <= len(lessons) <= 100000",
-      "1 <= max_per_category <= 100000",
-      "Each lesson category is a non-empty string."
-    ],
-    "examples": [
-      {
-        "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
-        "output": "4",
-        "explanation": "The segment [\"api\", \"sql\", \"sql\", \"testing\"] is balanced and has length 4."
-      },
-      {
-        "input": "lessons=[\"a\",\"b\",\"b\",\"c\"], max_per_category=1",
-        "output": "2",
-        "explanation": "Both [\"a\",\"b\"] and [\"b\",\"c\"] contain two consecutive lessons with distinct categories. Choosing [\"a\",\"b\",\"c\"] would skip a lesson."
-      },
-      {
-        "input": "lessons=[\"x\",\"x\",\"y\",\"x\",\"y\",\"y\"], max_per_category=2",
-        "output": "4",
-        "explanation": "The middle four lessons contain two of each category. The first five contain three x entries. The last five contain three y entries."
-      }
-    ],
-    "entrypoint": "longest_balanced_training_segment",
-    "params": [
-      {
-        "name": "lessons",
-        "type": "list[str]"
-      },
-      {
-        "name": "max_per_category",
-        "type": "int"
-      }
-    ],
-    "returns": "int",
-    "starters": {
-      "python": "def longest_balanced_training_segment(lessons: list[str], max_per_category: int) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2)\n    4\n    \"\"\"\n    pass\n",
-      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2) returns 4.\nlong long longest_balanced_training_segment(std::vector<std::string> lessons, long long max_per_category) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-      "go": "// longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2) returns 4.\nfunc longest_balanced_training_segment(lessons []string, max_per_category int) int {\n    panic(\"Implement this function\")\n}\n",
-      "java": "class Solution {\n    // longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L) returns 4.\n    public static long longest_balanced_training_segment(String[] lessons, long max_per_category) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-      "csharp": "class Solution {\n    // longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L) returns 4.\n    public static long longest_balanced_training_segment(string[] lessons, long max_per_category) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-      "rust": "// longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2) returns 4.\nfn longest_balanced_training_segment(lessons: Vec<String>, max_per_category: i64) -> i64 {\n    todo!()\n}\n",
-      "javascript": "// longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2) returns 4.\nfunction longest_balanced_training_segment(lessons, max_per_category) {\n    throw new Error(\"Implement this function\");\n}\n",
-      "typescript": "// longest_balanced_training_segment([\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], 2) returns 4.\nfunction longest_balanced_training_segment(lessons: string[], max_per_category: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
-    },
-    "cases": [
-      {
-        "input": [
-          [
-            "sql",
-            "api",
-            "sql",
-            "sql",
-            "testing"
-          ],
-          2
-        ],
-        "expected": 4
-      },
-      {
-        "input": [
-          [
-            "a",
-            "b",
-            "b",
-            "c"
-          ],
-          1
-        ],
-        "expected": 2
-      },
-      {
-        "input": [
-          [
-            "x",
-            "x",
-            "y",
-            "x",
-            "y",
-            "y"
-          ],
-          2
-        ],
-        "expected": 4
-      }
-    ],
-    "programs": {
-      "cpp": [
-        "",
-        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"a\", \"b\", \"b\", \"c\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
-      ],
-      "go": [
-        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-        "\nfunc main() {\n    {\n        result := longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"a\", \"b\", \"b\", \"c\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
-      ],
-      "java": [
-        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"a\", \"b\", \"b\", \"c\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
-        "\n"
-      ],
-      "csharp": [
-        "",
-        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"a\", \"b\", \"b\", \"c\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
-      ],
-      "rust": [
-        "",
-        "\nfn main() {\n    { let result = longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"x\"), String::from(\"x\"), String::from(\"y\"), String::from(\"x\"), String::from(\"y\"), String::from(\"y\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
-      ]
-    },
-    "hints": [
-      "Think about a current contiguous segment that can grow and then be repaired.",
-      "A count table tells you exactly when the newest lesson makes the segment invalid.",
-      "Only move the left boundary until the overrepresented category is allowed again."
-    ],
-    "followups": [
-      "How would this change if each category had a different maximum?",
-      "How would you process lessons as a stream?",
-      "What extra state would late-arriving lesson events require?"
-    ]
+    "caseCount": 3
   },
   {
     "id": "0013-signal-triage-board",
@@ -339,134 +155,7 @@
       "top-k",
       "streaming"
     ],
-    "description": "Each entry in `signals` is [severity, timestamp, signal_id]. Each ID identifies one signal. Rank signals by decreasing severity. For equal severity, an earlier timestamp ranks first. For equal severity and timestamp, the smaller ID ranks first.\n\nReturn the first `k` IDs in this order. If fewer than `k` signals exist, return all their IDs in ranked order. Return an empty list if `k` is zero or the input is empty.",
-    "constraints": [
-      "0 <= len(signals) <= 100000",
-      "0 <= k <= 100000",
-      "Each signal_id is unique.",
-      "severity, timestamp, and signal_id are integers."
-    ],
-    "examples": [
-      {
-        "input": "signals=[[5,10,8],[7,12,3],[7,9,4]], k=2",
-        "output": "[4, 3]",
-        "explanation": "The two severity 7 signals rank first, and timestamp 9 comes before timestamp 12."
-      },
-      {
-        "input": "signals=[[-1,5,9],[-3,0,7],[-1,5,2]], k=5",
-        "output": "[2, 9, 7]",
-        "explanation": "There are only three signals. IDs 2 and 9 share the highest severity and the same timestamp. ID 2 comes first."
-      }
-    ],
-    "entrypoint": "top_triage_signals",
-    "params": [
-      {
-        "name": "signals",
-        "type": "list[list[int]]"
-      },
-      {
-        "name": "k",
-        "type": "int"
-      }
-    ],
-    "returns": "list[int]",
-    "starters": {
-      "python": "def top_triage_signals(signals: list[list[int]], k: int) -> list[int]:\n    \"\"\"Example call and expected return.\n\n    >>> top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2)\n    [4, 3]\n    \"\"\"\n    pass\n",
-      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2) returns [4, 3].\nstd::vector<long long> top_triage_signals(std::vector<std::vector<long long>> signals, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-      "go": "// top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2) returns [4, 3].\nfunc top_triage_signals(signals [][]int, k int) []int {\n    panic(\"Implement this function\")\n}\n",
-      "java": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-      "csharp": "class Solution {\n    // top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L) returns [4, 3].\n    public static long[] top_triage_signals(long[][] signals, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-      "rust": "// top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2) returns [4, 3].\nfn top_triage_signals(signals: Vec<Vec<i64>>, k: i64) -> Vec<i64> {\n    todo!()\n}\n",
-      "javascript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals, k) {\n    throw new Error(\"Implement this function\");\n}\n",
-      "typescript": "// top_triage_signals([[5, 10, 8], [7, 12, 3], [7, 9, 4]], 2) returns [4, 3].\nfunction top_triage_signals(signals: number[][], k: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
-    },
-    "cases": [
-      {
-        "input": [
-          [
-            [
-              5,
-              10,
-              8
-            ],
-            [
-              7,
-              12,
-              3
-            ],
-            [
-              7,
-              9,
-              4
-            ]
-          ],
-          2
-        ],
-        "expected": [
-          4,
-          3
-        ]
-      },
-      {
-        "input": [
-          [
-            [
-              -1,
-              5,
-              9
-            ],
-            [
-              -3,
-              0,
-              7
-            ],
-            [
-              -1,
-              5,
-              2
-            ]
-          ],
-          5
-        ],
-        "expected": [
-          2,
-          9,
-          7
-        ]
-      }
-    ],
-    "programs": {
-      "cpp": [
-        "",
-        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{-1, 5, 9}, std::vector<long long>{-3, 0, 7}, std::vector<long long>{-1, 5, 2}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
-      ],
-      "go": [
-        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-        "\nfunc main() {\n    {\n        result := top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{-1, 5, 9}, []int{-3, 0, 7}, []int{-1, 5, 2}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
-      ],
-      "java": [
-        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
-        "\n"
-      ],
-      "csharp": [
-        "",
-        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
-      ],
-      "rust": [
-        "",
-        "\nfn main() {\n    { let result = top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![-1, 5, 9], vec![-3, 0, 7], vec![-1, 5, 2]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
-      ]
-    },
-    "hints": [
-      "Only the best k signals need to survive the full scan.",
-      "The tie-breakers need to be part of the ranking before anything is discarded.",
-      "Keep a bounded structure whose easiest item to remove is the weakest currently kept signal."
-    ],
-    "followups": [
-      "How would you support score updates for an existing signal_id?",
-      "What changes if k is much smaller than the stream size?",
-      "How would you return the top k after every prefix of the stream?"
-    ]
+    "caseCount": 2
   },
   {
     "id": "0014-inspection-grant-plan",
@@ -478,147 +167,7 @@
       "prefix-dp",
       "planning"
     ],
-    "description": "The list `inspections` gives inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available. Skipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
-    "constraints": [
-      "0 <= len(inspections) <= 100000",
-      "Each inspection is [grant_value, cooldown].",
-      "0 <= grant_value <= 1000000000",
-      "0 <= cooldown <= 100000"
-    ],
-    "examples": [
-      {
-        "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",
-        "output": "14",
-        "explanation": "Accepting inspections 0 and 2 earns 14 while respecting cooldowns."
-      },
-      {
-        "input": "inspections=[[12,9],[6,1],[5,0]]",
-        "output": "12",
-        "explanation": "Accepting the first inspection earns 12 and excludes both later entries. Skipping the first allows a grant of 6 or 5."
-      },
-      {
-        "input": "inspections=[[8,2],[9,3],[7,0],[7,0]]",
-        "output": "15",
-        "explanation": "Take indices 0 and 3 for 8 + 7. Taking index 0 excludes indices 1 and 2. The two final grants alone total 14."
-      }
-    ],
-    "entrypoint": "max_inspection_grants",
-    "params": [
-      {
-        "name": "inspections",
-        "type": "list[list[int]]"
-      }
-    ],
-    "returns": "int",
-    "starters": {
-      "python": "def max_inspection_grants(inspections: list[list[int]]) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]])\n    14\n    \"\"\"\n    pass\n",
-      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}}) returns 14.\nlong long max_inspection_grants(std::vector<std::vector<long long>> inspections) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-      "go": "// max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}}) returns 14.\nfunc max_inspection_grants(inspections [][]int) int {\n    panic(\"Implement this function\")\n}\n",
-      "java": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-      "csharp": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-      "rust": "// max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]) returns 14.\nfn max_inspection_grants(inspections: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
-      "javascript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections) {\n    throw new Error(\"Implement this function\");\n}\n",
-      "typescript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
-    },
-    "cases": [
-      {
-        "input": [
-          [
-            [
-              6,
-              1
-            ],
-            [
-              2,
-              1
-            ],
-            [
-              8,
-              1
-            ],
-            [
-              4,
-              0
-            ]
-          ]
-        ],
-        "expected": 14
-      },
-      {
-        "input": [
-          [
-            [
-              12,
-              9
-            ],
-            [
-              6,
-              1
-            ],
-            [
-              5,
-              0
-            ]
-          ]
-        ],
-        "expected": 12
-      },
-      {
-        "input": [
-          [
-            [
-              8,
-              2
-            ],
-            [
-              9,
-              3
-            ],
-            [
-              7,
-              0
-            ],
-            [
-              7,
-              0
-            ]
-          ]
-        ],
-        "expected": 15
-      }
-    ],
-    "programs": {
-      "cpp": [
-        "",
-        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{12, 9}, std::vector<long long>{6, 1}, std::vector<long long>{5, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{8, 2}, std::vector<long long>{9, 3}, std::vector<long long>{7, 0}, std::vector<long long>{7, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
-      ],
-      "go": [
-        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-        "\nfunc main() {\n    {\n        result := max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{12, 9}, []int{6, 1}, []int{5, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{8, 2}, []int{9, 3}, []int{7, 0}, []int{7, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
-      ],
-      "java": [
-        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
-        "\n"
-      ],
-      "csharp": [
-        "",
-        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
-      ],
-      "rust": [
-        "",
-        "\nfn main() {\n    { let result = max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![12, 9], vec![6, 1], vec![5, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![8, 2], vec![9, 3], vec![7, 0], vec![7, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
-      ]
-    },
-    "hints": [
-      "A large grant can block several later inspections, so local value alone is not enough.",
-      "Think about the best total available starting from each position in the order.",
-      "At each inspection, compare skipping it with taking it plus the best compatible future total."
-    ],
-    "followups": [
-      "How would you recover which inspections were accepted?",
-      "What changes if cooldowns are measured by calendar date instead of index count?",
-      "How would negative grant values affect the recurrence?"
-    ]
+    "caseCount": 3
   },
   {
     "id": "0015-delivery-hold-clusters",
@@ -631,154 +180,4764 @@
       "interval-merge",
       "gap-threshold"
     ],
-    "description": "A logistics system records delivery holds as [start_day, end_day] ranges. Each range includes its start and end days.\n\nTwo holds are in the same cluster if their ranges have overlap. For holds without overlap, the gap is the distance from end_day of one hold to start_day of the subsequent hold. If the gap is at most grace_days, the holds are in the same cluster. If two clusters contain the same hold, they are one cluster.\n\nReturn a range for each cluster. Use the minimum start day and the maximum end day of the holds in the cluster. Put each cluster after clusters with smaller start_day values.",
-    "constraints": [
-      "0 <= len(holds) <= 100000",
-      "Each hold is [start_day, end_day] with start_day <= end_day.",
-      "0 <= grace_days <= 1000000000",
-      "Two holds without overlap are [a, b] and [c, d], with b < c. Their gap is c - b."
+    "caseCount": 3
+  },
+  {
+    "id": "0016-command-prefix-codes",
+    "title": "Command Prefix Codes",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "prefix-count",
+      "trie-lookup"
     ],
-    "examples": [
-      {
-        "input": "holds=[[1,3],[5,6],[11,12]], grace_days=2",
-        "output": "[[1,6],[11,12]]",
-        "explanation": "The gap from day 3 to day 5 is 2 days. The first two holds are in one cluster."
-      },
-      {
-        "input": "holds=[[9,9],[1,8],[3,4],[11,11]], grace_days=1",
-        "output": "[[1, 9], [11, 11]]",
-        "explanation": "The range [1,8] contains [3,4]. Its end stays at 8. The gap to day 9 is 1, and the gap from day 9 to day 11 is 2."
-      },
-      {
-        "input": "holds=[], grace_days=3",
-        "output": "[]",
-        "explanation": "With no holds, there are no clusters to return."
-      }
+    "caseCount": 1
+  },
+  {
+    "id": "0017-release-block-audit",
+    "title": "Release Block Audit",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "string",
+      "balanced-nesting",
+      "first-invalid-index"
     ],
-    "entrypoint": "merge_delivery_holds",
-    "params": [
-      {
-        "name": "holds",
-        "type": "list[list[int]]"
-      },
-      {
-        "name": "grace_days",
-        "type": "int"
-      }
+    "caseCount": 1
+  },
+  {
+    "id": "0018-replay-batch-capacity",
+    "title": "Replay Batch Capacity",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "binary-search-on-answer",
+      "greedy-feasibility"
     ],
-    "returns": "list[list[int]]",
-    "starters": {
-      "python": "def merge_delivery_holds(holds: list[list[int]], grace_days: int) -> list[list[int]]:\n    \"\"\"Example call and expected return.\n\n    >>> merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2)\n    [[1, 6], [11, 12]]\n    \"\"\"\n    pass\n",
-      "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2) returns [[1, 6], [11, 12]].\nstd::vector<std::vector<long long>> merge_delivery_holds(std::vector<std::vector<long long>> holds, long long grace_days) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-      "go": "// merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2) returns [[1, 6], [11, 12]].\nfunc merge_delivery_holds(holds [][]int, grace_days int) [][]int {\n    panic(\"Implement this function\")\n}\n",
-      "java": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-      "csharp": "class Solution {\n    // merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L) returns [[1, 6], [11, 12]].\n    public static long[][] merge_delivery_holds(long[][] holds, long grace_days) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-      "rust": "// merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2) returns [[1, 6], [11, 12]].\nfn merge_delivery_holds(holds: Vec<Vec<i64>>, grace_days: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
-      "javascript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds, grace_days) {\n    throw new Error(\"Implement this function\");\n}\n",
-      "typescript": "// merge_delivery_holds([[1, 3], [5, 6], [11, 12]], 2) returns [[1, 6], [11, 12]].\nfunction merge_delivery_holds(holds: number[][], grace_days: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
-    },
-    "cases": [
-      {
-        "input": [
-          [
-            [
-              1,
-              3
-            ],
-            [
-              5,
-              6
-            ],
-            [
-              11,
-              12
-            ]
-          ],
-          2
-        ],
-        "expected": [
-          [
-            1,
-            6
-          ],
-          [
-            11,
-            12
-          ]
-        ]
-      },
-      {
-        "input": [
-          [
-            [
-              9,
-              9
-            ],
-            [
-              1,
-              8
-            ],
-            [
-              3,
-              4
-            ],
-            [
-              11,
-              11
-            ]
-          ],
-          1
-        ],
-        "expected": [
-          [
-            1,
-            9
-          ],
-          [
-            11,
-            11
-          ]
-        ]
-      },
-      {
-        "input": [
-          [],
-          3
-        ],
-        "expected": []
-      }
+    "caseCount": 1
+  },
+  {
+    "id": "0019-audit-matrix-square",
+    "title": "Audit Matrix Square",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "2d-dp",
+      "local-neighborhood-state"
     ],
-    "programs": {
-      "cpp": [
-        "",
-        "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{9, 9}, std::vector<long long>{1, 8}, std::vector<long long>{3, 4}, std::vector<long long>{11, 11}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
-      ],
-      "go": [
-        "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-        "\nfunc main() {\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{9, 9}, []int{1, 8}, []int{3, 4}, []int{11, 11}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
-      ],
-      "java": [
-        "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
-        "\n"
-      ],
-      "csharp": [
-        "",
-        "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
-      ],
-      "rust": [
-        "",
-        "\nfn main() {\n    { let result = merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![9, 9], vec![1, 8], vec![3, 4], vec![11, 11]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
-      ]
-    },
-    "hints": [
-      "Nearby holds can belong together even when they do not overlap.",
-      "After sorting, compare the next hold with the current active cluster.",
-      "Remember that threshold-based connections can chain through several holds."
+    "caseCount": 1
+  },
+  {
+    "id": "0020-unpaired-device-codes",
+    "title": "Unpaired Device Codes",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "array",
+      "xor-partition",
+      "constant-extra-space"
     ],
-    "followups": [
-      "How can you keep clusters correct when the system gets one new hold at a time?",
-      "How can you keep the input hold IDs in each cluster?",
-      "How can you change the system if each delivery region has a different grace_days value?"
-    ]
+    "caseCount": 1
+  },
+  {
+    "id": "0021-policy-bundle-count",
+    "title": "Policy Bundle Count",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "graph",
+      "array",
+      "choose-one-per-group",
+      "constraint-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0022-checkpoint-pair-loads",
+    "title": "Checkpoint Pair Loads",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "two-pointers",
+      "fast-slow-pointer",
+      "reverse-second-half",
+      "symmetric-pairs"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0023-quota-credit-matching",
+    "title": "Quota Credit Matching",
+    "difficulty": "Easy",
+    "topics": [
+      "greedy",
+      "array",
+      "sorting",
+      "sort-and-match",
+      "smallest-sufficient-resource"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0024-balanced-load-subtrees",
+    "title": "Balanced Load Subtrees",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "depth-first-search",
+      "postorder-aggregation",
+      "subtree-sum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0025-median-hub-distance",
+    "title": "Median Hub Distance",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "sorting",
+      "manhattan-median",
+      "coordinate-separation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0026-ledger-balance-windows",
+    "title": "Ledger Balance Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "prefix-sum",
+      "frequency-map",
+      "subarray-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0027-clock-sync-pair-count",
+    "title": "Clock Sync Pair Count",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "two-pointers",
+      "sorting",
+      "sorted-range-count",
+      "duplicate-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0028-shard-rebalance-loads",
+    "title": "Shard Rebalance Loads",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "array",
+      "min-heap",
+      "online-assignment",
+      "tie-breaking"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0029-reservation-load-probes",
+    "title": "Reservation Load Probes",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "binary-search",
+      "sorting",
+      "endpoint-sorting",
+      "point-query",
+      "sweep-line-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0030-nearest-mirror-latency",
+    "title": "Nearest Mirror Latency",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "heap",
+      "shortest-path",
+      "multi-source-dijkstra",
+      "weighted-graph",
+      "priority-queue"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0031-retry-budget-window",
+    "title": "Retry Budget Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sliding-window",
+      "deque",
+      "variable-size-window",
+      "monotonic-deque",
+      "nonnegative-window-sum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0032-incident-cooldown-waits",
+    "title": "Incident Cooldown Waits",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "stack",
+      "monotonic-stack",
+      "next-smaller-element"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0033-patch-coverage-radius",
+    "title": "Patch Coverage Radius",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "greedy",
+      "binary-search-on-answer",
+      "greedy-feasibility",
+      "line-covering"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0034-token-repair-segments",
+    "title": "Token Repair Segments",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "string",
+      "1d-dp",
+      "string-segmentation",
+      "minimum-cost"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0035-gateway-visibility-count",
+    "title": "Gateway Visibility Count",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "depth-first-search",
+      "breadth-first-search",
+      "root-to-node-state",
+      "path-maximum",
+      "tree-traversal"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0036-release-dependency-waves",
+    "title": "Release Dependency Waves",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "topological-sort",
+      "queue",
+      "topological-order",
+      "layered-bfs",
+      "cycle-detection"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0037-fallback-route-lengths",
+    "title": "Fallback Route Lengths",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "prefix",
+      "longest-prefix-match",
+      "segment-trie"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0038-checkpoint-partition-chain",
+    "title": "Checkpoint Partition Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "stable-partition",
+      "two-list-relinking"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0039-milestone-deadline-selector",
+    "title": "Milestone Deadline Selector",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "heap",
+      "sorting",
+      "deadline-ordering",
+      "max-heap-replacement",
+      "greedy-selection"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0040-first-unique-scan",
+    "title": "First Unique Scan",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "queue",
+      "frequency-map",
+      "streaming-first-unique",
+      "lazy-queue-cleanup"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0041-deployment-lane-count",
+    "title": "Deployment Lane Count",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sorting",
+      "sweep-line",
+      "minimum-overlap-resources"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0042-review-grid-min-cost",
+    "title": "Review Grid Min Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "grid-dp",
+      "min-path-cost"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0043-aligned-sensor-rectangles",
+    "title": "Aligned Sensor Rectangles",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-set",
+      "axis-aligned-rectangle-count",
+      "coordinate-pair-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0044-shared-permission-mask",
+    "title": "Shared Permission Mask",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "common-binary-prefix",
+      "range-bitwise-and"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0045-escalation-drill-orders",
+    "title": "Escalation Drill Orders",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "combinatorics",
+      "permutation-backtracking",
+      "adjacency-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0046-link-threshold-reachability",
+    "title": "Link Threshold Reachability",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "union-find",
+      "sorting",
+      "offline-queries",
+      "disjoint-set-union",
+      "threshold-connectivity"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0047-upload-pair-batches",
+    "title": "Upload Pair Batches",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "two-pointers",
+      "sorting",
+      "greedy",
+      "opposite-end-pointers",
+      "capacity-pairing",
+      "greedy-matching"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0048-rolling-latency-median",
+    "title": "Rolling Latency Median",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "stream",
+      "array",
+      "two-heaps",
+      "online-median",
+      "balance-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0049-alert-threshold-window",
+    "title": "Alert Threshold Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sliding-window",
+      "positive-sum-window",
+      "minimum-length-window",
+      "monotonic-expansion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0050-escalation-distance-queries",
+    "title": "Escalation Distance Queries",
+    "difficulty": "Hard",
+    "topics": [
+      "tree",
+      "binary-lifting",
+      "lca",
+      "lowest-common-ancestor",
+      "ancestor-jumps",
+      "distance-queries"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0051-service-split-check",
+    "title": "Service Split Check",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "bfs",
+      "dfs",
+      "bipartite-graph",
+      "graph-coloring"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0052-incident-run-catalog",
+    "title": "Incident Run Catalog",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-set",
+      "longest-consecutive-run",
+      "set-membership"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0053-maintenance-window-pruning",
+    "title": "Maintenance Window Pruning",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "intervals",
+      "activity-selection",
+      "minimum-removals"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0054-adjacent-backup-rewards",
+    "title": "Adjacent Backup Rewards",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "1d-dp",
+      "choose-or-skip"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0055-signal-cancellation-stack",
+    "title": "Signal Cancellation Stack",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "array",
+      "stack-reduction",
+      "adjacent-cancellation"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0056-retention-threshold-day",
+    "title": "Retention Threshold Day",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "binary-search",
+      "prefix-sum",
+      "lower-bound",
+      "prefix-sums",
+      "monotonic-search"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0057-prefix-rule-router",
+    "title": "Prefix Rule Router",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "longest-prefix-match",
+      "trie-terminal-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0058-checkpoint-chain-dedup",
+    "title": "Checkpoint Chain Dedup",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "hash-set",
+      "reachable-chain-traversal",
+      "dedup-preserve-order"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0059-marker-corner-triples",
+    "title": "Marker Corner Triples",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-map",
+      "coordinate-counting",
+      "axis-aligned-combinatorics"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0060-review-lane-switching-cost",
+    "title": "Review Lane Switching Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "2d-dp",
+      "min-second-min-optimization"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0061-trace-repeat-gaps",
+    "title": "Trace Repeat Gaps",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "frequency-accumulation",
+      "index-sum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0062-window-floor-sum",
+    "title": "Window Floor Sum",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "array",
+      "monotonic-stack",
+      "contribution-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0063-refresh-queue-order",
+    "title": "Refresh Queue Order",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "simulation",
+      "min-heap",
+      "recurring-events"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0064-handoff-hop-counts",
+    "title": "Handoff Hop Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "multi-source-bfs",
+      "directed-reachability"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0065-adjacent-batch-review-cost",
+    "title": "Adjacent Batch Review Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "1d-dp",
+      "tiling-choices"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0066-score-band-pruning",
+    "title": "Score Band Pruning",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sorting",
+      "two-pointers",
+      "sort-and-scan",
+      "longest-feasible-window"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0067-parity-drift-spans",
+    "title": "Parity Drift Spans",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "bit-manipulation",
+      "parity-mask",
+      "prefix-state-counts",
+      "at-most-one-odd"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0068-drill-subset-budget",
+    "title": "Drill Subset Budget",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "array",
+      "subset-search",
+      "coverage-state",
+      "pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0069-mirror-link-reversals",
+    "title": "Mirror Link Reversals",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "deque",
+      "shortest-path",
+      "zero-one-bfs",
+      "edge-reversal-costs"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0070-milestone-sync-deletions",
+    "title": "Milestone Sync Deletions",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "2d-dp",
+      "sequence-alignment",
+      "longest-common-subsequence"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0071-snapshot-stack-totals",
+    "title": "Snapshot Stack Totals",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "simulation",
+      "checkpoint-stack",
+      "persistent-stack-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0072-canary-slot-spacing",
+    "title": "Canary Slot Spacing",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "greedy",
+      "binary-search-on-answer",
+      "greedy-feasibility"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0073-uncovered-release-ranges",
+    "title": "Uncovered Release Ranges",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sorting",
+      "interval-merge",
+      "missing-ranges"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0074-tight-sample-band",
+    "title": "Tight Sample Band",
+    "difficulty": "Hard",
+    "topics": [
+      "heap",
+      "array",
+      "sorting",
+      "k-way-merge",
+      "min-range-cover"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0075-alternating-ownership-chain",
+    "title": "Alternating Ownership Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "depth-first-search",
+      "dynamic-programming",
+      "tree-dp",
+      "path-combine"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0076-owner-loop-audit",
+    "title": "Owner Loop Audit",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "array",
+      "functional-graph",
+      "cycle-detection"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0077-masked-command-catalog",
+    "title": "Masked Command Catalog",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "wildcard-trie-dfs",
+      "prefix-tree-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0078-feedback-credit-line",
+    "title": "Feedback Credit Line",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "array",
+      "two-pass-greedy",
+      "local-neighbor-constraints"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0079-anomaly-signature-groups",
+    "title": "Anomaly Signature Groups",
+    "difficulty": "Easy",
+    "topics": [
+      "hash-table",
+      "string",
+      "array",
+      "frequency-signature",
+      "group-counts"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0080-review-pass-cost",
+    "title": "Review Pass Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "binary-search",
+      "1d-dp",
+      "interval-coverage-choice"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0081-clean-replay-segment",
+    "title": "Clean Replay Segment",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "sliding-window",
+      "variable-window",
+      "frequency-map",
+      "duplicate-budget"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0082-calibration-square-outlier",
+    "title": "Calibration Square Outlier",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "geometry",
+      "prefix-suffix",
+      "bounding-box-extremes",
+      "single-removal"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0083-checkpoint-cycle-entry",
+    "title": "Checkpoint Cycle Entry",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "two-pointers",
+      "cycle-detection",
+      "fast-slow-pointers"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0084-one-toggle-mask-pairs",
+    "title": "One-Toggle Mask Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "bit-manipulation",
+      "xor-neighbor-count",
+      "frequency-map"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0085-stable-subtree-ranges",
+    "title": "Stable Subtree Ranges",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "dfs",
+      "postorder",
+      "subtree-aggregation",
+      "range-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0086-first-missing-release-slot",
+    "title": "First Missing Release Slot",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hashing",
+      "in-place",
+      "in-place-indexing",
+      "cyclic-placement",
+      "missing-positive"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0087-retry-lane-drain-order",
+    "title": "Retry Lane Drain Order",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "sorting",
+      "simulation",
+      "min-heap",
+      "available-work-scheduling",
+      "idle-time-jump"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0088-enclosed-review-zones",
+    "title": "Enclosed Review Zones",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "matrix",
+      "depth-first-search",
+      "breadth-first-search",
+      "grid-flood-fill",
+      "connected-components",
+      "boundary-condition"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0089-rollback-window-stitch",
+    "title": "Rollback Window Stitch",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "array",
+      "insert-interval",
+      "merge-overlaps",
+      "linear-scan"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0090-support-queue-spans",
+    "title": "Support Queue Spans",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "array",
+      "monotonic-stack",
+      "span-count",
+      "previous-greater-boundary"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0091-rotated-build-lookup",
+    "title": "Rotated Build Lookup",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "rotated-sorted-array",
+      "target-lookup",
+      "binary-search-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0092-escalation-hop-budget",
+    "title": "Escalation Hop Budget",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "dynamic-programming",
+      "bounded-edge-shortest-path",
+      "layered-relaxation",
+      "directed-graph"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0093-risk-signal-product",
+    "title": "Risk Signal Product",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "dynamic-programming",
+      "max-product-subarray",
+      "rolling-state",
+      "negative-value-swap"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0094-alert-label-variants",
+    "title": "Alert Label Variants",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "string",
+      "branch-per-character",
+      "case-toggle",
+      "lexicographic-output"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0095-audit-token-trim",
+    "title": "Audit Token Trim",
+    "difficulty": "Easy",
+    "topics": [
+      "two-pointers",
+      "string",
+      "palindrome-check",
+      "one-deletion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0096-audit-balance-span",
+    "title": "Audit Balance Span",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "prefix-balance",
+      "first-index-map"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0097-suffix-rule-firewall",
+    "title": "Suffix Rule Firewall",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "reversed-trie",
+      "longest-suffix-match"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0098-redundant-cable-alert",
+    "title": "Redundant Cable Alert",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "union-find",
+      "disjoint-set-union",
+      "cycle-detection"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0099-review-jump-plan",
+    "title": "Review Jump Plan",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "array",
+      "farthest-reach",
+      "level-boundary-greedy"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0100-review-route-counts",
+    "title": "Review Route Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "2d-dp",
+      "grid-path-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0101-stable-alert-window",
+    "title": "Stable Alert Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sliding-window",
+      "deque",
+      "monotonic-deque",
+      "range-bound"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0102-merge-replay-bundles",
+    "title": "Merge Replay Bundles",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "array",
+      "min-heap",
+      "optimal-merge",
+      "greedy-choice"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0103-kth-latency-gap",
+    "title": "Kth Latency Gap",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "two-pointers",
+      "binary-search-on-answer",
+      "pair-counting",
+      "sorted-window"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0104-smoothed-impact-segment",
+    "title": "Smoothed Impact Segment",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "one-dimensional-dp",
+      "state-compression",
+      "optional-deletion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0105-singleton-checksum-code",
+    "title": "Singleton Checksum Code",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "array",
+      "bit-counting",
+      "modular-frequency",
+      "constant-space"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0106-same-ray-sensor-pairs",
+    "title": "Same-Ray Sensor Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "math",
+      "geometry",
+      "gcd-normalization",
+      "direction-hashing"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0107-review-score-pair-band",
+    "title": "Review Score Pair Band",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sorting",
+      "two-pointers",
+      "two-pointer-counting",
+      "range-pair-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0108-relay-upgrade-route",
+    "title": "Relay Upgrade Route",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "shortest-path",
+      "heap",
+      "stateful-dijkstra",
+      "single-discount-edge"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0109-replay-undo-log",
+    "title": "Replay Undo Log",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "simulation",
+      "two-stack-undo-redo",
+      "stateful-simulation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0110-response-code-arrangements",
+    "title": "Response Code Arrangements",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "recursion",
+      "multiset-backtracking",
+      "adjacency-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0111-label-crosswalk-check",
+    "title": "Label Crosswalk Check",
+    "difficulty": "Easy",
+    "topics": [
+      "arrays",
+      "hash-table",
+      "data-migration",
+      "bijective-map",
+      "consistency-check"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0112-audit-level-width",
+    "title": "Audit Level Width",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "breadth-first-search",
+      "binary-tree",
+      "level-order-traversal",
+      "indexed-tree-width"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0113-blackout-exposure-time",
+    "title": "Blackout Exposure Time",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sweep-line",
+      "sorting",
+      "event-sweep",
+      "active-load-threshold"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0114-migration-capital-frontier",
+    "title": "Migration Capital Frontier",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "sorting",
+      "unlock-and-select",
+      "max-heap"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0115-review-row-momentum",
+    "title": "Review Row Momentum",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "optimization",
+      "row-dp",
+      "left-right-sweeps"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0116-range-grant-threshold",
+    "title": "Range Grant Threshold",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "difference-array",
+      "binary-search-on-answer",
+      "range-difference",
+      "monotonic-feasibility"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0117-alert-run-compactor",
+    "title": "Alert Run Compactor",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "array",
+      "simulation",
+      "run-length-stack",
+      "chain-reaction-removal"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0118-terminal-safe-services",
+    "title": "Terminal-Safe Services",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "topological-sort",
+      "queue",
+      "reverse-graph",
+      "outdegree-elimination",
+      "cycle-safety"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0119-review-bundle-ceiling",
+    "title": "Review Bundle Ceiling",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "1d-dp",
+      "contiguous-partition",
+      "bounded-lookback"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0120-required-mask-pairs",
+    "title": "Required Mask Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "combinatorics",
+      "array",
+      "bitmask-or-coverage",
+      "superset-counts",
+      "pair-counting"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0121-leaf-band-paths",
+    "title": "Leaf Band Paths",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "depth-first-search",
+      "tree-dfs",
+      "root-to-leaf",
+      "running-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0122-quota-coverage-window",
+    "title": "Quota Coverage Window",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "hash-map",
+      "variable-window",
+      "frequency-counts",
+      "minimum-window"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0123-capacity-review-queue",
+    "title": "Capacity Review Queue",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "scheduling",
+      "priority-queue",
+      "deadline-greedy",
+      "sweep-line-days"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0124-audit-cross-score",
+    "title": "Audit Cross Score",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "2d-dp",
+      "directional-counts",
+      "grid"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0125-maintenance-gap-bridge",
+    "title": "Maintenance Gap Bridge",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sliding-window",
+      "merge-intervals",
+      "gap-window",
+      "coverage"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0126-prefix-traffic-counts",
+    "title": "Prefix Traffic Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "tries",
+      "strings",
+      "prefix-trie",
+      "counting",
+      "string-queries"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0127-canonical-workspace-trail",
+    "title": "Canonical Workspace Trail",
+    "difficulty": "Easy",
+    "topics": [
+      "stack",
+      "strings",
+      "stack-simulation",
+      "canonicalization"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0128-review-stream-union",
+    "title": "Review Stream Union",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "arrays",
+      "sorting",
+      "k-way-merge",
+      "deduplication",
+      "min-heap"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0129-active-component-loads",
+    "title": "Active Component Loads",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "dfs",
+      "bfs",
+      "connected-components",
+      "node-filtering",
+      "component-aggregation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0130-consecutive-review-cap",
+    "title": "Consecutive Review Cap",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "arrays",
+      "state-dp",
+      "consecutive-limit",
+      "choose-or-skip"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0131-acknowledgement-pairing",
+    "title": "Acknowledgement Pairing",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "greedy",
+      "two-pointers",
+      "one-to-one-matching",
+      "sorted-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0132-chain-batch-reversal",
+    "title": "Chain Batch Reversal",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "simulation",
+      "group-reversal",
+      "pointer-rewiring"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0133-heatmap-climb-span",
+    "title": "Heatmap Climb Span",
+    "difficulty": "Medium",
+    "topics": [
+      "matrix",
+      "dynamic-programming",
+      "depth-first-search",
+      "memoization",
+      "grid-dp",
+      "directed-acyclic-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0134-review-marker-placements",
+    "title": "Review Marker Placements",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "matrix",
+      "combinatorics",
+      "bitmask-state",
+      "non-attacking-placement"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0135-calibration-line-filter",
+    "title": "Calibration Line Filter",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "array",
+      "cross-product",
+      "candidate-reduction"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0136-collision-audit-span",
+    "title": "Collision Audit Span",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "hash-table",
+      "arrays-hashing",
+      "frequency-map",
+      "first-last-index"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0137-incident-load-cap",
+    "title": "Incident Load Cap",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "monotonic-feasibility",
+      "answer-search"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0138-latency-sightline-counts",
+    "title": "Latency Sightline Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "stack",
+      "monotonic-stack",
+      "right-to-left-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0139-critical-alert-bridges",
+    "title": "Critical Alert Bridges",
+    "difficulty": "Hard",
+    "topics": [
+      "graph",
+      "depth-first-search",
+      "graphs",
+      "low-link",
+      "bridge-finding"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0140-handoff-window-successors",
+    "title": "Handoff Window Successors",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "binary-search",
+      "sorting",
+      "successor-query"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0141-mask-removal-influence",
+    "title": "Mask Removal Influence",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "bit-manipulation",
+      "prefix-suffix",
+      "prefix-suffix-aggregate",
+      "mask-and"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0142-near-command-lookup",
+    "title": "Near Command Lookup",
+    "difficulty": "Medium",
+    "topics": [
+      "string",
+      "trie",
+      "search",
+      "one-edit-search",
+      "batch-query"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0143-exact-review-budget-plans",
+    "title": "Exact Review Budget Plans",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "knapsack",
+      "1d-dynamic-programming",
+      "subset-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0144-backlog-halving-passes",
+    "title": "Backlog Halving Passes",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "array",
+      "heap-priority-queue",
+      "max-heap",
+      "greedy-reduction"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0145-vertical-owner-loads",
+    "title": "Vertical Owner Loads",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "breadth-first-search",
+      "hash-map",
+      "tree-traversal",
+      "coordinate-aggregation",
+      "level-order-decoding"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0146-even-flag-route",
+    "title": "Even Flag Route",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "dijkstra",
+      "shortest-path",
+      "expanded-state",
+      "parity-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0147-stable-label-window",
+    "title": "Stable Label Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sliding-window",
+      "hash-map",
+      "frequency-map",
+      "replace-budget"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0148-refresh-batch-groups",
+    "title": "Refresh Batch Groups",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sorting",
+      "greedy",
+      "sort-and-scan",
+      "coverage-grouping"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0149-schema-edit-cost",
+    "title": "Schema Edit Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "string",
+      "2d-dynamic-programming",
+      "edit-distance",
+      "sequence-alignment"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0150-cycle-balanced-spans",
+    "title": "Cycle Balanced Spans",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-map",
+      "prefix-sum",
+      "arrays-hashing",
+      "prefix-modulo",
+      "subarray-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0151-chunk-boundary-alignments",
+    "title": "Chunk Boundary Alignments",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "two-pointers",
+      "greedy",
+      "cumulative-sums",
+      "positive-partition"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0152-decommission-wave-counts",
+    "title": "Decommission Wave Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "binary-tree",
+      "postorder",
+      "tree-height",
+      "postorder-aggregation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0153-palindrome-label-splits",
+    "title": "Palindrome Label Splits",
+    "difficulty": "Medium",
+    "topics": [
+      "string",
+      "backtracking",
+      "dynamic-programming",
+      "palindrome-partitioning",
+      "memoization"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0154-mutual-escalation-groups",
+    "title": "Mutual Escalation Groups",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "depth-first-search",
+      "strongly-connected-components",
+      "directed-graph",
+      "scc",
+      "tarjan-or-kosaraju"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0155-availability-overlap-windows",
+    "title": "Availability Overlap Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "two-pointers",
+      "sorting",
+      "interval-intersection",
+      "half-open-intervals"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0156-session-echo-pairs",
+    "title": "Session Echo Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "sliding-window",
+      "hash-map",
+      "bounded-index-window",
+      "pair-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0157-retention-chain-peaks",
+    "title": "Retention Chain Peaks",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "deque",
+      "sliding-window",
+      "monotonic-queue",
+      "lookahead-window"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0158-odd-snapshot-codes",
+    "title": "Odd Snapshot Codes",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "hash-table",
+      "xor-partition",
+      "frequency-verification",
+      "odd-occurrence"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0159-release-lane-swap-plan",
+    "title": "Release Lane Swap Plan",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "two-state-dp",
+      "sequence-constraints",
+      "local-transition"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0160-common-blast-radius",
+    "title": "Common Blast Radius",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "depth-first-search",
+      "multi-source-analysis",
+      "reachability-counting",
+      "directed-graph"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0161-kth-review-score",
+    "title": "Kth Review Score",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "sorting",
+      "binary-search-on-answer",
+      "row-wise-counting",
+      "kth-order-statistic"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0162-stable-histogram-panel",
+    "title": "Stable Histogram Panel",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "array",
+      "monotonic-stack",
+      "range-boundary",
+      "histogram-area"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0163-relay-refuel-stops",
+    "title": "Relay Refuel Stops",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "array",
+      "max-heap",
+      "greedy-frontier",
+      "minimum-stops"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0164-progressive-command-chain",
+    "title": "Progressive Command Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "hash-set",
+      "trie-terminal-state",
+      "prefix-closure",
+      "lexicographic-tie-break"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0165-incident-drain-route",
+    "title": "Incident Drain Route",
+    "difficulty": "Hard",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "2d-dynamic-programming",
+      "reverse-dp",
+      "path-feasibility"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0166-balanced-rollout-span",
+    "title": "Balanced Rollout Span",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "prefix-sum",
+      "prefix-state",
+      "frequency-difference",
+      "longest-span"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0167-dependency-impact-waves",
+    "title": "Dependency Impact Waves",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "queue",
+      "multi-source-bfs",
+      "directed-graph",
+      "wave-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0168-reservation-cooldown-lanes",
+    "title": "Reservation Cooldown Lanes",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "heap",
+      "greedy",
+      "interval-partitioning",
+      "min-heap",
+      "cooldown-release"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0169-feature-quorum-segment",
+    "title": "Feature Quorum Segment",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "bit-manipulation",
+      "array",
+      "bit-count-window",
+      "shortest-window",
+      "bitwise-or"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0170-alternating-signal-path",
+    "title": "Alternating Signal Path",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "depth-first-search",
+      "dynamic-programming",
+      "tree-dp",
+      "downward-path",
+      "parity-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0171-shared-audit-labels",
+    "title": "Shared Audit Labels",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "prefix-suffix",
+      "arrays-hashing",
+      "frequency-counts",
+      "split-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0172-odd-even-checkpoint-chain",
+    "title": "Odd Even Checkpoint Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "simulation",
+      "order-relinking",
+      "position-parity"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0173-minimum-repair-network",
+    "title": "Minimum Repair Network",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "minimum-spanning-tree",
+      "greedy",
+      "advanced-graphs",
+      "union-find"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0174-role-seat-assignments",
+    "title": "Role Seat Assignments",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "bitmask",
+      "combinatorics",
+      "bitmask-state",
+      "assignment-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0175-first-command-completion",
+    "title": "First Command Completion",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "prefix",
+      "lexicographic-best",
+      "prefix-query"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0176-reflection-axis-audit",
+    "title": "Reflection Axis Audit",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-set",
+      "arrays",
+      "coordinate-symmetry",
+      "set-membership",
+      "bounding-extremes"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0177-shard-split-limit",
+    "title": "Shard Split Limit",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "arrays",
+      "greedy-feasibility",
+      "binary-search-on-answer",
+      "monotonic-feasibility",
+      "load-splitting"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0178-nested-batch-score",
+    "title": "Nested Batch Score",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "string",
+      "parser",
+      "stack-aggregation",
+      "nested-structure",
+      "bracket-validation"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0179-dual-review-sweep",
+    "title": "Dual Review Sweep",
+    "difficulty": "Hard",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "optimization",
+      "row-dp",
+      "two-agent-state",
+      "overlap-deduplication"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0180-normalization-credit-window",
+    "title": "Normalization Credit Window",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "sorting",
+      "arrays",
+      "sorted-window",
+      "increment-budget",
+      "window-cost"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0181-retry-cooldown-scheduler",
+    "title": "Retry Cooldown Scheduler",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "simulation",
+      "heap-priority-queue",
+      "cooldown-scheduling",
+      "frequency-greedy"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0182-feature-gate-flip-count",
+    "title": "Feature Gate Flip Count",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "array",
+      "bitwise-or",
+      "minimum-flips"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0183-audit-anchor-points",
+    "title": "Audit Anchor Points",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "intervals",
+      "sorting",
+      "interval-stabbing",
+      "sort-by-end"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0184-release-quality-chain",
+    "title": "Release Quality Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "binary-search",
+      "array",
+      "1d-dynamic-programming",
+      "patience-sorting",
+      "subsequence"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0185-closest-catalog-gap",
+    "title": "Closest Catalog Gap",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "two-pointers",
+      "sorted-scan",
+      "minimum-difference"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0186-channel-gap-audit",
+    "title": "Channel Gap Audit",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "hash-table",
+      "stream",
+      "hash-map",
+      "last-seen-index",
+      "stream-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0187-credit-coverage-patches",
+    "title": "Credit Coverage Patches",
+    "difficulty": "Hard",
+    "topics": [
+      "array",
+      "greedy",
+      "sorting",
+      "coverage-frontier",
+      "patching"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0188-weighted-release-windows",
+    "title": "Weighted Release Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "dynamic-programming",
+      "binary-search",
+      "weighted-interval-scheduling",
+      "dp"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0189-checksum-route-remainders",
+    "title": "Checksum Route Remainders",
+    "difficulty": "Medium",
+    "topics": [
+      "matrix",
+      "dynamic-programming",
+      "modulo",
+      "2d-dynamic-programming",
+      "modulo-state",
+      "grid-paths"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0190-checkpoint-chain-rotation",
+    "title": "Checkpoint Chain Rotation",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "array",
+      "simulation",
+      "rotation",
+      "reachable-order"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0191-label-frequency-cleanup",
+    "title": "Label Frequency Cleanup",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "greedy",
+      "frequency-map",
+      "deduplicate-counts"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0192-token-restore-count",
+    "title": "Token Restore Count",
+    "difficulty": "Medium",
+    "topics": [
+      "string",
+      "dynamic-programming",
+      "1d-dynamic-programming",
+      "prefix-dp",
+      "parsing"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0193-backlog-pair-frontier",
+    "title": "Backlog Pair Frontier",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "heap",
+      "priority-queue",
+      "heap-frontier",
+      "sorted-arrays",
+      "k-best-pairs"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0194-search-ordered-subtree-size",
+    "title": "Search Ordered Subtree Size",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "binary-tree",
+      "depth-first-search",
+      "tree-dp",
+      "postorder",
+      "range-validation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0195-peak-badge-xor",
+    "title": "Peak Badge XOR",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "bit-manipulation",
+      "prefix-mask",
+      "greedy-bits"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0196-shift-signature-pairs",
+    "title": "Shift Signature Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "string",
+      "hashing",
+      "canonical-signature",
+      "pair-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0197-budgeted-noise-stretch",
+    "title": "Budgeted Noise Stretch",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "sliding-window",
+      "frequency-map",
+      "dual-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0198-shortest-feedback-loop",
+    "title": "Shortest Feedback Loop",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "graph-bfs",
+      "cycle-detection",
+      "shortest-cycle"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0199-expiring-priority-queries",
+    "title": "Expiring Priority Queries",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "sorting",
+      "array",
+      "heap-priority-queue",
+      "offline-queries",
+      "lazy-expiration"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0200-compact-review-subsequence",
+    "title": "Compact Review Subsequence",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "greedy",
+      "array",
+      "monotonic-stack",
+      "subsequence"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0201-audit-drift-window",
+    "title": "Audit Drift Window",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "two-pointers",
+      "sorting",
+      "boundary-expansion",
+      "order-repair"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0202-relay-bottleneck-route",
+    "title": "Relay Bottleneck Route",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "priority-queue",
+      "shortest-path",
+      "advanced-graphs",
+      "minimax-path",
+      "dijkstra-variant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0203-checklist-turn-path",
+    "title": "Checklist Turn Path",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "matrix",
+      "string",
+      "grid-search",
+      "state-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0204-tile-boundary-length",
+    "title": "Tile Boundary Length",
+    "difficulty": "Medium",
+    "topics": [
+      "geometry",
+      "hash-set",
+      "array",
+      "math-geometry",
+      "grid-hashing",
+      "edge-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0205-version-band-counts",
+    "title": "Version Band Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "query",
+      "range-counting",
+      "lower-upper-bound"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0206-namespace-prefix-conflicts",
+    "title": "Namespace Prefix Conflicts",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "strings",
+      "prefix",
+      "hashing",
+      "segment-trie",
+      "prefix-terminal-check"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0207-coverage-root-count",
+    "title": "Coverage Root Count",
+    "difficulty": "Medium",
+    "topics": [
+      "trees",
+      "dfs",
+      "bit-manipulation",
+      "aggregation",
+      "postorder-aggregation",
+      "subtree-bitmask"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0208-sprint-capacity-plans",
+    "title": "Sprint Capacity Plans",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "sliding-window",
+      "prefix-sums",
+      "1d-dp",
+      "bounded-suffix-transition"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0209-outline-effort-totals",
+    "title": "Outline Effort Totals",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "arrays",
+      "validation",
+      "depth-stack",
+      "running-ancestor-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0210-clearance-gated-services",
+    "title": "Clearance Gated Services",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "bfs",
+      "queue",
+      "hash-set",
+      "gated-bfs",
+      "deferred-frontier"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0211-alert-quorum-codes",
+    "title": "Alert Quorum Codes",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hashing",
+      "counting",
+      "frequency-counting",
+      "bounded-candidates",
+      "majority-vote"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0212-replica-threshold-day",
+    "title": "Replica Threshold Day",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "binary-search-on-answer",
+      "monotonic-predicate",
+      "threshold-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0213-rightward-spill-balancer",
+    "title": "Rightward Spill Balancer",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "greedy",
+      "prefix",
+      "carry-forward",
+      "prefix-surplus"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0214-trail-weave-count",
+    "title": "Trail Weave Count",
+    "difficulty": "Medium",
+    "topics": [
+      "string",
+      "dynamic-programming",
+      "2d-dp",
+      "interleaving",
+      "prefix-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0215-axis-aligned-nearest-sensor",
+    "title": "Axis-Aligned Nearest Sensor",
+    "difficulty": "Medium",
+    "topics": [
+      "geometry",
+      "hash-table",
+      "binary-search",
+      "coordinate-indexing",
+      "nearest-neighbor"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0216-offset-pair-audit",
+    "title": "Offset Pair Audit",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "hash-map",
+      "counting",
+      "arrays-hashing",
+      "frequency-map",
+      "index-normalization"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0217-scoped-setting-replay",
+    "title": "Scoped Setting Replay",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "hash-map",
+      "simulation",
+      "scope-replay"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0218-cousin-load-rewrite",
+    "title": "Cousin Load Rewrite",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "breadth-first-search",
+      "array",
+      "trees",
+      "level-order",
+      "sibling-groups"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0219-two-shift-component-plan",
+    "title": "Two-Shift Component Plan",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "coloring",
+      "graphs",
+      "bipartite-coloring",
+      "component-aggregation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0220-checkpoint-jump-cost",
+    "title": "Checkpoint Jump Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "deque",
+      "array",
+      "1d-dynamic-programming",
+      "monotonic-queue",
+      "window-minimum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0221-warm-cache-misses",
+    "title": "Warm Cache Misses",
+    "difficulty": "Hard",
+    "topics": [
+      "array",
+      "hash-table",
+      "heap",
+      "greedy",
+      "heap-priority-queue",
+      "offline-greedy",
+      "next-use-tracking"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0222-missing-badge-rank",
+    "title": "Missing Badge Rank",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "binary-search",
+      "missing-count-prefix",
+      "monotonic-index"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0223-checkpoint-zip-values",
+    "title": "Checkpoint Zip Values",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "two-pointers",
+      "simulation",
+      "front-back-merge",
+      "runner-compatible-encoding"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0224-equal-load-buckets",
+    "title": "Equal Load Buckets",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "backtracking",
+      "bitmask",
+      "partitioning",
+      "duplicate-state-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0225-closest-active-mask",
+    "title": "Closest Active Mask",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "greedy",
+      "greedy-bit-choice",
+      "popcount"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0226-shared-replay-multiplicity",
+    "title": "Shared Replay Multiplicity",
+    "difficulty": "Easy",
+    "topics": [
+      "array",
+      "two-pointers",
+      "sorting",
+      "run-length-scan",
+      "sorted-intersection"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0227-shadowed-maintenance-windows",
+    "title": "Shadowed Maintenance Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sorting",
+      "greedy",
+      "sort-and-scan",
+      "containment"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0228-shared-prefix-pressure",
+    "title": "Shared Prefix Pressure",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "string",
+      "hash-map",
+      "prefix-counting",
+      "pair-contribution"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0229-exception-budget-route",
+    "title": "Exception Budget Route",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "grid",
+      "2d-dynamic-programming",
+      "state-compression",
+      "grid-path"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0230-incident-variety-windows",
+    "title": "Incident Variety Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "sliding-window",
+      "hash-map",
+      "exactly-k-distinct",
+      "at-most-transform"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0231-release-cut-boundaries",
+    "title": "Release Cut Boundaries",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "prefix",
+      "suffix",
+      "prefix-maximum",
+      "suffix-minimum",
+      "boundary-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0232-artifact-stack-trace",
+    "title": "Artifact Stack Trace",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "simulation",
+      "array",
+      "stack-simulation",
+      "push-pop-validation",
+      "sequence-feasibility"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0233-average-load-subtrees",
+    "title": "Average Load Subtrees",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "binary-tree",
+      "depth-first-search",
+      "postorder-aggregation",
+      "subtree-summary",
+      "integer-comparison"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0234-checkpoint-route-counts",
+    "title": "Checkpoint Route Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "dynamic-programming",
+      "topological-sort",
+      "dag-dp",
+      "topological-order",
+      "path-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0235-credit-backed-audits",
+    "title": "Credit Backed Audits",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "1d-dynamic-programming",
+      "balance-state",
+      "min-cost"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0236-alert-stream-threshold",
+    "title": "Alert Stream Threshold",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "array",
+      "simulation",
+      "heap-priority-queue",
+      "k-way-merge",
+      "timestamp-sweep"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0237-digest-page-width",
+    "title": "Digest Page Width",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "array",
+      "math",
+      "binary-search-on-answer",
+      "monotonic-feasibility",
+      "ceiling-division"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0238-clean-trace-overlap",
+    "title": "Clean Trace Overlap",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "array",
+      "matrix",
+      "2d-dynamic-programming",
+      "longest-common-contiguous-block",
+      "rolling-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0239-review-order-count",
+    "title": "Review Order Count",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "graph",
+      "bitmask",
+      "topological-ordering",
+      "bitmask-prerequisites"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0240-shared-permission-floor",
+    "title": "Shared Permission Floor",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "greedy",
+      "array",
+      "greedy-bitmask",
+      "candidate-filtering"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0241-burst-collision-budget",
+    "title": "Burst Collision Budget",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "sliding-window",
+      "frequency-map",
+      "pair-count-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0242-window-coverage-queries",
+    "title": "Window Coverage Queries",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "intervals",
+      "sorting",
+      "merge-intervals",
+      "coverage-query"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0243-snapshot-block-packs",
+    "title": "Snapshot Block Packs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "dynamic-programming",
+      "1d-dynamic-programming",
+      "unbounded-choice",
+      "min-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0244-checkpoint-chain-intersection",
+    "title": "Checkpoint Chain Intersection",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "two-pointers",
+      "length-alignment",
+      "encoded-chain"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0245-rollout-segment-cover",
+    "title": "Rollout Segment Cover",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "greedy",
+      "intervals",
+      "interval-cover",
+      "farthest-reach"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0246-replay-double-pairs",
+    "title": "Replay Double Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "greedy",
+      "frequency-map",
+      "absolute-ordering",
+      "pairing"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0247-shortest-review-bridge",
+    "title": "Shortest Review Bridge",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "matrix",
+      "multi-source-bfs",
+      "grid-components",
+      "shortest-expansion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0248-deepest-active-level",
+    "title": "Deepest Active Level",
+    "difficulty": "Easy",
+    "topics": [
+      "tree",
+      "breadth-first-search",
+      "level-order-traversal",
+      "tree-frontier",
+      "aggregation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0249-badge-pattern-window",
+    "title": "Badge Pattern Window",
+    "difficulty": "Medium",
+    "topics": [
+      "string",
+      "sliding-window",
+      "hash-table",
+      "fixed-window",
+      "frequency-difference",
+      "anagram-check"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0250-diagonal-backlog-sort",
+    "title": "Diagonal Backlog Sort",
+    "difficulty": "Medium",
+    "topics": [
+      "matrix",
+      "heap",
+      "sorting",
+      "diagonal-grouping",
+      "min-heap",
+      "matrix-rewrite"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0251-remainder-batch-leftovers",
+    "title": "Remainder Batch Leftovers",
+    "difficulty": "Medium",
+    "topics": [
+      "array",
+      "hash-table",
+      "math",
+      "remainder-counting",
+      "complement-buckets",
+      "frequency-map"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0252-slot-budget-preorder",
+    "title": "Slot Budget Preorder",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "tree",
+      "string",
+      "slot-counting",
+      "preorder-validation",
+      "stack-invariant"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0253-universal-destination",
+    "title": "Universal Destination",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "depth-first-search",
+      "cycle-detection",
+      "dfs-coloring",
+      "directed-graph",
+      "path-safety"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0254-incident-merge-threshold",
+    "title": "Incident Merge Threshold",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "priority-queue",
+      "greedy",
+      "min-heap",
+      "threshold-merge",
+      "greedy-combine"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0255-mirror-insertions",
+    "title": "Mirror Insertions",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "string",
+      "interval-dp",
+      "palindrome",
+      "two-dimensional-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0256-smallest-dispatch-trail",
+    "title": "Smallest Dispatch Trail",
+    "difficulty": "Hard",
+    "topics": [
+      "advanced-graphs",
+      "eulerian-trail",
+      "sorting",
+      "hierholzer",
+      "lexicographic-traversal",
+      "edge-exhaustion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0257-quarter-turn-marker-triangles",
+    "title": "Quarter-Turn Marker Triangles",
+    "difficulty": "Medium",
+    "topics": [
+      "math-geometry",
+      "hash-set",
+      "vectors",
+      "vector-rotation",
+      "coordinate-lookup",
+      "duplicate-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0258-monotone-batch-splits",
+    "title": "Monotone Batch Splits",
+    "difficulty": "Hard",
+    "topics": [
+      "greedy",
+      "arrays",
+      "math",
+      "right-to-left-greedy",
+      "balanced-partition",
+      "carried-bound"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0259-earliest-blocked-phrase",
+    "title": "Earliest Blocked Phrase",
+    "difficulty": "Hard",
+    "topics": [
+      "tries",
+      "string-matching",
+      "breadth-first-search",
+      "aho-corasick",
+      "failure-links",
+      "multi-pattern-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0260-shortest-milestone-trace",
+    "title": "Shortest Milestone Trace",
+    "difficulty": "Medium",
+    "topics": [
+      "two-pointers",
+      "strings",
+      "subsequence",
+      "forward-backward-scan",
+      "window-shrinking",
+      "leftmost-tie"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0261-rollout-readiness-floor",
+    "title": "Rollout Readiness Floor",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "difference-array",
+      "binary-search-on-answer",
+      "monotone-feasibility",
+      "range-addition"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0262-typed-review-plans",
+    "title": "Typed Review Plans",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "stack",
+      "combinatorics",
+      "stateful-backtracking",
+      "well-formed-sequences",
+      "depth-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0263-cancelled-window-coverage",
+    "title": "Cancelled Window Coverage",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sweep-line",
+      "hash-set",
+      "interval-union",
+      "unique-contribution",
+      "event-sweep"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0264-reviewer-streak-cost",
+    "title": "Reviewer Streak Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "state-machine",
+      "scheduling",
+      "finite-state-dp",
+      "run-length-state",
+      "switch-penalty"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0265-cooldown-clean-window",
+    "title": "Cooldown-Clean Window",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "hash-map",
+      "arrays",
+      "jumping-left-boundary",
+      "last-occurrence",
+      "leftmost-tie"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0266-balanced-replay-cuts",
+    "title": "Balanced Replay Cuts",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "frequency-counting",
+      "incremental-state",
+      "left-right-counts",
+      "violation-counter"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0267-stream-merge-transition-cost",
+    "title": "Stream Merge Transition Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "sequences",
+      "interleaving",
+      "2d-prefix-state",
+      "last-source-state",
+      "order-preserving-merge"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0268-waived-tree-path-score",
+    "title": "Waived Tree Path Score",
+    "difficulty": "Hard",
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "postorder",
+      "tree-dp",
+      "two-state-path",
+      "combine-child-arms"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0269-escalation-leader-updates",
+    "title": "Escalation Leader Updates",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "hash-map",
+      "simulation",
+      "lazy-invalidation",
+      "mutable-priority",
+      "deterministic-tie"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0270-permission-mask-span-catalog",
+    "title": "Permission Mask Span Catalog",
+    "difficulty": "Hard",
+    "topics": [
+      "bit-manipulation",
+      "arrays",
+      "dynamic-programming",
+      "compressed-frontier",
+      "subarray-and",
+      "earliest-start"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0271-bounded-volatility-total",
+    "title": "Bounded Volatility Total",
+    "difficulty": "Hard",
+    "topics": [
+      "stack",
+      "arrays",
+      "monotonic-stack",
+      "combinatorics",
+      "monotonic-contributions",
+      "bounded-window",
+      "tie-ownership"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0272-minimum-relay-starts",
+    "title": "Minimum Relay Starts",
+    "difficulty": "Hard",
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "dfs",
+      "condensation-dag",
+      "reachability-pruning",
+      "scc-condensation",
+      "source-components"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0273-minimum-fragment-plan",
+    "title": "Minimum Fragment Plan",
+    "difficulty": "Medium",
+    "topics": [
+      "tries",
+      "dynamic-programming",
+      "strings",
+      "trie-walk",
+      "suffix-dp",
+      "lexicographic-reconstruction"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0274-bounded-score-triples",
+    "title": "Bounded Score Triples",
+    "difficulty": "Medium",
+    "topics": [
+      "two-pointers",
+      "sorting",
+      "combinatorics",
+      "arrays",
+      "sorted-window",
+      "exact-size-combinations",
+      "duplicate-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0275-chain-cycle-profiles",
+    "title": "Chain Cycle Profiles",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "graphs",
+      "memoization",
+      "functional-graph",
+      "path-unwinding",
+      "cycle-profile",
+      "shared-tail-reuse"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0276-observation-match-tolerance",
+    "title": "Observation Match Tolerance",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "two-pointers",
+      "sorting",
+      "binary-search-on-answer",
+      "ordered-matching",
+      "monotonic-feasibility"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0277-critical-replica-links",
+    "title": "Critical Replica Links",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "depth-first-search",
+      "low-link",
+      "bridges",
+      "bridge-detection",
+      "discovery-times",
+      "multigraph-edge-identity"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0278-blocked-seat-assignments",
+    "title": "Blocked Seat Assignments",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "bitmask",
+      "memoization",
+      "bipartite-matching",
+      "row-by-row-choice",
+      "used-column-mask",
+      "cardinality-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0279-one-drop-quality-run",
+    "title": "One-Drop Quality Run",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "arrays",
+      "prefix-suffix",
+      "sequence",
+      "increasing-run-dp",
+      "single-deletion-join",
+      "bidirectional-summary"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0280-equal-load-block-pairs",
+    "title": "Equal Load Block Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays-hashing",
+      "prefix-sums",
+      "frequency-map",
+      "subarrays",
+      "subarray-sum-frequency",
+      "cross-stream-counting",
+      "quadratic-enumeration"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0281-cycle-phase-window",
+    "title": "Cycle Phase Window",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "arrays",
+      "bounded-state-enumeration",
+      "mismatch-budget-window",
+      "cyclic-phase",
+      "small-mode-enumeration"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0282-overlap-cap-suppressions",
+    "title": "Overlap Cap Suppressions",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "greedy",
+      "heap",
+      "capacity-limited-overlap",
+      "latest-finish-removal",
+      "dual-heap-sweep"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0283-adjacent-load-transfers",
+    "title": "Adjacent Load Transfers",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "prefix-sum",
+      "array",
+      "boundary-imbalance",
+      "line-transport",
+      "flow-conservation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0284-midpoint-parallelograms",
+    "title": "Midpoint Parallelograms",
+    "difficulty": "Medium",
+    "topics": [
+      "math-geometry",
+      "hashing",
+      "combinatorics",
+      "shared-midpoint",
+      "normalized-direction",
+      "degeneracy-exclusion"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0285-toggle-distance-segments",
+    "title": "Toggle Distance Segments",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "prefix-xor",
+      "hashing",
+      "exact-popcount-xor",
+      "prefix-state-pairs",
+      "bounded-mask-enumeration"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0286-balanced-experiment-windows",
+    "title": "Balanced Experiment Windows",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "prefix-sum",
+      "prefix-state",
+      "frequency-map",
+      "modular-arithmetic"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0287-service-separation-anchors",
+    "title": "Service Separation Anchors",
+    "difficulty": "Medium",
+    "topics": [
+      "tree",
+      "graph",
+      "depth-first-search",
+      "subtree-size",
+      "rerooting-state",
+      "component-threshold"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0288-mandatory-shortest-handoffs",
+    "title": "Mandatory Shortest Handoffs",
+    "difficulty": "Medium",
+    "topics": [
+      "graph",
+      "breadth-first-search",
+      "shortest-path",
+      "forward-reverse-distance",
+      "shortest-path-layers",
+      "mandatory-node"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0289-calibration-cohort-tolerance",
+    "title": "Calibration Cohort Tolerance",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "sorting",
+      "binary-search-on-answer",
+      "ordered-grouping",
+      "feasibility-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0290-checkpoint-spacing-cost",
+    "title": "Checkpoint Spacing Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "deque",
+      "array",
+      "bounded-transition",
+      "sliding-minimum",
+      "choose-or-skip"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0291-readiness-gap-pairing",
+    "title": "Readiness Gap Pairing",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "sorting",
+      "two-pointers",
+      "greedy",
+      "two-regions",
+      "greedy-matching",
+      "exchange-argument"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0292-deadline-penalty-recovery",
+    "title": "Deadline Penalty Recovery",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "sorting",
+      "greedy",
+      "scheduling",
+      "deadline-sweep",
+      "min-heap",
+      "keep-best-feasible-set"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0293-prefix-budget-coverage",
+    "title": "Prefix Budget Coverage",
+    "difficulty": "Hard",
+    "topics": [
+      "trie",
+      "dynamic-programming",
+      "strings",
+      "tree-knapsack",
+      "trie-dp",
+      "antichain-selection",
+      "budgeted-coverage"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0294-discounted-circular-merges",
+    "title": "Discounted Circular Merges",
+    "difficulty": "Hard",
+    "topics": [
+      "dynamic-programming",
+      "interval-dp",
+      "circular-array",
+      "interval-split",
+      "duplicated-circle",
+      "one-use-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0295-bounded-unique-id-repair",
+    "title": "Bounded Unique ID Repair",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "sorting",
+      "arrays",
+      "earliest-feasible-assignment",
+      "monotone-repair",
+      "capacity-bound"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0296-nested-counter-replay",
+    "title": "Nested Counter Replay",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "simulation",
+      "transactions",
+      "nested-frames",
+      "commit-rollback",
+      "running-aggregate"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0297-hub-coverage-time",
+    "title": "Hub Coverage Time",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "disjoint-set-union",
+      "sorting",
+      "offline-connectivity",
+      "component-metadata",
+      "timestamp-batching"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0298-required-checkpoint-cover",
+    "title": "Required Checkpoint Cover",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "greedy",
+      "sorting",
+      "point-coverage",
+      "farthest-reach",
+      "sweep"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0299-duplicate-label-budget",
+    "title": "Duplicate Label Budget",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "hash-map",
+      "arrays",
+      "frequency-threshold-crossing",
+      "duplicate-label-count",
+      "two-pointers"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0300-best-reflection-support",
+    "title": "Best Reflection Support",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-map",
+      "reflection-axis",
+      "pair-sum-bucketing",
+      "row-grouping"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0301-largest-stable-migration-block",
+    "title": "Largest Stable Migration Block",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "permutation",
+      "position-map",
+      "adjacency-run",
+      "orientation-scan"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0302-quorum-activation-rounds",
+    "title": "Quorum Activation Rounds",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "breadth-first-search",
+      "simulation",
+      "threshold-propagation",
+      "synchronous-rounds",
+      "neighbor-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0303-adjacent-load-merge-trace",
+    "title": "Adjacent Load Merge Trace",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "linked-list",
+      "simulation",
+      "dynamic-adjacency",
+      "lazy-invalidation",
+      "local-updates"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0304-exact-turn-grid-routes",
+    "title": "Exact-Turn Grid Routes",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "matrix",
+      "path-counting",
+      "direction-state",
+      "exact-budget",
+      "blocked-grid"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0305-disjoint-permission-pairs",
+    "title": "Disjoint Permission Pairs",
+    "difficulty": "Hard",
+    "topics": [
+      "bit-manipulation",
+      "dynamic-programming",
+      "counting",
+      "subset-zeta-transform",
+      "complement-mask",
+      "unordered-pairs"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0306-bounded-disorder-window",
+    "title": "Bounded Disorder Window",
+    "difficulty": "Hard",
+    "topics": [
+      "sliding-window",
+      "fenwick-tree",
+      "coordinate-compression",
+      "inversion-count",
+      "dynamic-frequency"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0307-budgeted-percentile-lift",
+    "title": "Budgeted Percentile Lift",
+    "difficulty": "Hard",
+    "topics": [
+      "binary-search",
+      "heap",
+      "greedy",
+      "binary-search-on-answer",
+      "cheapest-promotions",
+      "order-statistic"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0308-blocked-tree-watch-posts",
+    "title": "Blocked Tree Watch Posts",
+    "difficulty": "Hard",
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "greedy-states",
+      "tree-dp",
+      "dominating-set",
+      "parent-coverage-state"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0309-exact-team-colorings",
+    "title": "Exact Team Colorings",
+    "difficulty": "Hard",
+    "topics": [
+      "backtracking",
+      "graphs",
+      "combinatorics",
+      "constraint-search",
+      "graph-coloring",
+      "exact-quotas"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0310-periodic-handoff-times",
+    "title": "Periodic Handoff Times",
+    "difficulty": "Hard",
+    "topics": [
+      "advanced-graphs",
+      "dijkstra",
+      "time-dependent-routing",
+      "shortest-path",
+      "fifo-edge",
+      "next-departure"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0311-chain-segment-exchange",
+    "title": "Chain Segment Exchange",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "pointer-rewiring",
+      "simulation",
+      "segment-splice",
+      "index-encoded-chain"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0312-signed-product-band-pairs",
+    "title": "Signed Product Band Pairs",
+    "difficulty": "Hard",
+    "topics": [
+      "two-pointers",
+      "sorting",
+      "counting",
+      "threshold-counting",
+      "signed-products"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0313-bounded-binary-run-repair",
+    "title": "Bounded Binary Run Repair",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "strings",
+      "prefix-sums",
+      "1d-dynamic-programming",
+      "block-partition",
+      "mismatch-cost"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0314-live-prefix-ownership",
+    "title": "Live Prefix Ownership",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "data-structure",
+      "online-queries",
+      "dynamic-multiset",
+      "shortest-unique-prefix"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0315-rolling-top-score-sums",
+    "title": "Rolling Top Score Sums",
+    "difficulty": "Hard",
+    "topics": [
+      "heap",
+      "sliding-window",
+      "lazy-deletion",
+      "heap-priority-queue",
+      "top-k-maintenance",
+      "indexed-window"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0316-opposite-charge-compaction",
+    "title": "Opposite Charge Compaction",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "simulation",
+      "amortized-analysis",
+      "cascade-reduction",
+      "irreducible-prefix"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0317-concurrent-load-histogram",
+    "title": "Concurrent Load Histogram",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sweep-line",
+      "sorting",
+      "event-sweep",
+      "coverage-multiplicity"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0318-one-move-balance-cuts",
+    "title": "One-Move Balance Cuts",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "prefix-sum",
+      "arrays-hashing",
+      "two-sided-frequency-ledger",
+      "prefix-balance"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0319-best-translation-overlap",
+    "title": "Best Translation Overlap",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-map",
+      "math-geometry",
+      "translation-vector-frequency",
+      "deterministic-tie-break"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0320-integer-checkpoint-gap-fill",
+    "title": "Integer Checkpoint Gap Fill",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "sorting",
+      "monotone-feasibility",
+      "integer-gap-splitting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0321-provider-cooldown-hop-counts",
+    "title": "Provider Cooldown Hop Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "breadth-first-search",
+      "state-space",
+      "state-augmented-bfs",
+      "shortest-unweighted-path",
+      "bounded-history"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0322-subtree-depth-query-counts",
+    "title": "Subtree Depth Query Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "trees",
+      "depth-first-search",
+      "binary-search",
+      "euler-tour",
+      "offline-indexing",
+      "depth-buckets"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0323-minimum-change-zigzag-chain",
+    "title": "Minimum-Change Zigzag Chain",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "subsequence",
+      "arrays",
+      "two-state-dp",
+      "quadratic-subsequence",
+      "alternating-direction"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0324-minimum-audit-batches",
+    "title": "Minimum Audit Batches",
+    "difficulty": "Easy",
+    "topics": [
+      "greedy",
+      "arrays",
+      "hash-set",
+      "maximal-feasible-prefix",
+      "contiguous-partition",
+      "hereditary-constraint"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0325-bounded-spread-window-starts",
+    "title": "Bounded Spread Window Starts",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "deque",
+      "arrays",
+      "fixed-window",
+      "monotonic-deque",
+      "rolling-extremes"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0326-compressed-replay-agreement",
+    "title": "Compressed Replay Agreement",
+    "difficulty": "Medium",
+    "topics": [
+      "two-pointers",
+      "run-length-encoding",
+      "arrays",
+      "compressed-streams",
+      "residual-runs"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0327-catalog-lexicographic-ranks",
+    "title": "Catalog Lexicographic Ranks",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "strings",
+      "lexicographic-order",
+      "subtree-counts",
+      "rank-queries"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0328-reachable-toggle-signatures",
+    "title": "Reachable Toggle Signatures",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "linear-algebra",
+      "xor",
+      "xor-basis",
+      "bit-elimination",
+      "rank-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0329-checksum-token-orders",
+    "title": "Checksum Token Orders",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "bitmask",
+      "modular-arithmetic",
+      "memoized-state",
+      "permutation-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0330-noncrossing-channel-pair-score",
+    "title": "Noncrossing Channel Pair Score",
+    "difficulty": "Hard",
+    "topics": [
+      "dynamic-programming",
+      "interval-dp",
+      "sequence",
+      "2d-dynamic-programming",
+      "noncrossing-matching",
+      "interval-partition"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0331-low-conflict-split-counts",
+    "title": "Low-Conflict Split Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "sweep-line",
+      "difference-array",
+      "arrays-hashing",
+      "first-last-occurrence",
+      "range-contribution"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0332-unreachable-source-groups",
+    "title": "Unreachable Source Groups",
+    "difficulty": "Hard",
+    "topics": [
+      "directed-graph",
+      "strongly-connected-components",
+      "condensation-graph",
+      "advanced-graphs",
+      "scc-condensation",
+      "source-components"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0333-overlap-cap-removals",
+    "title": "Overlap Cap Removals",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "greedy",
+      "heap",
+      "sweep-line",
+      "active-set-greedy",
+      "remove-latest-end"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0334-marked-tree-isolation-cost",
+    "title": "Marked Tree Isolation Cost",
+    "difficulty": "Hard",
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "minimum-cut",
+      "tree-dp",
+      "two-state-component"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0335-guaranteed-upgrade-gap",
+    "title": "Guaranteed Upgrade Gap",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "two-pointers",
+      "matching",
+      "monotonic-feasibility",
+      "sorted-greedy-matching"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0336-common-mask-collapse",
+    "title": "Common Mask Collapse",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "bit-manipulation",
+      "two-pointers",
+      "monotonic-predicate",
+      "per-bit-counts"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0337-required-span-histogram",
+    "title": "Required Span Histogram",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "monotonic-stack",
+      "array",
+      "nearest-smaller-boundaries",
+      "anchored-rectangle"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0338-balanced-packet-split-cost",
+    "title": "Balanced Packet Split Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "greedy",
+      "math",
+      "priority-queue",
+      "diminishing-returns",
+      "convex-allocation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0339-weighted-broadcast-roots",
+    "title": "Weighted Broadcast Roots",
+    "difficulty": "Medium",
+    "topics": [
+      "trees",
+      "graphs",
+      "rerooting",
+      "dfs",
+      "tree-rerooting",
+      "edge-orientation",
+      "delta-propagation"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0340-bounded-hop-score-route",
+    "title": "Bounded-Hop Score Route",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "deque",
+      "monotonic-queue",
+      "1d-dp",
+      "sliding-maximum",
+      "reachability"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0341-required-gateway-cycle",
+    "title": "Required Gateway Cycle",
+    "difficulty": "Medium",
+    "topics": [
+      "graphs",
+      "breadth-first-search",
+      "shortest-cycle",
+      "multi-source-bfs",
+      "anchored-cycle",
+      "component-collision"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0342-cross-region-sample-triples",
+    "title": "Cross-Region Sample Triples",
+    "difficulty": "Medium",
+    "topics": [
+      "two-pointers",
+      "sliding-window",
+      "sorted-arrays",
+      "k-way-merge",
+      "bounded-spread",
+      "designated-maximum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0343-weighted-window-xor-repair",
+    "title": "Weighted Window XOR Repair",
+    "difficulty": "Medium",
+    "topics": [
+      "bit-manipulation",
+      "greedy",
+      "parity",
+      "window-xor-invariant",
+      "residue-groups",
+      "parity-correction"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0344-weighted-completion-order",
+    "title": "Weighted Completion Order",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "sorting",
+      "scheduling",
+      "pairwise-exchange",
+      "ratio-order",
+      "weighted-completion-time"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0345-dual-schedule-alignments",
+    "title": "Dual Schedule Alignments",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "number-theory",
+      "modular-arithmetic",
+      "generalized-crt",
+      "gcd-feasibility",
+      "bounded-progression-count"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0346-dominated-chain-pruning",
+    "title": "Dominated Chain Pruning",
+    "difficulty": "Medium",
+    "topics": [
+      "linked-list",
+      "suffix-maximum",
+      "pointer-rewiring",
+      "right-to-left-scan",
+      "dominance-pruning"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0347-dual-budget-batch-value",
+    "title": "Dual-Budget Batch Value",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "knapsack",
+      "resource-allocation",
+      "2d-dynamic-programming",
+      "zero-one-knapsack",
+      "two-resource-budget"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0348-quota-constrained-review-rotations",
+    "title": "Quota-Constrained Review Rotations",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "memoization",
+      "counting",
+      "multiset-state",
+      "adjacency-constraints"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0349-balanced-endpoint-segments",
+    "title": "Balanced Endpoint Segments",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays",
+      "hash-map",
+      "prefix-sum",
+      "arrays-hashing",
+      "algebraic-prefix-key",
+      "subarray-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0350-edge-credit-network-tree",
+    "title": "Edge-Credit Network Tree",
+    "difficulty": "Hard",
+    "topics": [
+      "graph",
+      "minimum-spanning-tree",
+      "binary-lifting",
+      "advanced-graphs",
+      "mst-sensitivity",
+      "maximum-edge-path-query"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0351-shortest-missing-command-prefix",
+    "title": "Shortest Missing Command Prefix",
+    "difficulty": "Medium",
+    "topics": [
+      "Tries",
+      "Breadth-First Search",
+      "Lexicographic Ordering",
+      "trie",
+      "level-order-search",
+      "deterministic-tie-breaking"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0352-priority-ready-task-order",
+    "title": "Priority-Ready Task Order",
+    "difficulty": "Medium",
+    "topics": [
+      "Heap / Priority Queue",
+      "Graphs",
+      "Topological Sort",
+      "kahn-topological-sort",
+      "priority-queue",
+      "duplicate-edge-handling"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0353-exact-mask-distance-pairs",
+    "title": "Exact Mask Distance Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "Arrays & Hashing",
+      "Bit Manipulation",
+      "Combinatorics",
+      "frequency-map",
+      "fixed-popcount-xor",
+      "online-pair-counting"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0354-review-batch-variation-cost",
+    "title": "Review Batch Variation Cost",
+    "difficulty": "Medium",
+    "topics": [
+      "1-D Dynamic Programming",
+      "Partitioning",
+      "Arrays",
+      "prefix-dp",
+      "bounded-segment-transition",
+      "incremental-range"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0355-edge-disruption-pairs",
+    "title": "Edge Disruption Pairs",
+    "difficulty": "Hard",
+    "topics": [
+      "Advanced Graphs",
+      "Depth-First Search",
+      "Bridges",
+      "low-link",
+      "subtree-size",
+      "edge-identity"
+    ],
+    "caseCount": 2
+  },
+  {
+    "id": "0356-nested-scope-overload",
+    "title": "Nested Scope Overload",
+    "difficulty": "Medium",
+    "topics": [
+      "stack",
+      "prefix-sum",
+      "simulation",
+      "running-minimum",
+      "nested-scopes"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0357-minimum-label-repair",
+    "title": "Minimum Label Repair Window",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "hash-map",
+      "frequency-counting",
+      "outside-counts",
+      "quota-repair"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0358-strict-interval-containers",
+    "title": "Strict Interval Container Counts",
+    "difficulty": "Medium",
+    "topics": [
+      "intervals",
+      "sorting",
+      "fenwick-tree",
+      "interval-ordering",
+      "coordinate-compression",
+      "offline-counting"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0359-rotated-square-count",
+    "title": "Rotated Square Count",
+    "difficulty": "Medium",
+    "topics": [
+      "math",
+      "geometry",
+      "hash-set",
+      "diagonal-enumeration",
+      "integer-parity",
+      "point-hashing"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0360-waived-peak-batch-capacity",
+    "title": "Waived Peak Batch Capacity",
+    "difficulty": "Medium",
+    "topics": [
+      "binary-search",
+      "greedy",
+      "partitioning",
+      "binary-search-on-answer",
+      "longest-feasible-prefix",
+      "waived-maximum"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0361-longest-target-average-span",
+    "title": "Longest Target Average Span",
+    "difficulty": "Medium",
+    "topics": [
+      "arrays-hashing",
+      "prefix-sum",
+      "normalized-prefix-state",
+      "first-occurrence-map",
+      "deterministic-tie-break"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0362-budget-band-end-removals",
+    "title": "Budget Band End Removals",
+    "difficulty": "Medium",
+    "topics": [
+      "sliding-window",
+      "two-pointers",
+      "positive-sum-window",
+      "longest-retained-block",
+      "inclusive-band"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0363-parallel-tree-broadcast",
+    "title": "Parallel Tree Broadcast",
+    "difficulty": "Medium",
+    "topics": [
+      "trees",
+      "greedy",
+      "dynamic-programming",
+      "postorder-summary",
+      "longest-subtree-first",
+      "parallel-scheduling"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0364-reordered-task-runway",
+    "title": "Reordered Task Runway",
+    "difficulty": "Medium",
+    "topics": [
+      "greedy",
+      "sorting",
+      "gain-before-loss",
+      "pairwise-exchange",
+      "minimum-initial-resource"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0365-exact-block-portfolio",
+    "title": "Exact Block Portfolio",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "prefix-sum",
+      "exact-count-selection",
+      "fixed-length-intervals",
+      "take-or-skip"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0366-adjacent-merge-ledger",
+    "title": "Adjacent Merge Ledger",
+    "difficulty": "Medium",
+    "topics": [
+      "heap",
+      "linked-list-simulation",
+      "simulation",
+      "lazy-deletion",
+      "adjacent-pair-selection",
+      "stable-tie-breaking"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0367-safe-prefix-cover",
+    "title": "Safe Prefix Cover",
+    "difficulty": "Medium",
+    "topics": [
+      "trie",
+      "greedy",
+      "strings",
+      "subtree-aggregation",
+      "prefix-cover",
+      "forbidden-descendants"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0368-turn-limited-grid-trace",
+    "title": "Turn-Limited Grid Trace",
+    "difficulty": "Medium",
+    "topics": [
+      "backtracking",
+      "matrix",
+      "depth-first-search",
+      "no-reuse-path",
+      "direction-state",
+      "budgeted-search"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0369-minimum-audit-checkpoints",
+    "title": "Minimum Audit Checkpoints",
+    "difficulty": "Medium",
+    "topics": [
+      "dynamic-programming",
+      "monotonic-queue",
+      "bounded-gap-selection",
+      "sliding-minimum",
+      "virtual-boundaries"
+    ],
+    "caseCount": 1
+  },
+  {
+    "id": "0370-review-mentor-pairs",
+    "title": "Review Mentor Pairs",
+    "difficulty": "Medium",
+    "topics": [
+      "two-pointers",
+      "sorting",
+      "greedy",
+      "maximum-cardinality-matching",
+      "separated-pointers",
+      "exchange-argument"
+    ],
+    "caseCount": 1
   }
 ]

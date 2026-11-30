@@ -1,0 +1,116 @@
+{
+  "id": "0173-minimum-repair-network",
+  "title": "Minimum Repair Network",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "minimum-spanning-tree",
+    "greedy",
+    "advanced-graphs",
+    "union-find"
+  ],
+  "description": "Services have labels from 0 through `n - 1`. Each entry `[a, b, cost]` in `links` gives the price to activate a link in both directions. Choose links so every service can reach every other service. Return the lowest total price, or -1 if the links cannot connect all services. For zero or one service, return 0. Separate links may have the same endpoints.",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link has the form [a, b, cost] with 0 <= a, b < n.",
+    "0 <= cost <= 1000000000",
+    "Self-links and duplicate links may appear."
+  ],
+  "examples": [
+    {
+      "input": "n=4, links=[[0,1,3],[1,2,1],[2,3,4],[0,3,10],[0,2,2]]",
+      "output": "7",
+      "explanation": "Use costs 1, 2, and 4 to connect all four services."
+    }
+  ],
+  "entrypoint": "minimum_repair_network_cost",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_repair_network_cost(n: int, links: list[list[int]]) -> int:\n    'minimum_repair_network_cost(4, [[0, 1, 3], [1, 2, 1], [2, 3, 4], [0, 3, 10], [0, 2, 2]]) returns 7.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_repair_network_cost(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 3}, std::vector<long long>{1, 2, 1}, std::vector<long long>{2, 3, 4}, std::vector<long long>{0, 3, 10}, std::vector<long long>{0, 2, 2}}) returns 7.\nlong long minimum_repair_network_cost(long long n, std::vector<std::vector<long long>> links) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_repair_network_cost(4, [][]int{[]int{0, 1, 3}, []int{1, 2, 1}, []int{2, 3, 4}, []int{0, 3, 10}, []int{0, 2, 2}}) returns 7.\nfunc minimum_repair_network_cost(n int, links [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_repair_network_cost(4L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 4L}, new long[]{0L, 3L, 10L}, new long[]{0L, 2L, 2L}}) returns 7.\n    public static long minimum_repair_network_cost(long n, long[][] links) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_repair_network_cost(4L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 4L}, new long[]{0L, 3L, 10L}, new long[]{0L, 2L, 2L}}) returns 7.\n    public static long minimum_repair_network_cost(long n, long[][] links) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_repair_network_cost(4, vec![vec![0, 1, 3], vec![1, 2, 1], vec![2, 3, 4], vec![0, 3, 10], vec![0, 2, 2]]) returns 7.\nfn minimum_repair_network_cost(n: i64, links: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_repair_network_cost(4, [[0, 1, 3], [1, 2, 1], [2, 3, 4], [0, 3, 10], [0, 2, 2]]) returns 7.\nfunction minimum_repair_network_cost(n, links) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_repair_network_cost(4, [[0, 1, 3], [1, 2, 1], [2, 3, 4], [0, 3, 10], [0, 2, 2]]) returns 7.\nfunction minimum_repair_network_cost(n: number, links: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            3,
+            10
+          ],
+          [
+            0,
+            2,
+            2
+          ]
+        ]
+      ],
+      "expected": 7
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_repair_network_cost(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 3}, std::vector<long long>{1, 2, 1}, std::vector<long long>{2, 3, 4}, std::vector<long long>{0, 3, 10}, std::vector<long long>{0, 2, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_repair_network_cost(4, [][]int{[]int{0, 1, 3}, []int{1, 2, 1}, []int{2, 3, 4}, []int{0, 3, 10}, []int{0, 2, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_repair_network_cost(4L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 4L}, new long[]{0L, 3L, 10L}, new long[]{0L, 2L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_repair_network_cost(4L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 4L}, new long[]{0L, 3L, 10L}, new long[]{0L, 2L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_repair_network_cost(4, vec![vec![0, 1, 3], vec![1, 2, 1], vec![2, 3, 4], vec![0, 3, 10], vec![0, 2, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A useful repair link should connect two groups that are not already connected.",
+    "Consider links in increasing cost so expensive links are chosen only when necessary.",
+    "Track connected components as links are accepted, then check whether one component remains."
+  ],
+  "followups": [
+    "How would the answer change if some links were already active at zero cost?",
+    "What if the plan needed the second-best total cost?",
+    "How would you support online link additions and connectivity queries?"
+  ]
+}

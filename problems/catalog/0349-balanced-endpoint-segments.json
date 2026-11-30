@@ -1,0 +1,170 @@
+{
+  "canonical_solution_md": "Let each prefix total represent elements before an index. Rearranging the required equality makes every left endpoint contribute a key formed from its preceding prefix plus twice its value. A right endpoint requests a key formed from the prefix before it minus its value. Scan right endpoints from left to right and add the newly eligible left endpoint two positions behind before querying its key frequency. This staging enforces the minimum length without later subtraction. The method uses linear expected time and linear space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            -1,
+            1,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            3,
+            -2,
+            4,
+            1,
+            2
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            -1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            5,
+            0,
+            5,
+            0,
+            5
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            4,
+            2,
+            2
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            -1,
+            0,
+            1,
+            -1,
+            0
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a standard zero-sum key without accounting for both endpoint values.",
+    "Adding the current or adjacent index too early and counting segments shorter than three.",
+    "Assuming prefix totals are monotonic when values may be negative."
+  ],
+  "id": "0349-balanced-endpoint-segments",
+  "fallback_hints": [
+    "Write the interior sum with prefix totals and move all left-endpoint terms to one side.",
+    "The equality can be represented as one key contributed by a left endpoint and one key requested by a right endpoint.",
+    "When processing a right endpoint, add only the left endpoint exactly two positions behind to the accumulated frequency map."
+  ],
+  "tags": [
+    "arrays",
+    "hash-map",
+    "prefix-sum"
+  ],
+  "follow_up_questions": [
+    "How would the algebra change if the interior had to equal the endpoint difference?",
+    "Can the scan process an online stream without storing every prefix total?",
+    "What integer-width risks arise in a fixed-width language?"
+  ],
+  "title": "Balanced Endpoint Segments",
+  "starter_code": {
+    "python": "def count_balanced_endpoint_segments(nums: list[int]) -> int:\n    'count_balanced_endpoint_segments([1, 1, 1, 1]) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "nums=[1,1,1,1]",
+      "output": "1",
+      "explanation": "Only the full segment qualifies. Its two interior entries sum to 2, as do its endpoints."
+    }
+  ],
+  "pattern_tags": [
+    "arrays-hashing",
+    "algebraic-prefix-key",
+    "subarray-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(nums) <= 200000",
+    "-1000000000 <= nums[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate endpoint pairs",
+      "complexity": "O(n^2) time",
+      "description": "Uses prefix totals to check every segment but does not aggregate equal algebraic keys."
+    }
+  ],
+  "description_md": "Choose a consecutive segment of at least three entries from `nums`. Its interior consists of all entries except its first and last. The segment qualifies if the sum of its interior equals the sum of its two endpoints. Return the number of qualifying segments. Count different endpoint positions separately, even when their values repeat. Fewer than three entries give `0`."
+}

@@ -1,0 +1,218 @@
+{
+  "canonical_solution_md": "First follow next pointers from head to obtain the reachable value order. The raw array may contain unrelated nodes, so positions in this logical order define the lookahead windows. Process that order from right to left while maintaining a deque of candidate maximum values from the next bounded window. A node qualifies when no future candidate is larger than its value. After the decision, insert the current position while removing weaker candidates behind it. Each reachable node is inserted and removed at most once, which gives linear runtime and linear extra storage for the reachable order.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            1,
+            4,
+            3,
+            6
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0,
+          2
+        ],
+        "expected": [
+          5,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          1
+        ],
+        "expected": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            3
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            99,
+            4,
+            7,
+            5,
+            3
+          ],
+          [
+            -1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          1,
+          2
+        ],
+        "expected": [
+          7,
+          5,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          -1,
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          5
+        ],
+        "expected": [
+          3,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            -1,
+            -2,
+            -1
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0,
+          2
+        ],
+        "expected": [
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            8
+          ],
+          [
+            -1
+          ],
+          0,
+          10
+        ],
+        "expected": [
+          8
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Including unreachable nodes in the answer.",
+    "Using raw array index distance instead of reachable-chain distance.",
+    "Treating equal future values as disqualifying even though equality is allowed."
+  ],
+  "id": "0157-retention-chain-peaks",
+  "fallback_hints": [
+    "The chain order is the order reached from head, not the order of indices in the arrays.",
+    "A future-window maximum is enough to decide whether the current node is a peak.",
+    "Scanning from right to left lets one monotonic structure represent the next lookahead values."
+  ],
+  "tags": [
+    "linked-list",
+    "deque",
+    "sliding-window"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if the input could contain a reachable cycle?",
+    "How would you emit node indices instead of values while keeping deterministic output?",
+    "What if lookahead updates arrived online after the chain was built?"
+  ],
+  "title": "Retention Chain Peaks",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef retention_chain_peaks(values: list[int], next_indices: list[int], head: int, lookahead: int) -> list[int]:\n    'retention_chain_peaks([5, 1, 4, 3, 6], [1, 2, 3, 4, -1], 0, 2) returns [5, 6].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[5, 1, 4, 3, 6], next_indices=[1, 2, 3, 4, -1], head=0, lookahead=2",
+      "output": "[5, 6]",
+      "explanation": "Only 5 and 6 are at least every value in their next two reachable positions."
+    }
+  ],
+  "pattern_tags": [
+    "linked-list",
+    "monotonic-queue",
+    "lookahead-window"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) == len(next_indices) <= 100000",
+    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "Each next_indices entry is -1 or a valid node index.",
+    "The nodes reachable from head form an acyclic singly linked chain.",
+    "0 <= lookahead <= 100000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recompute each future maximum",
+      "complexity": "O(r * lookahead)",
+      "description": "Works for short chains but repeatedly scans overlapping windows, where r is the reachable length."
+    }
+  ],
+  "description_md": "The arrays `values` and `next_indices` give each node's score and next index. Start at `head` and follow next indices until -1. Ignore unreachable nodes. A node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`."
+}

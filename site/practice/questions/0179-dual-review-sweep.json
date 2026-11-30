@@ -1,0 +1,122 @@
+{
+  "id": "0179-dual-review-sweep",
+  "title": "Dual Review Sweep",
+  "difficulty": "Hard",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "optimization",
+    "row-dp",
+    "two-agent-state",
+    "overlap-deduplication"
+  ],
+  "description": "Two reviewers start in the top-left and top-right cells of `grid`. Both must visit every row from top to bottom. For each new row, each reviewer can keep the same column or move one column left or right within the grid. Add the scores of all visited cells, including the first and last rows. When both reviewers visit one cell, count its score once. Return the largest total score they can collect.",
+  "constraints": [
+    "1 <= len(grid) <= 70",
+    "1 <= len(grid[0]) <= 70",
+    "0 <= grid[r][c] <= 100",
+    "All rows have the same number of columns."
+  ],
+  "examples": [
+    {
+      "input": "grid=[[4, 1, 2], [2, 7, 1], [5, 1, 8]]",
+      "output": "28",
+      "explanation": "Collect 4 and 2 in the first row, 2 and 7 in the second, and 5 and 8 in the last."
+    },
+    {
+      "input": "grid=[[5], [1], [4]]",
+      "output": "10",
+      "explanation": "With one column, both reviewers always overlap, so each row is counted once."
+    }
+  ],
+  "entrypoint": "max_dual_sweep_score",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_dual_sweep_score(grid: list[list[int]]) -> int:\n    'max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_dual_sweep_score(std::vector<std::vector<long long>>{std::vector<long long>{4, 1, 2}, std::vector<long long>{2, 7, 1}, std::vector<long long>{5, 1, 8}}) returns 28.\nlong long max_dual_sweep_score(std::vector<std::vector<long long>> grid) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_dual_sweep_score([][]int{[]int{4, 1, 2}, []int{2, 7, 1}, []int{5, 1, 8}}) returns 28.\nfunc max_dual_sweep_score(grid [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_dual_sweep_score(new long[][]{new long[]{4L, 1L, 2L}, new long[]{2L, 7L, 1L}, new long[]{5L, 1L, 8L}}) returns 28.\n    public static long max_dual_sweep_score(long[][] grid) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_dual_sweep_score(new long[][]{new long[]{4L, 1L, 2L}, new long[]{2L, 7L, 1L}, new long[]{5L, 1L, 8L}}) returns 28.\n    public static long max_dual_sweep_score(long[][] grid) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_dual_sweep_score(vec![vec![4, 1, 2], vec![2, 7, 1], vec![5, 1, 8]]) returns 28.\nfn max_dual_sweep_score(grid: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.\nfunction max_dual_sweep_score(grid) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.\nfunction max_dual_sweep_score(grid: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            4,
+            1,
+            2
+          ],
+          [
+            2,
+            7,
+            1
+          ],
+          [
+            5,
+            1,
+            8
+          ]
+        ]
+      ],
+      "expected": 28
+    },
+    {
+      "input": [
+        [
+          [
+            5
+          ],
+          [
+            1
+          ],
+          [
+            4
+          ]
+        ]
+      ],
+      "expected": 10
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_dual_sweep_score(std::vector<std::vector<long long>>{std::vector<long long>{4, 1, 2}, std::vector<long long>{2, 7, 1}, std::vector<long long>{5, 1, 8}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_dual_sweep_score(std::vector<std::vector<long long>>{std::vector<long long>{5}, std::vector<long long>{1}, std::vector<long long>{4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_dual_sweep_score([][]int{[]int{4, 1, 2}, []int{2, 7, 1}, []int{5, 1, 8}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_dual_sweep_score([][]int{[]int{5}, []int{1}, []int{4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_dual_sweep_score(new long[][]{new long[]{4L, 1L, 2L}, new long[]{2L, 7L, 1L}, new long[]{5L, 1L, 8L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_dual_sweep_score(new long[][]{new long[]{5L}, new long[]{1L}, new long[]{4L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_dual_sweep_score(new long[][]{new long[]{4L, 1L, 2L}, new long[]{2L, 7L, 1L}, new long[]{5L, 1L, 8L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_dual_sweep_score(new long[][]{new long[]{5L}, new long[]{1L}, new long[]{4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_dual_sweep_score(vec![vec![4, 1, 2], vec![2, 7, 1], vec![5, 1, 8]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_dual_sweep_score(vec![vec![5], vec![1], vec![4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Model both reviewers at the same time; choosing one route first can block a better coordinated plan.",
+    "The row index does not need to be part of the stored key once you process rows in order.",
+    "When the two column positions are equal, the row contributes that cell only once."
+  ],
+  "followups": [
+    "How would the complexity change if there were three reviewers?",
+    "Can the state space be reduced by treating the two reviewers as unordered?",
+    "How would negative grid scores affect the initialization and transition logic?"
+  ]
+}

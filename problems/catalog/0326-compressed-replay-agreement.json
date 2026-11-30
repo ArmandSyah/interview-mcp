@@ -1,0 +1,312 @@
+{
+  "canonical_solution_md": "Keep one pointer and one remaining-count value per encoding. The next overlap length is the smaller remaining count. If the current labels match, add that overlap to both the total and the current agreement streak; otherwise reset the streak. Track the largest streak seen. Subtract the overlap from both remaining counts and advance only the run or runs that are exhausted. Because every run is advanced once and counts are processed arithmetically, the runtime is linear in the combined number of runs and the extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "a",
+              4
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              3
+            ]
+          ],
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "x",
+              2
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "c",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          7,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              3
+            ]
+          ],
+          [
+            [
+              "b",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              3
+            ]
+          ],
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              3
+            ],
+            [
+              "b",
+              2
+            ]
+          ],
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "x",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              6
+            ]
+          ],
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "a",
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "q",
+              1000000000000
+            ]
+          ],
+          [
+            [
+              "q",
+              1000000000000
+            ]
+          ]
+        ],
+        "expected": [
+          1000000000000,
+          1000000000000
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ],
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "x",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              4
+            ],
+            [
+              "d",
+              1
+            ]
+          ],
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              2
+            ],
+            [
+              "y",
+              2
+            ],
+            [
+              "d",
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          4,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Expanding runs whose counts can be as large as one trillion.",
+    "Advancing both encodings when only one current run is exhausted.",
+    "Resetting the agreement streak whenever a run boundary is crossed, even when the next aligned block also matches."
+  ],
+  "id": "0326-compressed-replay-agreement",
+  "fallback_hints": [
+    "The next aligned block ends when either current run ends.",
+    "Track how much of each current run remains instead of materializing positions.",
+    "A matching block extends the current streak; only a mismatching block breaks it."
+  ],
+  "tags": [
+    "two-pointers",
+    "run-length-encoding",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "Why does processing the smaller remaining count preserve alignment?",
+    "How would the method change if the total expanded lengths could differ?",
+    "How could the output also include the first start position of a longest agreement run?"
+  ],
+  "title": "Compressed Replay Agreement",
+  "starter_code": {
+    "python": "def compressed_replay_agreement(runs_a: list[list[object]], runs_b: list[list[object]]) -> list[int]:\n    \"compressed_replay_agreement([['a', 4], ['b', 2], ['c', 3]], [['a', 2], ['x', 2], ['b', 2], ['c', 3]]) returns [7, 5].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "runs_a=[[\"a\",4],[\"b\",2],[\"c\",3]], runs_b=[[\"a\",2],[\"x\",2],[\"b\",2],[\"c\",3]]",
+      "output": "[7,5]",
+      "explanation": "The first two positions agree. Two positions then differ. The final five agree, including where both streams change from b to c."
+    }
+  ],
+  "pattern_tags": [
+    "two-pointers",
+    "compressed-streams",
+    "residual-runs"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(runs_a), len(runs_b) <= 100000",
+    "Each label is a non-empty lowercase English string of length at most 20.",
+    "1 <= count <= 1000000000000 for every run.",
+    "Adjacent runs within one encoding have different labels.",
+    "The two expanded lengths are equal and at most 1000000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Expand both streams",
+      "complexity": "O(expanded length) time and space",
+      "description": "Materializes up to one trillion positions even though only run boundaries affect the result."
+    }
+  ],
+  "description_md": "The lists `runs_a` and `runs_b` describe streams of equal length. Each pair `[label, count]` represents `count` consecutive copies of `label`. At each position, the streams agree if their labels match. Return `[matching_positions, longest_agreement_run]` without expanding the streams. The first value counts all matching positions. The second counts the longest consecutive sequence of matches, even across changes of label.\n\nIf no positions match, return `[0, 0]`."
+}

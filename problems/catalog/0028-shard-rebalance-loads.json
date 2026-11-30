@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Maintain one priority entry per worker ordered first by current total load and then by worker index. Each job removes the worker currently at the front of that priority order, adds the job load to that worker's total, and places the worker back with the updated priority. A separate output array stores the latest total for each worker. This matches the assignment rule directly, with logarithmic cost per job.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            2,
+            4,
+            7
+          ],
+          2
+        ],
+        "expected": [
+          12,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3
+          ],
+          3
+        ],
+        "expected": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "input": [
+          [],
+          4
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": [
+          10
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": [
+          10,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": [
+          8,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            5,
+            0,
+            5
+          ],
+          2
+        ],
+        "expected": [
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            7,
+            2,
+            6
+          ],
+          3
+        ],
+        "expected": [
+          8,
+          9,
+          7
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting workers once and not updating the order after each job.",
+    "Breaking load ties arbitrarily instead of by smaller worker index.",
+    "Ignoring zero-load jobs even though they still follow the assignment rule."
+  ],
+  "id": "0028-shard-rebalance-loads",
+  "fallback_hints": [
+    "The worker that receives the next job changes after every assignment.",
+    "The priority is a pair: current load first, worker index second.",
+    "After assigning a job, update that worker's load and make it eligible for later jobs again."
+  ],
+  "tags": [
+    "heap",
+    "greedy",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you also output the worker chosen for each job?",
+    "How would the approach change if workers had different maximum capacities?",
+    "What if ties should prefer the worker that was least recently assigned?"
+  ],
+  "title": "Shard Rebalance Loads",
+  "starter_code": {
+    "python": "def assign_shard_loads(job_loads: list[int], workers: int) -> list[int]:\n    'assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "job_loads=[5, 2, 4, 7], workers=2",
+      "output": "[12, 6]",
+      "explanation": "Jobs go to workers 0, 1, 1, and 0, producing final loads [12, 6]."
+    }
+  ],
+  "pattern_tags": [
+    "min-heap",
+    "online-assignment",
+    "tie-breaking"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= workers <= 100000",
+    "0 <= len(job_loads) <= 200000",
+    "0 <= job_loads[i] <= 1000000000",
+    "Jobs must be assigned in the given order."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan every worker per job",
+      "complexity": "O(len(job_loads) * workers)",
+      "description": "Correct but too slow when both jobs and workers are large."
+    },
+    {
+      "name": "Round-robin assignment",
+      "complexity": "Incorrect",
+      "description": "Does not follow the least-loaded rule and fails skewed job sizes."
+    }
+  ],
+  "description_md": "The list `job_loads` gives the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load. Assign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0."
+}

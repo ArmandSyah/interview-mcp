@@ -18,7 +18,7 @@ async function openDesign(page: Page) {
 async function addServiceToLibrary(page: Page) {
   await page.getByRole('button', { name: '+ Service', exact: true }).click();
   await page.locator('canvas.excalidraw__canvas.interactive').click();
-  await page.keyboard.press('Control+a');
+  await page.keyboard.press('ControlOrMeta+a');
   await page.locator('.default-sidebar-trigger').click();
   await expect(page.locator('.library-unit__pulse')).toHaveCount(1);
   await page.locator('.library-unit__pulse').click();
@@ -123,7 +123,7 @@ test('native close waits for the latest library edit while an older save is pend
     await page.locator('.sidebar').getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: '+ Cache', exact: true }).click();
     await page.locator('canvas.excalidraw__canvas.interactive').click();
-    await page.keyboard.press('Control+a');
+    await page.keyboard.press('ControlOrMeta+a');
     await page.locator('.default-sidebar-trigger').click();
     await page.locator('.library-unit__pulse').click();
     await expect(page.locator('.library-unit__pulse')).toHaveCount(0);

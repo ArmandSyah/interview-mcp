@@ -1,0 +1,146 @@
+{
+  "canonical_solution_md": "Work from the final load toward the beginning and maintain the largest value allowed for the last piece of the current group. If a load already fits under that bound, keep it whole. Otherwise, use the smallest piece count whose average is no greater than the bound. Splitting as evenly as possible maximizes the smallest piece in that group, which becomes the bound available to the preceding load. Any fewer pieces violates monotonicity, and any more pieces adds cost without improving the current decision. The scan is linear and uses constant extra space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            12,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            1
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            6,
+            3,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            7,
+            5,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            2,
+            100,
+            99
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1000000000,
+            1
+          ]
+        ],
+        "expected": 999999999
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Scanning left to right without knowing the limiting values imposed by the suffix.",
+    "Using floor division when computing the required piece count.",
+    "Carrying the largest piece of a split instead of its smallest piece as the next bound.",
+    "Counting the number of pieces instead of the number of split operations."
+  ],
+  "id": "0258-monotone-batch-splits",
+  "fallback_hints": [
+    "The suffix determines an upper bound on every piece created immediately before it.",
+    "Consider the minimum number of positive pieces needed when each piece may be no larger than the current bound.",
+    "Among splits with that piece count, balanced piece sizes leave the largest possible bound for the next step to the left."
+  ],
+  "tags": [
+    "greedy",
+    "arrays",
+    "math"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one optimal expanded sequence?",
+    "What changes if every piece must also exceed a fixed minimum size?",
+    "Can you give an exchange argument for balancing the pieces as evenly as possible?"
+  ],
+  "title": "Monotone Batch Splits",
+  "starter_code": {
+    "python": "def min_monotone_splits(loads: list[int]) -> int:\n    'min_monotone_splits([5, 4, 3]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "loads=[5, 4, 3]",
+      "output": "3",
+      "explanation": "Split 5 into [1,2,2] and 4 into [2,2], producing [1,2,2,2,2,3]."
+    }
+  ],
+  "pattern_tags": [
+    "right-to-left-greedy",
+    "balanced-partition",
+    "carried-bound"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= len(loads) <= 100000",
+    "1 <= loads[i] <= 1000000000",
+    "Every replacement piece must be a positive integer.",
+    "The relative order of the original loads cannot change, and all pieces of one load remain contiguous."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Dynamic programming over every possible boundary",
+      "complexity": "Pseudo-polynomial in the load values",
+      "description": "Explores many attainable piece sizes even though the suffix bound determines an optimal greedy choice."
+    }
+  ],
+  "description_md": "Each value in `loads` is a positive batch size. You may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits."
+}

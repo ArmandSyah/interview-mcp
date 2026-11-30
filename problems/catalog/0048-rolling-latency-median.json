@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Maintain two halves of the seen values. The lower half contains the values no larger than the dashboard median, and the upper half contains the remaining values. Keep the lower half the same size as the upper half or larger by one item. After inserting a new sample, move boundary values between the halves until both the ordering invariant and the size invariant are restored. The median after each prefix is the boundary value from the lower half. Each update costs logarithmic time, so the stream is processed in O(n log n) time with O(n) stored values.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            12,
+            4,
+            5,
+            20,
+            3
+          ]
+        ],
+        "expected": [
+          12,
+          4,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            8,
+            2,
+            7,
+            3
+          ]
+        ],
+        "expected": [
+          9,
+          1,
+          8,
+          2,
+          7,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            100,
+            50
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          50
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            9,
+            8,
+            7
+          ]
+        ],
+        "expected": [
+          10,
+          9,
+          9,
+          8
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using the average of two middle values for even prefixes instead of the lower median.",
+    "Sorting every prefix from scratch.",
+    "Balancing heap sizes but forgetting to maintain the ordering between halves."
+  ],
+  "id": "0048-rolling-latency-median",
+  "fallback_hints": [
+    "The dashboard only needs the boundary between the lower half and upper half of the seen values.",
+    "Keep the lower half at least as large as the upper half, but never more than one item larger.",
+    "A pair of heaps lets you quickly move the largest lower-half value or smallest upper-half value when balancing."
+  ],
+  "tags": [
+    "heap",
+    "stream",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the output change if the dashboard used the upper median?",
+    "How would you support deleting old samples outside a rolling time window?",
+    "What extra state would be needed to report percentile values other than the median?"
+  ],
+  "title": "Rolling Latency Median",
+  "starter_code": {
+    "python": "def rolling_latency_medians(latencies: list[int]) -> list[int]:\n    'rolling_latency_medians([12, 4, 5, 20, 3]) returns [12, 4, 5, 5, 5].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "latencies=[12,4,5,20,3]",
+      "output": "[12, 4, 5, 5, 5]",
+      "explanation": "For the first two samples, 4 is the smaller middle value. For all five samples, the order is 3, 4, 5, 12, 20."
+    }
+  ],
+  "pattern_tags": [
+    "two-heaps",
+    "online-median",
+    "balance-invariant"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(latencies) <= 100000",
+    "0 <= latencies[i] <= 1000000000",
+    "Use the smaller middle value for an even number of samples.",
+    "The output must contain one value for each input sample."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort every prefix",
+      "complexity": "O(n^2 log n)",
+      "description": "Simple but repeats nearly all ordering work after each new sample."
+    },
+    {
+      "name": "Keep one sorted list with linear insertion",
+      "complexity": "O(n^2)",
+      "description": "Correct on small inputs but each insertion can shift many values."
+    }
+  ],
+  "description_md": "The list `latencies` contains request times in arrival order. After each arrival, consider all samples from the first through the current sample, including duplicates. With an odd number of samples, the lower median is the middle value in sorted order. With an even number of samples, it is the smaller of the two middle values.\n\nReturn the lower median after each arrival, in arrival order. If the list is empty, return `[]`."
+}

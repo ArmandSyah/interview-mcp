@@ -1,0 +1,162 @@
+{
+  "canonical_solution_md": "Use binary search while preserving the invariant that at least one side of the current search range is still sorted. At each midpoint, first check whether the target was found. Otherwise determine whether the left half or right half is ordered. If the target lies inside the ordered half's value range, keep that half; otherwise discard it and search the other half. The distinct-value constraint makes the ordered-half test unambiguous. Empty input returns -1, and the loop ends with -1 when the target is not present.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            40,
+            50,
+            60,
+            10,
+            20,
+            30
+          ],
+          20
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          7
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          4
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            5,
+            6,
+            7,
+            0,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            6,
+            7,
+            8,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          6
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            6,
+            7,
+            8,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          5
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to find the rotation pivot first and mishandling unrotated arrays.",
+    "Using a linear scan even though the rotation still supports logarithmic search.",
+    "Discarding the half that contains the target because the boundary comparison is inclusive in the wrong place."
+  ],
+  "id": "0091-rotated-build-lookup",
+  "fallback_hints": [
+    "Even after rotation, one side of any midpoint remains normally ordered.",
+    "Use the ordered side to decide whether the target can be inside it.",
+    "The uniqueness constraint removes the duplicate-value ambiguity that can otherwise complicate this search."
+  ],
+  "tags": [
+    "array",
+    "binary-search"
+  ],
+  "follow_up_questions": [
+    "How would duplicates change the worst-case time complexity?",
+    "How would you return the insertion position in the original sorted order instead of the rotated index?",
+    "How would you find the minimum value in the same rotated list?"
+  ],
+  "title": "Rotated Build Lookup",
+  "starter_code": {
+    "python": "def find_rotated_build(build_ids: list[int], target: int) -> int:\n    'find_rotated_build([40, 50, 60, 10, 20, 30], 20) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "build_ids=[40, 50, 60, 10, 20, 30], target=20",
+      "output": "4",
+      "explanation": "In the supplied list, build 20 is at index 4."
+    }
+  ],
+  "pattern_tags": [
+    "rotated-sorted-array",
+    "target-lookup",
+    "binary-search-invariant"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(build_ids) <= 100000",
+    "All values in build_ids are unique integers.",
+    "build_ids is formed by rotating an ascending sorted list zero or more positions.",
+    "The intended solution should run in O(log n) time."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Linear scan",
+      "complexity": "O(n)",
+      "description": "Simple and reliable, but ignores the sorted structure left by the rotation."
+    },
+    {
+      "name": "Sort with original indices",
+      "complexity": "O(n log n)",
+      "description": "Destroys the need for binary-search reasoning and uses more work than necessary."
+    }
+  ],
+  "description_md": "The list `build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part. Return the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`."
+}

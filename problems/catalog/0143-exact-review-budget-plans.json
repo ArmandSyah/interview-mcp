@@ -1,0 +1,145 @@
+{
+  "canonical_solution_md": "Use a one-dimensional table where each entry records how many processed-index subsets reach that total. The empty subset starts the count for total zero. For each duration, update totals in descending order so the current item cannot be reused during the same iteration. Adding the count from the previous total extends every older plan with the current item. Duplicate durations naturally create separate plans because each index is processed independently. The runtime is proportional to the number of items times the target, and the table uses linear space in the target.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            3,
+            5,
+            7
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            6
+          ],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            8
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            3,
+            3
+          ],
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          60
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating equal durations as one combined value instead of distinct indices.",
+    "Iterating totals upward and accidentally reusing the same item multiple times.",
+    "Forgetting that the empty subset is one valid way to make target zero."
+  ],
+  "id": "0143-exact-review-budget-plans",
+  "fallback_hints": [
+    "A plan is based on item indices, so equal durations still represent separate choices.",
+    "Track how many ways each total can be made after processing a prefix of the items.",
+    "When using one table, update target totals from high to low so one item is not counted twice."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array",
+    "knapsack"
+  ],
+  "follow_up_questions": [
+    "How would you recover one valid subset instead of just the count?",
+    "What changes if each item can be chosen unlimited times?",
+    "How would the constraints change your approach if target could be 1,000,000,000?"
+  ],
+  "title": "Exact Review Budget Plans",
+  "starter_code": {
+    "python": "def count_exact_review_budget_plans(durations: list[int], target: int) -> int:\n    'count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "durations=[2, 3, 5, 7], target=10",
+      "output": "2",
+      "explanation": "The valid index subsets have durations 3+7 and 2+3+5."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "subset-count",
+    "knapsack"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(durations) <= 1000",
+    "1 <= durations[i] <= 10000",
+    "0 <= target <= 10000",
+    "Return the count modulo 1,000,000,007."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all subsets",
+      "complexity": "O(2^n)",
+      "description": "Checks every possible plan and becomes infeasible as the item count grows."
+    }
+  ],
+  "description_md": "Each entry in `durations` gives the duration of a separate checklist item. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices. Return the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset."
+}

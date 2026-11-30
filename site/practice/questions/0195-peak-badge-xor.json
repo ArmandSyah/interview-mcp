@@ -1,0 +1,88 @@
+{
+  "id": "0195-peak-badge-xor",
+  "title": "Peak Badge XOR",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "bit-manipulation",
+    "prefix-mask",
+    "greedy-bits"
+  ],
+  "description": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise XOR has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0.",
+  "constraints": [
+    "0 <= len(badges) <= 100000",
+    "0 <= each badge < 2^31",
+    "The two chosen entries must have different indices.",
+    "Duplicate badge values are allowed."
+  ],
+  "examples": [
+    {
+      "input": "badges=[6, 18, 11, 4]",
+      "output": "25",
+      "explanation": "The pair 18 and 11 gives 25. Each other pair has a smaller XOR."
+    }
+  ],
+  "entrypoint": "max_badge_xor",
+  "params": [
+    {
+      "name": "badges",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_badge_xor(badges: list[int]) -> int:\n    'max_badge_xor([6, 18, 11, 4]) returns 25.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_badge_xor(std::vector<long long>{6, 18, 11, 4}) returns 25.\nlong long max_badge_xor(std::vector<long long> badges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_badge_xor([]int{6, 18, 11, 4}) returns 25.\nfunc max_badge_xor(badges []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_badge_xor(new long[]{6L, 18L, 11L, 4L}) returns 25.\n    public static long max_badge_xor(long[] badges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_badge_xor(new long[]{6L, 18L, 11L, 4L}) returns 25.\n    public static long max_badge_xor(long[] badges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_badge_xor(vec![6, 18, 11, 4]) returns 25.\nfn max_badge_xor(badges: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_badge_xor([6, 18, 11, 4]) returns 25.\nfunction max_badge_xor(badges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_badge_xor([6, 18, 11, 4]) returns 25.\nfunction max_badge_xor(badges: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          18,
+          11,
+          4
+        ]
+      ],
+      "expected": 25
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_badge_xor(std::vector<long long>{6, 18, 11, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_badge_xor([]int{6, 18, 11, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_badge_xor(vec![6, 18, 11, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A larger high bit always matters more than any combination of lower bits.",
+    "Consider whether a proposed XOR prefix can be formed by two observed number prefixes.",
+    "A set of masked prefixes can answer the feasibility question at each bit level."
+  ],
+  "followups": [
+    "How would you recover one pair that achieves the maximum value?",
+    "How would a binary trie compare with the prefix-set approach?",
+    "What changes if badge codes may be negative signed integers?"
+  ]
+}

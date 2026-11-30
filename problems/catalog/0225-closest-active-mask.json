@@ -1,0 +1,121 @@
+{
+  "canonical_solution_md": "Compare the number of active bits in base_mask with required_active. If fewer active bits are needed, preserve the highest-value active bits because clearing a high bit creates a larger XOR penalty than clearing a low bit. If more active bits are needed, preserve all existing active bits and add the lowest inactive bits first because each added low bit creates the smallest possible XOR penalty. This greedy bit significance argument also produces the smallest tied mask. The scan touches a fixed number of bit positions, so runtime and extra space are constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          10,
+          2
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          10,
+          1
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          10,
+          3
+        ],
+        "expected": 11
+      },
+      {
+        "input": [
+          0,
+          3
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          15,
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          1,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          8,
+          4
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          7,
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          1073741824,
+          2
+        ],
+        "expected": 1073741825
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Keeping the lowest active bits when the answer needs fewer active bits.",
+    "Adding high inactive bits before low ones when the answer needs more active bits.",
+    "Ignoring required_active equal to zero."
+  ],
+  "id": "0225-closest-active-mask",
+  "fallback_hints": [
+    "Changing a higher bit affects XOR distance more than changing a lower bit.",
+    "When you must remove active bits, keep the expensive high bits active first.",
+    "When you must add active bits, choose the cheapest low inactive bits first."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if ties preferred the largest mask?",
+    "How would constraints change for 64-bit masks?",
+    "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
+  ],
+  "title": "Closest Active Mask",
+  "starter_code": {
+    "python": "def closest_active_mask(base_mask: int, required_active: int) -> int:\n    'closest_active_mask(10, 3) returns 11.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "base_mask=10, required_active=3",
+      "output": "11",
+      "explanation": "10 is binary 1010. Keeping both active bits and adding the lowest inactive bit gives 1011, which has three active bits and XOR distance 1."
+    }
+  ],
+  "pattern_tags": [
+    "bit-manipulation",
+    "greedy-bit-choice",
+    "popcount"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= base_mask < 2^31",
+    "0 <= required_active <= 31",
+    "The answer must be a nonnegative integer using only bit positions 0 through 30.",
+    "XOR distance is compared by normal integer value."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every mask with the required bit count",
+      "complexity": "Exponential in bit width",
+      "description": "Works only for tiny widths and ignores the significance ordering of bits."
+    }
+  ],
+  "description_md": "The integer `base_mask` uses bit positions 0 through 30. Choose a nonnegative mask in that same range of bit positions with exactly `required_active` one bits. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`."
+}

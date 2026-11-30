@@ -1,0 +1,172 @@
+{
+  "canonical_solution_md": "A segment XOR equals the XOR of the prefix states immediately before and after that segment. Precompute every mask in the bounded bit universe whose population count equals the requested distance. Scan prefix XOR states in order. For the current state, every earlier state that differs by one target mask forms a valid segment, so add its stored frequency and then record the current state. This preserves multiplicity and includes zero-XOR segments when the requested count is zero. The runtime is proportional to the input length times the number of target masks, with storage bounded by the mask universe.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          4,
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ],
+          3,
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          1,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            3
+          ],
+          2,
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          2,
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4
+          ],
+          3,
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ],
+          3,
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          2,
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            15,
+            3,
+            12
+          ],
+          4,
+          2
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Storing prefix states in a set and losing multiplicity.",
+    "Forgetting the initial zero prefix state.",
+    "Excluding zero-XOR segments when exact_bits is zero.",
+    "Enumerating all segments despite the bounded bit universe."
+  ],
+  "id": "0285-toggle-distance-segments",
+  "fallback_hints": [
+    "A contiguous segment effect can be expressed using two prefix XOR states.",
+    "Two prefix states form a valid segment when their XOR has the requested population count.",
+    "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "prefix-xor",
+    "hashing"
+  ],
+  "follow_up_questions": [
+    "How does the running time vary with exact_bits?",
+    "What approach might help if bit_width increased to 20 or more?",
+    "How would you answer many exact_bits queries over the same toggle stream?"
+  ],
+  "title": "Toggle Distance Segments",
+  "starter_code": {
+    "python": "def count_toggle_distance_segments(toggles: list[int], bit_width: int, exact_bits: int) -> int:\n    'count_toggle_distance_segments([1, 2, 4], 3, 1) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "toggles=[1, 2, 4], bit_width=3, exact_bits=1",
+      "output": "3",
+      "explanation": "Only the three single-event segments have a one-bit net effect."
+    }
+  ],
+  "pattern_tags": [
+    "exact-popcount-xor",
+    "prefix-state-pairs",
+    "bounded-mask-enumeration"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(toggles) <= 50000",
+    "1 <= bit_width <= 10",
+    "0 <= toggles[i] < 2^bit_width",
+    "0 <= exact_bits <= bit_width",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every segment",
+      "complexity": "O(n^2)",
+      "description": "It recomputes or extends XOR values for every left boundary."
+    }
+  ],
+  "description_md": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`."
+}

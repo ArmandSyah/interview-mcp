@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Normalize each size into a remainder bucket. Remainder zero can only pair inside its own bucket, so only an odd leftover matters there. When cycle is even, the halfway remainder has the same self-pairing rule. All other buckets pair only with their complementary remainder. Each complementary pair of buckets leaves behind the absolute difference between their counts after all possible cross-pairs are made. Summing those independent leftovers gives the minimum unpaired count in linear time plus the number of buckets.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            4,
+            6,
+            1,
+            5
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -1,
+            1,
+            2,
+            4
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ],
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [],
+          7
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating negative sizes as negative remainders instead of normalizing them.",
+    "Double-counting both sides of the same complementary remainder pair.",
+    "Handling remainder zero like an ordinary complement pair."
+  ],
+  "id": "0251-remainder-batch-leftovers",
+  "fallback_hints": [
+    "Only the remainder of each size matters for divisibility by cycle.",
+    "Some remainder buckets pair with themselves; the rest pair with exactly one complementary bucket.",
+    "After matching complementary buckets as much as possible, the count difference is unavoidable."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "math"
+  ],
+  "follow_up_questions": [
+    "How would the result change if compacted groups could contain three records instead of two?",
+    "How would you output one deterministic set of pairs instead of only the leftover count?",
+    "What changes if cycle is so large that allocating an array of buckets is wasteful?"
+  ],
+  "title": "Remainder Batch Leftovers",
+  "starter_code": {
+    "python": "def min_remainder_batch_leftovers(sizes: list[int], cycle: int) -> int:\n    'min_remainder_batch_leftovers([2, 4, 6, 1, 5], 3) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "sizes=[2, 4, 6, 1, 5], cycle=3",
+      "output": "1",
+      "explanation": "Pair 2 with 4 and 1 with 5. Both sums are divisible by 3. The record of size 6 remains."
+    }
+  ],
+  "pattern_tags": [
+    "remainder-counting",
+    "complement-buckets",
+    "frequency-map"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(sizes) <= 100000",
+    "1 <= cycle <= 100000",
+    "Each size is an integer between -1000000000 and 1000000000.",
+    "Each record can appear in at most one compacted pair."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all record pairs greedily",
+      "complexity": "O(n^2)",
+      "description": "Repeatedly searches compatible partners and misses that only remainder counts matter."
+    }
+  ],
+  "description_md": "Each entry in `sizes` is the signed size of one record. Two different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`."
+}

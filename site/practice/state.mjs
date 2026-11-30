@@ -88,20 +88,26 @@ export function saveSession(id, lang, session) {
   write(id + "/" + lang, JSON.stringify(session));
 }
 
-export function practiceStatus(problem) {
-  let opened = false;
+// The library index contains no starter code. Read saved progress without loading briefs.
+export function libraryProgress(problem) {
+  let language;
+  let passed = false;
   for (const lang of Object.keys(languages)) {
-    const session = loadSession(problem, lang);
-    if (!session.opened) continue;
-    opened = true;
-    if (
-      !session.stale &&
-      session.report?.length === problem.cases.length &&
-      session.report.every((item) => item.passed)
-    )
-      return "Examples passed";
+    const raw = read(problem.id + "/" + lang);
+    if (!raw) continue;
+    try {
+      const session = JSON.parse(raw);
+      if (typeof session?.code !== "string") continue;
+      language ??= lang;
+      if (!session.stale && Array.isArray(session.report) &&
+          session.report.length === problem.caseCount && session.report.every(item => item?.passed)) {
+        passed = true;
+      }
+    } catch {
+      // An unreadable draft can be replaced when the learner opens its question.
+    }
   }
-  return opened ? "In progress" : "Not started";
+  return {language: language || "python", status: passed ? "Examples passed" : language ? "In progress" : "Not started"};
 }
 
 export function displayText(value) {

@@ -1,0 +1,151 @@
+{
+  "canonical_solution_md": "Duplicate the size sequence so every possible cut of the circle appears as a linear interval, and use prefix sums for interval totals. For each interval of length at most n, maintain one minimum cost with no discount used and another with the discount used exactly once. Split an interval at every internal boundary. The ordinary state combines two ordinary child states and adds the interval sum. The discounted state takes the best of a discounted left child, a discounted right child, or two ordinary children with the discount applied to their final merge; that last transition subtracts the smaller child interval sum. Evaluate intervals by increasing length, then take the best discounted state among all length-n rotations. Positive sizes make using the discount optimal whenever a merge exists. The time complexity is cubic and the storage is quadratic.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            1
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            4,
+            1,
+            5
+          ]
+        ],
+        "expected": 26
+      },
+      {
+        "input": [
+          [
+            7,
+            2,
+            6
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": 9
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying only one fixed cut of the circle and missing a cheaper rotation.",
+    "Subtracting the smaller original endpoint instead of the smaller merged child bundle at the discounted step.",
+    "Allowing the discount to be used independently in both child intervals."
+  ],
+  "id": "0294-discounted-circular-merges",
+  "fallback_hints": [
+    "In any completed merge tree, focus on the final merge that joins two contiguous circular arcs.",
+    "Duplicate the circle and solve every length-n linear interval with prefix sums for bundle totals.",
+    "For each interval, keep separate best costs depending on whether the single discount has already been used."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "interval-dp",
+    "circular-array"
+  ],
+  "follow_up_questions": [
+    "How would the state change if exactly two discounts were available?",
+    "Can you reconstruct the sequence of merges and the discounted step?",
+    "Why does every circular merge plan correspond to some length-n interval in the duplicated sequence?"
+  ],
+  "title": "Discounted Circular Merges",
+  "starter_code": {
+    "python": "def min_discounted_circular_merge_cost(sizes: list[int]) -> int:\n    'min_discounted_circular_merge_cost([1, 2, 3]) returns 6.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "sizes=[1, 2, 3]",
+      "output": "6",
+      "explanation": "Merge 1 and 2 normally for cost 3, then discount the merge of sizes 3 and 3 to cost 3."
+    }
+  ],
+  "pattern_tags": [
+    "interval-split",
+    "duplicated-circle",
+    "one-use-state"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= len(sizes) <= 120",
+    "1 <= sizes[i] <= 1000000",
+    "Bundles at the first and last positions are adjacent initially.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate merge orders",
+      "complexity": "Super-exponential across circular adjacency choices",
+      "description": "Simulates every possible sequence of adjacent merges and repeats equivalent interval subproblems."
+    }
+  ],
+  "description_md": "The entries of `sizes` give bundle sizes around a circle. Merge two neighbors into one bundle with their combined size. The first and last bundles are also neighbors. A merge normally costs the combined size. Once during the process, you may pay only the larger of the two sizes for a merge. Return the lowest total cost to leave one bundle, or `0` if there is already one."
+}

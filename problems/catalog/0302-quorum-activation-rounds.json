@@ -1,0 +1,352 @@
+{
+  "canonical_solution_md": "Store the graph as adjacency lists, an activation count for each node, and the earliest round array. Initialize a queue with all sources at round zero. Process activated nodes in nondecreasing round order. Each processed node contributes once to every still-inactive neighbor. When a neighbor's count first reaches its threshold, its earliest round is one greater than the current node's round and it joins the queue. The queue order is valid because every new round is derived from an already processed round, and the threshold-reaching neighbor is the latest among the earliest required active neighbors. Each edge contribution is examined at most twice, giving linear time in nodes plus edges.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          1,
+          [],
+          [
+            1
+          ],
+          []
+        ],
+        "expected": [
+          -1
+        ]
+      },
+      {
+        "input": [
+          1,
+          [],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          -1,
+          0
+        ]
+      },
+      {
+        "input": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          0,
+          1,
+          2,
+          0,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          [
+            1,
+            1,
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Letting nodes activated in a round contribute to one another during that same round.",
+    "Counting an active neighbor more than once.",
+    "Overwriting source rounds when their thresholds are impossible to meet."
+  ],
+  "id": "0302-quorum-activation-rounds",
+  "fallback_hints": [
+    "Repeatedly rescanning every inactive node wastes work; focus on what changes when one node activates.",
+    "Keep a count of already processed active neighbors and place a node in a queue only when the count first reaches its threshold.",
+    "Process activations by nondecreasing round; the neighbor that completes a quorum determines the new node's round as the following round."
+  ],
+  "tags": [
+    "graphs",
+    "breadth-first-search",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "Why does ordinary queue order preserve nondecreasing activation rounds?",
+    "How would edge deletions after round zero change the approach?",
+    "How could the output also group nodes by activation round without another graph traversal?"
+  ],
+  "title": "Quorum Activation Rounds",
+  "starter_code": {
+    "python": "def activation_rounds(n: int, edges: list[list[int]], thresholds: list[int], sources: list[int]) -> list[int]:\n    'activation_rounds(6, [[0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5]], [1, 1, 2, 1, 2, 1], [0, 1]) returns [0, 0, 1, 2, 3, 4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=6, edges=[[0,2],[1,2],[2,3],[2,4],[3,4],[4,5]], thresholds=[1,1,2,1,2,1], sources=[0,1]",
+      "output": "[0,0,1,2,3,4]",
+      "explanation": "Nodes 0 and 1 activate at round 0. Node 2 activates at round 1, followed by nodes 3, 4, and 5 in successive rounds."
+    }
+  ],
+  "pattern_tags": [
+    "threshold-propagation",
+    "synchronous-rounds",
+    "neighbor-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Each edge joins two distinct valid nodes, and no undirected edge is repeated",
+    "len(thresholds) = n and 1 <= thresholds[u] <= n",
+    "sources contains distinct valid node indices"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Full synchronous rescans",
+      "complexity": "O(n(n + m)) time in a long activation chain",
+      "description": "Scanning every node and edge each round repeats unchanged quorum checks."
+    }
+  ],
+  "description_md": "The `n` nodes have IDs from 0 through `n - 1`. Each pair in `edges` joins two nodes in both directions. Nodes in `sources` become active at round 0. In each later round, an inactive node `u` activates if at least `thresholds[u]` neighbors were active before that round. Once active, a node stays active. Return a list in node order giving the first active round, or `-1` if that node never activates."
+}

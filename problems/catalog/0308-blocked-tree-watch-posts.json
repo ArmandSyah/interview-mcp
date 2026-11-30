@@ -1,0 +1,199 @@
+{
+  "canonical_solution_md": "Process the tree in postorder and store three costs per node. One state installs a post at the node, one leaves the node without a post but requires at least one child post, and one leaves the node unwatched by its subtree so that its parent must contain a post. Child states allowed by each contract are combined, with an extra adjustment that forces at least one selected child in the child-covered state. A blocked node makes its selected state infeasible. At the root, the parent-dependent state is forbidden. This yields linear time and linear storage; iterative postorder avoids recursion depth concerns.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            false
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1
+          ],
+          [
+            true
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0
+          ],
+          [
+            false,
+            false
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0
+          ],
+          [
+            true,
+            false
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0
+          ],
+          [
+            true,
+            true
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1
+          ],
+          [
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            1,
+            2
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            true,
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -1,
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+          ],
+          [
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using one covered/uncovered flag and losing whether the covering post is above or below.",
+    "Allowing a blocked room to hold a post in an otherwise cheap state.",
+    "Accepting a root state that still relies on a nonexistent parent."
+  ],
+  "id": "0308-blocked-tree-watch-posts",
+  "fallback_hints": [
+    "A parent needs to know more than the minimum cost of a child's subtree.",
+    "Separate the cases where a node has a post, is watched from below, or still needs its parent.",
+    "Blocked nodes make only the selected state impossible; the root cannot finish in the needs-parent state."
+  ],
+  "tags": [
+    "trees",
+    "dynamic-programming",
+    "greedy-states"
+  ],
+  "follow_up_questions": [
+    "How would weighted installation costs change the state transitions?",
+    "What additional states are needed if a post watches rooms within distance two?",
+    "How would you reconstruct one minimum set of watch-post rooms?"
+  ],
+  "title": "Blocked Tree Watch Posts",
+  "starter_code": {
+    "python": "def min_blocked_tree_watch_posts(parent: list[int], blocked: list[bool]) -> int:\n    'min_blocked_tree_watch_posts([-1, 0, 0, 0], [True, False, False, False]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "parent=[-1,0,0,0], blocked=[true,false,false,false]",
+      "output": "3",
+      "explanation": "The blocked center cannot hold a post, and each leaf needs its own post because leaf posts do not watch sibling leaves."
+    }
+  ],
+  "pattern_tags": [
+    "tree-dp",
+    "dominating-set",
+    "parent-coverage-state"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(parent) = len(blocked) <= 200000",
+    "For a nonempty tree, parent[0] = -1 and 0 <= parent[i] < i for every i > 0",
+    "Each blocked[i] is a boolean",
+    "The parent rules define one rooted tree with no cycles"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every allowed subset of rooms",
+      "complexity": "O(2^n * n) time",
+      "description": "Tests coverage after enumerating choices and ignores the tree's separable subproblems."
+    }
+  ],
+  "description_md": "Room 0 is the root. For each other room `i`, `parent[i]` gives its parent. A post watches its room, its parent if present, and its immediate children. You may place a post in room `i` only if `blocked[i]` is false. Return the fewest posts that watch every room, including blocked rooms. Return `0` for an empty tree, or `-1` if any room cannot be watched."
+}

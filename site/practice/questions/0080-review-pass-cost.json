@@ -1,0 +1,108 @@
+{
+  "id": "0080-review-pass-cost",
+  "title": "Review Pass Cost",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "binary-search",
+    "1d-dp",
+    "interval-coverage-choice"
+  ],
+  "description": "The sorted list `days` contains the days that require review access. Each entry `[duration, cost]` in `passes` gives one purchase option. A pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`.",
+  "constraints": [
+    "0 <= len(days) <= 2000",
+    "days is strictly increasing and each day is between 1 and 1000000",
+    "1 <= len(passes) <= 30",
+    "Each pass duration and cost is a positive integer"
+  ],
+  "examples": [
+    {
+      "input": "days=[2, 3, 8, 10, 12], passes=[[1, 4], [3, 7], [6, 9]]",
+      "output": "16",
+      "explanation": "Buy a three-day pass on day 2 and a six-day pass on day 8. They cover all five days for a total of 16."
+    }
+  ],
+  "entrypoint": "minimum_review_pass_cost",
+  "params": [
+    {
+      "name": "days",
+      "type": "list[int]"
+    },
+    {
+      "name": "passes",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_review_pass_cost(days: list[int], passes: list[list[int]]) -> int:\n    'minimum_review_pass_cost([2, 3, 8, 10, 12], [[1, 4], [3, 7], [6, 9]]) returns 16.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_review_pass_cost(std::vector<long long>{2, 3, 8, 10, 12}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{3, 7}, std::vector<long long>{6, 9}}) returns 16.\nlong long minimum_review_pass_cost(std::vector<long long> days, std::vector<std::vector<long long>> passes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_review_pass_cost([]int{2, 3, 8, 10, 12}, [][]int{[]int{1, 4}, []int{3, 7}, []int{6, 9}}) returns 16.\nfunc minimum_review_pass_cost(days []int, passes [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}) returns 16.\n    public static long minimum_review_pass_cost(long[] days, long[][] passes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}) returns 16.\n    public static long minimum_review_pass_cost(long[] days, long[][] passes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_review_pass_cost(vec![2, 3, 8, 10, 12], vec![vec![1, 4], vec![3, 7], vec![6, 9]]) returns 16.\nfn minimum_review_pass_cost(days: Vec<i64>, passes: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_review_pass_cost([2, 3, 8, 10, 12], [[1, 4], [3, 7], [6, 9]]) returns 16.\nfunction minimum_review_pass_cost(days, passes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_review_pass_cost([2, 3, 8, 10, 12], [[1, 4], [3, 7], [6, 9]]) returns 16.\nfunction minimum_review_pass_cost(days: number[], passes: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          8,
+          10,
+          12
+        ],
+        [
+          [
+            1,
+            4
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            6,
+            9
+          ]
+        ]
+      ],
+      "expected": 16
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_review_pass_cost(std::vector<long long>{2, 3, 8, 10, 12}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{3, 7}, std::vector<long long>{6, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_review_pass_cost([]int{2, 3, 8, 10, 12}, [][]int{[]int{1, 4}, []int{3, 7}, []int{6, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_review_pass_cost(vec![2, 3, 8, 10, 12], vec![vec![1, 4], vec![3, 7], vec![6, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Once you decide which pass covers the current first uncovered day, the remaining problem starts at the next uncovered day.",
+    "A pass duration is based on calendar day values, not on how many review days it covers.",
+    "Use the sorted days to jump directly to the first day after a pass expires."
+  ],
+  "followups": [
+    "How would you recover one minimum-cost purchase plan?",
+    "How would the solution change if pass options had limited quantities?",
+    "Can you optimize next-state lookup when pass durations are fixed and few?"
+  ]
+}

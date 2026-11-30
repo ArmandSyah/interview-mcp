@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Sort the values and define a helper count for products at most a threshold. The desired band count is the high-threshold total minus the total below the lower bound. Split values by sign. Negative products come from opposite-sign pairs, zero products come from any pair containing zero, and positive products come from same-sign nonzero pairs. Within each relevant sign combination, a pointer boundary moves monotonically as the other value advances. For two negative values, use their positive magnitudes so the positive-product reasoning is shared. Sorting dominates the runtime, and all pair totals use wide integers.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          -5,
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -3,
+            -2,
+            0,
+            1,
+            4
+          ],
+          -8,
+          -2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -3,
+            -2,
+            0,
+            1,
+            4
+          ],
+          0,
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -4,
+            -2,
+            1,
+            3
+          ],
+          3,
+          8
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -2,
+            -2,
+            2,
+            2
+          ],
+          -4,
+          -4
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -5,
+            -1,
+            2,
+            6
+          ],
+          -10,
+          6
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            1
+          ],
+          0,
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -3,
+            -1,
+            -1
+          ],
+          1,
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -2,
+            0,
+            3
+          ],
+          -1,
+          -1
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Keeping the same inequality direction after dividing by a negative value.",
+    "Counting numeric pairs instead of index pairs when duplicates exist.",
+    "Omitting zero products at a nonnegative threshold."
+  ],
+  "id": "0312-signed-product-band-pairs",
+  "fallback_hints": [
+    "Replace the inclusive band with the difference between two at-most-threshold counts.",
+    "Separate opposite-sign, zero-containing, and same-sign pairs before moving pointers.",
+    "Within one sign combination, prove how the valid partner boundary moves as the fixed magnitude changes."
+  ],
+  "tags": [
+    "two-pointers",
+    "sorting",
+    "counting"
+  ],
+  "follow_up_questions": [
+    "Why is a threshold-count difference safer than attempting both band boundaries simultaneously?",
+    "How do duplicate values affect pointer movement and pair counts?",
+    "Which sign cases disappear when the threshold is negative?"
+  ],
+  "title": "Signed Product Band Pairs",
+  "starter_code": {
+    "python": "def count_signed_product_band_pairs(values: list[int], low: int, high: int) -> int:\n    'count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8, -2) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[-3,-2,0,1,4], low=-8, high=-2",
+      "output": "3",
+      "explanation": "The qualifying products are -3, -2, and -8."
+    }
+  ],
+  "pattern_tags": [
+    "two-pointers",
+    "threshold-counting",
+    "signed-products"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(values) <= 100000",
+    "-1000000000 <= values[i] <= 1000000000",
+    "-1000000000000000000 <= low <= high <= 1000000000000000000",
+    "Pairs are counted by index, including duplicate numeric values"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every pair",
+      "complexity": "O(n^2) time",
+      "description": "Checks every unordered index pair directly and misses the scale target."
+    }
+  ],
+  "description_md": "Choose two different positions `i < j` in the integer list `values`. Return the number of such pairs with `low <= values[i] * values[j] <= high`. Count each pair of positions separately, even if their values repeat. Negative and zero products qualify whenever they lie within the bounds. Fewer than two positions give `0`."
+}

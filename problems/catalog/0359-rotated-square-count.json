@@ -1,0 +1,269 @@
+{
+  "canonical_solution_md": "Treat every unordered pair of input points as a possible diagonal. The midpoint of a square bisects both diagonals, and the second diagonal is a quarter-turn of the first with the same length. These facts determine the other two vertices uniquely.\n\nCompute doubled coordinates for the reconstructed vertices so no floating point is needed. If either doubled coordinate is odd, this diagonal cannot complete an integer-coordinate square. Otherwise, test both reconstructed vertices in a hash set.\n\nEvery discovered square is encountered once from each of its two diagonals, so halve the number of successful diagonal checks. Pair enumeration gives quadratic time and linear additional storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              -1
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1000000000,
+              1000000000
+            ],
+            [
+              999999999,
+              1000000000
+            ],
+            [
+              999999999,
+              999999999
+            ],
+            [
+              1000000000,
+              999999999
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              5
+            ]
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only axis-aligned squares",
+    "Using floating-point midpoint calculations for integer coordinates",
+    "Counting every square twice because either diagonal can generate it",
+    "Treating an arbitrary equal-length point pair as adjacent sides without checking perpendicularity"
+  ],
+  "id": "0359-rotated-square-count",
+  "fallback_hints": [
+    "A pair of opposite vertices determines a square uniquely.",
+    "Use the diagonal midpoint and a quarter-turn of the diagonal vector to reconstruct the other vertices.",
+    "Keep doubled coordinates until parity proves that both reconstructed vertices are integral."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "How would the complexity change if the coordinate grid were small and dense?",
+    "How could the actual vertex sets be listed in a deterministic order?",
+    "What changes if duplicate input points are permitted but represent the same geometric location?"
+  ],
+  "title": "Rotated Square Count",
+  "starter_code": {
+    "python": "def count_rotated_squares(points: list[list[int]]) -> int:\n    'count_rotated_squares([[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]",
+      "output": "1",
+      "explanation": "The four points around the origin form one square rotated by 45 degrees. The extra point participates in none."
+    }
+  ],
+  "pattern_tags": [
+    "diagonal-enumeration",
+    "integer-parity",
+    "point-hashing"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= points.length <= 2000",
+    "Every point has two integer coordinates between -10^9 and 10^9",
+    "All input points are distinct",
+    "The number of squares fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all groups of four",
+      "complexity": "Quartic time",
+      "description": "Try every four-point subset and test its six distances, which requires quartic time."
+    },
+    {
+      "name": "Try ordered sides",
+      "complexity": "Quadratic time with a point set",
+      "description": "Choose every ordered pair as an edge and search for quarter-turned partners, which works but performs more duplicate work and needs careful normalization."
+    }
+  ],
+  "description_md": "Each entry in `points` gives the integer coordinates `[x, y]` of a distinct point. Return the number of different sets of four points that form a square with positive side length. Count each square once, regardless of vertex order or orientation. If fewer than four points are available, return 0."
+}

@@ -1,0 +1,269 @@
+{
+  "canonical_solution_md": "Run BFS from each start service and record the distance and parent that first reached each service. Tree edges extend shortest paths from the start. If an explored link connects two already reached services and neither is the other's parent, the two BFS paths plus that link form a simple candidate loop. The shortest such candidate over all BFS starts is the answer. The parent check prevents treating the same undirected edge as a two-node loop. Disconnected components need no special handling because each BFS only reaches its own component. The runtime is O(n times n plus edges), acceptable under the given limits, with linear graph storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              3,
+              6
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting the immediate parent edge as a cycle.",
+    "Stopping after finding any cycle instead of the shortest one.",
+    "Assuming the graph is connected."
+  ],
+  "id": "0198-shortest-feedback-loop",
+  "fallback_hints": [
+    "In an unweighted graph, BFS layers give shortest distances from one chosen start.",
+    "A non-parent link between two already reached services closes a candidate loop.",
+    "Try every start service and keep the smallest loop length discovered."
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would duplicate parallel links change the definition of a loop?",
+    "What optimizations could prune BFS once a current best loop is known?",
+    "How would the problem change for directed links?"
+  ],
+  "title": "Shortest Feedback Loop",
+  "starter_code": {
+    "python": "def shortest_feedback_loop(n: int, edges: list[list[int]]) -> int:\n    'shortest_feedback_loop(5, [[0, 1], [1, 2], [0, 2], [2, 3], [3, 4]]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, edges=[[0, 1], [1, 2], [0, 2], [2, 3], [3, 4]]",
+      "output": "3",
+      "explanation": "Services 0, 1, and 2 form a three-link loop."
+    }
+  ],
+  "pattern_tags": [
+    "graph-bfs",
+    "cycle-detection",
+    "shortest-cycle"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 2000",
+    "0 <= len(edges) <= 5000",
+    "Each edge is [a, b] with 0 <= a < b < n.",
+    "The graph has no duplicate edges and no self-loops."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Depth-first search detects only existence",
+      "complexity": "O(n + m)",
+      "description": "Finds that some loop exists but does not reliably identify the shortest one."
+    }
+  ],
+  "description_md": "The `n` services have labels from 0 through `n - 1`. Each pair in `edges` connects two services in both directions. A loop follows links through at least three distinct services and returns to its start without revisiting another service. Return the fewest links in such a loop. If the network contains no loop, return -1."
+}

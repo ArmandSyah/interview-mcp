@@ -1,0 +1,105 @@
+{
+  "canonical_solution_md": "Use a stack of partial sums, with the bottom entry representing the outer level. As digits are read, keep the current number until a bracket boundary is reached. An opening bracket starts a new partial sum. A closing bracket completes the current group, doubles that completed sum, and adds it to the previous level. A closing bracket with no open group, or leftover open groups after the scan, makes the encoding invalid. The scan is linear in the input length.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "2[3[4]5]"
+        ],
+        "expected": 34
+      },
+      {
+        "input": [
+          "]1["
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          "[1][2]"
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          "10[]"
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          "[[2]3]"
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          "5[12]3"
+        ],
+        "expected": 32
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating each digit as its own number instead of parsing multi-digit weights.",
+    "Doubling item weights as they are read, which breaks nested group boundaries.",
+    "Accepting strings with leftover open brackets."
+  ],
+  "id": "0178-nested-batch-score",
+  "fallback_hints": [
+    "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
+    "Keep unfinished group totals separate from the total just outside that group.",
+    "Do not forget to finish a multi-digit number before processing a bracket."
+  ],
+  "tags": [
+    "stack",
+    "string",
+    "parser"
+  ],
+  "follow_up_questions": [
+    "How would the parser change if groups used an explicit multiplier before the opening bracket?",
+    "What state would you track to reject empty groups instead of allowing them?",
+    "How would you stream this input if it arrived in chunks?"
+  ],
+  "title": "Nested Batch Score",
+  "starter_code": {
+    "python": "def nested_batch_score(encoded: str) -> int:\n    \"nested_batch_score('2[3[4]5]') returns 34.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "encoded='2[3[4]5]'",
+      "output": "34",
+      "explanation": "The inner group contributes 8. The outer group contributes twice 3 + 8 + 5, plus the leading 2."
+    },
+    {
+      "input": "encoded=']1['",
+      "output": "-1",
+      "explanation": "The first character closes a group that was never opened."
+    }
+  ],
+  "pattern_tags": [
+    "stack-aggregation",
+    "nested-structure",
+    "bracket-validation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(encoded) <= 100000",
+    "encoded contains only decimal digits, '[' and ']'.",
+    "Every item weight fits in a 32-bit signed integer before group multipliers are applied.",
+    "The final score fits in a 64-bit signed integer when the encoding is valid."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recursive parser",
+      "complexity": "O(n) time and O(n) call depth",
+      "description": "Recursively parse the string. It is elegant but risks recursion-depth failures at the constraint limit."
+    },
+    {
+      "name": "Replace nested groups repeatedly",
+      "complexity": "O(n²) time",
+      "description": "Repeatedly find innermost brackets and replace them. That can become quadratic."
+    }
+  ],
+  "description_md": "The string `encoded` contains item weights and nested groups. Read each consecutive run of digits as one nonnegative integer. Each pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero. Return the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1."
+}

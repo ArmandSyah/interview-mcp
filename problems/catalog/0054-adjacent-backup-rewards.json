@@ -1,0 +1,149 @@
+{
+  "canonical_solution_md": "At each slot, the best total either skips that slot and keeps the previous best, or takes that slot and combines its reward with the best total ending before the adjacent slot. This gives a one-dimensional optimal substructure. Only the previous two best totals are needed at any moment, so the state can be compressed to constant space. The work is linear in the number of slots.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            8,
+            6,
+            2,
+            9
+          ]
+        ],
+        "expected": 19
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            1,
+            5
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            10,
+            1
+          ]
+        ],
+        "expected": 20
+      },
+      {
+        "input": [
+          [
+            6,
+            7,
+            9,
+            2
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          [
+            4,
+            10,
+            3,
+            1,
+            5
+          ]
+        ],
+        "expected": 15
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a greedy choice of the larger value in each adjacent pair.",
+    "Forgetting that an empty list has total reward zero.",
+    "Keeping a full table when two rolling totals are enough."
+  ],
+  "id": "0054-adjacent-backup-rewards",
+  "fallback_hints": [
+    "At a given slot, the key decision is choose it or skip it.",
+    "Choosing a slot prevents using only its immediate neighbor, not every later slot.",
+    "You only need the best totals from the previous two positions."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you recover the chosen slot indices?",
+    "How would the problem change if the first and last slots were also adjacent?",
+    "How would you handle negative rewards if at least one slot had to be chosen?"
+  ],
+  "title": "Adjacent Backup Rewards",
+  "starter_code": {
+    "python": "def max_backup_reward(rewards: list[int]) -> int:\n    'max_backup_reward([4, 8, 6, 2, 9]) returns 19.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "rewards=[4, 8, 6, 2, 9]",
+      "output": "19",
+      "explanation": "Slots 0, 2, and 4 give 4 + 6 + 9 = 19."
+    },
+    {
+      "input": "rewards=[5,1,1,5]",
+      "output": "10",
+      "explanation": "Choose the first and last slots."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "choose-or-skip"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(rewards) <= 200000",
+    "0 <= rewards[i] <= 1000000000",
+    "Chosen slots must not have adjacent indices.",
+    "The output fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every subset",
+      "complexity": "O(2^n)",
+      "description": "Straightforward but too slow, even with simple adjacency filtering."
+    },
+    {
+      "name": "Pick local larger neighbors",
+      "complexity": "Incorrect",
+      "description": "Local pair decisions can block a better global combination."
+    }
+  ],
+  "description_md": "Each value `rewards[i]` gives the reward for choosing backup slot `i`. You can choose any slots except two with consecutive indices.\n\nReturn the largest sum of rewards you can choose. Choosing no slots gives a sum of `0`, including when the list is empty."
+}

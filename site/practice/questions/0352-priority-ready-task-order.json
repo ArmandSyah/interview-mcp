@@ -1,0 +1,151 @@
+{
+  "id": "0352-priority-ready-task-order",
+  "title": "Priority-Ready Task Order",
+  "difficulty": "Medium",
+  "topics": [
+    "Heap / Priority Queue",
+    "Graphs",
+    "Topological Sort",
+    "kahn-topological-sort",
+    "priority-queue",
+    "duplicate-edge-handling"
+  ],
+  "description": "Task IDs range from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished. Choose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step. Return the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`.",
+  "constraints": [
+    "0 <= n <= 200000",
+    "len(priorities) == n and every priority is an integer between -1000000000 and 1000000000",
+    "0 <= len(prerequisites) <= 300000",
+    "Every prerequisite pair contains two valid task ids",
+    "Duplicate pairs and self-dependencies may appear"
+  ],
+  "examples": [
+    {
+      "input": "n=5, prerequisites=[[0, 3], [1, 3], [1, 4]], priorities=[4, 8, 8, 10, 2]",
+      "output": "[1, 2, 0, 3, 4]",
+      "explanation": "Tasks 0, 1, and 2 begin ready. Priority and id tie-breaking select 1, then 2, then 0. Task 3 becomes ready after task 0 and outranks task 4."
+    },
+    {
+      "input": "n=3, prerequisites=[[0, 1], [1, 2], [2, 0]], priorities=[3, 2, 1]",
+      "output": "[]",
+      "explanation": "Every task is part of a dependency cycle, so no complete execution order exists."
+    }
+  ],
+  "entrypoint": "priority_ready_task_order",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "prerequisites",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "priorities",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def priority_ready_task_order(\n    n: int, prerequisites: list[list[int]], priorities: list[int]\n) -> list[int]:\n    'priority_ready_task_order(5, [[0, 3], [1, 3], [1, 4]], [4, 8, 8, 10, 2]) returns [1, 2, 0, 3, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// priority_ready_task_order(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 3}, std::vector<long long>{1, 3}, std::vector<long long>{1, 4}}, std::vector<long long>{4, 8, 8, 10, 2}) returns [1, 2, 0, 3, 4].\nstd::vector<long long> priority_ready_task_order(long long n, std::vector<std::vector<long long>> prerequisites, std::vector<long long> priorities) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// priority_ready_task_order(5, [][]int{[]int{0, 3}, []int{1, 3}, []int{1, 4}}, []int{4, 8, 8, 10, 2}) returns [1, 2, 0, 3, 4].\nfunc priority_ready_task_order(n int, prerequisites [][]int, priorities []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // priority_ready_task_order(5L, new long[][]{new long[]{0L, 3L}, new long[]{1L, 3L}, new long[]{1L, 4L}}, new long[]{4L, 8L, 8L, 10L, 2L}) returns [1, 2, 0, 3, 4].\n    public static long[] priority_ready_task_order(long n, long[][] prerequisites, long[] priorities) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // priority_ready_task_order(5L, new long[][]{new long[]{0L, 3L}, new long[]{1L, 3L}, new long[]{1L, 4L}}, new long[]{4L, 8L, 8L, 10L, 2L}) returns [1, 2, 0, 3, 4].\n    public static long[] priority_ready_task_order(long n, long[][] prerequisites, long[] priorities) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// priority_ready_task_order(5, vec![vec![0, 3], vec![1, 3], vec![1, 4]], vec![4, 8, 8, 10, 2]) returns [1, 2, 0, 3, 4].\nfn priority_ready_task_order(n: i64, prerequisites: Vec<Vec<i64>>, priorities: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// priority_ready_task_order(5, [[0, 3], [1, 3], [1, 4]], [4, 8, 8, 10, 2]) returns [1, 2, 0, 3, 4].\nfunction priority_ready_task_order(n, prerequisites, priorities) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// priority_ready_task_order(5, [[0, 3], [1, 3], [1, 4]], [4, 8, 8, 10, 2]) returns [1, 2, 0, 3, 4].\nfunction priority_ready_task_order(n: number, prerequisites: number[][], priorities: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          4,
+          8,
+          8,
+          10,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        0,
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": []
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = priority_ready_task_order(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 3}, std::vector<long long>{1, 3}, std::vector<long long>{1, 4}}, std::vector<long long>{4, 8, 8, 10, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = priority_ready_task_order(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}}, std::vector<long long>{3, 2, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := priority_ready_task_order(5, [][]int{[]int{0, 3}, []int{1, 3}, []int{1, 4}}, []int{4, 8, 8, 10, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := priority_ready_task_order(3, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}}, []int{3, 2, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.priority_ready_task_order(5L, new long[][]{new long[]{0L, 3L}, new long[]{1L, 3L}, new long[]{1L, 4L}}, new long[]{4L, 8L, 8L, 10L, 2L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.priority_ready_task_order(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}}, new long[]{3L, 2L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.priority_ready_task_order(5L, new long[][]{new long[]{0L, 3L}, new long[]{1L, 3L}, new long[]{1L, 4L}}, new long[]{4L, 8L, 8L, 10L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.priority_ready_task_order(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}}, new long[]{3L, 2L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = priority_ready_task_order(5, vec![vec![0, 3], vec![1, 3], vec![1, 4]], vec![4, 8, 8, 10, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = priority_ready_task_order(3, vec![vec![0, 1], vec![1, 2], vec![2, 0]], vec![3, 2, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Separate the dependency requirement from the rule that chooses among tasks that are already eligible.",
+    "Track each task's remaining distinct prerequisites and keep all zero-count tasks in a priority queue with both tie-break keys.",
+    "Use a priority-ordered form of Kahn's topological process, then compare the produced order length with n to detect a cycle."
+  ],
+  "followups": [
+    "How would stable insertion order replace the task-id tie-break?",
+    "What changes if priorities can be updated before a task becomes ready?",
+    "How would you report one concrete cycle without changing the scheduling policy?"
+  ]
+}

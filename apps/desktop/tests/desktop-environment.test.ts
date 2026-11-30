@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { resolve } from 'node:path';
 import { desktopEnvironment } from './desktop-environment';
 
 it('keeps platform values and isolates the test workspace without unrelated environment values', () => {
@@ -21,8 +22,11 @@ it('keeps platform values and isolates the test workspace without unrelated envi
     TEMP: source.TEMP,
     INTERVIEW_DESKTOP_PYTHON: source.INTERVIEW_DESKTOP_PYTHON,
     INTERVIEW_DESKTOP_DATA_DIR: '/fixture/data',
-    INTERVIEW_DESKTOP_PROBLEMS_DIR: '',
+    INTERVIEW_DESKTOP_PROBLEMS_DIR: resolve('../../problems/examples'),
     INTERVIEW_DESKTOP_DEV_URL: 'http://127.0.0.1:1234',
   });
+  expect(desktopEnvironment('/fixture/data', '', source, 'bundled')).not.toHaveProperty(
+    'INTERVIEW_DESKTOP_PROBLEMS_DIR',
+  );
   expect(source.INTERVIEW_DESKTOP_DATA_DIR).toBe('/not-the-test-workspace');
 });

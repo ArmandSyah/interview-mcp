@@ -1,0 +1,216 @@
+{
+  "canonical_solution_md": "First discover every cell in one review zone with a graph traversal and place all of those cells into a frontier. Then expand the frontier through open cells in BFS layers. The first time the expansion reaches a cell in the second zone, the current layer count is the fewest open cells needed because BFS explores all shorter conversions earlier. The grid is visited a constant number of times, so the runtime and extra space are linear in the number of cells.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting diagonal contact as a connected bridge.",
+    "Starting BFS from only one cell of the first zone and missing a shorter edge from another cell.",
+    "Marking open cells too late, which can enqueue the same cell repeatedly."
+  ],
+  "id": "0247-shortest-review-bridge",
+  "fallback_hints": [
+    "Do not start a separate search from every cell; first identify one whole zone.",
+    "A layer-by-layer expansion from all cells in that zone measures how many open cells have been crossed.",
+    "Diagonal neighbors should not be treated as connected."
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search",
+    "matrix"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if diagonal moves were allowed?",
+    "What if the grid could contain more than two zones and you needed the closest pair?",
+    "How could you reconstruct one actual bridge path instead of only its length?"
+  ],
+  "title": "Shortest Review Bridge",
+  "starter_code": {
+    "python": "def shortest_review_bridge(grid: list[list[int]]) -> int:\n    'shortest_review_bridge([[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]",
+      "output": "2",
+      "explanation": "Changing cells [0, 2] and [0, 3] connects the zones. No one open cell touches both zones."
+    }
+  ],
+  "pattern_tags": [
+    "multi-source-bfs",
+    "grid-components",
+    "shortest-expansion"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(grid), len(grid[0])",
+    "len(grid) * len(grid[0]) <= 10000",
+    "Each grid value is 0 or 1.",
+    "The grid contains exactly two non-empty 4-directionally connected zones of 1s."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Pairwise cell distance",
+      "complexity": "O(a * b)",
+      "description": "Compares every cell in one zone with every cell in the other, which misses obstacles only because this version has none and scales poorly."
+    }
+  ],
+  "description_md": "The rectangular `grid` marks review cells with `1` and open cells with `0`. Cells connect through shared sides. There are exactly two separate groups of connected review cells.\n\nReturn the fewest open cells to change to review cells so the groups connect. Diagonal contact alone cannot join them."
+}

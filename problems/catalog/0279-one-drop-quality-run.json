@@ -1,0 +1,175 @@
+{
+  "canonical_solution_md": "Compute, at every position, the length of the strictly increasing contiguous run ending there and the length of the run starting there. A solution with no deletion is the best left-ending length. For an interior deletion, the left and right runs can join exactly when the value before the deleted position is smaller than the value after it; their lengths then add. Endpoint deletions cannot beat an already counted neighboring run. Taking the best valid join and intact run gives linear time with linear auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            10,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            0,
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            1,
+            5,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -3,
+            -2,
+            -5,
+            -1,
+            0
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Adding one to the joined lengths even though the middle element was deleted.",
+    "Using non-strict comparison and accepting equal retained neighbors.",
+    "Considering only deletions and missing the best intact run.",
+    "Treating the result as an arbitrary subsequence rather than one repaired contiguous slice."
+  ],
+  "id": "0279-one-drop-quality-run",
+  "fallback_hints": [
+    "One deletion can affect only the relationship between the deleted element's two neighbors.",
+    "Summarize the increasing run that reaches each position from the left and from the right.",
+    "For each interior deletion, join the two summaries only when the new neighboring values remain strictly ordered."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "arrays",
+    "prefix-suffix",
+    "sequence"
+  ],
+  "follow_up_questions": [
+    "Why can endpoint deletions be ignored after intact runs are recorded?",
+    "How would the method change for at most two deletions?",
+    "Can the auxiliary space be reduced while preserving a linear scan?"
+  ],
+  "title": "One-Drop Quality Run",
+  "starter_code": {
+    "python": "def longest_quality_run(scores: list[int]) -> int:\n    'longest_quality_run([1, 2, 10, 3, 4, 5]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[1, 2, 10, 3, 4, 5]",
+      "output": "5",
+      "explanation": "Delete 10 from the full slice to retain [1,2,3,4,5]."
+    }
+  ],
+  "pattern_tags": [
+    "increasing-run-dp",
+    "single-deletion-join",
+    "bidirectional-summary"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-10^9 <= scores[i] <= 10^9",
+    "The retained sequence must be strictly increasing; equal adjacent values are invalid.",
+    "At most one element may be deleted from the chosen slice.",
+    "The expected running time should be O(n)."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every deletion and rescan",
+      "complexity": "O(n^2) time",
+      "description": "It recomputes increasing runs that differ only near one removed position."
+    },
+    {
+      "name": "Longest increasing subsequence",
+      "complexity": "O(n log n) time but solves a different problem",
+      "description": "It may skip many elements and does not preserve the repaired contiguous-slice requirement."
+    }
+  ],
+  "description_md": "Choose a contiguous slice from `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent. If the list is empty, return `0`."
+}

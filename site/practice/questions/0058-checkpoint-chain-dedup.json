@@ -1,0 +1,111 @@
+{
+  "id": "0058-checkpoint-chain-dedup",
+  "title": "Checkpoint Chain Dedup",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "hash-set",
+    "reachable-chain-traversal",
+    "dedup-preserve-order"
+  ],
+  "description": "Node `i` holds `values[i]`. Its next node has index `next_indices[i]`, where `-1` marks the end. The first node has index `head`. Following the links from this index never visits a node twice.\n\nFollow the chain from `head`. Return each value the first time it appears on that chain, in visit order. Ignore nodes outside the chain. If `head` is `-1`, return `[]`.",
+  "constraints": [
+    "0 <= len(values) <= 100000",
+    "len(next_indices) == len(values)",
+    "head is -1 or a valid node index.",
+    "Each next index is -1 or a valid node index.",
+    "Following next indices from head visits no node more than once.",
+    "Only nodes reachable from head are part of the chain."
+  ],
+  "examples": [
+    {
+      "input": "values=[4,2,4,3,2], next_indices=[1,2,3,4,-1], head=0",
+      "output": "[4,2,3]",
+      "explanation": "The second 4 and second 2 are later duplicates on the reachable chain."
+    }
+  ],
+  "entrypoint": "dedupe_checkpoint_chain",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\n\ndef dedupe_checkpoint_chain(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'dedupe_checkpoint_chain([4, 2, 4, 3, 2], [1, 2, 3, 4, -1], 0) returns [4, 2, 3].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// dedupe_checkpoint_chain(std::vector<long long>{4, 2, 4, 3, 2}, std::vector<long long>{1, 2, 3, 4, -1}, 0) returns [4, 2, 3].\nstd::vector<long long> dedupe_checkpoint_chain(std::vector<long long> values, std::vector<long long> next_indices, long long head) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// dedupe_checkpoint_chain([]int{4, 2, 4, 3, 2}, []int{1, 2, 3, 4, -1}, 0) returns [4, 2, 3].\nfunc dedupe_checkpoint_chain(values []int, next_indices []int, head int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // dedupe_checkpoint_chain(new long[]{4L, 2L, 4L, 3L, 2L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L) returns [4, 2, 3].\n    public static long[] dedupe_checkpoint_chain(long[] values, long[] next_indices, long head) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // dedupe_checkpoint_chain(new long[]{4L, 2L, 4L, 3L, 2L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L) returns [4, 2, 3].\n    public static long[] dedupe_checkpoint_chain(long[] values, long[] next_indices, long head) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// dedupe_checkpoint_chain(vec![4, 2, 4, 3, 2], vec![1, 2, 3, 4, -1], 0) returns [4, 2, 3].\nfn dedupe_checkpoint_chain(values: Vec<i64>, next_indices: Vec<i64>, head: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// dedupe_checkpoint_chain([4, 2, 4, 3, 2], [1, 2, 3, 4, -1], 0) returns [4, 2, 3].\nfunction dedupe_checkpoint_chain(values, next_indices, head) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// dedupe_checkpoint_chain([4, 2, 4, 3, 2], [1, 2, 3, 4, -1], 0) returns [4, 2, 3].\nfunction dedupe_checkpoint_chain(values: number[], next_indices: number[], head: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          2,
+          4,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        0
+      ],
+      "expected": [
+        4,
+        2,
+        3
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = dedupe_checkpoint_chain(std::vector<long long>{4, 2, 4, 3, 2}, std::vector<long long>{1, 2, 3, 4, -1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := dedupe_checkpoint_chain([]int{4, 2, 4, 3, 2}, []int{1, 2, 3, 4, -1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.dedupe_checkpoint_chain(new long[]{4L, 2L, 4L, 3L, 2L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.dedupe_checkpoint_chain(new long[]{4L, 2L, 4L, 3L, 2L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = dedupe_checkpoint_chain(vec![4, 2, 4, 3, 2], vec![1, 2, 3, 4, -1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The arrays store nodes, but the list order comes only from following links starting at head.",
+    "You only need to remember which values have already survived earlier in the reachable chain.",
+    "Skip duplicate values without changing the traversal path through the original next links."
+  ],
+  "followups": [
+    "How would you modify the encoded chain in place instead of outputting values?",
+    "How would the approach change if the reachable chain might contain a cycle?",
+    "How would you preserve only the last occurrence of each value?"
+  ]
+}

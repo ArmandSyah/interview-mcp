@@ -1,0 +1,151 @@
+{
+  "canonical_solution_md": "Traverse only reachable non-missing nodes from the root. Along with each node, carry the maximum score already seen on the path to that node. The node is visible when its score is at least that path maximum. Then update the carried maximum before visiting its children. This state belongs to the current root-to-node path, not to the whole tree, so sibling branches must not share a mutated value. A depth-first or breadth-first traversal works. Each reachable node is processed once, and the extra space is proportional to the traversal frontier or recursion depth.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            6,
+            4,
+            null,
+            8,
+            7,
+            2
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            null
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            6,
+            null,
+            null,
+            3,
+            7
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            -1
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            null,
+            4
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            5,
+            15,
+            11,
+            null,
+            6,
+            20
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing each node to a global maximum from a different branch.",
+    "Treating None as a numeric score.",
+    "Counting array entries whose parent is missing and therefore are not reachable from the root."
+  ],
+  "id": "0035-gateway-visibility-count",
+  "fallback_hints": [
+    "Visibility depends only on the values along the path from the root to the current node.",
+    "Carry the best score seen so far as you traverse downward.",
+    "Missing children should not be visited, and values below a missing parent do not matter."
+  ],
+  "tags": [
+    "tree",
+    "depth-first-search",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would you return the visible node indices instead of just the count?",
+    "How would the solution change for an n-ary tree?",
+    "What would you track if visibility required being strictly greater than all ancestors?"
+  ],
+  "title": "Gateway Visibility Count",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_visible_gateways(level_order: list[int | None]) -> int:\n    'count_visible_gateways([6, 6, 4, None, 8, 7, 2]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "level_order=[6, 6, 4, None, 8, 7, 2]",
+      "output": "4",
+      "explanation": "Gateways at indices 0, 1, 4, and 5 are visible. The gateway at index 1 ties its parent."
+    }
+  ],
+  "pattern_tags": [
+    "root-to-node-state",
+    "path-maximum",
+    "tree-traversal"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "Children follow the usual array positions 2*i + 1 and 2*i + 2 for each non-missing node.",
+    "Entries beneath a missing parent are ignored if present."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "For each node, walk back to the root",
+      "complexity": "O(n * height)",
+      "description": "Repeats path maximum work that can be carried during one traversal."
+    },
+    {
+      "name": "Compare against a single global maximum",
+      "complexity": "Incorrect",
+      "description": "A high value in one branch should not hide nodes in another branch."
+    }
+  ],
+  "description_md": "The list `level_order` stores gateway scores in a binary tree, with the root at index 0. The children of index `i` occupy positions `2*i+1` and `2*i+2` when present. An entry of `None` or a position beyond the list means that the gateway is absent. Ignore entries below an absent gateway.\n\nA gateway is visible if its score is at least every score on the path from the root to that gateway. Return the number of visible gateways. A present root always counts. A missing root gives 0."
+}

@@ -1,0 +1,138 @@
+{
+  "canonical_solution_md": "Maintain the names of currently open blocks in last-opened order. An opening step adds a name to that state. A closing step is valid only when there is an open name and the newest open name is the same one. Any empty-close or mismatch determines the earliest invalid index because the scan moves from left to right. After the scan, leftover open names mean the first detectable problem is the end of the log. The approach is linear in the number of steps and uses stack space proportional to maximum nesting depth.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "begin:api",
+            "begin:db",
+            "end:db",
+            "end:api"
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            "begin:api",
+            "begin:db",
+            "end:api"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "end:api"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "begin:api"
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            "begin:a",
+            "end:a",
+            "end:a"
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "begin:a",
+            "begin:b",
+            "end:b",
+            "begin:c",
+            "end:c",
+            "end:a"
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            "begin:a",
+            "begin:b",
+            "end:b"
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking whether a name exists anywhere in the open set instead of only at the top nesting level.",
+    "Reporting the index of an unmatched opening instead of len(steps) for leftover open blocks.",
+    "Ignoring the empty-stack close case."
+  ],
+  "id": "0017-release-block-audit",
+  "fallback_hints": [
+    "The next valid closing marker is determined by the most recently opened block.",
+    "Keep only the still-open block names in their nesting order.",
+    "A mismatch is reported immediately, but leftover openings are reported after the scan ends."
+  ],
+  "tags": [
+    "stack",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the parser change if step names could contain colons?",
+    "How would you report all invalid steps instead of the first one?",
+    "How would you stream the log and stop as soon as a failure is known?"
+  ],
+  "title": "Release Block Audit",
+  "starter_code": {
+    "python": "def first_invalid_release_step(steps: list[str]) -> int:\n    \"first_invalid_release_step(['begin:api', 'begin:db', 'end:db', 'end:api']) returns -1.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "steps=[\"begin:api\", \"begin:db\", \"end:api\"]",
+      "output": "2",
+      "explanation": "The db block is the most recent open block, so ending api at index 2 is invalid."
+    }
+  ],
+  "pattern_tags": [
+    "balanced-nesting",
+    "first-invalid-index"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(steps) <= 100000",
+    "Every step is exactly begin:name or end:name.",
+    "Names are non-empty lowercase English strings with length at most 40.",
+    "Indices start at 0."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Count begins and ends by name",
+      "complexity": "Incorrect",
+      "description": "Can balance total counts but misses crossing or improperly nested blocks."
+    },
+    {
+      "name": "Repeatedly remove adjacent matching pairs",
+      "complexity": "O(n^2)",
+      "description": "Eventually validates many logs but repeats scans and still needs careful first-index reporting."
+    }
+  ],
+  "description_md": "Each entry in `steps` is either `begin:name` or `end:name`. A begin step opens a block with that name. An end step must close the most recent open block and must match its name. Return the zero-based index of the first end step that breaks this rule. If all steps follow the rule but a block remains open, return `len(steps)`. Otherwise, return -1, including for an empty log."
+}

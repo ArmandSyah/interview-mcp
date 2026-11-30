@@ -443,6 +443,15 @@ function Workbench() {
       </>
     );
   const connected = snapshot.connection === 'connected';
+  const localEngine = snapshot.settings.connection === 'local';
+  const startingEngine = snapshot.connection === 'connecting';
+  const engineMessage = startingEngine
+    ? localEngine
+      ? 'Starting the built-in practice engine…'
+      : 'Connecting to the remote practice server…'
+    : localEngine
+      ? 'The built-in practice engine could not start.'
+      : 'The remote practice server is unavailable.';
   const busy = actions.busy || snapshot.busy;
   const filtered = snapshot.problems.filter(
     (problem) =>
@@ -639,9 +648,7 @@ function Workbench() {
                 })}
                 {!filtered.length && (
                   <p className="empty-small">
-                    {connected
-                      ? 'No matching problems.'
-                      : 'Connect to your interview MCP to load problems.'}
+                    {connected ? 'No matching problems.' : engineMessage}
                   </p>
                 )}
               </div>
@@ -833,10 +840,12 @@ function Workbench() {
                 <p>Change your search or difficulty filter to find a problem.</p>
               ) : (
                 <>
-                  <p>Connect the practice engine to load your problems.</p>
-                  <button className="primary" onClick={() => setSettingsOpen(true)}>
-                    Connect your MCP
-                  </button>
+                  <p role="status">{engineMessage}</p>
+                  {!startingEngine && (
+                    <button className="primary" onClick={() => setSettingsOpen(true)}>
+                      Open engine settings
+                    </button>
+                  )}
                 </>
               )}
             </div>

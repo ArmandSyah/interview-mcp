@@ -1,0 +1,118 @@
+{
+  "canonical_solution_md": "Use dynamic programming over prefixes. The empty prefix acts as the neutral starting point, but an empty input has zero restorations by problem definition. At each digit position, valid one-digit and two-digit endings add ways from earlier prefixes. A zero contributes only when paired with a preceding 1 or 2. Keeping only the two most recent prefix counts is enough, and applying the modulo after additions keeps the numbers bounded. Runtime is linear in token length and extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "18"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          "2314"
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          "09"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "10"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "21208"
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "27"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "101"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "1111111111"
+        ],
+        "expected": 89
+      },
+      {
+        "input": [
+          "100"
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting a standalone zero as a valid command type.",
+    "Treating every two-digit number starting with zero as valid.",
+    "Using recursion without memoization and revisiting the same suffix many times."
+  ],
+  "id": "0192-token-restore-count",
+  "fallback_hints": [
+    "A valid restoration can be understood by looking at the last one or two digits of a prefix.",
+    "A zero is never standalone; it must be part of 10 or 20.",
+    "Only the previous two prefix counts are needed once the recurrence is clear."
+  ],
+  "tags": [
+    "string",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would the recurrence change if command types went from 1 through 52?",
+    "How would wildcard digits affect the transition count?",
+    "How would you stream the input if the token arrived one character at a time?"
+  ],
+  "title": "Token Restore Count",
+  "starter_code": {
+    "python": "def count_token_restorations(token: str) -> int:\n    \"count_token_restorations('2314') returns 4.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "token='2314'",
+      "output": "4",
+      "explanation": "The four splits are 2|3|1|4, 23|1|4, 2|3|14, and 23|14."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dynamic-programming",
+    "prefix-dp",
+    "parsing"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(token) <= 100000",
+    "token contains only characters '0' through '9'.",
+    "Use modulo 1000000007 for the final count.",
+    "A standalone '0' segment is invalid."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Plain recursive branching",
+      "complexity": "Exponential in token length",
+      "description": "Recomputes the number of restorations for the same suffix repeatedly."
+    }
+  ],
+  "description_md": "The string `token` contains decimal digits. Split the entire string into consecutive pieces. Each piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid. Return the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0."
+}

@@ -1,0 +1,256 @@
+{
+  "canonical_solution_md": "Group sensors by their x-coordinate, and sort the y-values inside each column. A rectangle is created whenever two different columns share the same pair of y-values. As each column is processed, every y-pair in that column contributes one rectangle for each earlier column that had the same pair. Then the stored count for that pair is increased. This counts every rectangle once, using its rightmost processed column as the moment it becomes known. The cost depends on the number of y-pairs inside columns, which is appropriate for the stated input size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              -1,
+              -1
+            ],
+            [
+              -1,
+              1
+            ],
+            [
+              2,
+              -1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              -1,
+              2
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 9
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting degenerate rectangles where width or height is zero.",
+    "Double-counting the same four corners from both diagonal choices.",
+    "Checking every coordinate inside the rectangle even though only corners matter."
+  ],
+  "id": "0043-aligned-sensor-rectangles",
+  "fallback_hints": [
+    "A rectangle is determined by two distinct x-values and two shared y-values.",
+    "It is easier to count repeated y-pairs across columns than to test every possible box.",
+    "Process one x-column at a time and remember how often each y-pair has appeared before."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "How would you adapt the count if duplicate points were allowed in the input?",
+    "What changes if the goal is the minimum-area rectangle instead of the count?",
+    "How would you optimize when one x-column contains most of the points?"
+  ],
+  "title": "Aligned Sensor Rectangles",
+  "starter_code": {
+    "python": "def count_aligned_sensor_rectangles(points: list[list[int]]) -> int:\n    'count_aligned_sensor_rectangles([[0, 0], [0, 1], [1, 0], [1, 1]]) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[0,0],[0,1],[1,0],[1,1]]",
+      "output": "1",
+      "explanation": "The four sensors form exactly one rectangle."
+    }
+  ],
+  "pattern_tags": [
+    "axis-aligned-rectangle-count",
+    "coordinate-pair-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(points) <= 2000",
+    "Each point is a two-item list [x, y].",
+    "-1000000000 <= x, y <= 1000000000",
+    "All points are unique.",
+    "Rectangles must have positive width and positive height."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every pair of points as a diagonal",
+      "complexity": "O(n^2)",
+      "description": "Can work with careful de-duplication, but it is easy to count each rectangle twice."
+    },
+    {
+      "name": "Enumerate all coordinate boxes",
+      "complexity": "Potentially much larger than the number of points",
+      "description": "Wastes work on x and y combinations that do not exist in the sensor set."
+    }
+  ],
+  "description_md": "Each entry `[x, y]` in `points` gives a distinct sensor location. Find rectangles with horizontal and vertical sides, positive area, and a sensor at each of the four corners. Return the number of distinct rectangles. Count each set of four corners once. If no four sensors form such a rectangle, return 0."
+}

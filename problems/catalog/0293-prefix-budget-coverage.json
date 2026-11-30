@@ -1,0 +1,197 @@
+{
+  "canonical_solution_md": "Build a trie and record the total command value in every node's subtree. For each node, compute the best score achievable with each exact number of selected prefixes in that subtree. One option at a non-root node is to select that node's prefix, use one selection, and take the entire subtree total. The alternative is not to select the node and combine the budget tables of its children; a command ending at the current node is then uncovered unless the current node was selected. Merge child tables with a bounded knapsack transition. The root cannot be selected, and the answer is the best root entry using no more than the budget. The running time is proportional to the trie size times the square of the small prefix budget.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "api",
+            "app",
+            "bat"
+          ],
+          [
+            5,
+            -4,
+            6
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            "api",
+            "app",
+            "bat"
+          ],
+          [
+            5,
+            -4,
+            6
+          ],
+          2
+        ],
+        "expected": 11
+      },
+      {
+        "input": [
+          [
+            "car",
+            "cart",
+            "cat"
+          ],
+          [
+            -5,
+            8,
+            4
+          ],
+          1
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            "car",
+            "cart",
+            "cat"
+          ],
+          [
+            -5,
+            8,
+            4
+          ],
+          2
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            "dog",
+            "door",
+            "doom"
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          1
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            "a",
+            "ab",
+            "ac"
+          ],
+          [
+            10,
+            -100,
+            10
+          ],
+          2
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            -1,
+            -2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "alpha",
+            "alpine",
+            "beta",
+            "bet"
+          ],
+          [
+            5,
+            7,
+            -2,
+            9
+          ],
+          0
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Assuming selecting a shorter prefix always helps, which fails when its subtree contains negative values.",
+    "Counting a command that ends at an unselected internal node as if a descendant prefix covered it.",
+    "Allowing both an ancestor prefix and one of its descendant prefixes to be selected."
+  ],
+  "id": "0293-prefix-budget-coverage",
+  "fallback_hints": [
+    "View every possible nonempty prefix as a node in a trie, with a total value for its descendant commands.",
+    "At one trie node, either select that whole prefix or leave it unselected and combine choices from its children.",
+    "Store the best score by exact number of selected prefixes and merge child tables with a small knapsack step."
+  ],
+  "tags": [
+    "trie",
+    "dynamic-programming",
+    "strings",
+    "tree-knapsack"
+  ],
+  "follow_up_questions": [
+    "How would the complexity change if `max_prefixes` were large?",
+    "How would you reconstruct the selected prefixes?",
+    "What simplification becomes possible when every command value is nonnegative?"
+  ],
+  "title": "Prefix Budget Coverage",
+  "starter_code": {
+    "python": "def max_prefix_coverage_score(commands: list[str], weights: list[int], max_prefixes: int) -> int:\n    \"max_prefix_coverage_score(['api', 'app', 'bat'], [5, -4, 6], 2) returns 11.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
+      "output": "11",
+      "explanation": "Select prefixes 'api' and 'b'. They cover values 5 and 6 while avoiding the negative-value command 'app'."
+    }
+  ],
+  "pattern_tags": [
+    "trie-dp",
+    "antichain-selection",
+    "budgeted-coverage"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(commands) = len(weights) <= 2000",
+    "Commands are distinct, nonempty, lowercase English strings with total length at most 2000.",
+    "-1000000 <= weights[i] <= 1000000",
+    "0 <= max_prefixes <= 10",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate prefix subsets",
+      "complexity": "Exponential in the number of distinct prefixes",
+      "description": "Generates candidate antichains directly and becomes infeasible even for modest catalogs."
+    }
+  ],
+  "description_md": "Each distinct command name in `commands` has a value in the same position in `weights`. Select at most `max_prefixes` distinct, nonempty prefixes of command names. No selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix. Return the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
+}

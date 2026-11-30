@@ -1,0 +1,94 @@
+{
+  "id": "0158-odd-snapshot-codes",
+  "title": "Odd Snapshot Codes",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "hash-table",
+    "xor-partition",
+    "frequency-verification",
+    "odd-occurrence"
+  ],
+  "description": "In `codes`, exactly one code occurs once and a different code occurs three times. Each other code occurs twice. Return a two-item list containing the single occurrence's code first and the triple occurrence's code second.",
+  "constraints": [
+    "4 <= len(codes) <= 200000",
+    "0 <= codes[i] <= 2147483647",
+    "Exactly one code appears once and exactly one different code appears three times.",
+    "Every remaining code appears exactly twice."
+  ],
+  "examples": [
+    {
+      "input": "codes=[4, 7, 4, 9, 7, 7]",
+      "output": "[9, 7]",
+      "explanation": "9 appears once, 7 appears three times, and 4 appears twice."
+    }
+  ],
+  "entrypoint": "find_odd_snapshot_codes",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def find_odd_snapshot_codes(codes: list[int]) -> list[int]:\n    'find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// find_odd_snapshot_codes(std::vector<long long>{4, 7, 4, 9, 7, 7}) returns [9, 7].\nstd::vector<long long> find_odd_snapshot_codes(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// find_odd_snapshot_codes([]int{4, 7, 4, 9, 7, 7}) returns [9, 7].\nfunc find_odd_snapshot_codes(codes []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // find_odd_snapshot_codes(new long[]{4L, 7L, 4L, 9L, 7L, 7L}) returns [9, 7].\n    public static long[] find_odd_snapshot_codes(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // find_odd_snapshot_codes(new long[]{4L, 7L, 4L, 9L, 7L, 7L}) returns [9, 7].\n    public static long[] find_odd_snapshot_codes(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// find_odd_snapshot_codes(vec![4, 7, 4, 9, 7, 7]) returns [9, 7].\nfn find_odd_snapshot_codes(codes: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].\nfunction find_odd_snapshot_codes(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].\nfunction find_odd_snapshot_codes(codes: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          7,
+          4,
+          9,
+          7,
+          7
+        ]
+      ],
+      "expected": [
+        9,
+        7
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_odd_snapshot_codes(std::vector<long long>{4, 7, 4, 9, 7, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := find_odd_snapshot_codes([]int{4, 7, 4, 9, 7, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_odd_snapshot_codes(new long[]{4L, 7L, 4L, 9L, 7L, 7L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_odd_snapshot_codes(new long[]{4L, 7L, 4L, 9L, 7L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = find_odd_snapshot_codes(vec![4, 7, 4, 9, 7, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Values that appear exactly twice disappear under XOR parity.",
+    "The once value and the three-times value differ in at least one bit.",
+    "After partitioning by a differing bit, count the recovered candidates to label them correctly."
+  ],
+  "followups": [
+    "How would the approach change if the triple code appeared five times instead?",
+    "What validation would you add if the occurrence promises might be violated?",
+    "Can the candidate recovery be done without storing full frequency counts?"
+  ]
+}

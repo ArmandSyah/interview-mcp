@@ -1,0 +1,176 @@
+{
+  "canonical_solution_md": "Keep a stack that is already fully compacted. A new charge can only conflict with the stack top because every earlier adjacent pair is already stable. Combine opposite-signed boundary values and continue with the resulting charge until it vanishes or has the same sign as the new boundary. Append any nonzero remainder. Each combination permanently removes one stack entry, so the total work is linear and the stack uses linear space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            5,
+            -6
+          ]
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            4,
+            -4,
+            3
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            -8,
+            2,
+            7,
+            -5
+          ]
+        ],
+        "expected": [
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            -3,
+            -2,
+            4
+          ]
+        ],
+        "expected": [
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            6,
+            -2,
+            -5,
+            4
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            -1
+          ]
+        ],
+        "expected": [
+          2,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            -2,
+            -3,
+            1
+          ]
+        ],
+        "expected": [
+          -2,
+          -2
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            -3,
+            2,
+            -20,
+            15
+          ]
+        ],
+        "expected": [
+          4
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Merging equal-signed neighbors even though the rule only combines opposite signs.",
+    "Stopping after one replacement when the remainder can conflict again to its left.",
+    "Leaving a zero in the output after exact cancellation."
+  ],
+  "id": "0316-opposite-charge-compaction",
+  "fallback_hints": [
+    "After a prefix is fully compacted, only its final value can conflict with the next charge.",
+    "Store the stable prefix so a replacement can immediately meet its new left neighbor.",
+    "Charge the cost of every cascade step to the stored value that disappears."
+  ],
+  "tags": [
+    "stack",
+    "simulation",
+    "amortized-analysis"
+  ],
+  "follow_up_questions": [
+    "Why is the final stack identical to the specified leftmost-reduction order?",
+    "What amortized argument rules out quadratic behavior?",
+    "How would the behavior change if the rightmost reducible pair were chosen instead?"
+  ],
+  "title": "Opposite Charge Compaction",
+  "starter_code": {
+    "python": "def compact_opposite_charges(charges: list[int]) -> list[int]:\n    'compact_opposite_charges([5, 5, -6]) returns [4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "charges=[5,5,-6]",
+      "output": "[4]",
+      "explanation": "The second 5 and −6 combine to give −1. The remaining 5 and −1 then combine to give 4."
+    }
+  ],
+  "pattern_tags": [
+    "stack",
+    "cascade-reduction",
+    "irreducible-prefix"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(charges) <= 200000",
+    "-1000000000 <= charges[i] <= 1000000000",
+    "charges[i] != 0",
+    "Intermediate sums fit in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated list scan",
+      "complexity": "O(n^2) time in the worst case",
+      "description": "Searches from the beginning after each local replacement and repeatedly shifts list elements."
+    }
+  ],
+  "description_md": "The entries in `charges` are nonzero signed integers in order. Find the leftmost adjacent pair of opposite signs. Replace it with its sum, or delete both entries if their sum is zero. Repeat on the resulting list until no such pair remains. Return the remaining charges in order, including `[]` when all charges cancel."
+}

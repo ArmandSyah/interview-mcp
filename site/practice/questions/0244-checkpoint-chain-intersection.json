@@ -1,0 +1,99 @@
+{
+  "id": "0244-checkpoint-chain-intersection",
+  "title": "Checkpoint Chain Intersection",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "two-pointers",
+    "length-alignment",
+    "encoded-chain"
+  ],
+  "description": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Two acyclic chains start at indices `head_a` and `head_b` in this same array.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`.",
+  "constraints": [
+    "0 <= len(next_indices) <= 100000",
+    "Each next_indices entry is -1 or a valid node index.",
+    "Each head is -1 or a valid node index.",
+    "The nodes reachable from each head form an acyclic singly linked chain."
+  ],
+  "examples": [
+    {
+      "input": "next_indices=[1, 2, 3, -1, 2], head_a=0, head_b=4",
+      "output": "2",
+      "explanation": "The first chain is 0 -> 1 -> 2 -> 3, and the second is 4 -> 2 -> 3."
+    }
+  ],
+  "entrypoint": "first_shared_checkpoint",
+  "params": [
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head_a",
+      "type": "int"
+    },
+    {
+      "name": "head_b",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef first_shared_checkpoint(next_indices: list[int], head_a: int, head_b: int) -> int:\n    'first_shared_checkpoint([1, 2, 3, -1, 2], 0, 4) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_shared_checkpoint(std::vector<long long>{1, 2, 3, -1, 2}, 0, 4) returns 2.\nlong long first_shared_checkpoint(std::vector<long long> next_indices, long long head_a, long long head_b) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_shared_checkpoint([]int{1, 2, 3, -1, 2}, 0, 4) returns 2.\nfunc first_shared_checkpoint(next_indices []int, head_a int, head_b int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L) returns 2.\n    public static long first_shared_checkpoint(long[] next_indices, long head_a, long head_b) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L) returns 2.\n    public static long first_shared_checkpoint(long[] next_indices, long head_a, long head_b) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_shared_checkpoint(vec![1, 2, 3, -1, 2], 0, 4) returns 2.\nfn first_shared_checkpoint(next_indices: Vec<i64>, head_a: i64, head_b: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_shared_checkpoint([1, 2, 3, -1, 2], 0, 4) returns 2.\nfunction first_shared_checkpoint(next_indices, head_a, head_b) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_shared_checkpoint([1, 2, 3, -1, 2], 0, 4) returns 2.\nfunction first_shared_checkpoint(next_indices: number[], head_a: number, head_b: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          -1,
+          2
+        ],
+        0,
+        4
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_shared_checkpoint(std::vector<long long>{1, 2, 3, -1, 2}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_shared_checkpoint([]int{1, 2, 3, -1, 2}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_shared_checkpoint(vec![1, 2, 3, -1, 2], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "If two chains share a suffix, their remaining lengths are equal once both cursors are aligned.",
+    "The longer chain can safely skip its extra prefix before comparing nodes side by side.",
+    "After alignment, a simultaneous walk either meets at the shared index or ends with no intersection."
+  ],
+  "followups": [
+    "How would you solve this if the runtime passed real ListNode objects instead of encoded indices?",
+    "What validation would be required if reachable cycles were possible?",
+    "How would a visited-set approach compare with length alignment?"
+  ]
+}

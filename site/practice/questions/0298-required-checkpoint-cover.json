@@ -1,0 +1,103 @@
+{
+  "id": "0298-required-checkpoint-cover",
+  "title": "Required Checkpoint Cover",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "greedy",
+    "sorting",
+    "point-coverage",
+    "farthest-reach",
+    "sweep"
+  ],
+  "description": "The integers in `checkpoints` are positions that need coverage. Each pair `[start, end]` in `windows` covers every position from `start` through `end`, inclusive. Select windows to cover all distinct checkpoints. Repeated positions need coverage only once, and gaps without checkpoints need none. Return the fewest windows required. Return `0` if there are no checkpoints, or `-1` if some checkpoint cannot be covered.",
+  "constraints": [
+    "0 <= len(checkpoints), len(windows) <= 200000",
+    "Checkpoint positions and both endpoints range from -1000000000 to 1000000000. Each window has start <= end.",
+    "Window endpoints are inclusive",
+    "Repeated checkpoint values represent one coverage requirement"
+  ],
+  "examples": [
+    {
+      "input": "checkpoints=[2,4,7], windows=[[1,4],[4,8]]",
+      "output": "2",
+      "explanation": "The first window covers checkpoints 2 and 4, and the second covers checkpoint 7."
+    }
+  ],
+  "entrypoint": "min_windows_for_checkpoints",
+  "params": [
+    {
+      "name": "checkpoints",
+      "type": "list[int]"
+    },
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_windows_for_checkpoints(checkpoints: list[int], windows: list[list[int]]) -> int:\n    'min_windows_for_checkpoints([2, 4, 7], [[1, 4], [4, 8]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_windows_for_checkpoints(std::vector<long long>{2, 4, 7}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{4, 8}}) returns 2.\nlong long min_windows_for_checkpoints(std::vector<long long> checkpoints, std::vector<std::vector<long long>> windows) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_windows_for_checkpoints([]int{2, 4, 7}, [][]int{[]int{1, 4}, []int{4, 8}}) returns 2.\nfunc min_windows_for_checkpoints(checkpoints []int, windows [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_windows_for_checkpoints(new long[]{2L, 4L, 7L}, new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}) returns 2.\n    public static long min_windows_for_checkpoints(long[] checkpoints, long[][] windows) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_windows_for_checkpoints(new long[]{2L, 4L, 7L}, new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}) returns 2.\n    public static long min_windows_for_checkpoints(long[] checkpoints, long[][] windows) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_windows_for_checkpoints(vec![2, 4, 7], vec![vec![1, 4], vec![4, 8]]) returns 2.\nfn min_windows_for_checkpoints(checkpoints: Vec<i64>, windows: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_windows_for_checkpoints([2, 4, 7], [[1, 4], [4, 8]]) returns 2.\nfunction min_windows_for_checkpoints(checkpoints, windows) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_windows_for_checkpoints([2, 4, 7], [[1, 4], [4, 8]]) returns 2.\nfunction min_windows_for_checkpoints(checkpoints: number[], windows: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          7
+        ],
+        [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            8
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_windows_for_checkpoints(std::vector<long long>{2, 4, 7}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{4, 8}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_windows_for_checkpoints([]int{2, 4, 7}, [][]int{[]int{1, 4}, []int{4, 8}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_windows_for_checkpoints(new long[]{2L, 4L, 7L}, new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_windows_for_checkpoints(new long[]{2L, 4L, 7L}, new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_windows_for_checkpoints(vec![2, 4, 7], vec![vec![1, 4], vec![4, 8]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only the required checkpoint coordinates matter; empty gaps can be ignored.",
+    "Focus on the smallest checkpoint that is not covered yet and inspect every window that has already started.",
+    "Choosing the eligible window with the farthest end cannot make any later required checkpoint harder to cover."
+  ],
+  "followups": [
+    "How would you also recover one minimum set of original window indices?",
+    "Why does the proof depend on every selected window having the same unit cost?",
+    "What changes when each window has a different selection cost?"
+  ]
+}

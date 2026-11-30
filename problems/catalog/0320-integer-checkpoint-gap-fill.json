@@ -1,0 +1,143 @@
+{
+  "canonical_solution_md": "Sort the original positions. For a candidate maximum gap, each original gap of length d needs the minimum number of interior checkpoints that divides it into pieces no longer than the candidate. That count is one less than the ceiling of d divided by the candidate, equivalently the integer quotient of d minus one by the candidate. Sum the needs and compare with the addition budget. Feasibility is monotone, so binary search between one and the largest original gap. Sorting costs logarithmic-linear time, and each feasibility check is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            0,
+            10
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            10
+          ],
+          0
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            10
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            -5,
+            5
+          ],
+          9
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            2,
+            9
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            9,
+            1,
+            5
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            0,
+            100,
+            101
+          ],
+          3
+        ],
+        "expected": 25
+      },
+      {
+        "input": [
+          [
+            0,
+            1
+          ],
+          100
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using d divided by the limit and overcounting when d is an exact multiple.",
+    "Binary-searching the unsorted adjacent differences.",
+    "Allowing a zero gap even though added checkpoints must use distinct integer coordinates."
+  ],
+  "id": "0320-integer-checkpoint-gap-fill",
+  "fallback_hints": [
+    "Ask whether a proposed maximum gap can be achieved within the insertion budget.",
+    "A gap of length d must be divided into enough pieces that every piece respects the proposal.",
+    "Feasible gap limits stay feasible as the proposed limit grows."
+  ],
+  "tags": [
+    "binary-search",
+    "greedy",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "Why is the required-additions formula different at exact multiples?",
+    "What bounds make the binary search complete?",
+    "How would real-valued checkpoint positions change the contract and verification?"
+  ],
+  "title": "Integer Checkpoint Gap Fill",
+  "starter_code": {
+    "python": "def integer_checkpoint_gap_fill(positions: list[int], max_new: int) -> int:\n    'integer_checkpoint_gap_fill([0, 10], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "positions=[0,10], max_new=2",
+      "output": "4",
+      "explanation": "Add checkpoints at 3 and 6 for gaps of 3, 3, and 4. A largest gap of 3 would require three new checkpoints."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search",
+    "monotone-feasibility",
+    "integer-gap-splitting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "2 <= len(positions) <= 200000",
+    "-1000000000 <= positions[i] <= 1000000000",
+    "All original positions are distinct",
+    "0 <= max_new <= 1000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Add one checkpoint to the current largest gap repeatedly",
+      "complexity": "O(max_new log n) time",
+      "description": "Simulates every insertion and is infeasible when the addition budget is very large."
+    }
+  ],
+  "description_md": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions. Return the smallest possible largest gap. You may leave additions unused, including when every gap already equals 1."
+}

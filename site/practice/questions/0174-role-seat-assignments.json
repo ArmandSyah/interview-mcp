@@ -1,0 +1,98 @@
+{
+  "id": "0174-role-seat-assignments",
+  "title": "Role Seat Assignments",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "bitmask",
+    "combinatorics",
+    "bitmask-state",
+    "assignment-counting"
+  ],
+  "description": "Seats have indices from 0 through `seat_count - 1`. Each entry in `allowed_by_role` lists the seats available to one role. Assign each role one allowed seat, using each seat at most once. Count an assignment once for each distinct choice of seats by role. Repeated seat indices for one role represent one option. Return the number of assignments, or 0 if no assignment exists.\n\nIf there are no roles, the empty assignment counts once.",
+  "constraints": [
+    "0 <= len(allowed_by_role) <= 14",
+    "0 <= seat_count <= 14",
+    "Each allowed seat is an integer from 0 to seat_count - 1.",
+    "Duplicate seat values in a single role's list count as one option."
+  ],
+  "examples": [
+    {
+      "input": "allowed_by_role=[[0, 1], [0, 1]], seat_count=2",
+      "output": "2",
+      "explanation": "The two roles can swap which of the two seats they use."
+    }
+  ],
+  "entrypoint": "count_role_seat_assignments",
+  "params": [
+    {
+      "name": "allowed_by_role",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "seat_count",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_role_seat_assignments(allowed_by_role: list[list[int]], seat_count: int) -> int:\n    'count_role_seat_assignments([[0, 1], [0, 1]], 2) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_role_seat_assignments(std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 1}}, 2) returns 2.\nlong long count_role_seat_assignments(std::vector<std::vector<long long>> allowed_by_role, long long seat_count) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_role_seat_assignments([][]int{[]int{0, 1}, []int{0, 1}}, 2) returns 2.\nfunc count_role_seat_assignments(allowed_by_role [][]int, seat_count int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_role_seat_assignments(new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}, 2L) returns 2.\n    public static long count_role_seat_assignments(long[][] allowed_by_role, long seat_count) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_role_seat_assignments(new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}, 2L) returns 2.\n    public static long count_role_seat_assignments(long[][] allowed_by_role, long seat_count) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_role_seat_assignments(vec![vec![0, 1], vec![0, 1]], 2) returns 2.\nfn count_role_seat_assignments(allowed_by_role: Vec<Vec<i64>>, seat_count: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_role_seat_assignments([[0, 1], [0, 1]], 2) returns 2.\nfunction count_role_seat_assignments(allowed_by_role, seat_count) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_role_seat_assignments([[0, 1], [0, 1]], 2) returns 2.\nfunction count_role_seat_assignments(allowed_by_role: number[][], seat_count: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        2
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_role_seat_assignments(std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 1}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_role_seat_assignments([][]int{[]int{0, 1}, []int{0, 1}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_role_seat_assignments(new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_role_seat_assignments(new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_role_seat_assignments(vec![vec![0, 1], vec![0, 1]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A seat can be represented by one bit in a used-seat mask.",
+    "Process roles in a fixed order so the same assignment is counted once.",
+    "Remove duplicate seats from each role's option list before branching."
+  ],
+  "followups": [
+    "How would you recover one valid assignment rather than only the count?",
+    "When would memoization help compared with plain backtracking?",
+    "How would the model change if each seat had a capacity greater than one?"
+  ]
+}

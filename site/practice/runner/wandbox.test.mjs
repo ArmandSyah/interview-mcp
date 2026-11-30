@@ -21,12 +21,7 @@ try {
       const { runSamples } = await import(
         new URL("runner/index.mjs", document.baseURI)
       );
-      const catalog = await (
-        await fetch(new URL("catalog.json", document.baseURI))
-      ).json();
-      const problem = catalog.find(
-        (p) => p.id === "0011-conveyor-permit-route",
-      );
+      const problem = await (await fetch(new URL("questions/0011-conveyor-permit-route.json", document.baseURI))).json();
       const code = problem.starters[language].replace(
         /^    +(?:throw |panic\(|todo!\().*$/m,
         language === "go"

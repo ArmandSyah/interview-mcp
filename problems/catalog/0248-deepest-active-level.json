@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Decode the level-order input into the reachable tree shape or process it with equivalent queue state. Visit nodes by level and replace the saved aggregate whenever a new non-empty level is completed. After the traversal finishes, the saved aggregate belongs to the deepest active level. Missing children never contribute to the frontier, and negative values are summed normally. The algorithm is linear in the number of input entries and stores at most one frontier of nodes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            null,
+            4,
+            5,
+            null
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            null,
+            null,
+            5
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            -3,
+            null,
+            -4
+          ]
+        ],
+        "expected": -4
+      },
+      {
+        "input": [
+          [
+            5,
+            null,
+            8,
+            7,
+            9
+          ]
+        ],
+        "expected": 16
+      },
+      {
+        "input": [
+          [
+            1,
+            null,
+            2,
+            null,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            -3,
+            4,
+            null,
+            null,
+            -5,
+            6
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using array indices as if the input were always a complete-tree array.",
+    "Ignoring negative node values when summing the deepest level.",
+    "Including null placeholders as nodes in the final level."
+  ],
+  "id": "0248-deepest-active-level",
+  "fallback_hints": [
+    "Only the most recent non-empty level matters once a deeper level is discovered.",
+    "A queue naturally keeps nodes grouped by distance from the root.",
+    "Null entries represent missing children and should not add values or future children."
+  ],
+  "tags": [
+    "tree",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would you also return the depth of the deepest level?",
+    "How would the approach change for an n-ary tree?",
+    "Can you solve it with depth-first traversal instead of breadth-first traversal?"
+  ],
+  "title": "Deepest Active Level",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef deepest_active_level_sum(level_order: list[int | None]) -> int:\n    'deepest_active_level_sum([1, 2, 3, None, 4, 5, None]) returns 9.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "level_order=[1, 2, 3, None, 4, 5, None]",
+      "output": "9",
+      "explanation": "The deepest present nodes are 4 and 5."
+    }
+  ],
+  "pattern_tags": [
+    "level-order-traversal",
+    "tree-frontier",
+    "aggregation"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each present node value is an integer between -1000000000 and 1000000000.",
+    "Read child entries only for present parents. None marks a missing child.",
+    "The list may omit trailing missing children."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Store every level permanently",
+      "complexity": "O(n) extra level storage",
+      "description": "Works but keeps historical levels even though only the latest completed level is needed."
+    }
+  ],
+  "description_md": "The list `level_order` gives the root first. Then each present parent supplies up to two child entries, left before right, in level order. A value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`."
+}

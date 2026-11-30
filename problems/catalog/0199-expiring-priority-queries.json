@@ -1,0 +1,269 @@
+{
+  "canonical_solution_md": "Sort events by start time and sort queries by time while keeping each query's original index. Sweep through queries from earliest to latest, adding every event whose start is now active to a max-priority heap keyed by priority and carrying its end time. Before answering a query, discard heap entries whose end time is at or before the query time. The top remaining entry has the highest active priority because all started events are present and expired ones have been removed lazily. Fill answers by original query index. Sorting dominates the runtime at O((events plus queries) log events), and heap space is linear in active and not-yet-discarded events.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              5,
+              3
+            ],
+            [
+              2,
+              2,
+              10
+            ],
+            [
+              6,
+              3,
+              4
+            ]
+          ],
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            9
+          ]
+        ],
+        "expected": [
+          -1,
+          10,
+          3,
+          4,
+          4,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              5,
+              7
+            ],
+            [
+              1,
+              10,
+              4
+            ]
+          ],
+          [
+            6,
+            1,
+            11
+          ]
+        ],
+        "expected": [
+          7,
+          4,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              3,
+              5
+            ],
+            [
+              1,
+              5,
+              5
+            ]
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "expected": [
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              1,
+              9
+            ]
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          9,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              10,
+              1
+            ],
+            [
+              3,
+              2,
+              9
+            ],
+            [
+              5,
+              5,
+              4
+            ]
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ],
+        "expected": [
+          9,
+          4,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              5,
+              2
+            ],
+            [
+              0,
+              20,
+              1
+            ],
+            [
+              5,
+              3,
+              6
+            ]
+          ],
+          [
+            7,
+            12,
+            16
+          ]
+        ],
+        "expected": [
+          6,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              3,
+              0
+            ],
+            [
+              2,
+              1,
+              8
+            ]
+          ],
+          [
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          8,
+          0,
+          0,
+          -1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating an event as active at start plus duration even though the interval is half-open.",
+    "Answering sorted queries but forgetting to restore original order.",
+    "Removing only one expired event and leaving another expired event at the heap top."
+  ],
+  "id": "0199-expiring-priority-queries",
+  "fallback_hints": [
+    "Process query times in sorted order so newly active notices only move in one direction.",
+    "A heap can keep the strongest active notice near the top, but expired notices may need lazy cleanup.",
+    "Store original query positions before sorting so the final answer order is restored."
+  ],
+  "tags": [
+    "heap",
+    "sorting",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if ties had to report the earliest event index?",
+    "What if events could be inserted online between queries?",
+    "How would you support canceling an event before its natural expiration?"
+  ],
+  "title": "Expiring Priority Queries",
+  "starter_code": {
+    "python": "def highest_active_priority(events: list[list[int]], queries: list[int]) -> list[int]:\n    'highest_active_priority([[1, 5, 3], [2, 2, 10], [6, 3, 4]], [0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[[1, 5, 3], [2, 2, 10], [6, 3, 4]], queries=[0, 2, 4, 6, 8, 9]",
+      "output": "[-1, 10, 3, 4, 4, -1]",
+      "explanation": "The notice with priority 10 expires at time 4. At time 4 the first notice is still active and has priority 3."
+    }
+  ],
+  "pattern_tags": [
+    "heap-priority-queue",
+    "offline-queries",
+    "lazy-expiration"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events), len(queries) <= 100000",
+    "Each event is [start, duration, priority].",
+    "0 <= start, queries[i] <= 1000000000",
+    "1 <= duration <= 1000000000",
+    "0 <= priority <= 1000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan all events per query",
+      "complexity": "O(events * queries)",
+      "description": "Simple but too slow for large schedules."
+    }
+  ],
+  "description_md": "Each notice in `events` has the form `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`. For each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice."
+}

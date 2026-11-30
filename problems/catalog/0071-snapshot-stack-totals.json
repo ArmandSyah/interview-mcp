@@ -1,0 +1,185 @@
+{
+  "canonical_solution_md": "Treat every active stack state as a reference to a historical top node. A push creates a new top record containing the value, a link to the previous top, and the new cumulative total. A pop moves the active reference back to the previous top record. A snapshot stores the current active reference, and a restore replaces the active reference with the last stored one. Because old records are never overwritten, restoring can recover values that were popped before newer pushes happened. Each operation performs constant work, with space proportional to the number of pushes and snapshots.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "push 5",
+            "push -2",
+            "snapshot",
+            "push 7",
+            "pop",
+            "push 4",
+            "restore",
+            "pop"
+          ]
+        ],
+        "expected": [
+          5,
+          3,
+          3,
+          10,
+          3,
+          7,
+          3,
+          5
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "push 3",
+            "snapshot",
+            "push 4",
+            "snapshot",
+            "push 5",
+            "restore",
+            "restore"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          7,
+          7,
+          12,
+          7,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            "push -5",
+            "push 10",
+            "pop",
+            "push 1"
+          ]
+        ],
+        "expected": [
+          -5,
+          5,
+          -5,
+          -4
+        ]
+      },
+      {
+        "input": [
+          [
+            "snapshot",
+            "push 8",
+            "restore"
+          ]
+        ],
+        "expected": [
+          0,
+          8,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "push 1",
+            "snapshot",
+            "push 2",
+            "restore",
+            "push 3"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          3,
+          1,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "push 2",
+            "push 3",
+            "snapshot",
+            "pop",
+            "push 10",
+            "restore",
+            "pop"
+          ]
+        ],
+        "expected": [
+          2,
+          5,
+          5,
+          2,
+          12,
+          5,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Saving only the stack length and total, then losing values needed after a restore.",
+    "Treating restore as a no-op on the saved snapshot stack instead of discarding the used snapshot.",
+    "Physically deleting or overwriting historical nodes that a snapshot may still need."
+  ],
+  "id": "0071-snapshot-stack-totals",
+  "fallback_hints": [
+    "Copying the whole stack at every snapshot is unnecessary and too expensive.",
+    "A saved state only needs to know where the top of the stack was at that moment.",
+    "Old pushed values should remain available even after later pops, because a snapshot may still point to them."
+  ],
+  "tags": [
+    "stack",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you support querying the current top value after each operation?",
+    "How would memory usage change if snapshots could be named and restored multiple times?",
+    "How would you adapt the idea to track both sum and minimum of the active stack?"
+  ],
+  "title": "Snapshot Stack Totals",
+  "starter_code": {
+    "python": "def snapshot_stack_totals(operations: list[str]) -> list[int]:\n    \"snapshot_stack_totals(['push 5', 'push -2', 'snapshot', 'push 7', 'pop', 'push 4', 'restore', 'pop']) returns [5, 3, 3, 10, 3, 7, 3, 5].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[\"push 5\",\"push -2\",\"snapshot\",\"push 7\",\"pop\",\"push 4\",\"restore\",\"pop\"]",
+      "output": "[5, 3, 3, 10, 3, 7, 3, 5]",
+      "explanation": "The snapshot preserves the stack [5, -2]. Restoring later discards the pushed 4 and returns the total to 3."
+    }
+  ],
+  "pattern_tags": [
+    "checkpoint-stack",
+    "persistent-stack-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(operations) <= 100000",
+    "The allowed operations are push x, pop, snapshot, and restore.",
+    "-1000000000 <= x <= 1000000000 for every pushed value.",
+    "Every pop and restore operation is valid under the active state at that point.",
+    "The answer after each operation fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Copy the full stack at each snapshot",
+      "complexity": "O(total stack size across snapshots)",
+      "description": "Correct but can degrade to quadratic memory and time when many snapshots appear."
+    },
+    {
+      "name": "Save only length and total",
+      "complexity": "Incorrect",
+      "description": "Cannot recover values that were popped and then overwritten by later pushes."
+    }
+  ],
+  "description_md": "An empty stack holds integer weights. Process the strings in `operations` in order. `push x` puts weight `x` on top. `pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot. Earlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`."
+}

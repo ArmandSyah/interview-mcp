@@ -1,0 +1,116 @@
+{
+  "id": "0073-uncovered-release-ranges",
+  "title": "Uncovered Release Ranges",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "sorting",
+    "interval-merge",
+    "missing-ranges"
+  ],
+  "description": "Each entry `[start, end]` in `covered` covers all integers from `start` through `end`, inclusive. Ranges can overlap, arrive in any order, or extend beyond `lower` and `upper`.\n\nWithin the inclusive range from `lower` through `upper`, find every maximal run of consecutive uncovered integers. Return each run as `[first, last]`, in increasing order of `first`. A single uncovered integer forms a run by itself. If coverage leaves no gap, return `[]`.",
+  "constraints": [
+    "0 <= len(covered) <= 200000",
+    "lower <= upper",
+    "Each covered range is a two-element list [start, end] with start <= end.",
+    "-1000000000 <= start, end, lower, upper <= 1000000000",
+    "Output ranges must be sorted by start and use inclusive endpoints."
+  ],
+  "examples": [
+    {
+      "input": "covered=[[5,7],[1,2],[4,4]], lower=1, upper=10",
+      "output": "[[3, 3], [8, 10]]",
+      "explanation": "The uncovered integers are 3, 8, 9, and 10. They form the runs [3, 3] and [8, 10]."
+    }
+  ],
+  "entrypoint": "uncovered_release_ranges",
+  "params": [
+    {
+      "name": "covered",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "lower",
+      "type": "int"
+    },
+    {
+      "name": "upper",
+      "type": "int"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def uncovered_release_ranges(covered: list[list[int]], lower: int, upper: int) -> list[list[int]]:\n    'uncovered_release_ranges([[5, 7], [1, 2], [4, 4]], 1, 10) returns [[3, 3], [8, 10]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// uncovered_release_ranges(std::vector<std::vector<long long>>{std::vector<long long>{5, 7}, std::vector<long long>{1, 2}, std::vector<long long>{4, 4}}, 1, 10) returns [[3, 3], [8, 10]].\nstd::vector<std::vector<long long>> uncovered_release_ranges(std::vector<std::vector<long long>> covered, long long lower, long long upper) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// uncovered_release_ranges([][]int{[]int{5, 7}, []int{1, 2}, []int{4, 4}}, 1, 10) returns [[3, 3], [8, 10]].\nfunc uncovered_release_ranges(covered [][]int, lower int, upper int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // uncovered_release_ranges(new long[][]{new long[]{5L, 7L}, new long[]{1L, 2L}, new long[]{4L, 4L}}, 1L, 10L) returns [[3, 3], [8, 10]].\n    public static long[][] uncovered_release_ranges(long[][] covered, long lower, long upper) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // uncovered_release_ranges(new long[][]{new long[]{5L, 7L}, new long[]{1L, 2L}, new long[]{4L, 4L}}, 1L, 10L) returns [[3, 3], [8, 10]].\n    public static long[][] uncovered_release_ranges(long[][] covered, long lower, long upper) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// uncovered_release_ranges(vec![vec![5, 7], vec![1, 2], vec![4, 4]], 1, 10) returns [[3, 3], [8, 10]].\nfn uncovered_release_ranges(covered: Vec<Vec<i64>>, lower: i64, upper: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// uncovered_release_ranges([[5, 7], [1, 2], [4, 4]], 1, 10) returns [[3, 3], [8, 10]].\nfunction uncovered_release_ranges(covered, lower, upper) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// uncovered_release_ranges([[5, 7], [1, 2], [4, 4]], 1, 10) returns [[3, 3], [8, 10]].\nfunction uncovered_release_ranges(covered: number[][], lower: number, upper: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            5,
+            7
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        1,
+        10
+      ],
+      "expected": [
+        [
+          3,
+          3
+        ],
+        [
+          8,
+          10
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = uncovered_release_ranges(std::vector<std::vector<long long>>{std::vector<long long>{5, 7}, std::vector<long long>{1, 2}, std::vector<long long>{4, 4}}, 1, 10);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := uncovered_release_ranges([][]int{[]int{5, 7}, []int{1, 2}, []int{4, 4}}, 1, 10)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.uncovered_release_ranges(new long[][]{new long[]{5L, 7L}, new long[]{1L, 2L}, new long[]{4L, 4L}}, 1L, 10L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.uncovered_release_ranges(new long[][]{new long[]{5L, 7L}, new long[]{1L, 2L}, new long[]{4L, 4L}}, 1L, 10L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = uncovered_release_ranges(vec![vec![5, 7], vec![1, 2], vec![4, 4]], 1, 10); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Normalize the intervals by start position before looking for missing space.",
+    "Keep one pointer to the smallest target value that is not yet known to be covered.",
+    "Intervals outside the target domain can be ignored or clipped; they should not create output gaps beyond the target."
+  ],
+  "followups": [
+    "How would the output change if ranges were half-open instead of inclusive?",
+    "How would you stream already-sorted intervals with only constant extra state besides the output?",
+    "How would you answer many target-domain queries against the same covered ranges?"
+  ]
+}

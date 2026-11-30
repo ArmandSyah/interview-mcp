@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Consider each bit position independently. Values that appear three times contribute a multiple of three set bits at every position, so their contribution disappears when the bit count is reduced modulo three. The singleton's set bits are exactly the positions whose counts leave remainder one. Reconstruct the answer from those positions. Since the values are constrained to non-negative 31-bit integers, a fixed number of counters is enough, and the scan is linear in the number of codes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            14,
+            8,
+            3,
+            14,
+            3,
+            8,
+            8,
+            14,
+            3,
+            21
+          ]
+        ],
+        "expected": 21
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            99
+          ]
+        ],
+        "expected": 99
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5,
+            6,
+            6,
+            6,
+            4
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            8,
+            9,
+            8,
+            8,
+            9,
+            9,
+            10,
+            11,
+            10,
+            10,
+            11,
+            11,
+            12
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            1073741824,
+            1,
+            1,
+            1,
+            1073741824,
+            1073741824,
+            42
+          ]
+        ],
+        "expected": 42
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using XOR, which cancels pairs but not triples.",
+    "Building a frequency map even though constant extra space is requested.",
+    "Forgetting the fixed 31-bit non-negative constraint when deciding how many bit positions to scan."
+  ],
+  "id": "0105-singleton-checksum-code",
+  "fallback_hints": [
+    "Think about what happens to one bit position across all codes.",
+    "Three copies of the same value contribute a multiple of three to every bit count.",
+    "The singleton is reconstructed from the bit positions whose counts do not divide evenly by three."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if repeated values appeared five times instead?",
+    "How would you support negative integers in a fixed-width language?",
+    "Can you express the same idea with two rolling bit masks instead of per-bit counters?"
+  ],
+  "title": "Singleton Checksum Code",
+  "starter_code": {
+    "python": "def single_checksum_code(codes: list[int]) -> int:\n    'single_checksum_code([14, 8, 3, 14, 3, 8, 8, 14, 3, 21]) returns 21.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "codes=[14, 8, 3, 14, 3, 8, 8, 14, 3, 21]",
+      "output": "21",
+      "explanation": "The codes 3, 8, and 14 each occur three times. Only 21 occurs once."
+    }
+  ],
+  "pattern_tags": [
+    "bit-counting",
+    "modular-frequency",
+    "constant-space"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(codes) <= 300000",
+    "0 <= codes[i] < 2^31",
+    "Exactly one distinct value appears once.",
+    "Every other distinct value appears exactly three times."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Hash map frequencies",
+      "complexity": "O(n) extra space",
+      "description": "Correct but does not use the repeated-bit structure."
+    },
+    {
+      "name": "Sort and scan groups",
+      "complexity": "O(n log n)",
+      "description": "Avoids a hash table but loses the intended linear-time bit reasoning."
+    }
+  ],
+  "description_md": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times. Return the code that occurs once. It can be zero or the only entry in the list. Use constant extra space."
+}

@@ -1,0 +1,157 @@
+{
+  "canonical_solution_md": "For a fixed candidate capacity, scan from left to right and extend the current batch as far as possible while maintaining its sum and largest workload. Its charged load never decreases when another positive workload is appended. When the next item would exceed the candidate, finish the current batch and begin a new one at that item.\n\nThis longest-feasible-prefix rule uses the fewest batches for the candidate capacity: ending a feasible batch earlier cannot allow its remaining suffix to need fewer batches. The candidate is feasible exactly when the greedy scan uses no more than the permitted number.\n\nFeasibility is monotone in capacity, so binary search the smallest feasible value between zero and the total workload. Each check is linear, giving a linear-logarithmic time bound in the numeric search range and constant auxiliary storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            2,
+            5,
+            4
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            9
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            7,
+            1,
+            6
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1000000000,
+            1000000000,
+            1000000000
+          ],
+          1
+        ],
+        "expected": 2000000000
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Waiving the largest workload globally instead of once per batch",
+    "Reordering workloads before partitioning",
+    "Starting a new batch before the current prefix actually becomes infeasible",
+    "Using narrow integer arithmetic for sums and search bounds"
+  ],
+  "id": "0360-waived-peak-batch-capacity",
+  "fallback_hints": [
+    "Ask whether a proposed capacity can support the sequence using no more than the batch limit.",
+    "Within one batch, maintain both its total workload and its largest workload.",
+    "Because charged load cannot decrease as a batch grows, taking the longest feasible prefix minimizes the number of batches needed."
+  ],
+  "tags": [
+    "binary-search",
+    "greedy",
+    "partitioning"
+  ],
+  "follow_up_questions": [
+    "How would the feasibility check change if each batch could waive its two largest workloads?",
+    "Can an optimal partition be reconstructed after finding the minimum capacity?",
+    "What changes if exactly a fixed number of nonempty batches is required?"
+  ],
+  "title": "Waived Peak Batch Capacity",
+  "starter_code": {
+    "python": "def minimum_waived_peak_capacity(workloads: list[int], max_batches: int) -> int:\n    'minimum_waived_peak_capacity([6, 2, 5, 4], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "workloads=[6, 2, 5, 4], max_batches=2",
+      "output": "4",
+      "explanation": "Using batches [6, 2] and [5, 4] gives charged loads 2 and 4. No partition into at most two batches has capacity below 4."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "longest-feasible-prefix",
+    "waived-maximum"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= workloads.length <= 200000",
+    "1 <= workloads[i] <= 10^9",
+    "1 <= max_batches <= workloads.length",
+    "The sum of workloads fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every set of cuts",
+      "complexity": "Exponential time",
+      "description": "Enumerate all partition boundaries, which is exponential without dynamic programming."
+    },
+    {
+      "name": "Try all preceding batch starts",
+      "complexity": "O(max_batches * len(workloads)**2) time",
+      "description": "Use a quadratic partition dynamic program over prefix endpoints, which is unnecessary because the capacity predicate is monotone."
+    }
+  ],
+  "description_md": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total. Return the smallest possible capacity. A batch with one load contributes 0."
+}

@@ -1,0 +1,112 @@
+{
+  "canonical_solution_md": "Use a table where each interval stores the minimum insertions needed to make that substring mirrored. Single-character and empty intervals need no repair. When the outer labels match, the answer for the interval is inherited from the inner substring. When they differ, one insertion can mirror either the left label or the right label, so choose the better of the two smaller intervals plus that repair. Filling intervals by increasing length ensures dependencies are ready. The runtime and space are quadratic.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "rkpr"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "vmmv"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "dispatch"
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          ""
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "a"
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          "ab"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "race"
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          "aaab"
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          "abcda"
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a greedy match from the ends and missing better insertions inside.",
+    "Confusing insertions with replacements or deletions.",
+    "Filling the DP table in an order where inner intervals are not ready yet."
+  ],
+  "id": "0255-mirror-insertions",
+  "fallback_hints": [
+    "A substring's answer depends mainly on its two outer characters.",
+    "Matching outer characters let you focus on the inside substring.",
+    "For a mismatch, one inserted character can mirror either side, creating two smaller choices."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one minimum repaired string?",
+    "How could space be reduced if only the count is needed?",
+    "How does this relate to the longest palindromic subsequence formulation?"
+  ],
+  "title": "Mirror Insertions",
+  "starter_code": {
+    "python": "def min_mirror_insertions(labels: str) -> int:\n    \"min_mirror_insertions('rkpr') returns 1.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels='rkpr'",
+      "output": "1",
+      "explanation": "Inserting p after the first r gives \"rpkpr\", which reads the same in both directions. The original string needs at least one insertion."
+    }
+  ],
+  "pattern_tags": [
+    "interval-dp",
+    "palindrome",
+    "two-dimensional-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(labels) <= 1000",
+    "labels contains only lowercase English letters.",
+    "Inserted letters do not need to come from the original string.",
+    "Return an integer insertion count."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every insertion sequence",
+      "complexity": "Exponential",
+      "description": "Branches on many possible inserted letters and positions instead of using interval subproblems."
+    }
+  ],
+  "description_md": "You can repair the lowercase string `labels` by inserting lowercase letters at any positions. Existing letters keep their order. A palindrome reads the same forward and backward.\n\nReturn the fewest insertions that make the result a palindrome. An empty string or an existing palindrome needs zero insertions."
+}

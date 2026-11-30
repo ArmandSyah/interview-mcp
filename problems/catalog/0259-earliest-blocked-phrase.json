@@ -1,0 +1,182 @@
+{
+  "canonical_solution_md": "Insert all blocked phrases into a trie and record the greatest terminal phrase length at each node. Build failure links in breadth-first order so every missing transition can fall back to the longest usable suffix. Propagate the greatest terminal length through each failure link because a state may complete both its own phrase and a suffix phrase. Scan the text once through the resulting automaton. The first position with a positive output length is the earliest finishing position; choosing the greatest length at that state gives the smallest start index. Construction and scanning take time linear in the text plus the total phrase length, with trie-sized space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "xrenewed",
+          [
+            "new",
+            "renew",
+            "wed"
+          ]
+        ],
+        "expected": [
+          1,
+          6
+        ]
+      },
+      {
+        "input": [
+          "aaaa",
+          [
+            "a",
+            "aa",
+            "aaa"
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          "zabcab",
+          [
+            "abc",
+            "bc",
+            "cab"
+          ]
+        ],
+        "expected": [
+          1,
+          4
+        ]
+      },
+      {
+        "input": [
+          "nomatch",
+          [
+            "xyz"
+          ]
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          "",
+          [
+            "a"
+          ]
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          "ababa",
+          [
+            "aba",
+            "ba"
+          ]
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          "suffixlink",
+          [
+            "fix",
+            "suffix",
+            "link"
+          ]
+        ],
+        "expected": [
+          0,
+          6
+        ]
+      },
+      {
+        "input": [
+          "cacbc",
+          [
+            "ac",
+            "cac",
+            "bc"
+          ]
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          "mississippi",
+          [
+            "issi",
+            "ssi",
+            "sip"
+          ]
+        ],
+        "expected": [
+          1,
+          5
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Restarting a trie search at every text index and missing the intended aggregate bound.",
+    "Recording outputs only at the current trie node and ignoring phrases completed through a suffix link.",
+    "Choosing the shortest phrase when several phrases share the earliest ending position.",
+    "Mixing inclusive and exclusive end indices."
+  ],
+  "id": "0259-earliest-blocked-phrase",
+  "fallback_hints": [
+    "A plain trie restarts too much when a partial match fails in the middle of the text.",
+    "Each trie state needs a fallback to the longest suffix that is also a trie prefix.",
+    "Propagate the longest completed phrase through fallback links so the first matching text position resolves the tie correctly."
+  ],
+  "tags": [
+    "tries",
+    "string-matching",
+    "breadth-first-search"
+  ],
+  "follow_up_questions": [
+    "How would you report every matching phrase instead of only the first interval?",
+    "How would you support adding blocked phrases between text batches?",
+    "What memory tradeoffs arise when the alphabet is much larger than lowercase English letters?"
+  ],
+  "title": "Earliest Blocked Phrase",
+  "starter_code": {
+    "python": "class MatchNode:\n    def __init__(self) -> None:\n        self.children: dict[str, int] = {}\n        self.fail: int = 0\n        self.max_output_length: int = 0\n\n\ndef earliest_blocked_phrase(text: str, blocked: list[str]) -> list[int]:\n    \"earliest_blocked_phrase('xrenewed', ['new', 'renew', 'wed']) returns [1, 6].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "text='xrenewed', blocked=['new', 'renew', 'wed']",
+      "output": "[1, 6]",
+      "explanation": "Both \"new\" and \"renew\" end just before index 6. The longer phrase starts at index 1, so it wins the tie."
+    }
+  ],
+  "pattern_tags": [
+    "aho-corasick",
+    "failure-links",
+    "multi-pattern-scan"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(text) <= 200000",
+    "1 <= len(blocked) <= 50000",
+    "Every string contains only lowercase English letters, and every blocked phrase is nonempty.",
+    "All blocked phrases are distinct and their total length is at most 200000.",
+    "The reported end index is exclusive."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Test every phrase at every text position",
+      "complexity": "O(text length times total phrase length)",
+      "description": "Repeats the same prefix comparisons and cannot handle the aggregate input limit."
+    }
+  ],
+  "description_md": "The lowercase string `text` contains a sequence of characters. Each string in `blocked` is a nonempty phrase. Any exact consecutive occurrence of a blocked phrase is a match.\n\nReturn the match with the earliest end as `[start, end]` using a zero-based start and an exclusive end. If matches end together, choose the smallest start. If none match, return `[-1, -1]`."
+}

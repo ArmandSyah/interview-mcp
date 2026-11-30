@@ -1,0 +1,96 @@
+{
+  "id": "0251-remainder-batch-leftovers",
+  "title": "Remainder Batch Leftovers",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "math",
+    "remainder-counting",
+    "complement-buckets",
+    "frequency-map"
+  ],
+  "description": "Each entry in `sizes` is the signed size of one record. Two different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`.",
+  "constraints": [
+    "0 <= len(sizes) <= 100000",
+    "1 <= cycle <= 100000",
+    "Each size is an integer between -1000000000 and 1000000000.",
+    "Each record can appear in at most one compacted pair."
+  ],
+  "examples": [
+    {
+      "input": "sizes=[2, 4, 6, 1, 5], cycle=3",
+      "output": "1",
+      "explanation": "Pair 2 with 4 and 1 with 5. Both sums are divisible by 3. The record of size 6 remains."
+    }
+  ],
+  "entrypoint": "min_remainder_batch_leftovers",
+  "params": [
+    {
+      "name": "sizes",
+      "type": "list[int]"
+    },
+    {
+      "name": "cycle",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_remainder_batch_leftovers(sizes: list[int], cycle: int) -> int:\n    'min_remainder_batch_leftovers([2, 4, 6, 1, 5], 3) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_remainder_batch_leftovers(std::vector<long long>{2, 4, 6, 1, 5}, 3) returns 1.\nlong long min_remainder_batch_leftovers(std::vector<long long> sizes, long long cycle) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_remainder_batch_leftovers([]int{2, 4, 6, 1, 5}, 3) returns 1.\nfunc min_remainder_batch_leftovers(sizes []int, cycle int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L) returns 1.\n    public static long min_remainder_batch_leftovers(long[] sizes, long cycle) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L) returns 1.\n    public static long min_remainder_batch_leftovers(long[] sizes, long cycle) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_remainder_batch_leftovers(vec![2, 4, 6, 1, 5], 3) returns 1.\nfn min_remainder_batch_leftovers(sizes: Vec<i64>, cycle: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_remainder_batch_leftovers([2, 4, 6, 1, 5], 3) returns 1.\nfunction min_remainder_batch_leftovers(sizes, cycle) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_remainder_batch_leftovers([2, 4, 6, 1, 5], 3) returns 1.\nfunction min_remainder_batch_leftovers(sizes: number[], cycle: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          6,
+          1,
+          5
+        ],
+        3
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_remainder_batch_leftovers(std::vector<long long>{2, 4, 6, 1, 5}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_remainder_batch_leftovers([]int{2, 4, 6, 1, 5}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_remainder_batch_leftovers(vec![2, 4, 6, 1, 5], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only the remainder of each size matters for divisibility by cycle.",
+    "Some remainder buckets pair with themselves; the rest pair with exactly one complementary bucket.",
+    "After matching complementary buckets as much as possible, the count difference is unavoidable."
+  ],
+  "followups": [
+    "How would the result change if compacted groups could contain three records instead of two?",
+    "How would you output one deterministic set of pairs instead of only the leftover count?",
+    "What changes if cycle is so large that allocating an array of buckets is wasteful?"
+  ]
+}

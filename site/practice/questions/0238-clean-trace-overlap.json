@@ -1,0 +1,107 @@
+{
+  "id": "0238-clean-trace-overlap",
+  "title": "Clean Trace Overlap",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "matrix",
+    "2d-dynamic-programming",
+    "longest-common-contiguous-block",
+    "rolling-state"
+  ],
+  "description": "The lists `primary` and `replica` contain trace codes in order. A clean block is a nonempty sequence of consecutive codes that contains no `reset_code`.\n\nReturn the length of the longest clean block shared by both traces. Its values must match in order. Its starting positions can differ. If there is no shared clean block, return `0`.",
+  "constraints": [
+    "0 <= len(primary), len(replica) <= 1500",
+    "Each trace code is an integer between -1000000000 and 1000000000.",
+    "reset_code is an integer in the same range as trace codes.",
+    "The required block must be contiguous in both traces and must not include reset_code."
+  ],
+  "examples": [
+    {
+      "input": "primary=[4, 1, 2, 3, 9], replica=[7, 1, 2, 3, 8], reset_code=9",
+      "output": "3",
+      "explanation": "The clean block [1, 2, 3] appears contiguously in both traces."
+    }
+  ],
+  "entrypoint": "longest_clean_trace_overlap",
+  "params": [
+    {
+      "name": "primary",
+      "type": "list[int]"
+    },
+    {
+      "name": "replica",
+      "type": "list[int]"
+    },
+    {
+      "name": "reset_code",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_clean_trace_overlap(primary: list[int], replica: list[int], reset_code: int) -> int:\n    'longest_clean_trace_overlap([4, 1, 2, 3, 9], [7, 1, 2, 3, 8], 9) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_clean_trace_overlap(std::vector<long long>{4, 1, 2, 3, 9}, std::vector<long long>{7, 1, 2, 3, 8}, 9) returns 3.\nlong long longest_clean_trace_overlap(std::vector<long long> primary, std::vector<long long> replica, long long reset_code) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_clean_trace_overlap([]int{4, 1, 2, 3, 9}, []int{7, 1, 2, 3, 8}, 9) returns 3.\nfunc longest_clean_trace_overlap(primary []int, replica []int, reset_code int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_clean_trace_overlap(new long[]{4L, 1L, 2L, 3L, 9L}, new long[]{7L, 1L, 2L, 3L, 8L}, 9L) returns 3.\n    public static long longest_clean_trace_overlap(long[] primary, long[] replica, long reset_code) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_clean_trace_overlap(new long[]{4L, 1L, 2L, 3L, 9L}, new long[]{7L, 1L, 2L, 3L, 8L}, 9L) returns 3.\n    public static long longest_clean_trace_overlap(long[] primary, long[] replica, long reset_code) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_clean_trace_overlap(vec![4, 1, 2, 3, 9], vec![7, 1, 2, 3, 8], 9) returns 3.\nfn longest_clean_trace_overlap(primary: Vec<i64>, replica: Vec<i64>, reset_code: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_clean_trace_overlap([4, 1, 2, 3, 9], [7, 1, 2, 3, 8], 9) returns 3.\nfunction longest_clean_trace_overlap(primary, replica, reset_code) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_clean_trace_overlap([4, 1, 2, 3, 9], [7, 1, 2, 3, 8], 9) returns 3.\nfunction longest_clean_trace_overlap(primary: number[], replica: number[], reset_code: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          1,
+          2,
+          3,
+          9
+        ],
+        [
+          7,
+          1,
+          2,
+          3,
+          8
+        ],
+        9
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_clean_trace_overlap(std::vector<long long>{4, 1, 2, 3, 9}, std::vector<long long>{7, 1, 2, 3, 8}, 9);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_clean_trace_overlap([]int{4, 1, 2, 3, 9}, []int{7, 1, 2, 3, 8}, 9)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_clean_trace_overlap(new long[]{4L, 1L, 2L, 3L, 9L}, new long[]{7L, 1L, 2L, 3L, 8L}, 9L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_clean_trace_overlap(new long[]{4L, 1L, 2L, 3L, 9L}, new long[]{7L, 1L, 2L, 3L, 8L}, 9L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_clean_trace_overlap(vec![4, 1, 2, 3, 9], vec![7, 1, 2, 3, 8], 9); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Contiguous overlap means a mismatch breaks the current candidate block immediately.",
+    "Think about the length of the shared clean suffix ending at two positions.",
+    "Reset markers behave like forced mismatches even when they appear on both traces."
+  ],
+  "followups": [
+    "How would you reconstruct one maximum clean block, not just its length?",
+    "What if there were several reset marker values instead of one?",
+    "How would the constraints need to change if both traces could have length 100000?"
+  ]
+}

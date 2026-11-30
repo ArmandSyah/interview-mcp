@@ -1,0 +1,236 @@
+{
+  "canonical_solution_md": "Store every coordinate pair in a hash set. Treat each marker in turn as the possible right-angle vertex. For every other marker, form the leg vector from the chosen vertex and rotate that vector by one quarter turn. Translate the rotated vector back to a coordinate and test whether that marker exists. Exactly one orientation of the two equal legs maps the first leg to the second under the chosen quarter turn, so each valid triangle is counted once. The method takes O(n squared) time and O(n) auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              -1,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              -2,
+              -1
+            ],
+            [
+              1,
+              -1
+            ],
+            [
+              -2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            [
+              5,
+              5
+            ],
+            [
+              7,
+              6
+            ],
+            [
+              4,
+              7
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              6,
+              3
+            ]
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              -1,
+              2
+            ],
+            [
+              1,
+              -2
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              -1000000000,
+              0
+            ],
+            [
+              0,
+              1000000000
+            ],
+            [
+              1000000000,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting only axis-aligned triangles.",
+    "Checking squared distances for every triple and using cubic time.",
+    "Rotating in both directions without correcting the resulting double count.",
+    "Treating the two non-right vertices as possible right-angle vertices for the same triangle."
+  ],
+  "id": "0257-quarter-turn-marker-triangles",
+  "fallback_hints": [
+    "Choose the right-angle marker first; the other two sides from it must have equal length and be perpendicular.",
+    "A quarter turn preserves vector length and makes the result perpendicular.",
+    "Rotate each vector in one fixed direction and use a set to check whether the resulting endpoint exists."
+  ],
+  "tags": [
+    "math-geometry",
+    "hash-set",
+    "vectors"
+  ],
+  "follow_up_questions": [
+    "How would duplicate coordinates change the counting definition and implementation?",
+    "How could you count right triangles without the equal-leg requirement?",
+    "What numeric issues would appear if the points used floating-point coordinates?"
+  ],
+  "title": "Quarter-Turn Marker Triangles",
+  "starter_code": {
+    "python": "def count_quarter_turn_triangles(points: list[list[int]]) -> int:\n    'count_quarter_turn_triangles([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[0, 0], [1, 0], [0, 1], [1, 1]]",
+      "output": "4",
+      "explanation": "Each corner of the unit square can serve as the right-angle vertex of one valid triangle."
+    }
+  ],
+  "pattern_tags": [
+    "vector-rotation",
+    "coordinate-lookup",
+    "duplicate-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "3 <= len(points) <= 2000",
+    "Each point contains exactly two integers x and y with -1000000000 <= x, y <= 1000000000.",
+    "All coordinate pairs are distinct.",
+    "Triangles are unordered triples of markers and must have positive area."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every triple",
+      "complexity": "O(n cubed)",
+      "description": "Checks distance identities after choosing three markers and exceeds the intended input scale."
+    }
+  ],
+  "description_md": "Each pair `[x, y]` in `points` gives the coordinates of a distinct marker. Three markers qualify when they form a triangle with two equal-length sides meeting at a right angle. The triangle can have any orientation.\n\nReturn the number of qualifying sets of three markers. Count each set once, regardless of vertex order. A line of three markers cannot qualify."
+}

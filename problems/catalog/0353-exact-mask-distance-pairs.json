@@ -1,0 +1,179 @@
+{
+  "canonical_solution_md": "Process masks from left to right while storing frequencies of earlier values. Precompute every width-bit toggle mask that contains exactly distance set bits. For the current value, XOR it with each toggle mask; the frequency of that neighbor is the number of earlier indices forming a valid pair. Add those frequencies, then record the current value. This ordering counts every unordered index pair once and naturally handles duplicates. Toggle masks can be generated through combinations of bit positions. The total work is proportional to the input size times the number of exact-distance toggle masks, which is bounded by the stated probe constraint.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          4,
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ],
+          3,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            5,
+            7
+          ],
+          3,
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            3,
+            5,
+            6
+          ],
+          3,
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          2,
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            7,
+            0,
+            7
+          ],
+          3,
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4,
+            8
+          ],
+          4,
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            0,
+            15,
+            3,
+            12
+          ],
+          4,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          3,
+          1
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting value pairs instead of index pairs when duplicates occur.",
+    "Recording the current mask before querying when distance is zero, which counts self-pairs.",
+    "Generating toggle masks with at most the requested number of bits instead of exactly that number.",
+    "Counting both directions by scanning the complete frequency map rather than only earlier entries."
+  ],
+  "id": "0353-exact-mask-distance-pairs",
+  "fallback_hints": [
+    "Two masks are at the required distance exactly when their XOR has a specific number of set bits.",
+    "Instead of comparing every pair, generate all exact-distance neighbors of each current mask and look up earlier occurrences.",
+    "Precompute the fixed-popcount toggle masks, scan left to right with a frequency map, and add counts before recording the current value."
+  ],
+  "tags": [
+    "Arrays & Hashing",
+    "Bit Manipulation",
+    "Combinatorics"
+  ],
+  "follow_up_questions": [
+    "How would you answer many distance queries over the same mask list?",
+    "When would a transform over the entire mask domain beat neighbor enumeration?",
+    "How would the constraints change if width increased to 60?"
+  ],
+  "title": "Exact Mask Distance Pairs",
+  "starter_code": {
+    "python": "def count_exact_mask_distance_pairs(\n    masks: list[int], width: int, distance: int\n) -> int:\n    'count_exact_mask_distance_pairs([0, 3, 5, 6], 3, 2) returns 6.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "masks=[0, 3, 5, 6], width=3, distance=2",
+      "output": "6",
+      "explanation": "Every pair of the four three-bit masks differs in exactly two positions."
+    },
+    {
+      "input": "masks=[4, 4, 5, 7], width=3, distance=0",
+      "output": "1",
+      "explanation": "Only the two occurrences of mask 4 form an equal-mask index pair."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-map",
+    "fixed-popcount-xor",
+    "online-pair-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= width <= 18",
+    "0 <= distance <= width",
+    "0 <= len(masks) <= 100000",
+    "Every mask is an integer in the inclusive range 0 to 2**width - 1",
+    "len(masks) multiplied by C(width, distance) is at most 20000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare all pairs",
+      "complexity": "Quadratic time",
+      "description": "Compare every index pair and count bits in each XOR, which takes quadratic time."
+    },
+    {
+      "name": "Probe every possible mask",
+      "complexity": "O(len(masks) * 2**width) time",
+      "description": "Enumerate the entire width-bit universe for every input mask, ignoring that only one Hamming layer is relevant."
+    }
+  ],
+  "description_md": "Each integer in `masks` stores `width` bits. Count pairs of entries that differ in exactly `distance` bit positions. Return the number of index pairs `(i, j)` with `i < j` that meet this condition. Equal values at different indices form a pair when `distance` is zero. Fewer than two entries give zero pairs."
+}

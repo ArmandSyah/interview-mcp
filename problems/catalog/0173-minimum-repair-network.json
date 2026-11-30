@@ -1,0 +1,209 @@
+{
+  "canonical_solution_md": "This is a minimum spanning tree problem. Process links from cheapest to most expensive and add a link only when it joins two components that are not already connected. A disjoint-set structure tracks components and prevents cycles from increasing the cost. After enough successful joins connect all services, the accumulated cost is optimal by the standard cut property. If the scan finishes with multiple components, full connectivity is impossible. Sorting dominates the runtime, and the component structure uses linear space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              0,
+              3,
+              10
+            ],
+            [
+              0,
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          0,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              10
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              0,
+              2,
+              100
+            ]
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              1,
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3
+            ],
+            [
+              3,
+              4,
+              4
+            ],
+            [
+              0,
+              4,
+              20
+            ]
+          ]
+        ],
+        "expected": 10
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Adding the cheapest incident link for each service and accidentally creating cycles.",
+    "Forgetting that duplicate links and self-links can appear.",
+    "Reporting a cost even when the graph remains disconnected."
+  ],
+  "id": "0173-minimum-repair-network",
+  "fallback_hints": [
+    "A useful repair link should connect two groups that are not already connected.",
+    "Consider links in increasing cost so expensive links are chosen only when necessary.",
+    "Track connected components as links are accepted, then check whether one component remains."
+  ],
+  "tags": [
+    "graph",
+    "minimum-spanning-tree",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if some links were already active at zero cost?",
+    "What if the plan needed the second-best total cost?",
+    "How would you support online link additions and connectivity queries?"
+  ],
+  "title": "Minimum Repair Network",
+  "starter_code": {
+    "python": "def minimum_repair_network_cost(n: int, links: list[list[int]]) -> int:\n    'minimum_repair_network_cost(4, [[0, 1, 3], [1, 2, 1], [2, 3, 4], [0, 3, 10], [0, 2, 2]]) returns 7.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, links=[[0,1,3],[1,2,1],[2,3,4],[0,3,10],[0,2,2]]",
+      "output": "7",
+      "explanation": "Use costs 1, 2, and 4 to connect all four services."
+    }
+  ],
+  "pattern_tags": [
+    "advanced-graphs",
+    "minimum-spanning-tree",
+    "union-find"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link has the form [a, b, cost] with 0 <= a, b < n.",
+    "0 <= cost <= 1000000000",
+    "Self-links and duplicate links may appear."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all link subsets",
+      "complexity": "Exponential in the number of links",
+      "description": "Checks too many possible networks and does not exploit the spanning-tree structure."
+    }
+  ],
+  "description_md": "Services have labels from 0 through `n - 1`. Each entry `[a, b, cost]` in `links` gives the price to activate a link in both directions. Choose links so every service can reach every other service. Return the lowest total price, or -1 if the links cannot connect all services. For zero or one service, return 0. Separate links may have the same endpoints."
+}

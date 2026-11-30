@@ -1,0 +1,151 @@
+{
+  "canonical_solution_md": "Scan forward with one pointer in the event trace and one in the milestone string until a complete subsequence is found. That position fixes a feasible right boundary. Then scan backward through both strings to move the left boundary as far right as possible while preserving the subsequence. Record the tightened interval, resume the next forward search just after its start, and keep the shortest interval with the smallest start. The repeated scans take O(n times m) time in the worst case and O(1) auxiliary space beyond the output.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          "vxaubvcxaubvc",
+          "abc"
+        ],
+        "expected": [
+          2,
+          7
+        ]
+      },
+      {
+        "input": [
+          "aaaaa",
+          "aa"
+        ],
+        "expected": [
+          0,
+          2
+        ]
+      },
+      {
+        "input": [
+          "abc",
+          "abc"
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          "abc",
+          "ac"
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      },
+      {
+        "input": [
+          "abc",
+          "d"
+        ],
+        "expected": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          "cabbaac",
+          "bac"
+        ],
+        "expected": [
+          3,
+          7
+        ]
+      },
+      {
+        "input": [
+          "xxaxbyczzabc",
+          "abc"
+        ],
+        "expected": [
+          9,
+          12
+        ]
+      },
+      {
+        "input": [
+          "bbbbac",
+          "bac"
+        ],
+        "expected": [
+          3,
+          6
+        ]
+      },
+      {
+        "input": [
+          "abcxxabc",
+          "abc"
+        ],
+        "expected": [
+          0,
+          3
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating the milestone string as a contiguous substring instead of a subsequence.",
+    "Stopping after the first feasible interval without shrinking it from the right boundary.",
+    "Restarting after the interval end and missing overlapping candidates.",
+    "Updating equal-length answers with a later start index."
+  ],
+  "id": "0260-shortest-milestone-trace",
+  "fallback_hints": [
+    "First find any right boundary where all milestones have appeared in order.",
+    "Once a right boundary is fixed, walk backward to discard every unnecessary event at the left.",
+    "After recording a tightened interval, continue searching just after that interval's start to preserve overlapping candidates."
+  ],
+  "tags": [
+    "two-pointers",
+    "strings",
+    "subsequence"
+  ],
+  "follow_up_questions": [
+    "How would a dynamic-programming solution compare on traces with many repeated characters?",
+    "How would you produce the matched event indices in addition to the interval?",
+    "What changes if the milestone string may be empty?"
+  ],
+  "title": "Shortest Milestone Trace",
+  "starter_code": {
+    "python": "def shortest_milestone_trace(events: str, milestones: str) -> list[int]:\n    \"shortest_milestone_trace('vxaubvcxaubvc', 'abc') returns [2, 7].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events='vxaubvcxaubvc', milestones='abc'",
+      "output": "[2, 7]",
+      "explanation": "The windows \"aubvc\" at indices 2 and 8 both contain a, b, c in order. The first has bounds [2, 7]."
+    }
+  ],
+  "pattern_tags": [
+    "forward-backward-scan",
+    "window-shrinking",
+    "leftmost-tie"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(events) <= 20000",
+    "1 <= len(milestones) <= 100",
+    "events and milestones contain only lowercase English letters.",
+    "The milestone characters need not be adjacent inside the chosen event interval.",
+    "The reported end index is exclusive."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every event interval",
+      "complexity": "O(n cubed) with repeated subsequence checks",
+      "description": "Tests all substrings independently and repeats nearly identical scans."
+    }
+  ],
+  "description_md": "The string `events` records event codes in order. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`."
+}

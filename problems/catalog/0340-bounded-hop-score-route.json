@@ -1,0 +1,201 @@
+{
+  "canonical_solution_md": "Let each reachable position store the best route score ending there. Its predecessor must lie inside a contiguous index window determined by the hop bounds, so only the maximum reachable score in that window matters. Maintain those candidate states in decreasing score order inside a deque. As the destination index advances, add the newly eligible predecessor, remove expired indices, and combine the current checkpoint score with the deque front when one exists. Unreachable states never enter the deque, which also handles negative scores without false zero defaults. The method uses linear time and linear worst-case auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5
+          ],
+          1,
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5,
+            -4,
+            2,
+            10
+          ],
+          1,
+          2
+        ],
+        "expected": 17
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2,
+          2
+        ],
+        "expected": null
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            -5,
+            -1,
+            -2,
+            -3
+          ],
+          1,
+          2
+        ],
+        "expected": -9
+      },
+      {
+        "input": [
+          [
+            10,
+            -100,
+            5,
+            -100,
+            20
+          ],
+          2,
+          3
+        ],
+        "expected": 35
+      },
+      {
+        "input": [
+          [
+            1,
+            100,
+            -50,
+            100,
+            1
+          ],
+          1,
+          2
+        ],
+        "expected": 202
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          3,
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7,
+            8
+          ],
+          2,
+          3
+        ],
+        "expected": null
+      },
+      {
+        "input": [
+          [
+            3,
+            -1,
+            4,
+            -1,
+            5,
+            -9,
+            2
+          ],
+          2,
+          3
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          [
+            100,
+            -50,
+            -50,
+            100
+          ],
+          1,
+          3
+        ],
+        "expected": 200
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating zero as the score of an unreachable checkpoint.",
+    "Discarding negative reachable states even when every route is negative.",
+    "Adding a predecessor before it reaches the minimum hop distance or retaining it past the maximum."
+  ],
+  "id": "0340-bounded-hop-score-route",
+  "fallback_hints": [
+    "Write the best ending score at each checkpoint before choosing a data structure.",
+    "The eligible predecessors of the current checkpoint form a sliding index range.",
+    "Keep reachable predecessor scores in decreasing order and expire indices that hop too far."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "deque",
+    "monotonic-queue"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one maximum-score route?",
+    "What tie rule would you use if the fewest hops were preferred among maximum scores?",
+    "How would changing hop bounds between queries affect the design?"
+  ],
+  "title": "Bounded-Hop Score Route",
+  "starter_code": {
+    "python": "def maximum_bounded_hop_score(scores: list[int], min_hop: int, max_hop: int) -> int | None:\n    'maximum_bounded_hop_score([5, -4, 2, 10], 1, 2) returns 17.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[5,-4,2,10], min_hop=1, max_hop=2",
+      "output": "17",
+      "explanation": "Visit indices 0, 2, and 3 for a total of 5+2+10."
+    }
+  ],
+  "pattern_tags": [
+    "1d-dp",
+    "sliding-maximum",
+    "reachability"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(scores) <= 200000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "1 <= min_hop <= max_hop <= 200000",
+    "Only forward hops are allowed."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan every allowed predecessor",
+      "complexity": "O(n * (max_hop - min_hop + 1)) time",
+      "description": "Evaluates the recurrence directly without reusing the maximum of overlapping predecessor windows."
+    }
+  ],
+  "description_md": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index. Each hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last. Return the largest possible total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once."
+}

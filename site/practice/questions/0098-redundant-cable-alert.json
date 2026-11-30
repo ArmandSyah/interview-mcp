@@ -1,0 +1,106 @@
+{
+  "id": "0098-redundant-cable-alert",
+  "title": "Redundant Cable Alert",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "union-find",
+    "disjoint-set-union",
+    "cycle-detection"
+  ],
+  "description": "The `n` racks have IDs from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order. Return the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Each edge contains exactly two integers [u, v].",
+    "0 <= u, v < n for every edge.",
+    "Edges may contain repeated links or self-loops."
+  ],
+  "examples": [
+    {
+      "input": "n=4, edges=[[0, 1], [1, 2], [2, 0], [2, 3]]",
+      "output": "2",
+      "explanation": "At index 2, the proposed cable joins racks 2 and 0. They already connect through rack 1."
+    }
+  ],
+  "entrypoint": "first_redundant_cable",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_redundant_cable(n: int, edges: list[list[int]]) -> int:\n    'first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_redundant_cable(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{2, 3}}) returns 2.\nlong long first_redundant_cable(long long n, std::vector<std::vector<long long>> edges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_redundant_cable(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{2, 3}}) returns 2.\nfunc first_redundant_cable(n int, edges [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}) returns 2.\n    public static long first_redundant_cable(long n, long[][] edges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}) returns 2.\n    public static long first_redundant_cable(long n, long[][] edges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_redundant_cable(4, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![2, 3]]) returns 2.\nfn first_redundant_cable(n: i64, edges: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.\nfunction first_redundant_cable(n, edges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.\nfunction first_redundant_cable(n: number, edges: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_redundant_cable(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_redundant_cable(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_redundant_cable(4, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A new undirected link is redundant exactly when its endpoints are already connected.",
+    "You only need connectivity information from earlier links, not full path reconstruction.",
+    "A disjoint-set structure is designed for repeated connected-or-merge decisions."
+  ],
+  "followups": [
+    "How would you list all redundant links instead of only the first?",
+    "How would the answer change for directed links?",
+    "How would you maintain the result if links can later be removed?"
+  ]
+}

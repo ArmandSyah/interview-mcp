@@ -1,0 +1,99 @@
+{
+  "id": "0367-safe-prefix-cover",
+  "title": "Safe Prefix Cover",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "greedy",
+    "strings",
+    "subtree-aggregation",
+    "prefix-cover",
+    "forbidden-descendants"
+  ],
+  "description": "The lists `required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name. Choose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers. Return the smallest number of prefixes needed, or -1 if no choice meets both conditions.",
+  "constraints": [
+    "1 <= required.length <= 100000",
+    "0 <= forbidden.length <= 100000",
+    "1 <= each string length <= 200",
+    "All strings contain only lowercase English letters",
+    "Strings are distinct within each list and the two lists are disjoint",
+    "The total number of input characters is at most 200000"
+  ],
+  "examples": [
+    {
+      "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
+      "output": "3",
+      "explanation": "The prefixes api, app, and bat are safe. Their shorter shared prefixes also cover a forbidden string."
+    }
+  ],
+  "entrypoint": "minimum_safe_prefixes",
+  "params": [
+    {
+      "name": "required",
+      "type": "list[str]"
+    },
+    {
+      "name": "forbidden",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children: dict[str, 'TrieNode'] = {}\n        self.is_required = False\n        self.is_forbidden = False\n\ndef minimum_safe_prefixes(required: list[str], forbidden: list[str]) -> int:\n    \"minimum_safe_prefixes(['api', 'app', 'bat'], ['ape', 'bar']) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_safe_prefixes(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<std::string>{\"ape\", \"bar\"}) returns 3.\nlong long minimum_safe_prefixes(std::vector<std::string> required, std::vector<std::string> forbidden) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_safe_prefixes([]string{\"api\", \"app\", \"bat\"}, []string{\"ape\", \"bar\"}) returns 3.\nfunc minimum_safe_prefixes(required []string, forbidden []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_safe_prefixes(new String[]{\"api\", \"app\", \"bat\"}, new String[]{\"ape\", \"bar\"}) returns 3.\n    public static long minimum_safe_prefixes(String[] required, String[] forbidden) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_safe_prefixes(new string[]{\"api\", \"app\", \"bat\"}, new string[]{\"ape\", \"bar\"}) returns 3.\n    public static long minimum_safe_prefixes(string[] @required, string[] forbidden) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_safe_prefixes(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![String::from(\"ape\"), String::from(\"bar\")]) returns 3.\nfn minimum_safe_prefixes(required: Vec<String>, forbidden: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_safe_prefixes([\"api\", \"app\", \"bat\"], [\"ape\", \"bar\"]) returns 3.\nfunction minimum_safe_prefixes(required, forbidden) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_safe_prefixes([\"api\", \"app\", \"bat\"], [\"ape\", \"bar\"]) returns 3.\nfunction minimum_safe_prefixes(required: string[], forbidden: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "api",
+          "app",
+          "bat"
+        ],
+        [
+          "ape",
+          "bar"
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_safe_prefixes(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<std::string>{\"ape\", \"bar\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_safe_prefixes([]string{\"api\", \"app\", \"bat\"}, []string{\"ape\", \"bar\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_safe_prefixes(new String[]{\"api\", \"app\", \"bat\"}, new String[]{\"ape\", \"bar\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_safe_prefixes(new string[]{\"api\", \"app\", \"bat\"}, new string[]{\"ape\", \"bar\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_safe_prefixes(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![String::from(\"ape\"), String::from(\"bar\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Put required and forbidden strings into the same prefix structure.",
+    "Ask what can be concluded when a whole prefix subtree contains required strings but no forbidden string.",
+    "A required terminal with a forbidden descendant cannot be safely covered by any prefix."
+  ],
+  "followups": [
+    "How would you reconstruct one minimum prefix set?",
+    "What changes if selected prefixes have different costs?",
+    "How could the trie be compressed when long single-child paths dominate?"
+  ]
+}

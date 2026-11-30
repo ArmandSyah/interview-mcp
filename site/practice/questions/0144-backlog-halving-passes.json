@@ -1,0 +1,94 @@
+{
+  "id": "0144-backlog-halving-passes",
+  "title": "Backlog Halving Passes",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "greedy",
+    "array",
+    "heap-priority-queue",
+    "max-heap",
+    "greedy-reduction"
+  ],
+  "description": "Each entry in `backlogs` gives the number of items in one bucket. A cleanup pass chooses one bucket and halves its item count, rounding up to the next integer when necessary. You can choose the same bucket again. Return the smallest total number of remaining items after at most `passes` passes. With no buckets, return 0. With no passes, return the starting total.",
+  "constraints": [
+    "0 <= len(backlogs) <= 100000",
+    "1 <= backlogs[i] <= 1000000000",
+    "0 <= passes <= 100000",
+    "A pass may be skipped when it would not reduce any bucket."
+  ],
+  "examples": [
+    {
+      "input": "backlogs=[10, 20, 7], passes=3",
+      "output": "17",
+      "explanation": "Halving 20, then the two buckets of size 10, leaves 7+5+5=17 items."
+    }
+  ],
+  "entrypoint": "min_remaining_backlog",
+  "params": [
+    {
+      "name": "backlogs",
+      "type": "list[int]"
+    },
+    {
+      "name": "passes",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_remaining_backlog(backlogs: list[int], passes: int) -> int:\n    'min_remaining_backlog([10, 20, 7], 3) returns 17.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_remaining_backlog(std::vector<long long>{10, 20, 7}, 3) returns 17.\nlong long min_remaining_backlog(std::vector<long long> backlogs, long long passes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_remaining_backlog([]int{10, 20, 7}, 3) returns 17.\nfunc min_remaining_backlog(backlogs []int, passes int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_remaining_backlog(new long[]{10L, 20L, 7L}, 3L) returns 17.\n    public static long min_remaining_backlog(long[] backlogs, long passes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_remaining_backlog(new long[]{10L, 20L, 7L}, 3L) returns 17.\n    public static long min_remaining_backlog(long[] backlogs, long passes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_remaining_backlog(vec![10, 20, 7], 3) returns 17.\nfn min_remaining_backlog(backlogs: Vec<i64>, passes: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_remaining_backlog([10, 20, 7], 3) returns 17.\nfunction min_remaining_backlog(backlogs, passes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_remaining_backlog([10, 20, 7], 3) returns 17.\nfunction min_remaining_backlog(backlogs: number[], passes: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          7
+        ],
+        3
+      ],
+      "expected": 17
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_remaining_backlog(std::vector<long long>{10, 20, 7}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_remaining_backlog([]int{10, 20, 7}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_remaining_backlog(new long[]{10L, 20L, 7L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_remaining_backlog(new long[]{10L, 20L, 7L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_remaining_backlog(vec![10, 20, 7], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Look at how much total backlog disappears when one bucket is halved.",
+    "The bucket with the largest current size gives a reduction no smaller than any smaller bucket.",
+    "After reducing a bucket, it may still need to be considered again against the other buckets."
+  ],
+  "followups": [
+    "How would the approach change if a pass reduced a bucket by a fixed amount instead of halving it?",
+    "What if each bucket had a different cleanup cost?",
+    "How would you report the sequence of bucket indices chosen with deterministic tie-breaking?"
+  ]
+}

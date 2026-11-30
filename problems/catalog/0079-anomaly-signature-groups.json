@@ -1,0 +1,170 @@
+{
+  "canonical_solution_md": "Convert each label into a canonical signature that depends only on letter counts, not on letter order. Count how many times each signature appears across the full input. Then scan the labels again and replace each label with the count associated with its signature. A fixed-size frequency tuple gives linear work in total characters for lowercase English labels; sorting each label is also possible but adds a per-label logarithmic factor.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "listen",
+            "silent",
+            "enlist",
+            "google",
+            "gogole",
+            "abc"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          3,
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            "ab",
+            "ba",
+            "abc",
+            "cab",
+            "bca",
+            "zz"
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          3,
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "abb",
+            "bab",
+            "bba",
+            "ab"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "z"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "aaaa",
+            "aa",
+            "aaaa",
+            "a"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          2,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Returning grouped labels instead of one size per original label.",
+    "Using the raw string as the key, which separates anagrams.",
+    "Losing duplicate labels when building a set.",
+    "Sorting the final output even though the prompt requires input order."
+  ],
+  "id": "0079-anomaly-signature-groups",
+  "fallback_hints": [
+    "The original order of letters should not affect the grouping key.",
+    "Count all groups before producing the aligned output list.",
+    "For lowercase English letters, a fixed set of character counts can represent a signature."
+  ],
+  "tags": [
+    "hash-table",
+    "string",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you support arbitrary Unicode characters instead of lowercase English letters?",
+    "What changes if labels arrive as a stream and queries ask for the current group size?",
+    "How would you return one representative label for each signature?"
+  ],
+  "title": "Anomaly Signature Groups",
+  "starter_code": {
+    "python": "def signature_group_sizes(labels: list[str]) -> list[int]:\n    \"signature_group_sizes(['listen', 'silent', 'enlist', 'google', 'gogole', 'abc']) returns [3, 3, 3, 2, 2, 1].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=[\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"abc\"]",
+      "output": "[3,3,3,2,2,1]",
+      "explanation": "The first three labels share one signature, google and gogole share another, and abc is alone."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-signature",
+    "group-counts"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "1 <= len(label) <= 100 for every label",
+    "Labels contain lowercase English letters only",
+    "The output order must match the original input order"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair of labels",
+      "complexity": "O(n^2 * word length)",
+      "description": "Detects equivalent labels but repeats the same signature comparison many times."
+    },
+    {
+      "name": "Sort each label",
+      "complexity": "O(total characters * log max label length)",
+      "description": "Correct and often acceptable, but less direct than fixed letter-count signatures under the stated alphabet."
+    }
+  ],
+  "description_md": "The list `labels` contains lowercase incident labels. Two labels share a signature if each letter occurs equally often in both labels. The order of their letters does not matter.\n\nFor each label, count all entries in `labels` with its signature, including itself and identical copies. Return the counts in input order. An empty list gives `[]`."
+}

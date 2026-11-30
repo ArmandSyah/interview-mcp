@@ -1,0 +1,231 @@
+{
+  "canonical_solution_md": "Each directed link creates two possible moves: following the original direction has cost zero, while moving the opposite way has cost one. The task becomes a shortest-path problem with only zero and one edge weights. Use a deque-based traversal that processes zero-cost improvements before one-cost improvements. Whenever a smaller reversal count is found for a neighbor, place it at the front for cost zero or the back for cost one. Nodes that never receive a finite distance are outside the weak component of the start node and become -1. The running time is linear in nodes plus links, and the graph storage is linear in links.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          1,
+          [],
+          0
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          -1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using plain BFS and treating original and mirrored moves as equal cost.",
+    "Assuming every node is reachable after reversals, even across disconnected components.",
+    "Building only the original directed adjacency and missing mirrored moves."
+  ],
+  "id": "0069-mirror-link-reversals",
+  "fallback_hints": [
+    "Think of each directed link as offering two traversal choices with different costs.",
+    "Because every move cost is either zero or one, a full priority queue is more than you need.",
+    "Track the best reversal count per node and process zero-cost moves before cost-one moves."
+  ],
+  "tags": [
+    "graph",
+    "deque",
+    "shortest-path"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if reversing different links had different positive costs?",
+    "How would you recover one path with the minimum number of reversals?",
+    "How would you answer the query for many different start nodes?"
+  ],
+  "title": "Mirror Link Reversals",
+  "starter_code": {
+    "python": "def min_link_reversals(node_count: int, links: list[list[int]], start: int) -> list[int]:\n    'min_link_reversals(5, [[0, 1], [2, 1], [2, 3], [4, 3]], 0) returns [0, 0, 1, 1, 2].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "node_count=5, links=[[0,1],[2,1],[2,3],[4,3]], start=0",
+      "output": "[0, 0, 1, 1, 2]",
+      "explanation": "Node 2 needs one mirrored use of 2->1. Node 4 needs one more mirrored use of 4->3 after reaching node 3."
+    }
+  ],
+  "pattern_tags": [
+    "zero-one-bfs",
+    "edge-reversal-costs",
+    "shortest-path"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= node_count <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link is [u, v] with 0 <= u, v < node_count and u != v.",
+    "0 <= start < node_count",
+    "Multiple links between the same ordered pair may appear."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Run BFS on the original graph only",
+      "complexity": "Incorrect",
+      "description": "Misses nodes that are reachable by paying reversal costs."
+    },
+    {
+      "name": "Use Dijkstra with a binary heap",
+      "complexity": "O((n + m) log n)",
+      "description": "Correct but heavier than necessary because edge weights are only zero or one."
+    }
+  ],
+  "description_md": "Services have IDs from `0` through `node_count - 1`. Each entry `[u, v]` in `links` allows a step from `u` to `v` at no cost. A step in the reverse direction costs one reversal.\n\nReturn one count per service, in ID order. For each destination, count the fewest reversals on any route from `start`. Compute each route independently. Use `0` for `start` and `-1` for an unreachable service."
+}

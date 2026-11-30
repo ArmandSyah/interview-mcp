@@ -1,0 +1,194 @@
+{
+  "canonical_solution_md": "Count every label outside the chosen window. A window is repairable exactly when no outside count exceeds its target, because the positions inside can supply all remaining deficits and the target totals equal the record length.\n\nStart with the whole record counted outside an empty window. Extend the right boundary and remove that label from the outside counts. Whenever all outside counts satisfy their targets, move the left boundary rightward while preserving feasibility and record the shortest feasible length. If the initial outside counts already match the target limits, the empty window is optimal.\n\nA maintained count of labels currently above target avoids rescanning the entire map. The resulting complexity is linear in the record length plus the number of allowed labels, with linear map storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "B",
+            "C",
+            "A",
+            "B"
+          ],
+          {
+            "A": 2,
+            "B": 2,
+            "C": 2
+          }
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            "A",
+            "B",
+            "C"
+          ],
+          {
+            "A": 1,
+            "B": 1,
+            "C": 1
+          }
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          {
+            "A": 1,
+            "B": 3
+          }
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "A",
+            "B",
+            "A",
+            "C",
+            "B",
+            "A"
+          ],
+          {
+            "A": 2,
+            "B": 2,
+            "C": 2
+          }
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          {
+            "A": 1,
+            "B": 1,
+            "C": 4
+          }
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "X"
+          ],
+          {
+            "X": 1
+          }
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "X",
+            "X",
+            "Y",
+            "Y"
+          ],
+          {
+            "X": 0,
+            "Y": 4
+          }
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "A",
+            "B",
+            "C",
+            "A",
+            "B",
+            "C",
+            "A"
+          ],
+          {
+            "A": 1,
+            "B": 3,
+            "C": 3
+          }
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Requiring the window itself to contain exactly the target multiset",
+    "Forgetting that a valid empty window gives an answer of zero",
+    "Rescanning every target key after each boundary movement",
+    "Using a set instead of counts when a label has multiple excess occurrences"
+  ],
+  "id": "0357-minimum-label-repair",
+  "fallback_hints": [
+    "Focus on what must remain unchanged outside the chosen window.",
+    "The window is sufficient when every outside label count is no larger than its target count.",
+    "Track how many labels still exceed their targets so feasibility can be updated in constant time per boundary move."
+  ],
+  "tags": [
+    "sliding-window",
+    "hash-map",
+    "frequency-counting"
+  ],
+  "follow_up_questions": [
+    "How would weighted relabeling costs change the problem?",
+    "How could all minimum-length repair windows be reported?",
+    "What changes if only a restricted label-to-label conversion graph is allowed?"
+  ],
+  "title": "Minimum Label Repair Window",
+  "starter_code": {
+    "python": "def minimum_label_repair_window(labels: list[str], target_counts: dict[str, int]) -> int:\n    \"minimum_label_repair_window(['A', 'A', 'B', 'C', 'A', 'B'], {'A': 2, 'B': 2, 'C': 2}) returns 1.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=['A', 'A', 'B', 'C', 'A', 'B'], target_counts={'A': 2, 'B': 2, 'C': 2}",
+      "output": "1",
+      "explanation": "Change one of the three A labels to C. Each label then occurs twice."
+    }
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "outside-counts",
+    "quota-repair"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= labels.length <= 200000",
+    "1 <= target_counts.size <= 200000 and every target count is a nonnegative integer",
+    "Every label in labels is a key in target_counts, and the target counts sum to labels.length",
+    "Labels are case-sensitive strings with length between 1 and 30"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Recount outside each window",
+      "complexity": "Cubic time",
+      "description": "Try every window and recount outside labels, which can require cubic time."
+    },
+    {
+      "name": "Try every pair of boundaries",
+      "complexity": "Quadratically many windows",
+      "description": "Build prefix counts and test every pair of boundaries, which still requires quadratic candidate windows."
+    }
+  ],
+  "description_md": "The list `labels` gives the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position. Return the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0."
+}

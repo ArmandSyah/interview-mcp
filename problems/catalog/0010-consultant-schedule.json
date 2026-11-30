@@ -1,0 +1,112 @@
+{
+  "canonical_solution_md": "For each prefix, track the best total achievable after considering that prefix. The choice at a project is either skipping it and keeping the prior best, or taking it and adding its fee to the best total before the adjacent project. The larger of those choices becomes the new prefix best. Only the two most recent prefix values are needed.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            2,
+            8,
+            4
+          ]
+        ],
+        "expected": 14
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            2,
+            7,
+            9,
+            3,
+            1
+          ]
+        ],
+        "expected": 12
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            10
+          ]
+        ],
+        "expected": 20
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Choosing every locally larger project greedily.",
+    "Forgetting empty and one-project base cases."
+  ],
+  "id": "0010-consultant-schedule",
+  "fallback_hints": [
+    "A locally large fee can block a better later combination.",
+    "Think about the best total after considering the first few projects.",
+    "At each project, compare skipping it with taking it plus the best compatible earlier total."
+  ],
+  "tags": [
+    "array",
+    "dynamic-programming"
+  ],
+  "follow_up_questions": [
+    "How would you recover which projects were selected?",
+    "What if accepting a project blocks the next two projects?",
+    "What if fees can be negative?"
+  ],
+  "title": "Consultant Schedule",
+  "starter_code": {
+    "python": "def max_consulting_fee(fees: list[int]) -> int:\n    'max_consulting_fee([6, 2, 8, 4]) returns 14.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "fees=[6, 2, 8, 4]",
+      "output": "14",
+      "explanation": "Taking projects with fees 6 and 8 gives the best total."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-dp",
+    "non-adjacent-choice"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(fees) <= 100000",
+    "Project fees are non-negative integers."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Plain recursion",
+      "complexity": "Exponential",
+      "description": "Branches on every project without remembering repeated prefix results."
+    }
+  ],
+  "description_md": "The list `fees` gives the project fees in schedule order. You can accept any set of projects, provided no two occupy consecutive positions. Return the largest total fee you can earn. If there are no projects, return 0."
+}

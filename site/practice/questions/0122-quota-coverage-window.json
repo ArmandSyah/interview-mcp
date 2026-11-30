@@ -1,0 +1,99 @@
+{
+  "id": "0122-quota-coverage-window",
+  "title": "Quota Coverage Window",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "hash-map",
+    "variable-window",
+    "frequency-counts",
+    "minimum-window"
+  ],
+  "description": "The list `events` gives labels in time order. For each key in `quota`, its value gives the minimum number of occurrences of that label. Choose a consecutive sequence of events that meets every minimum. Other labels may occur in the sequence and count toward its length. Return the shortest qualifying length. Return `0` for an empty quota, or `-1` if no sequence qualifies.",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "0 <= len(quota) <= 100000",
+    "Quota values are positive integers.",
+    "Event labels and quota keys are non-empty strings."
+  ],
+  "examples": [
+    {
+      "input": "events=[\"a\",\"b\",\"a\",\"c\",\"b\",\"a\"], quota={\"a\":2,\"b\":1}",
+      "output": "3",
+      "explanation": "The first three labels contain two copies of a and one of b. A shorter window cannot contain all three required occurrences."
+    }
+  ],
+  "entrypoint": "shortest_quota_window",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[str]"
+    },
+    {
+      "name": "quota",
+      "type": "dict[str, int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_quota_window(events: list[str], quota: dict[str, int]) -> int:\n    \"shortest_quota_window(['a', 'b', 'a', 'c', 'b', 'a'], {'a': 2, 'b': 1}) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <map>\n\n// shortest_quota_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, std::map<std::string, long long>{{\"a\", 2}, {\"b\", 1}}) returns 3.\nlong long shortest_quota_window(std::vector<std::string> events, std::map<std::string, long long> quota) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_quota_window([]string{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, map[string]int{\"a\": 2, \"b\": 1}) returns 3.\nfunc shortest_quota_window(events []string, quota map[string]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_quota_window(new String[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, java.util.Map.ofEntries(java.util.Map.entry(\"a\", 2L), java.util.Map.entry(\"b\", 1L))) returns 3.\n    public static long shortest_quota_window(String[] events, java.util.Map<String, Long> quota) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_quota_window(new string[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, new System.Collections.Generic.Dictionary<string, long>{{\"a\", 2L}, {\"b\", 1L}}) returns 3.\n    public static long shortest_quota_window(string[] events, System.Collections.Generic.Dictionary<string, long> quota) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_quota_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"b\"), String::from(\"a\")], vec![(String::from(\"a\"), 2), (String::from(\"b\"), 1)].into_iter().collect::<std::collections::HashMap<String, i64>>()) returns 3.\nfn shortest_quota_window(events: Vec<String>, quota: std::collections::HashMap<String, i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_quota_window([\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"], {\"a\": 2, \"b\": 1}) returns 3.\nfunction shortest_quota_window(events, quota) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_quota_window([\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"], {\"a\": 2, \"b\": 1}) returns 3.\nfunction shortest_quota_window(events: string[], quota: Record<string, number>): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a",
+          "c",
+          "b",
+          "a"
+        ],
+        {
+          "a": 2,
+          "b": 1
+        }
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_quota_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, std::map<std::string, long long>{{\"a\", 2}, {\"b\", 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_quota_window([]string{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, map[string]int{\"a\": 2, \"b\": 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_quota_window(new String[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, java.util.Map.ofEntries(java.util.Map.entry(\"a\", 2L), java.util.Map.entry(\"b\", 1L))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_quota_window(new string[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"a\"}, new System.Collections.Generic.Dictionary<string, long>{{\"a\", 2L}, {\"b\", 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_quota_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"b\"), String::from(\"a\")], vec![(String::from(\"a\"), 2), (String::from(\"b\"), 1)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only labels present in the quota map can affect whether a window is valid.",
+    "A label becomes satisfied at the moment its window count reaches its quota.",
+    "Once every label is satisfied, move the left edge until the next removal would break a quota."
+  ],
+  "followups": [
+    "How would the answer change if the window needed exact counts rather than minimum counts?",
+    "How would you support many quota queries over the same event stream?",
+    "What state would you expose to explain why no satisfying window exists?"
+  ]
+}

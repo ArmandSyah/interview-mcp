@@ -1,0 +1,170 @@
+{
+  "canonical_solution_md": "Minimizing the remaining penalty is equivalent to maximizing the penalty saved by on-time tasks. Sort tasks by deadline and insert each penalty into a min-priority queue representing the tasks currently chosen for completion. After processing a task with deadline d, at most d chosen tasks can finish on time, so remove the smallest saved penalty whenever the chosen set exceeds that size. The heap then contains the maximum-value feasible subset for every processed prefix. Subtract its final sum from the total penalty. The runtime is dominated by sorting and heap operations.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            5,
+            2,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            0,
+            1
+          ],
+          [
+            10,
+            3
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            4,
+            7,
+            6
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2
+          ],
+          [
+            2,
+            100,
+            3
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3
+          ],
+          [
+            8,
+            1,
+            7,
+            4
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            6,
+            7
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Scheduling only by largest penalty without respecting early deadlines.",
+    "Removing the largest penalty when a deadline prefix becomes infeasible.",
+    "Assuming deadlines are consecutive or bounded by the number of tasks."
+  ],
+  "id": "0292-deadline-penalty-recovery",
+  "fallback_hints": [
+    "Reframe the objective as maximizing the penalty avoided by tasks completed on time.",
+    "After all tasks up to deadline d are considered, no more than d of them may remain selected.",
+    "When the selected set becomes too large, discard the selected task with the smallest penalty."
+  ],
+  "tags": [
+    "heap",
+    "sorting",
+    "greedy",
+    "scheduling"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct which tasks are completed?",
+    "Why is removing the smallest selected penalty a valid exchange?",
+    "What changes if tasks have different processing durations?"
+  ],
+  "title": "Deadline Penalty Recovery",
+  "starter_code": {
+    "python": "def min_unavoidable_penalty(deadlines: list[int], penalties: list[int]) -> int:\n    'min_unavoidable_penalty([1, 1, 2], [5, 2, 4]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "deadlines=[1, 1, 2], penalties=[5, 2, 4]",
+      "output": "2",
+      "explanation": "Complete the penalty-5 task on day 1 and the penalty-4 task on day 2. Only penalty 2 remains."
+    }
+  ],
+  "pattern_tags": [
+    "deadline-sweep",
+    "min-heap",
+    "keep-best-feasible-set"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(deadlines) = len(penalties) <= 200000",
+    "0 <= deadlines[i] <= 1000000000",
+    "0 <= penalties[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all task subsets",
+      "complexity": "O(2^n * n log n)",
+      "description": "Checks schedulability for every subset and is infeasible beyond tiny inputs."
+    }
+  ],
+  "description_md": "Each task `i` takes one day. You pay `penalties[i]` if the task finishes after day `deadlines[i]` or you skip it. Days start at 1. You may complete at most one task per day, in any order. Return the lowest total penalty. A deadline of 0 always incurs its penalty, and an empty queue costs `0`."
+}

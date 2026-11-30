@@ -1,0 +1,140 @@
+{
+  "canonical_solution_md": "Two masks differ by exactly one bit when their exclusive-or value has a single set bit. Process records in a stable order and keep counts of masks already seen. For the current mask, each bit position identifies one compatible neighbor mask produced by toggling that bit. Add the number of previously seen records with those neighbor masks, then record the current mask. This counts each unordered pair once, handles duplicates naturally, and runs in time proportional to the number of masks times the bit width.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            4
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            7,
+            5
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            8,
+            0,
+            9,
+            1
+          ],
+          4
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting equal masks as compatible even though they differ in zero bits.",
+    "Double-counting pairs by considering both directions after all frequencies are known.",
+    "Assuming the answer fits in a 32-bit integer."
+  ],
+  "id": "0084-one-toggle-mask-pairs",
+  "fallback_hints": [
+    "Masks that differ by exactly one bit are connected by toggling a single position.",
+    "Count earlier masks rather than comparing the current record with every previous record.",
+    "Each bit position gives one candidate neighbor mask for the current record."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "bit-manipulation"
+  ],
+  "follow_up_questions": [
+    "How would the method change if pairs could differ in at most two bits?",
+    "How would you support a stream of insertions and deletions?",
+    "What trade-offs change when bits can be as large as 60?"
+  ],
+  "title": "One-Toggle Mask Pairs",
+  "starter_code": {
+    "python": "def count_one_toggle_pairs(masks: list[int], bits: int) -> int:\n    'count_one_toggle_pairs([0, 1, 2, 3], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "masks=[0,1,2,3], bits=2",
+      "output": "4",
+      "explanation": "The compatible pairs are (0,1), (0,2), (1,3), and (2,3)."
+    }
+  ],
+  "pattern_tags": [
+    "xor-neighbor-count",
+    "frequency-map"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "1 <= bits <= 20",
+    "0 <= masks[i] < 2**bits",
+    "Pairs are counted by index, so equal mask values at different positions are distinct records."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair",
+      "complexity": "O(n^2)",
+      "description": "Simple but too slow for large audit logs."
+    },
+    {
+      "name": "Group only by popcount",
+      "complexity": "Incorrect",
+      "description": "Masks with adjacent popcounts do not necessarily differ by exactly one bit."
+    }
+  ],
+  "description_md": "Each value in `masks` stores a record with `bits` binary positions, including leading zeros. Two records qualify as a pair if their masks differ in exactly one position.\n\nReturn the number of index pairs `i < j` that qualify. Identical masks never form a qualifying pair with each other. Separate occurrences can each pair with a third record. If fewer than two records exist, return `0`."
+}

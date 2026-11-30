@@ -1,0 +1,210 @@
+{
+  "canonical_solution_md": "Sort both lists. For a proposed nonnegative gap, scan requests from smallest to largest and advance through capacities until the first one meeting the current request plus the gap is found. Match those two and continue; using the earliest feasible capacity preserves every larger capacity for later requests, so this greedy scan forms the maximum possible number of pairs at that gap. Feasibility is monotonic as the proposed gap decreases, which permits binary search over the answer range. First test gap zero to detect the impossible case. Sorting dominates the preprocessing, and every feasibility check is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            10
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            5,
+            6
+          ],
+          [
+            7,
+            8,
+            10
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          [
+            4
+          ],
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            10
+          ],
+          [
+            5,
+            20
+          ],
+          1
+        ],
+        "expected": 19
+      },
+      {
+        "input": [
+          [
+            4,
+            8,
+            12
+          ],
+          [
+            10,
+            13
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            3,
+            6,
+            9
+          ],
+          [
+            4,
+            10,
+            20
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            5,
+            5
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0,
+            100,
+            101
+          ],
+          [
+            50,
+            150,
+            151
+          ],
+          2
+        ],
+        "expected": 51
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            4
+          ],
+          [
+            12,
+            5,
+            9
+          ],
+          3
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Maximizing the average gap instead of the minimum chosen gap.",
+    "Reusing one capacity for multiple requests during the feasibility scan.",
+    "Returning zero when the required number of pairs cannot satisfy even nonnegative gaps."
+  ],
+  "id": "0335-guaranteed-upgrade-gap",
+  "fallback_hints": [
+    "Ask whether a chosen guaranteed gap can support at least the requested number of pairs.",
+    "After sorting, match a request with the earliest capacity that meets the proposed gap.",
+    "The feasibility result changes monotonically as the proposed gap increases."
+  ],
+  "tags": [
+    "binary-search",
+    "greedy",
+    "two-pointers",
+    "matching"
+  ],
+  "follow_up_questions": [
+    "How could the method also return one optimal set of index pairs?",
+    "What changes if each request has a minimum acceptable gap of its own?",
+    "Can repeated feasibility scans be reduced when values come from a small bounded domain?"
+  ],
+  "title": "Guaranteed Upgrade Gap",
+  "starter_code": {
+    "python": "def maximum_guaranteed_upgrade_gap(requirements: list[int], capacities: list[int], pair_count: int) -> int:\n    'maximum_guaranteed_upgrade_gap([2, 5, 6], [7, 8, 10], 3) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "requirements=[2,5,6], capacities=[7,8,10], pair_count=3",
+      "output": "3",
+      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4, so the guaranteed gap is 3."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search",
+    "monotonic-feasibility",
+    "sorted-greedy-matching"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(requirements), len(capacities) <= 200000",
+    "1 <= pair_count <= min(len(requirements), len(capacities))",
+    "0 <= requirements[i], capacities[i] <= 1000000000",
+    "The input lists need not be sorted and may contain duplicates."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all pair selections",
+      "complexity": "Exponential time",
+      "description": "Explores matchings directly instead of searching the monotonic guaranteed-gap threshold."
+    }
+  ],
+  "description_md": "Each entry in `requirements` gives a requested level, and each entry in `capacities` gives an available level. Pair a request with a capacity at least as large as that request. Each entry can appear in at most one pair, including entries with equal values. A pair's gap equals its capacity minus its requirement. Choose exactly `pair_count` pairs and return the largest achievable minimum gap. If too few valid pairs exist, return `-1`."
+}

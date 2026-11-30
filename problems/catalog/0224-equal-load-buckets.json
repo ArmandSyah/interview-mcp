@@ -1,0 +1,179 @@
+{
+  "canonical_solution_md": "Start with quick rejection checks: the total load must divide evenly by k, and no single workload may exceed the target bucket load. Sorting workloads from largest to smallest exposes impossible branches early. Backtracking then places each workload into one bucket whose current total can still stay within the target. Because buckets are unlabeled, two buckets with the same current total are symmetric, so trying both creates duplicate search states and can be skipped. The search is exponential in the worst case but the constraints are chosen so these pruning rules make it interview-feasible.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            1,
+            6,
+            2,
+            4,
+            4
+          ],
+          3
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            1,
+            2
+          ],
+          3
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3,
+            3,
+            5,
+            6,
+            7
+          ],
+          5
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            10
+          ],
+          1
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            2,
+            1,
+            4,
+            5,
+            6
+          ],
+          3
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            3,
+            3
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            3,
+            3
+          ],
+          4
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": false
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating buckets as labeled and exploring many equivalent assignments.",
+    "Starting with small workloads, which delays failure on oversized items.",
+    "Forgetting to reject totals that are not divisible by k."
+  ],
+  "id": "0224-equal-load-buckets",
+  "fallback_hints": [
+    "All buckets must share one target sum, so check divisibility before searching.",
+    "Place larger workloads earlier so impossible assignments fail quickly.",
+    "Buckets with the same current total are interchangeable; exploring both is duplicate work."
+  ],
+  "tags": [
+    "array",
+    "backtracking",
+    "bitmask"
+  ],
+  "follow_up_questions": [
+    "How would a bitmask dynamic-programming approach compare for n up to 16?",
+    "How would the answer change if buckets had different target capacities?",
+    "What additional pruning helps when many loads have the same value?"
+  ],
+  "title": "Equal Load Buckets",
+  "starter_code": {
+    "python": "def can_split_equal_load_buckets(loads: list[int], k: int) -> bool:\n    'can_split_equal_load_buckets([7, 1, 6, 2, 4, 4], 3) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "loads=[7, 1, 6, 2, 4, 4], k=3",
+      "output": "True",
+      "explanation": "Each bucket needs load 8. Group the loads as [7, 1], [6, 2], and [4, 4]."
+    }
+  ],
+  "pattern_tags": [
+    "backtracking",
+    "partitioning",
+    "duplicate-state-pruning"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(loads) <= 16",
+    "1 <= k <= len(loads)",
+    "1 <= loads[i] <= 100000",
+    "The total load fits in a 32-bit signed integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every bucket assignment without symmetry pruning",
+      "complexity": "O(k^n)",
+      "description": "Correct in principle but repeats equivalent states for unlabeled buckets."
+    }
+  ],
+  "description_md": "Each entry in `loads` gives the positive load of one workload. Assign every workload to exactly one of `k` buckets. Equal loads in separate entries represent separate workloads.\n\nReturn `True` if all buckets can have the same total load. Otherwise, return `False`. Bucket order does not affect the answer."
+}

@@ -1,0 +1,295 @@
+{
+  "canonical_solution_md": "Use a trie whose nodes store active pass multiplicity and whose terminal nodes also store active word multiplicity. An insertion increments the pass total along its path and the terminal total at the end. A removal decrements the same values; optional cleanup does not affect correctness. For a query, follow the word from the root and choose the first node whose pass total is one. If the path never reaches that total, the empty string is the answer. The work is linear in the total number of characters across all operations.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "add",
+              "dog"
+            ],
+            [
+              "unique",
+              "dog"
+            ]
+          ]
+        ],
+        "expected": [
+          "d"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "app"
+            ],
+            [
+              "add",
+              "apple"
+            ],
+            [
+              "unique",
+              "app"
+            ],
+            [
+              "unique",
+              "apple"
+            ],
+            [
+              "remove",
+              "app"
+            ],
+            [
+              "unique",
+              "apple"
+            ]
+          ]
+        ],
+        "expected": [
+          "",
+          "appl",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "cat"
+            ],
+            [
+              "add",
+              "cat"
+            ],
+            [
+              "unique",
+              "cat"
+            ],
+            [
+              "remove",
+              "cat"
+            ],
+            [
+              "unique",
+              "cat"
+            ]
+          ]
+        ],
+        "expected": [
+          "",
+          "c"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "car"
+            ],
+            [
+              "add",
+              "cat"
+            ],
+            [
+              "add",
+              "dog"
+            ],
+            [
+              "unique",
+              "car"
+            ],
+            [
+              "unique",
+              "cat"
+            ],
+            [
+              "unique",
+              "dog"
+            ]
+          ]
+        ],
+        "expected": [
+          "car",
+          "cat",
+          "d"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "a"
+            ],
+            [
+              "add",
+              "ab"
+            ],
+            [
+              "remove",
+              "ab"
+            ],
+            [
+              "unique",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "same"
+            ],
+            [
+              "unique",
+              "same"
+            ],
+            [
+              "remove",
+              "same"
+            ],
+            [
+              "add",
+              "same"
+            ],
+            [
+              "unique",
+              "same"
+            ]
+          ]
+        ],
+        "expected": [
+          "s",
+          "s"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "a"
+            ],
+            [
+              "add",
+              "ab"
+            ],
+            [
+              "unique",
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "add",
+              "aa"
+            ],
+            [
+              "add",
+              "aa"
+            ],
+            [
+              "add",
+              "ab"
+            ],
+            [
+              "unique",
+              "aa"
+            ],
+            [
+              "remove",
+              "aa"
+            ],
+            [
+              "unique",
+              "aa"
+            ],
+            [
+              "remove",
+              "ab"
+            ],
+            [
+              "unique",
+              "aa"
+            ]
+          ]
+        ],
+        "expected": [
+          "",
+          "aa",
+          "a"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a set and losing duplicate multiplicity.",
+    "Checking only terminal counts when uniqueness depends on every word below a prefix.",
+    "Failing to decrement pass counts during removal."
+  ],
+  "id": "0314-live-prefix-ownership",
+  "fallback_hints": [
+    "The relevant quantity at a prefix is active occurrence multiplicity, not the number of distinct spellings.",
+    "Store a count on every visited trie node so additions and removals affect the same path.",
+    "During a query, the first path node with one active passage identifies the shortest owned prefix."
+  ],
+  "tags": [
+    "trie",
+    "data-structure",
+    "online-queries"
+  ],
+  "follow_up_questions": [
+    "Why is an end count still useful when pass counts answer the query?",
+    "What cleanup policy would reclaim nodes without breaking duplicate removals?",
+    "How would case-insensitive ownership change normalization and storage?"
+  ],
+  "title": "Live Prefix Ownership",
+  "starter_code": {
+    "python": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.pass_count = 0\n        self.end_count = 0\n\ndef live_prefix_ownership(operations: list[list[str]]) -> list[str]:\n    \"live_prefix_ownership([['add', 'app'], ['add', 'apple'], ['unique', 'app'], ['unique', 'apple'], ['remove', 'app'], ['unique', 'apple']]) returns ['', 'appl', 'a'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[[\"add\",\"app\"],[\"add\",\"apple\"],[\"unique\",\"app\"],[\"unique\",\"apple\"],[\"remove\",\"app\"],[\"unique\",\"apple\"]]",
+      "output": "[\"\",\"appl\",\"a\"]",
+      "explanation": "While both words are active, app has no unique prefix. The prefix appl identifies apple. After removal of app, the prefix a suffices."
+    }
+  ],
+  "pattern_tags": [
+    "trie",
+    "dynamic-multiset",
+    "shortest-unique-prefix"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(operations) <= 100000",
+    "Each word has length from 1 through 30 and contains only lowercase English letters",
+    "Every remove operation names a word with positive active multiplicity",
+    "Every unique operation names a word with positive active multiplicity"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Rescan all active words per query",
+      "complexity": "O(q * a * L) time",
+      "description": "Tests every prefix against every active occurrence for each query."
+    }
+  ],
+  "description_md": "Start with an empty collection of words and process `operations` in order. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence. The pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`."
+}

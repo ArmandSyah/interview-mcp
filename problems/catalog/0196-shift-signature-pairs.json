@@ -1,0 +1,143 @@
+{
+  "canonical_solution_md": "Convert each label into a signature made from its length and the cyclic offset between every adjacent character. Compatible labels have exactly the same signature, including the single-character case where the offset list is empty but the length still matters. Maintain a frequency table of signatures already seen; each new label contributes as many pairs as the current count of its signature, then the count increases. This proves correctness because every valid pair is counted exactly when its later index is processed. The runtime is linear in total characters, and the extra space is proportional to the number of distinct signatures.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "az",
+            "ba",
+            "yx",
+            "mn"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "abc",
+            "bcd",
+            "ace",
+            "xyz",
+            "aaa"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "z",
+            "ab"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "ab",
+            "bc",
+            "cd",
+            "az",
+            "ba",
+            "za"
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            "aa",
+            "bb",
+            "cc",
+            "ab"
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "abc",
+            "abd",
+            "abe"
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "abc",
+            "abc",
+            "bcd"
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Comparing only sorted characters, which loses order and shift information.",
+    "Treating single-character labels with different letters as incompatible.",
+    "Forgetting cyclic wraparound between z and a."
+  ],
+  "id": "0196-shift-signature-pairs",
+  "fallback_hints": [
+    "Absolute letters are less important than how the label moves from one character to the next.",
+    "Use a canonical signature that keeps length separate from adjacent cyclic offsets.",
+    "A frequency table lets each new label add the number of compatible earlier labels."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the signature change for a larger alphabet?",
+    "How would you emit the actual groups instead of only the pair count?",
+    "What storage trade-offs appear when labels are extremely long but few signatures repeat?"
+  ],
+  "title": "Shift Signature Pairs",
+  "starter_code": {
+    "python": "def count_shift_signature_pairs(labels: list[str]) -> int:\n    \"count_shift_signature_pairs(['az', 'ba', 'yx', 'mn']) returns 3.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=[\"az\", \"ba\", \"yx\", \"mn\"]",
+      "output": "3",
+      "explanation": "\"az\", \"ba\", and \"yx\" share the same one-step backward signature, giving three pairs."
+    }
+  ],
+  "pattern_tags": [
+    "hashing",
+    "canonical-signature",
+    "pair-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "Each label contains only lowercase English letters.",
+    "The total number of characters across all labels is at most 200000.",
+    "Pairs are unordered and use distinct indices."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair",
+      "complexity": "O(n^2 * L)",
+      "description": "Checks compatibility pairwise and repeats the same signature work many times."
+    }
+  ],
+  "description_md": "Each string in `labels` gives one lowercase event label. Two labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths. Return the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries."
+}

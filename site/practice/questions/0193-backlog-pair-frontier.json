@@ -1,0 +1,121 @@
+{
+  "id": "0193-backlog-pair-frontier",
+  "title": "Backlog Pair Frontier",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "heap",
+    "priority-queue",
+    "heap-frontier",
+    "sorted-arrays",
+    "k-best-pairs"
+  ],
+  "description": "The sorted lists `loads_a` and `loads_b` give backlog weights. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`. Return the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`.",
+  "constraints": [
+    "0 <= len(loads_a), len(loads_b) <= 100000",
+    "loads_a and loads_b are sorted in nondecreasing order.",
+    "-1000000000 <= each load <= 1000000000",
+    "0 <= k <= 100000",
+    "The output may contain duplicate value pairs when they come from different index pairs."
+  ],
+  "examples": [
+    {
+      "input": "loads_a=[2, 5, 8], loads_b=[1, 4, 9], k=4",
+      "output": "[[2, 1], [2, 4], [5, 1], [5, 4]]",
+      "explanation": "The first four sums are 3, 6, 6, and 9. At sum 6, the pair that uses index 0 in loads_a comes first."
+    }
+  ],
+  "entrypoint": "smallest_backlog_pairs",
+  "params": [
+    {
+      "name": "loads_a",
+      "type": "list[int]"
+    },
+    {
+      "name": "loads_b",
+      "type": "list[int]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def smallest_backlog_pairs(loads_a: list[int], loads_b: list[int], k: int) -> list[list[int]]:\n    'smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// smallest_backlog_pairs(std::vector<long long>{2, 5, 8}, std::vector<long long>{1, 4, 9}, 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\nstd::vector<std::vector<long long>> smallest_backlog_pairs(std::vector<long long> loads_a, std::vector<long long> loads_b, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// smallest_backlog_pairs([]int{2, 5, 8}, []int{1, 4, 9}, 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\nfunc smallest_backlog_pairs(loads_a []int, loads_b []int, k int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\n    public static long[][] smallest_backlog_pairs(long[] loads_a, long[] loads_b, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\n    public static long[][] smallest_backlog_pairs(long[] loads_a, long[] loads_b, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// smallest_backlog_pairs(vec![2, 5, 8], vec![1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\nfn smallest_backlog_pairs(loads_a: Vec<i64>, loads_b: Vec<i64>, k: i64) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\nfunction smallest_backlog_pairs(loads_a, loads_b, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].\nfunction smallest_backlog_pairs(loads_a: number[], loads_b: number[], k: number): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          5,
+          8
+        ],
+        [
+          1,
+          4,
+          9
+        ],
+        4
+      ],
+      "expected": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          4
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = smallest_backlog_pairs(std::vector<long long>{2, 5, 8}, std::vector<long long>{1, 4, 9}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := smallest_backlog_pairs([]int{2, 5, 8}, []int{1, 4, 9}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = smallest_backlog_pairs(vec![2, 5, 8], vec![1, 4, 9], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The full Cartesian product is much larger than the requested output.",
+    "For a fixed item in the first list, pair sums rise as the second-list index moves right.",
+    "A heap can hold the next unseen candidate from several sorted rows at once."
+  ],
+  "followups": [
+    "How would the output change if ties were ordered by values instead of indices?",
+    "What if both lists were unsorted and could not be sorted in place?",
+    "How would you adapt the approach for three sorted lists?"
+  ]
+}

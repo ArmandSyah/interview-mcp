@@ -1,0 +1,190 @@
+{
+  "canonical_solution_md": "Build a prefix-count structure over the command list and also keep exact command membership. To answer a known query, scan its prefixes from shortest to longest and find the first prefix whose count is one. The no-command-is-prefix-of-another constraint guarantees that every existing command eventually has such a prefix. Missing queries are handled by the membership set before prefix scanning. Building the structure costs total command characters, and answering costs total query characters.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "deploy",
+            "debug",
+            "delete",
+            "status"
+          ],
+          [
+            "deploy",
+            "delete",
+            "status",
+            "restart"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            "alpha",
+            "alpine",
+            "beta"
+          ],
+          [
+            "alpha",
+            "alpine",
+            "beta"
+          ]
+        ],
+        "expected": [
+          4,
+          4,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "checkout"
+          ],
+          [
+            "checkout",
+            "check"
+          ]
+        ],
+        "expected": [
+          1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            "cache",
+            "cargo",
+            "cart",
+            "dog"
+          ],
+          [
+            "cache",
+            "cargo",
+            "cart",
+            "dog"
+          ]
+        ],
+        "expected": [
+          3,
+          4,
+          4,
+          1
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            "deploy"
+          ]
+        ],
+        "expected": [
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            "aa",
+            "ab",
+            "ba"
+          ],
+          [
+            "aa",
+            "ba",
+            "bb"
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            "map",
+            "monitor",
+            "move"
+          ],
+          [
+            "monitor",
+            "move",
+            "map"
+          ]
+        ],
+        "expected": [
+          3,
+          3,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating a query prefix as valid even when the full query is not a command.",
+    "Recording only terminal command names and losing shared-prefix counts.",
+    "Assuming the first character is always enough when multiple commands share it."
+  ],
+  "id": "0016-command-prefix-codes",
+  "fallback_hints": [
+    "Shared prefixes are the only reason a command needs more than one typed character.",
+    "Keep a count of how many commands pass through each prefix, not just whether the prefix exists.",
+    "Check exact command membership before searching for the first prefix with count one."
+  ],
+  "tags": [
+    "trie",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if commands could be prefixes of other commands?",
+    "How would you support adding and removing commands online?",
+    "How would you produce the actual prefix strings instead of lengths?"
+  ],
+  "title": "Command Prefix Codes",
+  "starter_code": {
+    "python": "def shortest_command_prefixes(commands: list[str], queries: list[str]) -> list[int]:\n    \"shortest_command_prefixes(['deploy', 'debug', 'delete', 'status'], ['deploy', 'delete', 'status', 'restart']) returns [3, 3, 1, -1].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "commands=[\"deploy\", \"debug\", \"delete\", \"status\"], queries=[\"deploy\", \"delete\", \"status\", \"restart\"]",
+      "output": "[3, 3, 1, -1]",
+      "explanation": "The shortest prefixes are dep, del, and s. The query restart does not name a command."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-count",
+    "trie-lookup"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "1 <= len(command) <= 100 for every command",
+    "0 <= len(queries) <= 100000",
+    "Commands and queries contain lowercase English letters only.",
+    "All command names are unique, and no command is a prefix of another command."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare each query with every command",
+      "complexity": "O(total queries * total commands * word length)",
+      "description": "Works on tiny inputs but repeatedly recomputes prefix relationships."
+    },
+    {
+      "name": "Sort and neighbor compare only",
+      "complexity": "O(n log n + total query length)",
+      "description": "Can be made to work for command-only output, but needs extra membership handling and is less direct for repeated query lookup."
+    }
+  ],
+  "description_md": "The list `commands` contains distinct command names. No name starts with another complete command name. For each exact command name in `queries`, find its shortest nonempty prefix that no other command starts with. Return the prefix lengths in query order. Use -1 for a query that does not equal a command, even if it starts one. An empty query list gives `[]`."
+}

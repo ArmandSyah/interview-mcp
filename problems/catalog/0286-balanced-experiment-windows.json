@@ -1,0 +1,216 @@
+{
+  "canonical_solution_md": "Track two prefix measurements: the number of ones minus the number of zeroes, and the accumulated cost remainder modulo the given modulus. A window is balanced with divisible cost exactly when the prefix state after the window equals the prefix state before it. Store how many times each combined state has appeared. At each event, every earlier occurrence of the current state contributes one valid window, then the current occurrence is recorded. Seed the empty prefix so windows beginning at index zero are counted. The runtime is linear in the log length and the extra space is linear in the number of distinct prefix states.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            2,
+            3,
+            1,
+            2
+          ],
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            0
+          ],
+          [
+            5,
+            1
+          ],
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          [],
+          7
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          7
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            2,
+            4,
+            1,
+            5,
+            3
+          ],
+          5
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            10,
+            0,
+            5,
+            5
+          ],
+          5
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            9,
+            8,
+            7,
+            6,
+            5,
+            4
+          ],
+          1
+        ],
+        "expected": 9
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Tracking the balance and cost remainder in separate maps, which loses their required pairing.",
+    "Forgetting the empty prefix and missing valid windows that start at index zero.",
+    "Counting the empty window or assuming every balanced window also has divisible cost."
+  ],
+  "id": "0286-balanced-experiment-windows",
+  "fallback_hints": [
+    "Describe both requirements using measurements of prefixes rather than inspecting every window.",
+    "Equal counts can be represented by one signed balance, while divisible cost can be represented by a remainder.",
+    "A valid window lies between two identical combined prefix states; count how often each state has appeared."
+  ],
+  "tags": [
+    "arrays",
+    "hash-map",
+    "prefix-sum"
+  ],
+  "follow_up_questions": [
+    "How would the state change if outcomes had three categories that must occur equally often?",
+    "Can the count be maintained online as events arrive?",
+    "What changes if costs may be negative in a language whose remainder operator can be negative?"
+  ],
+  "title": "Balanced Experiment Windows",
+  "starter_code": {
+    "python": "def count_balanced_experiment_windows(outcomes: list[int], costs: list[int], modulus: int) -> int:\n    'count_balanced_experiment_windows([1, 0, 1, 0], [2, 3, 1, 2], 4) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
+      "output": "2",
+      "explanation": "The windows at indices [1, 2] and [0, 3] are balanced and have costs 4 and 8."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-state",
+    "frequency-map",
+    "modular-arithmetic"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(outcomes) = len(costs) <= 200000",
+    "Each outcomes[i] is either 0 or 1.",
+    "0 <= costs[i] <= 1000000000",
+    "1 <= modulus <= 1000000000",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all windows",
+      "complexity": "O(n^2)",
+      "description": "Maintains window counts and costs for every start index, which is too slow for the input limit."
+    }
+  ],
+  "description_md": "Experiment event `i` has binary result `outcomes[i]` and processing cost `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once. A total cost of zero is divisible by every allowed modulus. An empty log gives `0`."
+}

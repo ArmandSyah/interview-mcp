@@ -1,0 +1,147 @@
+{
+  "canonical_solution_md": "Counting windows with exactly k distinct codes is easier when expressed as the difference between two monotonic counts: windows with at most k distinct codes minus windows with at most k minus one distinct codes. For an at-most limit, a sliding left boundary maintains a valid window ending at the current position, and every start inside that boundary range forms a valid slice. The frequency map tracks when a code enters or leaves the distinct set. The method is linear in the stream length with space proportional to the number of active distinct codes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            5,
+            4,
+            6
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3,
+            4
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            6,
+            7,
+            6
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            9,
+            8
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            -1
+          ],
+          2
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Trying to maintain exactly k distinct codes directly and missing shorter starts inside the same window.",
+    "Counting empty windows when k is zero.",
+    "Not removing a code from the active distinct count when its frequency drops to zero."
+  ],
+  "id": "0230-incident-variety-windows",
+  "fallback_hints": [
+    "Exact counts can often be computed from two inclusive upper-bound counts.",
+    "A window with at most a certain number of distinct codes has a monotonic left boundary.",
+    "Count how many valid starts exist for each ending position, then take the difference between two limits."
+  ],
+  "tags": [
+    "array",
+    "sliding-window",
+    "hash-map"
+  ],
+  "follow_up_questions": [
+    "How would you count windows with at least k distinct codes?",
+    "How would the approach change if only window lengths in a given range counted?",
+    "What changes if the stream arrives online and queries ask for the current count repeatedly?"
+  ],
+  "title": "Incident Variety Windows",
+  "starter_code": {
+    "python": "def count_incident_variety_windows(codes: list[int], k: int) -> int:\n    'count_incident_variety_windows([4, 5, 4, 6], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "codes=[4, 5, 4, 6], k=2",
+      "output": "4",
+      "explanation": "The valid windows are [4, 5], [4, 5, 4], [5, 4], and [4, 6]."
+    }
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "exactly-k-distinct",
+    "at-most-transform"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= every code <= 1000000000",
+    "0 <= k <= len(codes) + 1",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Expand every start index independently",
+      "complexity": "O(n^2)",
+      "description": "It repeats most frequency work and fails at large input sizes."
+    }
+  ],
+  "description_md": "The list `codes` records incident codes in arrival order. A window contains one or more consecutive entries. Its variety is the number of distinct codes it contains.\n\nReturn the number of windows with variety exactly `k`. Count different start or end positions separately. If the list is empty or `k` is zero, return `0`."
+}

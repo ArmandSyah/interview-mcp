@@ -1,0 +1,95 @@
+{
+  "id": "0370-review-mentor-pairs",
+  "title": "Review Mentor Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "two-pointers",
+    "sorting",
+    "greedy",
+    "maximum-cardinality-matching",
+    "separated-pointers",
+    "exchange-argument"
+  ],
+  "description": "Each entry in `scores` represents one person. A pair consists of a trainee and a mentor whose score is at least `minimum_gap` above the trainee’s score. Each person can appear in at most one pair. Return the largest number of pairs you can form. When the gap is zero, two people with the same score can form a pair. When no pair qualifies, return 0.",
+  "constraints": [
+    "1 <= scores.length <= 200000",
+    "-10^9 <= scores[i] <= 10^9",
+    "0 <= minimum_gap <= 2 * 10^9"
+  ],
+  "examples": [
+    {
+      "input": "scores=[9, 1, 8, 2, 7], minimum_gap=6",
+      "output": "2",
+      "explanation": "After sorting, pair 1 with 8 and 2 with 9."
+    }
+  ],
+  "entrypoint": "maximum_mentor_pairs",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "minimum_gap",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def maximum_mentor_pairs(scores: list[int], minimum_gap: int) -> int:\n    'maximum_mentor_pairs([9, 1, 8, 2, 7], 6) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// maximum_mentor_pairs(std::vector<long long>{9, 1, 8, 2, 7}, 6) returns 2.\nlong long maximum_mentor_pairs(std::vector<long long> scores, long long minimum_gap) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// maximum_mentor_pairs([]int{9, 1, 8, 2, 7}, 6) returns 2.\nfunc maximum_mentor_pairs(scores []int, minimum_gap int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // maximum_mentor_pairs(new long[]{9L, 1L, 8L, 2L, 7L}, 6L) returns 2.\n    public static long maximum_mentor_pairs(long[] scores, long minimum_gap) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // maximum_mentor_pairs(new long[]{9L, 1L, 8L, 2L, 7L}, 6L) returns 2.\n    public static long maximum_mentor_pairs(long[] scores, long minimum_gap) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// maximum_mentor_pairs(vec![9, 1, 8, 2, 7], 6) returns 2.\nfn maximum_mentor_pairs(scores: Vec<i64>, minimum_gap: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// maximum_mentor_pairs([9, 1, 8, 2, 7], 6) returns 2.\nfunction maximum_mentor_pairs(scores, minimum_gap) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// maximum_mentor_pairs([9, 1, 8, 2, 7], 6) returns 2.\nfunction maximum_mentor_pairs(scores: number[], minimum_gap: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          9,
+          1,
+          8,
+          2,
+          7
+        ],
+        6
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_mentor_pairs(std::vector<long long>{9, 1, 8, 2, 7}, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := maximum_mentor_pairs([]int{9, 1, 8, 2, 7}, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_mentor_pairs(new long[]{9L, 1L, 8L, 2L, 7L}, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_mentor_pairs(new long[]{9L, 1L, 8L, 2L, 7L}, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = maximum_mentor_pairs(vec![9, 1, 8, 2, 7], 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Sorting turns the score requirement into a monotone condition.",
+    "No solution can contain more than half as many pairs as people, suggesting separate lower and upper candidate regions.",
+    "Match the smallest unmatched trainee with the earliest mentor that reaches the gap; an insufficient mentor cannot help any later trainee."
+  ],
+  "followups": [
+    "How would you output the original indices of one maximum pairing?",
+    "What changes if every mentor may train up to two people?",
+    "Would the same greedy strategy work with both a minimum and maximum allowed gap?"
+  ]
+}

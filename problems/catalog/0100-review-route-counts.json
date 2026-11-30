@@ -1,0 +1,206 @@
+{
+  "canonical_solution_md": "A route into an open cell can only arrive from the cell above or the cell to the left. The number of routes to a blocked cell is zero. Initialize the start cell only when it is open, then sweep the grid in row-major order and add the available predecessor counts modulo the required value. Empty grids, empty rows, blocked starts, and blocked destinations are handled by the same base conditions. The work is proportional to the number of cells, and memory can be reduced to one row.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            []
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 6
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating blocked cells as passable after counting routes around them.",
+    "Missing the empty-grid or empty-row cases.",
+    "Forgetting to apply the modulo after additions."
+  ],
+  "id": "0100-review-route-counts",
+  "fallback_hints": [
+    "Focus on how many routes reach each cell, not on enumerating the route strings.",
+    "A blocked cell contributes no routes and cannot be passed through.",
+    "Each open cell combines the route counts from its top and left neighbors."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "matrix"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if diagonal moves were also allowed?",
+    "How would you count routes with exactly k turns?",
+    "How would you update the count after toggling one blocked cell?"
+  ],
+  "title": "Review Route Counts",
+  "starter_code": {
+    "python": "def count_review_routes(grid: list[list[int]]) -> int:\n    'count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]",
+      "output": "6",
+      "explanation": "Four routes enter the last cell from its left neighbor. Two enter it from above."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dp",
+    "grid-path-counting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(grid) <= 300",
+    "0 <= len(grid[0]) <= 300 when the grid is non-empty.",
+    "All rows have the same length.",
+    "Each cell is either 0 or 1.",
+    "Routes may only move right or down."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Backtracking all routes",
+      "complexity": "Exponential in grid dimensions",
+      "description": "Works only on tiny grids and quickly explodes in open boards."
+    },
+    {
+      "name": "Closed-form combinatorics",
+      "complexity": "Incorrect with obstacles",
+      "description": "Counts paths in an empty grid but does not handle blocked cells directly."
+    }
+  ],
+  "description_md": "In the rectangular `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down at each step. Count the routes to the bottom-right cell that use only open cells. Return that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route."
+}

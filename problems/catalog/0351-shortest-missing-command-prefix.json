@@ -1,0 +1,159 @@
+{
+  "canonical_solution_md": "Build a trie containing every catalog entry. Each trie node represents one occupied prefix and can retain its parent link and incoming character. Search the trie by depth, processing child characters in alphabet order. At a visited node, the first alphabet character without a child forms a missing prefix. Level-order processing guarantees minimum length, and alphabet-ordered expansion plus the first missing child guarantees the required lexicographic tie-break. Reconstruct the winning prefix once through parent links so intermediate queue entries do not repeatedly copy long strings. Construction and storage are linear in the total catalog length. The direct search examines at most the alphabet at each trie node, plus one reconstruction of the answer.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          "abc"
+        ],
+        "expected": "a"
+      },
+      {
+        "input": [
+          [
+            "a"
+          ],
+          "ab"
+        ],
+        "expected": "b"
+      },
+      {
+        "input": [
+          [
+            "aa",
+            "ab",
+            "ba",
+            "bb"
+          ],
+          "ab"
+        ],
+        "expected": "aaa"
+      },
+      {
+        "input": [
+          [
+            "ax",
+            "ay",
+            "b"
+          ],
+          "abxy"
+        ],
+        "expected": "x"
+      },
+      {
+        "input": [
+          [
+            "a",
+            "aa",
+            "aaa"
+          ],
+          "a"
+        ],
+        "expected": "aaaa"
+      },
+      {
+        "input": [
+          [
+            "ab",
+            "ab",
+            "ba"
+          ],
+          "ab"
+        ],
+        "expected": "aa"
+      },
+      {
+        "input": [
+          [
+            "aaa",
+            "aab",
+            "aba",
+            "abb",
+            "baa",
+            "bab",
+            "bba",
+            "bbb"
+          ],
+          "ab"
+        ],
+        "expected": "aaaa"
+      },
+      {
+        "input": [
+          [
+            "c",
+            "ca",
+            "cb"
+          ],
+          "abc"
+        ],
+        "expected": "a"
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only strings whose lengths already appear in the catalog and missing the next depth.",
+    "Using ordinary English-letter order instead of the supplied alphabet order.",
+    "Treating a complete catalog word as unoccupied even though every word is its own prefix.",
+    "Expanding missing trie branches after the answer is already determined, causing exponential work."
+  ],
+  "id": "0351-shortest-missing-command-prefix",
+  "fallback_hints": [
+    "Occupied strings are prefix-closed, so store only prefixes that actually occur.",
+    "The two tie-break rules suggest visiting occupied prefixes one length at a time and in alphabet order.",
+    "Build a trie, traverse its nodes in level order, and stop at the first missing outgoing alphabet character."
+  ],
+  "tags": [
+    "Tries",
+    "Breadth-First Search",
+    "Lexicographic Ordering"
+  ],
+  "follow_up_questions": [
+    "How would the algorithm change if alphabet order were arbitrary rather than sorted?",
+    "How could the trie support catalog insertions and deletions between queries?",
+    "What metadata would let repeated queries skip complete subtrees quickly?"
+  ],
+  "title": "Shortest Missing Command Prefix",
+  "starter_code": {
+    "python": "def shortest_missing_command_prefix(catalog: list[str], alphabet: str) -> str:\n    \"shortest_missing_command_prefix(['aa', 'ab', 'ba', 'bb'], 'ab') returns 'aaa'.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "catalog=['aa', 'ab', 'ba', 'bb'], alphabet='ab'",
+      "output": "'aaa'",
+      "explanation": "Every one- and two-character string is a prefix of a catalog entry. No catalog entry has length three, so `aaa` is the first missing prefix at the next level."
+    },
+    {
+      "input": "catalog=['ax', 'ay', 'b'], alphabet='abxy'",
+      "output": "'x'",
+      "explanation": "The one-character strings `a` and `b` are occupied, while `x` is the first unoccupied character in alphabet order."
+    }
+  ],
+  "pattern_tags": [
+    "trie",
+    "level-order-search",
+    "deterministic-tie-breaking"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(alphabet) <= 26",
+    "alphabet contains distinct lowercase English letters in strictly increasing order",
+    "0 <= len(catalog) <= 100000",
+    "Every catalog entry is non-empty and contains only characters from alphabet",
+    "The sum of catalog entry lengths is at most 200000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate candidate strings",
+      "complexity": "Exponential in candidate length",
+      "description": "Generate all strings by increasing length and test each against every catalog word. This repeats prefix work and can become exponential."
+    },
+    {
+      "name": "Store a separate copy of every prefix",
+      "complexity": "Quadratic space for a long command",
+      "description": "Store every prefix as a separate hash string. This is workable but can copy a quadratic number of characters across long entries."
+    }
+  ],
+  "description_md": "Each entry in `catalog` is a command name. A prefix consists of the first one or more letters of a name. Find the shortest nonempty string over `alphabet` that is absent from all command prefixes. Among equally short strings, return the first in alphabet order. Repeated commands have the same prefixes. For an empty catalog, return the first letter of `alphabet`."
+}

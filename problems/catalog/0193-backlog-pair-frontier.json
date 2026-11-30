@@ -1,0 +1,233 @@
+{
+  "canonical_solution_md": "Use a min-heap of frontier pairs, one row per selected index from the first list. Initially, the best pair for a row uses the first value from the second list. Removing the smallest frontier pair reveals the next pair from that same row, which preserves global ordering because both lists are sorted. Include row and column indices in the heap key so equal sums have deterministic order. Only the first min(k, len(loads_a)) rows can contribute before k outputs are produced. The runtime is O(k log min(k, n)) after heap setup, bounded by the number of emitted pairs, and the heap stores at most min(k, n) rows.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            2,
+            5,
+            8
+          ],
+          [
+            1,
+            4,
+            9
+          ],
+          4
+        ],
+        "expected": [
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          4
+        ],
+        "expected": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            1
+          ],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            -2,
+            0,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          4
+        ],
+        "expected": [
+          [
+            -2,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -2,
+            5
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ],
+          5
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          4
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Generating all pairs and sorting them despite a small k.",
+    "Dropping duplicate value pairs even though duplicate indices represent distinct pairs.",
+    "Leaving tie-breaking unspecified, which makes equality-based tests unstable."
+  ],
+  "id": "0193-backlog-pair-frontier",
+  "fallback_hints": [
+    "The full Cartesian product is much larger than the requested output.",
+    "For a fixed item in the first list, pair sums rise as the second-list index moves right.",
+    "A heap can hold the next unseen candidate from several sorted rows at once."
+  ],
+  "tags": [
+    "array",
+    "heap",
+    "priority-queue"
+  ],
+  "follow_up_questions": [
+    "How would the output change if ties were ordered by values instead of indices?",
+    "What if both lists were unsorted and could not be sorted in place?",
+    "How would you adapt the approach for three sorted lists?"
+  ],
+  "title": "Backlog Pair Frontier",
+  "starter_code": {
+    "python": "def smallest_backlog_pairs(loads_a: list[int], loads_b: list[int], k: int) -> list[list[int]]:\n    'smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "loads_a=[2, 5, 8], loads_b=[1, 4, 9], k=4",
+      "output": "[[2, 1], [2, 4], [5, 1], [5, 4]]",
+      "explanation": "The first four sums are 3, 6, 6, and 9. At sum 6, the pair that uses index 0 in loads_a comes first."
+    }
+  ],
+  "pattern_tags": [
+    "heap-frontier",
+    "sorted-arrays",
+    "k-best-pairs"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(loads_a), len(loads_b) <= 100000",
+    "loads_a and loads_b are sorted in nondecreasing order.",
+    "-1000000000 <= each load <= 1000000000",
+    "0 <= k <= 100000",
+    "The output may contain duplicate value pairs when they come from different index pairs."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate and sort every pair",
+      "complexity": "O(n * m log(n * m))",
+      "description": "Works only for small inputs and ignores that k can be much smaller than the Cartesian product."
+    }
+  ],
+  "description_md": "The sorted lists `loads_a` and `loads_b` give backlog weights. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`. Return the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`."
+}

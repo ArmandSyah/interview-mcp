@@ -1,0 +1,103 @@
+{
+  "id": "0008-alert-leaderboard",
+  "title": "Alert Leaderboard",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "array",
+    "top-k",
+    "streaming"
+  ],
+  "description": "Each entry in `alerts` gives one alert as `[score, id]`. Rank higher scores first. For equal scores, rank the smaller ID first. Return the first `k` IDs in rank order, or all IDs if fewer than `k` alerts arrive. If `k` is zero, return `[]`. Keep at most `k` ranked candidates after each alert.",
+  "constraints": [
+    "0 <= len(alerts) <= 100000",
+    "0 <= k <= 100000 and each id is unique.",
+    "The intended approach should not require retaining more than k ranked candidates after each stream record."
+  ],
+  "examples": [
+    {
+      "input": "alerts=[[90,4],[95,2],[95,1]], k=2",
+      "output": "[1, 2]",
+      "explanation": "The two highest alerts both have score 95, and id 1 wins the tie."
+    }
+  ],
+  "entrypoint": "top_alert_ids",
+  "params": [
+    {
+      "name": "alerts",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def top_alert_ids(alerts: list[list[int]], k: int) -> list[int]:\n    'top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// top_alert_ids(std::vector<std::vector<long long>>{std::vector<long long>{90, 4}, std::vector<long long>{95, 2}, std::vector<long long>{95, 1}}, 2) returns [1, 2].\nstd::vector<long long> top_alert_ids(std::vector<std::vector<long long>> alerts, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// top_alert_ids([][]int{[]int{90, 4}, []int{95, 2}, []int{95, 1}}, 2) returns [1, 2].\nfunc top_alert_ids(alerts [][]int, k int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // top_alert_ids(new long[][]{new long[]{90L, 4L}, new long[]{95L, 2L}, new long[]{95L, 1L}}, 2L) returns [1, 2].\n    public static long[] top_alert_ids(long[][] alerts, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // top_alert_ids(new long[][]{new long[]{90L, 4L}, new long[]{95L, 2L}, new long[]{95L, 1L}}, 2L) returns [1, 2].\n    public static long[] top_alert_ids(long[][] alerts, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// top_alert_ids(vec![vec![90, 4], vec![95, 2], vec![95, 1]], 2) returns [1, 2].\nfn top_alert_ids(alerts: Vec<Vec<i64>>, k: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].\nfunction top_alert_ids(alerts, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].\nfunction top_alert_ids(alerts: number[][], k: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            90,
+            4
+          ],
+          [
+            95,
+            2
+          ],
+          [
+            95,
+            1
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_alert_ids(std::vector<std::vector<long long>>{std::vector<long long>{90, 4}, std::vector<long long>{95, 2}, std::vector<long long>{95, 1}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := top_alert_ids([][]int{[]int{90, 4}, []int{95, 2}, []int{95, 1}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_alert_ids(new long[][]{new long[]{90L, 4L}, new long[]{95L, 2L}, new long[]{95L, 1L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_alert_ids(new long[][]{new long[]{90L, 4L}, new long[]{95L, 2L}, new long[]{95L, 1L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = top_alert_ids(vec![vec![90, 4], vec![95, 2], vec![95, 1]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "You do not need to keep every alert if only the top k matter.",
+    "The item easiest to discard should be at the top of the bounded structure.",
+    "Tie-breaking belongs in the comparison, not as an afterthought."
+  ],
+  "followups": [
+    "How would you support score updates for existing ids?",
+    "How would this work for an unbounded live stream?",
+    "What changes if ties prefer later arrival order?"
+  ]
+}

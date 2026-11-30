@@ -1,0 +1,214 @@
+{
+  "canonical_solution_md": "Each connected conflict component must be bipartite. During traversal, assign alternating colors and reject the draft assignment if an edge connects two services with the same color or if a self-conflict appears. In a valid component, the two color classes are interchangeable because flipping the component preserves every conflict constraint. Therefore the optimal global primary count is the sum of the larger color side from each component, with isolated services contributing one. The runtime is linear in services plus conflicts, and the graph storage is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          4,
+          []
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              1,
+              1
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          7,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ]
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only whether the graph is connected instead of coloring every component.",
+    "Forgetting that each disconnected component can flip its shift labels independently.",
+    "Ignoring self-conflicts or duplicate edges."
+  ],
+  "id": "0219-two-shift-component-plan",
+  "fallback_hints": [
+    "A conflict edge only says that its two endpoints must land on opposite shifts.",
+    "Treat each connected component as a separate two-coloring problem.",
+    "After a component is colored, either side can be called primary, so choose the larger side."
+  ],
+  "tags": [
+    "graph",
+    "breadth-first-search",
+    "coloring"
+  ],
+  "follow_up_questions": [
+    "How would you construct one actual assignment, not just the maximum count?",
+    "What changes if some services are preassigned to a specific shift?",
+    "How would the problem change with three shifts instead of two?"
+  ],
+  "title": "Two-Shift Component Plan",
+  "starter_code": {
+    "python": "def max_primary_shift(n: int, conflicts: list[list[int]]) -> int:\n    'max_primary_shift(6, [[0, 1], [1, 2], [3, 4]]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
+      "output": "4",
+      "explanation": "The path component can place 0 and 2 on primary, the pair contributes one primary service, and isolated service 5 can be primary."
+    }
+  ],
+  "pattern_tags": [
+    "graphs",
+    "bipartite-coloring",
+    "component-aggregation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(conflicts) <= 200000",
+    "Each conflict is a two-element list [a, b] with 0 <= a, b < n.",
+    "Duplicate conflicts may appear and do not change the answer."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try shift choices recursively",
+      "complexity": "Exponential in n",
+      "description": "Branches on assignments without using the bipartite structure of each component."
+    }
+  ],
+  "description_md": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest possible number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently. If no assignment satisfies every conflict, return `-1`."
+}

@@ -1,0 +1,112 @@
+{
+  "id": "0056-retention-threshold-day",
+  "title": "Retention Threshold Day",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "binary-search",
+    "prefix-sum",
+    "lower-bound",
+    "prefix-sums",
+    "monotonic-search"
+  ],
+  "description": "The list `daily_gains` contains the gain for each day, starting with day `0`. Each value in `targets` is a positive cumulative gain. The total for a day includes that day's gain.\n\nFor each target, return the earliest day index whose total reaches or exceeds the target. Use `-1` for each unreachable target. Return the indices in target order. If there are no targets, return `[]`.",
+  "constraints": [
+    "0 <= len(daily_gains) <= 100000",
+    "0 <= daily_gains[i] <= 1000000000",
+    "0 <= len(targets) <= 100000",
+    "1 <= targets[i] <= 10^18",
+    "Day indexes are zero-based, and unreachable targets must map to -1."
+  ],
+  "examples": [
+    {
+      "input": "daily_gains=[2,0,3,5], targets=[1,2,3,5,6,10,11]",
+      "output": "[0,0,2,2,3,3,-1]",
+      "explanation": "The cumulative gains are [2,2,5,10], so target 6 first becomes reachable on day 3 and target 11 is never reached."
+    }
+  ],
+  "entrypoint": "first_retention_days",
+  "params": [
+    {
+      "name": "daily_gains",
+      "type": "list[int]"
+    },
+    {
+      "name": "targets",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def first_retention_days(daily_gains: list[int], targets: list[int]) -> list[int]:\n    'first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_retention_days(std::vector<long long>{2, 0, 3, 5}, std::vector<long long>{1, 2, 3, 5, 6, 10, 11}) returns [0, 0, 2, 2, 3, 3, -1].\nstd::vector<long long> first_retention_days(std::vector<long long> daily_gains, std::vector<long long> targets) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_retention_days([]int{2, 0, 3, 5}, []int{1, 2, 3, 5, 6, 10, 11}) returns [0, 0, 2, 2, 3, 3, -1].\nfunc first_retention_days(daily_gains []int, targets []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}) returns [0, 0, 2, 2, 3, 3, -1].\n    public static long[] first_retention_days(long[] daily_gains, long[] targets) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_retention_days(vec![2, 0, 3, 5], vec![1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfn first_retention_days(daily_gains: Vec<i64>, targets: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains, targets) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_retention_days([2, 0, 3, 5], [1, 2, 3, 5, 6, 10, 11]) returns [0, 0, 2, 2, 3, 3, -1].\nfunction first_retention_days(daily_gains: number[], targets: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          0,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5,
+          6,
+          10,
+          11
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        2,
+        2,
+        3,
+        3,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_retention_days(std::vector<long long>{2, 0, 3, 5}, std::vector<long long>{1, 2, 3, 5, 6, 10, 11});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_retention_days([]int{2, 0, 3, 5}, []int{1, 2, 3, 5, 6, 10, 11})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_retention_days(new long[]{2L, 0L, 3L, 5L}, new long[]{1L, 2L, 3L, 5L, 6L, 10L, 11L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_retention_days(vec![2, 0, 3, 5], vec![1, 2, 3, 5, 6, 10, 11]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The daily gains only move the cumulative total in one direction.",
+    "Once you have cumulative totals, each query is asking for the first value meeting a threshold.",
+    "Use a lower-bound search on the cumulative sequence and map searches beyond the end to -1."
+  ],
+  "followups": [
+    "How would the approach change if daily gains could be negative?",
+    "How would you answer online targets as the daily gains stream in?",
+    "How would you reduce memory if only one target arrived at a time?"
+  ]
+}

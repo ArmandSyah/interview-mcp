@@ -1,0 +1,153 @@
+{
+  "canonical_solution_md": "Maintain one stack for active events and a second stack for events that have been undone and can still be redone. Recording a new event pushes it onto the active stack and clears the redo stack because the old redo path is no longer valid. Undo moves the top active event onto the redo stack when possible. Redo moves the top redo event back onto the active stack when possible. After processing all operations, the active stack already stores the final event order.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "record:build",
+            "record:test",
+            "undo",
+            "record:deploy",
+            "redo"
+          ]
+        ],
+        "expected": [
+          "build",
+          "deploy"
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "undo",
+            "redo"
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "record:a",
+            "record:b",
+            "undo",
+            "redo"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "input": [
+          [
+            "record:a",
+            "record:b",
+            "undo",
+            "undo",
+            "redo"
+          ]
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            "record:a",
+            "undo",
+            "record:b",
+            "undo",
+            "redo",
+            "redo"
+          ]
+        ],
+        "expected": [
+          "b"
+        ]
+      },
+      {
+        "input": [
+          [
+            "record:a",
+            "record:b",
+            "record:c",
+            "undo",
+            "undo",
+            "redo",
+            "record:d"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b",
+          "d"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Keeping redo history after recording a new event.",
+    "Restoring the oldest undone event instead of the most recently undone event.",
+    "Treating undo on an empty log as an error instead of a no-op."
+  ],
+  "id": "0109-replay-undo-log",
+  "fallback_hints": [
+    "An undone event is not gone; it is waiting in a separate history until something invalidates it.",
+    "A new record operation changes the timeline and clears redo availability.",
+    "Each operation only touches the end of one or two stacks."
+  ],
+  "tags": [
+    "stack",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you support undoing or redoing k operations at once?",
+    "How would memory usage change if event names were very large?",
+    "How would you report the active log after every prefix of operations?"
+  ],
+  "title": "Replay Undo Log",
+  "starter_code": {
+    "python": "def final_replay_log(operations: list[str]) -> list[str]:\n    \"final_replay_log(['record:build', 'record:test', 'undo', 'record:deploy', 'redo']) returns ['build', 'deploy'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "operations=[\"record:build\",\"record:test\",\"undo\",\"record:deploy\",\"redo\"]",
+      "output": "[\"build\", \"deploy\"]",
+      "explanation": "Recording deploy after undo clears the saved test event. The final redo has no event to restore."
+    }
+  ],
+  "pattern_tags": [
+    "two-stack-undo-redo",
+    "stateful-simulation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(operations) <= 100000",
+    "Each operation is either record:name, undo, or redo.",
+    "Names are non-empty lowercase English strings with length at most 40.",
+    "The active log should preserve the order in which currently active events appear."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Rebuild the active log from scratch after each operation",
+      "complexity": "O(n^2)",
+      "description": "Avoids maintaining state carefully but repeats work on long logs."
+    },
+    {
+      "name": "Single-stack history only",
+      "complexity": "Incorrect",
+      "description": "Cannot distinguish active events from undone events that are eligible for redo."
+    }
+  ],
+  "description_md": "Start with an empty event log and empty redo history. Process the strings in `operations` in order. `record:name` appends `name` to the log and clears the redo history. `undo` moves the last event from the log to the redo history. `redo` restores the most recently undone event to the end of the log. An undo or redo with no available event has no effect.\n\nReturn the names in the final log, from first to last."
+}

@@ -1,0 +1,215 @@
+{
+  "canonical_solution_md": "Place the first available item from each nonempty stream into a min-heap along with enough information to advance that stream. Repeatedly take the smallest available ID, append it only when it differs from the last emitted ID, and advance the originating stream. The process can stop once the requested number of distinct IDs has been produced or every stream is exhausted. The heap size stays bounded by the number of streams.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              4,
+              4,
+              9
+            ],
+            [
+              1,
+              2,
+              9
+            ],
+            [
+              3,
+              4,
+              10
+            ]
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ]
+      },
+      {
+        "input": [
+          [
+            [],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          10
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5
+            ],
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          0
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              -3,
+              -1
+            ],
+            [
+              -2,
+              -1,
+              0
+            ],
+            []
+          ],
+          4
+        ],
+        "expected": [
+          -3,
+          -2,
+          -1,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [],
+            []
+          ],
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              5,
+              8
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              3,
+              4,
+              7
+            ]
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Pushing every ID into a heap even though the streams are sorted.",
+    "Removing duplicates inside each stream but missing duplicates across streams.",
+    "Continuing after the requested number of distinct IDs has already been produced."
+  ],
+  "id": "0128-review-stream-union",
+  "fallback_hints": [
+    "Each stream is already sorted, so only the next unseen item from a stream can be its current best candidate.",
+    "A min-priority structure lets the smallest current candidate surface across all streams.",
+    "Track the most recent emitted ID so duplicates do not appear in the output."
+  ],
+  "tags": [
+    "heap",
+    "arrays",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you stream the output one ID at a time?",
+    "How would memory usage change if the streams lived on disk?",
+    "What if the streams were sorted descending instead?"
+  ],
+  "title": "Review Stream Union",
+  "starter_code": {
+    "python": "def merge_review_streams(streams: list[list[int]], limit: int) -> list[int]:\n    'merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "streams=[[1,4,4,9],[1,2,9],[3,4,10]], limit=5",
+      "output": "[1,2,3,4,9]",
+      "explanation": "The distinct IDs in order are 1, 2, 3, 4, 9, and 10. The limit excludes the final ID."
+    }
+  ],
+  "pattern_tags": [
+    "k-way-merge",
+    "deduplication",
+    "min-heap"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(streams) <= 10000",
+    "0 <= limit <= 200000",
+    "Each stream is sorted in nondecreasing order.",
+    "The total number of IDs across all streams is at most 200000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Flatten, sort, and deduplicate",
+      "complexity": "O(N log N) time and O(N) extra memory",
+      "description": "This ignores existing stream order and cannot stop early after the requested prefix."
+    }
+  ],
+  "description_md": "Each list in `streams` contains item IDs in nondecreasing order. Combine the IDs from all streams and count each distinct ID once. Return up to `limit` IDs, starting with the smallest and continuing in increasing order. If there are fewer distinct IDs, return all of them. If `limit` is zero or all streams are empty, return `[]`."
+}

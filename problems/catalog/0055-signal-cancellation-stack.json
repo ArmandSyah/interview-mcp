@@ -1,0 +1,157 @@
+{
+  "canonical_solution_md": "Process signals from left to right, keeping the already reduced prefix in stack order. When the next signal is the opposite sign of the current top signal and both have the same absolute value, remove the top signal and discard the next one. Otherwise, append the next signal to the reduced prefix. This local rule is enough because only the newest survivor can become adjacent to the next incoming signal. Each signal is added or removed at most once, so the work is linear and the extra state is the survivor stack.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3,
+            -3,
+            4
+          ]
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            -2,
+            -1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            -2,
+            2
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            -5,
+            5,
+            5
+          ]
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            -1,
+            -1,
+            1
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            2,
+            -2,
+            2,
+            -2
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            -1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          -1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Canceling equal absolute values that are not adjacent.",
+    "Removing only one pair and missing later chain reactions.",
+    "Treating different magnitudes with opposite signs as canceling."
+  ],
+  "id": "0055-signal-cancellation-stack",
+  "fallback_hints": [
+    "Only the most recent surviving signal can become adjacent to the next incoming signal.",
+    "When two signals cancel, the previous survivor may now be exposed to a later signal.",
+    "Keep the reduced prefix rather than repeatedly scanning the entire list."
+  ],
+  "tags": [
+    "stack",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the rule change if larger magnitudes could absorb smaller opposite signals?",
+    "How would you count the number of cancellations without storing all survivors?",
+    "How would you adapt this to string tokens with explicit plus and minus suffixes?"
+  ],
+  "title": "Signal Cancellation Stack",
+  "starter_code": {
+    "python": "def reduce_signal_cancellations(signals: list[int]) -> list[int]:\n    'reduce_signal_cancellations([1, 2, -2, -1]) returns [].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "signals=[1,2,-2,-1]",
+      "output": "[]",
+      "explanation": "2 and -2 cancel first, making 1 and -1 adjacent, so they cancel too."
+    },
+    {
+      "input": "signals=[1,-2,2]",
+      "output": "[1]",
+      "explanation": "The last two signals, -2 and 2, cancel. Only 1 survives."
+    }
+  ],
+  "pattern_tags": [
+    "stack-reduction",
+    "adjacent-cancellation"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(signals) <= 200000",
+    "-1000000000 <= signals[i] <= 1000000000",
+    "signals[i] is never 0.",
+    "Only adjacent signals with equal absolute value and opposite signs cancel.",
+    "The relative order of surviving signals must be preserved."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated full-list passes",
+      "complexity": "O(n^2)",
+      "description": "Finds chain reactions eventually but rescans stable regions many times."
+    },
+    {
+      "name": "Frequency cancellation",
+      "complexity": "Incorrect",
+      "description": "Loses adjacency and order, which are essential to the rule."
+    }
+  ],
+  "description_md": "The list `signals` contains nonzero signed IDs in arrival order. Two neighboring IDs cancel if one is the negative of the other. Remove both IDs when they cancel. Their former neighbors can then cancel too.\n\nReturn the surviving IDs in their original order after all cancellations. If no IDs survive, return `[]`."
+}

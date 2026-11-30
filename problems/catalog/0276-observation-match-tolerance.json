@@ -1,0 +1,196 @@
+{
+  "canonical_solution_md": "Sort both timestamp lists. For a proposed tolerance, process required timestamps from smallest to largest and discard recorded timestamps that are already too small. Pair the current requirement with the earliest remaining timestamp inside its permitted range. This greedy choice leaves every later observation available to later requirements, so feasibility is monotonic as tolerance grows. Search the smallest feasible tolerance between zero and the maximum relevant endpoint difference. Sorting dominates setup, and each feasibility scan is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            10,
+            15
+          ],
+          [
+            1,
+            6,
+            9,
+            17
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          [
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            100
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            100
+          ],
+          [
+            49,
+            51,
+            102
+          ]
+        ],
+        "expected": 49
+      },
+      {
+        "input": [
+          [
+            -10,
+            0,
+            10
+          ],
+          [
+            -9,
+            1,
+            11
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            9,
+            19,
+            21,
+            31
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            4,
+            5,
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            5,
+            6
+          ],
+          [
+            1,
+            5,
+            100
+          ]
+        ],
+        "expected": 4
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Matching each requirement to its independently nearest observation and reusing an index.",
+    "Failing to skip observations that are already too small for the current tolerance.",
+    "Treating duplicate timestamp values as one observation.",
+    "Using an arbitrary upper bound that does not cover negative and positive endpoints."
+  ],
+  "id": "0276-observation-match-tolerance",
+  "fallback_hints": [
+    "A larger tolerance can never invalidate a matching that already works.",
+    "After sorting, ask which recorded timestamp is safest to consume for the smallest unmatched requirement.",
+    "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
+  ],
+  "tags": [
+    "binary-search",
+    "greedy",
+    "two-pointers",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "Why is the earliest feasible observation always a safe greedy choice?",
+    "How would the result change if every observation also had to be used?",
+    "Can the feasibility scan produce the actual pairs without changing its asymptotic cost?"
+  ],
+  "title": "Observation Match Tolerance",
+  "starter_code": {
+    "python": "def minimum_match_tolerance(expected: list[int], observed: list[int]) -> int:\n    'minimum_match_tolerance([4, 10, 15], [1, 6, 9, 17]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "expected=[4, 10, 15], observed=[1, 6, 9, 17]",
+      "output": "2",
+      "explanation": "Match 4 with 6, 10 with 9, and 15 with 17. Tolerance 1 cannot match the first checkpoint."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "ordered-matching",
+    "monotonic-feasibility"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(expected) <= 200000",
+    "0 <= len(observed) <= 200000",
+    "-10^9 <= expected[i], observed[i] <= 10^9",
+    "Duplicate timestamps represent distinct positions and may be matched separately.",
+    "The expected running time should be O((n + m) log(n + m) + (n + m) log R), where R is the timestamp range."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated bipartite matching",
+      "complexity": "Polynomial matching work for every candidate tolerance",
+      "description": "It ignores the one-dimensional ordering that makes greedy feasibility sufficient."
+    },
+    {
+      "name": "Enumerate all pair differences",
+      "complexity": "O(nm log(nm)) time and O(nm) space",
+      "description": "It materializes far more candidate tolerances than the numeric search requires."
+    }
+  ],
+  "description_md": "Each value in `expected` or `observed` is a timestamp. Match each required timestamp in `expected` to a different entry in `observed`. Equal timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount. If no timestamps are required, return `0`. If too few observations exist, return `-1`."
+}

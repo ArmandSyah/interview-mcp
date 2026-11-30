@@ -1,0 +1,164 @@
+{
+  "canonical_solution_md": "Count profiles by exact mask. Build a second table in which every mask stores the number of profiles whose exact mask is one of its submasks; a subset zeta transform computes all such totals in bit-width times power-set size. A profile with mask x is compatible with every profile counted under the complement of x. Summing these values across all profile occurrences counts ordered pairs and also counts each zero-mask profile with itself. Remove those zero self-counts, then halve the remaining total because each distinct compatible pair appears in both orders. The total work is linear in the input plus bit-width times the mask universe size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          3
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ],
+          2
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            4
+          ],
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            2
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            0,
+            1,
+            3
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            2,
+            8,
+            7
+          ],
+          4
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            15,
+            0
+          ],
+          4
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            1
+          ],
+          1
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting only distinct mask values and losing multiplicity by profile index.",
+    "Forgetting that ordered accumulation counts each valid distinct pair twice.",
+    "Failing to remove self-pair contributions from zero masks before halving."
+  ],
+  "id": "0305-disjoint-permission-pairs",
+  "fallback_hints": [
+    "For a fixed mask, every compatible mask must be contained within its bitwise complement.",
+    "Precompute how many input masks are submasks of every possible mask instead of checking profiles pairwise.",
+    "Sum complement-subset totals by exact frequency, remove zero-mask self-counts, and divide by two because distinct compatible pairs were counted in both orders."
+  ],
+  "tags": [
+    "bit-manipulation",
+    "dynamic-programming",
+    "counting"
+  ],
+  "follow_up_questions": [
+    "Why is the zero mask the only mask compatible with itself?",
+    "How would the method change to count pairs sharing at most one enabled bit?",
+    "When would direct pair comparison be preferable to a full mask-universe transform?"
+  ],
+  "title": "Disjoint Permission Pairs",
+  "starter_code": {
+    "python": "def count_disjoint_pairs(masks: list[int], bit_width: int) -> int:\n    'count_disjoint_pairs([5, 2, 8, 7], 4) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "masks=[5,2,8,7], bit_width=4",
+      "output": "4",
+      "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+    }
+  ],
+  "pattern_tags": [
+    "subset-zeta-transform",
+    "complement-mask",
+    "unordered-pairs"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "1 <= bit_width <= 20",
+    "0 <= masks[i] < 2 ** bit_width",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every profile pair",
+      "complexity": "O(n^2) time",
+      "description": "Pairwise bitwise checks ignore the small bounded mask universe and repeat compatibility work for duplicates."
+    }
+  ],
+  "description_md": "Each entry in `masks` describes one profile using `bit_width` permission bits. A set bit grants that permission. Return the number of index pairs `i < j` whose masks share no set bit. Equal masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`."
+}

@@ -1,0 +1,262 @@
+{
+  "canonical_solution_md": "Because each input list is already sorted and internally non-overlapping, only the current interval from each list can create the next output overlap. The shared window starts at the larger start endpoint and ends at the smaller end endpoint. If that duration reaches the required minimum, append it to the answer. Then advance the list whose current interval ends first, since that interval cannot overlap any later interval from the other list. This produces sorted output in linear time with output-sized extra space. A sweep-line solution works but is more machinery than the two-list structure requires.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              10,
+              14
+            ],
+            [
+              16,
+              20
+            ]
+          ],
+          [
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              11
+            ],
+            [
+              13,
+              18
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            2,
+            5
+          ],
+          [
+            16,
+            18
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            [
+              4,
+              8
+            ]
+          ],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [],
+          [
+            [
+              1,
+              3
+            ]
+          ],
+          1
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              10
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              9,
+              12
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              7
+            ]
+          ],
+          [
+            [
+              0,
+              10
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            7
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          [
+            [
+              2,
+              6
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          [
+            2,
+            5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              100
+            ]
+          ],
+          [
+            [
+              10,
+              20
+            ],
+            [
+              30,
+              40
+            ]
+          ],
+          15
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating touching endpoints as a positive-duration overlap.",
+    "Advancing both pointers every time and skipping possible overlaps.",
+    "Forgetting to filter out overlaps shorter than `min_duration`."
+  ],
+  "id": "0155-availability-overlap-windows",
+  "fallback_hints": [
+    "Only one interval from each list is relevant to the next possible overlap.",
+    "The overlap uses the later start and the earlier end.",
+    "After considering an overlap, discard the interval that ends first because it cannot help with later intervals."
+  ],
+  "tags": [
+    "intervals",
+    "two-pointers",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if intervals within a single list could overlap?",
+    "What if there were many teams instead of two?",
+    "How would you find only the earliest overlap of at least a requested duration?"
+  ],
+  "title": "Availability Overlap Windows",
+  "starter_code": {
+    "python": "def find_overlap_windows(primary: list[list[int]], secondary: list[list[int]], min_duration: int) -> list[list[int]]:\n    'find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "primary=[[1,5],[10,14],[16,20]], secondary=[[2,6],[8,11],[13,18]], min_duration=2",
+      "output": "[[2,5],[16,18]]",
+      "explanation": "The overlaps [10,11) and [13,14) are shorter than the required duration."
+    },
+    {
+      "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
+      "output": "[]",
+      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+    }
+  ],
+  "pattern_tags": [
+    "interval-intersection",
+    "two-pointers",
+    "half-open-intervals"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(primary), len(secondary) <= 200000",
+    "1 <= min_duration <= 1000000000",
+    "Every interval has integer endpoints with start < end.",
+    "Intervals within each input list are sorted by start time and do not overlap."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair of intervals",
+      "complexity": "O(n * m) time",
+      "description": "It ignores the sorted non-overlapping structure of the inputs."
+    },
+    {
+      "name": "Full event sweep",
+      "complexity": "O((n + m) log(n + m)) time",
+      "description": "It is correct but unnecessary when each list is already sorted and internally disjoint."
+    }
+  ],
+  "description_md": "The lists `primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end. For each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`. Return the retained endpoint pairs in start-time order. If none qualify, return `[]`."
+}

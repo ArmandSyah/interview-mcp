@@ -1,0 +1,163 @@
+{
+  "canonical_solution_md": "Track counts inside the current window and also track how many quota labels are currently satisfied. Extend the right edge until the window covers all required labels, then shrink the left edge as much as possible while preserving coverage. Every event enters and leaves the window at most once, so the scan is linear in the stream length plus the quota size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "b",
+            "a"
+          ],
+          {
+            "a": 2,
+            "b": 1
+          }
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "b",
+            "a"
+          ],
+          {
+            "c": 1,
+            "b": 2
+          }
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a"
+          ],
+          {
+            "a": 2
+          }
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          {}
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b"
+          ],
+          {
+            "c": 1
+          }
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "x",
+            "z",
+            "y",
+            "x",
+            "y"
+          ],
+          {
+            "x": 2,
+            "y": 2
+          }
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            "r",
+            "g",
+            "r",
+            "b",
+            "g",
+            "r"
+          ],
+          {
+            "r": 1,
+            "g": 1,
+            "b": 1
+          }
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating labels not present in the quota map as required.",
+    "Counting distinct labels instead of required counts.",
+    "Forgetting that an empty quota has answer 0."
+  ],
+  "id": "0122-quota-coverage-window",
+  "fallback_hints": [
+    "Only labels present in the quota map can affect whether a window is valid.",
+    "A label becomes satisfied at the moment its window count reaches its quota.",
+    "Once every label is satisfied, move the left edge until the next removal would break a quota."
+  ],
+  "tags": [
+    "sliding-window",
+    "hash-map"
+  ],
+  "follow_up_questions": [
+    "How would the answer change if the window needed exact counts rather than minimum counts?",
+    "How would you support many quota queries over the same event stream?",
+    "What state would you expose to explain why no satisfying window exists?"
+  ],
+  "title": "Quota Coverage Window",
+  "starter_code": {
+    "python": "def shortest_quota_window(events: list[str], quota: dict[str, int]) -> int:\n    \"shortest_quota_window(['a', 'b', 'a', 'c', 'b', 'a'], {'a': 2, 'b': 1}) returns 3.\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[\"a\",\"b\",\"a\",\"c\",\"b\",\"a\"], quota={\"a\":2,\"b\":1}",
+      "output": "3",
+      "explanation": "The first three labels contain two copies of a and one of b. A shorter window cannot contain all three required occurrences."
+    }
+  ],
+  "pattern_tags": [
+    "variable-window",
+    "frequency-counts",
+    "minimum-window"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "0 <= len(quota) <= 100000",
+    "Quota values are positive integers.",
+    "Event labels and quota keys are non-empty strings."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every window independently",
+      "complexity": "O(n^2 * q)",
+      "description": "Enumerating all start and end positions repeats the same count updates many times."
+    }
+  ],
+  "description_md": "The list `events` gives labels in time order. For each key in `quota`, its value gives the minimum number of occurrences of that label. Choose a consecutive sequence of events that meets every minimum. Other labels may occur in the sequence and count toward its length. Return the shortest qualifying length. Return `0` for an empty quota, or `-1` if no sequence qualifies."
+}

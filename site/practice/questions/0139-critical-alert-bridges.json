@@ -1,0 +1,120 @@
+{
+  "id": "0139-critical-alert-bridges",
+  "title": "Critical Alert Bridges",
+  "difficulty": "Hard",
+  "topics": [
+    "graph",
+    "depth-first-search",
+    "graphs",
+    "low-link",
+    "bridge-finding"
+  ],
+  "description": "The network has `n` services numbered from 0 through `n - 1`. Each pair in `links` connects two services in both directions. A link is critical if removing it disconnects two services that previously had a route between them. Test each removal against the original network, including separate components. Return the critical pairs with the smaller index first. Sort the pairs by first index, then second index.\n\nIf no link is critical, return `[]`.",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(links) <= 200000",
+    "Each link is [u, v] with 0 <= u < v < n.",
+    "There are no duplicate undirected links and no self-links.",
+    "The graph may be disconnected."
+  ],
+  "examples": [
+    {
+      "input": "n=5, links=[[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]",
+      "output": "[[1, 3], [3, 4]]",
+      "explanation": "The triangle among 0, 1, and 2 has alternate paths, but the tail links are critical."
+    }
+  ],
+  "entrypoint": "critical_alert_bridges",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "links",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def critical_alert_bridges(n: int, links: list[list[int]]) -> list[list[int]]:\n    'critical_alert_bridges(5, [[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]) returns [[1, 3], [3, 4]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// critical_alert_bridges(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}}) returns [[1, 3], [3, 4]].\nstd::vector<std::vector<long long>> critical_alert_bridges(long long n, std::vector<std::vector<long long>> links) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// critical_alert_bridges(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 2}, []int{1, 3}, []int{3, 4}}) returns [[1, 3], [3, 4]].\nfunc critical_alert_bridges(n int, links [][]int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}}) returns [[1, 3], [3, 4]].\n    public static long[][] critical_alert_bridges(long n, long[][] links) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}}) returns [[1, 3], [3, 4]].\n    public static long[][] critical_alert_bridges(long n, long[][] links) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// critical_alert_bridges(5, vec![vec![0, 1], vec![1, 2], vec![0, 2], vec![1, 3], vec![3, 4]]) returns [[1, 3], [3, 4]].\nfn critical_alert_bridges(n: i64, links: Vec<Vec<i64>>) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// critical_alert_bridges(5, [[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]) returns [[1, 3], [3, 4]].\nfunction critical_alert_bridges(n, links) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// critical_alert_bridges(5, [[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]) returns [[1, 3], [3, 4]].\nfunction critical_alert_bridges(n: number, links: number[][]): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = critical_alert_bridges(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := critical_alert_bridges(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 2}, []int{1, 3}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = critical_alert_bridges(5, vec![vec![0, 1], vec![1, 2], vec![0, 2], vec![1, 3], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A critical link is one that has no alternate route around it.",
+    "During DFS, compare a child's reachable ancestor information with the parent's discovery position.",
+    "Disconnected graphs need the same reasoning started from each unvisited service."
+  ],
+  "followups": [
+    "How would duplicate links change the bridge definition and implementation?",
+    "How would you find articulation points instead of bridge links?",
+    "What changes are needed for a directed graph?"
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "canonical_solution_md": "Track the farthest position currently reachable. Stations at or before that frontier become available choices, so store their charge amounts in a max-priority queue. Whenever the target is still out of reach, consume the largest available charge and extend the frontier. If no available charge remains before the target is reachable, the route is impossible. Delaying the choice is safe because only previously reached stations can help, and the largest reserve gives the greatest future flexibility.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          48,
+          12,
+          [
+            [
+              8,
+              14
+            ],
+            [
+              18,
+              6
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              35,
+              5
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          48,
+          1,
+          [
+            [
+              7,
+              50
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          6,
+          7,
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          50,
+          25,
+          [
+            [
+              10,
+              10
+            ],
+            [
+              20,
+              10
+            ],
+            [
+              30,
+              10
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          100,
+          50,
+          [
+            [
+              25,
+              25
+            ],
+            [
+              50,
+              25
+            ],
+            [
+              75,
+              25
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          70,
+          30,
+          [
+            [
+              10,
+              10
+            ],
+            [
+              20,
+              20
+            ],
+            [
+              40,
+              30
+            ],
+            [
+              60,
+              10
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          100,
+          25,
+          [
+            [
+              20,
+              20
+            ],
+            [
+              50,
+              100
+            ]
+          ]
+        ],
+        "expected": -1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Always refueling at every reachable station instead of minimizing stops.",
+    "Choosing the nearest station rather than the largest useful reserve.",
+    "Adding stations beyond the current reachable frontier."
+  ],
+  "id": "0163-relay-refuel-stops",
+  "fallback_hints": [
+    "You do not need to decide to stop at a station the moment you pass it.",
+    "Keep all reachable station charges available, then use the largest one only when progress stalls.",
+    "If the available reserves are empty before the target is reachable, no later station can help."
+  ],
+  "tags": [
+    "heap",
+    "greedy",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if each station had a different refuel time cost?",
+    "What if the drone could take only part of a station's charge?",
+    "How would you reconstruct one optimal list of station positions?"
+  ],
+  "title": "Relay Refuel Stops",
+  "starter_code": {
+    "python": "def min_relay_refuels(target: int, start_charge: int, stations: list[list[int]]) -> int:\n    'min_relay_refuels(48, 12, [[8, 14], [18, 6], [22, 23], [35, 5]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "target=48, start_charge=12, stations=[[8, 14], [18, 6], [22, 23], [35, 5]]",
+      "output": "2",
+      "explanation": "Stop at positions 8 and 22. The starting charge and those two charges cover 49 units. No single stop covers 48."
+    }
+  ],
+  "pattern_tags": [
+    "max-heap",
+    "greedy-frontier",
+    "minimum-stops"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= target <= 1000000000",
+    "0 <= start_charge <= 1000000000",
+    "0 <= len(stations) <= 100000",
+    "stations are sorted by strictly increasing position, with 0 < position < target.",
+    "0 <= charge <= 1000000000 at every station."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Dynamic programming by stop count",
+      "complexity": "O(n^2)",
+      "description": "Can compute best reach with a fixed number of stops but is slower than the greedy heap frontier."
+    }
+  ],
+  "description_md": "A drone starts at position 0 with `start_charge` units of charge. Travel toward `target` uses one unit of charge per unit of distance. Each pair `[position, charge]` in `stations` gives a station on the route. On arrival, you may stop once to add its full charge, even if your remaining charge is zero. Return the fewest stops that let the drone reach `target`. If the drone cannot reach it, return -1."
+}

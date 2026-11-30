@@ -1,0 +1,268 @@
+{
+  "canonical_solution_md": "Build an adjacency list that stores both the neighboring node and the original edge index. Traverse every connected component with depth-first search, assigning each node a discovery time and the earliest discovery time reachable through its descendants plus one non-parent edge. A tree edge is critical exactly when its child's earliest reachable time is later than the parent's discovery time. Skip only the exact edge used to enter a node; skipping every edge to the parent node would misclassify parallel links. Self-links never satisfy the bridge condition. The traversal touches each node and edge a constant number of times.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          3
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Skipping every edge to the parent node and therefore treating one of two parallel links as critical.",
+    "Starting the traversal only from node zero in a disconnected network.",
+    "Comparing a child's low-link value with the wrong discovery time.",
+    "Losing original input indices after building adjacency lists."
+  ],
+  "id": "0277-critical-replica-links",
+  "fallback_hints": [
+    "A critical link is one whose child-side traversal cannot reach an earlier node by another link.",
+    "Track both when each node was discovered and the earliest discovery reachable from its DFS subtree.",
+    "Store and skip the parent edge index rather than only the parent node, then test each DFS tree edge with the low-link condition."
+  ],
+  "tags": [
+    "graphs",
+    "depth-first-search",
+    "low-link",
+    "bridges"
+  ],
+  "follow_up_questions": [
+    "Why must the traversal remember the parent edge rather than only the parent node?",
+    "How would you also group nodes into two-edge-connected components?",
+    "What changes are needed for an iterative implementation that avoids recursion depth limits?"
+  ],
+  "title": "Critical Replica Links",
+  "starter_code": {
+    "python": "def critical_replica_links(n: int, links: list[list[int]]) -> list[int]:\n    'critical_replica_links(5, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [1, 3]]) returns [4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, links=[[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [1, 3]]",
+      "output": "[4]",
+      "explanation": "The two links between 1 and 3 protect each other, while removing the link from 3 to 4 isolates node 4."
+    }
+  ],
+  "pattern_tags": [
+    "bridge-detection",
+    "discovery-times",
+    "multigraph-edge-identity"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(links) <= 200000",
+    "Each link contains two integers in `[0, n - 1]`.",
+    "Parallel links and self-links are valid and retain separate input indices.",
+    "The expected running time should be O(n + len(links))."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Remove every link and recount components",
+      "complexity": "O(m(n + m)) time",
+      "description": "It performs a full graph traversal for each candidate link."
+    }
+  ],
+  "description_md": "The network has `n` nodes with zero-based IDs. Each pair in `links` represents one physical connection in both directions. Its index identifies it, even when other links have the same endpoints. A connected component is a maximal group of mutually reachable nodes.\n\nReturn the indices of links whose individual removal increases the total number of components. For each removal, keep all other links in place. Return qualifying indices in increasing order. A self-link never qualifies. If no link qualifies, return `[]`."
+}

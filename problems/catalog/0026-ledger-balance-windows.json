@@ -1,0 +1,150 @@
+{
+  "canonical_solution_md": "Track the running ledger total and how many times each previous total has appeared. A window ending at the current position matches the target when an earlier total differs from the current total by exactly that target. Add the number of such earlier totals to the answer, then record the current total for later positions. Starting with one seen zero total handles windows that begin at the first element. The work is linear and the extra storage is proportional to the number of distinct running totals.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            7,
+            -4,
+            3,
+            0
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            6,
+            6,
+            6,
+            6
+          ],
+          12
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ],
+          0
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            -1,
+            1,
+            -1,
+            1
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            3,
+            -3,
+            3
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            2,
+            -2,
+            2,
+            -2
+          ],
+          0
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          0
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using a sliding window even though negative deltas break monotonic movement.",
+    "Counting the empty window when target is zero.",
+    "Storing only a set of prefix totals and losing duplicate-count information."
+  ],
+  "id": "0026-ledger-balance-windows",
+  "fallback_hints": [
+    "A contiguous window total can be expressed as the difference between two running totals.",
+    "Keep counts of running totals you have already seen, not just the latest one.",
+    "Initialize the state so a matching window can begin at the first ledger entry."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "prefix-sum"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if only positive deltas were allowed?",
+    "How would you output one matching window instead of the count?",
+    "How would you process the deltas as a stream and emit a running count?"
+  ],
+  "title": "Ledger Balance Windows",
+  "starter_code": {
+    "python": "def count_balance_windows(deltas: list[int], target: int) -> int:\n    'count_balance_windows([7, -4, 3, 0], 3) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "deltas=[7, -4, 3, 0], target=3",
+      "output": "3",
+      "explanation": "The matching runs are [7, -4], [3], and [3, 0]."
+    }
+  ],
+  "pattern_tags": [
+    "prefix-sum",
+    "frequency-map",
+    "subarray-count"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(deltas) <= 200000",
+    "-1000000000 <= deltas[i] <= 1000000000",
+    "-1000000000 <= target <= 1000000000",
+    "Only non-empty contiguous windows are counted."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try all start and end positions",
+      "complexity": "O(n^2)",
+      "description": "Straightforward enumeration is too slow for large ledgers."
+    },
+    {
+      "name": "Sliding window by growing and shrinking",
+      "complexity": "Incorrect with negative values",
+      "description": "Negative deltas allow the total to move in either direction, so the usual monotonic invariant fails."
+    }
+  ],
+  "description_md": "The entries in `deltas` give balance changes in time order. Return the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0."
+}

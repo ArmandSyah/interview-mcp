@@ -1,0 +1,95 @@
+{
+  "id": "0360-waived-peak-batch-capacity",
+  "title": "Waived Peak Batch Capacity",
+  "difficulty": "Medium",
+  "topics": [
+    "binary-search",
+    "greedy",
+    "partitioning",
+    "binary-search-on-answer",
+    "longest-feasible-prefix",
+    "waived-maximum"
+  ],
+  "description": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total. Return the smallest possible capacity. A batch with one load contributes 0.",
+  "constraints": [
+    "1 <= workloads.length <= 200000",
+    "1 <= workloads[i] <= 10^9",
+    "1 <= max_batches <= workloads.length",
+    "The sum of workloads fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "workloads=[6, 2, 5, 4], max_batches=2",
+      "output": "4",
+      "explanation": "Using batches [6, 2] and [5, 4] gives charged loads 2 and 4. No partition into at most two batches has capacity below 4."
+    }
+  ],
+  "entrypoint": "minimum_waived_peak_capacity",
+  "params": [
+    {
+      "name": "workloads",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_batches",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_waived_peak_capacity(workloads: list[int], max_batches: int) -> int:\n    'minimum_waived_peak_capacity([6, 2, 5, 4], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_waived_peak_capacity(std::vector<long long>{6, 2, 5, 4}, 2) returns 4.\nlong long minimum_waived_peak_capacity(std::vector<long long> workloads, long long max_batches) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_waived_peak_capacity([]int{6, 2, 5, 4}, 2) returns 4.\nfunc minimum_waived_peak_capacity(workloads []int, max_batches int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L) returns 4.\n    public static long minimum_waived_peak_capacity(long[] workloads, long max_batches) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L) returns 4.\n    public static long minimum_waived_peak_capacity(long[] workloads, long max_batches) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_waived_peak_capacity(vec![6, 2, 5, 4], 2) returns 4.\nfn minimum_waived_peak_capacity(workloads: Vec<i64>, max_batches: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_waived_peak_capacity([6, 2, 5, 4], 2) returns 4.\nfunction minimum_waived_peak_capacity(workloads, max_batches) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_waived_peak_capacity([6, 2, 5, 4], 2) returns 4.\nfunction minimum_waived_peak_capacity(workloads: number[], max_batches: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          2,
+          5,
+          4
+        ],
+        2
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_waived_peak_capacity(std::vector<long long>{6, 2, 5, 4}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_waived_peak_capacity([]int{6, 2, 5, 4}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_waived_peak_capacity(vec![6, 2, 5, 4], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether a proposed capacity can support the sequence using no more than the batch limit.",
+    "Within one batch, maintain both its total workload and its largest workload.",
+    "Because charged load cannot decrease as a batch grows, taking the longest feasible prefix minimizes the number of batches needed."
+  ],
+  "followups": [
+    "How would the feasibility check change if each batch could waive its two largest workloads?",
+    "Can an optimal partition be reconstructed after finding the minimum capacity?",
+    "What changes if exactly a fixed number of nonempty batches is required?"
+  ]
+}

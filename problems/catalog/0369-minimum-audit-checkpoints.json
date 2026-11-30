@@ -1,0 +1,158 @@
+{
+  "canonical_solution_md": "Imagine a zero-cost audited checkpoint just before the list. Let the state at a real checkpoint be the minimum cost of a valid prefix whose latest audited position is that checkpoint. Its predecessor may be any earlier audited position close enough that the skipped gap between them does not exceed the limit.\n\nThose valid predecessors form a sliding index window. Maintain their state values in a monotonic deque so the minimum is available in constant amortized time as the window advances. Treat the position just after the list as another zero-cost boundary; its best predecessor automatically enforces the trailing skipped run and also permits the empty selection when the full list is short enough.\n\nEach checkpoint enters and leaves the deque once, giving linear running time and linear worst-case storage.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            5,
+            1,
+            4,
+            2,
+            6
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            7,
+            2
+          ],
+          1
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            10,
+            1,
+            10,
+            1
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            3
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            5,
+            0,
+            5
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            8,
+            6,
+            7,
+            5,
+            3,
+            0,
+            9
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            1000000000,
+            1000000000,
+            1000000000
+          ],
+          0
+        ],
+        "expected": 3000000000
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Ignoring the skipped prefix or suffix",
+    "Forcing at least one audit when the list length is within the skip limit",
+    "Using a window that is off by one at exactly max_skip unaudited positions",
+    "Computing every predecessor minimum by scanning the whole window"
+  ],
+  "id": "0369-minimum-audit-checkpoints",
+  "fallback_hints": [
+    "Focus on the most recently audited checkpoint; it determines whether the next gap is legal.",
+    "The possible previous audited checkpoints form a contiguous window of indices.",
+    "Use zero-cost virtual boundaries before and after the list so prefix, suffix, and empty-selection cases follow the same gap rule."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "monotonic-queue"
+  ],
+  "follow_up_questions": [
+    "How would you reconstruct one minimum-cost checkpoint set?",
+    "What changes if at least one checkpoint must be audited?",
+    "How would negative audit rebates affect the monotonic-window argument?"
+  ],
+  "title": "Minimum Audit Checkpoints",
+  "starter_code": {
+    "python": "def minimum_checkpoint_cost(costs: list[int], max_skip: int) -> int:\n    'minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
+      "output": "3",
+      "explanation": "Audit indices 1 and 3. Every unaudited run then has length one."
+    }
+  ],
+  "pattern_tags": [
+    "bounded-gap-selection",
+    "sliding-minimum",
+    "virtual-boundaries"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= costs.length <= 200000",
+    "0 <= costs[i] <= 10^9",
+    "0 <= max_skip <= costs.length",
+    "The minimum total cost fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every subset of checkpoints",
+      "complexity": "Exponential time",
+      "description": "Try all checkpoint subsets, which is exponential."
+    },
+    {
+      "name": "Scan every possible predecessor",
+      "complexity": "Quadratic time in the worst case",
+      "description": "Use the same dynamic-programming state but scan every legal predecessor, leading to quadratic work when the skip limit is large."
+    }
+  ],
+  "description_md": "Each entry in `costs` gives the cost of auditing one checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end. Return the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint."
+}

@@ -1,0 +1,116 @@
+{
+  "id": "0160-common-blast-radius",
+  "title": "Common Blast Radius",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "breadth-first-search",
+    "depth-first-search",
+    "multi-source-analysis",
+    "reachability-counting",
+    "directed-graph"
+  ],
+  "description": "Services have labels from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it. Return the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0.",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Each edge is [a, b] with 0 <= a, b < n.",
+    "Each source is an integer between 0 and n - 1.",
+    "Duplicate edges and duplicate sources may appear."
+  ],
+  "examples": [
+    {
+      "input": "n=5, edges=[[0, 1], [1, 2], [3, 2], [2, 4]], sources=[0, 3]",
+      "output": "2",
+      "explanation": "Services 2 and 4 are reachable from both starting services."
+    }
+  ],
+  "entrypoint": "count_common_blast_radius",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "sources",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_common_blast_radius(n: int, edges: list[list[int]], sources: list[int]) -> int:\n    'count_common_blast_radius(5, [[0, 1], [1, 2], [3, 2], [2, 4]], [0, 3]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_common_blast_radius(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}}, std::vector<long long>{0, 3}) returns 2.\nlong long count_common_blast_radius(long long n, std::vector<std::vector<long long>> edges, std::vector<long long> sources) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_common_blast_radius(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 2}, []int{2, 4}}, []int{0, 3}) returns 2.\nfunc count_common_blast_radius(n int, edges [][]int, sources []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}) returns 2.\n    public static long count_common_blast_radius(long n, long[][] edges, long[] sources) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}) returns 2.\n    public static long count_common_blast_radius(long n, long[][] edges, long[] sources) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_common_blast_radius(5, vec![vec![0, 1], vec![1, 2], vec![3, 2], vec![2, 4]], vec![0, 3]) returns 2.\nfn count_common_blast_radius(n: i64, edges: Vec<Vec<i64>>, sources: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_common_blast_radius(5, [[0, 1], [1, 2], [3, 2], [2, 4]], [0, 3]) returns 2.\nfunction count_common_blast_radius(n, edges, sources) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_common_blast_radius(5, [[0, 1], [1, 2], [3, 2], [2, 4]], [0, 3]) returns 2.\nfunction count_common_blast_radius(n: number, edges: number[][], sources: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_common_blast_radius(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}}, std::vector<long long>{0, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_common_blast_radius(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 2}, []int{2, 4}}, []int{0, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_common_blast_radius(5, vec![vec![0, 1], vec![1, 2], vec![3, 2], vec![2, 4]], vec![0, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A node must be reached from every distinct starting service, not just from one of them.",
+    "Give each source traversal its own visited set, then accumulate how many traversals reached each node.",
+    "After all traversals, compare each node's reach count with the number of distinct sources."
+  ],
+  "followups": [
+    "How would you optimize if the source list were very large?",
+    "How would the answer change if edges were undirected?",
+    "How could strongly connected components reduce repeated traversal work?"
+  ]
+}

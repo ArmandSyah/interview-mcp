@@ -1,0 +1,95 @@
+{
+  "id": "0032-incident-cooldown-waits",
+  "title": "Incident Cooldown Waits",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "stack",
+    "monotonic-stack",
+    "next-smaller-element"
+  ],
+  "description": "The list `severities` gives one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score. Return the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`.",
+  "constraints": [
+    "0 <= len(severities) <= 100000",
+    "0 <= severities[i] <= 1000000000",
+    "A later severity must be strictly lower to resolve a minute.",
+    "The output length must equal len(severities)."
+  ],
+  "examples": [
+    {
+      "input": "severities=[5, 4, 4, 2, 3]",
+      "output": "[1, 2, 1, 0, 0]",
+      "explanation": "Minute 1 and minute 2 both wait until the severity 2 at index 3. The final two minutes never see a lower later severity."
+    }
+  ],
+  "entrypoint": "minutes_until_lower_severity",
+  "params": [
+    {
+      "name": "severities",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def minutes_until_lower_severity(severities: list[int]) -> list[int]:\n    'minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minutes_until_lower_severity(std::vector<long long>{5, 4, 4, 2, 3}) returns [1, 2, 1, 0, 0].\nstd::vector<long long> minutes_until_lower_severity(std::vector<long long> severities) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minutes_until_lower_severity([]int{5, 4, 4, 2, 3}) returns [1, 2, 1, 0, 0].\nfunc minutes_until_lower_severity(severities []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L}) returns [1, 2, 1, 0, 0].\n    public static long[] minutes_until_lower_severity(long[] severities) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L}) returns [1, 2, 1, 0, 0].\n    public static long[] minutes_until_lower_severity(long[] severities) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minutes_until_lower_severity(vec![5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].\nfn minutes_until_lower_severity(severities: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].\nfunction minutes_until_lower_severity(severities) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].\nfunction minutes_until_lower_severity(severities: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          4,
+          4,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minutes_until_lower_severity(std::vector<long long>{5, 4, 4, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minutes_until_lower_severity([]int{5, 4, 4, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minutes_until_lower_severity(vec![5, 4, 4, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A minute can only be answered when you encounter a later lower value.",
+    "Keep unresolved minutes whose answer has not been discovered yet.",
+    "Equal severity does not resolve a previous minute because the comparison is strict."
+  ],
+  "followups": [
+    "How would the output change if equal severity also counted as a cooldown?",
+    "How would you return the index of the next lower severity instead of the wait length?",
+    "Can this be solved by scanning from right to left, and what invariant would you keep?"
+  ]
+}

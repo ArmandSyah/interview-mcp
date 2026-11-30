@@ -1,0 +1,98 @@
+{
+  "id": "0344-weighted-completion-order",
+  "title": "Weighted Completion Order",
+  "difficulty": "Medium",
+  "topics": [
+    "greedy",
+    "sorting",
+    "scheduling",
+    "pairwise-exchange",
+    "ratio-order",
+    "weighted-completion-time"
+  ],
+  "description": "Task `i` takes `durations[i]` time units and has weight `penalties[i]`. All tasks are ready at time 0. Complete every task once, one at a time, without interruptions or idle time. A task finishing at time `C` costs its weight multiplied by `C`. Return the smallest total cost over all task orders.",
+  "constraints": [
+    "1 <= len(durations) == len(penalties) <= 200000",
+    "1 <= durations[i] <= 1000000000",
+    "1 <= penalties[i] <= 1000000000",
+    "All tasks must be completed exactly once, without preemption or idle time."
+  ],
+  "examples": [
+    {
+      "input": "durations=[2,4,1], penalties=[3,1,5]",
+      "output": "21",
+      "explanation": "Doing the one-unit task first, the two-unit task second, and the four-unit task last gives weighted completion cost 5*1 + 3*3 + 1*7."
+    }
+  ],
+  "entrypoint": "minimum_weighted_completion_cost",
+  "params": [
+    {
+      "name": "durations",
+      "type": "list[int]"
+    },
+    {
+      "name": "penalties",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_weighted_completion_cost(durations: list[int], penalties: list[int]) -> int:\n    'minimum_weighted_completion_cost([2, 4, 1], [3, 1, 5]) returns 21.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_weighted_completion_cost(std::vector<long long>{2, 4, 1}, std::vector<long long>{3, 1, 5}) returns 21.\nlong long minimum_weighted_completion_cost(std::vector<long long> durations, std::vector<long long> penalties) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_weighted_completion_cost([]int{2, 4, 1}, []int{3, 1, 5}) returns 21.\nfunc minimum_weighted_completion_cost(durations []int, penalties []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_weighted_completion_cost(new long[]{2L, 4L, 1L}, new long[]{3L, 1L, 5L}) returns 21.\n    public static long minimum_weighted_completion_cost(long[] durations, long[] penalties) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_weighted_completion_cost(new long[]{2L, 4L, 1L}, new long[]{3L, 1L, 5L}) returns 21.\n    public static long minimum_weighted_completion_cost(long[] durations, long[] penalties) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_weighted_completion_cost(vec![2, 4, 1], vec![3, 1, 5]) returns 21.\nfn minimum_weighted_completion_cost(durations: Vec<i64>, penalties: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_weighted_completion_cost([2, 4, 1], [3, 1, 5]) returns 21.\nfunction minimum_weighted_completion_cost(durations, penalties) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_weighted_completion_cost([2, 4, 1], [3, 1, 5]) returns 21.\nfunction minimum_weighted_completion_cost(durations: number[], penalties: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          1
+        ],
+        [
+          3,
+          1,
+          5
+        ]
+      ],
+      "expected": 21
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_weighted_completion_cost(std::vector<long long>{2, 4, 1}, std::vector<long long>{3, 1, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_weighted_completion_cost([]int{2, 4, 1}, []int{3, 1, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_weighted_completion_cost(new long[]{2L, 4L, 1L}, new long[]{3L, 1L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_weighted_completion_cost(new long[]{2L, 4L, 1L}, new long[]{3L, 1L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_weighted_completion_cost(vec![2, 4, 1], vec![3, 1, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ignore the rest of the schedule and compare two adjacent tasks in both possible orders.",
+    "The earlier elapsed time cancels, leaving a comparison between duration and penalty products.",
+    "Sort with the pairwise product rule, then accumulate completion times in that order."
+  ],
+  "followups": [
+    "Why do equal ratios permit either relative order?",
+    "How would release times change the problem?",
+    "What changes if tasks may be preempted?"
+  ]
+}

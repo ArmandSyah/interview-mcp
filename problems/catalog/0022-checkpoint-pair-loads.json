@@ -1,0 +1,187 @@
+{
+  "canonical_solution_md": "The symmetric pairing can be exposed by finding the midpoint of the chain and comparing the front half against the second half in reverse order. A linked-list implementation uses two traversal speeds to find the middle, reverses the back half, then advances both halves together to measure pair sums. The encoded representation can follow the same pointer order. The work is linear in the number of nodes, with constant extra list state in a pointer-based version.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3,
+            1,
+            4,
+            2
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0,
+          4
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          [],
+          -1,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5,
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          0,
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            7,
+            2,
+            9,
+            1
+          ],
+          [
+            -1,
+            2,
+            0,
+            1
+          ],
+          3,
+          8
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -2,
+            10,
+            -1,
+            3
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            4,
+            8,
+            1,
+            7,
+            2,
+            6
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            -1
+          ],
+          0,
+          9
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            1,
+            9
+          ],
+          [
+            1,
+            2,
+            3,
+            -1
+          ],
+          0,
+          10
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using the array index order instead of the chain order from head.",
+    "Counting sums equal to limit even though the problem asks for strictly greater.",
+    "Forgetting that a nonzero head can make node index order different from list order."
+  ],
+  "id": "0022-checkpoint-pair-loads",
+  "fallback_hints": [
+    "The first half must be compared against the back half in the opposite direction.",
+    "A midpoint traversal lets you split the chain without knowing its length ahead of time.",
+    "Reverse the second half conceptually, then compare paired loads from the two halves."
+  ],
+  "tags": [
+    "linked-list",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "How would you restore the original chain after comparing the pairs?",
+    "What changes if the chain length can be odd and the middle node is ignored?",
+    "How would you compute the largest pair sum instead of a threshold count?"
+  ],
+  "title": "Checkpoint Pair Loads",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None) -> None:\n        self.val = val\n        self.next = next\n\ndef count_overloaded_checkpoint_pairs(values: list[int], next_indices: list[int], head: int, limit: int) -> int:\n    'count_overloaded_checkpoint_pairs([3, 1, 4, 2], [1, 2, 3, -1], 0, 4) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[3,1,4,2], next_indices=[1,2,3,-1], head=0, limit=4",
+      "output": "2",
+      "explanation": "The pair sums are 3+2 and 1+4, and both are greater than 4."
+    }
+  ],
+  "pattern_tags": [
+    "fast-slow-pointer",
+    "reverse-second-half",
+    "symmetric-pairs"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) == len(next_indices) <= 200000",
+    "head is -1 when the chain is empty, otherwise 0 <= head < len(values).",
+    "Following next_indices from head visits every node exactly once and ends at -1.",
+    "The number of visited nodes is even.",
+    "Loads and limit are integers between -1000000000 and 1000000000."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Copy every load into an array",
+      "complexity": "O(n) extra space",
+      "description": "Simple and correct, but it sidesteps the linked-list traversal signal."
+    },
+    {
+      "name": "Repeated tail searches",
+      "complexity": "O(n^2)",
+      "description": "Finds symmetric partners by rescanning from the head many times."
+    }
+  ],
+  "description_md": "The arrays `values` and `next_indices` describe a chain of checkpoints. Checkpoint `i` has load `values[i]`. Start at index `head` and follow `next_indices[i]` until the next index is -1. The chain has even length. Pair the first checkpoint with the last, the second with the second last, and continue inward. Return the number of pairs whose two loads sum to more than `limit`.\n\nIf `head` is -1, the chain is empty and the count is 0."
+}

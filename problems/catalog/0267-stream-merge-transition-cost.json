@@ -1,0 +1,177 @@
+{
+  "canonical_solution_md": "Use a prefix grid with two states at each pair of consumed lengths. One state stores the best cost when the latest merged score came from the first stream, and the other stores the corresponding cost when it came from the second. Extending from the same source uses the previous value in that source; switching sources uses the latest consumed value from the other source. Initialize the two possible one-item starts and relax both choices across the grid. Empty-input edges reduce to the forced order of the nonempty stream. The method takes O(mn) time and O(mn) space, with a rolling-row optimization available.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            10
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            5
+          ],
+          []
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          [
+            5,
+            1,
+            7
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            100
+          ]
+        ],
+        "expected": 99
+      },
+      {
+        "input": [
+          [
+            0,
+            100
+          ],
+          [
+            49,
+            51
+          ]
+        ],
+        "expected": 100
+      },
+      {
+        "input": [
+          [
+            10,
+            1
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        "expected": 9
+      },
+      {
+        "input": [
+          [
+            1,
+            100,
+            2
+          ],
+          [
+            50
+          ]
+        ],
+        "expected": 197
+      },
+      {
+        "input": [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            -5,
+            5
+          ],
+          [
+            -2,
+            2
+          ]
+        ],
+        "expected": 10
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Keeping only one best cost per prefix pair and losing the identity of the final score.",
+    "Reordering scores within one source to create a cheaper merge.",
+    "Charging a transition before the first merged score.",
+    "Failing when one or both input streams are empty."
+  ],
+  "id": "0267-stream-merge-transition-cost",
+  "fallback_hints": [
+    "The consumed prefix lengths do not fully determine the cost of appending the next score.",
+    "Distinguish states by which input supplied the current final score.",
+    "From each state, either continue with the same source or switch to the next item of the other source."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "sequences",
+    "interleaving"
+  ],
+  "follow_up_questions": [
+    "How can the space usage be reduced without changing the time bound?",
+    "How would you reconstruct one minimum-cost merged stream with deterministic ties?",
+    "What changes if switching between sources adds a fixed penalty?"
+  ],
+  "title": "Stream Merge Transition Cost",
+  "starter_code": {
+    "python": "def min_stream_merge_transition_cost(first: list[int], second: list[int]) -> int:\n    'min_stream_merge_transition_cost([1, 10], [4, 6]) returns 9.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "first=[1, 10], second=[4, 6]",
+      "output": "9",
+      "explanation": "The merge [1,4,6,10] preserves both input orders and costs 3 + 2 + 4 = 9."
+    }
+  ],
+  "pattern_tags": [
+    "2d-prefix-state",
+    "last-source-state",
+    "order-preserving-merge"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(first), len(second) <= 1000",
+    "len(first) * len(second) <= 1000000",
+    "Every score is an integer between -1000000000 and 1000000000.",
+    "All scores from both inputs must appear exactly once in the merged stream."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every valid interleaving",
+      "complexity": "Exponential in the combined length",
+      "description": "Explores many merges that share identical consumed-prefix and last-source states."
+    }
+  ],
+  "description_md": "Merge `first` and `second` into one score sequence. Use every entry exactly once and preserve the order within each list. Each adjacent pair in the result costs the absolute difference between its scores.\n\nReturn the lowest possible sum of these costs. If one list is empty, use the other list in its existing order. Fewer than two scores give a cost of zero."
+}

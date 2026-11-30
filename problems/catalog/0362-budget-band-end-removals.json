@@ -1,0 +1,165 @@
+{
+  "canonical_solution_md": "Minimizing endpoint removals is equivalent to maximizing the length of the nonempty contiguous portion that remains. Because every cost is positive, a window's sum only increases when its right boundary advances and only decreases when its left boundary advances.\n\nScan rightward while maintaining a running sum. Whenever the sum exceeds the upper limit, advance the left boundary until the sum is within that limit. This leaves the earliest possible left boundary for the current right endpoint among all windows that do not exceed the upper limit. If its sum also reaches the lower limit, it is the longest valid window ending there; any later left boundary would only shorten it and reduce its sum.\n\nSubtract the best retained length from the array length. The method runs in linear time and uses constant auxiliary space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            4,
+            2,
+            1,
+            7,
+            3
+          ],
+          6,
+          8
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          5,
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          7,
+          9
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          2,
+          3
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1,
+            1,
+            10
+          ],
+          3,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          1,
+          1
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            3,
+            1,
+            2,
+            1,
+            1
+          ],
+          4,
+          5
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1000000000,
+            1000000000
+          ],
+          2000000000,
+          2000000000
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Allowing an empty retained portion",
+    "Treating either end of the sum band as exclusive",
+    "Using the window technique when zero or negative costs are allowed",
+    "Returning the retained length instead of the number removed"
+  ],
+  "id": "0362-budget-band-end-removals",
+  "fallback_hints": [
+    "Think about what remains after removing a prefix and a suffix.",
+    "Positive costs make the window sum move monotonically as either boundary advances.",
+    "For each right endpoint, shrink only until the sum is at most the upper limit, then test the lower limit."
+  ],
+  "tags": [
+    "sliding-window",
+    "two-pointers"
+  ],
+  "follow_up_questions": [
+    "Why does the one-window argument fail if costs may be negative?",
+    "How would you return the retained endpoints in addition to the removal count?",
+    "What data structure could help if point updates and repeated band queries were introduced?"
+  ],
+  "title": "Budget Band End Removals",
+  "starter_code": {
+    "python": "def minimum_budget_band_end_removals(costs: list[int], min_total: int, max_total: int) -> int:\n    'minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6, 8) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "costs=[4, 2, 1, 7, 3], min_total=6, max_total=8",
+      "output": "2",
+      "explanation": "Keep [4, 2, 1], whose sum is 7, and remove the final two costs. No valid retained portion is longer."
+    }
+  ],
+  "pattern_tags": [
+    "positive-sum-window",
+    "longest-retained-block",
+    "inclusive-band"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= costs.length <= 200000",
+    "1 <= costs[i] <= 10^9",
+    "1 <= min_total <= max_total <= 10^18",
+    "The sum of costs fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sum each retained interval",
+      "complexity": "Cubic time",
+      "description": "Enumerate every retained interval and sum it directly, which takes cubic time."
+    },
+    {
+      "name": "Try every interval using prefix sums",
+      "complexity": "Quadratic time",
+      "description": "Use prefix sums with a quadratic endpoint search, which ignores the monotonicity supplied by positive costs."
+    }
+  ],
+  "description_md": "The positive integers in `costs` occur in time order. You may remove entries from either end, leaving at least one entry. The remaining sum must be at least `min_total` and at most `max_total`. Return the fewest entries you must remove. If the original sum qualifies, return 0. If no nonempty remainder qualifies, return -1."
+}

@@ -1,0 +1,143 @@
+{
+  "canonical_solution_md": "Build the maximum XOR value bit by bit from the highest relevant bit down to zero. At a given bit, mask all numbers to their current prefixes and tentatively set that bit in the answer. The tentative bit is feasible when two stored prefixes can differ exactly by that candidate value. If feasible, keep the bit; otherwise leave it unset and continue lower. This works because higher bits dominate lower bits in XOR value. Runtime is O(n * b), where b is the number of considered bits, with O(n) extra space per bit level.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            6,
+            18,
+            11,
+            4
+          ]
+        ],
+        "expected": 25
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            8,
+            10,
+            2
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            1024,
+            2048,
+            4096
+          ]
+        ],
+        "expected": 6144
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            8,
+            16
+          ]
+        ],
+        "expected": 24
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking all pairs and timing out on large inputs.",
+    "Forgetting that equal values at distinct indices still form a valid pair with XOR 0.",
+    "Building the answer from low bits first, which breaks the greedy argument."
+  ],
+  "id": "0195-peak-badge-xor",
+  "fallback_hints": [
+    "A larger high bit always matters more than any combination of lower bits.",
+    "Consider whether a proposed XOR prefix can be formed by two observed number prefixes.",
+    "A set of masked prefixes can answer the feasibility question at each bit level."
+  ],
+  "tags": [
+    "array",
+    "bit-manipulation"
+  ],
+  "follow_up_questions": [
+    "How would you recover one pair that achieves the maximum value?",
+    "How would a binary trie compare with the prefix-set approach?",
+    "What changes if badge codes may be negative signed integers?"
+  ],
+  "title": "Peak Badge XOR",
+  "starter_code": {
+    "python": "def max_badge_xor(badges: list[int]) -> int:\n    'max_badge_xor([6, 18, 11, 4]) returns 25.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "badges=[6, 18, 11, 4]",
+      "output": "25",
+      "explanation": "The pair 18 and 11 gives 25. Each other pair has a smaller XOR."
+    }
+  ],
+  "pattern_tags": [
+    "bit-manipulation",
+    "prefix-mask",
+    "greedy-bits"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(badges) <= 100000",
+    "0 <= each badge < 2^31",
+    "The two chosen entries must have different indices.",
+    "Duplicate badge values are allowed."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every pair",
+      "complexity": "O(n^2)",
+      "description": "Directly tests all choices and becomes infeasible when the audit list is large."
+    }
+  ],
+  "description_md": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise XOR has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
+}

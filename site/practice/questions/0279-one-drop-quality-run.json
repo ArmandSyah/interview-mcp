@@ -1,0 +1,94 @@
+{
+  "id": "0279-one-drop-quality-run",
+  "title": "One-Drop Quality Run",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "arrays",
+    "prefix-suffix",
+    "sequence",
+    "increasing-run-dp",
+    "single-deletion-join",
+    "bidirectional-summary"
+  ],
+  "description": "Choose a contiguous slice from `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent. If the list is empty, return `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-10^9 <= scores[i] <= 10^9",
+    "The retained sequence must be strictly increasing; equal adjacent values are invalid.",
+    "At most one element may be deleted from the chosen slice.",
+    "The expected running time should be O(n)."
+  ],
+  "examples": [
+    {
+      "input": "scores=[1, 2, 10, 3, 4, 5]",
+      "output": "5",
+      "explanation": "Delete 10 from the full slice to retain [1,2,3,4,5]."
+    }
+  ],
+  "entrypoint": "longest_quality_run",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_quality_run(scores: list[int]) -> int:\n    'longest_quality_run([1, 2, 10, 3, 4, 5]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_quality_run(std::vector<long long>{1, 2, 10, 3, 4, 5}) returns 5.\nlong long longest_quality_run(std::vector<long long> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_quality_run([]int{1, 2, 10, 3, 4, 5}) returns 5.\nfunc longest_quality_run(scores []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_quality_run(new long[]{1L, 2L, 10L, 3L, 4L, 5L}) returns 5.\n    public static long longest_quality_run(long[] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_quality_run(new long[]{1L, 2L, 10L, 3L, 4L, 5L}) returns 5.\n    public static long longest_quality_run(long[] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_quality_run(vec![1, 2, 10, 3, 4, 5]) returns 5.\nfn longest_quality_run(scores: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_quality_run([1, 2, 10, 3, 4, 5]) returns 5.\nfunction longest_quality_run(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_quality_run([1, 2, 10, 3, 4, 5]) returns 5.\nfunction longest_quality_run(scores: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          10,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_quality_run(std::vector<long long>{1, 2, 10, 3, 4, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_quality_run([]int{1, 2, 10, 3, 4, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_quality_run(new long[]{1L, 2L, 10L, 3L, 4L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_quality_run(new long[]{1L, 2L, 10L, 3L, 4L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_quality_run(vec![1, 2, 10, 3, 4, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "One deletion can affect only the relationship between the deleted element's two neighbors.",
+    "Summarize the increasing run that reaches each position from the left and from the right.",
+    "For each interior deletion, join the two summaries only when the new neighboring values remain strictly ordered."
+  ],
+  "followups": [
+    "Why can endpoint deletions be ignored after intact runs are recorded?",
+    "How would the method change for at most two deletions?",
+    "Can the auxiliary space be reduced while preserving a linear scan?"
+  ]
+}

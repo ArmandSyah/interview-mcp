@@ -87,6 +87,12 @@ export function startWorker() {
           if (value === undefined)
             throw new TypeError("The function returned undefined.");
           const json = JSON.stringify(value, (_key, item) => {
+            if (typeof item === "bigint") {
+              const numeric = Number(item);
+              if (!Number.isSafeInteger(numeric))
+                throw new RangeError("The returned integer exceeds the exact range of the public examples.");
+              return numeric;
+            }
             if (typeof item === "number" && !Number.isFinite(item))
               throw new TypeError("The result is not a finite number.");
             return item;

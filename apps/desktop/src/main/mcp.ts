@@ -107,11 +107,7 @@ export class McpConnection {
           LLM_PROVIDER: 'fallback',
           PISTON_BASE_URL: settings.pistonUrl,
           INTERVIEW_MCP_PROBLEMS_DIR:
-            settings.corpusPath ||
-            process.env.INTERVIEW_DESKTOP_PROBLEMS_DIR ||
-            (this.backend
-              ? join(this.backend, '..', '_internal', 'problems/examples')
-              : join(this.root, 'problems/examples')),
+            settings.corpusPath || process.env.INTERVIEW_DESKTOP_PROBLEMS_DIR || '',
         });
         const transport = new StdioClientTransport({
           command: this.backend ?? python,

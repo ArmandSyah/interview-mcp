@@ -1,0 +1,370 @@
+{
+  "canonical_solution_md": "Store outgoing schedules and run an earliest-arrival priority queue. For an edge examined at time t, use its offset when t has not passed the first departure; otherwise round t upward to the next time with the required modular remainder. Add the travel duration to obtain the candidate arrival. Departing an edge later can never produce an earlier arrival on that same edge, so every edge has the FIFO property and the usual Dijkstra finalization argument remains valid. Unreached distances become -1. The runtime is logarithmic per successful or attempted edge relaxation after graph construction.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              2,
+              3,
+              0
+            ],
+            [
+              0,
+              2,
+              1,
+              2,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              3,
+              2,
+              4,
+              1
+            ]
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          2,
+          2,
+          7
+        ]
+      },
+      {
+        "input": [
+          1,
+          [],
+          0,
+          5
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              2,
+              5,
+              3
+            ]
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          5,
+          -1
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              2,
+              5,
+              3
+            ]
+          ],
+          0,
+          4
+        ],
+        "expected": [
+          4,
+          10,
+          -1
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              10,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              1,
+              3,
+              0
+            ],
+            [
+              2,
+              1,
+              1,
+              3,
+              2
+            ],
+            [
+              1,
+              3,
+              1,
+              1,
+              0
+            ]
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          3,
+          1,
+          4
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              2,
+              4,
+              1
+            ],
+            [
+              0,
+              2,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              3,
+              3,
+              5,
+              0
+            ]
+          ],
+          0,
+          3
+        ],
+        "expected": [
+          3,
+          7,
+          5,
+          13
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              1,
+              2,
+              1,
+              1,
+              0
+            ]
+          ],
+          1,
+          7
+        ],
+        "expected": [
+          -1,
+          7,
+          8
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1,
+              4,
+              2,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              7,
+              6
+            ],
+            [
+              1,
+              2,
+              2,
+              3,
+              1
+            ]
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          4,
+          6
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              1,
+              2,
+              0
+            ],
+            [
+              1,
+              2,
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              3,
+              1,
+              2,
+              0
+            ],
+            [
+              3,
+              4,
+              1,
+              2,
+              0
+            ]
+          ],
+          0,
+          1
+        ],
+        "expected": [
+          1,
+          3,
+          5,
+          7,
+          9
+        ]
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              2,
+              3,
+              2
+            ]
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          0,
+          4,
+          -1
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating `offset` as a one-time departure instead of the first departure in a periodic schedule.",
+    "Rounding by `period` without accounting for the offset remainder.",
+    "Using breadth-first search even though waiting and travel times make edges nonuniform."
+  ],
+  "id": "0310-periodic-handoff-times",
+  "fallback_hints": [
+    "First derive the earliest legal departure on one edge when arriving at its source at time t.",
+    "Waiting changes the edge cost, but arriving later at an edge never lets that traversal finish earlier.",
+    "Use earliest known arrival times as priority-queue keys and relax each schedule with modular rounding."
+  ],
+  "tags": [
+    "advanced-graphs",
+    "dijkstra",
+    "time-dependent-routing"
+  ],
+  "follow_up_questions": [
+    "Which schedule changes would break the FIFO property and invalidate Dijkstra's algorithm?",
+    "How would you reconstruct one earliest-arrival route to a requested target?",
+    "What changes if each edge has a finite final departure?"
+  ],
+  "title": "Periodic Handoff Times",
+  "starter_code": {
+    "python": "def earliest_periodic_handoffs(n: int, edges: list[list[int]], start: int, start_time: int) -> list[int]:\n    'earliest_periodic_handoffs(4, [[0, 1, 2, 3, 0], [0, 2, 1, 2, 1], [2, 1, 1, 2, 0], [1, 3, 2, 4, 1]], 0, 0) returns [0, 2, 2, 7].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, edges=[[0,1,2,3,0],[0,2,1,2,1],[2,1,1,2,0],[1,3,2,4,1]], start=0, start_time=0",
+      "output": "[0,2,2,7]",
+      "explanation": "Nodes 1 and 2 are both first reached at time 2. The next usable 1-to-3 departure is time 5, so node 3 is reached at time 7."
+    }
+  ],
+  "pattern_tags": [
+    "shortest-path",
+    "fifo-edge",
+    "next-departure"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Every edge satisfies 0 <= u, v < n, 1 <= travel, period <= 1000000000, and 0 <= offset < period",
+    "0 <= start < n and 0 <= start_time <= 1000000000",
+    "Parallel edges and self-edges are allowed, and every finite answer fits in a signed 64-bit integer"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Advance global time one unit at a time",
+      "complexity": "Proportional to the largest arrival time",
+      "description": "Simulates idle time explicitly and is unusable when periods or times are large."
+    }
+  ],
+  "description_md": "Node IDs run from 0 through `n - 1`. Begin at node `start` at `start_time`. Each entry `[u, v, travel, period, offset]` in `edges` offers travel from `u` to `v` in `travel` time units. Departures start at `offset` and repeat every `period` time units. You may wait at any node or depart at your arrival time. Return the earliest arrival times in node order, including `start_time` for the start and `-1` for unreachable nodes."
+}

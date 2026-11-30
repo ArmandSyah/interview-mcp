@@ -1,0 +1,107 @@
+{
+  "id": "0234-checkpoint-route-counts",
+  "title": "Checkpoint Route Counts",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "dynamic-programming",
+    "topological-sort",
+    "dag-dp",
+    "topological-order",
+    "path-counting"
+  ],
+  "description": "Checkpoints have IDs from `0` through `n - 1`. Each pair `[a, b]` in `edges` allows a handoff from checkpoint `a` to checkpoint `b`. The directed graph has no cycles.\n\nReturn the number of distinct checkpoint sequences from `0` to `n - 1`, modulo `1000000007`. Duplicate copies of an edge describe the same handoff. If both endpoints are checkpoint zero, count one route with no handoffs. If the destination is unreachable, return `0`.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Each edge is [from, to] with 0 <= from, to < n and from != to.",
+    "The directed graph is acyclic, and duplicate edges should be ignored."
+  ],
+  "examples": [
+    {
+      "input": "n=4, edges=[[0, 1], [0, 2], [1, 3], [2, 3]]",
+      "output": "2",
+      "explanation": "The two routes are 0 -> 1 -> 3 and 0 -> 2 -> 3."
+    }
+  ],
+  "entrypoint": "count_checkpoint_routes",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_checkpoint_routes(n: int, edges: list[list[int]]) -> int:\n    'count_checkpoint_routes(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_checkpoint_routes(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{2, 3}}) returns 2.\nlong long count_checkpoint_routes(long long n, std::vector<std::vector<long long>> edges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_checkpoint_routes(4, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{2, 3}}) returns 2.\nfunc count_checkpoint_routes(n int, edges [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_checkpoint_routes(4L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}}) returns 2.\n    public static long count_checkpoint_routes(long n, long[][] edges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_checkpoint_routes(4L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}}) returns 2.\n    public static long count_checkpoint_routes(long n, long[][] edges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_checkpoint_routes(4, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![2, 3]]) returns 2.\nfn count_checkpoint_routes(n: i64, edges: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_checkpoint_routes(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) returns 2.\nfunction count_checkpoint_routes(n, edges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_checkpoint_routes(4, [[0, 1], [0, 2], [1, 3], [2, 3]]) returns 2.\nfunction count_checkpoint_routes(n: number, edges: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_checkpoint_routes(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_checkpoint_routes(4, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_checkpoint_routes(4L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_checkpoint_routes(4L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_checkpoint_routes(4, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Enumerating every route is unnecessary when many prefixes share the same downstream suffixes.",
+    "Acyclic graphs let you process a checkpoint after all destinations reachable from its outgoing edges are already summarized.",
+    "Decide how duplicate edges should affect the graph before counting paths."
+  ],
+  "followups": [
+    "How would you detect and report a cycle if the acyclic guarantee were removed?",
+    "How would the approach change if duplicate edges represented separate physical routes?",
+    "How could you answer many different source-to-destination route-count queries on the same DAG?"
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "canonical_solution_md": "Store only the adjacent runs that remain after previous compactions. Each stack entry records an event code and the size of its current run. When a new event matches the newest remaining run, increase that run size; otherwise start a new run. If the newest run reaches that code's limit, remove the run. This removal exposes the prior stack entry, which is exactly the state later events should see. Each input event is added once and removed at most once, so the scan is linear and the stored state is proportional to the remaining run count.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A"
+          ],
+          {
+            "A": 2,
+            "B": 3
+          }
+        ],
+        "expected": [
+          "A"
+        ]
+      },
+      {
+        "input": [
+          [
+            "A",
+            "B",
+            "B",
+            "A"
+          ],
+          {
+            "A": 2,
+            "B": 2
+          }
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "x",
+            "y",
+            "x"
+          ],
+          {
+            "x": 2,
+            "y": 3
+          }
+        ],
+        "expected": [
+          "x",
+          "y",
+          "x"
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "b",
+            "b",
+            "a"
+          ],
+          {
+            "a": 3,
+            "b": 2
+          }
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "p",
+            "p",
+            "q",
+            "q",
+            "q",
+            "p",
+            "r",
+            "r",
+            "r"
+          ],
+          {
+            "p": 3,
+            "q": 3,
+            "r": 2
+          }
+        ],
+        "expected": [
+          "r"
+        ]
+      },
+      {
+        "input": [
+          [
+            "z",
+            "z",
+            "z",
+            "z"
+          ],
+          {
+            "z": 2
+          }
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Removing all occurrences of a code instead of only the adjacent run that reached its limit.",
+    "Restarting the scan from the beginning after each compaction.",
+    "Failing to let later events continue a run exposed by a removal."
+  ],
+  "id": "0117-alert-run-compactor",
+  "fallback_hints": [
+    "You do not need to keep every remaining event separately while scanning.",
+    "Only the newest adjacent run can change when the next event arrives.",
+    "After a run disappears, the previous run becomes the new boundary for future events."
+  ],
+  "tags": [
+    "stack",
+    "array",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you stream the output if the input is too large to store?",
+    "What changes if a run should compact only when it exceeds the limit rather than reaches it?",
+    "How would you support changing a code's limit midway through the stream?"
+  ],
+  "title": "Alert Run Compactor",
+  "starter_code": {
+    "python": "def compact_alert_runs(events: list[str], limits: dict[str, int]) -> list[str]:\n    \"compact_alert_runs(['A', 'A', 'B', 'B', 'B', 'A'], {'A': 2, 'B': 3}) returns ['A'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[\"A\",\"B\",\"B\",\"A\"], limits={\"A\":2,\"B\":2}",
+      "output": "[]",
+      "explanation": "The two B codes disappear. The last A then joins the first A, so both disappear."
+    },
+    {
+      "input": "events=[\"A\",\"A\",\"B\",\"B\",\"B\",\"A\"], limits={\"A\":2,\"B\":3}",
+      "output": "[\"A\"]",
+      "explanation": "The first two A codes disappear. The three B codes also disappear, leaving the last A."
+    }
+  ],
+  "pattern_tags": [
+    "run-length-stack",
+    "chain-reaction-removal"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Every event code in events appears as a key in limits.",
+    "2 <= limits[code] <= 100000 for every provided code.",
+    "Event codes are non-empty ASCII strings of length at most 16.",
+    "Return the remaining codes in their final order."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated full-string scans",
+      "complexity": "O(n^2) in chain-heavy cases",
+      "description": "Easy to reason about but rechecks stable regions many times."
+    },
+    {
+      "name": "Frequency map by code",
+      "complexity": "Incorrect",
+      "description": "Global counts ignore adjacency, which is the core condition."
+    }
+  ],
+  "description_md": "Start with an empty list. Append the codes from `events` one at a time, in order. After each append, count the consecutive copies of that code at the end of the list. If the count reaches `limits[code]`, remove those copies immediately. The next event may then join earlier copies of its code. Return the remaining codes in order, or `[]` if none remain."
+}

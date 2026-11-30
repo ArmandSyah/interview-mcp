@@ -9,6 +9,7 @@ export async function launch(
   data: string,
   developmentUrl = '',
   entryPoint?: string,
+  catalog: 'examples' | 'bundled' = 'examples',
 ): Promise<ElectronApplication> {
   const info = test.info();
   const name = `electron-${randomUUID()}`;
@@ -21,7 +22,7 @@ export async function launch(
       ...(process.env.INTERVIEW_DESKTOP_EXECUTABLE ? [] : [entryPoint ?? resolve('.')]),
       ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []),
     ],
-    env: desktopEnvironment(data, developmentUrl),
+    env: desktopEnvironment(data, developmentUrl, process.env, catalog),
     timeout: 30_000,
   });
   const trace = app.context().tracing;

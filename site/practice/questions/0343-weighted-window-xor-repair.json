@@ -1,0 +1,110 @@
+{
+  "id": "0343-weighted-window-xor-repair",
+  "title": "Weighted Window XOR Repair",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "greedy",
+    "parity",
+    "window-xor-invariant",
+    "residue-groups",
+    "parity-correction"
+  ],
+  "description": "The list `bits` holds zeros and ones. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0. Every consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise. Return the lowest total flip cost. Return `0` if all groups already meet the requirement.",
+  "constraints": [
+    "1 <= len(bits) == len(flip_costs) <= 200000",
+    "bits[i] is 0 or 1, and target is 0 or 1.",
+    "1 <= flip_costs[i] <= 1000000000",
+    "1 <= window_size <= len(bits)"
+  ],
+  "examples": [
+    {
+      "input": "bits=[0,1,1,0], flip_costs=[1,2,3,4], window_size=2, target=1",
+      "output": "3",
+      "explanation": "Flip the first two bits for a cost of 1 + 2 = 3. Each two-bit window in [1, 0, 1, 0] has XOR 1."
+    }
+  ],
+  "entrypoint": "minimum_window_xor_repair",
+  "params": [
+    {
+      "name": "bits",
+      "type": "list[int]"
+    },
+    {
+      "name": "flip_costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "window_size",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_window_xor_repair(bits: list[int], flip_costs: list[int], window_size: int, target: int) -> int:\n    'minimum_window_xor_repair([0, 1, 1, 0], [1, 2, 3, 4], 2, 1) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_window_xor_repair(std::vector<long long>{0, 1, 1, 0}, std::vector<long long>{1, 2, 3, 4}, 2, 1) returns 3.\nlong long minimum_window_xor_repair(std::vector<long long> bits, std::vector<long long> flip_costs, long long window_size, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_window_xor_repair([]int{0, 1, 1, 0}, []int{1, 2, 3, 4}, 2, 1) returns 3.\nfunc minimum_window_xor_repair(bits []int, flip_costs []int, window_size int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L) returns 3.\n    public static long minimum_window_xor_repair(long[] bits, long[] flip_costs, long window_size, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L) returns 3.\n    public static long minimum_window_xor_repair(long[] bits, long[] flip_costs, long window_size, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_window_xor_repair(vec![0, 1, 1, 0], vec![1, 2, 3, 4], 2, 1) returns 3.\nfn minimum_window_xor_repair(bits: Vec<i64>, flip_costs: Vec<i64>, window_size: i64, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_window_xor_repair([0, 1, 1, 0], [1, 2, 3, 4], 2, 1) returns 3.\nfunction minimum_window_xor_repair(bits, flip_costs, window_size, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_window_xor_repair([0, 1, 1, 0], [1, 2, 3, 4], 2, 1) returns 3.\nfunction minimum_window_xor_repair(bits: number[], flip_costs: number[], window_size: number, target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        2,
+        1
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_window_xor_repair(std::vector<long long>{0, 1, 1, 0}, std::vector<long long>{1, 2, 3, 4}, 2, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_window_xor_repair([]int{0, 1, 1, 0}, []int{1, 2, 3, 4}, 2, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_window_xor_repair(vec![0, 1, 1, 0], vec![1, 2, 3, 4], 2, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Compare the XOR equations of two consecutive windows and cancel their shared positions.",
+    "The final bit at an index must match the final bit `window_size` positions later.",
+    "Choose the cheaper value for each remainder group, then fix a wrong global parity with the least expensive group change."
+  ],
+  "followups": [
+    "How would zero-cost flips affect the proof or implementation?",
+    "What changes if each window is allowed its own target value?",
+    "How would the problem change for values wider than one bit?"
+  ]
+}

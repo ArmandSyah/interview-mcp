@@ -1,0 +1,151 @@
+{
+  "canonical_solution_md": "Sort the scores. No solution can contain more than half as many pairs as regions, so treat an initial portion as possible lower partners and start an upper pointer at the first index that leaves enough elements to complete the maximum possible matching. Compare the smallest unmatched lower score with the current upper score. When their difference is large enough, pair them and advance both pointers. Otherwise, advance only the upper pointer because that score cannot satisfy the smallest lower score and therefore cannot satisfy any larger lower score with a larger difference requirement in the favorable direction. This produces the maximum number of disjoint pairs in sorting time and uses constant extra state beyond the sorted array.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            8,
+            1,
+            4,
+            2,
+            9
+          ],
+          5
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            7,
+            8
+          ],
+          6
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5,
+            5
+          ],
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            -5,
+            -1,
+            0,
+            4
+          ],
+          5
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Pairing adjacent sorted values, which can waste a high score needed by a much lower score.",
+    "Starting both pointers in the same region and accidentally reusing an index.",
+    "Treating equal values as invalid when `min_gap` is zero."
+  ],
+  "id": "0291-readiness-gap-pairing",
+  "fallback_hints": [
+    "After sorting, orient every useful pair from a lower score to a higher score.",
+    "A valid matching never needs more than the lower half of the sorted positions as lower partners.",
+    "Try the smallest unmatched lower score against increasing upper candidates and consume the first feasible one."
+  ],
+  "tags": [
+    "arrays",
+    "sorting",
+    "two-pointers",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would you recover one actual maximum pairing instead of only its size?",
+    "Why does the first feasible upper partner leave at least as many options as any later feasible partner?",
+    "What changes if every pair must have a difference inside an inclusive band rather than only a lower bound?"
+  ],
+  "title": "Readiness Gap Pairing",
+  "starter_code": {
+    "python": "def max_readiness_gap_pairs(scores: list[int], min_gap: int) -> int:\n    'max_readiness_gap_pairs([1, 2, 3, 4], 2) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "scores=[1, 2, 3, 4], min_gap=2",
+      "output": "2",
+      "explanation": "Pair scores 1 with 3 and 2 with 4. All four regions are used and both differences meet the gap."
+    }
+  ],
+  "pattern_tags": [
+    "two-regions",
+    "greedy-matching",
+    "exchange-argument"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "0 <= min_gap <= 2000000000",
+    "Each index may appear in at most one pair."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every possible pair",
+      "complexity": "O(n^2)",
+      "description": "Builds or searches all compatible pairs and does not scale to the input limit."
+    }
+  ],
+  "description_md": "Each entry in `scores` gives the readiness score of one region. Two different regions can form a pair if the absolute difference between their scores is at least `min_gap`. Each region can belong to at most one pair.\n\nReturn the maximum number of pairs. Equal scores can form a pair when `min_gap` is zero. If fewer than two regions exist or no pair qualifies, return `0`."
+}

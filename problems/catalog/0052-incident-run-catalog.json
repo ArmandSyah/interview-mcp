@@ -1,0 +1,156 @@
+{
+  "canonical_solution_md": "Place the distinct ticket IDs into a membership structure. A value is the start of a run only when the previous integer is absent. Expand from such starts to measure that run, and ignore values that have a predecessor because they will be measured by an earlier start. This ensures each distinct ID participates in at most one expansion. The expected work is linear in the number of input IDs, with extra storage for the distinct IDs.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            42,
+            -2,
+            7,
+            0,
+            -1,
+            7,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -2,
+            -1,
+            0,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            12,
+            10,
+            11,
+            10,
+            14
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            30,
+            20
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            -2,
+            -3,
+            5,
+            6
+          ]
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting the list even though a linear expected-time approach exists.",
+    "Counting duplicate IDs as extra run length.",
+    "Expanding from every value and repeating the same work many times."
+  ],
+  "id": "0052-incident-run-catalog",
+  "fallback_hints": [
+    "Duplicates should not make a run longer.",
+    "A number with its immediate predecessor present is not the beginning of a run.",
+    "Use membership checks to expand only from true run starts."
+  ],
+  "tags": [
+    "array",
+    "hash-set"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if ticket IDs arrived as a stream with limited memory?",
+    "How would you output the start and end of one longest run?",
+    "What are the tradeoffs between expected linear hashing and sorting?"
+  ],
+  "title": "Incident Run Catalog",
+  "starter_code": {
+    "python": "def longest_incident_run(ticket_ids: list[int]) -> int:\n    'longest_incident_run([42, -2, 7, 0, -1, 7, 1]) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "ticket_ids=[42, -2, 7, 0, -1, 7, 1]",
+      "output": "4",
+      "explanation": "The IDs -2, -1, 0, and 1 form a run of four. The second 7 adds no new ID."
+    },
+    {
+      "input": "ticket_ids=[7,7,7]",
+      "output": "1",
+      "explanation": "Duplicates do not extend a consecutive run."
+    }
+  ],
+  "pattern_tags": [
+    "longest-consecutive-run",
+    "set-membership"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(ticket_ids) <= 200000",
+    "-1000000000 <= ticket_ids[i] <= 1000000000",
+    "Duplicate ticket IDs may appear.",
+    "The answer is the number of distinct IDs in the longest consecutive run."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort and scan",
+      "complexity": "O(n log n)",
+      "description": "Correct with careful duplicate handling, but slower than the intended membership-based approach."
+    },
+    {
+      "name": "Expand from every ticket ID",
+      "complexity": "O(n^2) in dense ranges",
+      "description": "Repeats the same run measurement from many interior values."
+    }
+  ],
+  "description_md": "The list `ticket_ids` contains integer ticket IDs in any order. A run consists of consecutive integers that all appear in the list. Their positions can be far apart.\n\nReturn the number of distinct IDs in the longest run. Repeated copies of an ID count once. If the list is empty, return `0`."
+}

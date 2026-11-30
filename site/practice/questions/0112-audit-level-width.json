@@ -1,0 +1,92 @@
+{
+  "id": "0112-audit-level-width",
+  "title": "Audit Level Width",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "breadth-first-search",
+    "binary-tree",
+    "level-order-traversal",
+    "indexed-tree-width"
+  ],
+  "description": "The list `level_order` gives the slots of a binary audit tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot containing `None` or beyond the list is empty.\n\nOn each occupied level, count the slots from its first node through its last node, including gaps. Return the largest such count. Return `0` if the tree has no nodes.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Every nonempty slot holds an integer. Its value does not affect the width.",
+    "Every nonempty slot except the root has a nonempty parent.",
+    "Expected time complexity is O(n), where n is the number of list entries inspected."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[8, 4, 9, None, 6, None, 2]",
+      "output": "3",
+      "explanation": "Slots 4 and 6 on the lowest level hold nodes. Counting slot 5 between them gives a width of 3."
+    }
+  ],
+  "entrypoint": "max_audit_level_width",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef max_audit_level_width(level_order: list[int | None]) -> int:\n    'max_audit_level_width([8, 4, 9, None, 6, None, 2]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// max_audit_level_width(std::vector<std::optional<long long>>{8, 4, 9, std::nullopt, 6, std::nullopt, 2}) returns 3.\nlong long max_audit_level_width(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_audit_level_width([]*int{func() *int { v := 8; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 2; return &v }()}) returns 3.\nfunc max_audit_level_width(level_order []*int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_audit_level_width(new Long[]{8L, 4L, 9L, null, 6L, null, 2L}) returns 3.\n    public static long max_audit_level_width(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_audit_level_width(new long?[]{8L, 4L, 9L, null, 6L, null, 2L}) returns 3.\n    public static long max_audit_level_width(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_audit_level_width(vec![Some(8), Some(4), Some(9), None, Some(6), None, Some(2)]) returns 3.\nfn max_audit_level_width(level_order: Vec<Option<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_audit_level_width([8, 4, 9, null, 6, null, 2]) returns 3.\nfunction max_audit_level_width(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_audit_level_width([8, 4, 9, null, 6, null, 2]) returns 3.\nfunction max_audit_level_width(level_order: (number | null)[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          8,
+          4,
+          9,
+          null,
+          6,
+          null,
+          2
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_audit_level_width(std::vector<std::optional<long long>>{8, 4, 9, std::nullopt, 6, std::nullopt, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_audit_level_width([]*int{func() *int { v := 8; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_audit_level_width(new Long[]{8L, 4L, 9L, null, 6L, null, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_audit_level_width(new long?[]{8L, 4L, 9L, null, 6L, null, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_audit_level_width(vec![Some(8), Some(4), Some(9), None, Some(6), None, Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A level's visible node count is not enough because missing slots inside the span still matter.",
+    "Carry the position each node would have in a complete binary tree.",
+    "Normalize positions at each level so very deep sparse trees do not create unwieldy numbers."
+  ],
+  "followups": [
+    "How would the approach change if the input were an actual TreeNode root?",
+    "Why is it safe to normalize positions separately at each level?",
+    "What edge cases distinguish width from simple level size?"
+  ]
+}

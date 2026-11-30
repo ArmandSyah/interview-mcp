@@ -1,0 +1,221 @@
+{
+  "canonical_solution_md": "First follow next indices from the head to recover the logical reachable order. Unreachable array entries are ignored because they are not part of the chain. Normalize the shift by the reachable length; a zero normalized shift leaves the order unchanged. Otherwise, the suffix of that length moves before the remaining prefix. The traversal and output construction are linear in the number of reachable nodes, with storage for the produced value order.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40,
+            50
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            -1
+          ],
+          0,
+          2
+        ],
+        "expected": [
+          40,
+          50,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          0
+        ],
+        "expected": [
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          3
+        ],
+        "expected": [
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "input": [
+          [
+            99,
+            1,
+            2,
+            3
+          ],
+          [
+            -1,
+            2,
+            3,
+            -1
+          ],
+          1,
+          1
+        ],
+        "expected": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          -1,
+          5
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          [
+            -1
+          ],
+          0,
+          100
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            8,
+            9,
+            10
+          ],
+          [
+            -1,
+            2,
+            3,
+            0
+          ],
+          1,
+          3
+        ],
+        "expected": [
+          9,
+          10,
+          7,
+          8
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            -1
+          ],
+          0,
+          4
+        ],
+        "expected": [
+          3,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Rotating all array values instead of only reachable chain values.",
+    "Failing to reduce a large shift by the chain length.",
+    "Including unreachable nodes whose indices are present in the arrays."
+  ],
+  "id": "0190-checkpoint-chain-rotation",
+  "fallback_hints": [
+    "The array position order can differ from the order reached by following next pointers.",
+    "A very large shift only matters modulo the reachable chain length.",
+    "After normalization, think of moving a suffix of the reachable value order to the front."
+  ],
+  "tags": [
+    "linked-list",
+    "array",
+    "simulation"
+  ],
+  "follow_up_questions": [
+    "How would you rotate the linked structure in place if the runner accepted ListNode objects directly?",
+    "What validation would be needed if the reachable input might contain a cycle?",
+    "How would you avoid storing all values if only a new head index were required?"
+  ],
+  "title": "Checkpoint Chain Rotation",
+  "starter_code": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef rotate_checkpoint_chain(values: list[int], next_indices: list[int], head: int, shift: int) -> list[int]:\n    'rotate_checkpoint_chain([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [40, 50, 10, 20, 30].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, shift=2",
+      "output": "[40, 50, 10, 20, 30]",
+      "explanation": "The last two reachable values move to the front."
+    }
+  ],
+  "pattern_tags": [
+    "linked-list",
+    "rotation",
+    "reachable-order"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(values) == len(next_indices) <= 100000",
+    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "Each next_indices entry is -1 or a valid node index.",
+    "The nodes reachable from head form an acyclic singly linked chain.",
+    "0 <= shift <= 1000000000000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated one-step rotations",
+      "complexity": "O(n * shift)",
+      "description": "Moves one value at a time and fails on very large shifts."
+    }
+  ],
+  "description_md": "Node `i` has value `values[i]` and points to `next_indices[i]`. Start at `head` and follow the next indices until -1. Ignore unreachable nodes. One right rotation moves the last reachable value to the front. Return the values in chain order after `shift` right rotations. If `head` is -1, return `[]`."
+}

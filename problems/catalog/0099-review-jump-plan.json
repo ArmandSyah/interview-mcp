@@ -1,0 +1,146 @@
+{
+  "canonical_solution_md": "Interpret all positions reachable with the same number of jumps as one frontier. Scan positions inside the current frontier and track the farthest next position any of them can reach. When the scan reaches the end of the current frontier, one more jump is needed and the next frontier becomes that farthest position. If the frontier cannot advance before the final stage is reached, the workflow is unreachable. The algorithm uses one pass and constant extra state.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            3,
+            0,
+            0,
+            2,
+            0,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            2,
+            0,
+            0,
+            1
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            1,
+            3,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Choosing the locally largest reach value without considering its index.",
+    "Adding an extra jump after the final stage is already reachable.",
+    "Failing to detect a zero-reach gap."
+  ],
+  "id": "0099-review-jump-plan",
+  "fallback_hints": [
+    "Think in terms of the range of stages reachable with the current jump count.",
+    "Within that range, choose the option that extends the next reachable range farthest.",
+    "If the range stops expanding before the final stage, the answer is unreachable."
+  ],
+  "tags": [
+    "greedy",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would you recover one actual jump sequence?",
+    "How would costs per jump change the appropriate algorithm?",
+    "What proof shows that the frontier greedy choice is optimal?"
+  ],
+  "title": "Review Jump Plan",
+  "starter_code": {
+    "python": "def minimum_review_jumps(reach: list[int]) -> int:\n    'minimum_review_jumps([1, 3, 0, 0, 2, 0, 1]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "reach=[1, 3, 0, 0, 2, 0, 1]",
+      "output": "3",
+      "explanation": "Stage 0 can reach only stage 1. From there, jump to stage 4 and then stage 6. Two jumps cannot reach stage 6."
+    }
+  ],
+  "pattern_tags": [
+    "farthest-reach",
+    "level-boundary-greedy"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(reach) <= 100000",
+    "0 <= reach[i] <= 100000 for every stage.",
+    "A jump may move any positive distance up to reach[i].",
+    "The output is -1 when the final stage is unreachable."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Dynamic programming over every previous stage",
+      "complexity": "O(n^2)",
+      "description": "Computes minimum jumps but does far more comparison work than needed."
+    },
+    {
+      "name": "Always jump to the stage with largest reach value",
+      "complexity": "Incorrect",
+      "description": "The best next stage depends on index plus reach, not reach alone."
+    }
+  ],
+  "description_md": "In `reach`, each index represents a stage. From stage `i`, you may jump forward any whole number of stages from 1 through `reach[i]`. A value of 0 allows no jump from that stage. Return the fewest jumps from stage 0 to the last stage. If the last stage is unreachable, return `-1`. With zero or one stage, return `0`."
+}

@@ -1,0 +1,178 @@
+{
+  "canonical_solution_md": "At each stage there are only two meaningful states: the current stage is left as-is, or the current stage is swapped. Track the minimum swaps needed to reach both states. A transition is allowed only when the previous realized pair and current realized pair keep both lanes strictly increasing. This local check is sufficient because earlier stages are summarized by the best cost for the previous swapped or unswapped state. If both states become unreachable, the plan is impossible. The runtime is linear and the extra space is constant.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            5,
+            4,
+            9
+          ],
+          [
+            1,
+            2,
+            6,
+            10
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            4,
+            6,
+            7
+          ],
+          [
+            1,
+            3,
+            5,
+            8
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            5
+          ],
+          [
+            1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            1,
+            2,
+            2
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          [
+            0,
+            4,
+            4,
+            9,
+            10
+          ],
+          [
+            0,
+            1,
+            6,
+            7,
+            11
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            3,
+            3,
+            8,
+            9
+          ],
+          [
+            1,
+            5,
+            6,
+            10
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            6,
+            7,
+            8
+          ],
+          [
+            2,
+            3,
+            4,
+            9
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Greedily swapping the first local violation and missing a cheaper later combination.",
+    "Allowing equal neighboring scores even though the lanes must be strictly increasing.",
+    "Not preserving separate costs for swapped and unchanged states."
+  ],
+  "id": "0159-release-lane-swap-plan",
+  "fallback_hints": [
+    "A decision at one stage only needs to compare with the realized values at the previous stage.",
+    "Track two costs: current stage unchanged and current stage swapped.",
+    "Discard transitions that would break strict increase in either lane."
+  ],
+  "tags": [
+    "dynamic-programming",
+    "array"
+  ],
+  "follow_up_questions": [
+    "How would the model change if each stage had a different swap cost?",
+    "How would you reconstruct one minimum-swap set of stage indices?",
+    "What if there were three lanes and each stage allowed any permutation?"
+  ],
+  "title": "Release Lane Swap Plan",
+  "starter_code": {
+    "python": "def min_release_lane_swaps(top: list[int], bottom: list[int]) -> int:\n    'min_release_lane_swaps([1, 5, 4, 9], [1, 2, 6, 10]) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "top=[1, 5, 4, 9], bottom=[1, 2, 6, 10]",
+      "output": "1",
+      "explanation": "Swapping stage 2 produces top=[1, 5, 6, 9] and bottom=[1, 2, 4, 10]."
+    }
+  ],
+  "pattern_tags": [
+    "two-state-dp",
+    "sequence-constraints",
+    "local-transition"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(top) == len(bottom) <= 100000",
+    "-1000000000 <= top[i], bottom[i] <= 1000000000",
+    "A stage swap exchanges top[i] and bottom[i] only at that index.",
+    "Both final lanes must be strictly increasing, not merely nondecreasing."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try every swap subset",
+      "complexity": "O(2^n)",
+      "description": "Explores all stage choices even though each prefix can be summarized by two states."
+    }
+  ],
+  "description_md": "Each index in `top` and `bottom` identifies one release stage. At any stage, you can exchange its top and bottom scores. Scores stay at the same stage. Return the fewest exchanges that make both sequences strictly increasing from left to right. If that is impossible, return -1. If both sequences already qualify, return 0."
+}

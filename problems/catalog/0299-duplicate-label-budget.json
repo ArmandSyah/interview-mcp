@@ -1,0 +1,168 @@
+{
+  "canonical_solution_md": "Use a sliding window with a frequency map and a counter for labels whose frequency is at least two. Adding a label changes that counter only when its previous frequency was one. If the counter exceeds k, move the left boundary until the window is valid again; removing a label changes the counter only when its previous frequency was two. Every right boundary therefore keeps the longest valid suffix ending there, and the best length follows during the scan. Each position enters and leaves once, so the work is linear.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            2,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2,
+            1
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            7,
+            7,
+            7,
+            7
+          ],
+          0
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4
+          ],
+          2
+        ],
+        "expected": 6
+      },
+      {
+        "input": [
+          [
+            -1,
+            -1,
+            2,
+            2
+          ],
+          1
+        ],
+        "expected": 3
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting every occurrence after the first as a separate budget unit.",
+    "Using the number of distinct labels rather than the number of repeated labels.",
+    "Decrementing the repeated-label counter on every removal instead of only at the two-to-one transition."
+  ],
+  "id": "0299-duplicate-label-budget",
+  "fallback_hints": [
+    "Track a window frequency map, but identify the exact frequency change that consumes budget.",
+    "A label starts consuming one unit only when its count changes from one to two.",
+    "Shrink while too many labels are repeated, and release a budget unit when a count changes from two to one."
+  ],
+  "tags": [
+    "sliding-window",
+    "hash-map",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would you count all valid segments instead of finding the longest one?",
+    "Why does a label with frequency ten still consume only one unit?",
+    "How would the predicate change if each label had its own repetition threshold?"
+  ],
+  "title": "Duplicate Label Budget",
+  "starter_code": {
+    "python": "def longest_duplicate_label_budget(labels: list[int], k: int) -> int:\n    'longest_duplicate_label_budget([1, 1, 1, 2, 2, 3], 1) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "labels=[1,1,1,2,2,3], k=1",
+      "output": "4",
+      "explanation": "A segment such as [1,1,1,2] has only label 1 repeated. Any length-5 segment repeats both 1 and 2."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-threshold-crossing",
+    "duplicate-label-count",
+    "two-pointers"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(labels) <= 200000",
+    "-1000000000 <= labels[i] <= 1000000000",
+    "0 <= k <= 200000",
+    "A label consumes one budget unit exactly when its frequency in the segment is at least two"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every segment",
+      "complexity": "O(n^2)",
+      "description": "Recounting frequencies per starting position misses the hereditary window constraint."
+    }
+  ],
+  "description_md": "Choose a consecutive segment of the list `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units. Return the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels."
+}

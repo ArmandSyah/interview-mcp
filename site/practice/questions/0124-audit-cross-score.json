@@ -1,0 +1,100 @@
+{
+  "id": "0124-audit-cross-score",
+  "title": "Audit Cross Score",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "2d-dp",
+    "directional-counts",
+    "grid"
+  ],
+  "description": "In the rectangular `grid`, 1 marks a ready cell and 0 marks a blocked cell. A cross has a ready center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be ready. The score is one plus the length of one arm. A ready cell alone scores 1. Return the highest score, or `0` if the grid has no ready cells.",
+  "constraints": [
+    "0 <= number of rows <= 500",
+    "0 <= number of columns <= 500",
+    "Every row has the same number of columns.",
+    "Each grid value is either 0 or 1."
+  ],
+  "examples": [
+    {
+      "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
+      "output": "2",
+      "explanation": "The center cell has one ready cell in each direction. Its score is 1 + 1 = 2."
+    }
+  ],
+  "entrypoint": "largest_audit_cross",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def largest_audit_cross(grid: list[list[int]]) -> int:\n    'largest_audit_cross([[1, 1, 1], [1, 1, 1], [1, 1, 1]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// largest_audit_cross(std::vector<std::vector<long long>>{std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}}) returns 2.\nlong long largest_audit_cross(std::vector<std::vector<long long>> grid) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// largest_audit_cross([][]int{[]int{1, 1, 1}, []int{1, 1, 1}, []int{1, 1, 1}}) returns 2.\nfunc largest_audit_cross(grid [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}) returns 2.\n    public static long largest_audit_cross(long[][] grid) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}) returns 2.\n    public static long largest_audit_cross(long[][] grid) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// largest_audit_cross(vec![vec![1, 1, 1], vec![1, 1, 1], vec![1, 1, 1]]) returns 2.\nfn largest_audit_cross(grid: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// largest_audit_cross([[1, 1, 1], [1, 1, 1], [1, 1, 1]]) returns 2.\nfunction largest_audit_cross(grid) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// largest_audit_cross([[1, 1, 1], [1, 1, 1], [1, 1, 1]]) returns 2.\nfunction largest_audit_cross(grid: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_audit_cross(std::vector<std::vector<long long>>{std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := largest_audit_cross([][]int{[]int{1, 1, 1}, []int{1, 1, 1}, []int{1, 1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = largest_audit_cross(vec![vec![1, 1, 1], vec![1, 1, 1], vec![1, 1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A center is only as strong as its shortest direction.",
+    "Directional run lengths can be built with simple passes over rows and columns.",
+    "Blocked cells reset the run length in every direction that crosses them."
+  ],
+  "followups": [
+    "How would you reduce memory while preserving the same result?",
+    "What changes if blocked cells arrive as updates after preprocessing?",
+    "How would you find all centers with the maximum score?"
+  ]
+}

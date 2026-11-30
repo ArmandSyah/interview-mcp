@@ -1,0 +1,166 @@
+{
+  "canonical_solution_md": "Precompute the next access position for every index by scanning the sequence from right to left. During the main scan, keep the cached item ids and a priority queue ordered by next use, treating no future use as farther than any real index. A hit updates that item with its new next-use position. A miss loads the item after evicting the cached item whose next use is farthest away, ignoring stale priority-queue records until the top record matches the current cache state. The greedy choice is optimal because keeping an item needed sooner can never hurt more than keeping one needed later. Runtime is linearithmic in the number of accesses and storage is linear in the number of distinct active records.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            3,
+            1,
+            2
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            1,
+            2,
+            3
+          ],
+          3
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            1,
+            2,
+            3,
+            4
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            5,
+            6,
+            5
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [],
+          4
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            2,
+            1,
+            4,
+            1,
+            2,
+            3,
+            4
+          ],
+          2
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            9,
+            8,
+            7,
+            9,
+            8,
+            7,
+            9
+          ],
+          1
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using least-recently-used eviction even though the future access sequence is known.",
+    "Forgetting that a repeated cached access must update that item's next-use priority.",
+    "Counting cache hits as misses when capacity is positive and the item is already present."
+  ],
+  "id": "0221-warm-cache-misses",
+  "fallback_hints": [
+    "If the full future is known, the least valuable cached item is the one needed farthest from now.",
+    "Precompute where each access will appear next so cache decisions can compare future positions.",
+    "A priority queue can hold next-use priorities, but old priorities must be ignored after an item is touched again."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "heap",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the strategy change if the future accesses were not known?",
+    "How would you report the actual evicted item at each miss?",
+    "What changes if cache items have different sizes instead of each taking one slot?"
+  ],
+  "title": "Warm Cache Misses",
+  "starter_code": {
+    "python": "def minimum_warm_cache_misses(accesses: list[int], capacity: int) -> int:\n    'minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "accesses=[1, 2, 1, 3, 1, 2], capacity=2",
+      "output": "4",
+      "explanation": "The miss on item 3 should evict item 2, whose next use is later than item 1. The final access to 2 is still a miss, for four total misses."
+    }
+  ],
+  "pattern_tags": [
+    "heap-priority-queue",
+    "offline-greedy",
+    "next-use-tracking"
+  ],
+  "difficulty": "hard",
+  "constraints": [
+    "0 <= len(accesses) <= 200000",
+    "0 <= capacity <= 200000",
+    "Each item id is an integer between 0 and 1000000000.",
+    "The cache stores distinct item ids, and loading an already cached item does not change the miss count."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Simulate least-recently-used eviction",
+      "complexity": "O(n)",
+      "description": "Fast, but not optimal when future accesses are known and a farthest-next-use decision is possible."
+    }
+  ],
+  "description_md": "The list `accesses` gives item IDs in request order. The cache starts empty and holds at most `capacity` different IDs. A request for a cached item is a hit. Every other request is a miss.\n\nOn a miss, load the requested item. If the cache is full, evict one cached item before loading it. With zero capacity, every request misses and nothing stays in the cache. Return the fewest possible misses when all future requests are known. An empty list gives `0`."
+}

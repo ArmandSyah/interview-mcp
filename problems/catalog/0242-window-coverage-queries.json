@@ -1,0 +1,316 @@
+{
+  "canonical_solution_md": "Sort the coverage windows and merge any windows that overlap or touch. After merging, each covered region is maximal, so a query is fully covered exactly when its start and end both fit inside a single merged region. Queries can be checked with binary search over merged starts or by sorting queries with their original indices and advancing through the merged regions. The dominant cost is sorting, and the merged list stores only maximal covered regions.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              5,
+              8
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              10,
+              12
+            ]
+          ],
+          [
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              10,
+              11
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          false
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              10,
+              20
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              4,
+              12
+            ]
+          ],
+          [
+            [
+              3,
+              11
+            ],
+            [
+              12,
+              19
+            ],
+            [
+              5,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              3
+            ],
+            [
+              7,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              8,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              6
+            ]
+          ],
+          [
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              5,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              3,
+              6
+            ]
+          ],
+          [
+            [
+              1,
+              9
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              5,
+              8
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Treating any overlap with a query as full coverage.",
+    "Failing to merge touching half-open windows.",
+    "Sorting queries without restoring the input order of the answers."
+  ],
+  "id": "0242-window-coverage-queries",
+  "fallback_hints": [
+    "First remove the distraction of overlapping coverage by turning it into maximal covered regions.",
+    "A query that crosses a gap cannot be rescued by combining two separate merged regions.",
+    "Touching half-open windows form continuous coverage because the end of one is the start of the next."
+  ],
+  "tags": [
+    "array",
+    "intervals",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would you support online query windows after preprocessing coverage once?",
+    "What changes if coverage windows can be removed over time?",
+    "How would the answer change if zero-length queries were allowed?"
+  ],
+  "title": "Window Coverage Queries",
+  "starter_code": {
+    "python": "def covered_windows(coverage: list[list[int]], queries: list[list[int]]) -> list[bool]:\n    'covered_windows([[5, 8], [1, 3], [3, 5], [10, 12]], [[1, 8], [2, 6], [8, 10], [10, 11]]) returns [True, True, False, True].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "coverage=[[5, 8], [1, 3], [3, 5], [10, 12]], queries=[[1, 8], [2, 6], [8, 10], [10, 11]]",
+      "output": "[True, True, False, True]",
+      "explanation": "The windows [1, 3), [3, 5), and [5, 8) cover the first two queries. The gap from 8 to 10 leaves the third query uncovered."
+    }
+  ],
+  "pattern_tags": [
+    "intervals",
+    "merge-intervals",
+    "coverage-query"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(coverage), len(queries) <= 100000",
+    "Each coverage window and query is [start, end] with start < end.",
+    "0 <= start < end <= 1000000000 for every window.",
+    "Coverage and query windows may be unsorted."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Scan all coverage per query",
+      "complexity": "O(n * q)",
+      "description": "Checks every coverage window repeatedly and times out on large calendars."
+    }
+  ],
+  "description_md": "Each pair `[start, end]` in `coverage` or `queries` includes its start time and excludes its end time. Adjacent coverage windows leave no gap when one starts exactly where another ends.\n\nFor each query, return `True` if the union of the coverage windows contains its entire interval. Return `False` for any query with an uncovered part. Return the Booleans in query order. If there are no queries, return `[]`."
+}

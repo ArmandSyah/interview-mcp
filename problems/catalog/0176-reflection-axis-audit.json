@@ -1,0 +1,196 @@
+{
+  "canonical_solution_md": "The key invariant is that any valid vertical reflection line must sit halfway between the smallest and largest x-coordinate. After computing that doubled axis value, place all points in a membership structure keyed by coordinate pair. Each point then requires its mirrored counterpart with the same y-coordinate and the reflected x-coordinate. If every lookup succeeds, the whole set is balanced. This uses linear time and linear additional space.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            [
+              -1,
+              5
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              -2,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              7
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only counts per y-coordinate instead of exact mirrored x-positions.",
+    "Using floating point arithmetic for the axis and losing precision on large coordinates.",
+    "Assuming that a point on the reflection line needs a distinct partner."
+  ],
+  "id": "0176-reflection-axis-audit",
+  "fallback_hints": [
+    "A valid mirror line is not arbitrary once the leftmost and rightmost sensors are known.",
+    "Represent the mirror line without floating point by storing twice its x-coordinate.",
+    "After the axis is fixed, each sensor has exactly one coordinate where its partner must appear."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "hash-set",
+    "arrays"
+  ],
+  "follow_up_questions": [
+    "How would the solution change if duplicate coordinates were allowed?",
+    "Could the same invariant work for a horizontal reflection line?",
+    "What extra work would be needed to detect any reflection line, not just a vertical one?"
+  ],
+  "title": "Reflection Axis Audit",
+  "starter_code": {
+    "python": "def has_reflection_axis(points: list[list[int]]) -> bool:\n    'has_reflection_axis([[1, 2], [3, 2], [2, 4]]) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "points=[[1, 2], [3, 2], [2, 4]]",
+      "output": "True",
+      "explanation": "The reflection line can be x = 2. The first two points mirror each other and the last point lies on the line."
+    },
+    {
+      "input": "points=[[0, 0], [2, 0], [0, 1]]",
+      "output": "False",
+      "explanation": "The point [0, 1] would need a matching point at [2, 1]."
+    }
+  ],
+  "pattern_tags": [
+    "coordinate-symmetry",
+    "set-membership",
+    "bounding-extremes"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(points) <= 100000",
+    "Each point contains two integers.",
+    "-1000000000 <= x, y <= 1000000000",
+    "All coordinates in points are distinct."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort coordinates by height",
+      "complexity": "O(n log n)",
+      "description": "Sort points within each y-coordinate and compare pairs. This can work but adds sorting cost and more edge cases."
+    },
+    {
+      "name": "Try candidate reflection axes",
+      "complexity": "O(n³) with a set lookup per point",
+      "description": "Try every possible axis from pairs of points. That becomes quadratic and does not scale to the constraints."
+    }
+  ],
+  "description_md": "Each pair `[x, y]` in `points` gives a distinct sensor location. Determine whether one vertical line reflects the entire set onto itself. Each point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates. Return `True` if such a line exists, otherwise `False`."
+}

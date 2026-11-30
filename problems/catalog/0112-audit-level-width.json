@@ -1,0 +1,149 @@
+{
+  "canonical_solution_md": "Traverse the tree level by level while carrying each real node's virtual complete-tree position. Within a level, normalize positions by subtracting the first position to keep numbers small. The level width is the final normalized position minus the first normalized position plus one. Only enqueue children of real nodes, so missing gaps influence positions without becoming queued nodes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            8,
+            4,
+            9,
+            null,
+            6,
+            null,
+            2
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            1
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            null,
+            null,
+            7
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            null,
+            2,
+            null,
+            null,
+            3,
+            4
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            null,
+            3,
+            null,
+            null,
+            null,
+            5
+          ]
+        ],
+        "expected": 1
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting only non-missing nodes on each level.",
+    "Creating placeholder nodes for every missing child and blowing up memory.",
+    "Letting virtual indices grow without normalization on deep trees."
+  ],
+  "id": "0112-audit-level-width",
+  "fallback_hints": [
+    "A level's visible node count is not enough because missing slots inside the span still matter.",
+    "Carry the position each node would have in a complete binary tree.",
+    "Normalize positions at each level so very deep sparse trees do not create unwieldy numbers."
+  ],
+  "tags": [
+    "tree",
+    "breadth-first-search",
+    "binary-tree"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if the input were an actual TreeNode root?",
+    "Why is it safe to normalize positions separately at each level?",
+    "What edge cases distinguish width from simple level size?"
+  ],
+  "title": "Audit Level Width",
+  "starter_code": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef max_audit_level_width(level_order: list[int | None]) -> int:\n    'max_audit_level_width([8, 4, 9, None, 6, None, 2]) returns 3.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "level_order=[8, 4, 9, None, 6, None, 2]",
+      "output": "3",
+      "explanation": "Slots 4 and 6 on the lowest level hold nodes. Counting slot 5 between them gives a width of 3."
+    }
+  ],
+  "pattern_tags": [
+    "level-order-traversal",
+    "indexed-tree-width"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Every nonempty slot holds an integer. Its value does not affect the width.",
+    "Every nonempty slot except the root has a nonempty parent.",
+    "Expected time complexity is O(n), where n is the number of list entries inspected."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Materialize all gaps",
+      "complexity": "Can grow exponentially with depth",
+      "description": "Creates placeholder nodes for missing children rather than tracking virtual positions."
+    },
+    {
+      "name": "Count present nodes only",
+      "complexity": "O(n) time, O(w) space",
+      "description": "Fast but incorrect when a level has internal gaps."
+    }
+  ],
+  "description_md": "The list `level_order` gives the slots of a binary audit tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot containing `None` or beyond the list is empty.\n\nOn each occupied level, count the slots from its first node through its last node, including gaps. Return the largest such count. Return `0` if the tree has no nodes."
+}

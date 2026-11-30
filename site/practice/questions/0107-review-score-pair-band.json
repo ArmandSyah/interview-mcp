@@ -1,0 +1,100 @@
+{
+  "id": "0107-review-score-pair-band",
+  "title": "Review Score Pair Band",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sorting",
+    "two-pointers",
+    "two-pointer-counting",
+    "range-pair-count"
+  ],
+  "description": "Each item has an integer score in `scores`. Return the number of pairs of indices `i < j` for which `low <= scores[i] + scores[j] <= high`. Count each pair of positions once, even when different positions have equal scores. Fewer than two items give a count of `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "-2000000000 <= low <= high <= 2000000000",
+    "Pairs are counted by original index, so equal score values at different positions are distinct."
+  ],
+  "examples": [
+    {
+      "input": "scores=[1,4,2,7,5], low=6, high=8",
+      "output": "4",
+      "explanation": "The qualifying score pairs are (1, 7), (1, 5), (4, 2), and (2, 5). Their sums are 8, 6, 6, and 7."
+    }
+  ],
+  "entrypoint": "count_review_score_pairs",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "low",
+      "type": "int"
+    },
+    {
+      "name": "high",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_review_score_pairs(scores: list[int], low: int, high: int) -> int:\n    'count_review_score_pairs([1, 4, 2, 7, 5], 6, 8) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_review_score_pairs(std::vector<long long>{1, 4, 2, 7, 5}, 6, 8) returns 4.\nlong long count_review_score_pairs(std::vector<long long> scores, long long low, long long high) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_review_score_pairs([]int{1, 4, 2, 7, 5}, 6, 8) returns 4.\nfunc count_review_score_pairs(scores []int, low int, high int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_review_score_pairs(new long[]{1L, 4L, 2L, 7L, 5L}, 6L, 8L) returns 4.\n    public static long count_review_score_pairs(long[] scores, long low, long high) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_review_score_pairs(new long[]{1L, 4L, 2L, 7L, 5L}, 6L, 8L) returns 4.\n    public static long count_review_score_pairs(long[] scores, long low, long high) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_review_score_pairs(vec![1, 4, 2, 7, 5], 6, 8) returns 4.\nfn count_review_score_pairs(scores: Vec<i64>, low: i64, high: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_review_score_pairs([1, 4, 2, 7, 5], 6, 8) returns 4.\nfunction count_review_score_pairs(scores, low, high) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_review_score_pairs([1, 4, 2, 7, 5], 6, 8) returns 4.\nfunction count_review_score_pairs(scores: number[], low: number, high: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          2,
+          7,
+          5
+        ],
+        6,
+        8
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_score_pairs(std::vector<long long>{1, 4, 2, 7, 5}, 6, 8);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_review_score_pairs([]int{1, 4, 2, 7, 5}, 6, 8)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_score_pairs(new long[]{1L, 4L, 2L, 7L, 5L}, 6L, 8L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_score_pairs(new long[]{1L, 4L, 2L, 7L, 5L}, 6L, 8L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_review_score_pairs(vec![1, 4, 2, 7, 5], 6, 8); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "It is easier to count pairs with sum at most a bound than to count the whole band directly.",
+    "After sorting, one pointer can represent the smallest remaining score and the other the largest.",
+    "Use two inclusive at-most counts to isolate the closed range."
+  ],
+  "followups": [
+    "How would you return one valid pair instead of counting all pairs?",
+    "How would the method change if scores arrived in a stream?",
+    "How would you count triples in a similar sum band?"
+  ]
+}

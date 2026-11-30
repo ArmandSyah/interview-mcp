@@ -1,0 +1,367 @@
+{
+  "canonical_solution_md": "Sort links from strongest to weakest and sort queries from highest threshold to lowest while keeping each query position. As the threshold descends, every newly eligible link joins two components in a disjoint-set structure. Before a query is answered, all links strong enough for that threshold have been activated, and weaker links have not. The answer is whether the two endpoints currently share one component. Sorting dominates the running time, and disjoint-set operations are effectively constant amortized time.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              7
+            ],
+            [
+              1,
+              2,
+              5
+            ],
+            [
+              2,
+              3,
+              8
+            ],
+            [
+              3,
+              4,
+              3
+            ],
+            [
+              0,
+              4,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              2,
+              5
+            ],
+            [
+              0,
+              3,
+              6
+            ],
+            [
+              0,
+              4,
+              3
+            ],
+            [
+              1,
+              1,
+              10
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "input": [
+          3,
+          [],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              2,
+              999
+            ]
+          ]
+        ],
+        "expected": [
+          false,
+          true
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              2,
+              3,
+              4
+            ]
+          ],
+          [
+            [
+              0,
+              3,
+              4
+            ],
+            [
+              0,
+              3,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false
+        ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              5
+            ],
+            [
+              1,
+              2,
+              5
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              5
+            ]
+          ],
+          [
+            [
+              0,
+              3,
+              5
+            ],
+            [
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              1,
+              2,
+              8
+            ],
+            [
+              3,
+              4,
+              10
+            ]
+          ],
+          [
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              0,
+              2,
+              9
+            ],
+            [
+              3,
+              4,
+              10
+            ],
+            [
+              2,
+              4,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          true,
+          false
+        ]
+      },
+      {
+        "input": [
+          1,
+          [],
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          true
+        ]
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1,
+              6
+            ],
+            [
+              1,
+              2,
+              6
+            ],
+            [
+              3,
+              4,
+              6
+            ],
+            [
+              4,
+              5,
+              1
+            ],
+            [
+              2,
+              3,
+              2
+            ]
+          ],
+          [
+            [
+              0,
+              5,
+              1
+            ],
+            [
+              0,
+              5,
+              3
+            ],
+            [
+              3,
+              5,
+              2
+            ],
+            [
+              4,
+              5,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          true,
+          false,
+          false,
+          true
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Re-running a full traversal separately for every query.",
+    "Sorting the queries but losing their original answer positions.",
+    "Using links below the query threshold because the component state was not advanced carefully."
+  ],
+  "id": "0046-link-threshold-reachability",
+  "fallback_hints": [
+    "A higher reliability threshold can only remove links from consideration.",
+    "Process thresholds from high to low so eligible links only need to be added, never removed.",
+    "A disjoint-set structure can represent the connected components after the current eligible links are active."
+  ],
+  "tags": [
+    "graph",
+    "union-find",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "How would the approach change if queries asked for the maximum bottleneck reliability between two services?",
+    "How would you support link deletions between queries?",
+    "What trade-offs would you make if queries arrived online instead of all at once?"
+  ],
+  "title": "Link Threshold Reachability",
+  "starter_code": {
+    "python": "def threshold_reachable(n: int, links: list[list[int]], queries: list[list[int]]) -> list[bool]:\n    'threshold_reachable(5, [[0, 1, 7], [1, 2, 5], [2, 3, 8], [3, 4, 3], [0, 4, 2]], [[0, 2, 5], [0, 3, 6], [0, 4, 3], [1, 1, 10]]) returns [True, False, True, True].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=5, links=[[0,1,7],[1,2,5],[2,3,8],[3,4,3],[0,4,2]], queries=[[0,2,5],[0,3,6],[0,4,3],[1,1,10]]",
+      "output": "[True, False, True, True]",
+      "explanation": "At threshold 5, services 0 and 2 connect through 1. At threshold 6, the 1-2 link is unavailable, so 0 cannot reach 3. At threshold 3, the chain to 4 is available. A service reaches itself."
+    }
+  ],
+  "pattern_tags": [
+    "offline-queries",
+    "disjoint-set-union",
+    "threshold-connectivity"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(links) <= 100000",
+    "0 <= len(queries) <= 100000",
+    "Each link has the form [a, b, reliability] with 0 <= a, b < n and a != b.",
+    "Each query has the form [source, target, minimum_reliability] with 0 <= source, target < n.",
+    "Reliability values and minimum thresholds are integers between 0 and 1000000000.",
+    "Multiple links between the same pair of services may appear."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Traversal per query",
+      "complexity": "O(len(queries) * (n + len(links)))",
+      "description": "Directly checks each threshold but repeats the same connectivity work many times."
+    },
+    {
+      "name": "All-pairs precomputation",
+      "complexity": "Too large for the constraints",
+      "description": "Attempts to precompute every pair relationship instead of exploiting threshold ordering."
+    }
+  ],
+  "description_md": "Services have IDs from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`. Return one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`."
+}

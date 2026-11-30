@@ -1,0 +1,237 @@
+{
+  "canonical_solution_md": "Store the rule prefixes in a trie, recording a decision only at nodes that end a rule. For each key, walk characters from the root and remember the most recent decision encountered. If traversal stops because a character is missing, the remembered decision is still the longest matching rule. If no decision was encountered, the default is allow. This is correct because a longer matching prefix must appear later on the same trie path, so the last terminal decision seen is the longest one. The work is proportional to the total length of rule prefixes plus the scanned key prefixes, with trie space proportional to stored characters. A naive comparison against every rule is much slower for large rule sets.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              "pay",
+              "block"
+            ],
+            [
+              "payroll",
+              "allow"
+            ],
+            [
+              "admin",
+              "block"
+            ]
+          ],
+          [
+            "pay",
+            "payment",
+            "payrolltax",
+            "admin2",
+            "ops"
+          ]
+        ],
+        "expected": [
+          "block",
+          "block",
+          "allow",
+          "block",
+          "allow"
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            "abc"
+          ]
+        ],
+        "expected": [
+          "allow"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              "block"
+            ],
+            [
+              "ab",
+              "allow"
+            ],
+            [
+              "abc",
+              "block"
+            ]
+          ],
+          [
+            "a",
+            "abacus",
+            "abcde",
+            "b"
+          ]
+        ],
+        "expected": [
+          "block",
+          "allow",
+          "block",
+          "allow"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "data",
+              "block"
+            ],
+            [
+              "database",
+              "allow"
+            ],
+            [
+              "dat",
+              "allow"
+            ]
+          ],
+          [
+            "data",
+            "database",
+            "datadog",
+            "datum"
+          ]
+        ],
+        "expected": [
+          "block",
+          "allow",
+          "block",
+          "allow"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              "block"
+            ]
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "prod",
+              "allow"
+            ],
+            [
+              "prodfail",
+              "block"
+            ],
+            [
+              "p",
+              "block"
+            ]
+          ],
+          [
+            "production",
+            "prodfailover",
+            "preview"
+          ]
+        ],
+        "expected": [
+          "allow",
+          "block",
+          "block"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "7",
+              "block"
+            ],
+            [
+              "7a",
+              "allow"
+            ],
+            [
+              "7ab",
+              "block"
+            ]
+          ],
+          [
+            "7",
+            "7ax",
+            "7abc",
+            "8"
+          ]
+        ],
+        "expected": [
+          "block",
+          "allow",
+          "block",
+          "allow"
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using the first matching prefix instead of the longest matching prefix.",
+    "Forgetting that an exact short prefix can be overridden by a longer rule.",
+    "Treating a missing next character as block instead of using the last matched decision or the default."
+  ],
+  "id": "0057-prefix-rule-router",
+  "fallback_hints": [
+    "A key may match several prefixes, but only the longest one matters.",
+    "As you scan a key through shared prefix state, keep the most recent rule decision seen so far.",
+    "A trie lets every key follow only its own characters instead of comparing against every rule."
+  ],
+  "tags": [
+    "trie",
+    "string"
+  ],
+  "follow_up_questions": [
+    "How would you support deleting a prefix rule?",
+    "How would behavior change if rules also had priorities independent of prefix length?",
+    "How would you compress the trie if prefixes were very long and sparse?"
+  ],
+  "title": "Prefix Rule Router",
+  "starter_code": {
+    "python": "def route_prefix_rules(rules: list[list[str]], keys: list[str]) -> list[str]:\n    \"route_prefix_rules([['pay', 'block'], ['payroll', 'allow'], ['admin', 'block']], ['pay', 'payment', 'payrolltax', 'admin2', 'ops']) returns ['block', 'block', 'allow', 'block', 'allow'].\"\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "rules=[[\"pay\",\"block\"],[\"payroll\",\"allow\"],[\"admin\",\"block\"]], keys=[\"pay\",\"payment\",\"payrolltax\",\"admin2\",\"ops\"]",
+      "output": "[\"block\",\"block\",\"allow\",\"block\",\"allow\"]",
+      "explanation": "Both \"pay\" and \"payroll\" match \"payrolltax\". The longer prefix allows it. No rule matches \"ops\", so the default allows it."
+    }
+  ],
+  "pattern_tags": [
+    "longest-prefix-match",
+    "trie-terminal-state"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(rules) <= 100000",
+    "1 <= len(prefix) <= 100 for every rule prefix",
+    "0 <= len(keys) <= 100000",
+    "1 <= len(key) <= 100 for every key",
+    "Prefixes and keys contain lowercase English letters and digits only.",
+    "Each rule decision is exactly \"allow\" or \"block\", and rule prefixes are unique."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare every key with every prefix",
+      "complexity": "O(len(keys) * len(rules) * prefix_length)",
+      "description": "Simple but scales poorly and repeats prefix checks."
+    },
+    {
+      "name": "Hash exact prefixes only",
+      "complexity": "O(total key length) with extra substring work",
+      "description": "Can work by checking every key prefix but loses shared traversal and can allocate many substrings."
+    }
+  ],
+  "description_md": "Each pair `[prefix, decision]` in `rules` associates a unique prefix with `\"allow\"` or `\"block\"`. A prefix matches a key if the key starts with that prefix. An exact match counts.\n\nFor each string in `keys`, use the decision from its longest matching prefix. If no prefix matches, use `\"allow\"`. Return one decision per key in input order. An empty key list gives `[]`."
+}

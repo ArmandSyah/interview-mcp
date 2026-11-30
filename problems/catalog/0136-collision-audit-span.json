@@ -1,0 +1,138 @@
+{
+  "canonical_solution_md": "Track three facts per event ID: count, first seen index, and most recent index. The overall collision level is the maximum count seen. Each time an ID reaches that level, its current first-to-last span is a candidate answer. If a later ID reaches a higher level, that higher level becomes the only target and the answer resets to that ID's span. This uses one pass over the log and stores one small record per distinct ID.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            8,
+            4,
+            8,
+            6,
+            4,
+            4,
+            8,
+            5
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            7
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            1,
+            1,
+            1,
+            5
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            4,
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            9,
+            8,
+            9,
+            8,
+            9,
+            8
+          ]
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            2,
+            3,
+            2,
+            4,
+            3,
+            3,
+            2,
+            3
+          ]
+        ],
+        "expected": 7
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Choosing the first event ID that reaches the maximum count without checking shorter tied spans.",
+    "Using the full array length whenever multiple IDs share the same frequency.",
+    "Treating an empty log as length 1 instead of 0."
+  ],
+  "id": "0136-collision-audit-span",
+  "fallback_hints": [
+    "The target level is determined by the most frequent event ID in the entire log.",
+    "A span that captures all copies of one event ID starts at its first occurrence and ends at its last occurrence.",
+    "Keep first index, latest index, and count per event ID as the log is scanned."
+  ],
+  "tags": [
+    "array",
+    "hash-table"
+  ],
+  "follow_up_questions": [
+    "How would you also output the start and end indices with deterministic tie-breaking?",
+    "How would the approach change if the log arrived as a stream and queries were asked after each append?",
+    "What extra state would support deleting events from the front of the log?"
+  ],
+  "title": "Collision Audit Span",
+  "starter_code": {
+    "python": "def shortest_collision_audit_span(events: list[int]) -> int:\n    'shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
+      "output": "5",
+      "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+    }
+  ],
+  "pattern_tags": [
+    "arrays-hashing",
+    "frequency-map",
+    "first-last-index"
+  ],
+  "difficulty": "easy",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "-1000000000 <= events[i] <= 1000000000",
+    "The answer is 0 only when events is empty."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Check every span",
+      "complexity": "O(n^2) spans with additional counting work",
+      "description": "Builds frequencies repeatedly instead of using first and last occurrence metadata."
+    }
+  ],
+  "description_md": "Each entry in `events` gives one event ID in log order. The collision level is the largest number of times any one ID occurs. Find a run of consecutive events with the same collision level as the entire log. Return the length of the shortest such run. If the log is empty, return 0."
+}

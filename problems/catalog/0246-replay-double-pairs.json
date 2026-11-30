@@ -1,0 +1,147 @@
+{
+  "canonical_solution_md": "Count how many times each code appears, then process codes from smallest absolute value to largest. A value with a remaining count must reserve the same number of doubled partners. If that partner count is unavailable, the cleanup is impossible. This ordering matters for negative values because doubling moves farther from zero, so smaller magnitudes need first claim on their partners. Zeros naturally require an even count because each zero pairs with another zero. The approach runs in sorting time plus linear frequency updates.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            0,
+            -6,
+            5,
+            -3,
+            10,
+            0
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            4
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            8,
+            3,
+            8,
+            16
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            -6,
+            -12,
+            4,
+            8,
+            1,
+            2
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          [
+            -3,
+            -6,
+            -3,
+            -12
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            0,
+            0,
+            8,
+            1
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting by numeric value, which can consume negative partners in the wrong order.",
+    "Treating zero like every other value without checking that its count can be paired.",
+    "Checking that every value has a doubled value at least once instead of consuming counts."
+  ],
+  "id": "0246-replay-double-pairs",
+  "fallback_hints": [
+    "Pairing decisions become easier if values closer to zero are handled before values farther away.",
+    "A frequency map lets you consume partners without physically rearranging the list.",
+    "Pay special attention to zero and negative values; absolute-value order resolves both cases cleanly."
+  ],
+  "tags": [
+    "array",
+    "hash-table",
+    "greedy"
+  ],
+  "follow_up_questions": [
+    "How would the proof change if pairs used x and 3*x instead?",
+    "What changes if the input stream is too large to sort in memory?",
+    "How would you produce the actual pairs with deterministic ordering?"
+  ],
+  "title": "Replay Double Pairs",
+  "starter_code": {
+    "python": "def can_cleanup_double_pairs(codes: list[int]) -> bool:\n    'can_cleanup_double_pairs([0, -6, 5, -3, 10, 0]) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "codes=[0, -6, 5, -3, 10, 0]",
+      "output": "True",
+      "explanation": "Pair -3 with -6, 5 with 10, and the two zeros with each other."
+    }
+  ],
+  "pattern_tags": [
+    "frequency-map",
+    "absolute-ordering",
+    "pairing"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= codes[i] <= 1000000000",
+    "Every element must be used in exactly one pair.",
+    "Pairs may contain negative values or zeros."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Repeated search and deletion",
+      "complexity": "O(n^2)",
+      "description": "Scans the remaining list for each doubled partner and becomes too slow on large inputs."
+    }
+  ],
+  "description_md": "Each entry in `codes` represents one batch record. A pair uses two different records with values `x` and `2*x`. A zero must pair with another zero. Negative values follow the same doubling rule.\n\nReturn `True` if every record can belong to exactly one such pair. Otherwise, return `False`. An odd number of records cannot form complete pairs. An empty list gives `True`."
+}

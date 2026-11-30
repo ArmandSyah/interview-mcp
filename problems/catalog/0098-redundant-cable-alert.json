@@ -1,0 +1,194 @@
+{
+  "canonical_solution_md": "Maintain a component representative for each rack. Before accepting a link, compare the representatives of its two endpoints. If they are already the same, the new link stays within one connected component and is the earliest redundant link because the scan is ordered. Otherwise merge the two components and continue. Path compression and union by size keep the amortized cost nearly constant per link.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          1,
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          5,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          5,
+          []
+        ],
+        "expected": -1
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Running a fresh graph search after every edge and timing out.",
+    "Ignoring self-loops even though they immediately create a cycle.",
+    "Reporting the last redundant edge instead of the first one."
+  ],
+  "id": "0098-redundant-cable-alert",
+  "fallback_hints": [
+    "A new undirected link is redundant exactly when its endpoints are already connected.",
+    "You only need connectivity information from earlier links, not full path reconstruction.",
+    "A disjoint-set structure is designed for repeated connected-or-merge decisions."
+  ],
+  "tags": [
+    "graph",
+    "union-find"
+  ],
+  "follow_up_questions": [
+    "How would you list all redundant links instead of only the first?",
+    "How would the answer change for directed links?",
+    "How would you maintain the result if links can later be removed?"
+  ],
+  "title": "Redundant Cable Alert",
+  "starter_code": {
+    "python": "def first_redundant_cable(n: int, edges: list[list[int]]) -> int:\n    'first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, edges=[[0, 1], [1, 2], [2, 0], [2, 3]]",
+      "output": "2",
+      "explanation": "At index 2, the proposed cable joins racks 2 and 0. They already connect through rack 1."
+    }
+  ],
+  "pattern_tags": [
+    "disjoint-set-union",
+    "cycle-detection"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Each edge contains exactly two integers [u, v].",
+    "0 <= u, v < n for every edge.",
+    "Edges may contain repeated links or self-loops."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Depth-first search before every insertion",
+      "complexity": "O(edges * (n + edges))",
+      "description": "Correct with careful implementation but far too slow for the stated limits."
+    },
+    {
+      "name": "Degree counting",
+      "complexity": "Incorrect",
+      "description": "High degree does not necessarily imply a cycle, and low degree can still be part of one."
+    }
+  ],
+  "description_md": "The `n` racks have IDs from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order. Return the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies."
+}

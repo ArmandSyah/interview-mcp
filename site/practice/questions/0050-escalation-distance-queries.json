@@ -1,0 +1,120 @@
+{
+  "id": "0050-escalation-distance-queries",
+  "title": "Escalation Distance Queries",
+  "difficulty": "Hard",
+  "topics": [
+    "tree",
+    "binary-lifting",
+    "lca",
+    "lowest-common-ancestor",
+    "ancestor-jumps",
+    "distance-queries"
+  ],
+  "description": "Each index in `parent` identifies a team. Its value identifies that team's direct parent. Exactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction. Return the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`.",
+  "constraints": [
+    "1 <= len(parent) <= 100000",
+    "0 <= len(queries) <= 100000",
+    "parent describes a valid rooted tree with exactly one -1 root.",
+    "Every non-root parent value is an integer between 0 and len(parent) - 1.",
+    "Each query has the form [a, b] with 0 <= a, b < len(parent)."
+  ],
+  "examples": [
+    {
+      "input": "parent=[-1,0,0,1,1,2], queries=[[3,4],[3,5],[2,5],[0,5]]",
+      "output": "[2, 4, 1, 2]",
+      "explanation": "The paths are 3–1–4, 3–1–0–2–5, 2–5, and 0–2–5. Their lengths count links."
+    }
+  ],
+  "entrypoint": "escalation_distances",
+  "params": [
+    {
+      "name": "parent",
+      "type": "list[int]"
+    },
+    {
+      "name": "queries",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def escalation_distances(parent: list[int], queries: list[list[int]]) -> list[int]:\n    'escalation_distances([-1, 0, 0, 1, 1, 2], [[3, 4], [3, 5], [2, 5], [0, 5]]) returns [2, 4, 1, 2].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// escalation_distances(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::vector<long long>>{std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{2, 5}, std::vector<long long>{0, 5}}) returns [2, 4, 1, 2].\nstd::vector<long long> escalation_distances(std::vector<long long> parent, std::vector<std::vector<long long>> queries) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// escalation_distances([]int{-1, 0, 0, 1, 1, 2}, [][]int{[]int{3, 4}, []int{3, 5}, []int{2, 5}, []int{0, 5}}) returns [2, 4, 1, 2].\nfunc escalation_distances(parent []int, queries [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}}) returns [2, 4, 1, 2].\n    public static long[] escalation_distances(long[] parent, long[][] queries) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}}) returns [2, 4, 1, 2].\n    public static long[] escalation_distances(long[] parent, long[][] queries) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// escalation_distances(vec![-1, 0, 0, 1, 1, 2], vec![vec![3, 4], vec![3, 5], vec![2, 5], vec![0, 5]]) returns [2, 4, 1, 2].\nfn escalation_distances(parent: Vec<i64>, queries: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// escalation_distances([-1, 0, 0, 1, 1, 2], [[3, 4], [3, 5], [2, 5], [0, 5]]) returns [2, 4, 1, 2].\nfunction escalation_distances(parent, queries) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// escalation_distances([-1, 0, 0, 1, 1, 2], [[3, 4], [3, 5], [2, 5], [0, 5]]) returns [2, 4, 1, 2].\nfunction escalation_distances(parent: number[], queries: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          1,
+          1,
+          2
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        4,
+        1,
+        2
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = escalation_distances(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::vector<long long>>{std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{2, 5}, std::vector<long long>{0, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := escalation_distances([]int{-1, 0, 0, 1, 1, 2}, [][]int{[]int{3, 4}, []int{3, 5}, []int{2, 5}, []int{0, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = escalation_distances(vec![-1, 0, 0, 1, 1, 2], vec![vec![3, 4], vec![3, 5], vec![2, 5], vec![0, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Distances in a tree become easy once you know where the two paths first meet.",
+    "Precompute ancestors at jump lengths that double each time.",
+    "Equalize depths first, then move both nodes upward until their lowest shared ancestor is identified."
+  ],
+  "followups": [
+    "How would you answer queries if the root could change between queries?",
+    "How would you support adding new leaf teams over time?",
+    "What changes if each edge has a weight instead of unit distance?"
+  ]
+}

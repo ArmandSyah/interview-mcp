@@ -1,0 +1,205 @@
+{
+  "canonical_solution_md": "Consider two adjacent tasks after some fixed amount of earlier work. Compare their combined contribution in the two possible local orders. Putting task A before task B is no worse exactly when the duration of A times the penalty of B is no greater than the duration of B times the penalty of A. Sorting every task by this cross-product relation removes all improving adjacent swaps, which proves global optimality. Cross multiplication avoids precision loss from explicit ratios. After sorting, accumulate elapsed time and each task's weighted completion contribution. The running time is dominated by sorting.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            3
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "input": [
+          [
+            2,
+            4,
+            1
+          ],
+          [
+            3,
+            1,
+            5
+          ]
+        ],
+        "expected": 21
+      },
+      {
+        "input": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 50
+      },
+      {
+        "input": [
+          [
+            1,
+            3,
+            2
+          ],
+          [
+            6,
+            2,
+            4
+          ]
+        ],
+        "expected": 30
+      },
+      {
+        "input": [
+          [
+            10,
+            1,
+            1
+          ],
+          [
+            1,
+            10,
+            9
+          ]
+        ],
+        "expected": 40
+      },
+      {
+        "input": [
+          [
+            2,
+            2,
+            3,
+            3
+          ],
+          [
+            4,
+            4,
+            6,
+            6
+          ]
+        ],
+        "expected": 126
+      },
+      {
+        "input": [
+          [
+            7,
+            2,
+            5
+          ],
+          [
+            3,
+            11,
+            4
+          ]
+        ],
+        "expected": 92
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 10
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting only by shortest duration or only by largest penalty.",
+    "Using floating-point ratios and misordering large or nearly equal values.",
+    "Charging a task at its start time instead of its completion time."
+  ],
+  "id": "0344-weighted-completion-order",
+  "fallback_hints": [
+    "Ignore the rest of the schedule and compare two adjacent tasks in both possible orders.",
+    "The earlier elapsed time cancels, leaving a comparison between duration and penalty products.",
+    "Sort with the pairwise product rule, then accumulate completion times in that order."
+  ],
+  "tags": [
+    "greedy",
+    "sorting",
+    "scheduling"
+  ],
+  "follow_up_questions": [
+    "Why do equal ratios permit either relative order?",
+    "How would release times change the problem?",
+    "What changes if tasks may be preempted?"
+  ],
+  "title": "Weighted Completion Order",
+  "starter_code": {
+    "python": "def minimum_weighted_completion_cost(durations: list[int], penalties: list[int]) -> int:\n    'minimum_weighted_completion_cost([2, 4, 1], [3, 1, 5]) returns 21.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "durations=[2,4,1], penalties=[3,1,5]",
+      "output": "21",
+      "explanation": "Doing the one-unit task first, the two-unit task second, and the four-unit task last gives weighted completion cost 5*1 + 3*3 + 1*7."
+    }
+  ],
+  "pattern_tags": [
+    "pairwise-exchange",
+    "ratio-order",
+    "weighted-completion-time"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(durations) == len(penalties) <= 200000",
+    "1 <= durations[i] <= 1000000000",
+    "1 <= penalties[i] <= 1000000000",
+    "All tasks must be completed exactly once, without preemption or idle time."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate every task order",
+      "complexity": "O(n! * n) time",
+      "description": "Computes the objective for every permutation without deriving the pairwise exchange rule."
+    }
+  ],
+  "description_md": "Task `i` takes `durations[i]` time units and has weight `penalties[i]`. All tasks are ready at time 0. Complete every task once, one at a time, without interruptions or idle time. A task finishing at time `C` costs its weight multiplied by `C`. Return the smallest total cost over all task orders."
+}

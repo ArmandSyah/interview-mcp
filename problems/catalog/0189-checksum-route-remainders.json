@@ -1,0 +1,186 @@
+{
+  "canonical_solution_md": "Use a dynamic table at each cell keyed by possible remainder. The starting cell contributes its own remainder. Every other cell receives route counts from the top and left neighbors, then shifts those counts by the current cell value modulo k. The target entry at the bottom-right cell is the answer. The table size is proportional to rows times columns times k, and each transition uses constant neighbor work per remainder.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          3,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              5
+            ]
+          ],
+          4,
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            [
+              5
+            ]
+          ],
+          4,
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          1,
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [],
+          3,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          2,
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ],
+            [
+              7,
+              8,
+              9
+            ]
+          ],
+          5,
+          0
+        ],
+        "expected": 2
+      },
+      {
+        "input": [
+          [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          4,
+          2
+        ],
+        "expected": 2
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting paths based on the final cell value instead of the whole route sum.",
+    "Forgetting to include the top-left cell in the route score.",
+    "Applying the large output modulus to the checksum remainder instead of only to the path count."
+  ],
+  "id": "0189-checksum-route-remainders",
+  "fallback_hints": [
+    "The route sum itself may be large, but only its remainder matters.",
+    "At each cell, keep counts for every possible remainder instead of only one best value.",
+    "A move into a cell shifts the previous remainder by that cell's contribution."
+  ],
+  "tags": [
+    "matrix",
+    "dynamic-programming",
+    "modulo"
+  ],
+  "follow_up_questions": [
+    "How would the state change if diagonal moves were allowed?",
+    "Can memory be reduced to one row of remainder counts?",
+    "What if some cells were blocked and could not be visited?"
+  ],
+  "title": "Checksum Route Remainders",
+  "starter_code": {
+    "python": "def count_checksum_routes(grid: list[list[int]], k: int, target: int) -> int:\n    'count_checksum_routes([[1, 2], [3, 4]], 3, 1) returns 1.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "grid=[[1, 2], [3, 4]], k=3, target=1",
+      "output": "1",
+      "explanation": "Only the right-then-down route has sum 7, whose remainder is 1."
+    }
+  ],
+  "pattern_tags": [
+    "2d-dynamic-programming",
+    "modulo-state",
+    "grid-paths"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(grid) <= 50",
+    "If grid is non-empty, all rows have the same length and 0 <= len(grid[0]) <= 50.",
+    "1 <= k <= 50",
+    "0 <= target < k",
+    "0 <= grid[r][c] <= 1000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Enumerate all routes",
+      "complexity": "Exponential in grid dimensions",
+      "description": "Builds every path separately and becomes infeasible even on moderate grids."
+    }
+  ],
+  "description_md": "The rectangular array `grid` gives one checksum value per cell. Start at the top-left cell and move only right or down to the bottom-right cell. Add the values of all visited cells, including both endpoints. Count paths whose sum has remainder `target` after division by `k`. Return the count modulo 1,000,000,007. If the grid has no cells, return 0."
+}

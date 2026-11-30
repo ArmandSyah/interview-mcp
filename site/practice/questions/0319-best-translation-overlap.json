@@ -1,0 +1,120 @@
+{
+  "id": "0319-best-translation-overlap",
+  "title": "Best Translation Overlap",
+  "difficulty": "Medium",
+  "topics": [
+    "math",
+    "geometry",
+    "hash-map",
+    "math-geometry",
+    "translation-vector-frequency",
+    "deterministic-tie-break"
+  ],
+  "description": "The lists `source` and `target` each contain distinct points `[x, y]`. Choose one pair of integers `dx, dy` and add it to every source coordinate pair. Count the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`.",
+  "constraints": [
+    "1 <= len(source), len(target) <= 1000",
+    "len(source) * len(target) <= 1000000",
+    "-1000000000 <= x, y <= 1000000000 for every point",
+    "Points are distinct within each input set"
+  ],
+  "examples": [
+    {
+      "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
+      "output": "[2,2,3]",
+      "explanation": "Translation (2,3) aligns the first two source points with target points."
+    }
+  ],
+  "entrypoint": "best_translation_overlap",
+  "params": [
+    {
+      "name": "source",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "target",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def best_translation_overlap(source: list[list[int]], target: list[list[int]]) -> list[int]:\n    'best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// best_translation_overlap(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 3}, std::vector<long long>{3, 3}, std::vector<long long>{5, 5}}) returns [2, 2, 3].\nstd::vector<long long> best_translation_overlap(std::vector<std::vector<long long>> source, std::vector<std::vector<long long>> target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// best_translation_overlap([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}}, [][]int{[]int{2, 3}, []int{3, 3}, []int{5, 5}}) returns [2, 2, 3].\nfunc best_translation_overlap(source [][]int, target [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}}) returns [2, 2, 3].\n    public static long[] best_translation_overlap(long[][] source, long[][] target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}}) returns [2, 2, 3].\n    public static long[] best_translation_overlap(long[][] source, long[][] target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// best_translation_overlap(vec![vec![0, 0], vec![1, 0], vec![0, 1]], vec![vec![2, 3], vec![3, 3], vec![5, 5]]) returns [2, 2, 3].\nfn best_translation_overlap(source: Vec<Vec<i64>>, target: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].\nfunction best_translation_overlap(source, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].\nfunction best_translation_overlap(source: number[][], target: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        2,
+        3
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_translation_overlap(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 3}, std::vector<long long>{3, 3}, std::vector<long long>{5, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := best_translation_overlap([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}}, [][]int{[]int{2, 3}, []int{3, 3}, []int{5, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = best_translation_overlap(vec![vec![0, 0], vec![1, 0], vec![0, 1]], vec![vec![2, 3], vec![3, 3], vec![5, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A single aligned source-target pair uniquely determines a translation.",
+    "Let every possible point pair vote for its required translation vector.",
+    "Track the strongest vector and apply the coordinate tie rule explicitly."
+  ],
+  "followups": [
+    "Why does a translation-vector frequency equal the number of overlaps?",
+    "What breaks if duplicate points are allowed inside an input set?",
+    "How would rotation or reflection change the transformation key?"
+  ]
+}

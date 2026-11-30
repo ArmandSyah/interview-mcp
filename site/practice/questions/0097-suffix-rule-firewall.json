@@ -1,0 +1,112 @@
+{
+  "id": "0097-suffix-rule-firewall",
+  "title": "Suffix Rule Firewall",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "reversed-trie",
+    "longest-suffix-match"
+  ],
+  "description": "Each rule consists of the text `suffixes[i]` and its action `actions[i]`. An action of 1 allows a request. An action of 0 blocks it. A rule matches a hostname when the hostname ends with the exact rule text, including any dots. For each hostname in `requests`, return the action of the longest matching rule, or 1 if none matches. Return the actions in request order, including repeats.",
+  "constraints": [
+    "0 <= len(suffixes) == len(actions) <= 100000",
+    "1 <= len(suffixes[i]) <= 100",
+    "0 <= len(requests) <= 100000",
+    "Suffixes and requests contain lowercase English letters and dots only.",
+    "All suffix rules are unique, and each action is either 0 or 1."
+  ],
+  "examples": [
+    {
+      "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
+      "output": "[1, 0, 0, 1]",
+      "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+    }
+  ],
+  "entrypoint": "suffix_firewall_actions",
+  "params": [
+    {
+      "name": "suffixes",
+      "type": "list[str]"
+    },
+    {
+      "name": "actions",
+      "type": "list[int]"
+    },
+    {
+      "name": "requests",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def suffix_firewall_actions(suffixes: list[str], actions: list[int], requests: list[str]) -> list[int]:\n    \"suffix_firewall_actions(['.internal', 'api.internal', '.beta'], [0, 1, 0], ['pay.api.internal', 'jobs.internal', 'shop.beta', 'public.com']) returns [1, 0, 0, 1].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// suffix_firewall_actions(std::vector<std::string>{\".internal\", \"api.internal\", \".beta\"}, std::vector<long long>{0, 1, 0}, std::vector<std::string>{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}) returns [1, 0, 0, 1].\nstd::vector<long long> suffix_firewall_actions(std::vector<std::string> suffixes, std::vector<long long> actions, std::vector<std::string> requests) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// suffix_firewall_actions([]string{\".internal\", \"api.internal\", \".beta\"}, []int{0, 1, 0}, []string{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}) returns [1, 0, 0, 1].\nfunc suffix_firewall_actions(suffixes []string, actions []int, requests []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // suffix_firewall_actions(new String[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new String[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}) returns [1, 0, 0, 1].\n    public static long[] suffix_firewall_actions(String[] suffixes, long[] actions, String[] requests) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // suffix_firewall_actions(new string[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new string[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}) returns [1, 0, 0, 1].\n    public static long[] suffix_firewall_actions(string[] suffixes, long[] actions, string[] requests) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// suffix_firewall_actions(vec![String::from(\".internal\"), String::from(\"api.internal\"), String::from(\".beta\")], vec![0, 1, 0], vec![String::from(\"pay.api.internal\"), String::from(\"jobs.internal\"), String::from(\"shop.beta\"), String::from(\"public.com\")]) returns [1, 0, 0, 1].\nfn suffix_firewall_actions(suffixes: Vec<String>, actions: Vec<i64>, requests: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// suffix_firewall_actions([\".internal\", \"api.internal\", \".beta\"], [0, 1, 0], [\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]) returns [1, 0, 0, 1].\nfunction suffix_firewall_actions(suffixes, actions, requests) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// suffix_firewall_actions([\".internal\", \"api.internal\", \".beta\"], [0, 1, 0], [\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]) returns [1, 0, 0, 1].\nfunction suffix_firewall_actions(suffixes: string[], actions: number[], requests: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          ".internal",
+          "api.internal",
+          ".beta"
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          "pay.api.internal",
+          "jobs.internal",
+          "shop.beta",
+          "public.com"
+        ]
+      ],
+      "expected": [
+        1,
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = suffix_firewall_actions(std::vector<std::string>{\".internal\", \"api.internal\", \".beta\"}, std::vector<long long>{0, 1, 0}, std::vector<std::string>{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := suffix_firewall_actions([]string{\".internal\", \"api.internal\", \".beta\"}, []int{0, 1, 0}, []string{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.suffix_firewall_actions(new String[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new String[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.suffix_firewall_actions(new string[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new string[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = suffix_firewall_actions(vec![String::from(\".internal\"), String::from(\"api.internal\"), String::from(\".beta\")], vec![0, 1, 0], vec![String::from(\"pay.api.internal\"), String::from(\"jobs.internal\"), String::from(\"shop.beta\"), String::from(\"public.com\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Suffix matching becomes prefix matching when the strings are read backward.",
+    "The longest matching rule should override shorter matching rules.",
+    "Keep the latest terminal action encountered during the backward scan of a request."
+  ],
+  "followups": [
+    "How would you support deleting a suffix rule?",
+    "How would memory usage change if suffixes were very long but heavily shared?",
+    "What changes if rules also have priorities that can override length?"
+  ]
+}

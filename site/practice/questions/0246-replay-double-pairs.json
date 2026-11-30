@@ -1,0 +1,92 @@
+{
+  "id": "0246-replay-double-pairs",
+  "title": "Replay Double Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "greedy",
+    "frequency-map",
+    "absolute-ordering",
+    "pairing"
+  ],
+  "description": "Each entry in `codes` represents one batch record. A pair uses two different records with values `x` and `2*x`. A zero must pair with another zero. Negative values follow the same doubling rule.\n\nReturn `True` if every record can belong to exactly one such pair. Otherwise, return `False`. An odd number of records cannot form complete pairs. An empty list gives `True`.",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= codes[i] <= 1000000000",
+    "Every element must be used in exactly one pair.",
+    "Pairs may contain negative values or zeros."
+  ],
+  "examples": [
+    {
+      "input": "codes=[0, -6, 5, -3, 10, 0]",
+      "output": "True",
+      "explanation": "Pair -3 with -6, 5 with 10, and the two zeros with each other."
+    }
+  ],
+  "entrypoint": "can_cleanup_double_pairs",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def can_cleanup_double_pairs(codes: list[int]) -> bool:\n    'can_cleanup_double_pairs([0, -6, 5, -3, 10, 0]) returns True.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// can_cleanup_double_pairs(std::vector<long long>{0, -6, 5, -3, 10, 0}) returns true.\nbool can_cleanup_double_pairs(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// can_cleanup_double_pairs([]int{0, -6, 5, -3, 10, 0}) returns true.\nfunc can_cleanup_double_pairs(codes []int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // can_cleanup_double_pairs(new long[]{0L, -6L, 5L, -3L, 10L, 0L}) returns true.\n    public static boolean can_cleanup_double_pairs(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // can_cleanup_double_pairs(new long[]{0L, -6L, 5L, -3L, 10L, 0L}) returns true.\n    public static bool can_cleanup_double_pairs(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// can_cleanup_double_pairs(vec![0, -6, 5, -3, 10, 0]) returns true.\nfn can_cleanup_double_pairs(codes: Vec<i64>) -> bool {\n    todo!()\n}\n",
+    "javascript": "// can_cleanup_double_pairs([0, -6, 5, -3, 10, 0]) returns true.\nfunction can_cleanup_double_pairs(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// can_cleanup_double_pairs([0, -6, 5, -3, 10, 0]) returns true.\nfunction can_cleanup_double_pairs(codes: number[]): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          -6,
+          5,
+          -3,
+          10,
+          0
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_cleanup_double_pairs(std::vector<long long>{0, -6, 5, -3, 10, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := can_cleanup_double_pairs([]int{0, -6, 5, -3, 10, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_cleanup_double_pairs(new long[]{0L, -6L, 5L, -3L, 10L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_cleanup_double_pairs(new long[]{0L, -6L, 5L, -3L, 10L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = can_cleanup_double_pairs(vec![0, -6, 5, -3, 10, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Pairing decisions become easier if values closer to zero are handled before values farther away.",
+    "A frequency map lets you consume partners without physically rearranging the list.",
+    "Pay special attention to zero and negative values; absolute-value order resolves both cases cleanly."
+  ],
+  "followups": [
+    "How would the proof change if pairs used x and 3*x instead?",
+    "What changes if the input stream is too large to sort in memory?",
+    "How would you produce the actual pairs with deterministic ordering?"
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "canonical_solution_md": "Count each code in the full log, then sweep the cut from left to right while maintaining its count on the left. Track how many distinct codes currently have a left-right difference greater than one. Moving one event across the cut can change the validity of only that event's code, so remove its old contribution to the violation total, update its left count, and add its new contribution. A cut is balanced exactly when the violation total is zero. The sweep takes O(n) expected time and O(u) space for u distinct codes.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        ],
+        "expected": [
+          3,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            7,
+            7
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            5
+          ]
+        ],
+        "expected": []
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Checking only codes already seen on the left and ignoring a large count still entirely on the right.",
+    "Including cut positions zero or len(events), which create an empty side.",
+    "Recomputing every code's balance at every cut.",
+    "Requiring equal counts even when a code has an odd total frequency."
+  ],
+  "id": "0266-balanced-replay-cuts",
+  "fallback_hints": [
+    "Moving a cut by one position changes the side counts of only one event code.",
+    "Consider tracking how many codes violate the balance rule instead of comparing two complete maps.",
+    "Remove the moving code's old validity contribution, change its left count, then add its new contribution."
+  ],
+  "tags": [
+    "arrays",
+    "hash-map",
+    "frequency-counting"
+  ],
+  "follow_up_questions": [
+    "How would the invariant change if the allowed difference were a parameter k?",
+    "Can the same method report only the earliest balanced cut without storing all answers?",
+    "How would updates to an event code after construction affect the data structure choice?"
+  ],
+  "title": "Balanced Replay Cuts",
+  "starter_code": {
+    "python": "def balanced_replay_cuts(events: list[int]) -> list[int]:\n    'balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "events=[1, 2, 2, 1, 2, 1]",
+      "output": "[2, 3, 4]",
+      "explanation": "At each listed cut, both codes are divided into side counts that differ by at most one. Other cuts leave all three copies of one code on the same side."
+    }
+  ],
+  "pattern_tags": [
+    "incremental-state",
+    "left-right-counts",
+    "violation-counter"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Each event code is an integer between -1000000000 and 1000000000.",
+    "A candidate cut c must satisfy 1 <= c < len(events).",
+    "A code absent from one side has count zero on that side."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Compare full side maps at every cut",
+      "complexity": "O(n * u)",
+      "description": "Rechecks labels whose counts did not change when the cut moved."
+    }
+  ],
+  "description_md": "A cut at index `c` splits `events` into two nonempty parts. The first part contains entries before `c`. The second starts at `c`. For each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`."
+}

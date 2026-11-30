@@ -39,7 +39,7 @@ def test_vscode_launch_returns_catalog_and_keeps_solution_files(tmp_path: Path) 
         async with Client(transport, timeout=20, init_timeout=20) as client:
             assert (await client.call_tool("ping", {})).data == "pong"
             catalog = await client.call_tool("list_problems", {})
-            assert len(catalog.data) == 5
+            assert len(catalog.data) == 370
             result = await client.call_tool(
                 "start_problem", {"problem_id": "0015-delivery-hold-clusters"}
             )

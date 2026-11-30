@@ -1,0 +1,191 @@
+{
+  "canonical_solution_md": "Build an undirected adjacency structure from the conflict pairs. A self-conflict can be rejected immediately. Give each unvisited component an arbitrary first color, then propagate opposite colors across every conflict edge. When an edge connects two services that already have the same color, the split is impossible. Disconnected components are independent, so each one can start with either color. The work is linear in the number of services plus conflict pairs, and the stored graph has the same order of size.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          5,
+          []
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          1,
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          6,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          2,
+          [
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "input": [
+          0,
+          []
+        ],
+        "expected": true
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Only checking connected graphs and forgetting isolated or separate components.",
+    "Treating repeated edges as a contradiction.",
+    "Missing the self-conflict case where a service conflicts with itself."
+  ],
+  "id": "0051-service-split-check",
+  "fallback_hints": [
+    "A valid two-pool split means every conflict edge crosses between the two pools.",
+    "Think of assigning one of two labels to each service and forcing neighbors to have opposite labels.",
+    "Disconnected service groups do not need to coordinate their label choices."
+  ],
+  "tags": [
+    "graph",
+    "bfs",
+    "dfs"
+  ],
+  "follow_up_questions": [
+    "How would you output one valid split when it exists?",
+    "How would the problem change if there were three pools instead of two?",
+    "How would you process conflict pairs as a stream and stop early when impossible?"
+  ],
+  "title": "Service Split Check",
+  "starter_code": {
+    "python": "def can_split_services(n: int, conflict_pairs: list[list[int]]) -> bool:\n    'can_split_services(4, [[0, 1], [1, 2], [2, 3]]) returns True.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "n=4, conflict_pairs=[[0,1],[1,2],[2,3]]",
+      "output": "True",
+      "explanation": "One valid split is services 0 and 2 in one pool, and services 1 and 3 in the other."
+    },
+    {
+      "input": "n=3, conflict_pairs=[[0,1],[1,2],[2,0]]",
+      "output": "False",
+      "explanation": "The three services form an odd conflict cycle, so two pools are not enough."
+    }
+  ],
+  "pattern_tags": [
+    "bipartite-graph",
+    "graph-coloring"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(conflict_pairs) <= 200000",
+    "Each conflict pair contains two integers in the range [0, n - 1].",
+    "Repeated conflict pairs may appear and should not change the answer.",
+    "A pair [a, a] is a self-conflict and makes a split impossible."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Try assigning every service to either pool",
+      "complexity": "O(2^n)",
+      "description": "Brute force is conceptually simple but too slow and misses the graph structure."
+    },
+    {
+      "name": "Use connected components only",
+      "complexity": "Incorrect",
+      "description": "A component can be connected and still contain an odd cycle that blocks a two-way split."
+    }
+  ],
+  "description_md": "Services have IDs from `0` through `n - 1`. Each entry `[a, b]` in `conflict_pairs` requires services `a` and `b` to use different test pools.\n\nReturn `True` if each service can use exactly one of two pools and satisfy every pair. Otherwise, return `False`. Either pool can be empty. Repeated pairs have the same effect as one pair. A pair that names the same service twice makes the split impossible."
+}

@@ -1,0 +1,106 @@
+{
+  "id": "0286-balanced-experiment-windows",
+  "title": "Balanced Experiment Windows",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays",
+    "hash-map",
+    "prefix-sum",
+    "prefix-state",
+    "frequency-map",
+    "modular-arithmetic"
+  ],
+  "description": "Experiment event `i` has binary result `outcomes[i]` and processing cost `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once. A total cost of zero is divisible by every allowed modulus. An empty log gives `0`.",
+  "constraints": [
+    "0 <= len(outcomes) = len(costs) <= 200000",
+    "Each outcomes[i] is either 0 or 1.",
+    "0 <= costs[i] <= 1000000000",
+    "1 <= modulus <= 1000000000",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
+      "output": "2",
+      "explanation": "The windows at indices [1, 2] and [0, 3] are balanced and have costs 4 and 8."
+    }
+  ],
+  "entrypoint": "count_balanced_experiment_windows",
+  "params": [
+    {
+      "name": "outcomes",
+      "type": "list[int]"
+    },
+    {
+      "name": "costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "modulus",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_balanced_experiment_windows(outcomes: list[int], costs: list[int], modulus: int) -> int:\n    'count_balanced_experiment_windows([1, 0, 1, 0], [2, 3, 1, 2], 4) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_balanced_experiment_windows(std::vector<long long>{1, 0, 1, 0}, std::vector<long long>{2, 3, 1, 2}, 4) returns 2.\nlong long count_balanced_experiment_windows(std::vector<long long> outcomes, std::vector<long long> costs, long long modulus) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_balanced_experiment_windows([]int{1, 0, 1, 0}, []int{2, 3, 1, 2}, 4) returns 2.\nfunc count_balanced_experiment_windows(outcomes []int, costs []int, modulus int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L) returns 2.\n    public static long count_balanced_experiment_windows(long[] outcomes, long[] costs, long modulus) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L) returns 2.\n    public static long count_balanced_experiment_windows(long[] outcomes, long[] costs, long modulus) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_balanced_experiment_windows(vec![1, 0, 1, 0], vec![2, 3, 1, 2], 4) returns 2.\nfn count_balanced_experiment_windows(outcomes: Vec<i64>, costs: Vec<i64>, modulus: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_balanced_experiment_windows([1, 0, 1, 0], [2, 3, 1, 2], 4) returns 2.\nfunction count_balanced_experiment_windows(outcomes, costs, modulus) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_balanced_experiment_windows([1, 0, 1, 0], [2, 3, 1, 2], 4) returns 2.\nfunction count_balanced_experiment_windows(outcomes: number[], costs: number[], modulus: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          3,
+          1,
+          2
+        ],
+        4
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balanced_experiment_windows(std::vector<long long>{1, 0, 1, 0}, std::vector<long long>{2, 3, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_balanced_experiment_windows([]int{1, 0, 1, 0}, []int{2, 3, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_balanced_experiment_windows(vec![1, 0, 1, 0], vec![2, 3, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Describe both requirements using measurements of prefixes rather than inspecting every window.",
+    "Equal counts can be represented by one signed balance, while divisible cost can be represented by a remainder.",
+    "A valid window lies between two identical combined prefix states; count how often each state has appeared."
+  ],
+  "followups": [
+    "How would the state change if outcomes had three categories that must occur equally often?",
+    "Can the count be maintained online as events arrive?",
+    "What changes if costs may be negative in a language whose remainder operator can be negative?"
+  ]
+}

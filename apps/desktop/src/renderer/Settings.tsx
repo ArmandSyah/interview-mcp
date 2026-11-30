@@ -162,15 +162,19 @@ export function SettingsDialog({
           )}
         </fieldset>
         <fieldset disabled={busy}>
-          <legend>Interview MCP</legend>
+          <legend>Practice engine</legend>
+          <p className="form-note">
+            The app starts the built-in engine automatically. Choose a remote server if you already
+            host one.
+          </p>
           <label>
             Connection
             <select
               value={values.connection}
               onChange={(event) => field('connection', event.target.value)}
             >
-              <option value="local">Local engine — no hosting bill</option>
-              <option value="remote">Existing remote MCP</option>
+              <option value="local">Built-in engine (default)</option>
+              <option value="remote">Remote MCP server</option>
             </select>
           </label>
           {values.connection === 'local' ? (

@@ -1,0 +1,100 @@
+{
+  "id": "0115-review-row-momentum",
+  "title": "Review Row Momentum",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "optimization",
+    "row-dp",
+    "left-right-sweeps"
+  ],
+  "description": "Choose one column in each row of `scores`, from the first row to the last. Choosing column `c` in row `r` earns `scores[r][c]`. Between consecutive rows, subtract the absolute difference between the two chosen column indices. The first row has no movement cost. Return the largest possible total, even if it is negative.",
+  "constraints": [
+    "1 <= len(scores) <= 1000",
+    "1 <= len(scores[r]) <= 1000, and all rows have the same length",
+    "-1000000 <= scores[r][c] <= 1000000",
+    "Expected optimized time complexity is O(rows * columns)."
+  ],
+  "examples": [
+    {
+      "input": "scores=[[5, 1, 0], [0, 2, 8], [1, 4, 3]]",
+      "output": "14",
+      "explanation": "Choose columns 0, 2, and 1 for scores 5, 8, and 4. Subtract movements of 2 and 1 to get 14."
+    }
+  ],
+  "entrypoint": "max_review_momentum",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_review_momentum(scores: list[list[int]]) -> int:\n    'max_review_momentum([[5, 1, 0], [0, 2, 8], [1, 4, 3]]) returns 14.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_review_momentum(std::vector<std::vector<long long>>{std::vector<long long>{5, 1, 0}, std::vector<long long>{0, 2, 8}, std::vector<long long>{1, 4, 3}}) returns 14.\nlong long max_review_momentum(std::vector<std::vector<long long>> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_review_momentum([][]int{[]int{5, 1, 0}, []int{0, 2, 8}, []int{1, 4, 3}}) returns 14.\nfunc max_review_momentum(scores [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_review_momentum(new long[][]{new long[]{5L, 1L, 0L}, new long[]{0L, 2L, 8L}, new long[]{1L, 4L, 3L}}) returns 14.\n    public static long max_review_momentum(long[][] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_review_momentum(new long[][]{new long[]{5L, 1L, 0L}, new long[]{0L, 2L, 8L}, new long[]{1L, 4L, 3L}}) returns 14.\n    public static long max_review_momentum(long[][] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_review_momentum(vec![vec![5, 1, 0], vec![0, 2, 8], vec![1, 4, 3]]) returns 14.\nfn max_review_momentum(scores: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_review_momentum([[5, 1, 0], [0, 2, 8], [1, 4, 3]]) returns 14.\nfunction max_review_momentum(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_review_momentum([[5, 1, 0], [0, 2, 8], [1, 4, 3]]) returns 14.\nfunction max_review_momentum(scores: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            5,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            8
+          ],
+          [
+            1,
+            4,
+            3
+          ]
+        ]
+      ],
+      "expected": 14
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_review_momentum(std::vector<std::vector<long long>>{std::vector<long long>{5, 1, 0}, std::vector<long long>{0, 2, 8}, std::vector<long long>{1, 4, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_review_momentum([][]int{[]int{5, 1, 0}, []int{0, 2, 8}, []int{1, 4, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_review_momentum(new long[][]{new long[]{5L, 1L, 0L}, new long[]{0L, 2L, 8L}, new long[]{1L, 4L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_review_momentum(new long[][]{new long[]{5L, 1L, 0L}, new long[]{0L, 2L, 8L}, new long[]{1L, 4L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_review_momentum(vec![vec![5, 1, 0], vec![0, 2, 8], vec![1, 4, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A state per ending column is enough; the full path does not need to be stored.",
+    "The expensive part is comparing one current column against every previous column.",
+    "The absolute movement penalty can be handled by one pass from each direction."
+  ],
+  "followups": [
+    "How would you reconstruct one optimal sequence of columns?",
+    "What changes if movement cost is squared instead of absolute distance?",
+    "How would memory usage change if the matrix were streamed row by row?"
+  ]
+}

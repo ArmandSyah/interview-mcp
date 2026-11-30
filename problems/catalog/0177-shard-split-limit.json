@@ -1,0 +1,131 @@
+{
+  "canonical_solution_md": "The maximum chunk size is the searched value. Smaller limits require at least as many splits as larger limits, so feasibility is monotonic. For a proposed limit, each workload needs the number of chunks implied by that limit, and the split cost is one less than that chunk count. If the total split cost fits the budget, try a smaller limit; otherwise try a larger one. The search range is from one to the largest workload.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            11,
+            4
+          ],
+          3
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            7,
+            17
+          ],
+          4
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          0
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            10,
+            10,
+            10
+          ],
+          3
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            100
+          ],
+          9
+        ],
+        "expected": 10
+      },
+      {
+        "input": [
+          [
+            8,
+            5,
+            8
+          ],
+          2
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Using ordinary division and rounding in the wrong direction when counting chunks.",
+    "Searching over split counts instead of the maximum chunk size.",
+    "Forgetting that zero splits leaves the original largest workload unchanged."
+  ],
+  "id": "0177-shard-split-limit",
+  "fallback_hints": [
+    "Ask whether a proposed maximum chunk size can be checked directly.",
+    "The split budget needed for one workload depends on how many chunks that workload must become under the proposed limit.",
+    "Once one limit is feasible, every larger limit is also feasible."
+  ],
+  "tags": [
+    "binary-search",
+    "arrays",
+    "greedy-feasibility"
+  ],
+  "follow_up_questions": [
+    "How would the feasibility check change if each workload had a different split cost?",
+    "What is the time complexity in terms of the largest workload value?",
+    "How would you handle workloads too large for 32-bit arithmetic?"
+  ],
+  "title": "Shard Split Limit",
+  "starter_code": {
+    "python": "def minimum_chunk_limit(workloads: list[int], extra_splits: int) -> int:\n    'minimum_chunk_limit([11, 4], 3) returns 4.'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "workloads=[11, 4], extra_splits=3",
+      "output": "4",
+      "explanation": "Split 11 into 4, 4, and 3. A limit of 3 needs three splits for 11 and one more split for 4."
+    },
+    {
+      "input": "workloads=[7, 17], extra_splits=4",
+      "output": "5",
+      "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+    }
+  ],
+  "pattern_tags": [
+    "binary-search-on-answer",
+    "monotonic-feasibility",
+    "load-splitting"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(workloads) <= 100000",
+    "1 <= workloads[i] <= 1000000000",
+    "0 <= extra_splits <= 1000000000",
+    "Every produced chunk must have a positive integer size."
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Split the largest chunk repeatedly",
+      "complexity": "Up to one queue update per split",
+      "description": "Repeatedly split the current largest workload with a heap. This can be too slow when the split budget is large."
+    },
+    {
+      "name": "Test every limit",
+      "complexity": "O(n × largest workload)",
+      "description": "Try every possible limit from one upward. That ignores the monotonic structure."
+    }
+  ],
+  "description_md": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again. Return the smallest possible size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload."
+}

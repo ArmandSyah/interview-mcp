@@ -1,0 +1,101 @@
+{
+  "id": "0153-palindrome-label-splits",
+  "title": "Palindrome Label Splits",
+  "difficulty": "Medium",
+  "topics": [
+    "string",
+    "backtracking",
+    "dynamic-programming",
+    "palindrome-partitioning",
+    "memoization"
+  ],
+  "description": "Split the string `label` into exactly `groups` nonempty consecutive pieces, using every character once. Each piece must read the same forward and backward. Count two splits separately when they place a cut at different positions. Return the number of qualifying splits. Return 0 when none qualify, including when there are more groups than characters.",
+  "constraints": [
+    "1 <= len(label) <= 24",
+    "1 <= groups <= len(label) + 1",
+    "`label` contains only lowercase English letters.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "label=\"abba\", groups=3",
+      "output": "1",
+      "explanation": "The only valid split is \"a\" | \"bb\" | \"a\"."
+    },
+    {
+      "input": "label=\"aaa\", groups=2",
+      "output": "2",
+      "explanation": "The valid cut positions are after the first character or after the second character."
+    }
+  ],
+  "entrypoint": "count_palindrome_splits",
+  "params": [
+    {
+      "name": "label",
+      "type": "str"
+    },
+    {
+      "name": "groups",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_palindrome_splits(label: str, groups: int) -> int:\n    \"count_palindrome_splits('abba', 3) returns 1.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_palindrome_splits(\"abba\", 3) returns 1.\nlong long count_palindrome_splits(std::string label, long long groups) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_palindrome_splits(\"abba\", 3) returns 1.\nfunc count_palindrome_splits(label string, groups int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_palindrome_splits(\"abba\", 3L) returns 1.\n    public static long count_palindrome_splits(String label, long groups) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_palindrome_splits(\"abba\", 3L) returns 1.\n    public static long count_palindrome_splits(string label, long groups) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_palindrome_splits(String::from(\"abba\"), 3) returns 1.\nfn count_palindrome_splits(label: String, groups: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_palindrome_splits(\"abba\", 3) returns 1.\nfunction count_palindrome_splits(label, groups) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_palindrome_splits(\"abba\", 3) returns 1.\nfunction count_palindrome_splits(label: string, groups: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "abba",
+        3
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        "aaa",
+        2
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_palindrome_splits(\"abba\", 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_palindrome_splits(\"aaa\", 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_palindrome_splits(\"abba\", 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_palindrome_splits(\"aaa\", 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_palindrome_splits(\"abba\", 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_palindrome_splits(\"aaa\", 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_palindrome_splits(\"abba\", 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_palindrome_splits(\"aaa\", 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_palindrome_splits(String::from(\"abba\"), 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_palindrome_splits(String::from(\"aaa\"), 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The important decisions are where to place cuts, not how to rearrange characters.",
+    "Cache whether a substring is a palindrome so the recursive search spends time on split choices.",
+    "Track the current position and how many pieces are still needed; impossible remaining lengths can be pruned early."
+  ],
+  "followups": [
+    "How would you list the first few valid splits in lexicographic cut order?",
+    "What changes if `groups` can be any value up to a maximum instead of exact?",
+    "How would you handle a much longer string if only the count modulo a prime were needed?"
+  ]
+}

@@ -122,8 +122,8 @@ npm run install:electron
 npm run dev
 ```
 
-The app starts a local Python MCP process. A different server and an `.env` file are not necessary.
-The initial catalog contains five coding examples and five system-design briefs.
+The desktop app starts its own practice engine using the Model Context Protocol (MCP). The engine loads questions, stores attempts, and checks solutions. Built-in hints work immediately. For model-generated coaching, choose Ollama or Anthropic in **Settings → AI coach**.
+The public catalog contains 370 coding questions and five system-design briefs. The browser loads a question when you open it. Desktop downloads bundle the full catalog for offline practice.
 
 For a first check:
 

@@ -1,0 +1,251 @@
+{
+  "canonical_solution_md": "Cells on the same top-left to bottom-right diagonal share the same row-minus-column value. Collect values by that key, order each group, and then refill cells in row-major scan order by taking the next smallest value from the matching group. A min-heap per diagonal or a sorted list per diagonal both preserve the same invariant. Empty matrices and one-dimensional matrices keep their shape. The total work is dominated by ordering values within the diagonal groups.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              7,
+              3,
+              9
+            ],
+            [
+              -2,
+              6,
+              1
+            ],
+            [
+              5,
+              4,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            9
+          ],
+          [
+            -2,
+            6,
+            3
+          ],
+          [
+            5,
+            4,
+            7
+          ]
+        ]
+      },
+      {
+        "input": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            []
+          ]
+        ],
+        "expected": [
+          []
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            5
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              8,
+              4,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            8,
+            4,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              9
+            ],
+            [
+              7
+            ],
+            [
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            9
+          ],
+          [
+            7
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              8,
+              14,
+              2,
+              9
+            ],
+            [
+              3,
+              5,
+              7,
+              1
+            ],
+            [
+              12,
+              6,
+              10,
+              4
+            ],
+            [
+              0,
+              7,
+              2,
+              3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            4,
+            1,
+            9
+          ],
+          [
+            2,
+            5,
+            7,
+            2
+          ],
+          [
+            7,
+            3,
+            8,
+            14
+          ],
+          [
+            0,
+            12,
+            6,
+            10
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              4,
+              -1
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            -1
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Sorting rows or columns instead of diagonals.",
+    "Using row plus column, which identifies the opposite diagonal direction.",
+    "Dropping empty matrix or empty-row cases."
+  ],
+  "id": "0250-diagonal-backlog-sort",
+  "fallback_hints": [
+    "Look for a coordinate expression that is constant along one diagonal.",
+    "Each diagonal can be treated as its own independent collection of values.",
+    "After each collection is ordered, scan the matrix again and take the next value for that diagonal."
+  ],
+  "tags": [
+    "matrix",
+    "heap",
+    "sorting"
+  ],
+  "follow_up_questions": [
+    "When would heaps be preferable to sorting each diagonal up front?",
+    "How would the invariant change for top-right to bottom-left diagonals?",
+    "Can this be done in place without changing the asymptotic complexity?"
+  ],
+  "title": "Diagonal Backlog Sort",
+  "starter_code": {
+    "python": "def sort_diagonal_backlogs(matrix: list[list[int]]) -> list[list[int]]:\n    'sort_diagonal_backlogs([[7, 3, 9], [-2, 6, 1], [5, 4, 0]]) returns [[0, 1, 9], [-2, 6, 3], [5, 4, 7]].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "matrix=[[7, 3, 9], [-2, 6, 1], [5, 4, 0]]",
+      "output": "[[0, 1, 9], [-2, 6, 3], [5, 4, 7]]",
+      "explanation": "The main diagonal becomes [0, 6, 7]. The diagonal above it becomes [1, 3]."
+    }
+  ],
+  "pattern_tags": [
+    "diagonal-grouping",
+    "min-heap",
+    "matrix-rewrite"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "0 <= len(matrix) <= 200",
+    "If matrix is non-empty, all rows have the same length.",
+    "0 <= len(matrix) * len(matrix[0]) <= 10000",
+    "-1000000000 <= matrix[r][c] <= 1000000000"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Sort the whole matrix globally",
+      "complexity": "O(rc log(rc))",
+      "description": "Destroys diagonal boundaries and produces the wrong shape of sorted regions."
+    }
+  ],
+  "description_md": "The rectangular `matrix` gives backlog scores. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right. Keep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`."
+}

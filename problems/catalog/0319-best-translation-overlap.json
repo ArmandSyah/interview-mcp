@@ -1,0 +1,303 @@
+{
+  "canonical_solution_md": "Every source-target point pair determines the unique translation that aligns that pair. Count these translation vectors in a hash map. Because points are distinct within each set, one translation cannot count the same source or target point twice, so its frequency is exactly the resulting overlap. Select the vector with greatest frequency and then the smallest coordinates under the stated tie rule. The running time is proportional to the product of the two set sizes, with the same worst-case space bound.",
+  "test_cases": {
+    "python": [
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              5,
+              -2
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          5,
+          -2
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              -1,
+              -1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          -10,
+          -9
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          [
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              6
+            ],
+            [
+              9,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              3,
+              -2
+            ],
+            [
+              -4,
+              7
+            ]
+          ],
+          [
+            [
+              3,
+              -2
+            ],
+            [
+              -4,
+              7
+            ]
+          ]
+        ],
+        "expected": [
+          2,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "common_mistakes": [
+    "Counting absolute coordinate differences and losing translation direction.",
+    "Applying the tie-break to overlap counts instead of translation coordinates.",
+    "Assuming the identity translation is always a candidate winner."
+  ],
+  "id": "0319-best-translation-overlap",
+  "fallback_hints": [
+    "A single aligned source-target pair uniquely determines a translation.",
+    "Let every possible point pair vote for its required translation vector.",
+    "Track the strongest vector and apply the coordinate tie rule explicitly."
+  ],
+  "tags": [
+    "math",
+    "geometry",
+    "hash-map"
+  ],
+  "follow_up_questions": [
+    "Why does a translation-vector frequency equal the number of overlaps?",
+    "What breaks if duplicate points are allowed inside an input set?",
+    "How would rotation or reflection change the transformation key?"
+  ],
+  "title": "Best Translation Overlap",
+  "starter_code": {
+    "python": "def best_translation_overlap(source: list[list[int]], target: list[list[int]]) -> list[int]:\n    'best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].'\n    pass\n"
+  },
+  "examples": [
+    {
+      "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
+      "output": "[2,2,3]",
+      "explanation": "Translation (2,3) aligns the first two source points with target points."
+    }
+  ],
+  "pattern_tags": [
+    "math-geometry",
+    "translation-vector-frequency",
+    "deterministic-tie-break"
+  ],
+  "difficulty": "medium",
+  "constraints": [
+    "1 <= len(source), len(target) <= 1000",
+    "len(source) * len(target) <= 1000000",
+    "-1000000000 <= x, y <= 1000000000 for every point",
+    "Points are distinct within each input set"
+  ],
+  "suboptimal_solutions": [
+    {
+      "name": "Translate and rescan for every pair",
+      "complexity": "O(len(source)^2 * len(target)^2) time",
+      "description": "Builds each candidate translation and independently checks all point memberships."
+    }
+  ],
+  "description_md": "The lists `source` and `target` each contain distinct points `[x, y]`. Choose one pair of integers `dx, dy` and add it to every source coordinate pair. Count the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
+}

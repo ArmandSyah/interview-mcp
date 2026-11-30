@@ -1,0 +1,112 @@
+{
+  "id": "0223-checkpoint-zip-values",
+  "title": "Checkpoint Zip Values",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "two-pointers",
+    "simulation",
+    "front-back-merge",
+    "runner-compatible-encoding"
+  ],
+  "description": "Node `i` holds `values[i]` and links to index `next_indices[i]`. The first node has index `head`. A next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain. Use each node once, even if values repeat. If `head` is `-1`, return `[]`.",
+  "constraints": [
+    "0 <= len(values) = len(next_indices) <= 100000",
+    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "Each next_indices entry is -1 or a valid node index.",
+    "The nodes reachable from head form an acyclic singly linked chain."
+  ],
+  "examples": [
+    {
+      "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0",
+      "output": "[10, 50, 20, 40, 30]",
+      "explanation": "The reachable order is 10, 20, 30, 40, 50. Alternating from the front and back produces 10, 50, 20, 40, 30."
+    }
+  ],
+  "entrypoint": "zip_checkpoint_values",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef zip_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// zip_checkpoint_values(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0) returns [10, 50, 20, 40, 30].\nstd::vector<long long> zip_checkpoint_values(std::vector<long long> values, std::vector<long long> next_indices, long long head) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// zip_checkpoint_values([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0) returns [10, 50, 20, 40, 30].\nfunc zip_checkpoint_values(values []int, next_indices []int, head int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L) returns [10, 50, 20, 40, 30].\n    public static long[] zip_checkpoint_values(long[] values, long[] next_indices, long head) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L) returns [10, 50, 20, 40, 30].\n    public static long[] zip_checkpoint_values(long[] values, long[] next_indices, long head) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// zip_checkpoint_values(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].\nfn zip_checkpoint_values(values: Vec<i64>, next_indices: Vec<i64>, head: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].\nfunction zip_checkpoint_values(values, next_indices, head) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].\nfunction zip_checkpoint_values(values: number[], next_indices: number[], head: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        0
+      ],
+      "expected": [
+        10,
+        50,
+        20,
+        40,
+        30
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = zip_checkpoint_values(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := zip_checkpoint_values([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = zip_checkpoint_values(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The raw array order may not match the chain order, so start by following links from head.",
+    "Once you have the reachable order, the desired output alternates between the leftmost unused value and the rightmost unused value.",
+    "Odd-length chains have one center value that should appear exactly once at the end of the alternation."
+  ],
+  "followups": [
+    "How would you perform the same reorder by rewiring ListNode objects in place?",
+    "How would you detect and report an invalid reachable cycle?",
+    "What changes if the output should be encoded next_indices instead of a value list?"
+  ]
+}
