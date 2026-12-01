@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        observer: [inspector, native]
+        observer: [inspector]
     runs-on: windows-latest
     timeout-minutes: 16
     defaults:

@@ -15,7 +15,8 @@ replace("const childProcess = require('node:child_process');", [
   "electron.app.on('browser-window-created', (_e,w) => w.once('closed', () => log('window-closed')));",
   "process.once('exit', code => log('process-exit',{code}));"
 ].join('\n'));
-replace("    try {\n      await expect", `    let closed = false;
+replace("    try {\n      await expect", `    const launcher = app.process();
+    let closed = false;
     let start = 0;
     function presence(pid?: number) {
       if (!pid) return 'unknown';
@@ -23,7 +24,7 @@ replace("    try {\n      await expect", `    let closed = false;
     }
     async function capture(stage: string) {
       const events = (await readFile(lifecycle, 'utf8')).trim().split('\\n').map(l => JSON.parse(l));
-      console.log(JSON.stringify({stage, failure, elapsedMs: Date.now()-start, events, electron:presence(events[0].pid), launcher:presence(app.process().pid), exitCode:app.process().exitCode, closed}));
+      console.log(JSON.stringify({stage, failure, elapsedMs: Date.now()-start, events, electron:presence(events[0].pid), launcher:presence(launcher.pid), exitCode:launcher.exitCode, closed}));
     }
     try {
       await expect`);
