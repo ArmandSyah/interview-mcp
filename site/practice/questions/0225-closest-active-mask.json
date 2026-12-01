@@ -1,6 +1,6 @@
 {
   "id": "0225-closest-active-mask",
-  "title": "Closest Active Mask",
+  "title": "Closest Mask with a Given Number of Set Bits",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -81,7 +81,7 @@
     "When you must add active bits, choose the cheapest low inactive bits first."
   ],
   "followups": [
-    "How would the answer change if ties preferred the largest mask?",
+    "For a fixed base mask, can two different masks have the same XOR distance? Why?",
     "How would constraints change for 64-bit masks?",
     "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
   ]

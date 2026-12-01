@@ -1,6 +1,6 @@
 {
   "id": "0206-namespace-prefix-conflicts",
-  "title": "Namespace Prefix Conflicts",
+  "title": "Find the First Conflicting Namespace",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -26,7 +26,7 @@
     {
       "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
       "output": "-1",
-      "explanation": "The paths share some leading segments, but no path owns another whole path."
+      "explanation": "The first two paths start with \"team\". Their second segments differ, so neither complete path is a prefix of the other."
     }
   ],
   "entrypoint": "first_namespace_conflict",
@@ -107,7 +107,7 @@
     ]
   },
   "hints": [
-    "Think of each namespace as a route through ownership decisions, not as a plain string comparison.",
+    "Compare whole segments in order. What happens when the shorter path ends before the first difference?",
     "A terminal marker inside the route means an earlier namespace already owns a prefix of the current reservation.",
     "After walking every segment, check both whether this exact node was already reserved and whether it already has descendants."
   ],

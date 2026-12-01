@@ -44,6 +44,8 @@ const submissionSchema = z
   })
   .passthrough();
 
+export class IncompleteTestRunError extends Error {}
+
 /** Return a report for this attempt and problem. Invalid input throws without state changes. */
 export function parseTestReport(value: unknown, attemptId: string, problemId: string): TestRun {
   const parsed = testRunSchema.safeParse(value);
@@ -53,6 +55,19 @@ export function parseTestReport(value: unknown, attemptId: string, problemId: st
     parsed.data.problem_id !== problemId
   )
     throw new Error('Invalid test report. The previous result has not changed.');
+  // Older servers stored Piston transport errors as failures for individual cases.
+  if (
+    parsed.data.tests.some(
+      ({ error }) =>
+        error &&
+        /^piston (?:unreachable:|server error:|rejected request:|returned an invalid execution response$)/i.test(
+          error,
+        ),
+    )
+  )
+    throw new IncompleteTestRunError(
+      'Code runner unavailable. Run the tests again when Piston is ready.',
+    );
   return parsed.data;
 }
 

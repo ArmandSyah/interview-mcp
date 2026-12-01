@@ -151,7 +151,7 @@
     "How would you support adding and removing commands online?",
     "How would you produce the actual prefix strings instead of lengths?"
   ],
-  "title": "Command Prefix Codes",
+  "title": "Shortest Unique Command Prefixes",
   "starter_code": {
     "python": "def shortest_command_prefixes(commands: list[str], queries: list[str]) -> list[int]:\n    \"shortest_command_prefixes(['deploy', 'debug', 'delete', 'status'], ['deploy', 'delete', 'status', 'restart']) returns [3, 3, 1, -1].\"\n    pass\n"
   },
@@ -186,5 +186,5 @@
       "description": "Can be made to work for command-only output, but needs extra membership handling and is less direct for repeated query lookup."
     }
   ],
-  "description_md": "The list `commands` contains distinct command names. No name starts with another complete command name. For each exact command name in `queries`, find its shortest nonempty prefix that no other command starts with. Return the prefix lengths in query order. Use -1 for a query that does not equal a command, even if it starts one. An empty query list gives `[]`."
+  "description_md": "Each name in `commands` is unique. No command name is a prefix of another. For each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it. Return -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`."
 }

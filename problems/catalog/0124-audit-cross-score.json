@@ -183,7 +183,7 @@
   ],
   "id": "0124-audit-cross-score",
   "fallback_hints": [
-    "A center is only as strong as its shortest direction.",
+    "At one center, which of the four available arm lengths limits the size of the cross?",
     "Directional run lengths can be built with simple passes over rows and columns.",
     "Blocked cells reset the run length in every direction that crosses them."
   ],
@@ -196,7 +196,7 @@
     "What changes if blocked cells arrive as updates after preprocessing?",
     "How would you find all centers with the maximum score?"
   ],
-  "title": "Audit Cross Score",
+  "title": "Largest Cross of Open Cells",
   "starter_code": {
     "python": "def largest_audit_cross(grid: list[list[int]]) -> int:\n    'largest_audit_cross([[1, 1, 1], [1, 1, 1], [1, 1, 1]]) returns 2.'\n    pass\n"
   },
@@ -204,7 +204,7 @@
     {
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
-      "explanation": "The center cell has one ready cell in each direction. Its score is 1 + 1 = 2."
+      "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
     }
   ],
   "pattern_tags": [
@@ -226,5 +226,5 @@
       "description": "Checking arms one step at a time repeats local information that directional counts can cache."
     }
   ],
-  "description_md": "In the rectangular `grid`, 1 marks a ready cell and 0 marks a blocked cell. A cross has a ready center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be ready. The score is one plus the length of one arm. A ready cell alone scores 1. Return the highest score, or `0` if the grid has no ready cells."
+  "description_md": "In the rectangular `grid`, 1 marks an open cell and 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1. Return the highest score, or `0` if the grid has no open cells."
 }

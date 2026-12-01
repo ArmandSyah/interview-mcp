@@ -1,6 +1,6 @@
 {
   "id": "0230-incident-variety-windows",
-  "title": "Incident Variety Windows",
+  "title": "Count Windows with Exactly K Distinct Codes",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "exactly-k-distinct",
     "at-most-transform"
   ],
-  "description": "The list `codes` records incident codes in arrival order. A window contains one or more consecutive entries. Its variety is the number of distinct codes it contains.\n\nReturn the number of windows with variety exactly `k`. Count different start or end positions separately. If the list is empty or `k` is zero, return `0`.",
+  "description": "The list `codes` gives the incident codes in arrival order. Count nonempty runs of consecutive entries that contain exactly `k` distinct codes. Count runs separately if their start or end positions differ. Return the count. If the list is empty or `k` is zero, return `0`.",
   "constraints": [
     "0 <= len(codes) <= 100000",
     "-1000000000 <= every code <= 1000000000",

@@ -246,7 +246,7 @@
   "fallback_hints": [
     "Separate the question 'has this service been revealed?' from 'can this service be audited now?'",
     "Group revealed services by the clearance they still need. When can you check that group again?",
-    "When a newly audited service grants a clearance, all already reached services waiting on that clearance can rejoin the frontier."
+    "When a service grants a new clearance, revisit every revealed service waiting for it."
   ],
   "tags": [
     "graphs",
@@ -259,7 +259,7 @@
     "What additional state is needed to report the order in which services become auditable?",
     "How would you detect services that were reachable but permanently locked at the end?"
   ],
-  "title": "Clearance Gated Services",
+  "title": "Count Services You Can Unlock and Audit",
   "starter_code": {
     "python": "def count_clearance_reachable(n: int, edges: list[list[int]], required: list[str], grants: list[str], starts: list[int], initial_keys: list[str]) -> int:\n    \"count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], ['', '', 'prod', 'qa', ''], ['', 'prod', 'qa', '', ''], [0], []) returns 5.\"\n    pass\n"
   },

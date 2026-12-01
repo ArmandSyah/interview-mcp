@@ -1,6 +1,6 @@
 {
   "id": "0119-review-bundle-ceiling",
-  "title": "Review Bundle Ceiling",
+  "title": "Minimum Sum of Batch Maximums",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "contiguous-partition",
     "bounded-lookback"
   ],
-  "description": "The entries of `durations` give task lengths in review order. Divide all tasks into nonempty consecutive groups of at most `max_bundle_size` tasks each. Use every task exactly once. Each group costs the largest duration in that group. Return the lowest possible sum of group costs. If the limit is 1, each task costs its own duration.",
+  "description": "The list `durations` gives the task lengths in order. Divide it into batches of consecutive tasks. Each batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest possible sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations.",
   "constraints": [
     "1 <= len(durations) <= 1000",
     "1 <= max_bundle_size <= 50",

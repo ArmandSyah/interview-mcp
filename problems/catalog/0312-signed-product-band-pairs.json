@@ -148,7 +148,7 @@
     "How do duplicate values affect pointer movement and pair counts?",
     "Which sign cases disappear when the threshold is negative?"
   ],
-  "title": "Signed Product Band Pairs",
+  "title": "Count Pairs Whose Product Falls in a Range",
   "starter_code": {
     "python": "def count_signed_product_band_pairs(values: list[int], low: int, high: int) -> int:\n    'count_signed_product_band_pairs([-3, -2, 0, 1, 4], -8, -2) returns 3.'\n    pass\n"
   },
@@ -156,7 +156,7 @@
     {
       "input": "values=[-3,-2,0,1,4], low=-8, high=-2",
       "output": "3",
-      "explanation": "The qualifying products are -3, -2, and -8."
+      "explanation": "The pairs (−3, 1), (−2, 1), and (−2, 4) have products −3, −2, and −8. Both ends of the range count."
     }
   ],
   "pattern_tags": [

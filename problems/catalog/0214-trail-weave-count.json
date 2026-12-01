@@ -96,7 +96,7 @@
     "How would the problem change if the two trails were arrays of tokens instead of strings?",
     "What if there were three input trails instead of two?"
   ],
-  "title": "Trail Weave Count",
+  "title": "Count Ways to Interleave Two Strings",
   "starter_code": {
     "python": "def count_trail_weaves(left: str, right: str, target: str) -> int:\n    \"count_trail_weaves('aa', 'aa', 'aaaa') returns 6.\"\n    pass\n"
   },
@@ -104,7 +104,7 @@
     {
       "input": "left='aa', right='aa', target='aaaa'",
       "output": "6",
-      "explanation": "The four target positions can choose the two characters from left in any two positions, with the rest from right."
+      "explanation": "Choose two of the four positions for the characters from left. The characters from right occupy the other two positions. There are six choices."
     }
   ],
   "pattern_tags": [

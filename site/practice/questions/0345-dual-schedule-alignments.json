@@ -1,6 +1,6 @@
 {
   "id": "0345-dual-schedule-alignments",
-  "title": "Dual Schedule Alignments",
+  "title": "Count Times When Two Repeating Schedules Coincide",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -107,7 +107,7 @@
   },
   "hints": [
     "First decide when two arithmetic progressions can share any integer value.",
-    "The offset difference must be compatible with the greatest common divisor of the periods.",
+    "What must divide the difference between the offsets? Consider the greatest common divisor of the two periods.",
     "Find one shared congruence solution, then count steps of the periods' least common multiple inside the valid bounds."
   ],
   "followups": [

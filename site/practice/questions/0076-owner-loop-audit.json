@@ -1,6 +1,6 @@
 {
   "id": "0076-owner-loop-audit",
-  "title": "Owner Loop Audit",
+  "title": "Longest Service Loop With Different Adjacent Owners",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -13,7 +13,7 @@
     "1 <= len(next_service) == len(owners) <= 200000",
     "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
     "owners[i] is a non-empty lowercase string with length at most 20",
-    "A self-loop is considered not reviewable because the service would be adjacent to itself"
+    "A loop of one service cannot qualify because both ends of its only link have the same owner."
   ],
   "examples": [
     {

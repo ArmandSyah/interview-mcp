@@ -26,7 +26,7 @@ test('window close waits for an active hint and saves edits entered during that 
   try {
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     hint = await gateIpc(app, 'hint');
     close = await gateIpc(app, 'close-ready');
@@ -87,7 +87,7 @@ for (const view of ['coding', 'settings', 'design', 'queue'] as const) {
     try {
       let page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await expect(page.getByTestId('code-editor')).toBeVisible();
       if (view === 'settings') {
         await page.getByRole('button', { name: 'Open settings' }).click();
@@ -95,7 +95,7 @@ for (const view of ['coding', 'settings', 'design', 'queue'] as const) {
       } else if (view === 'design') {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await page
@@ -169,7 +169,7 @@ test('a close cancellation failure releases the interface and permits a new clos
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     cancel = await gateIpc(app, 'cancel');
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
@@ -202,7 +202,7 @@ test('window close pauses the design timer and freezes input during the final cl
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = page.getByRole('textbox', { name: 'Requirements', exact: true });

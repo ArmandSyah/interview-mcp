@@ -45,20 +45,30 @@ it.each([
   { run: { code: 0, stdout: '__INTERVIEW_MCP_RESULT__\ninvalid json', stderr: '' } },
   { run: { code: 0, stdout: '__INTERVIEW_MCP_RESULT__\n9007199254740992', stderr: '' } },
   { run: { code: 0, stdout: '__INTERVIEW_MCP_RESULT__\n"' + 'x'.repeat(16001) + '"', stderr: '' } },
-  { unexpected: true },
 ])('returns an explicit failure for invalid or failed execution: %j', async (body) => {
   const request: typeof fetch = async () => Response.json(body);
   const results = await executeLocalPlan(plan, 'pass', 'http://localhost:2000', undefined, request);
   expect(results[0].error).toBeTruthy();
 });
 
-it('does not expose transport errors, source, or upstream response bodies', async () => {
-  const request: typeof fetch = async () => {
+it.each([
+  () => {
     throw new Error('private source text');
-  };
-  const results = await executeLocalPlan(plan, 'pass', 'http://localhost:2000', undefined, request);
-  expect(JSON.stringify(results)).not.toContain('private source');
-  expect(results[0].error).toContain('Local code execution failed');
+  },
+  () => new Response('private source text', { status: 503 }),
+  () => Response.json({ unexpected: 'private source text' }),
+])('aborts an incomplete run without a grade or upstream details', async (failure) => {
+  const request = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ run: { code: 0, stdout: 'no result' } }))
+    .mockImplementation(async () => failure());
+  const recipe = { ...plan, test_cases: Array(3).fill(plan.test_cases[0]) };
+  await expect(
+    executeLocalPlan(recipe, 'pass', 'http://localhost:2000', undefined, request),
+  ).rejects.toThrow(
+    /^Code runner unavailable\. Check that Piston on this device is running and has the python runtime installed\. No score was saved\.$/,
+  );
+  expect(request).toHaveBeenCalledTimes(2);
 });
 
 it('does not execute an untrusted entry point, unsafe number, empty draft, or remote URL', async () => {

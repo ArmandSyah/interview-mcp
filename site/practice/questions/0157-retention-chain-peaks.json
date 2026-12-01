@@ -1,6 +1,6 @@
 {
   "id": "0157-retention-chain-peaks",
-  "title": "Retention Chain Peaks",
+  "title": "Find Scores That Match or Beat the Next Scores",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
@@ -104,12 +104,12 @@
   },
   "hints": [
     "The chain order is the order reached from head, not the order of indices in the arrays.",
-    "A future-window maximum is enough to decide whether the current node is a peak.",
+    "What is the largest score among the next lookahead nodes? Compare the current score with that value.",
     "Scanning from right to left lets one monotonic structure represent the next lookahead values."
   ],
   "followups": [
     "How would the solution change if the input could contain a reachable cycle?",
-    "How would you emit node indices instead of values while keeping deterministic output?",
+    "How would you return the indices of the peaks in chain order?",
     "What if lookahead updates arrived online after the chain was built?"
   ]
 }

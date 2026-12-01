@@ -33,7 +33,7 @@ test('pack errors permit retry and verified installation refreshes both catalogs
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page
-      .getByRole('button', { name: /Training Mix Segment/ })
+      .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()
       .click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
@@ -113,7 +113,7 @@ test('pack errors permit retry and verified installation refreshes both catalogs
     await dialog.getByRole('button', { name: 'Close settings' }).click();
     await expect(page.getByRole('button', { name: /Pair Budget Match/ }).first()).toBeVisible();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByRole('button', { name: /Link Alias Service/ })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /Design a URL Shortener/ })).toHaveCount(2);
   } finally {
     await app.close().catch(() => {});
   }

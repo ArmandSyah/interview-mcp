@@ -247,7 +247,7 @@
   ],
   "id": "0314-live-prefix-ownership",
   "fallback_hints": [
-    "The relevant quantity at a prefix is active occurrence multiplicity, not the number of distinct spellings.",
+    "When a word has two active copies, how many occurrences match its full spelling?",
     "Store a count on every visited trie node so additions and removals affect the same path.",
     "During a query, the first path node with one active passage identifies the shortest owned prefix."
   ],
@@ -261,7 +261,7 @@
     "What cleanup policy would reclaim nodes without breaking duplicate removals?",
     "How would case-insensitive ownership change normalization and storage?"
   ],
-  "title": "Live Prefix Ownership",
+  "title": "Shortest Unique Prefix After Word Updates",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.pass_count = 0\n        self.end_count = 0\n\ndef live_prefix_ownership(operations: list[list[str]]) -> list[str]:\n    \"live_prefix_ownership([['add', 'app'], ['add', 'apple'], ['unique', 'app'], ['unique', 'apple'], ['remove', 'app'], ['unique', 'apple']]) returns ['', 'appl', 'a'].\"\n    pass\n"
   },

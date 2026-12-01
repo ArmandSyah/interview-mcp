@@ -111,6 +111,7 @@ export async function executeLocalPlan(
       language !== 'python' && harness
         ? composeProgram(language, harness.before, code, harness.after)
         : `${code}\n\nimport json as _interview_mcp_json\n_interview_mcp_inputs = _interview_mcp_json.loads(${JSON.stringify(JSON.stringify(fixture.input))})\n_interview_mcp_result = ${plan.function_name}(*_interview_mcp_inputs)\nprint(${JSON.stringify(DELIMITER)})\nprint(_interview_mcp_json.dumps(_interview_mcp_result))\n`;
+    let run;
     try {
       const response = await request(`${url.href.replace(/\/$/, '')}/api/v2/execute`, {
         method: 'POST',
@@ -129,8 +130,7 @@ export async function executeLocalPlan(
           ...(signal ? [signal] : []),
         ]),
       });
-      if (!response.ok)
-        throw new Error(`Piston rejected the execution request (HTTP ${response.status})`);
+      if (!response.ok) throw new Error('Piston rejected the execution request');
       const stage = z.object({
         stdout: z.string().default(''),
         stderr: z.string().default(''),
@@ -141,18 +141,25 @@ export async function executeLocalPlan(
       const body = z
         .object({ compile: stage.optional(), run: stage.optional() })
         .parse(await boundedBody(response));
-      const run =
+      run =
         body.compile && (body.compile.code !== 0 || body.compile.signal) ? body.compile : body.run;
       if (!run) throw new Error('Invalid Piston result');
-      report.wall_time_ms = Math.min(9_999_999, Math.floor(run.wall_time ?? 0));
-      report.user_stderr = shorten(run.stderr, 4000);
-      const position = run.stdout.indexOf(DELIMITER);
-      report.user_stdout = shorten(position < 0 ? run.stdout : run.stdout.slice(0, position), 4000);
-      if (run.signal === 'SIGKILL')
-        report.error = `Code execution exceeded its time or memory limit`;
-      else if (run.code !== 0) report.error = `Piston exited with code ${run.code ?? -1}`;
-      else if (position < 0) report.error = 'The function did not return a JSON result';
-      else {
+    } catch {
+      signal?.throwIfAborted();
+      // Upstream errors can include source text. Expose only the selected runtime.
+      throw new Error(
+        `Code runner unavailable. Check that Piston on this device is running and has the ${language} runtime installed. No score was saved.`,
+      );
+    }
+    report.wall_time_ms = Math.min(9_999_999, Math.floor(run.wall_time ?? 0));
+    report.user_stderr = shorten(run.stderr, 4000);
+    const position = run.stdout.indexOf(DELIMITER);
+    report.user_stdout = shorten(position < 0 ? run.stdout : run.stdout.slice(0, position), 4000);
+    if (run.signal === 'SIGKILL') report.error = 'Code execution exceeded its time or memory limit';
+    else if (run.code !== 0) report.error = `Piston exited with code ${run.code ?? -1}`;
+    else if (position < 0) report.error = 'The function did not return a JSON result';
+    else {
+      try {
         const line = run.stdout
           .slice(position + DELIMITER.length)
           .trim()
@@ -161,18 +168,14 @@ export async function executeLocalPlan(
         safeNumbers(report.actual);
         if (Buffer.byteLength(JSON.stringify(report.actual), 'utf8') > 15000)
           throw new Error('The function result exceeds the size limit');
+      } catch (error) {
+        report.actual = null;
+        report.error =
+          error instanceof Error &&
+          /^(The function result|Local execution does not support)/.test(error.message)
+            ? error.message
+            : 'The function did not return a JSON result';
       }
-    } catch (error) {
-      signal?.throwIfAborted();
-      report.actual = null;
-      // Network and schema errors can contain source text. Return fixed messages only.
-      report.error =
-        error instanceof Error &&
-        /^(Piston rejected|The function result|Local execution does not support)/.test(
-          error.message,
-        )
-          ? error.message
-          : 'Local code execution failed. Examine the Piston service and code.';
     }
     reports.push(report);
   }

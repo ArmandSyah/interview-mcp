@@ -256,7 +256,7 @@
     "How would the approach change if the starting hub were not specified?",
     "What tradeoff would you make between sorting adjacency lists and using priority queues?"
   ],
-  "title": "Smallest Dispatch Trail",
+  "title": "Smallest Hub Sequence That Uses Every Trip",
   "starter_code": {
     "python": "def smallest_dispatch_trail(node_count: int, transfers: list[list[int]]) -> list[int]:\n    'smallest_dispatch_trail(3, [[0, 1], [0, 2], [1, 0], [2, 1]]) returns [0, 1, 0, 2, 1].'\n    pass\n"
   },
@@ -278,7 +278,7 @@
     "1 <= len(transfers) <= 200000",
     "Each transfer has exactly two integers in the range [0, node_count - 1].",
     "Parallel transfers and self-transfers are distinct edges and must each be consumed once.",
-    "At least one directed Eulerian trail using every transfer exactly once begins at hub 0."
+    "At least one route starts at hub 0 and uses each listed trip exactly once."
   ],
   "suboptimal_solutions": [
     {

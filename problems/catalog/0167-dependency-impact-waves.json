@@ -184,7 +184,7 @@
   "id": "0167-dependency-impact-waves",
   "fallback_hints": [
     "The first time a service is reached determines its wave.",
-    "Multiple initial failures can share the same traversal frontier.",
+    "Start the first search step from all the initially failed services together.",
     "A visited set prevents cycles and duplicate edges from inflating the counts."
   ],
   "tags": [
@@ -197,7 +197,7 @@
     "How would you list the actual services in each wave instead of only counts?",
     "What extra state would be needed if some dependencies could block propagation?"
   ],
-  "title": "Dependency Impact Waves",
+  "title": "Count Newly Failed Services in Each Wave",
   "starter_code": {
     "python": "def dependency_impact_waves(n: int, dependencies: list[list[int]], failed: list[int]) -> list[int]:\n    'dependency_impact_waves(6, [[0, 2], [1, 2], [2, 3], [2, 4], [4, 5]], [0, 1]) returns [2, 1, 2, 1].'\n    pass\n"
   },

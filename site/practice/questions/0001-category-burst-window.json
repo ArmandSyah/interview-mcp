@@ -4,7 +4,7 @@
     "caption": "One valid four-event window",
     "alt": "Positions 1 through 4 contain view, login, login, and buy. Adding position 0 would give the window three login events."
   },
-  "title": "Category Burst Window",
+  "title": "Longest Event Run With a Limit per Category",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -85,9 +85,9 @@
     ]
   },
   "hints": [
-    "Think about the current contiguous burst as something you can expand and repair.",
-    "A count table can tell you when the newest event made the active burst invalid.",
-    "Only shrink from the left until the over-limit category becomes valid again, then measure the window."
+    "If you add an event to a valid run, which category could now exceed the limit?",
+    "Keep the count for each category in the current run.",
+    "Remove events from the beginning until every count fits the limit. Then measure the run."
   ],
   "followups": [
     "How would this change if each category had a different limit?",

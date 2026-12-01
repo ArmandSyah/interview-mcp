@@ -228,7 +228,7 @@
     "What if updates can insert new versions between queries?",
     "How would you answer percentile-style queries using the same sorted archive?"
   ],
-  "title": "Version Band Counts",
+  "title": "Count Version Numbers in Each Range",
   "starter_code": {
     "python": "def count_version_band_hits(versions: list[int], queries: list[list[int]]) -> list[int]:\n    'count_version_band_hits([1, 2, 2, 4, 7], [[0, 2], [3, 6], [7, 7], [8, 9]]) returns [3, 1, 1, 0].'\n    pass\n"
   },
@@ -259,5 +259,5 @@
       "description": "Ignores the sorted order and becomes too slow for large batches."
     }
   ],
-  "description_md": "The list `versions` gives version numbers in nondecreasing order. Each pair `[low, high]` in `queries` includes both endpoints. For each query, count all entries in the band, including repeated versions. Return the counts in query order. Use 0 when a band contains no entries."
+  "description_md": "The list `versions` contains version numbers in nondecreasing order. For each pair `[low, high]` in `queries`, count the entries from `low` through `high`, inclusive. Count repeated values separately. Return the counts in query order. Use 0 for a range with no entries."
 }

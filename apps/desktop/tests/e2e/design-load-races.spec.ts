@@ -9,7 +9,7 @@ async function savedDesign(page: Page) {
   await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
-    .getByRole('button', { name: /Link Alias Service/ })
+    .getByRole('button', { name: /Design a URL Shortener/ })
     .first()
     .click();
   await page

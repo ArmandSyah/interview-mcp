@@ -1,6 +1,6 @@
 {
   "id": "0354-review-batch-variation-cost",
-  "title": "Review Batch Variation Cost",
+  "title": "Minimum Cost to Divide Review Scores into Batches",
   "difficulty": "Medium",
   "topics": [
     "1-D Dynamic Programming",
@@ -22,7 +22,7 @@
     {
       "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
       "output": "13",
-      "explanation": "Batch `[4, 9, 5]` costs 9 and batch `[12]` costs 4. Other valid partitions cost at least 13."
+      "explanation": "The scores in [4, 9, 5] range from 4 to 9, so this batch costs 4 + 5 = 9. The single score [12] costs 4. The total is 13."
     },
     {
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",

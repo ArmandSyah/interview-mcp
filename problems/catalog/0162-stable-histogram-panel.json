@@ -95,11 +95,11 @@
     "monotonic-stack"
   ],
   "follow_up_questions": [
-    "How should equal adjacent heights be handled in the stack invariant?",
+    "If you use a stack, when should you remove a slot that has the same height as the next slot?",
     "How would the answer change if blocks could wrap around the end?",
     "Can you derive a two-pass nearest-smaller-boundaries version?"
   ],
-  "title": "Stable Histogram Panel",
+  "title": "Largest Product of Run Length and Minimum Capacity",
   "starter_code": {
     "python": "def largest_stable_panel(heights: list[int]) -> int:\n    'largest_stable_panel([4, 7, 4, 2, 8, 8, 3]) returns 16.'\n    pass\n"
   },

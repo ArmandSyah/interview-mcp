@@ -1,6 +1,6 @@
 {
   "id": "0195-peak-badge-xor",
-  "title": "Peak Badge XOR",
+  "title": "Largest XOR of Two Badge Codes",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -76,7 +76,7 @@
     ]
   },
   "hints": [
-    "A larger high bit always matters more than any combination of lower bits.",
+    "If two possible XOR values first differ at their highest bit, which value is larger?",
     "Consider whether a proposed XOR prefix can be formed by two observed number prefixes.",
     "A set of masked prefixes can answer the feasibility question at each bit level."
   ],

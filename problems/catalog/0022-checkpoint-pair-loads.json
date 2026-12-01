@@ -147,7 +147,7 @@
     "What changes if the chain length can be odd and the middle node is ignored?",
     "How would you compute the largest pair sum instead of a threshold count?"
   ],
-  "title": "Checkpoint Pair Loads",
+  "title": "Count Mirrored Node Pairs Above a Limit",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None) -> None:\n        self.val = val\n        self.next = next\n\ndef count_overloaded_checkpoint_pairs(values: list[int], next_indices: list[int], head: int, limit: int) -> int:\n    'count_overloaded_checkpoint_pairs([3, 1, 4, 2], [1, 2, 3, -1], 0, 4) returns 2.'\n    pass\n"
   },

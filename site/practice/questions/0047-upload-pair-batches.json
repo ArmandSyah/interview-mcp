@@ -1,6 +1,6 @@
 {
   "id": "0047-upload-pair-batches",
-  "title": "Upload Pair Batches",
+  "title": "Most File Pairs Within a Size Limit",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -11,7 +11,7 @@
     "capacity-pairing",
     "greedy-matching"
   ],
-  "description": "Each entry in `sizes` gives the size of one file. A paired batch contains exactly two different files whose sizes add up to at most `limit`. Files of equal size can form a pair.\n\nReturn the maximum number of paired batches. Each file can belong to at most one batch. Unpaired files contribute nothing. If no pair fits, return `0`.",
+  "description": "Each value in `sizes` is the size of a different file. Two files can form a pair if their sizes add up to at most `limit`. Files with the same size can form a pair. Each file can appear in at most one pair. Return the largest number of pairs you can form. If no two files fit, return `0`.",
   "constraints": [
     "0 <= len(sizes) <= 100000",
     "1 <= limit <= 1000000000",

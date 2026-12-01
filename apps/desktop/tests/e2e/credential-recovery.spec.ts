@@ -46,7 +46,7 @@ for (const recovery of ['replace', 'remove'] as const) {
     try {
       let page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Keep this practice after credential recovery.\n');
       const original = await page.evaluate(() => window.interview.snapshot());
       await app.close();
@@ -58,6 +58,7 @@ for (const recovery of ['replace', 'remove'] as const) {
       const beforeRecovery = await readFile(file, 'utf8');
       app = await launch(data, '', entry);
       page = await app.firstWindow();
+      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
       const alert = page
         .getByRole('alert')
         .filter({ hasText: 'Saved credentials could not be unlocked. Re-enter them in Settings.' });
@@ -157,7 +158,7 @@ test('an unreadable MCP credential hides account data until the same account rec
       page
         .getByRole('alert')
         .filter({ hasText: 'Saved credentials could not be unlocked. Re-enter them in Settings.' }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20_000 });
     const failed = await page.evaluate(() => window.interview.snapshot());
     expect(failed.connection).toBe('disconnected');
     expect(failed.settings.hasMcpKey).toBe(false);
@@ -223,6 +224,7 @@ test('repairing an unreadable AI key preserves the healthy account credential an
     await writeFile(file, JSON.stringify(stored));
     app = await launch(data, '', entry);
     page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 1 problems')).toBeVisible({ timeout: 20_000 });
     await expect(
       page
         .getByRole('alert')

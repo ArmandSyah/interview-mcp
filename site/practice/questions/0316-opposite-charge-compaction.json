@@ -1,6 +1,6 @@
 {
   "id": "0316-opposite-charge-compaction",
-  "title": "Opposite Charge Compaction",
+  "title": "Combine Adjacent Charges with Opposite Signs",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -80,7 +80,7 @@
   "hints": [
     "After a prefix is fully compacted, only its final value can conflict with the next charge.",
     "Store the stable prefix so a replacement can immediately meet its new left neighbor.",
-    "Charge the cost of every cascade step to the stored value that disappears."
+    "Each time two charges combine, how many entries leave the list? Use this to bound the total number of merges."
   ],
   "followups": [
     "Why is the final stack identical to the specified leftmost-reduction order?",

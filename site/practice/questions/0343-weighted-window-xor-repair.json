@@ -1,6 +1,6 @@
 {
   "id": "0343-weighted-window-xor-repair",
-  "title": "Weighted Window XOR Repair",
+  "title": "Minimum Flip Cost to Reach the Target XOR in Every Window",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -103,7 +103,7 @@
     "Choose the cheaper value for each remainder group, then fix a wrong global parity with the least expensive group change."
   ],
   "followups": [
-    "How would zero-cost flips affect the proof or implementation?",
+    "How would your approach change if some flips were free?",
     "What changes if each window is allowed its own target value?",
     "How would the problem change for values wider than one bit?"
   ]

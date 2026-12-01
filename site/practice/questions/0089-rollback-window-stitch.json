@@ -1,6 +1,6 @@
 {
   "id": "0089-rollback-window-stitch",
-  "title": "Rollback Window Stitch",
+  "title": "Insert and Merge a Rollback Window",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -25,7 +25,7 @@
     {
       "input": "windows=[[1,2],[5,7]], new_window=[2,5]",
       "output": "[[1,7]]",
-      "explanation": "The new window touches both existing windows, so all three stitch into one continuous window."
+      "explanation": "The new window touches both existing windows. All three merge into [1, 7]."
     }
   ],
   "entrypoint": "stitch_rollback_window",
@@ -133,7 +133,7 @@
   "hints": [
     "The existing list already has a useful order, so avoid sorting everything again.",
     "Separate the scan into windows before the new one, windows that merge with it, and windows after it.",
-    "Because touching windows should stitch, treat end equal to start as part of the merge phase."
+    "Merge two windows when one ends at the exact time the other starts."
   ],
   "followups": [
     "How would the logic change if touching windows should remain separate?",

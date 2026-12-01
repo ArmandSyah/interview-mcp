@@ -1,6 +1,6 @@
 {
   "id": "0200-compact-review-subsequence",
-  "title": "Compact Review Subsequence",
+  "title": "Smallest Subsequence of K Review Scores",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -88,7 +88,7 @@
   },
   "hints": [
     "Earlier positions dominate lexicographic order, so a smaller incoming score can justify dropping a larger previous score.",
-    "The stack should stay as small as possible from the left, but only within the available discard budget.",
+    "Before dropping an earlier score, check whether enough entries remain to reach the required length.",
     "After scanning all scores, leftover discard budget can only remove suffix scores."
   ],
   "followups": [

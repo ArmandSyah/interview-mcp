@@ -121,7 +121,7 @@
   ],
   "id": "0306-bounded-disorder-window",
   "fallback_hints": [
-    "Ask which old window elements form a new disorder pair with an appended value.",
+    "When you add a value on the right, which earlier values form new inversions with it?",
     "A removable left endpoint contributes only through later values that are strictly smaller.",
     "Maintain ordered value frequencies so prefix-count queries update the pair total at both boundaries."
   ],
@@ -131,11 +131,11 @@
     "coordinate-compression"
   ],
   "follow_up_questions": [
-    "How would the method change if equal values also counted as disorder pairs?",
+    "How would you count pairs if equal values also qualified?",
     "Why does the sliding-window monotonicity still hold even though inversion contributions vary by value?",
     "What tradeoff would you make when the value range is already small and dense?"
   ],
-  "title": "Bounded Disorder Window",
+  "title": "Longest Window with a Limit on Inversions",
   "starter_code": {
     "python": "def longest_bounded_disorder_window(values: list[int], max_inversions: int) -> int:\n    'longest_bounded_disorder_window([4, 1, 3, 2], 3) returns 3.'\n    pass\n"
   },
@@ -143,7 +143,7 @@
     {
       "input": "values=[4,1,3,2], max_inversions=3",
       "output": "3",
-      "explanation": "The full array has four disorder pairs, while both length-three windows have at most three."
+      "explanation": "The full list has four inversions. The value 4 precedes three smaller values, and 3 precedes 2. Both three-entry windows stay within the limit."
     }
   ],
   "pattern_tags": [
@@ -156,7 +156,7 @@
     "0 <= len(values) <= 100000",
     "-1000000000 <= values[i] <= 1000000000",
     "0 <= max_inversions <= len(values) * (len(values) - 1) / 2",
-    "Disorder pairs use strict greater-than comparison, so equal values contribute zero"
+    "Equal values do not form inversions."
   ],
   "suboptimal_solutions": [
     {

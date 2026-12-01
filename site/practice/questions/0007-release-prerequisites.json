@@ -4,7 +4,7 @@
     "caption": "Prerequisites for three jobs",
     "alt": "Job 0 must finish before job 1 starts. Job 1 must finish before job 2 starts."
   },
-  "title": "Release Prerequisites",
+  "title": "Can All Release Jobs Finish?",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -112,9 +112,9 @@
     ]
   },
   "hints": [
-    "A job becomes available only after all incoming prerequisites are cleared.",
+    "Which jobs can start before you finish any other job?",
     "Track how many unmet prerequisites each job still has.",
-    "If some jobs never become ready, think about what dependency shape causes that."
+    "If jobs remain and none can start, which prerequisites are still unmet?"
   ],
   "followups": [
     "How would you produce one valid release order?",

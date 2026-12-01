@@ -233,7 +233,7 @@
     "Why does latest-end suppression have a valid exchange argument?",
     "What changes if intervals have different suppression costs?"
   ],
-  "title": "Overlap Cap Suppressions",
+  "title": "Fewest Interval Removals to Limit Overlap",
   "starter_code": {
     "python": "def minimum_overlap_suppressions(intervals: list[list[int]], capacity: int) -> int:\n    'minimum_overlap_suppressions([[1, 4], [2, 5], [3, 6]], 2) returns 1.'\n    pass\n"
   },
@@ -241,7 +241,7 @@
     {
       "input": "intervals=[[1, 4], [2, 5], [3, 6]], capacity=2",
       "output": "1",
-      "explanation": "All three overlap after time 3, so at least one interval must be suppressed."
+      "explanation": "All three intervals cover time 3. Remove [3, 6], and at most two intervals cover any time."
     }
   ],
   "pattern_tags": [
@@ -269,5 +269,5 @@
       "description": "It finds expirations and the latest end with full scans."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Remove whole entries until at every time the number of remaining intervals is at most `capacity`. Windows that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals."
+  "description_md": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Remove whole intervals until at most `capacity` remaining intervals cover any one time. Intervals that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals."
 }

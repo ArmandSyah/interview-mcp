@@ -126,7 +126,7 @@
   "fallback_hints": [
     "Eligibility depends on current budget, but choice quality depends on gain.",
     "Sort tasks so newly affordable work can be discovered without rescanning everything.",
-    "Among all currently affordable tasks, taking the largest gain creates the widest future frontier."
+    "Which affordable task leaves you with the most money for the next round?"
   ],
   "tags": [
     "heap",
@@ -134,11 +134,11 @@
     "sorting"
   ],
   "follow_up_questions": [
-    "Why does the largest available gain dominate smaller available gains?",
+    "Why can you always choose a task with the largest available gain?",
     "What changes if gains could be negative?",
     "How would you recover the selected task indices as well as the final budget?"
   ],
-  "title": "Migration Capital Frontier",
+  "title": "Maximize the Final Budget With Limited Tasks",
   "starter_code": {
     "python": "def maximize_migration_budget(initial_budget: int, requirements: list[int], gains: list[int], rounds: int) -> int:\n    'maximize_migration_budget(2, [0, 2, 4], [1, 3, 10], 2) returns 15.'\n    pass\n"
   },

@@ -1,6 +1,6 @@
 {
   "id": "0268-waived-tree-path-score",
-  "title": "Waived Tree Path Score",
+  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
   "difficulty": "Hard",
   "topics": [
     "trees",
@@ -22,7 +22,7 @@
     {
       "input": "level_order=[5, -10, 4, 3, 2, None, 6]",
       "output": "18",
-      "explanation": "The path 3,-10,5,4,6 scores 18 when -10 is waived."
+      "explanation": "Follow 3 → −10 → 5 → 4 → 6. Count −10 as zero. The sum is 3 + 0 + 5 + 4 + 6 = 18."
     }
   ],
   "entrypoint": "max_waived_tree_path_score",

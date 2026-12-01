@@ -1,6 +1,6 @@
 {
   "id": "0191-label-frequency-cleanup",
-  "title": "Label Frequency Cleanup",
+  "title": "Fewest Deletions for Distinct Label Counts",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -78,7 +78,7 @@
     ]
   },
   "hints": [
-    "Think about the multiset of label frequencies rather than the original label values.",
+    "Count how many times each label occurs. Which counts repeat?",
     "A collision between two positive frequencies can only be fixed by lowering one of them.",
     "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
   ],

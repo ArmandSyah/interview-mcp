@@ -1,6 +1,6 @@
 {
   "id": "0266-balanced-replay-cuts",
-  "title": "Balanced Replay Cuts",
+  "title": "Find Cuts That Nearly Balance Every Code Count",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -21,7 +21,7 @@
     {
       "input": "events=[1, 2, 2, 1, 2, 1]",
       "output": "[2, 3, 4]",
-      "explanation": "At each listed cut, both codes are divided into side counts that differ by at most one. Other cuts leave all three copies of one code on the same side."
+      "explanation": "At cut 2, each code occurs once on the left and twice on the right. Cuts 3 and 4 also qualify. At cut 1, all three 2s lie on the right. At cut 5, all three 2s lie on the left."
     }
   ],
   "entrypoint": "balanced_replay_cuts",

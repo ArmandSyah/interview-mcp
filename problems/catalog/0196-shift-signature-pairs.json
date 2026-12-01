@@ -109,7 +109,7 @@
     "How would you emit the actual groups instead of only the pair count?",
     "What storage trade-offs appear when labels are extremely long but few signatures repeat?"
   ],
-  "title": "Shift Signature Pairs",
+  "title": "Count Label Pairs That Match After a Letter Shift",
   "starter_code": {
     "python": "def count_shift_signature_pairs(labels: list[str]) -> int:\n    \"count_shift_signature_pairs(['az', 'ba', 'yx', 'mn']) returns 3.\"\n    pass\n"
   },
@@ -117,7 +117,7 @@
     {
       "input": "labels=[\"az\", \"ba\", \"yx\", \"mn\"]",
       "output": "3",
-      "explanation": "\"az\", \"ba\", and \"yx\" share the same one-step backward signature, giving three pairs."
+      "explanation": "Shifting each letter of \"az\" forward once gives \"ba\". The first three labels are shifts of one another. \"mn\" matches none of them."
     }
   ],
   "pattern_tags": [

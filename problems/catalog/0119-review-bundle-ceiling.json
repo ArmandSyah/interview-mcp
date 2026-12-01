@@ -96,7 +96,7 @@
     "How would you recover the actual grouping, not just its cost?",
     "What optimizations would matter if max_bundle_size were as large as len(durations)?"
   ],
-  "title": "Review Bundle Ceiling",
+  "title": "Minimum Sum of Batch Maximums",
   "starter_code": {
     "python": "def min_bundle_review_cost(durations: list[int], max_bundle_size: int) -> int:\n    'min_bundle_review_cost([2, 100, 2, 2], 2) returns 102.'\n    pass\n"
   },
@@ -136,5 +136,5 @@
       "description": "Fast but can place boundaries poorly around large durations."
     }
   ],
-  "description_md": "The entries of `durations` give task lengths in review order. Divide all tasks into nonempty consecutive groups of at most `max_bundle_size` tasks each. Use every task exactly once. Each group costs the largest duration in that group. Return the lowest possible sum of group costs. If the limit is 1, each task costs its own duration."
+  "description_md": "The list `durations` gives the task lengths in order. Divide it into batches of consecutive tasks. Each batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest possible sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations."
 }

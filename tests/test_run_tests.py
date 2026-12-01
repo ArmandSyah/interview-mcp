@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pytest
+from fastmcp.exceptions import ToolError
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
@@ -159,25 +160,39 @@ def test_empty_code_raises(attempt_id: str) -> None:
         main.run_tests(attempt_id, "")
 
 
-def test_transport_error_surfaces_per_test(
-    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("operation", [main.run_tests, main.submit_solution])
+@pytest.mark.parametrize("completed_cases", [0, 1])
+def test_unavailable_runner_aborts_without_recording_a_grade(
+    attempt_id: str,
+    monkeypatch: pytest.MonkeyPatch,
+    operation: Callable[[str, str], object],
+    completed_cases: int,
 ) -> None:
+    calls = 0
+
     def handler(_code: str) -> ExecutionResult:
+        nonlocal calls
+        calls += 1
         return ExecutionResult(
-            stdout="",
+            stdout="__INTERVIEW_MCP_RESULT__\n[1, 2]\n",
             stderr="",
-            exit_code=-1,
+            exit_code=0,
             timed_out=False,
             wall_time_ms=0,
-            transport_error="piston unreachable",
+            transport_error="piston unreachable" if calls > completed_cases else None,
         )
 
     _install_fake_client(monkeypatch, handler)
+    with pytest.raises(ToolError, match=r"Code runner unavailable.*No score was saved"):
+        operation(attempt_id, "def pair_budget_match(p, b): return [1, 2]")
 
-    result = main.run_tests(attempt_id, "def pair_budget_match(p, b): return [0, 0]")
-
-    assert result.all_passed is False
-    assert all(test.error == "piston unreachable" for test in result.tests)
+    assert calls == completed_cases + 1
+    with base.SessionLocal() as session:
+        assert not session.scalars(
+            select(Event).where(Event.kind.in_(["test_run", "submission"]))
+        ).all()
+    attempt = repo.get_attempt(attempt_id)
+    assert attempt is not None and attempt.completed_at is None
 
 
 def test_timeout_surfaces_per_test(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> None:

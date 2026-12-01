@@ -111,7 +111,7 @@
     "Can you reconstruct one optimal call order for every node?",
     "What changes if calls have child-specific durations?"
   ],
-  "title": "Parallel Tree Broadcast",
+  "title": "Fewest Rounds to Send a Message Through a Tree",
   "starter_code": {
     "python": "def minimum_parallel_broadcast_rounds(parent: list[int]) -> int:\n    'minimum_parallel_broadcast_rounds([-1, 0, 0, 1, 1, 2, 2]) returns 4.'\n    pass\n"
   },
@@ -119,7 +119,7 @@
     {
       "input": "parent=[-1, 0, 0, 1, 1, 2, 2]",
       "output": "4",
-      "explanation": "Each child of the root needs two more rounds for its own two leaves. Informing the root's children in rounds 1 and 2 finishes the two subtrees in rounds 3 and 4."
+      "explanation": "Node 0 calls node 1 in round 1 and node 2 in round 2. Each child then needs two rounds to call its own children. Node 2 finishes in round 4."
     }
   ],
   "pattern_tags": [

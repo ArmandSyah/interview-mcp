@@ -1,6 +1,6 @@
 {
   "id": "0368-turn-limited-grid-trace",
-  "title": "Turn-Limited Grid Trace",
+  "title": "Spell a Word on a Grid Within a Turn Limit",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -90,7 +90,7 @@
   },
   "hints": [
     "The search state needs more than the cell and character position because future cost depends on the previous move direction.",
-    "Treat the first move specially: there is no earlier direction to change from.",
+    "Count a turn only when two consecutive moves use different directions.",
     "Mark a cell while it belongs to the current path. Stop exploring that path when it exceeds the turn limit."
   ],
   "followups": [

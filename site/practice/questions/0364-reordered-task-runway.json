@@ -1,6 +1,6 @@
 {
   "id": "0364-reordered-task-runway",
-  "title": "Reordered Task Runway",
+  "title": "Smallest Starting Balance to Complete All Tasks",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -21,7 +21,7 @@
     {
       "input": "requirements=[5, 8, 4], changes=[3, -6, 2]",
       "output": "4",
-      "explanation": "Start with 4, complete the third task to reach 6, complete the first to reach 9, then complete the second."
+      "explanation": "Start with 4. Task 2 raises the balance to 6, then task 0 raises it to 9. Task 1 requires 8, so you can finish it."
     }
   ],
   "entrypoint": "minimum_reordered_task_runway",
@@ -88,10 +88,10 @@
   "hints": [
     "Separate tasks that increase or preserve the balance from tasks that reduce it.",
     "For a losing task, compare how much balance remains when it begins at exactly its requirement.",
-    "Put gain tasks in increasing requirement order and loss tasks in decreasing residual-at-requirement order, then measure the largest prefix deficit."
+    "Try tasks with nonnegative changes in order of increasing requirement. For the other tasks, compare their requirement plus their change."
   ],
   "followups": [
-    "How would you return one optimal task order as well as the minimum runway?",
+    "How would you return a task order that works with the smallest starting balance?",
     "Does the ordering remain valid if some losing task may take the balance below zero after completion?",
     "What changes if precedence constraints are added between tasks?"
   ]

@@ -1,6 +1,6 @@
 {
   "id": "0054-adjacent-backup-rewards",
-  "title": "Adjacent Backup Rewards",
+  "title": "Maximum Reward From Nonconsecutive Backup Slots",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,7 +8,7 @@
     "1d-dp",
     "choose-or-skip"
   ],
-  "description": "Each value `rewards[i]` gives the reward for choosing backup slot `i`. You can choose any slots except two with consecutive indices.\n\nReturn the largest sum of rewards you can choose. Choosing no slots gives a sum of `0`, including when the list is empty.",
+  "description": "Each value `rewards[i]` gives the reward for choosing backup slot `i`. Choose a set of slots with no two consecutive indices. Return the largest total reward. Choosing no slots gives 0, including when the list is empty.",
   "constraints": [
     "0 <= len(rewards) <= 200000",
     "0 <= rewards[i] <= 1000000000",

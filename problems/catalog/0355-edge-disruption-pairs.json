@@ -210,7 +210,7 @@
     "How could vertex removals be scored instead of edge removals?",
     "What can happen to a recursive depth-first search when a path reaches the maximum permitted length?"
   ],
-  "title": "Edge Disruption Pairs",
+  "title": "Count Vertex Pairs Disconnected by Each Edge Removal",
   "starter_code": {
     "python": "def edge_disruption_pairs(n: int, edges: list[list[int]]) -> list[int]:\n    'edge_disruption_pairs(5, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]) returns [0, 0, 0, 6, 4].'\n    pass\n"
   },
@@ -218,7 +218,7 @@
     {
       "input": "n=5, edges=[[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]",
       "output": "[0, 0, 0, 6, 4]",
-      "explanation": "The triangle edges are not bridges. Removing edge 1-3 separates vertices `{3,4}` from three others, while removing 3-4 isolates vertex 4."
+      "explanation": "Removing a triangle edge leaves all vertices connected. Removing edge 1–3 splits the vertices into groups of 2 and 3, so 6 pairs lose contact. Removing 3–4 separates vertex 4 from four others."
     },
     {
       "input": "n=2, edges=[[0, 1], [0, 1]]",

@@ -150,7 +150,7 @@
   ],
   "id": "0227-shadowed-maintenance-windows",
   "fallback_hints": [
-    "Full containment is stricter than ordinary overlap.",
+    "If two windows overlap, must one contain the other? Compare their start and end times.",
     "When two windows share a start, the longer one must be considered first.",
     "A single running farthest endpoint is enough after the right ordering is chosen."
   ],
@@ -164,7 +164,7 @@
     "How would you list the actual unshadowed windows in original input order?",
     "What changes if windows are closed intervals instead of half-open intervals?"
   ],
-  "title": "Shadowed Maintenance Windows",
+  "title": "Count Windows That No Other Window Fully Covers",
   "starter_code": {
     "python": "def count_unshadowed_windows(windows: list[list[int]]) -> int:\n    'count_unshadowed_windows([[1, 4], [2, 3], [3, 6]]) returns 2.'\n    pass\n"
   },

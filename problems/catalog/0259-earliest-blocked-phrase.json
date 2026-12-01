@@ -147,7 +147,7 @@
     "How would you support adding blocked phrases between text batches?",
     "What memory tradeoffs arise when the alphabet is much larger than lowercase English letters?"
   ],
-  "title": "Earliest Blocked Phrase",
+  "title": "Find the Blocked Phrase That Ends First",
   "starter_code": {
     "python": "class MatchNode:\n    def __init__(self) -> None:\n        self.children: dict[str, int] = {}\n        self.fail: int = 0\n        self.max_output_length: int = 0\n\n\ndef earliest_blocked_phrase(text: str, blocked: list[str]) -> list[int]:\n    \"earliest_blocked_phrase('xrenewed', ['new', 'renew', 'wed']) returns [1, 6].\"\n    pass\n"
   },

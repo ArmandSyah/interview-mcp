@@ -11,11 +11,11 @@ await recordDemo(
   },
   async ({ app, caption, pause, click, poster }) => {
     await pause(3500);
-    await caption("Search for Peak Signal Window.");
+    await caption("Search for Maximum Sum of Consecutive Readings.");
     const search = app.getByRole("searchbox", { name: "Search questions" });
     await click(search);
-    await search.pressSequentially("Peak Signal Window", { delay: 120 });
-    const question = app.getByRole("link", { name: "Peak Signal Window" });
+    await search.pressSequentially("Maximum Sum of Consecutive Readings", { delay: 120 });
+    const question = app.getByRole("link", { name: "Maximum Sum of Consecutive Readings" });
     await question.waitFor();
     await pause(3200);
     await click(question);

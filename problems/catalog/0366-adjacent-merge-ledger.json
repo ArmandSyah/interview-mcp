@@ -144,7 +144,7 @@
     "Can the final order be produced without scanning every original index?",
     "What extra state would support undoing the most recent merge?"
   ],
-  "title": "Adjacent Merge Ledger",
+  "title": "Repeatedly Merge the Adjacent Pair with the Smallest Sum",
   "starter_code": {
     "python": "def merge_adjacent_segments(segments: list[int], merge_count: int) -> list[int]:\n    'merge_adjacent_segments([4, 2, 7, 1], 2) returns [6, 8].'\n    pass\n"
   },
@@ -152,7 +152,7 @@
     {
       "input": "segments=[4, 2, 7, 1], merge_count=2",
       "output": "[6, 8]",
-      "explanation": "Merge 4 and 2 first, then merge 7 and 1."
+      "explanation": "The smallest adjacent sum is 4 + 2 = 6, leaving [6, 7, 1]. Next merge 7 and 1, which leaves [6, 8]."
     }
   ],
   "pattern_tags": [

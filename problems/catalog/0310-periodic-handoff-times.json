@@ -323,7 +323,7 @@
   "fallback_hints": [
     "First derive the earliest legal departure on one edge when arriving at its source at time t.",
     "Waiting changes the edge cost, but arriving later at an edge never lets that traversal finish earlier.",
-    "Use earliest known arrival times as priority-queue keys and relax each schedule with modular rounding."
+    "From the node with the earliest known arrival, check the next departure on each outgoing link."
   ],
   "tags": [
     "advanced-graphs",
@@ -335,7 +335,7 @@
     "How would you reconstruct one earliest-arrival route to a requested target?",
     "What changes if each edge has a finite final departure?"
   ],
-  "title": "Periodic Handoff Times",
+  "title": "Earliest Arrivals with Scheduled Departures",
   "starter_code": {
     "python": "def earliest_periodic_handoffs(n: int, edges: list[list[int]], start: int, start_time: int) -> list[int]:\n    'earliest_periodic_handoffs(4, [[0, 1, 2, 3, 0], [0, 2, 1, 2, 1], [2, 1, 1, 2, 0], [1, 3, 2, 4, 1]], 0, 0) returns [0, 2, 2, 7].'\n    pass\n"
   },

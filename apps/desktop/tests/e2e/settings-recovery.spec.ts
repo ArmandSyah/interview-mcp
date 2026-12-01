@@ -22,7 +22,7 @@ test('a settings write failure preserves the connection and credentials, and per
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
     const before = await page.evaluate(() => window.interview.snapshot());
     const disk = await readFile(join(data, 'workspace.json'), 'utf8');

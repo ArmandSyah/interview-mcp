@@ -1,6 +1,6 @@
 {
   "id": "0285-toggle-distance-segments",
-  "title": "Toggle Distance Segments",
+  "title": "Count Segments That Change Exactly K Bits",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -89,7 +89,7 @@
   },
   "hints": [
     "How can the XOR of two prefixes give the net change for the segment between their ends?",
-    "Two prefix states form a valid segment when their XOR has the requested population count.",
+    "When you compare two prefix masks, how many bit positions differ?",
     "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
   ],
   "followups": [

@@ -181,7 +181,7 @@
     "Can the count be maintained online as events arrive?",
     "What changes if costs may be negative in a language whose remainder operator can be negative?"
   ],
-  "title": "Balanced Experiment Windows",
+  "title": "Count Balanced Windows with a Divisible Cost",
   "starter_code": {
     "python": "def count_balanced_experiment_windows(outcomes: list[int], costs: list[int], modulus: int) -> int:\n    'count_balanced_experiment_windows([1, 0, 1, 0], [2, 3, 1, 2], 4) returns 2.'\n    pass\n"
   },
@@ -189,7 +189,7 @@
     {
       "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
       "output": "2",
-      "explanation": "The windows at indices [1, 2] and [0, 3] are balanced and have costs 4 and 8."
+      "explanation": "Indices 1 through 2 contain one zero and one one, with cost 4. The whole list contains two of each, with cost 8. Both costs are divisible by 4."
     }
   ],
   "pattern_tags": [

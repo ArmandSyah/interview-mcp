@@ -204,7 +204,7 @@
   "id": "0334-marked-tree-isolation-cost",
   "fallback_hints": [
     "Inside a processed subtree, only the component still touching the subtree root can interact with its parent.",
-    "That boundary component needs only two valid states: zero marked vertices or one marked vertex.",
+    "Track whether the group that contains the subtree root has zero or one marked node.",
     "For each child, compare cutting its edge with keeping it and merging the two boundary states."
   ],
   "tags": [
@@ -217,7 +217,7 @@
     "What changes if each component may contain at most two marked vertices?",
     "Can the recurrence support a penalty per component in addition to edge cut costs?"
   ],
-  "title": "Marked Tree Isolation Cost",
+  "title": "Minimum Cost to Separate Marked Nodes in a Tree",
   "starter_code": {
     "python": "def minimum_marked_tree_isolation_cost(parent: list[int], marked: list[bool], cut_cost: list[int]) -> int:\n    'minimum_marked_tree_isolation_cost([-1, 0, 0], [False, True, True], [0, 4, 3]) returns 3.'\n    pass\n"
   },
@@ -225,7 +225,7 @@
     {
       "input": "parent=[-1,0,0], marked=[false,true,true], cut_cost=[0,4,3]",
       "output": "3",
-      "explanation": "Cut the edge to vertex 2. The two marked vertices then lie in different components."
+      "explanation": "Cut the edge from 0 to 2 for 3. Cutting the edge from 0 to 1 also separates the marked nodes, but costs 4."
     }
   ],
   "pattern_tags": [

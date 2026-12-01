@@ -18,10 +18,10 @@ test('a provider chat copies only the reviewed excerpt and opens a fixed URL', a
         calls.push(url);
       };
     });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await page.getByText('Use ChatGPT or Claude', { exact: true }).click();
     const preview = page.getByLabel('Text to copy');
-    await expect(preview).toHaveValue(/Delivery Hold Clusters/);
+    await expect(preview).toHaveValue(/Merge Nearby Delivery Holds/);
     await expect(preview).not.toHaveValue(/Code draft:/);
     await page.getByLabel('Include my current code').check();
     await expect(preview).toHaveValue(/def merge_delivery_holds/);

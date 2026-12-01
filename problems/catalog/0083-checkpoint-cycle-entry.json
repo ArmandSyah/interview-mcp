@@ -136,7 +136,7 @@
     "What changes if the input were real node objects rather than serialized arrays?",
     "How would you validate malformed next indices before running the cycle check?"
   ],
-  "title": "Checkpoint Cycle Entry",
+  "title": "Find the First Repeated Node in a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, value: int, index: int):\n        self.value = value\n        self.index = index\n        self.next = None\n\ndef checkpoint_cycle_entry(values: list[int], next_indices: list[int], head: int) -> int:\n    'checkpoint_cycle_entry([10, 20, 30, 40], [1, 2, 3, 1], 0) returns 1.'\n    pass\n"
   },

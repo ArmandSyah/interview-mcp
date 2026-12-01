@@ -1,6 +1,6 @@
 {
   "id": "0154-mutual-escalation-groups",
-  "title": "Mutual Escalation Groups",
+  "title": "Count Groups of Queues With Two-Way Reachability",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "scc",
     "tarjan-or-kosaraju"
   ],
-  "description": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` allows a handoff from queue `a` to queue `b`. Group queues that can reach each other through handoffs. Each group includes every queue that can reach and be reached from its members. Count a group if it contains multiple queues or its only queue has a link to itself. Return the number of such groups.\n\nRepeated links do not change a group.",
+  "description": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`. Two queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself. Return the number of groups you count.\n\nRepeated links do not change a group.",
   "constraints": [
     "1 <= n <= 3000",
     "0 <= len(links) <= 15000",
@@ -99,9 +99,9 @@
     ]
   },
   "hints": [
-    "The requirement is about eventual reachability in both directions, not direct back edges.",
-    "Think about partitioning the directed graph into maximal groups of mutual reachability.",
-    "After component discovery, only components with multiple nodes or an explicit self-loop are counted."
+    "If two queues can reach each other, must they have a direct link in each direction?",
+    "Start with one queue. Which other queues can both receive a handoff from it and send one back through a path?",
+    "Count each group with multiple queues. For a group of one, check for a link from that queue to itself."
   ],
   "followups": [
     "How would you output the size of every mutual group instead of only the count?",

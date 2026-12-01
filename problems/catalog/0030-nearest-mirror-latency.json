@@ -269,7 +269,7 @@
     "How would you support adding one new mirror after preprocessing?",
     "What if each query asked for the two nearest mirrors instead of one?"
   ],
-  "title": "Nearest Mirror Latency",
+  "title": "Shortest Travel Time to Any Mirror",
   "starter_code": {
     "python": "def nearest_mirror_latencies(n: int, links: list[list[int]], mirrors: list[int], queries: list[int]) -> list[int]:\n    'nearest_mirror_latencies(5, [[0, 1, 4], [1, 2, 3], [2, 3, 2], [0, 4, 10]], [0], [0, 2, 3, 4]) returns [0, 7, 9, 10].'\n    pass\n"
   },

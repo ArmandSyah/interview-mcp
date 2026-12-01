@@ -81,7 +81,7 @@
     "What if accepting a project blocks the next two projects?",
     "What if fees can be negative?"
   ],
-  "title": "Consultant Schedule",
+  "title": "Maximum Fee From Nonconsecutive Projects",
   "starter_code": {
     "python": "def max_consulting_fee(fees: list[int]) -> int:\n    'max_consulting_fee([6, 2, 8, 4]) returns 14.'\n    pass\n"
   },
@@ -108,5 +108,5 @@
       "description": "Branches on every project without remembering repeated prefix results."
     }
   ],
-  "description_md": "The list `fees` gives the project fees in schedule order. You can accept any set of projects, provided no two occupy consecutive positions. Return the largest total fee you can earn. If there are no projects, return 0."
+  "description_md": "The list `fees` gives the project fees in schedule order. Choose projects so that no two are consecutive. Return the largest total fee you can earn. If there are no projects, return 0."
 }

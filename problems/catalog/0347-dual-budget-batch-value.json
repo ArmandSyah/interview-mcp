@@ -236,10 +236,10 @@
   ],
   "follow_up_questions": [
     "How would the state change if exactly k workloads had to be selected?",
-    "When would a sparse map of reachable capacity pairs be preferable?",
+    "When would it help to store only the combinations of processor and memory use that you can reach?",
     "What changes if each workload can be selected more than once?"
   ],
-  "title": "Dual-Budget Batch Value",
+  "title": "Maximum Workload Value Within CPU and Memory Limits",
   "starter_code": {
     "python": "def maximum_dual_budget_value(workloads: list[list[int]], cpu_budget: int, memory_budget: int) -> int:\n    'maximum_dual_budget_value([[1, 2, 4], [2, 1, 5], [2, 2, 8]], 3, 3) returns 9.'\n    pass\n"
   },

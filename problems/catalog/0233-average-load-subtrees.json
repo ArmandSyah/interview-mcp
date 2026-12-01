@@ -121,7 +121,7 @@
     "How would you list the qualifying node values in level-order with deterministic ties?",
     "What changes if minimum_average can be a rational value instead of an integer?"
   ],
-  "title": "Average Load Subtrees",
+  "title": "Count Subtrees Whose Average Meets a Threshold",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_average_load_subtrees(level_order: list[int | None], minimum_average: int) -> int:\n    'count_average_load_subtrees([5, 3, 8, 2, 4, None, 10], 5) returns 3.'\n    pass\n"
   },

@@ -1,30 +1,16 @@
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication } from '@playwright/test';
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { launch } from '../e2e/desktop';
+import { gradeBundledPython } from '../e2e/bundled-python';
+import { pasteAccountDraft } from '../e2e/account-fixture';
 
 const execute = promisify(execFile);
-
-async function pasteCode(page: Page, text: string) {
-  const editor = page.locator('.monaco-editor textarea');
-  await editor.focus();
-  await page.keyboard.press('Control+a');
-  await editor.evaluate((element, value) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', value);
-    element.dispatchEvent(
-      new ClipboardEvent('paste', {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
-  }, text);
-}
 
 test('the Windows installer preserves practice after removal and reinstallation', async () => {
   expect(process.platform, 'NSIS installation is available only on Windows').toBe('win32');
@@ -76,6 +62,35 @@ test('the Windows installer preserves practice after removal and reinstallation'
       { timeout: 90_000, windowsHide: true },
     );
   }
+  const firewallId = randomUUID();
+  async function firewall(action: 'Block' | 'Remove') {
+    await execute(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-File',
+        resolve('scripts/windows-offline-test.ps1'),
+        '-Action',
+        action,
+        '-TestId',
+        firewallId,
+        '-Destination',
+        destination,
+      ],
+      { timeout: 45_000, windowsHide: true },
+    );
+  }
+  async function launchOffline() {
+    const searchPath = process.env.PATH;
+    try {
+      // Only Windows system programs are on PATH during first launch and after reinstall.
+      process.env.PATH = join(process.env.SystemRoot!, 'System32');
+      return await launch(data, '', undefined, 'bundled');
+    } finally {
+      process.env.PATH = searchPath;
+    }
+  }
   async function retained() {
     for (const marker of markers)
       expect(await readFile(marker, 'utf8'), `Removal must retain ${marker}`).toBe(
@@ -84,6 +99,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
   }
   let app: ElectronApplication | undefined;
   let needsCleanup = false;
+  let firewallStarted = false;
   const previousExecutable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
   const previousPython = process.env.INTERVIEW_DESKTOP_PYTHON;
   process.env.INTERVIEW_DESKTOP_EXECUTABLE = executable;
@@ -92,7 +108,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     needsCleanup = true;
     await nsis('install');
     expect((await stat(executable)).isFile()).toBe(true);
-    app = await launch(data, '', undefined, 'bundled');
+    firewallStarted = true;
+    await firewall('Block');
+    app = await launchOffline();
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     const runtime = await app.evaluate(({ app }) => ({
@@ -105,16 +123,11 @@ test('the Windows installer preserves practice after removal and reinstallation'
     expect((await page.evaluate(() => window.interview.snapshot())).settings.provider).toBe(
       'disabled',
     );
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
-    const code = '# Installer retention test.\n';
-    await pasteCode(page, code);
-    await expect
-      .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions[0]?.code)
-      .toBe(code);
+    await app.context().setOffline(true);
+    const code = await gradeBundledPython(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = 'Keep this design requirement after installer removal and reinstallation.';
@@ -145,7 +158,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     await nsis('install');
     expect(await readFile(join(data, 'workspace.json'))).toEqual(workspace);
     expect(await readFile(draftPath)).toEqual(draft);
-    app = await launch(data, '', undefined, 'bundled');
+    await firewall('Block');
+    app = await launchOffline();
+    await app.context().setOffline(true);
     page = await app.firstWindow();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toHaveValue(
       notes,
@@ -160,7 +175,27 @@ test('the Windows installer preserves practice after removal and reinstallation'
     expect(restored.scene.elements).toEqual(savedDraft.scene.elements);
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
-    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]?.code).toBe(code);
+    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]).toMatchObject({
+      code,
+      submitted: true,
+    });
+    await pasteAccountDraft(page, code + '# Run again after reinstallation.\n');
+    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0].resultStale).toBe(
+      true,
+    );
+    await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+    await expect
+      .poll(
+        async () => {
+          const state = await page.evaluate(() => window.interview.snapshot());
+          return (
+            !state.busy && !state.sessions[0].resultStale && state.sessions[0].result?.all_passed
+          );
+        },
+        { timeout: 45_000 },
+      )
+      .toBe(true);
+    await expect(page.getByText('6 of 6 tests passed')).toBeVisible();
     await app.close();
     app = undefined;
     await nsis('uninstall');
@@ -176,6 +211,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
           contentType: 'text/plain',
         });
       });
+    if (firewallStarted) await firewall('Remove');
     if (previousExecutable === undefined) delete process.env.INTERVIEW_DESKTOP_EXECUTABLE;
     else process.env.INTERVIEW_DESKTOP_EXECUTABLE = previousExecutable;
     if (previousPython === undefined) delete process.env.INTERVIEW_DESKTOP_PYTHON;

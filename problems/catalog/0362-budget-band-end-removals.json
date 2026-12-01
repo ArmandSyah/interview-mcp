@@ -114,7 +114,7 @@
   "id": "0362-budget-band-end-removals",
   "fallback_hints": [
     "Think about what remains after removing a prefix and a suffix.",
-    "Positive costs make the window sum move monotonically as either boundary advances.",
+    "With positive costs, adding the next entry increases the sum. Removing the first entry decreases it.",
     "For each right endpoint, shrink only until the sum is at most the upper limit, then test the lower limit."
   ],
   "tags": [
@@ -126,7 +126,7 @@
     "How would you return the retained endpoints in addition to the removal count?",
     "What data structure could help if point updates and repeated band queries were introduced?"
   ],
-  "title": "Budget Band End Removals",
+  "title": "Fewest End Removals to Keep the Sum in Range",
   "starter_code": {
     "python": "def minimum_budget_band_end_removals(costs: list[int], min_total: int, max_total: int) -> int:\n    'minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6, 8) returns 2.'\n    pass\n"
   },

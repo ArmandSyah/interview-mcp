@@ -1,13 +1,13 @@
 {
   "id": "0038-checkpoint-partition-chain",
-  "title": "Checkpoint Partition Chain",
+  "title": "Partition a Linked List Around a Value",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
     "stable-partition",
     "two-list-relinking"
   ],
-  "description": "Each node at index `i` has value `values[i]` and next index `next_indices[i]`. Start at `head` and follow the next indices until -1. Use only the nodes you visit. Return their values in two groups, first those below `pivot`, then those at least `pivot`. Keep chain order within each group. If `head` is -1, return `[]`.",
+  "description": "Each node at index `i` has value `values[i]` and next index `next_indices[i]`. Start at `head` and follow the next indices until -1. Return a single list of the values you visit. First include the values below `pivot`. Then include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`.",
   "constraints": [
     "0 <= len(values) <= 100000",
     "len(next_indices) == len(values)",

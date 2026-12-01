@@ -1,6 +1,7 @@
 # server/main.py
 import argparse
 import os
+import sys
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 import anyio
 import httpx
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from starlette.requests import Request
@@ -46,6 +48,7 @@ from server.practice.schemas import (
     PracticeSourceRead,
     SelfRating,
 )
+from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
 from server.sandbox.languages import (
     EXTENSIONS,
@@ -217,7 +220,7 @@ def list_design_problems() -> list[DesignSummary]:
 
 @mcp.tool
 def start_design_session(problem_id: str) -> DesignSessionRead:
-    """Start an owned design session, pinning the brief and rubric revision."""
+    """Start a design session for the caller and save the current question and rubric in it."""
     return design_repo.start(problem_id)
 
 
@@ -563,7 +566,7 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         if attempt.language != "python"
         else None
     )
-    client = _get_piston_client()
+    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
 
     case_results: list[TestCaseResult] = []
     for index, test_case in enumerate(test_cases):
@@ -578,26 +581,24 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                 test_input=test_input,
             )
         )
-        execution = client.execute(
-            language=attempt.language,
-            version=PYTHON_VERSION
-            if attempt.language == "python"
-            else PISTON_VERSIONS[attempt.language],
-            code=wrapper,
+        execution = (
+            bundled_python.execute(wrapper)
+            if bundled
+            else _get_piston_client().execute(
+                language=attempt.language,
+                version=PYTHON_VERSION
+                if attempt.language == "python"
+                else PISTON_VERSIONS[attempt.language],
+                code=wrapper,
+            )
         )
 
         if execution.transport_error:
-            case_results.append(
-                TestCaseResult(
-                    index=index,
-                    passed=False,
-                    input=test_input,
-                    expected=expected,
-                    error=execution.transport_error,
-                    wall_time_ms=execution.wall_time_ms,
-                )
+            raise ToolError(
+                f"Code runner unavailable. Check that Piston is running and has the "
+                f"{attempt.language} runtime installed. No score was saved. "
+                f"Details: {execution.transport_error}"
             )
-            continue
 
         if execution.timed_out:
             case_results.append(

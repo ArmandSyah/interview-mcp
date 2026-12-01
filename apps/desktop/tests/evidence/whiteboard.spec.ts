@@ -53,11 +53,11 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
       async (step) => {
         await step(
           'Open a blank whiteboard',
-          'The design brief opens with an empty canvas.',
+          'The system design question opens with an empty canvas.',
           async () => {
             await page.getByRole('button', { name: 'System design', exact: true }).click();
             await page
-              .getByRole('button', { name: /Link Alias Service/ })
+              .getByRole('button', { name: /Design a URL Shortener/ })
               .first()
               .click();
             await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
@@ -294,7 +294,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     await recordJourney(

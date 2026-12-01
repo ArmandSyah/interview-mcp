@@ -104,7 +104,7 @@
   "fallback_hints": [
     "Only the remainder of each size matters for divisibility by cycle.",
     "Which remainders can pair with themselves? Every other remainder has exactly one complementary remainder.",
-    "After matching complementary buckets as much as possible, the count difference is unavoidable."
+    "If one remainder occurs more often than its partner, how many records from that group must remain?"
   ],
   "tags": [
     "array",
@@ -116,7 +116,7 @@
     "How would you output one deterministic set of pairs instead of only the leftover count?",
     "What changes if cycle is so large that allocating an array of buckets is wasteful?"
   ],
-  "title": "Remainder Batch Leftovers",
+  "title": "Fewest Unpaired Records After Pairing Divisible Sums",
   "starter_code": {
     "python": "def min_remainder_batch_leftovers(sizes: list[int], cycle: int) -> int:\n    'min_remainder_batch_leftovers([2, 4, 6, 1, 5], 3) returns 1.'\n    pass\n"
   },

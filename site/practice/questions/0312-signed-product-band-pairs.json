@@ -1,6 +1,6 @@
 {
   "id": "0312-signed-product-band-pairs",
-  "title": "Signed Product Band Pairs",
+  "title": "Count Pairs Whose Product Falls in a Range",
   "difficulty": "Hard",
   "topics": [
     "two-pointers",
@@ -20,7 +20,7 @@
     {
       "input": "values=[-3,-2,0,1,4], low=-8, high=-2",
       "output": "3",
-      "explanation": "The qualifying products are -3, -2, and -8."
+      "explanation": "The pairs (−3, 1), (−2, 1), and (−2, 4) have products −3, −2, and −8. Both ends of the range count."
     }
   ],
   "entrypoint": "count_signed_product_band_pairs",

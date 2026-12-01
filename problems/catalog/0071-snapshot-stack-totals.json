@@ -146,7 +146,7 @@
     "How would memory usage change if snapshots could be named and restored multiple times?",
     "How would you adapt the idea to track both sum and minimum of the active stack?"
   ],
-  "title": "Snapshot Stack Totals",
+  "title": "Stack Totals After Save and Restore",
   "starter_code": {
     "python": "def snapshot_stack_totals(operations: list[str]) -> list[int]:\n    \"snapshot_stack_totals(['push 5', 'push -2', 'snapshot', 'push 7', 'pop', 'push 4', 'restore', 'pop']) returns [5, 3, 3, 10, 3, 7, 3, 5].\"\n    pass\n"
   },

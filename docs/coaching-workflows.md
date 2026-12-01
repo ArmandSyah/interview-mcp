@@ -48,7 +48,7 @@ The coach could ask, “Your code returned 3. Which pair did your loop inspect l
 
 **Apply the same idea to design.** Save a checkpoint for the API rate limiter. Reveal the next scenario. Two servers receive requests when a customer has one request left. Ask where the design decides which request to admit. Attach the explanation to that checkpoint.
 
-Later board edits belong to a new version. [Existing design brief](https://armandsyah.github.io/interview-mcp/practice/design/#design-request-admission)
+Later board edits belong to a new version. [Existing system design question](https://armandsyah.github.io/interview-mcp/practice/design/#design-request-admission)
 
 ## Make a turn safe to resume
 

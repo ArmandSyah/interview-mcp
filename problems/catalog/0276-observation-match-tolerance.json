@@ -142,7 +142,7 @@
   "id": "0276-observation-match-tolerance",
   "fallback_hints": [
     "A larger tolerance can never invalidate a matching that already works.",
-    "After sorting, ask which recorded timestamp is safest to consume for the smallest unmatched requirement.",
+    "For the smallest unmatched required time, which observations are already too early?",
     "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
   ],
   "tags": [
@@ -156,7 +156,7 @@
     "How would the result change if every observation also had to be used?",
     "Can the feasibility scan produce the actual pairs without changing its asymptotic cost?"
   ],
-  "title": "Observation Match Tolerance",
+  "title": "Smallest Tolerance That Matches All Required Timestamps",
   "starter_code": {
     "python": "def minimum_match_tolerance(expected: list[int], observed: list[int]) -> int:\n    'minimum_match_tolerance([4, 10, 15], [1, 6, 9, 17]) returns 2.'\n    pass\n"
   },

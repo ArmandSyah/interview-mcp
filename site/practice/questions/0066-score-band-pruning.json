@@ -1,6 +1,6 @@
 {
   "id": "0066-score-band-pruning",
-  "title": "Score Band Pruning",
+  "title": "Fewest Removals to Limit the Score Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -88,7 +88,7 @@
     "Keep the widest sorted band whose largest and smallest values differ by at most the limit."
   ],
   "followups": [
-    "How would the approach change if the original order had to be preserved?",
+    "What if the items you keep must occupy consecutive positions in the original list?",
     "How would you handle many queries with different limits over the same score list?",
     "How would you also output one set of kept item indices?"
   ]

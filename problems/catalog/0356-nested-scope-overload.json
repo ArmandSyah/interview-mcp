@@ -203,7 +203,7 @@
     "How could the operation index and the identity of the overloaded scope both be reported?",
     "What numeric type is needed when capacities and cumulative loads approach their limits?"
   ],
-  "title": "Nested Scope Overload",
+  "title": "Find the First Operation That Overloads a Scope",
   "starter_code": {
     "python": "def first_overloaded_scope(operations: list[list[object]]) -> int:\n    \"first_overloaded_scope([['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]) returns 5.\"\n    pass\n"
   },
@@ -211,7 +211,7 @@
     {
       "input": "operations=[['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]",
       "output": "5",
-      "explanation": "The outer scope has accumulated 11 units at operation 5. The nested scope closed after accumulating only 3."
+      "explanation": "At operation 5, the outer scope has received 4 + 3 + 4 = 11, above its capacity of 10. The inner scope closed with load 3."
     }
   ],
   "pattern_tags": [

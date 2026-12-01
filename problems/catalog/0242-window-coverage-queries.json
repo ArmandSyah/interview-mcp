@@ -268,7 +268,7 @@
   ],
   "id": "0242-window-coverage-queries",
   "fallback_hints": [
-    "First remove the distraction of overlapping coverage by turning it into maximal covered regions.",
+    "Which single range covers the same times as [1, 3) and [3, 5) together?",
     "A query that crosses a gap cannot be rescued by combining two separate merged regions.",
     "Touching half-open windows form continuous coverage because the end of one is the start of the next."
   ],
@@ -282,7 +282,7 @@
     "What changes if coverage windows can be removed over time?",
     "How would the answer change if zero-length queries were allowed?"
   ],
-  "title": "Window Coverage Queries",
+  "title": "Check Whether Each Time Range Is Fully Covered",
   "starter_code": {
     "python": "def covered_windows(coverage: list[list[int]], queries: list[list[int]]) -> list[bool]:\n    'covered_windows([[5, 8], [1, 3], [3, 5], [10, 12]], [[1, 8], [2, 6], [8, 10], [10, 11]]) returns [True, True, False, True].'\n    pass\n"
   },

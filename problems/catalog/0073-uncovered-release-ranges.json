@@ -178,7 +178,7 @@
   ],
   "id": "0073-uncovered-release-ranges",
   "fallback_hints": [
-    "Normalize the intervals by start position before looking for missing space.",
+    "Sort the covered intervals by start. Which uncovered integers precede the next interval?",
     "Keep one pointer to the smallest target value that is not yet known to be covered.",
     "Clip each interval to the target range. An interval entirely outside the range covers none of its positions."
   ],
@@ -191,7 +191,7 @@
     "How would you stream already-sorted intervals with only constant extra state besides the output?",
     "How would you answer many target-domain queries against the same covered ranges?"
   ],
-  "title": "Uncovered Release Ranges",
+  "title": "Find Gaps in Inclusive Ranges",
   "starter_code": {
     "python": "def uncovered_release_ranges(covered: list[list[int]], lower: int, upper: int) -> list[list[int]]:\n    'uncovered_release_ranges([[5, 7], [1, 2], [4, 4]], 1, 10) returns [[3, 3], [8, 10]].'\n    pass\n"
   },

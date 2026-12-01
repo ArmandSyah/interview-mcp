@@ -1,6 +1,6 @@
 {
   "id": "0247-shortest-review-bridge",
-  "title": "Shortest Review Bridge",
+  "title": "Fewest Cells to Connect Two Regions",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "grid-components",
     "shortest-expansion"
   ],
-  "description": "The rectangular `grid` marks review cells with `1` and open cells with `0`. Cells connect through shared sides. There are exactly two separate groups of connected review cells.\n\nReturn the fewest open cells to change to review cells so the groups connect. Diagonal contact alone cannot join them.",
+  "description": "The rectangular `grid` contains zeros and ones. Cells connect when they share a side. The ones form exactly two connected regions. Return the fewest zeros you must change to ones to connect the regions.",
   "constraints": [
     "1 <= len(grid), len(grid[0])",
     "len(grid) * len(grid[0]) <= 10000",

@@ -197,14 +197,14 @@ def test_catalog_and_attempt_contract(database: Database) -> None:
     scaffold = started["files_to_create"][0]
     assert started["mode"] == "remote" and scaffold["relative_path"] == f"{CODING}/solution.py"
     assert "Example call and expected return" in scaffold["contents"]
-    assert "Conveyor Permit Route" in database.call(
+    assert "Shortest Conveyor Route With Permits" in database.call(
         "get_problem_description", {"attempt_id": started["attempt_id"]}
     )
     hint = database.call(
         "get_hint", {"attempt_id": started["attempt_id"], "current_code": "pass", "depth": 99}
     )
     assert hint["depth"] == 3 and hint["used_fallback"] is True
-    assert "Conveyor Permit Route" in database.call("get_progress", {})
+    assert "Shortest Conveyor Route With Permits" in database.call("get_progress", {})
     assert "Attempt not found" in database.call(
         "get_hint", {"attempt_id": started["attempt_id"]}, owner=BOB, success=False
     )
@@ -390,7 +390,7 @@ def test_attempt_keeps_revision_after_catalog_update(database: Database) -> None
       commit;
     """)
     attempt_id = started["attempt_id"]
-    assert "Conveyor Permit Route" in database.call(
+    assert "Shortest Conveyor Route With Permits" in database.call(
         "get_problem_description", {"attempt_id": attempt_id}
     )
     assert database.call("get_hint", {"attempt_id": attempt_id})["hint"] != "New hint one"

@@ -119,7 +119,7 @@
   "id": "0187-credit-coverage-patches",
   "fallback_hints": [
     "Track the smallest positive amount that is not yet representable.",
-    "A credit that is no larger than that missing amount can extend the covered prefix.",
+    "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
     "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
   ],
   "tags": [
@@ -132,7 +132,7 @@
     "How would the answer change if credits could be reused unlimited times?",
     "What numeric type concerns appear when target is very large?"
   ],
-  "title": "Credit Coverage Patches",
+  "title": "Fewest Extra Credits to Cover Every Amount",
   "starter_code": {
     "python": "def min_credit_patches(credits: list[int], target: int) -> int:\n    'min_credit_patches([3, 1, 7], 12) returns 1.'\n    pass\n"
   },

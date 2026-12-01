@@ -221,7 +221,7 @@
   "id": "0199-expiring-priority-queries",
   "fallback_hints": [
     "Process query times in sorted order so newly active notices only move in one direction.",
-    "A heap can keep the strongest active notice near the top, but expired notices may need lazy cleanup.",
+    "If the highest-priority notice has expired, remove it and check the next one.",
     "Store original query positions before sorting so the final answer order is restored."
   ],
   "tags": [
@@ -234,7 +234,7 @@
     "What if events could be inserted online between queries?",
     "How would you support canceling an event before its natural expiration?"
   ],
-  "title": "Expiring Priority Queries",
+  "title": "Highest Active Priority at Each Query Time",
   "starter_code": {
     "python": "def highest_active_priority(events: list[list[int]], queries: list[int]) -> list[int]:\n    'highest_active_priority([[1, 5, 3], [2, 2, 10], [6, 3, 4]], [0, 2, 4, 6, 8, 9]) returns [-1, 10, 3, 4, 4, -1].'\n    pass\n"
   },

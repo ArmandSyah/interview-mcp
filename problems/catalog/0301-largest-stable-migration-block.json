@@ -213,10 +213,10 @@
   ],
   "follow_up_questions": [
     "How would the contract change if identifiers could repeat?",
-    "Can the result be produced while streaming before after one preprocessing pass over after?",
+    "After you index the second list, could you read the first list one ID at a time?",
     "How would you report every maximum stable block without increasing asymptotic time?"
   ],
-  "title": "Largest Stable Migration Block",
+  "title": "Longest Shared Block in Forward or Reverse Order",
   "starter_code": {
     "python": "def largest_stable_block(before: list[int], after: list[int]) -> list[int]:\n    'largest_stable_block([10, 20, 30, 40, 50, 60, 70], [30, 20, 10, 70, 40, 50, 60]) returns [3, 0, 0].'\n    pass\n"
   },

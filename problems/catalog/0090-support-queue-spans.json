@@ -147,7 +147,7 @@
     "How would the rule change if equal previous counts should not be included?",
     "Why is the total number of stack pops linear over the whole input?"
   ],
-  "title": "Support Queue Spans",
+  "title": "Consecutive Days With No Higher Ticket Count",
   "starter_code": {
     "python": "def support_queue_spans(closed: list[int]) -> list[int]:\n    'support_queue_spans([30, 20, 25, 25, 40, 35]) returns [1, 1, 2, 3, 5, 1].'\n    pass\n"
   },
@@ -182,5 +182,5 @@
       "description": "A span depends on the nearest greater prior value, not only on the maximum seen so far."
     }
   ],
-  "description_md": "Each value `closed[i]` gives the number of tickets closed on day `i`. For each day, find the longest run of consecutive days ending there whose counts never exceed that day's count. Equal counts qualify.\n\nReturn the run lengths in day order. Each run includes its final day. If there are no days, return `[]`."
+  "description_md": "For each day `i`, `closed[i]` gives the number of tickets closed that day. Count consecutive days backward from day `i`, including day `i` itself. Stop before the first day with a larger count. Return one count per day, in day order. Return `[]` if there are no days."
 }

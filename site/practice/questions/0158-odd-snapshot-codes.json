@@ -1,6 +1,6 @@
 {
   "id": "0158-odd-snapshot-codes",
-  "title": "Odd Snapshot Codes",
+  "title": "Find the Codes That Occur Once and Three Times",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -9,7 +9,7 @@
     "frequency-verification",
     "odd-occurrence"
   ],
-  "description": "In `codes`, exactly one code occurs once and a different code occurs three times. Each other code occurs twice. Return a two-item list containing the single occurrence's code first and the triple occurrence's code second.",
+  "description": "One code in `codes` occurs once. A different code occurs three times. Each other code occurs twice. Return the two codes in a list. Put the code that occurs once first.",
   "constraints": [
     "4 <= len(codes) <= 200000",
     "0 <= codes[i] <= 2147483647",
@@ -89,6 +89,6 @@
   "followups": [
     "How would the approach change if the triple code appeared five times instead?",
     "What validation would you add if the occurrence promises might be violated?",
-    "Can the candidate recovery be done without storing full frequency counts?"
+    "Can you find the two codes without keeping a count for each distinct code?"
   ]
 }

@@ -27,7 +27,7 @@ test('queue reminders, reflection history, and draft recovery after restart', as
           'Start a coding practice',
           'The local backend creates one coding attempt.',
           async () => {
-            await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+            await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
             await expect(page.getByTestId('code-editor')).toBeVisible();
             const state = await page.evaluate(() => window.interview.snapshot());
             expect(state.sessions).toHaveLength(1);
@@ -54,7 +54,7 @@ test('queue reminders, reflection history, and draft recovery after restart', as
           await dialog.getByLabel('Reminder delay (days)').fill('0');
           await dialog.getByRole('button', { name: 'Add to queue', exact: true }).click();
           await expect(cards).toHaveCount(1);
-          await expect(cards).toContainText('Delivery Hold Clusters');
+          await expect(cards).toContainText('Merge Nearby Delivery Holds');
           const queue = await page.evaluate(() => window.interview.practiceQueue());
           expect(queue.items).toHaveLength(1);
           expect(queue.items[0].source_id).toBe(attemptId);
@@ -258,7 +258,7 @@ test('queue reminders, reflection history, and draft recovery after restart', as
             await dialog.getByRole('button', { name: 'Upcoming', exact: true }).click();
             await expect(dialog.locator('.practice-queue-card')).toHaveCount(1);
             await expect(dialog.locator('.practice-queue-card')).toContainText(
-              'Delivery Hold Clusters',
+              'Merge Nearby Delivery Holds',
             );
           },
         );

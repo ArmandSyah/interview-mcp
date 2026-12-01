@@ -1,6 +1,6 @@
 {
   "id": "0075-alternating-ownership-chain",
-  "title": "Alternating Ownership Chain",
+  "title": "Longest Tree Path With Different Adjacent Owners",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -9,7 +9,7 @@
     "tree-dp",
     "path-combine"
   ],
-  "description": "Node `0` is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` identifies the owner of node `i`.\n\nA chain follows links in either direction and visits each node at most once. Consecutive nodes on the chain must have different owners. Return the largest number of nodes in such a chain. A single node forms a chain of length one.",
+  "description": "Node 0 is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` gives the owner of node `i`.\n\nChoose a path that follows tree links in either direction. Visit each node at most once. Each pair of neighboring nodes on the path must have different owners. Return the largest number of nodes on such a path. A single node gives a path of length one.",
   "constraints": [
     "1 <= len(parent) == len(owners) <= 200000",
     "parent[0] == -1",

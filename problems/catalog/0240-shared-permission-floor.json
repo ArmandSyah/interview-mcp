@@ -118,7 +118,7 @@
     "What if k changed across many queries on the same mask list?",
     "How would signed integers change the ordering assumptions?"
   ],
-  "title": "Shared Permission Floor",
+  "title": "Largest Bitwise AND of K Permission Masks",
   "starter_code": {
     "python": "def maximum_shared_permission_mask(masks: list[int], k: int) -> int:\n    'maximum_shared_permission_mask([14, 13, 11, 7], 2) returns 12.'\n    pass\n"
   },
@@ -126,7 +126,7 @@
     {
       "input": "masks=[14, 13, 11, 7], k=2",
       "output": "12",
-      "explanation": "Choosing 14 and 13 gives shared mask 12, which is larger than any other pair's shared mask."
+      "explanation": "In binary, 14 is 1110 and 13 is 1101. Their AND is 1100, or 12. Every other pair gives a smaller value."
     }
   ],
   "pattern_tags": [

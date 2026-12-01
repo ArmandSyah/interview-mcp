@@ -103,7 +103,7 @@
   "id": "0368-turn-limited-grid-trace",
   "fallback_hints": [
     "The search state needs more than the cell and character position because future cost depends on the previous move direction.",
-    "Treat the first move specially: there is no earlier direction to change from.",
+    "Count a turn only when two consecutive moves use different directions.",
     "Mark a cell while it belongs to the current path. Stop exploring that path when it exceeds the turn limit."
   ],
   "tags": [
@@ -116,7 +116,7 @@
     "What changes if diagonal moves are allowed and directions still determine turns?",
     "Can any part of the state be memoized safely on a one-dimensional board?"
   ],
-  "title": "Turn-Limited Grid Trace",
+  "title": "Spell a Word on a Grid Within a Turn Limit",
   "starter_code": {
     "python": "def has_turn_limited_trace(board: list[str], word: str, max_turns: int) -> bool:\n    \"has_turn_limited_trace(['LQF', 'BNR', 'DSK'], 'LQFRKS', 2) returns True.\"\n    pass\n"
   },

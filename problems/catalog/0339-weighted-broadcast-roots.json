@@ -269,7 +269,7 @@
     "What breaks if the undirected network contains a cycle?",
     "How could updates to one reversal cost be supported between queries?"
   ],
-  "title": "Weighted Broadcast Roots",
+  "title": "Minimum Edge Reversal Cost for Each Tree Root",
   "starter_code": {
     "python": "def weighted_broadcast_root_costs(node_count: int, directed_edges: list[list[int]]) -> list[int]:\n    'weighted_broadcast_root_costs(3, [[0, 1, 3], [2, 1, 4]]) returns [4, 7, 3].'\n    pass\n"
   },
@@ -277,7 +277,7 @@
     {
       "input": "node_count=3, directed_edges=[[0,1,3],[2,1,4]]",
       "output": "[4,7,3]",
-      "explanation": "Root 0 needs the second edge reversed, root 1 needs both reversed, and root 2 needs only the first reversed."
+      "explanation": "Starting at 0 requires reversing the edge from 2 to 1 for 4. Starting at 1 costs 3 + 4. Starting at 2 costs 3."
     }
   ],
   "pattern_tags": [

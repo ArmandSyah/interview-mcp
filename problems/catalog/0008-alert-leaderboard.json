@@ -131,9 +131,9 @@
   ],
   "id": "0008-alert-leaderboard",
   "fallback_hints": [
-    "You do not need to keep every alert if only the top k matter.",
-    "The item easiest to discard should be at the top of the bounded structure.",
-    "Tie-breaking belongs in the comparison, not as an afterthought."
+    "If you already hold k alerts, which one would you replace when a higher-ranked alert arrives?",
+    "Keep the lowest-ranked of the retained alerts easy to find.",
+    "For equal scores, the larger ID ranks lower. Apply that rule when you compare two alerts."
   ],
   "tags": [
     "heap",
@@ -144,7 +144,7 @@
     "How would this work for an unbounded live stream?",
     "What changes if ties prefer later arrival order?"
   ],
-  "title": "Alert Leaderboard",
+  "title": "Top Alerts by Score",
   "starter_code": {
     "python": "def top_alert_ids(alerts: list[list[int]], k: int) -> list[int]:\n    'top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].'\n    pass\n"
   },

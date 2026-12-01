@@ -100,7 +100,7 @@ Hosted HTTP transport and account authentication remain future work.
 See [MCP transports](https://strandsagents.com/docs/user-guide/sdk/tools/mcp-transports/).
 
 The model receives only `read_context` and `publish_hint` tools.
-MCP calls read the problem description or the design brief and saved checkpoint.
+MCP calls read the problem description or the system design question and saved checkpoint.
 The existing coding `get_hint` tool is excluded because it records events and can invoke another model.
 Code limits each turn to four model calls, four admitted tool calls, and one published hint.
 The lab does not replace the desktop coach. Execution, submission, and saved desktop practice keep their existing controls.

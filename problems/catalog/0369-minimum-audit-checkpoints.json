@@ -119,7 +119,7 @@
     "What changes if at least one checkpoint must be audited?",
     "How would negative audit rebates affect the monotonic-window argument?"
   ],
-  "title": "Minimum Audit Checkpoints",
+  "title": "Minimum Audit Cost with a Limit on Skipped Checkpoints",
   "starter_code": {
     "python": "def minimum_checkpoint_cost(costs: list[int], max_skip: int) -> int:\n    'minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.'\n    pass\n"
   },
@@ -127,7 +127,7 @@
     {
       "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
       "output": "3",
-      "explanation": "Audit indices 1 and 3. Every unaudited run then has length one."
+      "explanation": "Audit checkpoints 1 and 3 for a total cost of 1 + 2 = 3. Each skipped checkpoint is alone, so the longest skipped run has length 1."
     }
   ],
   "pattern_tags": [

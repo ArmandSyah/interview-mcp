@@ -1,6 +1,6 @@
 {
   "id": "0216-offset-pair-audit",
-  "title": "Offset Pair Audit",
+  "title": "Count Pairs with Equal Reading and Index Differences",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -80,7 +80,7 @@
   },
   "hints": [
     "Try moving the index terms to the same side of the compatibility equation.",
-    "Equal normalized offsets are the state that makes two positions compatible.",
+    "For an aligned pair, compare the reading minus its index at each position.",
     "Track how many times each normalized offset has already appeared, then add that count to the answer."
   ],
   "followups": [

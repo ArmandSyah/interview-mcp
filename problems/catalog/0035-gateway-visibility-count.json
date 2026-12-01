@@ -112,7 +112,7 @@
     "How would the solution change for an n-ary tree?",
     "What would you track if visibility required being strictly greater than all ancestors?"
   ],
-  "title": "Gateway Visibility Count",
+  "title": "Count Gateways With No Higher Ancestor",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_visible_gateways(level_order: list[int | None]) -> int:\n    'count_visible_gateways([6, 6, 4, None, 8, 7, 2]) returns 4.'\n    pass\n"
   },
