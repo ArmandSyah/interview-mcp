@@ -123,4 +123,6 @@ A randomized study of Tutor CoPilot found that students with assisted math tutor
 
 **First experiment.** Save one pending prediction for **Discuss failed case**. Restore it only for the same attempt and draft revision. Ask the candidate to explain an unseen example without help. Compare the result with the current coach before adding cloud hosting.
 
+The pilot specification maps this workflow to files, AWS roles, a turn API, and release tests. [AgentCore implementation specification](agentcore-implementation-spec.md)
+
 Platform references checked on 1 December 2026.
