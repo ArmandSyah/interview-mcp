@@ -59,7 +59,12 @@ from server.sandbox.languages import (
     signature_from_python,
 )
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
-from server.sandbox.runner import build_wrapper, extract_function_name, parse_result
+from server.sandbox.runner import (
+    build_wrapper,
+    extract_function_name,
+    parse_result,
+    same_json_result,
+)
 from server.tool_models import ScaffoldFile, StartProblemResult
 from server.workspace import (
     build_solution_scaffold_contents,
@@ -512,25 +517,6 @@ def get_problem_description(attempt_id: str) -> str:
     )
 
 
-def _same_json_result(actual: object, expected: object) -> bool:
-    """Compare JSON values while keeping booleans distinct from numbers."""
-    if isinstance(expected, bool) or isinstance(actual, bool):
-        return actual is expected
-    if isinstance(expected, list):
-        return (
-            isinstance(actual, list)
-            and len(actual) == len(expected)
-            and all(_same_json_result(a, e) for a, e in zip(actual, expected, strict=True))
-        )
-    if isinstance(expected, dict):
-        return (
-            isinstance(actual, dict)
-            and actual.keys() == expected.keys()
-            and all(_same_json_result(actual[key], value) for key, value in expected.items())
-        )
-    return actual == expected
-
-
 def _test_input_as_list(value: object) -> list[object]:
     if not isinstance(value, Sequence) or isinstance(value, str | bytes):
         raise ValueError("Test case input must be a list of function arguments.")
@@ -633,7 +619,7 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         case_results.append(
             TestCaseResult(
                 index=index,
-                passed=_same_json_result(actual, expected) and execution.exit_code == 0,
+                passed=same_json_result(actual, expected) and execution.exit_code == 0,
                 input=test_input,
                 expected=expected,
                 actual=actual,
