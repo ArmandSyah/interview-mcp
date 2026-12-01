@@ -247,8 +247,8 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "hard",
         "tags": ["fanout", "pagination", "read-write-tradeoffs"],
         "brief_md": (
-            "A reader follows 200 accounts. Design a feed that shows their posts in "
-            "chronological order when the reader opens the app. Trace one post from "
+            "A reader follows 200 accounts. Design a feed that lists the newest posts "
+            "from those accounts first. Trace one post from "
             "publication to the first page. Ranking and advertising are outside the scope of "
             "the question.\n\n"
             "Example 1. Two followed accounts publish at the same timestamp. The first page "
