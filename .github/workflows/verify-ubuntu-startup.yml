@@ -1,0 +1,55 @@
+name: Verify both Ubuntu close actions
+on:
+  push:
+    branches: [verify/ubuntu-startup-close]
+    paths: [.github/workflows/verify-ubuntu-startup.yml]
+permissions:
+  contents: read
+jobs:
+  ubuntu-close:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12
+        working-directory: .
+      - run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb openbox
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run build
+      - name: Replay the two failing source cases
+        run: |
+          git show 44b04242e312175c19e895afd5477d1e8f2fd147:apps/desktop/tests/e2e/startup-recovery.spec.ts > tests/e2e/startup-recovery.spec.ts
+          if xvfb-run -a sh -c 'openbox --sm-disable > /tmp/old-openbox.log 2>&1 & npx playwright test tests/e2e/startup-recovery.spec.ts --grep "permits (window-close|close) and" --workers=1 --retries=0 --reporter=list' > old-close.log 2>&1; then
+            echo 'This runner completed both control cases.'
+          else
+            grep -F 'SUID sandbox helper binary was found, but is not configured correctly' old-close.log
+            grep -F '2 failed' old-close.log
+          fi
+      - name: Repeat all five corrected cases three times
+        if: success() || failure()
+        run: |
+          git restore --source=HEAD -- tests/e2e/startup-recovery.spec.ts
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="$PWD/fixed-close.json"
+          xvfb-run -a sh -c 'openbox --sm-disable > /tmp/new-openbox.log 2>&1 & npx playwright test tests/e2e/startup-recovery.spec.ts --repeat-each=3 --workers=1 --retries=0 --reporter=list,json' | tee fixed-close.log
+          node -e "const s=require('./fixed-close.json').stats; console.log(s); if(s.expected!==15 || s.unexpected || s.skipped || s.flaky) process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ubuntu-startup-close-comparison
+          path: |
+            apps/desktop/old-close.log
+            apps/desktop/fixed-close.log
+            apps/desktop/fixed-close.json
