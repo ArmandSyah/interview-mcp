@@ -64,6 +64,8 @@ def run(root: Path, code: str) -> tuple[str, str, int]:
 
 
 def main(root: Path) -> None:
+    # This child runs one synchronous guest. WASI needs one Tokio thread for I/O.
+    os.environ["TOKIO_WORKER_THREADS"] = "1"
     code = sys.stdin.buffer.read().decode("utf-8")
     result = run(root, code)
     sys.stdout.buffer.write(json.dumps(result).encode("ascii"))
