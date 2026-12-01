@@ -19,6 +19,17 @@ try {
   await dialog.getByRole('button', { name: 'Done' }).click();
   assert.equal(await theme(), 'hc-dark');
   await page.goto(new URL('practice/', base + '/').href);
+  const firstQuestion = page.getByRole('table').getByRole('row').nth(1);
+  await firstQuestion.waitFor();
+  const difficulty = firstQuestion.getByRole('cell').nth(1);
+  assert.equal(await difficulty.isVisible(), true);
+  assert.match(await difficulty.innerText(), /^(easy|medium|hard)$/i);
+  const font = await firstQuestion.evaluate(async row => {
+    const faces = await document.fonts.load('600 1rem Roboto');
+    return { count: faces.length, family: getComputedStyle(row).fontFamily.split(',')[0] };
+  });
+  assert.ok(font.count > 0);
+  assert.equal(font.family, 'Roboto');
   await page.getByRole('link', { name: 'Merge Nearby Delivery Holds' }).click();
   const editor = page.getByLabel('Solution code');
   assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '21px');
