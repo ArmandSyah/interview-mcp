@@ -35,7 +35,7 @@ await recordDemo(
       "        best = max(best, total)",
       "    return best",
     ].join("\n");
-    await caption("Write a first draft, then run the example.");
+    await caption("Write a first draft, then run all three examples.");
     await click(editor);
     await editor.press("ControlOrMeta+a");
     await editor.pressSequentially(draft, { delay: 27 });
@@ -62,6 +62,20 @@ await recordDemo(
     await poster();
     await pause(5700);
 
+    await caption("Open the coach for the example that failed.");
+    await click(app.getByRole("button", { name: "Discuss failed example" }));
+    const prediction = app.getByLabel("Which adjacent pair did your loop inspect last?");
+    await prediction.waitFor();
+    await pause(5200);
+    await caption("Trace the loop. Write down the last pair it inspected.");
+    await click(prediction);
+    await prediction.pressSequentially("It stopped at -1 and 4.", { delay: 115 });
+    await pause(3300);
+    await click(app.getByRole("button", { name: "Save prediction" }));
+    await app.getByText("It stopped at -1 and 4.", { exact: true }).waitFor();
+    await caption("Compare that pair with the final pair in the input.");
+    await pause(5200);
+
     await caption(
       "Include the last reading by removing the extra subtraction.",
     );
@@ -77,7 +91,7 @@ await recordDemo(
     const corrected = draft.replace("len(signals) - 1", "len(signals)");
     assert.equal(await editor.inputValue(), corrected);
     await pause(3200);
-    await caption("Run the same example again.");
+    await caption("Run all three examples again.");
     await click(run);
     const passed = app.getByText("3 of 3 examples passed", { exact: true });
     await passed.waitFor({ timeout: 75000 });

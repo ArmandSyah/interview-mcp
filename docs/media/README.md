@@ -2,14 +2,14 @@
 
 ## Browser demos
 
-The README and the public download page show static previews. Select a preview to open the captioned GIF. Both recordings use the real browser app with an empty profile.
+The repository README links each preview to a captioned GIF. The public gallery has videos you can pause or seek, downloadable GIFs, and text transcripts. Each recording starts with an empty browser profile. [Open the demo gallery](https://armandsyah.github.io/interview-mcp/demos/)
 
 | Recording | Playback time | What to follow |
 | --- | --- | --- |
-| [Find a missed reading](coding-example.gif) | 66 seconds | Search for *Maximum Sum of Consecutive Readings*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
+| [Find a missed reading](coding-example.gif) | 87 seconds | Two of three Python examples pass. Save a prediction about the failed example, fix the loop, and run all three again. Reopen the question to see the corrected draft. |
 | [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Design a URL Shortener*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
 
-Each recording pauses after an action so you can read the result. The coding script checks the input, expected output, actual output, and restored code. The design script checks the saved components, connection, and note.
+Each recording pauses after an action so you can read the result. The coding script checks the failing input, expected and actual values, saved prediction, three passing examples, and restored code. The design script checks the saved components, connection, and note.
 
 ### Record the browser demos
 
