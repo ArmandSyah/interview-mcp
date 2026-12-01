@@ -1,0 +1,54 @@
+name: Repeat neighboring Windows close tests
+on:
+  push:
+    branches: [diagnostics/windows-neighboring-close-6bf290b]
+permissions:
+  contents: read
+jobs:
+  close:
+    name: Three repetitions with one worker and zero retries
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6bf290b9aa34aa31dd1a79f5c02327283707f08d
+          persist-credentials: false
+      - name: Record the tested source
+        working-directory: .
+        run: |
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne '6bf290b9aa34aa31dd1a79f5c02327283707f08d') { throw 'Unexpected source revision' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run build
+      - name: Run the unmodified Windows close tests
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: neighboring-windows-results.json
+        run: >-
+          npx playwright test
+          tests/e2e/native-picker-close.spec.ts tests/e2e/file-dialog-close.spec.ts
+          tests/e2e/update-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts
+          --grep 'native (open|save) picker permits app closure|native close cancels .* selection, late response=|native close cancels update .* and cannot open an installer|close during runtime installation cancels the request and stops only the owned container|menu Quit waits for the pending (coding|design) draft'
+          --repeat-each=3 --workers=1 --retries=0 --reporter=list,json --output=neighboring-windows-traces
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neighboring-windows-close-results
+          path: |
+            apps/desktop/neighboring-windows-results.json
+            apps/desktop/neighboring-windows-traces
+          if-no-files-found: warn
+          retention-days: 30
