@@ -111,7 +111,7 @@
     "Can the constraints be raised if costs are small and many balances are unreachable?",
     "What greedy strategies look tempting, and which test case breaks each one?"
   ],
-  "title": "Credit Backed Audits",
+  "title": "Minimum Audit Cost When Payments Earn Credits",
   "starter_code": {
     "python": "def min_credit_backed_audit_cost(costs: list[int]) -> int:\n    'min_credit_backed_audit_cost([3, 2, 10]) returns 5.'\n    pass\n"
   },
@@ -120,6 +120,11 @@
       "input": "costs=[3, 2, 10]",
       "output": "5",
       "explanation": "Pay 3 and 2 to earn two credits. Spend one credit on the item costing 10. The unused credit has no effect on the payment."
+    },
+    {
+      "input": "costs=[5, 100]",
+      "output": "5",
+      "explanation": "Pay 5 for the first audit. Its credit covers the second audit, including its full cost of 100."
     }
   ],
   "pattern_tags": [
@@ -141,5 +146,5 @@
       "description": "Fast but wrong because it can spend credits on low-cost items before a costly item appears."
     }
   ],
-  "description_md": "The list `costs` gives the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit. Any credits left after the final item have no value. An empty list costs `0`."
+  "description_md": "`costs` lists the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit.\n\nAny credits left after the final item have no value. An empty list costs `0`."
 }

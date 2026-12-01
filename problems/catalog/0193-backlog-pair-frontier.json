@@ -184,7 +184,7 @@
   ],
   "id": "0193-backlog-pair-frontier",
   "fallback_hints": [
-    "The full Cartesian product is much larger than the requested output.",
+    "How many pairs would you create by taking every possible combination? Compare that number with k.",
     "For a fixed item in the first list, pair sums rise as the second-list index moves right.",
     "A heap can hold the next unseen candidate from several sorted rows at once."
   ],
@@ -198,7 +198,7 @@
     "What if both lists were unsorted and could not be sorted in place?",
     "How would you adapt the approach for three sorted lists?"
   ],
-  "title": "Backlog Pair Frontier",
+  "title": "First K Pairs by Increasing Sum",
   "starter_code": {
     "python": "def smallest_backlog_pairs(loads_a: list[int], loads_b: list[int], k: int) -> list[list[int]]:\n    'smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].'\n    pass\n"
   },
@@ -207,6 +207,11 @@
       "input": "loads_a=[2, 5, 8], loads_b=[1, 4, 9], k=4",
       "output": "[[2, 1], [2, 4], [5, 1], [5, 4]]",
       "explanation": "The first four sums are 3, 6, 6, and 9. At sum 6, the pair that uses index 0 in loads_a comes first."
+    },
+    {
+      "input": "loads_a=[2, 2, 4], loads_b=[0, 3, 5], k=4",
+      "output": "[[2, 0], [2, 0], [4, 0], [2, 3]]",
+      "explanation": "The first list contains two copies of 2. Each pairs with 0, so the value pair [2, 0] appears twice."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "Works only for small inputs and ignores that k can be much smaller than the Cartesian product."
     }
   ],
-  "description_md": "The sorted lists `loads_a` and `loads_b` give backlog weights. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`. Return the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`."
+  "description_md": "The backlog weights come from two sorted lists, `loads_a` and `loads_b`. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`.\n\nReturn the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`."
 }

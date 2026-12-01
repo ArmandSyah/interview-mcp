@@ -239,7 +239,7 @@
     "Why can one activation never be required for a non-source component?",
     "How would you also output one valid set of activation nodes?"
   ],
-  "title": "Minimum Relay Starts",
+  "title": "Fewest Extra Starting Nodes to Reach Every Relay",
   "starter_code": {
     "python": "def minimum_relay_starts(n: int, edges: list[list[int]], primary: int) -> int:\n    'minimum_relay_starts(6, [[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], 0) returns 2.'\n    pass\n"
   },
@@ -248,6 +248,11 @@
       "input": "n=6, edges=[[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], primary=0",
       "output": "2",
       "explanation": "Starting at node 1 reaches nodes 2, 3, and 4. Isolated node 5 requires a second start."
+    },
+    {
+      "input": "n=4, edges=[[0, 1], [2, 3]], primary=0",
+      "output": "1",
+      "explanation": "Starting at 0 reaches 1. One extra start at 2 reaches both remaining relays, 2 and 3."
     }
   ],
   "pattern_tags": [
@@ -271,5 +276,5 @@
       "description": "Repeated reachability searches ignore the strongly connected component structure."
     }
   ],
-  "description_md": "Relay nodes have IDs from `0` through `n - 1`. Each entry `[source, target]` in `edges` allows a signal from source to target. The node `primary` starts active. A signal reaches every node along any directed path from an active node.\n\nReturn the fewest additional nodes to activate so that signals reach every node. Any node can serve as an added start. Self-links and duplicate links have no effect. If the primary already reaches every node, return `0`."
+  "description_md": "Messages can pass between relay nodes numbered from `0` through `n - 1`. Each entry `[source, target]` in `edges` allows a signal from source to target.\n\nThe node `primary` starts active. A signal reaches every node along any directed path from an active node.\n\nReturn the fewest additional nodes to activate so that signals reach every node. Any node can serve as an added start. Self-links and duplicate links have no effect.\n\nIf the primary already reaches every node, return `0`."
 }

@@ -59,6 +59,13 @@ export default defineConfig(({ command }) => ({
             });
         this.emitFile({
           type: 'asset',
+          fileName: 'third-party/Roboto-LICENSE.txt',
+          source: await readFile(
+            new URL('../../site/public/fonts/Roboto-LICENSE.txt', import.meta.url),
+          ),
+        });
+        this.emitFile({
+          type: 'asset',
           fileName: 'third-party/notices.txt',
           source: await readFile(new URL('./licenses/notices.txt', import.meta.url)),
         });

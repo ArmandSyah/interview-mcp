@@ -102,7 +102,7 @@
     "How could bit counts replace prefix and suffix arrays?",
     "What changes if masks can use up to 64 bits instead of 30 bits?"
   ],
-  "title": "Mask Removal Influence",
+  "title": "Count Removals That Reveal a New Shared Permission",
   "starter_code": {
     "python": "def count_mask_removal_influence(masks: list[int]) -> int:\n    'count_mask_removal_influence([7, 3, 5]) returns 2.'\n    pass\n"
   },
@@ -111,6 +111,11 @@
       "input": "masks=[7, 3, 5]",
       "output": "2",
       "explanation": "Removing 3 reveals bit 2 across the remaining masks, and removing 5 reveals bit 1. Removing 7 reveals no new shared bit."
+    },
+    {
+      "input": "masks=[7, 7, 7]",
+      "output": "0",
+      "explanation": "All three masks already share every bit in 7. Removing one cannot expose a new shared bit."
     }
   ],
   "pattern_tags": [
@@ -132,5 +137,5 @@
       "description": "For each service, scans all other masks to rebuild the shared mask."
     }
   ],
-  "description_md": "Each integer in `masks` gives one service's permissions. A bit is shared when every service has that bit set. Remove one service at a time from the original group. Count that service if the remaining services share a bit that the original group did not share. Return the number of services that qualify. For zero or one service, return 0."
+  "description_md": "Each service has an integer permission mask in `masks`. A bit is shared when every service has that bit set.\n\nRemove one service at a time from the original group. Count that service if the remaining services share a bit that the original group did not share.\n\nReturn the number of services that qualify. For zero or one service, return 0."
 }

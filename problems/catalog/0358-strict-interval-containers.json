@@ -186,7 +186,7 @@
   ],
   "id": "0358-strict-interval-containers",
   "fallback_hints": [
-    "Order intervals so the start-coordinate part of containment is already guaranteed by earlier positions.",
+    "If you sort intervals by their start, which earlier intervals could contain the current one?",
     "After sorting by ascending start and descending end, the remaining question is how many earlier ends are at least the current end.",
     "Query identical intervals before inserting any member of their group so duplicates never count one another."
   ],
@@ -200,7 +200,7 @@
     "Could both containment directions be computed with related offline sweeps?",
     "How would online insertions and containment queries change the data structure?"
   ],
-  "title": "Strict Interval Container Counts",
+  "title": "Count the Intervals That Strictly Contain Each Interval",
   "starter_code": {
     "python": "def strict_interval_container_counts(intervals: list[list[int]]) -> list[int]:\n    'strict_interval_container_counts([[1, 10], [2, 5], [3, 4]]) returns [0, 1, 2].'\n    pass\n"
   },
@@ -209,6 +209,11 @@
       "input": "intervals=[[1, 10], [2, 5], [3, 4]]",
       "output": "[0, 1, 2]",
       "explanation": "The middle interval is inside the first, and the last interval is inside both earlier intervals."
+    },
+    {
+      "input": "intervals=[[1, 5], [1, 5], [2, 4]]",
+      "output": "[0, 0, 2]",
+      "explanation": "Neither copy of [1, 5] strictly contains the other. Both strictly contain [2, 4], giving it a count of two."
     }
   ],
   "pattern_tags": [
@@ -235,5 +240,5 @@
       "description": "Use only sorting and a single running maximum end, which detects existence but cannot count all containers."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` covers positions from `start` up to, but excluding, `end`. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints. Return one count per input interval, in input order. Count the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval."
+  "description_md": "An interval `[start, end]` in `intervals` includes its start position. It stops just before its end position. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints.\n\nReturn one count per input interval, in input order.\n\nCount the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval."
 }

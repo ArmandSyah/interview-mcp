@@ -1,6 +1,6 @@
 {
   "id": "0177-shard-split-limit",
-  "title": "Shard Split Limit",
+  "title": "Minimize the Largest Chunk After Splits",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,7 +10,7 @@
     "monotonic-feasibility",
     "load-splitting"
   ],
-  "description": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again. Return the smallest possible size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload.",
+  "description": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again.\n\nReturn the smallest size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload.",
   "constraints": [
     "1 <= len(workloads) <= 100000",
     "1 <= workloads[i] <= 1000000000",
@@ -27,6 +27,11 @@
       "input": "workloads=[7, 17], extra_splits=4",
       "output": "5",
       "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+    },
+    {
+      "input": "workloads=[10, 10, 10], extra_splits=3",
+      "output": "5",
+      "explanation": "Split each chunk of 10 into two chunks of 5. Three splits give six equal chunks."
     }
   ],
   "entrypoint": "minimum_chunk_limit",
@@ -71,28 +76,39 @@
         4
       ],
       "expected": 5
+    },
+    {
+      "input": [
+        [
+          10,
+          10,
+          10
+        ],
+        3
+      ],
+      "expected": 5
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_chunk_limit(std::vector<long long>{11, 4}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_chunk_limit(std::vector<long long>{7, 17}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_chunk_limit(std::vector<long long>{11, 4}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_chunk_limit(std::vector<long long>{7, 17}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_chunk_limit(std::vector<long long>{10, 10, 10}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_chunk_limit([]int{11, 4}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_chunk_limit([]int{7, 17}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_chunk_limit([]int{11, 4}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_chunk_limit([]int{7, 17}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_chunk_limit([]int{10, 10, 10}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{10L, 10L, 10L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_chunk_limit(new long[]{10L, 10L, 10L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_chunk_limit(vec![11, 4], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_chunk_limit(vec![7, 17], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_chunk_limit(vec![11, 4], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_chunk_limit(vec![7, 17], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_chunk_limit(vec![10, 10, 10], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

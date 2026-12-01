@@ -184,7 +184,7 @@
   "id": "0167-dependency-impact-waves",
   "fallback_hints": [
     "The first time a service is reached determines its wave.",
-    "Multiple initial failures can share the same traversal frontier.",
+    "Start the first search step from all the initially failed services together.",
     "A visited set prevents cycles and duplicate edges from inflating the counts."
   ],
   "tags": [
@@ -197,7 +197,7 @@
     "How would you list the actual services in each wave instead of only counts?",
     "What extra state would be needed if some dependencies could block propagation?"
   ],
-  "title": "Dependency Impact Waves",
+  "title": "Count Newly Failed Services in Each Wave",
   "starter_code": {
     "python": "def dependency_impact_waves(n: int, dependencies: list[list[int]], failed: list[int]) -> list[int]:\n    'dependency_impact_waves(6, [[0, 2], [1, 2], [2, 3], [2, 4], [4, 5]], [0, 1]) returns [2, 1, 2, 1].'\n    pass\n"
   },
@@ -206,6 +206,11 @@
       "input": "n=6, dependencies=[[0,2],[1,2],[2,3],[2,4],[4,5]], failed=[0,1]",
       "output": "[2, 1, 2, 1]",
       "explanation": "Services 0 and 1 start impacted, then 2, then 3 and 4, then 5."
+    },
+    {
+      "input": "n=4, dependencies=[[0, 1], [0, 1], [1, 2]], failed=[0, 0]",
+      "output": "[1, 1, 1]",
+      "explanation": "The repeated starting service and duplicate link each count once. Services 0, 1, and 2 fail in successive waves."
     }
   ],
   "pattern_tags": [
@@ -227,5 +232,5 @@
       "description": "Repeats graph traversal for each starting service and then reconciles overlapping visits."
     }
   ],
-  "description_md": "Services have labels from 0 through `n - 1`. Each pair `[a, b]` in `dependencies` means that a failure in `a` reaches `b` in the next wave. The distinct services in `failed` form wave 0. Count each service only in the first wave that reaches it. Return the counts in wave order through the last nonempty wave. If `failed` is empty, return `[]`."
+  "description_md": "The services have IDs from 0 through `n - 1`. Each pair `[a, b]` in `dependencies` means that a failure in `a` reaches `b` in the next wave.\n\nThe distinct services in `failed` form wave 0. Count each service only in the first wave that reaches it.\n\nReturn the counts in wave order through the last nonempty wave. If `failed` is empty, return `[]`."
 }

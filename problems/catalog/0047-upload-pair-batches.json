@@ -122,7 +122,7 @@
     "How would you recover the actual pairs rather than only the count?",
     "What if file sizes arrived one at a time and the batcher needed an online decision?"
   ],
-  "title": "Upload Pair Batches",
+  "title": "Most File Pairs Within a Size Limit",
   "starter_code": {
     "python": "def max_upload_pair_batches(sizes: list[int], limit: int) -> int:\n    'max_upload_pair_batches([8, 2, 5, 4, 3], 7) returns 2.'\n    pass\n"
   },
@@ -131,6 +131,11 @@
       "input": "sizes=[8,2,5,4,3], limit=7",
       "output": "2",
       "explanation": "Files of sizes 2 and 5 can pair, and files of sizes 3 and 4 can pair. The size 8 file cannot pair under the limit."
+    },
+    {
+      "input": "sizes=[1, 1, 1, 1], limit=2",
+      "output": "2",
+      "explanation": "Two files of size 1 fit exactly at the limit. Four files give two disjoint pairs."
     }
   ],
   "pattern_tags": [
@@ -158,5 +163,5 @@
       "description": "Can waste small files that are needed to pair with the largest remaining files."
     }
   ],
-  "description_md": "Each entry in `sizes` gives the size of one file. A paired batch contains exactly two different files whose sizes add up to at most `limit`. Files of equal size can form a pair.\n\nReturn the maximum number of paired batches. Each file can belong to at most one batch. Unpaired files contribute nothing. If no pair fits, return `0`."
+  "description_md": "The list `sizes` gives one size per file. Files with the same size are still separate files.\n\nTwo files can form a pair if their sizes add up to at most `limit`. Files with the same size can form a pair. Each file can appear in at most one pair.\n\nReturn the largest number of pairs you can form. If no two files fit, return `0`."
 }

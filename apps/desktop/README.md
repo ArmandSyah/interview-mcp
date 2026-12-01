@@ -5,10 +5,26 @@ When you open the app, it starts its built-in interview server and loads the que
 The Electron main process communicates with the Python server through a private Model Context Protocol (MCP) connection over standard input and output.
 Local practice works without a hosting account, domain, or database server.
 
-Built-in hints work immediately. In a new workspace, the app checks local Ollama for an installed model that can answer questions and call tools.
+Built-in hints work immediately. In a new workspace with a network connection, the app checks local Ollama for an installed model that can answer questions and call tools.
 Later launches keep your saved provider choice, including **Off**.
-Desktop code tests use the local Piston sandbox. You can read questions, edit code, or use the whiteboard before setting it up.
+In the desktop download, Python tests work offline from the first launch. Other languages use the local Piston sandbox.
 See the [sandbox setup](#enable-code-execution), [app terms](../../docs/terminology.md), and [public release plan](../../docs/public-release-plan.md).
+
+## Practice offline
+
+Install the desktop app while you have a connection, or copy its installer from another device.
+Open the app and select **Practice offline** in the top bar.
+At startup, the app selects this mode automatically if the operating system reports that the device is offline.
+
+- Open any bundled coding or system design question. Select **Hint** for a hint from the question author.
+- Select Python to run tests or submit a solution. The desktop installer includes the Python runner.
+- You can edit and save other languages offline. Their grading requires the regular connection and a configured runner.
+- Save code, design notes, diagrams, and checkpoints on the device. Reopen the app to resume your work.
+- Select **Return to previous connection** to use the previous server and coach settings.
+
+Offline mode uses the same drafts as regular local practice. A remote account has a separate workspace.
+The app keeps offline attempts on the device when you return to a remote account.
+Offline practice requires no account, model, Docker installation, or runtime download.
 
 ## Choose and practice a question
 
@@ -17,7 +33,7 @@ Combine a topic, difficulty, and practice status to narrow the list.
 Selecting a question starts an attempt or reopens your saved attempt in the current workspace.
 
 The left panel shows the question, examples, and constraints beside your code.
-Use **Hide question** for more room, or open **problem.md** to read the full-width brief.
+Use **Hide question** for more room, or open **problem.md** to read the full question.
 Select the solution file tab to return to your draft. Its name follows your language, such as **solution.py** for Python.
 
 With a model connected, select **Discuss failed case** to trace the first failure from the current report.
@@ -31,7 +47,7 @@ Curated hints still work with AI off.
 | [LeetCode practice lists](https://support.leetcode.com/hc/en-us/articles/360013577094-How-to-use-My-List) and [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) | Combine topic, difficulty, and status filters. Show how many questions the learner has submitted in the selected topic. |
 | [Airbnb search filters](https://www.airbnb.com/accessibility/) and [Apple search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) | Keep named filters next to the search field. Accept ordinary topic names such as “sliding window.” |
 | [Airbnb and News Deeply’s Another Lens](https://github.com/airbnb/anotherlens) | Check assumptions about the learner. The library tests cover someone who uses a keyboard and searches with spaces instead of stored topic identifiers. |
-| [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the brief beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
+| [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the question beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
 | [Airbnb’s React testing workflow](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) and [Chrome accessibility tools](https://developer.chrome.com/docs/devtools/accessibility/reference) | Test the visible controls by name. Use the keyboard to open the library, search, clear filters, and return to the opener. |
 
 Google’s HEART framework connects product goals to measurable outcomes. For a learner study, measure whether people can find a question and resume their saved draft without help. The automated tests verify that both actions work. [Google Research](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/)
@@ -121,8 +137,20 @@ See the [AppImage FUSE guide](https://docs.appimage.org/user-guide/troubleshooti
 
 ## Enable code execution
 
-The app does not execute solution code in the editor or your host Python.
-Tests use Piston in a local Docker container.
+For local practice in the desktop download, open a question, select Python, and click **Run tests**.
+Click **Submit** to complete the attempt when all its tests pass.
+The installer includes CPython 3.12.12 and Wasmtime. Each case runs in a separate WebAssembly process.
+It can read the bundled standard library. It has no access to the network, workspace, host environment, or model.
+Each case has a three-second execution limit, 128 MiB of guest memory, and 64 KiB per output stream.
+The backend compares each return value with its expected value and saves the result.
+
+Other languages, source checkouts, and account-local execution plans use Piston.
+If **Run tests** or **Submit** shows **Code runner unavailable**, select **Set up code runner** to open its settings.
+If Piston stops during a test run, the app keeps the draft and the last complete score.
+Retry the run after setup.
+[Local and hosted Piston options](../../docs/cloud-hosting-options.md#where-to-run-piston)
+
+To run Piston with Docker, follow these steps.
 
 1. Install Docker with Compose.
 2. Start Docker.
@@ -134,7 +162,7 @@ Tests use Piston in a local Docker container.
 Setup downloads the image and Python 3.12.0. Choose a language when you start a coding question.
 The first **Run tests** or **Submit** in that language installs its compiler in the app-owned container.
 Opening questions, editing drafts, and requesting hints do not install compilers.
-Python-only practice downloads only the image and Python.
+Local Python practice in the installed app uses the included runtime, even when you enable Docker.
 Setup and the first run of each additional language require internet access.
 The app uses a digest-pinned image.
 It examines the Docker connection, container platform, and cgroup version.
@@ -239,7 +267,7 @@ A catalog update does not replace the problem text of a saved attempt.
 
 ## System-design practice
 
-Select **System design**. Open one of the five design briefs.
+Select **System design**. Open one of the five system design questions.
 Use Excalidraw or the component palette to draw your design.
 Enter your design notes in the six sections.
 
@@ -300,7 +328,7 @@ Practice files are not encrypted.
 
 **AI review** examines captured work with a practice rubric.
 Coding has four criteria: requirements, approach, edge cases, and time and space complexity.
-Design uses the six criteria in its brief.
+Design uses the six criteria in its rubric.
 Each score is a model estimate. It can be incorrect.
 
 | Score | Meaning |
@@ -417,7 +445,7 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-Builds from this source tree bundle 370 coding questions and five design briefs.
+Builds from this source tree bundle 370 coding questions and five system design questions.
 For a custom catalog, select an accepted runtime JSON export in Settings.
 Keep private authoring repositories separate from these exports.
 
@@ -644,14 +672,14 @@ Unit tests include the 60-second deadline and submission of the captured draft a
 
 To check extra compilers in the managed integration test, set `INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES` to comma-separated execution IDs.
 Install the repository's Python development dependencies with `uv sync --frozen --dev --python 3.12` first.
-From `apps/desktop`, this example installs Python and C++ and runs the public Training Mix problem through the normal execution path:
+From `apps/desktop`, this example installs Python and C++ and runs *Longest Lesson Run With a Limit per Category*.
 
 ```bash
 INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES=cpp npm test -- tests/managed-sandbox.integration.test.ts
 ```
 
 To check all eight languages on GitHub, run the **Desktop** workflow with **Run only the eight-language Docker/Piston integration** selected.
-It installs each compiler once and compares every observed Training Mix result with the diagnostic draft’s expected return.
+It installs each compiler once and compares each result with the expected return for the diagnostic draft.
 Download **public-piston-language-results** from the run for the installed runtime, inputs, outputs, and per-case errors.
 
 For the Piston execution test, first start the sandbox.
@@ -1034,9 +1062,9 @@ If no saved attempt is available, it requests an attempt, description, and a pro
 It then saves the starter code and new workspace record before it changes the selection.
 A progress request error prevents this local save and selection change.
 
-`startDesign(problemId, newAttempt = false)` opens a design brief from the connected catalog.
-The `problemId` parameter identifies the brief.
-With `newAttempt: false`, the method selects the last saved session in progress for that brief, if available.
+`startDesign(problemId, newAttempt = false)` opens a system design question from the connected catalog.
+The `problemId` parameter identifies the question.
+With `newAttempt: false`, the method selects the last saved session in progress for that question, if available.
 With `newAttempt: true`, or without a saved session in progress, it creates a new session.
 It saves an empty design draft and the workspace record before it selects that session.
 

@@ -102,7 +102,7 @@
     "How would you support a stream of insertions and deletions?",
     "What trade-offs change when bits can be as large as 60?"
   ],
-  "title": "One-Toggle Mask Pairs",
+  "title": "Count Mask Pairs That Differ in One Bit",
   "starter_code": {
     "python": "def count_one_toggle_pairs(masks: list[int], bits: int) -> int:\n    'count_one_toggle_pairs([0, 1, 2, 3], 2) returns 4.'\n    pass\n"
   },
@@ -111,6 +111,11 @@
       "input": "masks=[0,1,2,3], bits=2",
       "output": "4",
       "explanation": "The compatible pairs are (0,1), (0,2), (1,3), and (2,3)."
+    },
+    {
+      "input": "masks=[5, 5, 4], bits=3",
+      "output": "2",
+      "explanation": "The 4 differs from each copy of 5 in one bit. The two equal copies of 5 do not form a qualifying pair."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Masks with adjacent popcounts do not necessarily differ by exactly one bit."
     }
   ],
-  "description_md": "Each value in `masks` stores a record with `bits` binary positions, including leading zeros. Two records qualify as a pair if their masks differ in exactly one position.\n\nReturn the number of index pairs `i < j` that qualify. Identical masks never form a qualifying pair with each other. Separate occurrences can each pair with a third record. If fewer than two records exist, return `0`."
+  "description_md": "Read every record in `masks` as a binary number of width `bits`. Include leading zeros up to that width. Two records qualify as a pair if their masks differ in exactly one position.\n\nReturn the number of index pairs `i < j` that qualify. Identical masks never form a qualifying pair with each other.\n\nSeparate occurrences can each pair with a third record. If fewer than two records exist, return `0`."
 }

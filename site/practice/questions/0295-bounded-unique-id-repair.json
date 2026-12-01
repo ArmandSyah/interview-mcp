@@ -1,6 +1,6 @@
 {
   "id": "0295-bounded-unique-id-repair",
-  "title": "Bounded Unique ID Repair",
+  "title": "Fewest Increments to Make IDs Distinct",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -10,7 +10,7 @@
     "monotone-repair",
     "capacity-bound"
   ],
-  "description": "The list `ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`. Return the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`.",
+  "description": "`ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`.\n\nReturn the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`.",
   "constraints": [
     "0 <= len(ids) <= 200000",
     "0 <= ids[i] <= max_id <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "ids=[1, 1, 2], max_id=4",
       "output": "2",
       "explanation": "Keep one 1, increment the other 1 to 2, and increment the original 2 to 3."
+    },
+    {
+      "input": "ids=[0, 0, 0], max_id=2",
+      "output": "3",
+      "explanation": "Leave one zero as it is. Raise the other two to 1 and 2, using three increments in total."
     }
   ],
   "entrypoint": "min_bounded_unique_id_increments",
@@ -57,28 +62,39 @@
         4
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        2
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_bounded_unique_id_increments(std::vector<long long>{1, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_bounded_unique_id_increments(std::vector<long long>{1, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_bounded_unique_id_increments(std::vector<long long>{0, 0, 0}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_bounded_unique_id_increments([]int{1, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_bounded_unique_id_increments([]int{1, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_bounded_unique_id_increments([]int{0, 0, 0}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_bounded_unique_id_increments(new long[]{0L, 0L, 0L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_bounded_unique_id_increments(new long[]{1L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_bounded_unique_id_increments(new long[]{0L, 0L, 0L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_bounded_unique_id_increments(vec![1, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_bounded_unique_id_increments(vec![1, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_bounded_unique_id_increments(vec![0, 0, 0], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -162,7 +162,7 @@
     "How would you reconstruct the selected prefixes?",
     "What simplification becomes possible when every command value is nonnegative?"
   ],
-  "title": "Prefix Budget Coverage",
+  "title": "Choose Command Prefixes with Maximum Total Weight",
   "starter_code": {
     "python": "def max_prefix_coverage_score(commands: list[str], weights: list[int], max_prefixes: int) -> int:\n    \"max_prefix_coverage_score(['api', 'app', 'bat'], [5, -4, 6], 2) returns 11.\"\n    pass\n"
   },
@@ -170,7 +170,12 @@
     {
       "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
       "output": "11",
-      "explanation": "Select prefixes 'api' and 'b'. They cover values 5 and 6 while avoiding the negative-value command 'app'."
+      "explanation": "The prefix \"api\" covers only the command worth 5. The prefix \"b\" covers \"bat\", worth 6. Their total is 11."
+    },
+    {
+      "input": "commands=[\"car\", \"cart\", \"cat\"], weights=[-5, 8, 4], max_prefixes=1",
+      "output": "8",
+      "explanation": "Choosing cart alone collects 8. A shorter prefix that also covers car would include its negative weight."
     }
   ],
   "pattern_tags": [
@@ -193,5 +198,5 @@
       "description": "Generates candidate antichains directly and becomes infeasible even for modest catalogs."
     }
   ],
-  "description_md": "Each distinct command name in `commands` has a value in the same position in `weights`. Select at most `max_prefixes` distinct, nonempty prefixes of command names. No selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix. Return the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
+  "description_md": "Command names in `commands` are distinct. If you cover `commands[i]`, its value is `weights[i]`. Select at most `max_prefixes` distinct, nonempty prefixes of command names.\n\nNo selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix.\n\nReturn the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
 }

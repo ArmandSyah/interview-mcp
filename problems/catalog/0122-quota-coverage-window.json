@@ -129,7 +129,7 @@
     "How would you support many quota queries over the same event stream?",
     "What state would you expose to explain why no satisfying window exists?"
   ],
-  "title": "Quota Coverage Window",
+  "title": "Shortest Event Window That Meets Every Quota",
   "starter_code": {
     "python": "def shortest_quota_window(events: list[str], quota: dict[str, int]) -> int:\n    \"shortest_quota_window(['a', 'b', 'a', 'c', 'b', 'a'], {'a': 2, 'b': 1}) returns 3.\"\n    pass\n"
   },
@@ -138,6 +138,16 @@
       "input": "events=[\"a\",\"b\",\"a\",\"c\",\"b\",\"a\"], quota={\"a\":2,\"b\":1}",
       "output": "3",
       "explanation": "The first three labels contain two copies of a and one of b. A shorter window cannot contain all three required occurrences."
+    },
+    {
+      "input": "events=[\"a\", \"b\"], quota={\"c\": 1}",
+      "output": "-1",
+      "explanation": "The quota requires c, but no event has that name. No window qualifies."
+    },
+    {
+      "input": "events=[\"a\", \"b\"], quota={}",
+      "output": "0",
+      "explanation": "There are no quotas to meet. The empty window has length zero."
     }
   ],
   "pattern_tags": [
@@ -159,5 +169,5 @@
       "description": "Enumerating all start and end positions repeats the same count updates many times."
     }
   ],
-  "description_md": "The list `events` gives labels in time order. For each key in `quota`, its value gives the minimum number of occurrences of that label. Choose a consecutive sequence of events that meets every minimum. Other labels may occur in the sequence and count toward its length. Return the shortest qualifying length. Return `0` for an empty quota, or `-1` if no sequence qualifies."
+  "description_md": "`events` lists labels in time order. For each key in `quota`, its value gives the minimum number of occurrences of that label.\n\nChoose a consecutive sequence of events that meets every minimum. Other labels may occur in the sequence and count toward its length.\n\nReturn the shortest qualifying length. Return `0` for an empty quota, or `-1` if no sequence qualifies."
 }

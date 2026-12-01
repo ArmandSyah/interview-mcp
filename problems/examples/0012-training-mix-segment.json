@@ -1,16 +1,27 @@
 {
   "id": "0012-training-mix-segment",
-  "title": "Training Mix Segment",
+  "title": "Longest Lesson Run With a Limit per Category",
   "difficulty": "medium",
-  "tags": ["array", "hash-map", "sliding-window"],
-  "pattern_tags": ["sliding-window", "frequency-map"],
+  "tags": [
+    "array",
+    "hash-map",
+    "sliding-window"
+  ],
+  "pattern_tags": [
+    "sliding-window",
+    "frequency-map"
+  ],
   "pattern_family": "sliding-window",
   "pattern_spec": "batches/2026-05-week3-batch-01/pattern-specs/0001-sliding-window-frequency.md",
   "primary_skill": "Maintain a variable-size contiguous window under a frequency constraint.",
-  "secondary_skills": ["Hash-map counting", "Invariant maintenance", "Pointer movement"],
+  "secondary_skills": [
+    "Hash-map counting",
+    "Invariant maintenance",
+    "Pointer movement"
+  ],
   "interview_signal": "Candidate can repair a moving window without recomputing frequency counts from scratch.",
   "expected_time_minutes": 25,
-  "description_md": "The list `lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
+  "description_md": "`lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
   "examples": [
     {
       "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
@@ -26,6 +37,11 @@
       "input": "lessons=[\"x\",\"x\",\"y\",\"x\",\"y\",\"y\"], max_per_category=2",
       "output": "4",
       "explanation": "The middle four lessons contain two of each category. The first five contain three x entries. The last five contain three y entries."
+    },
+    {
+      "input": "lessons=[\"a\", \"a\", \"a\"], max_per_category=1",
+      "output": "1",
+      "explanation": "Every lesson has category a. A run of two would already exceed the limit."
     }
   ],
   "constraints": [
@@ -38,21 +54,110 @@
   },
   "test_cases": {
     "python": [
-      {"input": [["sql", "api", "sql", "sql", "testing"], 2], "expected": 4},
-      {"input": [[], 2], "expected": 0},
-      {"input": [["a", "b", "c"], 1], "expected": 3},
-      {"input": [["a", "a", "a"], 1], "expected": 1},
-      {"input": [["a", "b", "a", "c", "a", "d"], 2], "expected": 5},
-      {"input": [["x", "x", "y", "x", "y", "y"], 2], "expected": 4},
-      {"input": [["a", "b", "b", "a", "b", "c", "b"], 2], "expected": 4},
-      {"input": [["a", "b", "b", "c"], 1], "expected": 2}
+      {
+        "input": [
+          [
+            "sql",
+            "api",
+            "sql",
+            "sql",
+            "testing"
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [],
+          2
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expected": 3
+      },
+      {
+        "input": [
+          [
+            "a",
+            "a",
+            "a"
+          ],
+          1
+        ],
+        "expected": 1
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "a",
+            "d"
+          ],
+          2
+        ],
+        "expected": 5
+      },
+      {
+        "input": [
+          [
+            "x",
+            "x",
+            "y",
+            "x",
+            "y",
+            "y"
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "b",
+            "a",
+            "b",
+            "c",
+            "b"
+          ],
+          2
+        ],
+        "expected": 4
+      },
+      {
+        "input": [
+          [
+            "a",
+            "b",
+            "b",
+            "c"
+          ],
+          1
+        ],
+        "expected": 2
+      }
     ]
   },
   "canonical_solution_md": "Move a right boundary across the lesson list while keeping counts for the active segment. If adding a lesson makes its category exceed the allowed count, move the left boundary forward and decrement counts until the active segment is balanced again. After each repair, measure the current segment length. Each boundary moves forward at most once, so the scan is linear.",
   "fallback_hints": [
-    "Think about a current contiguous segment that can grow and then be repaired.",
-    "A count table tells you exactly when the newest lesson makes the segment invalid.",
-    "Only move the left boundary until the overrepresented category is allowed again."
+    "Which category could exceed the limit when you add one more lesson?",
+    "Keep a count for each category in the current segment.",
+    "Remove lessons from the start until the count for the newest category fits the limit."
   ],
   "common_mistakes": [
     "Recomputing category counts for every possible segment.",

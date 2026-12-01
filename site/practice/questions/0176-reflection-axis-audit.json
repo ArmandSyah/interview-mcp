@@ -1,6 +1,6 @@
 {
   "id": "0176-reflection-axis-audit",
-  "title": "Reflection Axis Audit",
+  "title": "Do the Points Have a Vertical Line of Symmetry?",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -11,7 +11,7 @@
     "set-membership",
     "bounding-extremes"
   ],
-  "description": "Each pair `[x, y]` in `points` gives a distinct sensor location. Determine whether one vertical line reflects the entire set onto itself. Each point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates. Return `True` if such a line exists, otherwise `False`.",
+  "description": "Read the sensor locations from `points` as coordinate pairs `[x, y]`. No two sensors share a location. Determine whether one vertical line reflects the entire set onto itself.\n\nEach point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates.\n\nReturn `True` if such a line exists, otherwise `False`.",
   "constraints": [
     "1 <= len(points) <= 100000",
     "Each point contains two integers.",
@@ -28,6 +28,11 @@
       "input": "points=[[0, 0], [2, 0], [0, 1]]",
       "output": "False",
       "explanation": "The point [0, 1] would need a matching point at [2, 1]."
+    },
+    {
+      "input": "points=[[0, 0], [1, 0], [3, 0]]",
+      "output": "false",
+      "explanation": "The outermost points force a reflection axis at x = 1.5. The point at x = 1 has no partner at x = 2."
     }
   ],
   "entrypoint": "has_reflection_axis",
@@ -86,28 +91,47 @@
         ]
       ],
       "expected": false
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      ],
+      "expected": false
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = has_reflection_axis(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = has_reflection_axis(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 0}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = has_reflection_axis(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = has_reflection_axis(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 0}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = has_reflection_axis(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{3, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := has_reflection_axis([][]int{[]int{1, 2}, []int{3, 2}, []int{2, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := has_reflection_axis([][]int{[]int{0, 0}, []int{2, 0}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := has_reflection_axis([][]int{[]int{1, 2}, []int{3, 2}, []int{2, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := has_reflection_axis([][]int{[]int{0, 0}, []int{2, 0}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := has_reflection_axis([][]int{[]int{0, 0}, []int{1, 0}, []int{3, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.has_reflection_axis(new long[][]{new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.has_reflection_axis(new long[][]{new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{3L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.has_reflection_axis(new long[][]{new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.has_reflection_axis(new long[][]{new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{2L, 0L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.has_reflection_axis(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{3L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = has_reflection_axis(vec![vec![1, 2], vec![3, 2], vec![2, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = has_reflection_axis(vec![vec![0, 0], vec![2, 0], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+      "\nfn main() {\n    { let result = has_reflection_axis(vec![vec![1, 2], vec![3, 2], vec![2, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = has_reflection_axis(vec![vec![0, 0], vec![2, 0], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = has_reflection_axis(vec![vec![0, 0], vec![1, 0], vec![3, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
     ]
   },
   "hints": [

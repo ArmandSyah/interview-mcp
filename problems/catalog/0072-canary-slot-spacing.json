@@ -110,7 +110,7 @@
     "What changes if duplicate slot positions are allowed?",
     "How would the answer change if every slot had a different reliability score and only high-score slots could be chosen?"
   ],
-  "title": "Canary Slot Spacing",
+  "title": "Maximize the Minimum Gap Between Selected Slots",
   "starter_code": {
     "python": "def max_canary_slot_gap(slots: list[int], canaries: int) -> int:\n    'max_canary_slot_gap([16, 3, 11, 7, 20], 3) returns 8.'\n    pass\n"
   },
@@ -119,6 +119,11 @@
       "input": "slots=[16, 3, 11, 7, 20], canaries=3",
       "output": "8",
       "explanation": "Positions 3, 11, and 20 give gaps of 8 and 9. Gaps of at least 9 would require a total span of at least 18."
+    },
+    {
+      "input": "slots=[10, 1, 2, 7, 14], canaries=2",
+      "output": "13",
+      "explanation": "For two slots, the largest gap comes from the endpoints: 14 minus 1 is 13."
     }
   ],
   "pattern_tags": [
@@ -145,5 +150,5 @@
       "description": "The candidate slots may be clustered, so an ideal arithmetic spacing may not exist."
     }
   ],
-  "description_md": "The list `slots` contains distinct integer positions for canary checks, in any order. Choose exactly `canaries` positions. For two or more chosen positions, the gap is the smallest distance between any two of them.\n\nReturn the largest gap you can achieve. If `canaries` is one, return `0`."
+  "description_md": "`slots` contains distinct integer positions for canary checks, in any order. Choose exactly `canaries` positions. For two or more chosen positions, the gap is the smallest distance between any two of them.\n\nReturn the largest gap you can achieve. If `canaries` is one, return `0`."
 }

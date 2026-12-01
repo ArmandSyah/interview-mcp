@@ -1,6 +1,6 @@
 {
   "id": "0192-token-restore-count",
-  "title": "Token Restore Count",
+  "title": "Count Ways to Split Digits into Numbers from 1 to 26",
   "difficulty": "Medium",
   "topics": [
     "string",
@@ -9,7 +9,7 @@
     "prefix-dp",
     "parsing"
   ],
-  "description": "The string `token` contains decimal digits. Split the entire string into consecutive pieces. Each piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid. Return the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0.",
+  "description": "Read `token` as a string of decimal digits. Its positions determine where you can split it. Split the entire string into consecutive pieces.\n\nEach piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid.\n\nReturn the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0.",
   "constraints": [
     "0 <= len(token) <= 100000",
     "token contains only characters '0' through '9'.",
@@ -21,6 +21,11 @@
       "input": "token='2314'",
       "output": "4",
       "explanation": "The four splits are 2|3|1|4, 23|1|4, 2|3|14, and 23|14."
+    },
+    {
+      "input": "token=\"09\"",
+      "output": "0",
+      "explanation": "A number cannot start with zero, and zero alone is outside the range. No split of 09 works."
     }
   ],
   "entrypoint": "count_token_restorations",
@@ -47,28 +52,34 @@
         "2314"
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        "09"
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_token_restorations(\"2314\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_token_restorations(\"2314\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_token_restorations(\"09\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_token_restorations(\"2314\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_token_restorations(\"2314\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_token_restorations(\"09\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_token_restorations(\"2314\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_token_restorations(\"2314\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_token_restorations(\"09\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_token_restorations(\"2314\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_token_restorations(\"2314\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_token_restorations(\"09\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_token_restorations(String::from(\"2314\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_token_restorations(String::from(\"2314\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_token_restorations(String::from(\"09\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
@@ -77,7 +88,7 @@
     "Only the previous two prefix counts are needed once the recurrence is clear."
   ],
   "followups": [
-    "How would the recurrence change if command types went from 1 through 52?",
+    "How would the count change if pieces could represent any number from 1 through 52?",
     "How would wildcard digits affect the transition count?",
     "How would you stream the input if the token arrived one character at a time?"
   ]

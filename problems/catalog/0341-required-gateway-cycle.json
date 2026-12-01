@@ -236,7 +236,7 @@
   "fallback_hints": [
     "Every qualifying cycle leaves the gateway through one neighbor and comes back through a different neighbor.",
     "Imagine removing the gateway and asking for the closest pair of its former neighbors.",
-    "Start one breadth-first search from all gateway neighbors and track which source first owns each visited vertex."
+    "Start a breadth-first search from all neighbors of the gateway. For each vertex, remember which neighbor reached it first."
   ],
   "tags": [
     "graphs",
@@ -248,7 +248,7 @@
     "How could you reconstruct one shortest qualifying cycle?",
     "What additional work would be needed to answer the query for many gateway vertices?"
   ],
-  "title": "Required Gateway Cycle",
+  "title": "Shortest Cycle Through the Gateway",
   "starter_code": {
     "python": "def shortest_required_cycle(node_count: int, edges: list[list[int]], gateway: int) -> int:\n    'shortest_required_cycle(5, [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4]], 0) returns 4.'\n    pass\n"
   },
@@ -257,6 +257,11 @@
       "input": "node_count=5, edges=[[0,1],[1,2],[2,3],[3,0],[0,4]], gateway=0",
       "output": "4",
       "explanation": "The shortest qualifying cycle is 0-1-2-3-0. Vertex 4 does not create another route back to the gateway."
+    },
+    {
+      "input": "node_count=4, edges=[[0, 1], [1, 2], [2, 3]], gateway=1",
+      "output": "-1",
+      "explanation": "The links form a chain. No route can return to gateway 1 as a cycle."
     }
   ],
   "pattern_tags": [
@@ -278,5 +283,5 @@
       "description": "Runs repeated shortest-path searches instead of sharing exploration across all neighbor sources."
     }
   ],
-  "description_md": "The `node_count` vertices have IDs from 0 through `node_count - 1`. Each pair in `edges` joins two vertices in both directions. Start at `gateway` and return to it along a cycle of at least three edges. Every vertex before the return must be distinct. Return the fewest edges in such a cycle, or `-1` if none includes `gateway`."
+  "description_md": "Look for a cycle among the vertices numbered from 0 through `node_count - 1`. Each pair in `edges` joins two vertices in both directions.\n\nStart at `gateway` and return to it along a cycle of at least three edges. Every vertex before the return must be distinct.\n\nReturn the fewest edges in such a cycle, or `-1` if none includes `gateway`."
 }

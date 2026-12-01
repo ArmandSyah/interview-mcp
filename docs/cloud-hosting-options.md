@@ -79,6 +79,27 @@ One coaching turn can make several MCP requests.
 A $10 subscription needs a measured coaching allowance. MCP request counts alone do not bound model costs.
 Reusing the existing Supabase database avoids a second database service, but cross-provider requests can add latency and egress.
 
+## Where to run Piston
+
+Piston runs submitted solutions and returns their output to the judge. The interview server can load questions while Piston is offline.
+The Windows desktop installer includes the interview server and a Docker Compose file. First-time setup downloads the Piston image and Python runtime.
+The app downloads other compilers when a user first runs that language. [Desktop setup and download sizes](../apps/desktop/README.md#enable-code-execution)
+
+| Option | Decision for Workbench | Reason |
+| --- | --- | --- |
+| Local Docker | Keep this option for desktop users who want Piston. | Workbench binds the service to the loopback address. Users can run installed languages offline. The pinned image requires a Linux x86-64 Docker engine and cgroup v2. [Desktop configuration](../compose.desktop.yml) · [Piston requirements](https://github.com/engineer-man/piston#all-in-one) |
+| Amazon EC2 | For a hosted pilot, use a dedicated private Linux x86-64 instance. | EC2 supports the privileged container that this Piston image requires. That container has elevated access to its host. Keep the coach, account database, and application credentials on separate hosts. [AWS container security](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-tasks-containers.html) |
+| AWS Lambda | Use a function to accept an authorized submission or return its status. Send the execution job to an isolated worker. | Lambda images use a read-only root filesystem and a least-privileged default user. The current Piston image requires a privileged Docker container and a writable runtime volume. [Lambda image requirements](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-reqs) · [Piston container setup](https://github.com/engineer-man/piston#just-piston-no-cli) |
+| AWS Fargate | Choose a different execution environment for this Piston image. | Fargate does not support privileged containers. [AWS container security](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/security-tasks-containers.html) |
+
+A hosted pilot would need a separate submission endpoint. The desktop would ask before it sends source code to that endpoint.
+The endpoint would authenticate the user, enforce a quota, and put the job in a queue.
+A private worker would run the tests with time and memory limits. Only the submission service would return the result to its owner.
+If the worker stopped, the service would report an incomplete run and preserve the last complete score.
+
+The local option avoids a cloud instance charge. For a hosted pilot, measure queue delay, execution time, concurrent jobs, and idle instance hours.
+These measurements determine the worker count and the expected cost per submission.
+
 ## Required repository changes for a Python host
 
 The [Python entry point](../server/main.py) already serves stateless Streamable HTTP with JSON responses at `/mcp`.

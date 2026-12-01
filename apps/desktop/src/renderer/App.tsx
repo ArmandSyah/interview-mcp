@@ -43,7 +43,7 @@ import { matchesQuestionSearch, QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
-import { parseTestReport } from '../shared/test-report';
+import { IncompleteTestRunError, parseTestReport } from '../shared/test-report';
 import type { DesignDraft, DesignLibrary } from '../shared/design';
 
 function cleanError(error: unknown): string {
@@ -82,7 +82,7 @@ function Workbench() {
   const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const queueOpener = useRef<HTMLElement | null>(null);
   const [approval, setApproval] = useState<Approval | null>(null);
@@ -315,24 +315,28 @@ function Workbench() {
     chatEnd.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chat.at(-1)?.text, chat.length]);
 
-  async function action(operation: () => Promise<unknown>) {
+  async function action(operation: () => Promise<unknown>, options?: { pauseDrafts: boolean }) {
     if (snapshotRef.current?.busy) return false;
     try {
       return await actions.run(async () => {
         setError('');
         await flush();
         await operation();
-      });
+      }, options);
     } catch (error) {
       setError(cleanError(error));
       return false;
     }
   }
-  const run = () =>
+  const offline = snapshot?.settings.offlineMode === true;
+  const canRunLanguage = !offline || activeLanguage === 'python';
+  const run = () => {
+    if (!canRunLanguage) return;
     void action(async () => {
       setBottomTab('tests');
       await window.interview.runTests(false);
     });
+  };
   function edit(code: string) {
     if (draftsFrozen()) return;
     const id = snapshotRef.current?.activeProblemId;
@@ -359,7 +363,7 @@ function Workbench() {
   async function send(event?: React.FormEvent, suggestion?: string) {
     event?.preventDefault();
     const text = suggestion ?? message;
-    if (!text.trim() || snapshot?.busy) return;
+    if (!text.trim() || snapshot?.busy || offline) return;
     await action(async () => {
       if (suggestion === undefined) setMessage((current) => (current === text ? '' : current));
       try {
@@ -445,7 +449,15 @@ function Workbench() {
       </>
     );
   const connected = snapshot.connection === 'connected';
-  const localEngine = snapshot.settings.connection === 'local';
+  const localEngine = offline || snapshot.settings.connection === 'local';
+  const busy = actions.busy || snapshot.busy;
+  const switchConnection = () =>
+    void action(() => window.interview.setOfflineMode(!offline), { pauseDrafts: true });
+  const connectionControl = (
+    <button className="secondary small" disabled={busy} onClick={switchConnection}>
+      {offline ? 'Return to previous connection' : 'Practice offline'}
+    </button>
+  );
   const startingEngine = snapshot.connection === 'connecting';
   const engineMessage = startingEngine
     ? localEngine
@@ -454,7 +466,6 @@ function Workbench() {
     : localEngine
       ? 'The app could not start the built-in interview server.'
       : 'The remote practice server is unavailable.';
-  const busy = actions.busy || snapshot.busy;
   const filtered = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
@@ -469,6 +480,9 @@ function Workbench() {
     });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
   const currentError = error || snapshot.error;
+  const needsLocalRunner =
+    currentError?.includes('Code runner unavailable.') &&
+    (snapshot.settings.connection === 'local' || currentError.includes('Piston on this device'));
   const openQueue = () => {
     queueOpener.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -499,6 +513,7 @@ function Workbench() {
           setMessage={setDesignMessage}
           switchMode={() => void action(() => window.interview.setMode('coding'))}
           openQueue={openQueue}
+          connectionControl={connectionControl}
           clearError={() => setError('')}
         />
         {queueDialog}
@@ -531,6 +546,7 @@ function Workbench() {
           >
             System design
           </button>
+          {connectionControl}
         </div>
         <button
           className="icon-button"
@@ -541,7 +557,7 @@ function Workbench() {
           <Settings2 size={18} />
         </button>
       </header>
-      <div className="workbench">
+      <div className="workbench" inert={draftsFrozen()}>
         <nav className="activity-bar" aria-label="Workspace views">
           <button
             className={sidebar === 'problems' ? 'selected' : ''}
@@ -788,7 +804,12 @@ function Workbench() {
                   >
                     <Lightbulb size={13} /> Hint
                   </button>
-                  <button className="secondary small" onClick={run} disabled={busy || !connected}>
+                  <button
+                    className="secondary small"
+                    onClick={run}
+                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
+                    disabled={busy || !connected || !canRunLanguage}
+                  >
                     <Play size={13} /> Run tests
                   </button>
                   <button
@@ -799,12 +820,19 @@ function Workbench() {
                         await window.interview.runTests(true);
                       })
                     }
-                    disabled={busy || !connected}
+                    aria-describedby={!canRunLanguage ? 'offline-runner-note' : undefined}
+                    disabled={busy || !connected || !canRunLanguage}
                   >
                     <Check size={13} /> Submit
                   </button>
                 </div>
               </div>
+              {!canRunLanguage && (
+                <p className="offline-runner-note" id="offline-runner-note">
+                  This download runs Python tests offline. You can edit and save{' '}
+                  {languages[activeLanguage][0]} here.
+                </p>
+              )}
               <div className="editor-area">
                 {tab === 'solution' ? (
                   <CodeEditor
@@ -843,7 +871,7 @@ function Workbench() {
               ) : (
                 <>
                   <p role="status">{engineMessage}</p>
-                  {!startingEngine && (
+                  {!startingEngine && !offline && (
                     <button className="primary" onClick={() => setSettingsOpen(true)}>
                       Open connection settings
                     </button>
@@ -865,7 +893,7 @@ function Workbench() {
                 onClick={() => setBottomTab('tests')}
               >
                 <Terminal size={13} /> TEST RESULTS
-                {activeResult && (
+                {activeResult && activeResult !== 'unavailable' && (
                   <span className={activeResult.all_passed ? 'result-pill success' : 'result-pill'}>
                     {activeResult.tests_passed}/{activeResult.tests_total}
                   </span>
@@ -888,6 +916,7 @@ function Workbench() {
                   busy={busy}
                   discussFailure={
                     connected &&
+                    !offline &&
                     (snapshot.settings.provider === 'ollama' ||
                       (snapshot.settings.provider === 'anthropic' && snapshot.settings.hasApiKey))
                       ? () => void send(undefined, DISCUSS_FAILED_CASE)
@@ -910,20 +939,22 @@ function Workbench() {
               <Sparkles size={17} />
               <h2>Interview coach</h2>
             </div>
-            <button
-              type="button"
-              className="secondary small"
-              title="Examine the captured draft. Scores are model estimates."
-              disabled={
-                busy ||
-                !active ||
-                snapshot.connection !== 'connected' ||
-                snapshot.settings.provider === 'disabled'
-              }
-              onClick={() => void action(() => window.interview.grade())}
-            >
-              AI review
-            </button>
+            {!offline && (
+              <button
+                type="button"
+                className="secondary small"
+                title="Examine the captured draft. Scores are model estimates."
+                disabled={
+                  busy ||
+                  !active ||
+                  snapshot.connection !== 'connected' ||
+                  snapshot.settings.provider === 'disabled'
+                }
+                onClick={() => void action(() => window.interview.grade())}
+              >
+                AI review
+              </button>
+            )}
             <button
               className="icon-button"
               aria-label="Clear conversation"
@@ -935,18 +966,33 @@ function Workbench() {
           </header>
           <div className="coach-mode">
             <span
-              className={`status-dot ${snapshot.settings.provider === 'disabled' ? '' : 'online'}`}
+              className={`status-dot ${offline || snapshot.settings.provider === 'disabled' ? '' : 'online'}`}
             />
             <span>
-              {snapshot.settings.provider === 'disabled'
-                ? 'CURATED HINTS · NO MODEL CONNECTED'
-                : snapshot.settings.provider === 'ollama'
-                  ? 'LOCAL OLLAMA · YOUR MACHINE'
-                  : 'CLAUDE · YOUR API KEY'}
+              {offline
+                ? 'BUILT-IN HINTS'
+                : snapshot.settings.provider === 'disabled'
+                  ? 'CURATED HINTS · NO MODEL CONNECTED'
+                  : snapshot.settings.provider === 'ollama'
+                    ? 'LOCAL OLLAMA · YOUR MACHINE'
+                    : 'CLAUDE · YOUR API KEY'}
             </span>
           </div>
           <div className="chat-history">
-            {!chat.length && (
+            {offline && (
+              <div className="coach-welcome">
+                <h3>Offline practice</h3>
+                <p>
+                  Run Python tests on this computer. You can edit other languages here and test them
+                  after you reconnect.
+                </p>
+                <p>
+                  Use Hint for a clue from the question author. System design includes diagrams,
+                  notes, and review checkpoints.
+                </p>
+              </div>
+            )}
+            {!offline && !chat.length && (
               <div className="coach-welcome">
                 <h3>
                   {snapshot.settings.provider === 'disabled'
@@ -985,7 +1031,7 @@ function Workbench() {
                 )}
               </div>
             )}
-            {active && (
+            {!offline && active && (
               <ProviderChat
                 questionId={active.attemptId}
                 context={{
@@ -1009,77 +1055,91 @@ function Workbench() {
             )}
             <div ref={chatEnd} />
           </div>
-          <div className="chat-composer">
-            <div className="context-chip">
-              <FileCode2 size={12} />
-              <span>{active ? `${file} attached to this turn` : 'Problem catalog available'}</span>
-              <ShieldCheck size={11} />
-            </div>
-            <form onSubmit={(event) => void send(event)}>
-              <textarea
-                aria-label="Message the coach"
-                placeholder={
-                  snapshot.settings.provider === 'disabled'
-                    ? 'Connect a model in settings to chat…'
-                    : 'What are you thinking?'
-                }
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                maxLength={8000}
-                disabled={snapshot.settings.provider === 'disabled'}
-                onKeyDown={(event) => {
-                  if (
-                    event.key === 'Enter' &&
-                    !event.shiftKey &&
-                    !event.nativeEvent.isComposing &&
-                    !event.defaultPrevented
-                  ) {
-                    event.preventDefault();
-                    void send();
-                  }
-                }}
-              />
-              <div className="composer-footer">
-                <span>Small hints. Your implementation.</span>
-                {snapshot.chatId ? (
-                  <button
-                    type="button"
-                    className="send-button stop"
-                    aria-label="Stop coach"
-                    disabled={chatStop.stopping || actions.closing}
-                    onClick={() => void chatStop.stop()}
-                  >
-                    <Square size={13} fill="currentColor" />
-                  </button>
-                ) : (
-                  <button
-                    className="send-button"
-                    aria-label="Send message"
-                    disabled={
-                      busy ||
-                      !message.trim() ||
-                      snapshot.settings.provider === 'disabled' ||
-                      !connected
-                    }
-                  >
-                    <Send size={14} />
-                  </button>
-                )}
+          {!offline && (
+            <div className="chat-composer">
+              <div className="context-chip">
+                <FileCode2 size={12} />
+                <span>
+                  {active ? `${file} attached to this turn` : 'Problem catalog available'}
+                </span>
+                <ShieldCheck size={11} />
               </div>
-            </form>
-          </div>
+              <form onSubmit={(event) => void send(event)}>
+                <textarea
+                  aria-label="Message the coach"
+                  placeholder={
+                    snapshot.settings.provider === 'disabled'
+                      ? 'Connect a model in settings to chat…'
+                      : 'What are you thinking?'
+                  }
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  maxLength={8000}
+                  disabled={snapshot.settings.provider === 'disabled'}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'Enter' &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing &&
+                      !event.defaultPrevented
+                    ) {
+                      event.preventDefault();
+                      void send();
+                    }
+                  }}
+                />
+                <div className="composer-footer">
+                  <span>Small hints. Your implementation.</span>
+                  {snapshot.chatId ? (
+                    <button
+                      type="button"
+                      className="send-button stop"
+                      aria-label="Stop coach"
+                      disabled={chatStop.stopping || actions.closing}
+                      onClick={() => void chatStop.stop()}
+                    >
+                      <Square size={13} fill="currentColor" />
+                    </button>
+                  ) : (
+                    <button
+                      className="send-button"
+                      aria-label="Send message"
+                      disabled={
+                        busy ||
+                        !message.trim() ||
+                        snapshot.settings.provider === 'disabled' ||
+                        !connected
+                      }
+                    >
+                      <Send size={14} />
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+          )}
         </aside>
       </div>
       {currentError && (
         <div className="error-bar" role="alert">
           <span>{currentError}</span>
-          <button
-            className="secondary small"
-            onClick={() => void action(() => window.interview.reconnect())}
-            disabled={busy}
-          >
-            Reconnect
-          </button>
+          {(!offline || !connected) && (
+            <button
+              className="secondary small"
+              onClick={() =>
+                !offline && needsLocalRunner
+                  ? setSettingsOpen('runner')
+                  : void action(() => window.interview.reconnect())
+              }
+              disabled={busy}
+            >
+              {offline
+                ? 'Retry local server'
+                : needsLocalRunner
+                  ? 'Set up code runner'
+                  : 'Reconnect'}
+            </button>
+          )}
           <button
             className="icon-button"
             aria-label="Dismiss error"
@@ -1094,13 +1154,15 @@ function Workbench() {
       )}
       <footer className="statusbar">
         <div>
-          {connected ? <Wifi size={12} /> : <WifiOff size={12} />}
+          {connected && !offline ? <Wifi size={12} /> : <WifiOff size={12} />}
           <span>
-            {snapshot.connection === 'connecting'
-              ? 'Connecting MCP…'
-              : connected
-                ? `MCP connected · ${snapshot.problems.length} problems`
-                : 'MCP disconnected'}
+            {offline
+              ? 'Practicing offline'
+              : snapshot.connection === 'connecting'
+                ? 'Connecting MCP…'
+                : connected
+                  ? `MCP connected · ${snapshot.problems.length} problems`
+                  : 'MCP disconnected'}
           </span>
         </div>
         <div>
@@ -1136,6 +1198,7 @@ function Workbench() {
       {settingsOpen && (
         <SettingsDialog
           settings={snapshot.settings}
+          focusRunner={settingsOpen === 'runner'}
           beforeAction={flush}
           onClose={() => setSettingsOpen(false)}
           onSave={async (settings) => {
@@ -1215,6 +1278,12 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
           </span>
         ))}
       </div>
+      {session.examplesUpdated && (
+        <p>
+          The worked examples have changed. Use <strong>Run tests</strong> to check your saved
+          solution against all grading cases.
+        </p>
+      )}
       <Markdown text={session.description} />
       {figure && image && (
         <figure className="question-figure">
@@ -1230,8 +1299,8 @@ function savedTestReport(session?: PracticeSession) {
   if (session?.result == null) return null;
   try {
     return parseTestReport(session.result, session.attemptId, session.problem.id);
-  } catch {
-    return null;
+  } catch (error) {
+    return error instanceof IncompleteTestRunError ? 'unavailable' : null;
   }
 }
 
@@ -1245,6 +1314,10 @@ function TestResults({
   discussFailure?: () => void;
 }) {
   const result = savedTestReport(session);
+  if (result === 'unavailable')
+    return (
+      <p role="status">Piston could not finish the saved test run. Run tests again for a score.</p>
+    );
   if (session?.result != null && !result)
     return <p role="alert">Cannot display the saved test report. Run tests again.</p>;
   if (!result)

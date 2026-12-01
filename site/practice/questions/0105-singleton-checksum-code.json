@@ -1,6 +1,6 @@
 {
   "id": "0105-singleton-checksum-code",
-  "title": "Singleton Checksum Code",
+  "title": "Find the Only Checksum Code That Occurs Once",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -9,7 +9,7 @@
     "modular-frequency",
     "constant-space"
   ],
-  "description": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times. Return the code that occurs once. It can be zero or the only entry in the list. Use constant extra space.",
+  "description": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times.\n\nReturn the code that occurs once. It can be zero or the only entry in the list. Use only a constant amount of extra memory.",
   "constraints": [
     "1 <= len(codes) <= 300000",
     "0 <= codes[i] < 2^31",
@@ -21,6 +21,11 @@
       "input": "codes=[14, 8, 3, 14, 3, 8, 8, 14, 3, 21]",
       "output": "21",
       "explanation": "The codes 3, 8, and 14 each occur three times. Only 21 occurs once."
+    },
+    {
+      "input": "codes=[7]",
+      "output": "7",
+      "explanation": "The single code occurs once, so it is the answer."
     }
   ],
   "entrypoint": "single_checksum_code",
@@ -58,28 +63,36 @@
         ]
       ],
       "expected": 21
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": 7
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = single_checksum_code(std::vector<long long>{14, 8, 3, 14, 3, 8, 8, 14, 3, 21});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = single_checksum_code(std::vector<long long>{14, 8, 3, 14, 3, 8, 8, 14, 3, 21});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = single_checksum_code(std::vector<long long>{7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := single_checksum_code([]int{14, 8, 3, 14, 3, 8, 8, 14, 3, 21})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := single_checksum_code([]int{14, 8, 3, 14, 3, 8, 8, 14, 3, 21})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := single_checksum_code([]int{7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.single_checksum_code(new long[]{7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.single_checksum_code(new long[]{14L, 8L, 3L, 14L, 3L, 8L, 8L, 14L, 3L, 21L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.single_checksum_code(new long[]{7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = single_checksum_code(vec![14, 8, 3, 14, 3, 8, 8, 14, 3, 21]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = single_checksum_code(vec![14, 8, 3, 14, 3, 8, 8, 14, 3, 21]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = single_checksum_code(vec![7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

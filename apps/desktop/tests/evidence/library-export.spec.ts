@@ -52,7 +52,7 @@ test('reusable library items, design exports, restart, and library reset', async
           async () => {
             await page.getByRole('button', { name: 'System design', exact: true }).click();
             await page
-              .getByRole('button', { name: /Link Alias Service/ })
+              .getByRole('button', { name: /Design a URL Shortener/ })
               .first()
               .click();
             await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
@@ -242,7 +242,7 @@ test('reusable library items, design exports, restart, and library reset', async
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     await recordJourney(

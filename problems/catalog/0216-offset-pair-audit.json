@@ -94,7 +94,7 @@
   "id": "0216-offset-pair-audit",
   "fallback_hints": [
     "Try moving the index terms to the same side of the compatibility equation.",
-    "Equal normalized offsets are the state that makes two positions compatible.",
+    "For an aligned pair, compare the reading minus its index at each position.",
     "Track how many times each normalized offset has already appeared, then add that count to the answer."
   ],
   "tags": [
@@ -107,7 +107,7 @@
     "How would the method change if readings arrived as an endless stream?",
     "What overflow risk exists in languages with fixed-width integers?"
   ],
-  "title": "Offset Pair Audit",
+  "title": "Count Pairs with Equal Reading and Index Differences",
   "starter_code": {
     "python": "def count_offset_pairs(readings: list[int]) -> int:\n    'count_offset_pairs([4, 5, 7, 8, 9]) returns 4.'\n    pass\n"
   },
@@ -116,6 +116,11 @@
       "input": "readings=[4, 5, 7, 8, 9]",
       "output": "4",
       "explanation": "The adjacent pairs at indices (0, 1), (2, 3), and (3, 4) qualify. Pair (2, 4) also qualifies because both differences equal 2."
+    },
+    {
+      "input": "readings=[3, 4, 5, 6]",
+      "output": "6",
+      "explanation": "Each reading increases by 1 at each index. All six pairs have equal reading and index differences."
     }
   ],
   "pattern_tags": [
@@ -137,5 +142,5 @@
       "description": "Checks every ordered index pair directly and repeats the same algebraic work."
     }
   ],
-  "description_md": "The list `readings` gives one integer reading per stream position. Positions `i < j` align when `readings[j] - readings[i] == j - i`. For example, adjacent positions align if the second reading exceeds the first by one.\n\nReturn the number of aligned index pairs. Each pair counts once. If fewer than two readings exist, return `0`."
+  "description_md": "`readings` lists one integer reading per stream position. Positions `i < j` align when `readings[j] - readings[i] == j - i`. For example, adjacent positions align if the second reading exceeds the first by one.\n\nReturn the number of aligned index pairs. Each pair counts once. If fewer than two readings exist, return `0`."
 }

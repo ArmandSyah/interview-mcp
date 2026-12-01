@@ -108,7 +108,7 @@
     "What if each run had a different maximum allowed page width?",
     "How would you optimize feasibility checks if many different page budgets were queried against the same runs?"
   ],
-  "title": "Digest Page Width",
+  "title": "Smallest Page Width That Fits the Page Limit",
   "starter_code": {
     "python": "def minimum_digest_page_width(run_lengths: list[int], max_pages: int) -> int:\n    'minimum_digest_page_width([9, 4, 7], 8) returns 3.'\n    pass\n"
   },
@@ -117,6 +117,11 @@
       "input": "run_lengths=[9, 4, 7], max_pages=8",
       "output": "3",
       "explanation": "Width 2 uses 5 + 2 + 4 pages, which exceeds the budget. Width 3 uses 3 + 2 + 3 pages, so it is the smallest feasible width."
+    },
+    {
+      "input": "run_lengths=[5, 5, 5], max_pages=2",
+      "output": "-1",
+      "explanation": "Each of the three entries needs at least one page. A limit of two pages is impossible at any width."
     }
   ],
   "pattern_tags": [
@@ -143,5 +148,5 @@
       "description": "Averages ignore ceiling effects and the longest run boundary."
     }
   ],
-  "description_md": "Each positive value in `run_lengths` counts consecutive incidents with the same code. Each run uses its own pages. At width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width."
+  "description_md": "Each value in `run_lengths` is positive. It tells you how many consecutive incidents share one code. Each run uses its own pages.\n\nAt width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width."
 }

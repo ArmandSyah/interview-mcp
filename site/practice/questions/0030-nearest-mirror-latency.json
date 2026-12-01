@@ -1,6 +1,6 @@
 {
   "id": "0030-nearest-mirror-latency",
-  "title": "Nearest Mirror Latency",
+  "title": "Shortest Travel Time to Any Mirror",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "weighted-graph",
     "priority-queue"
   ],
-  "description": "Services have labels from 0 through `n - 1`. Each entry `[a, b, latency]` in `links` connects services `a` and `b` in both directions. A route's total latency is the sum of its link latencies. The labels in `mirrors` identify services that host mirrors.\n\nFor each label in `queries`, find the smallest total latency from that service to any mirror. Return these values in query order. Use 0 for a service that hosts a mirror. Use -1 when no mirror is reachable, including when `mirrors` is empty.",
+  "description": "A request can travel between `n` services to reach a mirror. The services are numbered from 0 through `n - 1`. Each entry `[a, b, latency]` in `links` connects services `a` and `b` in both directions.\n\nA route's total latency is the sum of its link latencies. The labels in `mirrors` identify services that host mirrors.\n\nFor each label in `queries`, find the smallest total latency from that service to any mirror.\n\nReturn these values in query order. Use 0 for a service that hosts a mirror. Use -1 when no mirror is reachable, including when `mirrors` is empty.",
   "constraints": [
     "1 <= n <= 100000",
     "0 <= len(links) <= 200000",
@@ -22,6 +22,11 @@
       "input": "n=5, links=[[0,1,4],[1,2,3],[2,3,2],[0,4,10]], mirrors=[0], queries=[0,2,3,4]",
       "output": "[0, 7, 9, 10]",
       "explanation": "With service 0 as the only mirror, shortest latencies to services 2, 3, and 4 are 7, 9, and 10."
+    },
+    {
+      "input": "n=3, links=[[0, 1, 0], [1, 2, 5]], mirrors=[1], queries=[0, 2]",
+      "output": "[0, 5]",
+      "explanation": "The link from 0 to the mirror costs zero. From 2 the trip costs 5."
     }
   ],
   "entrypoint": "nearest_mirror_latencies",
@@ -96,28 +101,56 @@
         9,
         10
       ]
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            5
+          ]
+        ],
+        [
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": [
+        0,
+        5
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = nearest_mirror_latencies(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 4}, std::vector<long long>{1, 2, 3}, std::vector<long long>{2, 3, 2}, std::vector<long long>{0, 4, 10}}, std::vector<long long>{0}, std::vector<long long>{0, 2, 3, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = nearest_mirror_latencies(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 4}, std::vector<long long>{1, 2, 3}, std::vector<long long>{2, 3, 2}, std::vector<long long>{0, 4, 10}}, std::vector<long long>{0}, std::vector<long long>{0, 2, 3, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = nearest_mirror_latencies(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 0}, std::vector<long long>{1, 2, 5}}, std::vector<long long>{1}, std::vector<long long>{0, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := nearest_mirror_latencies(5, [][]int{[]int{0, 1, 4}, []int{1, 2, 3}, []int{2, 3, 2}, []int{0, 4, 10}}, []int{0}, []int{0, 2, 3, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := nearest_mirror_latencies(5, [][]int{[]int{0, 1, 4}, []int{1, 2, 3}, []int{2, 3, 2}, []int{0, 4, 10}}, []int{0}, []int{0, 2, 3, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := nearest_mirror_latencies(3, [][]int{[]int{0, 1, 0}, []int{1, 2, 5}}, []int{1}, []int{0, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.nearest_mirror_latencies(3L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 5L}}, new long[]{1L}, new long[]{0L, 2L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.nearest_mirror_latencies(5L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 3L}, new long[]{2L, 3L, 2L}, new long[]{0L, 4L, 10L}}, new long[]{0L}, new long[]{0L, 2L, 3L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.nearest_mirror_latencies(3L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 5L}}, new long[]{1L}, new long[]{0L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = nearest_mirror_latencies(5, vec![vec![0, 1, 4], vec![1, 2, 3], vec![2, 3, 2], vec![0, 4, 10]], vec![0], vec![0, 2, 3, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = nearest_mirror_latencies(5, vec![vec![0, 1, 4], vec![1, 2, 3], vec![2, 3, 2], vec![0, 4, 10]], vec![0], vec![0, 2, 3, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = nearest_mirror_latencies(3, vec![vec![0, 1, 0], vec![1, 2, 5]], vec![1], vec![0, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

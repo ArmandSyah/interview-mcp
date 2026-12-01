@@ -1,6 +1,6 @@
 {
   "id": "0358-strict-interval-containers",
-  "title": "Strict Interval Container Counts",
+  "title": "Count the Intervals That Strictly Contain Each Interval",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,7 +10,7 @@
     "coordinate-compression",
     "offline-counting"
   ],
-  "description": "Each pair `[start, end]` in `intervals` covers positions from `start` up to, but excluding, `end`. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints. Return one count per input interval, in input order. Count the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval.",
+  "description": "An interval `[start, end]` in `intervals` includes its start position. It stops just before its end position. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints.\n\nReturn one count per input interval, in input order.\n\nCount the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval.",
   "constraints": [
     "1 <= intervals.length <= 200000",
     "Each interval has exactly two integer endpoints with -10^9 <= start < end <= 10^9",
@@ -22,6 +22,11 @@
       "input": "intervals=[[1, 10], [2, 5], [3, 4]]",
       "output": "[0, 1, 2]",
       "explanation": "The middle interval is inside the first, and the last interval is inside both earlier intervals."
+    },
+    {
+      "input": "intervals=[[1, 5], [1, 5], [2, 4]]",
+      "output": "[0, 0, 2]",
+      "explanation": "Neither copy of [1, 5] strictly contains the other. Both strictly contain [2, 4], giving it a count of two."
     }
   ],
   "entrypoint": "strict_interval_container_counts",
@@ -65,32 +70,55 @@
         1,
         2
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        2
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = strict_interval_container_counts(std::vector<std::vector<long long>>{std::vector<long long>{1, 10}, std::vector<long long>{2, 5}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = strict_interval_container_counts(std::vector<std::vector<long long>>{std::vector<long long>{1, 10}, std::vector<long long>{2, 5}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = strict_interval_container_counts(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{1, 5}, std::vector<long long>{2, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := strict_interval_container_counts([][]int{[]int{1, 10}, []int{2, 5}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := strict_interval_container_counts([][]int{[]int{1, 10}, []int{2, 5}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := strict_interval_container_counts([][]int{[]int{1, 5}, []int{1, 5}, []int{2, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 10L}, new long[]{2L, 5L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 10L}, new long[]{2L, 5L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 5L}, new long[]{1L, 5L}, new long[]{2L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 10L}, new long[]{2L, 5L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 10L}, new long[]{2L, 5L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.strict_interval_container_counts(new long[][]{new long[]{1L, 5L}, new long[]{1L, 5L}, new long[]{2L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = strict_interval_container_counts(vec![vec![1, 10], vec![2, 5], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = strict_interval_container_counts(vec![vec![1, 10], vec![2, 5], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = strict_interval_container_counts(vec![vec![1, 5], vec![1, 5], vec![2, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Order intervals so the start-coordinate part of containment is already guaranteed by earlier positions.",
+    "If you sort intervals by their start, which earlier intervals could contain the current one?",
     "After sorting by ascending start and descending end, the remaining question is how many earlier ends are at least the current end.",
     "Query identical intervals before inserting any member of their group so duplicates never count one another."
   ],

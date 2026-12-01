@@ -1,6 +1,6 @@
 {
   "id": "0071-snapshot-stack-totals",
-  "title": "Snapshot Stack Totals",
+  "title": "Stack Totals After Save and Restore",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -8,7 +8,7 @@
     "checkpoint-stack",
     "persistent-stack-state"
   ],
-  "description": "An empty stack holds integer weights. Process the strings in `operations` in order. `push x` puts weight `x` on top. `pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot. Earlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`.",
+  "description": "Start with an empty stack. Each value you push is an integer weight.\n\nProcess the strings in `operations` in order. `push x` puts weight `x` on top.\n\n`pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot.\n\nEarlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`.",
   "constraints": [
     "0 <= len(operations) <= 100000",
     "The allowed operations are push x, pop, snapshot, and restore.",
@@ -21,6 +21,11 @@
       "input": "operations=[\"push 5\",\"push -2\",\"snapshot\",\"push 7\",\"pop\",\"push 4\",\"restore\",\"pop\"]",
       "output": "[5, 3, 3, 10, 3, 7, 3, 5]",
       "explanation": "The snapshot preserves the stack [5, -2]. Restoring later discards the pushed 4 and returns the total to 3."
+    },
+    {
+      "input": "operations=[\"snapshot\", \"push 8\", \"restore\"]",
+      "output": "[0, 8, 0]",
+      "explanation": "The snapshot saves the empty stack. Restoring it after pushing 8 returns the total to zero."
     }
   ],
   "entrypoint": "snapshot_stack_totals",
@@ -65,28 +70,42 @@
         3,
         5
       ]
+    },
+    {
+      "input": [
+        [
+          "snapshot",
+          "push 8",
+          "restore"
+        ]
+      ],
+      "expected": [
+        0,
+        8,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = snapshot_stack_totals(std::vector<std::string>{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = snapshot_stack_totals(std::vector<std::string>{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = snapshot_stack_totals(std::vector<std::string>{\"snapshot\", \"push 8\", \"restore\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := snapshot_stack_totals([]string{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := snapshot_stack_totals([]string{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := snapshot_stack_totals([]string{\"snapshot\", \"push 8\", \"restore\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.snapshot_stack_totals(new String[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.snapshot_stack_totals(new String[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.snapshot_stack_totals(new String[]{\"snapshot\", \"push 8\", \"restore\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.snapshot_stack_totals(new string[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.snapshot_stack_totals(new string[]{\"push 5\", \"push -2\", \"snapshot\", \"push 7\", \"pop\", \"push 4\", \"restore\", \"pop\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.snapshot_stack_totals(new string[]{\"snapshot\", \"push 8\", \"restore\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = snapshot_stack_totals(vec![String::from(\"push 5\"), String::from(\"push -2\"), String::from(\"snapshot\"), String::from(\"push 7\"), String::from(\"pop\"), String::from(\"push 4\"), String::from(\"restore\"), String::from(\"pop\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = snapshot_stack_totals(vec![String::from(\"push 5\"), String::from(\"push -2\"), String::from(\"snapshot\"), String::from(\"push 7\"), String::from(\"pop\"), String::from(\"push 4\"), String::from(\"restore\"), String::from(\"pop\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = snapshot_stack_totals(vec![String::from(\"snapshot\"), String::from(\"push 8\"), String::from(\"restore\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

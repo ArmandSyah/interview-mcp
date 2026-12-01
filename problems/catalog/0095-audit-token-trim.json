@@ -84,7 +84,7 @@
     "How would you return the index of a character to delete when one exists?",
     "How would Unicode normalization affect a production version of this check?"
   ],
-  "title": "Audit Token Trim",
+  "title": "Can a String Form a Palindrome With at Most One Deletion?",
   "starter_code": {
     "python": "def can_trim_to_palindrome(token: str) -> bool:\n    \"can_trim_to_palindrome('levelx') returns True.\"\n    pass\n"
   },
@@ -93,6 +93,11 @@
       "input": "token='levelx'",
       "output": "True",
       "explanation": "Deleting the final x leaves level, which reads the same in either direction."
+    },
+    {
+      "input": "token=\"deeee\"",
+      "output": "true",
+      "explanation": "Remove the leading d. The four remaining letters are all e, so the result reads the same in both directions."
     }
   ],
   "pattern_tags": [
@@ -119,5 +124,5 @@
       "description": "A near-palindrome depends on positions, not just whether characters can be rearranged."
     }
   ],
-  "description_md": "A palindrome reads the same forward and backward. The string `token` contains lowercase English letters. Return `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes."
+  "description_md": "To check for a palindrome, compare the characters in forward order with the characters in reverse order. They must match. The string `token` contains lowercase English letters.\n\nReturn `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes."
 }

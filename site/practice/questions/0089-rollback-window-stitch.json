@@ -1,6 +1,6 @@
 {
   "id": "0089-rollback-window-stitch",
-  "title": "Rollback Window Stitch",
+  "title": "Insert and Merge a Rollback Window",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,7 +9,7 @@
     "merge-overlaps",
     "linear-scan"
   ],
-  "description": "Each pair `[start, end]` in `windows` describes a rollback window that includes its start and excludes its end. The windows are sorted by start. Existing windows have gaps between them. The pair `new_window` describes a window to add.\n\nReturn the sorted list of windows after the addition. Merge overlapping windows and windows that share an endpoint. A new window can connect several existing windows. If the original list is empty, return a list containing only `new_window`.",
+  "description": "A rollback window `[start, end]` in `windows` starts at `start` and stops just before `end`.\n\nThe windows are sorted by start. Existing windows have gaps between them. The pair `new_window` describes a window to add.\n\nReturn the sorted list of windows after the addition. Merge overlapping windows and windows that share an endpoint. A new window can connect several existing windows.\n\nIf the original list is empty, return a list containing only `new_window`.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window and new_window has the form [start, end] with start < end.",
@@ -25,7 +25,12 @@
     {
       "input": "windows=[[1,2],[5,7]], new_window=[2,5]",
       "output": "[[1,7]]",
-      "explanation": "The new window touches both existing windows, so all three stitch into one continuous window."
+      "explanation": "The new window touches both existing windows. All three merge into [1, 7]."
+    },
+    {
+      "input": "windows=[[1, 4]], new_window=[5, 6]",
+      "output": "[[1, 4], [5, 6]]",
+      "explanation": "The first window ends at 4 and the new window starts at 5. They share no point."
     }
   ],
   "entrypoint": "stitch_rollback_window",
@@ -106,34 +111,58 @@
           7
         ]
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ]
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = stitch_rollback_window(std::vector<std::vector<long long>>{std::vector<long long>{-4, 0}, std::vector<long long>{3, 6}, std::vector<long long>{8, 11}}, std::vector<long long>{-1, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = stitch_rollback_window(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{5, 7}}, std::vector<long long>{2, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = stitch_rollback_window(std::vector<std::vector<long long>>{std::vector<long long>{-4, 0}, std::vector<long long>{3, 6}, std::vector<long long>{8, 11}}, std::vector<long long>{-1, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = stitch_rollback_window(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{5, 7}}, std::vector<long long>{2, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = stitch_rollback_window(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}}, std::vector<long long>{5, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := stitch_rollback_window([][]int{[]int{-4, 0}, []int{3, 6}, []int{8, 11}}, []int{-1, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := stitch_rollback_window([][]int{[]int{1, 2}, []int{5, 7}}, []int{2, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := stitch_rollback_window([][]int{[]int{-4, 0}, []int{3, 6}, []int{8, 11}}, []int{-1, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := stitch_rollback_window([][]int{[]int{1, 2}, []int{5, 7}}, []int{2, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := stitch_rollback_window([][]int{[]int{1, 4}}, []int{5, 6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.stitch_rollback_window(new long[][]{new long[]{-4L, 0L}, new long[]{3L, 6L}, new long[]{8L, 11L}}, new long[]{-1L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.stitch_rollback_window(new long[][]{new long[]{1L, 2L}, new long[]{5L, 7L}}, new long[]{2L, 5L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.stitch_rollback_window(new long[][]{new long[]{-4L, 0L}, new long[]{3L, 6L}, new long[]{8L, 11L}}, new long[]{-1L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.stitch_rollback_window(new long[][]{new long[]{1L, 2L}, new long[]{5L, 7L}}, new long[]{2L, 5L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.stitch_rollback_window(new long[][]{new long[]{1L, 4L}}, new long[]{5L, 6L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.stitch_rollback_window(new long[][]{new long[]{-4L, 0L}, new long[]{3L, 6L}, new long[]{8L, 11L}}, new long[]{-1L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.stitch_rollback_window(new long[][]{new long[]{1L, 2L}, new long[]{5L, 7L}}, new long[]{2L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.stitch_rollback_window(new long[][]{new long[]{-4L, 0L}, new long[]{3L, 6L}, new long[]{8L, 11L}}, new long[]{-1L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.stitch_rollback_window(new long[][]{new long[]{1L, 2L}, new long[]{5L, 7L}}, new long[]{2L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.stitch_rollback_window(new long[][]{new long[]{1L, 4L}}, new long[]{5L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = stitch_rollback_window(vec![vec![-4, 0], vec![3, 6], vec![8, 11]], vec![-1, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = stitch_rollback_window(vec![vec![1, 2], vec![5, 7]], vec![2, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = stitch_rollback_window(vec![vec![-4, 0], vec![3, 6], vec![8, 11]], vec![-1, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = stitch_rollback_window(vec![vec![1, 2], vec![5, 7]], vec![2, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = stitch_rollback_window(vec![vec![1, 4]], vec![5, 6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "The existing list already has a useful order, so avoid sorting everything again.",
     "Separate the scan into windows before the new one, windows that merge with it, and windows after it.",
-    "Because touching windows should stitch, treat end equal to start as part of the merge phase."
+    "Merge two windows when one ends at the exact time the other starts."
   ],
   "followups": [
     "How would the logic change if touching windows should remain separate?",

@@ -118,7 +118,7 @@
     "Why can assigning a current ID later never improve a future assignment?",
     "What changes if both increments and decrements are allowed within the same bound?"
   ],
-  "title": "Bounded Unique ID Repair",
+  "title": "Fewest Increments to Make IDs Distinct",
   "starter_code": {
     "python": "def min_bounded_unique_id_increments(ids: list[int], max_id: int) -> int:\n    'min_bounded_unique_id_increments([1, 1, 2], 4) returns 2.'\n    pass\n"
   },
@@ -127,6 +127,11 @@
       "input": "ids=[1, 1, 2], max_id=4",
       "output": "2",
       "explanation": "Keep one 1, increment the other 1 to 2, and increment the original 2 to 3."
+    },
+    {
+      "input": "ids=[0, 0, 0], max_id=2",
+      "output": "3",
+      "explanation": "Leave one zero as it is. Raise the other two to 1 and 2, using three increments in total."
     }
   ],
   "pattern_tags": [
@@ -148,5 +153,5 @@
       "description": "Repeatedly probes occupied values and can perform far more work than the number of records."
     }
   ],
-  "description_md": "The list `ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`. Return the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`."
+  "description_md": "`ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`.\n\nReturn the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`."
 }

@@ -150,7 +150,7 @@
   ],
   "id": "0229-exception-budget-route",
   "fallback_hints": [
-    "The route position alone is not enough state because two paths can arrive with different exception budget remaining.",
+    "Two routes reach the same cell with equal risk. Which route has more choices if one has used fewer exceptions?",
     "Treat an exception cell as zero added risk plus one unit of budget consumption.",
     "At the finish, compare all reachable states that used no more than the budget."
   ],
@@ -164,7 +164,7 @@
     "What algorithm would you use if movement in all four directions were allowed?",
     "How would the solution change if exception cells had a penalty instead of zero risk?"
   ],
-  "title": "Exception Budget Route",
+  "title": "Lowest-Risk Grid Path with Limited Exceptions",
   "starter_code": {
     "python": "def min_exception_route_risk(risk_grid: list[list[int]], max_exceptions: int) -> int:\n    'min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.'\n    pass\n"
   },
@@ -173,6 +173,11 @@
       "input": "risk_grid=[[1, 2, 3], [4, -1, 1], [2, 1, 1]], max_exceptions=1",
       "output": "5",
       "explanation": "The best route uses the center exception cell and pays risks 1, 2, 1, and 1."
+    },
+    {
+      "input": "risk_grid=[[1, -1], [-1, 2]], max_exceptions=1",
+      "output": "3",
+      "explanation": "Either route crosses one exceptional cell. The ordinary cells contribute 1 and 2 for a total risk of 3."
     }
   ],
   "pattern_tags": [
@@ -195,5 +200,5 @@
       "description": "It loses the exception budget state and can reject routes that are actually valid."
     }
   ],
-  "description_md": "The rectangular `risk_grid` contains risk scores and exception cells. A nonnegative cell contributes its score. A cell with value `-1` contributes zero risk and uses one exception.\n\nMove from the top-left cell to the bottom-right cell using only right or down steps. Count every visited cell, including the start and finish, once. Return the lowest total risk of a route using at most `max_exceptions` exceptions. If the grid is empty or no route qualifies, return `-1`."
+  "description_md": "Each cell in the rectangular `risk_grid` either has an ordinary risk score or requires an exception. A nonnegative cell contributes its score. A cell with value `-1` contributes zero risk and uses one exception.\n\nMove from the top-left cell to the bottom-right cell using only right or down steps. Count every visited cell, including the start and finish, once.\n\nReturn the lowest total risk of a route using at most `max_exceptions` exceptions. If the grid is empty or no route qualifies, return `-1`."
 }

@@ -147,7 +147,7 @@
     "How would this change if prices arrive one at a time?",
     "What if the tie-breaker prioritized smallest first index instead?"
   ],
-  "title": "Budget Pair Order",
+  "title": "First Pair of Prices That Meets the Budget",
   "starter_code": {
     "python": "def budget_pair_order(prices: list[int], budget: int) -> list[int]:\n    'budget_pair_order([4, 4, 9, 3], 7) returns [0, 3].'\n    pass\n"
   },
@@ -161,6 +161,11 @@
       "input": "prices=[10], budget=20",
       "output": "[]",
       "explanation": "The list contains only one item. A pair requires two distinct indices."
+    },
+    {
+      "input": "prices=[14, 14], budget=28",
+      "output": "[0, 1]",
+      "explanation": "The two items have the same price but occupy different positions. Together they cost 28."
     }
   ],
   "pattern_tags": [
@@ -179,5 +184,5 @@
       "description": "Directly checks every pair and does not use complement lookup."
     }
   ],
-  "description_md": "Each entry in prices gives the price of one item. Use zero-based indices. Return [i, j] such that i < j and prices[i] + prices[j] equals budget. Choose the smallest possible j. If several pairs have that j, choose the smallest i. Return [] if no pair qualifies."
+  "description_md": "Find two different items in `prices` whose prices add up to `budget`. Return their zero-based indices as `[i, j]`, with the earlier item first.\n\nChoose the pair whose second item appears earliest. If two pairs have the same second item, choose the earlier first item. Return `[]` if no pair qualifies."
 }

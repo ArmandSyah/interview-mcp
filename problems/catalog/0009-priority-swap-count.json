@@ -92,7 +92,7 @@
     "How would you also output the swaps performed?",
     "What changes if there are three priority bands?"
   ],
-  "title": "Priority Swap Count",
+  "title": "Fewest Swaps to Move High Scores First",
   "starter_code": {
     "python": "def priority_swap_count(scores: list[int], threshold: int) -> int:\n    'priority_swap_count([2, 9, 1, 8, 3], 5) returns 1.'\n    pass\n"
   },
@@ -101,6 +101,11 @@
       "input": "scores=[2, 9, 1, 8, 3], threshold=5",
       "output": "1",
       "explanation": "Swap the scores 2 and 8. The resulting line [8, 9, 1, 2, 3] starts with both high scores."
+    },
+    {
+      "input": "scores=[1, 2, 3], threshold=5",
+      "output": "0",
+      "explanation": "Every score is below 5. There are no high scores to move."
     }
   ],
   "pattern_tags": [
@@ -120,5 +125,5 @@
       "description": "Builds a target arrangement even though two pointers can count fixes directly."
     }
   ],
-  "description_md": "The list `scores` gives the priority scores in line order. A score is high if it is at least `threshold`. One swap exchanges the scores at any two positions. Return the fewest swaps that put all high scores before all lower scores. The order within either group can change. If the line already satisfies the rule, return 0."
+  "description_md": "`scores` lists the priority scores in line order. A score is high if it is at least `threshold`. One swap exchanges the scores at any two positions.\n\nReturn the fewest swaps that put all high scores before all lower scores. The order within either group can change. If the line already satisfies the rule, return 0."
 }

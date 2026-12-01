@@ -1,6 +1,6 @@
 {
   "id": "0345-dual-schedule-alignments",
-  "title": "Dual Schedule Alignments",
+  "title": "Count Times When Two Repeating Schedules Coincide",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -10,7 +10,7 @@
     "gcd-feasibility",
     "bounded-progression-count"
   ],
-  "description": "Schedule A first fires at `offset_a` and repeats every `period_a` units. Schedule B first fires at `offset_b` and repeats every `period_b` units. Return the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`.",
+  "description": "Schedule A starts at time `offset_a`. After that, it occurs once every `period_a` time units. Schedule B first fires at `offset_b` and repeats every `period_b` units.\n\nReturn the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`.",
   "constraints": [
     "0 <= offset_a, offset_b, start, end <= 1000000000000000000",
     "1 <= period_a, period_b <= 1000000000000000000",
@@ -22,6 +22,11 @@
       "input": "offset_a=2, period_a=4, offset_b=4, period_b=6, start=0, end=30",
       "output": "2",
       "explanation": "Both schedules fire at times 10 and 22 inside the interval."
+    },
+    {
+      "input": "offset_a=0, period_a=3, offset_b=0, period_b=5, start=0, end=30",
+      "output": "3",
+      "explanation": "Both schedules occur at times 0, 15, and 30. The query includes both endpoints."
     }
   ],
   "entrypoint": "count_schedule_alignments",
@@ -81,33 +86,44 @@
         30
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        0,
+        3,
+        0,
+        5,
+        0,
+        30
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_schedule_alignments(2, 4, 4, 6, 0, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_schedule_alignments(2, 4, 4, 6, 0, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_schedule_alignments(0, 3, 0, 5, 0, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_schedule_alignments(2, 4, 4, 6, 0, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_schedule_alignments(2, 4, 4, 6, 0, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_schedule_alignments(0, 3, 0, 5, 0, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_schedule_alignments(0L, 3L, 0L, 5L, 0L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_schedule_alignments(0L, 3L, 0L, 5L, 0L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_schedule_alignments(2, 4, 4, 6, 0, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_schedule_alignments(2, 4, 4, 6, 0, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_schedule_alignments(0, 3, 0, 5, 0, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "First decide when two arithmetic progressions can share any integer value.",
-    "The offset difference must be compatible with the greatest common divisor of the periods.",
+    "What must divide the difference between the offsets? Consider the greatest common divisor of the two periods.",
     "Find one shared congruence solution, then count steps of the periods' least common multiple inside the valid bounds."
   ],
   "followups": [

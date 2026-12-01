@@ -83,11 +83,11 @@
     "greedy"
   ],
   "follow_up_questions": [
-    "How would the answer change if ties preferred the largest mask?",
+    "For a fixed base mask, can two different masks have the same XOR distance? Why?",
     "How would constraints change for 64-bit masks?",
     "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
   ],
-  "title": "Closest Active Mask",
+  "title": "Closest Mask with a Given Number of Set Bits",
   "starter_code": {
     "python": "def closest_active_mask(base_mask: int, required_active: int) -> int:\n    'closest_active_mask(10, 3) returns 11.'\n    pass\n"
   },
@@ -96,6 +96,11 @@
       "input": "base_mask=10, required_active=3",
       "output": "11",
       "explanation": "The base is 1010 in binary. Setting its lowest zero bit gives 1011. This mask has three one bits and differs by distance 1."
+    },
+    {
+      "input": "base_mask=0, required_active=3",
+      "output": "7",
+      "explanation": "The three lowest set bits give binary 111, or 7. This is the smallest possible mask with three set bits."
     }
   ],
   "pattern_tags": [
@@ -117,5 +122,5 @@
       "description": "Works only for tiny widths and ignores the significance ordering of bits."
     }
   ],
-  "description_md": "The integer `base_mask` uses bit positions 0 through 30. Choose a nonnegative mask in that same range of bit positions with exactly `required_active` one bits. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`."
+  "description_md": "The integer `base_mask` uses bit positions 0 through 30. Build a mask using only these positions. Set exactly `required_active` bits to 1. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`."
 }

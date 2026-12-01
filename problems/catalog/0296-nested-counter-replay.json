@@ -178,7 +178,7 @@
   "id": "0296-nested-counter-replay",
   "fallback_hints": [
     "Separate what is currently visible from what has been permanently committed.",
-    "Store only the net delta owned by each open transaction frame.",
+    "When a transaction opens, which counter value would you need to restore if it rolls back?",
     "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
   ],
   "tags": [
@@ -191,7 +191,7 @@
     "Which invariant relates committed state, frame deltas, and visible state?",
     "How would the model change if commit could target a named ancestor transaction?"
   ],
-  "title": "Nested Counter Replay",
+  "title": "Track a Counter Through Nested Transactions",
   "starter_code": {
     "python": "def replay_nested_counter(operations: list[str], values: list[int]) -> list[int]:\n    \"replay_nested_counter(['begin', 'add', 'begin', 'add', 'commit', 'rollback'], [0, 5, 0, 4, 0, 0]) returns [0, 9].\"\n    pass\n"
   },
@@ -200,6 +200,11 @@
       "input": "operations=['begin','add','begin','add','commit','rollback'], values=[0,5,0,4,0,0]",
       "output": "[0, 9]",
       "explanation": "The nested add raises the visible total to 9. Its commit preserves that value inside the outer transaction, whose rollback later discards it."
+    },
+    {
+      "input": "operations=[\"begin\", \"add\", \"rollback\"], values=[0, 5, 0]",
+      "output": "[0, 5]",
+      "explanation": "The counter reaches 5 before the rollback. Its final value is zero, but its highest observed value stays 5."
     }
   ],
   "pattern_tags": [
@@ -221,5 +226,5 @@
       "description": "Summing the whole stack after each operation repeats work already represented by a running visible total."
     }
   ],
-  "description_md": "Start with a counter of 0. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter. Other operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits. Adds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends. Return `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum."
+  "description_md": "Before any operation, the counter is zero. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter.\n\nOther operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits.\n\nAdds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends.\n\nReturn `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum."
 }

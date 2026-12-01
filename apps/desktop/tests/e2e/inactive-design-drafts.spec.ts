@@ -18,7 +18,7 @@ for (const retry of ['mode', 'close'] as const) {
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
       await page.getByRole('button', { name: 'System design', exact: true }).click();
       await page
-        .getByRole('button', { name: /Link Alias Service/ })
+        .getByRole('button', { name: /Design a URL Shortener/ })
         .first()
         .click();
       const notes = page.getByRole('textbox', { name: 'Requirements', exact: true });
@@ -90,7 +90,9 @@ for (const retry of ['mode', 'close'] as const) {
       app = await launch(data);
       page = await app.firstWindow();
       page.on('pageerror', (error) => errors.push(error.message));
-      await expect(page.getByText(/MCP connected · 5 (problems|design briefs)/)).toBeVisible({
+      await expect(
+        page.getByText(/MCP connected · 5 (problems|system design questions)/),
+      ).toBeVisible({
         timeout: 20_000,
       });
       if (retry === 'close')

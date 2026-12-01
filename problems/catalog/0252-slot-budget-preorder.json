@@ -129,7 +129,7 @@
     "How could you report the first invalid token index?",
     "What extra validation would be needed if labels could be empty strings?"
   ],
-  "title": "Slot Budget Preorder",
+  "title": "Validate a Binary Tree in Preorder",
   "starter_code": {
     "python": "def is_valid_slot_preorder(tokens: list[str]) -> bool:\n    \"is_valid_slot_preorder(['svc', 'auth', '#', '#', 'api', '#', '#']) returns True.\"\n    pass\n"
   },
@@ -138,6 +138,11 @@
       "input": "tokens=['svc', 'auth', '#', '#', 'api', '#', '#']",
       "output": "True",
       "explanation": "The root has two leaf children, and every child position is filled exactly once."
+    },
+    {
+      "input": "tokens=[\"1\", \"#\", \"#\", \"#\"]",
+      "output": "false",
+      "explanation": "The first two empty markers complete the root's child slots. The last marker has no open slot to fill."
     }
   ],
   "pattern_tags": [
@@ -159,5 +164,5 @@
       "description": "Can work, but it uses more memory and often misses simple early-capacity checks."
     }
   ],
-  "description_md": "The list `tokens` describes a binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe exactly one complete tree with no missing or extra tokens. Otherwise, return `False`. A single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes."
+  "description_md": "Check whether `tokens` encodes one complete binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe one tree and account for every required child position and every input token. Otherwise, return `False`.\n\nA single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes."
 }

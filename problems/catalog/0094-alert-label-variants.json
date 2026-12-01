@@ -82,7 +82,7 @@
     "How would you stream variants one at a time instead of storing them all?",
     "How would you extend the problem to allow replacing certain digits with letter aliases?"
   ],
-  "title": "Alert Label Variants",
+  "title": "Uppercase and Lowercase Label Variants",
   "starter_code": {
     "python": "def alert_label_variants(label: str) -> list[str]:\n    \"alert_label_variants('r5x') returns ['R5X', 'R5x', 'r5X', 'r5x'].\"\n    pass\n"
   },
@@ -91,6 +91,11 @@
       "input": "label='r5x'",
       "output": "['R5X', 'R5x', 'r5X', 'r5x']",
       "explanation": "The two letters each have two choices. The digit 5 stays in place in all four results."
+    },
+    {
+      "input": "label=\"77\"",
+      "output": "[\"77\"]",
+      "explanation": "Digits have no uppercase or lowercase forms. The original label is the only variant."
     }
   ],
   "pattern_tags": [
@@ -117,5 +122,5 @@
       "description": "Produces invalid labels because only case changes for letters are allowed."
     }
   ],
-  "description_md": "The string `label` contains lowercase English letters and digits. For each letter, choose uppercase or lowercase independently. Keep every digit in place. Return a sorted list of all distinct results, using Python string order. A label with no letters has one result, the original label. This includes the empty string."
+  "description_md": "Work with a label made of lowercase English letters and digits. The input string is `label`. For each letter, choose uppercase or lowercase independently. Keep every digit in place.\n\nReturn a sorted list of all distinct results, using Python string order. A label with no letters has one result, the original label. This includes the empty string."
 }

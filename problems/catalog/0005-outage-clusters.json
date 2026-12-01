@@ -147,9 +147,9 @@
   ],
   "id": "0005-outage-clusters",
   "fallback_hints": [
-    "Think of nearby incidents as connectable, not only overlapping.",
-    "After sorting, you only need the current cluster and the next incident.",
-    "A threshold connection can chain across multiple reports, so update the active end."
+    "Can a third incident connect two incidents that lie too far apart to join directly?",
+    "Sort the incidents by start time. Compare the next start with the latest end in the current group.",
+    "When an incident joins the group, keep the larger of its end and the group's current end."
   ],
   "tags": [
     "array",
@@ -161,7 +161,7 @@
     "How would you handle different gap thresholds per incident type?",
     "How would you preserve the report IDs inside each cluster?"
   ],
-  "title": "Outage Clusters",
+  "title": "Merge Nearby Outage Intervals",
   "starter_code": {
     "python": "def outage_clusters(incidents: list[list[int]], max_gap: int) -> list[list[int]]:\n    'outage_clusters([[1, 3], [5, 6], [10, 12]], 2) returns [[1, 6], [10, 12]].'\n    pass\n"
   },
@@ -170,6 +170,16 @@
       "input": "incidents=[[1, 3], [5, 6], [10, 12]], max_gap=2",
       "output": "[[1, 6], [10, 12]]",
       "explanation": "The gap between [1, 3] and [5, 6] is 2, so they form one cluster."
+    },
+    {
+      "input": "incidents=[[1, 4], [4, 8]], max_gap=0",
+      "output": "[[1, 8]]",
+      "explanation": "Both intervals include time 4, so they merge even when the allowed gap is zero."
+    },
+    {
+      "input": "incidents=[[4, 5], [1, 2]], max_gap=1",
+      "output": "[[1, 2], [4, 5]]",
+      "explanation": "In time order, the second incident starts at 4 and the first ends at 2. The gap of 2 exceeds the allowed gap of 1."
     }
   ],
   "pattern_tags": [
@@ -189,5 +199,5 @@
       "description": "Repeatedly searches for connectable reports instead of sorting once."
     }
   ],
-  "description_md": "Each entry in `incidents` gives an inclusive time range `[start, end]`. Group overlapping incidents together. Also join ranges when the later start minus the earlier end is at most `max_gap`. Continue joining ranges that connect through other incidents. Return one `[earliest start, latest end]` pair per group, in order of increasing start time. If there are no incidents, return `[]`."
+  "description_md": "Each incident in `incidents` has a start and an end, both inclusive. Merge incidents that overlap. Also merge two incidents if the later start minus the earlier end is at most `max_gap`.\n\nAn incident can connect two others into a single group. For each group, return its earliest start and latest end as a pair. Order the pairs by start time. If there are no incidents, return `[]`."
 }

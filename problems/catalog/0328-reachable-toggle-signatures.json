@@ -180,7 +180,7 @@
     "How would the count change if the empty subset were excluded?",
     "What metadata would be needed to reconstruct one subset for a requested reachable signature?"
   ],
-  "title": "Reachable Toggle Signatures",
+  "title": "Count Distinct XOR Results from Subsets",
   "starter_code": {
     "python": "def count_reachable_toggle_signatures(masks: list[int], bit_width: int) -> int:\n    'count_reachable_toggle_signatures([3, 5, 6], 3) returns 4.'\n    pass\n"
   },
@@ -188,12 +188,17 @@
     {
       "input": "masks=[3,5,6], bit_width=3",
       "output": "4",
-      "explanation": "The masks are dependent because 3 XOR 5 equals 6, so the reachable signatures are 0, 3, 5, and 6."
+      "explanation": "The first two masks can produce 0, 3, 5, and 6. Since 3 XOR 5 equals 6, the third mask only produces values already in this set."
     },
     {
       "input": "masks=[576460752303423488, 576460752303423489], bit_width=60",
       "output": "4",
       "explanation": "Both masks set bit 59. Only the second mask sets bit 0. Choosing both masks produces 1, distinct from either mask and from 0."
+    },
+    {
+      "input": "masks=[0, 0], bit_width=4",
+      "output": "1",
+      "explanation": "Every subset of zeros has XOR zero, including the empty subset. There is only one distinct result."
     }
   ],
   "pattern_tags": [
@@ -215,5 +220,5 @@
       "description": "Generates every subset signature and becomes infeasible long before the input limit."
     }
   ],
-  "description_md": "Each entry of `masks` is an integer with up to `bit_width` bits. Choose any subset of entries and combine them using bitwise exclusive OR (XOR). The empty subset gives 0. Return the exact number of distinct results, counting each result once even if several subsets produce it. An empty list has one result."
+  "description_md": "Read each integer in `masks` using at most `bit_width` bits. Choose any subset of entries and combine them using bitwise exclusive OR (XOR). The empty subset gives 0.\n\nReturn the exact number of distinct results, counting each result once even if several subsets produce it. An empty list has one result."
 }

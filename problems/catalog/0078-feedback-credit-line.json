@@ -110,7 +110,7 @@
     "Can you reduce auxiliary space while still computing the total?",
     "What changes if reviewers are arranged in a circle?"
   ],
-  "title": "Feedback Credit Line",
+  "title": "Fewest Credits for Reviewers in a Line",
   "starter_code": {
     "python": "def minimum_feedback_credits(scores: list[int]) -> int:\n    'minimum_feedback_credits([4, 7, 7, 2]) returns 6.'\n    pass\n"
   },
@@ -119,6 +119,11 @@
       "input": "scores=[4, 7, 7, 2]",
       "output": "6",
       "explanation": "The assignment [1, 2, 2, 1] gives each higher-scoring neighbor more credits. Each of the two middle reviewers needs at least two."
+    },
+    {
+      "input": "scores=[8, 5, 5, 5]",
+      "output": "5",
+      "explanation": "Give two credits to the first reviewer and one to each of the others. Equal ratings can receive equal credits."
     }
   ],
   "pattern_tags": [
@@ -144,5 +149,5 @@
       "description": "Can be made to work with careful neighbor updates, but loses the simple line structure and is easier to get wrong."
     }
   ],
-  "description_md": "Each entry in `scores` gives one reviewer's score, in line order. Assign each reviewer at least one whole credit. A reviewer with a higher score than an immediate neighbor must receive more credits than that neighbor. Equal scores impose no requirement on relative credits.\n\nReturn the smallest possible total number of credits. If the line is empty, return `0`."
+  "description_md": "Each entry in `scores` gives one reviewer's score, in line order. Assign each reviewer at least one whole credit.\n\nA reviewer with a higher score than an immediate neighbor must receive more credits than that neighbor. Equal scores impose no requirement on relative credits.\n\nReturn the smallest total number of credits. If the line is empty, return `0`."
 }

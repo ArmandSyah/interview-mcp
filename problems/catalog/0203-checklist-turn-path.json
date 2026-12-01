@@ -127,7 +127,7 @@
     "What if each cell had a cost and the path also had a total budget?",
     "How would you count all valid paths instead of only checking existence?"
   ],
-  "title": "Checklist Turn Path",
+  "title": "Find a Word with a Limited Number of Turns",
   "starter_code": {
     "python": "def exists_checklist_turn_path(board: list[str], target: str, max_turns: int) -> bool:\n    \"exists_checklist_turn_path(['LEAF', 'DUST', 'MORN'], 'LEUSR', 3) returns True.\"\n    pass\n"
   },
@@ -136,6 +136,16 @@
       "input": "board=['LEAF', 'DUST', 'MORN'], target='LEUSR', max_turns=3",
       "output": "True",
       "explanation": "Start at L. Move right to E, down to U, right to S, then down to R. The three changes in direction use all three turns."
+    },
+    {
+      "input": "board=[\"A\"], target=\"A\", max_turns=0",
+      "output": "true",
+      "explanation": "The single A matches the entire word. No move or turn is needed."
+    },
+    {
+      "input": "board=[\"AB\", \"CD\"], target=\"\", max_turns=0",
+      "output": "true",
+      "explanation": "An empty word needs no cells or turns. It matches before the first move."
     }
   ],
   "pattern_tags": [
@@ -158,5 +168,5 @@
       "description": "Finds many paths that could have been rejected as soon as they exceeded the turn budget."
     }
   ],
-  "description_md": "Each string in `board` gives a row of letters. Start at any cell and visit adjacent cells up, down, left, or right without reusing a cell. The visited letters must spell `target` in order. A change of direction between successive moves counts as one turn. The first move counts as zero turns. Return `True` if a path uses at most `max_turns` turns, otherwise `False`.\n\nAn empty target always gives `True`."
+  "description_md": "Read `board` as rows of letters, one string per row. Start at any cell and visit adjacent cells up, down, left, or right without reusing a cell. The visited letters must spell `target` in order.\n\nA change of direction between successive moves counts as one turn. The first move counts as zero turns. Return `True` if a path uses at most `max_turns` turns, otherwise `False`.\n\nAn empty target always gives `True`."
 }

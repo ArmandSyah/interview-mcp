@@ -1,6 +1,6 @@
 {
   "id": "0320-integer-checkpoint-gap-fill",
-  "title": "Integer Checkpoint Gap Fill",
+  "title": "Add Checkpoints to Minimize the Largest Gap",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -9,7 +9,7 @@
     "monotone-feasibility",
     "integer-gap-splitting"
   ],
-  "description": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions. Return the smallest possible largest gap. You may leave additions unused, including when every gap already equals 1.",
+  "description": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions.\n\nReturn the smallest largest gap. You may leave additions unused, including when every gap already equals 1.",
   "constraints": [
     "2 <= len(positions) <= 200000",
     "-1000000000 <= positions[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "positions=[0,10], max_new=2",
       "output": "4",
       "explanation": "Add checkpoints at 3 and 6 for gaps of 3, 3, and 4. A largest gap of 3 would require three new checkpoints."
+    },
+    {
+      "input": "positions=[-5, 5], max_new=9",
+      "output": "1",
+      "explanation": "Place a checkpoint at each integer between −5 and 5. Nine new checkpoints give ten gaps of length one."
     }
   ],
   "entrypoint": "integer_checkpoint_gap_fill",
@@ -55,28 +60,38 @@
         2
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          -5,
+          5
+        ],
+        9
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = integer_checkpoint_gap_fill(std::vector<long long>{0, 10}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = integer_checkpoint_gap_fill(std::vector<long long>{0, 10}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = integer_checkpoint_gap_fill(std::vector<long long>{-5, 5}, 9);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := integer_checkpoint_gap_fill([]int{0, 10}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := integer_checkpoint_gap_fill([]int{0, 10}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := integer_checkpoint_gap_fill([]int{-5, 5}, 9)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.integer_checkpoint_gap_fill(new long[]{-5L, 5L}, 9L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.integer_checkpoint_gap_fill(new long[]{0L, 10L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.integer_checkpoint_gap_fill(new long[]{-5L, 5L}, 9L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = integer_checkpoint_gap_fill(vec![0, 10], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = integer_checkpoint_gap_fill(vec![0, 10], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = integer_checkpoint_gap_fill(vec![-5, 5], 9); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

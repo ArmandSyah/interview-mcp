@@ -1,6 +1,6 @@
 {
   "id": "0317-concurrent-load-histogram",
-  "title": "Concurrent Load Histogram",
+  "title": "Total Length at Each Interval Overlap Count",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,7 +9,7 @@
     "event-sweep",
     "coverage-multiplicity"
   ],
-  "description": "Each pair `[start, end]` in `intervals` covers coordinates from `start` up to but excluding `end`. Let `n` be the number of intervals. Return a list of length `n`. At index `k - 1`, give the total length covered by exactly `k` intervals. Count duplicate intervals separately and use zero for overlap counts that never occur. Intervals that only touch share no length.",
+  "description": "Each interval in `intervals` is a pair `[start, end]`. It covers its start coordinate and stops just before its end coordinate. Let `n` be the number of intervals.\n\nReturn a list of length `n`. At index `k - 1`, give the total length covered by exactly `k` intervals.\n\nCount duplicate intervals separately and use zero for overlap counts that never occur. Intervals that only touch share no length.",
   "constraints": [
     "1 <= len(intervals) <= 200000",
     "Each interval contains exactly two integers start and end",
@@ -21,6 +21,11 @@
       "input": "intervals=[[1,5],[2,4],[4,7]]",
       "output": "[3,3,0]",
       "explanation": "Exactly one interval is active on [1,2) and [5,7), while exactly two are active on [2,5)."
+    },
+    {
+      "input": "intervals=[[0, 2], [2, 5]]",
+      "output": "[5, 0]",
+      "explanation": "The intervals touch at time 2. The length covered once is 5, and the length covered twice is zero."
     }
   ],
   "entrypoint": "concurrent_load_histogram",
@@ -64,32 +69,50 @@
         3,
         0
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        5,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = concurrent_load_histogram(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{2, 4}, std::vector<long long>{4, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = concurrent_load_histogram(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{2, 4}, std::vector<long long>{4, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = concurrent_load_histogram(std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{2, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := concurrent_load_histogram([][]int{[]int{1, 5}, []int{2, 4}, []int{4, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := concurrent_load_histogram([][]int{[]int{1, 5}, []int{2, 4}, []int{4, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := concurrent_load_histogram([][]int{[]int{0, 2}, []int{2, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.concurrent_load_histogram(new long[][]{new long[]{1L, 5L}, new long[]{2L, 4L}, new long[]{4L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.concurrent_load_histogram(new long[][]{new long[]{1L, 5L}, new long[]{2L, 4L}, new long[]{4L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.concurrent_load_histogram(new long[][]{new long[]{0L, 2L}, new long[]{2L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.concurrent_load_histogram(new long[][]{new long[]{1L, 5L}, new long[]{2L, 4L}, new long[]{4L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.concurrent_load_histogram(new long[][]{new long[]{1L, 5L}, new long[]{2L, 4L}, new long[]{4L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.concurrent_load_histogram(new long[][]{new long[]{0L, 2L}, new long[]{2L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = concurrent_load_histogram(vec![vec![1, 5], vec![2, 4], vec![4, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = concurrent_load_histogram(vec![vec![1, 5], vec![2, 4], vec![4, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = concurrent_load_histogram(vec![vec![0, 2], vec![2, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Coverage multiplicity changes only at an interval boundary.",
+    "At which coordinates can the number of overlapping intervals change?",
     "The active count over the gap before a coordinate is known before that coordinate's events take effect.",
     "Combine all boundary changes at the same coordinate before advancing again."
   ],

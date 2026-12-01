@@ -1,6 +1,6 @@
 {
   "id": "0164-progressive-command-chain",
-  "title": "Progressive Command Chain",
+  "title": "Longest Command With Every Prefix in the Catalog",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -10,7 +10,7 @@
     "prefix-closure",
     "lexicographic-tie-break"
   ],
-  "description": "Each string in `commands` is a catalog name. A command qualifies if every nonempty prefix, including the full name, also appears in the catalog. Return the longest qualifying name. If several names tie, return the first in alphabetical order. If none qualify, return the empty string.",
+  "description": "The available command names are the strings in `commands`. A command qualifies if every nonempty prefix, including the full name, also appears in the catalog.\n\nReturn the longest qualifying name. If several names tie, return the first in alphabetical order. If none qualify, return the empty string.",
   "constraints": [
     "0 <= len(commands) <= 100000",
     "1 <= len(commands[i]) <= 100",
@@ -22,6 +22,11 @@
       "input": "commands=['r', 're', 'rea', 'read', 'ream', 'route', 's']",
       "output": "'read'",
       "explanation": "Both read and ream have all their prefixes in the catalog. The final letter d places read first."
+    },
+    {
+      "input": "commands=[\"ab\", \"abc\"]",
+      "output": "\"\"",
+      "explanation": "Both commands start with a, but a is missing from the catalog. Neither command has every required prefix."
     }
   ],
   "entrypoint": "longest_progressive_command",
@@ -56,28 +61,37 @@
         ]
       ],
       "expected": "read"
+    },
+    {
+      "input": [
+        [
+          "ab",
+          "abc"
+        ]
+      ],
+      "expected": ""
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_progressive_command(std::vector<std::string>{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_progressive_command(std::vector<std::string>{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_progressive_command(std::vector<std::string>{\"ab\", \"abc\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_progressive_command([]string{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_progressive_command([]string{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_progressive_command([]string{\"ab\", \"abc\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.longest_progressive_command(new String[]{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.longest_progressive_command(new String[]{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.longest_progressive_command(new String[]{\"ab\", \"abc\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_progressive_command(new string[]{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_progressive_command(new string[]{\"r\", \"re\", \"rea\", \"read\", \"ream\", \"route\", \"s\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_progressive_command(new string[]{\"ab\", \"abc\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = longest_progressive_command(vec![String::from(\"r\"), String::from(\"re\"), String::from(\"rea\"), String::from(\"read\"), String::from(\"ream\"), String::from(\"route\"), String::from(\"s\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n}\n"
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = longest_progressive_command(vec![String::from(\"r\"), String::from(\"re\"), String::from(\"rea\"), String::from(\"read\"), String::from(\"ream\"), String::from(\"route\"), String::from(\"s\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n    { let result = longest_progressive_command(vec![String::from(\"ab\"), String::from(\"abc\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", iw_quote(&result)); }\n}\n"
     ]
   },
   "hints": [

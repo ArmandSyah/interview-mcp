@@ -1,6 +1,6 @@
 {
   "id": "0360-waived-peak-batch-capacity",
-  "title": "Waived Peak Batch Capacity",
+  "title": "Minimum Batch Capacity After Dropping Each Batch’s Largest Load",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,7 +10,7 @@
     "longest-feasible-prefix",
     "waived-maximum"
   ],
-  "description": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total.\n\nReturn the smallest possible capacity. A batch with one load contributes 0.",
+  "description": "`workloads` lists positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch.\n\nSubtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total.\n\nReturn the smallest capacity. A batch with one load contributes 0.",
   "constraints": [
     "1 <= workloads.length <= 200000",
     "1 <= workloads[i] <= 10^9",
@@ -21,7 +21,12 @@
     {
       "input": "workloads=[6, 2, 5, 4], max_batches=2",
       "output": "4",
-      "explanation": "Using batches [6, 2] and [5, 4] gives charged loads 2 and 4. No partition into at most two batches has capacity below 4."
+      "explanation": "Use the batches [6, 2] and [5, 4]. Drop 6 and 5 from their totals. The larger remaining total is 4."
+    },
+    {
+      "input": "workloads=[9], max_batches=1",
+      "output": "0",
+      "explanation": "The only batch contains a single load of 9. Dropping that load leaves zero capacity to provide."
     }
   ],
   "entrypoint": "minimum_waived_peak_capacity",
@@ -58,28 +63,37 @@
         2
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          9
+        ],
+        1
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_waived_peak_capacity(std::vector<long long>{6, 2, 5, 4}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_waived_peak_capacity(std::vector<long long>{6, 2, 5, 4}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_waived_peak_capacity(std::vector<long long>{9}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_waived_peak_capacity([]int{6, 2, 5, 4}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_waived_peak_capacity([]int{6, 2, 5, 4}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_waived_peak_capacity([]int{9}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_waived_peak_capacity(new long[]{9L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_waived_peak_capacity(new long[]{6L, 2L, 5L, 4L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_waived_peak_capacity(new long[]{9L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_waived_peak_capacity(vec![6, 2, 5, 4], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_waived_peak_capacity(vec![6, 2, 5, 4], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_waived_peak_capacity(vec![9], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

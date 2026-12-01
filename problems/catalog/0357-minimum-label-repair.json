@@ -153,9 +153,9 @@
   "follow_up_questions": [
     "How would weighted relabeling costs change the problem?",
     "How could all minimum-length repair windows be reported?",
-    "What changes if only a restricted label-to-label conversion graph is allowed?"
+    "What changes if each label can change only to certain other labels?"
   ],
-  "title": "Minimum Label Repair Window",
+  "title": "Shortest Segment to Relabel to Meet the Target Counts",
   "starter_code": {
     "python": "def minimum_label_repair_window(labels: list[str], target_counts: dict[str, int]) -> int:\n    \"minimum_label_repair_window(['A', 'A', 'B', 'C', 'A', 'B'], {'A': 2, 'B': 2, 'C': 2}) returns 1.\"\n    pass\n"
   },
@@ -164,6 +164,11 @@
       "input": "labels=['A', 'A', 'B', 'C', 'A', 'B'], target_counts={'A': 2, 'B': 2, 'C': 2}",
       "output": "1",
       "explanation": "Change one of the three A labels to C. Each label then occurs twice."
+    },
+    {
+      "input": "labels=[\"A\", \"A\", \"A\", \"B\"], target_counts={\"A\": 1, \"B\": 3}",
+      "output": "2",
+      "explanation": "There are two extra copies of A and two missing copies of B. Relabel two adjacent A entries to meet both targets."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "Build prefix counts and test every pair of boundaries, which still requires quadratic candidate windows."
     }
   ],
-  "description_md": "The list `labels` gives the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position. Return the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0."
+  "description_md": "`labels` lists the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position.\n\nReturn the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0."
 }

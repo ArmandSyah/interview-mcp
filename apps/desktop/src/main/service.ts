@@ -1,7 +1,7 @@
 import { sessionKey, solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { LocalStore } from './storage';
+import { defaultSettings, LocalStore } from './storage';
 import { McpConnection } from './mcp';
 import { ManagedSandbox } from './sandbox';
 import { MANAGED_PISTON_URL, type SandboxStatus } from '../shared/sandbox';
@@ -141,8 +141,13 @@ export class WorkbenchService {
   async initialize(
     signal?: AbortSignal,
     discoverCoach?: (signal: AbortSignal) => Promise<string | null>,
+    initiallyOffline = false,
   ): Promise<void> {
     await this.store.load();
+    if (initiallyOffline && !this.offlineMode && !signal?.aborted) {
+      await this.store.persist({ ...this.store.state, offlineMode: true });
+      this.store.state.offlineMode = true;
+    }
     let credentialError: string | null = null;
     if (this.vault.available()) {
       const unlock = (stored: string | undefined) => {
@@ -160,7 +165,7 @@ export class WorkbenchService {
     this.scope = this.store.scope(this.mcpKey);
     if (signal?.aborted) return;
     await this.reconnect(signal);
-    if (this.store.isNewWorkspace && discoverCoach && !signal?.aborted) {
+    if (this.store.isNewWorkspace && !this.offlineMode && discoverCoach && !signal?.aborted) {
       const discovery = this.localCoachDiscovery.signal;
       void this.selectFirstCoach(
         discoverCoach,
@@ -194,11 +199,39 @@ export class WorkbenchService {
     }
   }
 
+  get offlineMode(): boolean {
+    return this.store.state.offlineMode === true;
+  }
+
+  private get connectionSettings() {
+    return this.offlineMode ? defaultSettings : this.store.state.settings;
+  }
+
+  requireOnline(): void {
+    if (this.offlineMode)
+      throw new Error('Return to your previous connection to use this feature.');
+  }
+
+  async setOfflineMode(enabled: boolean): Promise<void> {
+    if (!this.store.isLoaded) throw new Error('Wait for the workspace to open.');
+    if (this.offlineMode === enabled) return;
+    this.idle();
+    this.localCoachDiscovery.abort();
+    await this.practiceAction(() =>
+      this.withDraftBarrier(async () => {
+        await this.store.persist({ ...this.store.state, offlineMode: enabled });
+        this.store.state.offlineMode = enabled;
+        await this.connect();
+      }),
+    );
+  }
+
   settings(): Settings {
     return {
-      ...this.store.state.settings,
-      hasApiKey: !!this.apiKey,
-      hasMcpKey: !!this.mcpKey,
+      ...this.connectionSettings,
+      offlineMode: this.offlineMode,
+      hasApiKey: !this.offlineMode && !!this.apiKey,
+      hasMcpKey: !this.offlineMode && !!this.mcpKey,
       secureStorage: this.vault.available(),
     };
   }
@@ -269,9 +302,9 @@ export class WorkbenchService {
     this.error = null;
     this.publish();
     try {
-      await this.mcp.connect(this.store.state.settings, this.mcpKey, signal);
+      await this.mcp.connect(this.connectionSettings, this.offlineMode ? '' : this.mcpKey, signal);
       signal?.throwIfAborted();
-      if (this.mcp.accountIdentity) {
+      if (this.connectionSettings.connection === 'remote' && this.mcp.accountIdentity) {
         const next = structuredClone(this.store.state);
         const scope = this.store.bindAccount(this.mcpKey, this.mcp.accountIdentity, next);
         await this.store.persist(next);
@@ -290,6 +323,8 @@ export class WorkbenchService {
         : [];
       signal?.throwIfAborted();
       this.connection = 'connected';
+      if (this.store.workspace(this.scope).mode === 'coding')
+        await this.refreshSavedQuestion(signal);
     } catch (error) {
       await this.mcp.close();
       this.connection = 'disconnected';
@@ -302,6 +337,7 @@ export class WorkbenchService {
   }
 
   async updateSettings(input: SettingsUpdate): Promise<void> {
+    this.requireOnline();
     this.idle();
     const { apiKey, mcpKey, clearApiKey, clearMcpKey, ...settings } = settingsSchema.parse(input);
     if (settings.managedSandbox && !this.store.state.settings.managedSandbox)
@@ -389,6 +425,7 @@ export class WorkbenchService {
     );
   }
   async inspectSandbox(): Promise<SandboxStatus> {
+    this.requireOnline();
     this.idle();
     if (!this.sandbox) throw new Error('Sandbox manager is unavailable');
     this.busy = true;
@@ -401,6 +438,7 @@ export class WorkbenchService {
     }
   }
   async enableSandbox(): Promise<SandboxStatus> {
+    this.requireOnline();
     this.idle();
     if (!this.sandbox) throw new Error('Sandbox manager is unavailable');
     if (this.store.state.settings.connection !== 'local' && !this.mcp.usesLocalExecution)
@@ -659,6 +697,49 @@ export class WorkbenchService {
     }
   }
 
+  /** The caller holds the draft barrier while the cached display is replaced. */
+  private async refreshSavedQuestion(signal?: AbortSignal): Promise<void> {
+    const session = this.active();
+    if (
+      !session ||
+      this.connectionSettings.connection !== 'local' ||
+      !this.mcp.tools.some((tool) => tool.name === 'get_saved_question_display')
+    )
+      return;
+    const unavailable = 'Could not refresh this question. Showing your saved copy.';
+    try {
+      const display = await this.mcp.call<{
+        problem_id: string;
+        title: string;
+        description: string;
+        examples_changed: boolean;
+      } | null>('get_saved_question_display', { attempt_id: session.attemptId }, signal);
+      signal?.throwIfAborted();
+      if (this.error?.startsWith(unavailable)) this.error = null;
+      if (
+        !display ||
+        display.problem_id !== session.problem.id ||
+        (session.description === display.description && session.problem.title === display.title)
+      )
+        return;
+      const changed = {
+        description: display.description,
+        problem: { ...session.problem, title: display.title },
+        examplesUpdated: display.examples_changed,
+      };
+      const next = structuredClone(this.store.state);
+      const saved = next.workspaces[this.scope].sessions.find(
+        (item) => item.attemptId === session.attemptId,
+      )!;
+      Object.assign(saved, changed);
+      await this.store.persist(next);
+      Object.assign(session, changed);
+    } catch (error) {
+      signal?.throwIfAborted();
+      this.error = unavailable + ' ' + this.sanitize(error);
+    }
+  }
+
   async activateProblem(id: string): Promise<void> {
     await this.practiceAction(async () => {
       const workspace = this.store.workspace(this.scope);
@@ -700,11 +781,13 @@ export class WorkbenchService {
       Object.assign(next.workspaces[this.scope], selection);
       await this.store.persist(next);
       Object.assign(this.store.workspace(this.scope), selection);
+      if (selection.activeProblemId || selection.mode === 'coding')
+        await this.refreshSavedQuestion();
     });
   }
 
   async installContentPack(packageJson: string, licenseJson: string): Promise<void> {
-    if (this.store.state.settings.connection !== 'local')
+    if (this.connectionSettings.connection !== 'local')
       throw new Error('Install packs in a local workspace');
     await this.designAction(async () => {
       await this.mcp.call('install_content_pack', {
@@ -722,7 +805,7 @@ export class WorkbenchService {
     const session = workspace.designSessions.find(
       (item) => item.id === (id ?? workspace.activeDesignSessionId),
     );
-    if (!session) throw new Error('Choose a system-design brief first');
+    if (!session) throw new Error('Choose a system design question first');
     return session;
   }
 
@@ -754,7 +837,7 @@ export class WorkbenchService {
       .find((item) => item.problem_id === problemId && item.status === 'in_progress');
     if (existing && !newAttempt) return this.activateDesign(existing.id);
     if (!this.designProblems.some((item) => item.id === problemId))
-      throw new Error('Brief is not in the connected catalog');
+      throw new Error('This question is not in the connected catalog');
     this.busy = true;
     this.error = null;
     this.publish();
@@ -1162,11 +1245,22 @@ export class WorkbenchService {
         throw new Error('Use hints progressively, one level at a time');
       input.depth = depth;
     }
+    const bundledPython =
+      this.connectionSettings.connection === 'local' &&
+      this.mcp.hasBundledPython &&
+      (session?.language ?? 'python') === 'python';
+    if (this.offlineMode && ['run_tests', 'submit_solution'].includes(name) && !bundledPython)
+      throw new Error(
+        (session?.language ?? 'python') === 'python'
+          ? 'Install the desktop download to use the bundled Python runner offline.'
+          : 'Offline grading supports Python. You can edit and save this language offline.',
+      );
     const invoke = () => this.mcp.call(name, input, signal);
     const value =
       ['run_tests', 'submit_solution'].includes(name) &&
-      (this.store.state.settings.connection === 'local' || this.mcp.usesLocalExecution) &&
-      this.store.state.settings.managedSandbox
+      !bundledPython &&
+      (this.connectionSettings.connection === 'local' || this.mcp.usesLocalExecution) &&
+      this.connectionSettings.managedSandbox
         ? await (this.sandbox
             ? this.sandbox.withExecution(invoke, session?.language)
             : Promise.reject(new Error('The app-managed sandbox is unavailable')))
@@ -1180,6 +1274,7 @@ export class WorkbenchService {
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
       session.resultStale = session.code !== code;
+      if (!session.resultStale) delete session.examplesUpdated;
       if (submission) {
         session.submitted ||= submission.completed;
         if (submission.followup_questions)
@@ -1240,6 +1335,7 @@ export class WorkbenchService {
    * Keep test results, curated reviews, progress, and completion status separate from AI scores.
    */
   async grade(): Promise<void> {
+    this.requireOnline();
     this.idle();
     const settings = this.settings();
     if (settings.provider === 'disabled')
@@ -1343,6 +1439,7 @@ export class WorkbenchService {
   }
 
   async chat(text: string): Promise<void> {
+    this.requireOnline();
     this.idle();
     if (!text.trim() || text.length > 8000)
       throw new Error('Message must contain 1-8000 characters');
@@ -1377,7 +1474,7 @@ export class WorkbenchService {
     this.publish();
     try {
       const context = design
-        ? `Pinned system-design brief:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
+        ? `Pinned system design question:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
           ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nLanguage: ${session.language ?? 'python'}\nSaved editor draft:\n${code}\nHighest hint level used: ${session.hintDepth}/3\nLast tests: ${coachTestEvidence(session)}`
           : 'No selected problem. You may browse the catalog and suggest a problem; the user opens it from the sidebar.';

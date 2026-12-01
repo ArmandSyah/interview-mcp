@@ -142,7 +142,7 @@
   "id": "0276-observation-match-tolerance",
   "fallback_hints": [
     "A larger tolerance can never invalidate a matching that already works.",
-    "After sorting, ask which recorded timestamp is safest to consume for the smallest unmatched requirement.",
+    "For the smallest unmatched required time, which observations are already too early?",
     "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
   ],
   "tags": [
@@ -156,7 +156,7 @@
     "How would the result change if every observation also had to be used?",
     "Can the feasibility scan produce the actual pairs without changing its asymptotic cost?"
   ],
-  "title": "Observation Match Tolerance",
+  "title": "Smallest Tolerance That Matches All Required Timestamps",
   "starter_code": {
     "python": "def minimum_match_tolerance(expected: list[int], observed: list[int]) -> int:\n    'minimum_match_tolerance([4, 10, 15], [1, 6, 9, 17]) returns 2.'\n    pass\n"
   },
@@ -165,6 +165,11 @@
       "input": "expected=[4, 10, 15], observed=[1, 6, 9, 17]",
       "output": "2",
       "explanation": "Match 4 with 6, 10 with 9, and 15 with 17. Tolerance 1 cannot match the first checkpoint."
+    },
+    {
+      "input": "expected=[1, 1], observed=[1, 1, 100]",
+      "output": "0",
+      "explanation": "The two required timestamps of 1 can match two different available entries of 1. Both differences are zero."
     }
   ],
   "pattern_tags": [
@@ -192,5 +197,5 @@
       "description": "It materializes far more candidate tolerances than the numeric search requires."
     }
   ],
-  "description_md": "Each value in `expected` or `observed` is a timestamp. Match each required timestamp in `expected` to a different entry in `observed`. Equal timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount. If no timestamps are required, return `0`. If too few observations exist, return `-1`."
+  "description_md": "The list `expected` contains the timestamps you need to match. The list `observed` contains the timestamps available for matching. Match each required timestamp in `expected` to a different entry in `observed`.\n\nEqual timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount.\n\nIf no timestamps are required, return `0`. If too few observations exist, return `-1`."
 }

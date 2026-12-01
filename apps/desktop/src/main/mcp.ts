@@ -13,6 +13,7 @@ export const allowedTools = new Set([
   'list_problems',
   'start_problem',
   'get_problem_description',
+  'get_saved_question_display',
   'get_hint',
   'run_tests',
   'submit_solution',
@@ -47,6 +48,9 @@ export class McpConnection {
   accountIdentity: { userId: string; issuer: string } | null = null;
   private localExecution = false;
   private pistonUrl = '';
+  get hasBundledPython(): boolean {
+    return !!this.backend;
+  }
   get usesLocalExecution(): boolean {
     return this.localExecution;
   }

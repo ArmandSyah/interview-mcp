@@ -166,7 +166,7 @@
     "How would you produce one lexicographically smallest valid order instead of the count?",
     "What if blocked adjacency depended on the direction of the pair?"
   ],
-  "title": "Review Order Count",
+  "title": "Count Valid Orders for Review Steps",
   "starter_code": {
     "python": "def count_valid_review_orders(n: int, prerequisites: list[list[int]], blocked_pairs: list[list[int]]) -> int:\n    'count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.'\n    pass\n"
   },
@@ -175,6 +175,11 @@
       "input": "n=3, prerequisites=[[0, 2], [1, 2]], blocked_pairs=[]",
       "output": "2",
       "explanation": "Steps 0 and 1 can appear in either order, but both must precede step 2."
+    },
+    {
+      "input": "n=2, prerequisites=[[0, 1], [1, 0]], blocked_pairs=[]",
+      "output": "0",
+      "explanation": "Each of the two steps must follow the other. Neither can occupy the first position."
     }
   ],
   "pattern_tags": [
@@ -201,5 +206,5 @@
       "description": "Misses blocked adjacency constraints between consecutive steps."
     }
   ],
-  "description_md": "Review steps have IDs from `0` through `n - 1`. A full order contains each step exactly once. Each pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once. A prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect."
+  "description_md": "Order `n` review steps numbered from `0` through `n - 1`. A full order contains each step exactly once.\n\nEach pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once.\n\nA prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect."
 }

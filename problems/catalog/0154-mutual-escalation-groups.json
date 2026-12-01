@@ -178,9 +178,9 @@
   ],
   "id": "0154-mutual-escalation-groups",
   "fallback_hints": [
-    "The requirement is about eventual reachability in both directions, not direct back edges.",
-    "Think about partitioning the directed graph into maximal groups of mutual reachability.",
-    "After component discovery, only components with multiple nodes or an explicit self-loop are counted."
+    "If two queues can reach each other, must they have a direct link in each direction?",
+    "Start with one queue. Which other queues can both receive a handoff from it and send one back through a path?",
+    "Count each group with multiple queues. For a group of one, check for a link from that queue to itself."
   ],
   "tags": [
     "graph",
@@ -192,7 +192,7 @@
     "What changes if the graph is updated with new links over time?",
     "How would you explain why a one-way edge between two components does not merge them?"
   ],
-  "title": "Mutual Escalation Groups",
+  "title": "Count Groups of Queues With Two-Way Reachability",
   "starter_code": {
     "python": "def count_mutual_escalation_groups(n: int, links: list[list[int]]) -> int:\n    'count_mutual_escalation_groups(5, [[0, 1], [1, 0], [2, 3], [3, 4], [4, 2]]) returns 2.'\n    pass\n"
   },
@@ -201,6 +201,11 @@
       "input": "n=5, links=[[0,1],[1,0],[2,3],[3,4],[4,2]]",
       "output": "2",
       "explanation": "Queues 0 and 1 form one mutual group. Queues 2, 3, and 4 form another."
+    },
+    {
+      "input": "n=3, links=[[0, 0], [1, 2], [2, 1]]",
+      "output": "2",
+      "explanation": "Queue 0 qualifies through its self-loop. Queues 1 and 2 can reach each other and form the second group."
     }
   ],
   "pattern_tags": [
@@ -227,5 +232,5 @@
       "description": "It ignores link direction and merges queues that cannot reach each other both ways."
     }
   ],
-  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` allows a handoff from queue `a` to queue `b`. Group queues that can reach each other through handoffs. Each group includes every queue that can reach and be reached from its members. Count a group if it contains multiple queues or its only queue has a link to itself. Return the number of such groups.\n\nRepeated links do not change a group."
+  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`.\n\nTwo queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself.\n\nReturn the number of qualifying groups. Repeated links do not change group membership."
 }

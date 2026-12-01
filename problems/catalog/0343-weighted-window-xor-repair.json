@@ -213,11 +213,11 @@
     "parity"
   ],
   "follow_up_questions": [
-    "How would zero-cost flips affect the proof or implementation?",
+    "How would your approach change if some flips were free?",
     "What changes if each window is allowed its own target value?",
     "How would the problem change for values wider than one bit?"
   ],
-  "title": "Weighted Window XOR Repair",
+  "title": "Minimum Flip Cost to Reach the Target XOR in Every Window",
   "starter_code": {
     "python": "def minimum_window_xor_repair(bits: list[int], flip_costs: list[int], window_size: int, target: int) -> int:\n    'minimum_window_xor_repair([0, 1, 1, 0], [1, 2, 3, 4], 2, 1) returns 3.'\n    pass\n"
   },
@@ -226,6 +226,11 @@
       "input": "bits=[0,1,1,0], flip_costs=[1,2,3,4], window_size=2, target=1",
       "output": "3",
       "explanation": "Flip the first two bits for a cost of 1 + 2 = 3. Each two-bit window in [1, 0, 1, 0] has XOR 1."
+    },
+    {
+      "input": "bits=[0, 1, 0, 1], flip_costs=[5, 5, 5, 5], window_size=2, target=1",
+      "output": "0",
+      "explanation": "Every adjacent pair already has XOR 1. No flip is necessary."
     }
   ],
   "pattern_tags": [
@@ -247,5 +252,5 @@
       "description": "Tries every periodic binary target pattern instead of exploiting the single parity constraint."
     }
   ],
-  "description_md": "The list `bits` holds zeros and ones. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0. Every consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise. Return the lowest total flip cost. Return `0` if all groups already meet the requirement."
+  "description_md": "Read `bits` as a sequence of values that are either 0 or 1. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0.\n\nEvery consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise.\n\nReturn the lowest total flip cost. Return `0` if all groups already meet the requirement."
 }

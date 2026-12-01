@@ -202,7 +202,7 @@
     "How could you count right triangles without the equal-leg requirement?",
     "What numeric issues would appear if the points used floating-point coordinates?"
   ],
-  "title": "Quarter-Turn Marker Triangles",
+  "title": "Count Isosceles Right Triangles",
   "starter_code": {
     "python": "def count_quarter_turn_triangles(points: list[list[int]]) -> int:\n    'count_quarter_turn_triangles([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 4.'\n    pass\n"
   },
@@ -211,6 +211,11 @@
       "input": "points=[[0, 0], [1, 0], [0, 1], [1, 1]]",
       "output": "4",
       "explanation": "Each corner of the unit square can serve as the right-angle vertex of one valid triangle."
+    },
+    {
+      "input": "points=[[0, 0], [1, 1], [-1, 1]]",
+      "output": "1",
+      "explanation": "The two segments from the origin are perpendicular and have the same length, even though neither is horizontal."
     }
   ],
   "pattern_tags": [
@@ -232,5 +237,5 @@
       "description": "Checks distance identities after choosing three markers and exceeds the intended input scale."
     }
   ],
-  "description_md": "Each pair `[x, y]` in `points` gives the coordinates of a distinct marker. Three markers qualify when they form a triangle with two equal-length sides meeting at a right angle. The triangle can have any orientation.\n\nReturn the number of qualifying sets of three markers. Count each set once, regardless of vertex order. A line of three markers cannot qualify."
+  "description_md": "Each pair `[x, y]` in `points` gives the coordinates of a distinct marker. Choose three markers. Two sides must meet at a right angle, and those two sides must have equal lengths. The triangle can have any orientation.\n\nReturn the number of qualifying sets of three markers. Count each set once, regardless of vertex order. A line of three markers cannot qualify."
 }

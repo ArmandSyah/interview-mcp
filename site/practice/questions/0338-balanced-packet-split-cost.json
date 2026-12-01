@@ -1,6 +1,6 @@
 {
   "id": "0338-balanced-packet-split-cost",
-  "title": "Balanced Packet Split Cost",
+  "title": "Split Packets to Minimize the Sum of Squares",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,7 +10,7 @@
     "diminishing-returns",
     "convex-allocation"
   ],
-  "description": "Each positive entry in `workloads` starts as one packet of that size. A split replaces one packet with two positive integer sizes that sum to its size. Packets from different workloads stay separate. Make exactly `extra_packets` splits in total. Return the lowest possible sum of squared final sizes. With zero splits, sum the squares of the original sizes.",
+  "description": "Each positive entry in `workloads` starts as one packet of that size.\n\nA split replaces one packet with two positive integer sizes that sum to its size. Packets from different workloads stay separate. Make exactly `extra_packets` splits in total.\n\nReturn the lowest sum of squared final sizes. With zero splits, sum the squares of the original sizes.",
   "constraints": [
     "1 <= len(workloads) <= 200000",
     "1 <= workloads[i] <= 1000000000",
@@ -21,7 +21,12 @@
     {
       "input": "workloads=[3,6], extra_packets=2",
       "output": "21",
-      "explanation": "Split 6 into three packets of size 2 and leave 3 unchanged. The cost is 9+4+4+4=21."
+      "explanation": "Split 6 into 2 and 4. Split 4 into 2 and 2. The final sizes are 3, 2, 2, and 2. Their squares sum to 21."
+    },
+    {
+      "input": "workloads=[5], extra_packets=1",
+      "output": "13",
+      "explanation": "Split 5 into sizes 2 and 3. The sum of their squares is 4 + 9 = 13."
     }
   ],
   "entrypoint": "minimum_balanced_packet_cost",
@@ -56,28 +61,37 @@
         2
       ],
       "expected": 21
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        1
+      ],
+      "expected": 13
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(__int128 value) {\n    if (value < 0) std::cout << '-';\n    char digits[40];\n    unsigned int count = 0;\n    do {\n        int digit = static_cast<int>(value % 10);\n        digits[count++] = '0' + (digit < 0 ? -digit : digit);\n        value /= 10;\n    } while (value != 0);\n    while (count != 0) std::cout << digits[--count];\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(__int128 value) {\n    if (value < 0) std::cout << '-';\n    char digits[40];\n    unsigned int count = 0;\n    do {\n        int digit = static_cast<int>(value % 10);\n        digits[count++] = '0' + (digit < 0 ? -digit : digit);\n        value /= 10;\n    } while (value != 0);\n    while (count != 0) std::cout << digits[--count];\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_balanced_packet_cost(std::vector<long long>{3, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_balanced_packet_cost(std::vector<long long>{5}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_balanced_packet_cost([]int{3, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_balanced_packet_cost([]int{3, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_balanced_packet_cost([]int{5}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_balanced_packet_cost(new long[]{5L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_balanced_packet_cost(new long[]{3L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_balanced_packet_cost(new long[]{5L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_balanced_packet_cost(vec![3, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_balanced_packet_cost(vec![3, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_balanced_packet_cost(vec![5], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

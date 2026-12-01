@@ -11,7 +11,7 @@ await recordDemo(
     url: process.argv[2] || "http://127.0.0.1:4173/practice/design/",
     ready: async (app) =>
       app.getByRole("heading", { name: "System design studio" }).waitFor(),
-    initialCaption: "Choose a system design brief.",
+    initialCaption: "Choose a system design question.",
   },
   async ({ app, caption, pause, click, poster }) => {
     const center = (locator) =>
@@ -29,13 +29,13 @@ await recordDemo(
     const openCheckpoint = app.getByRole("button", {
       name: "Open copy of " + checkpoint,
     });
-    const brief = app.getByRole("link", { name: /Link Alias Service/ });
+    const brief = app.getByRole("link", { name: /Design a URL Shortener/ });
     await brief.hover();
     await pause(3800);
 
     await caption("Read the link creation and redirect requirements.");
     await click(brief);
-    await app.getByRole("heading", { name: "Link Alias Service" }).waitFor();
+    await app.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();
     await pause(4900);
 
     for (const [name, kind, instruction] of [
@@ -113,10 +113,10 @@ await recordDemo(
     assert.equal(saved.draft.notes.tradeoffs, note);
 
     await caption("Open the saved checkpoint and check the tradeoff note.");
-    await click(app.getByRole("link", { name: "Design briefs", exact: true }));
+    await click(app.getByRole("link", { name: "System design questions", exact: true }));
     await app.getByRole("heading", { name: "System design studio" }).waitFor();
     await click(brief);
-    await app.getByRole("heading", { name: "Link Alias Service" }).waitFor();
+    await app.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();
     await center(openCheckpoint);
     await click(openCheckpoint);
     await app

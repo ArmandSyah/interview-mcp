@@ -171,7 +171,7 @@
   ],
   "id": "0226-shared-replay-multiplicity",
   "fallback_hints": [
-    "A duplicate-heavy stream should not require checking every repeated code against every repeated code.",
+    "In a sorted list, where do you find all copies of a given code?",
     "Because both streams are sorted, a smaller current code cannot become useful later.",
     "Compare whole equal-code runs and keep the code only when both run lengths meet the threshold."
   ],
@@ -185,7 +185,7 @@
     "How would you emit counts alongside each shared code?",
     "What changes if the streams are too large to fit in memory but arrive in sorted chunks?"
   ],
-  "title": "Shared Replay Multiplicity",
+  "title": "Find Codes That Repeat Enough in Both Lists",
   "starter_code": {
     "python": "def shared_replay_multiplicity(primary_codes: list[int], replica_codes: list[int], min_repeats: int) -> list[int]:\n    'shared_replay_multiplicity([1, 1, 2, 2, 2, 5], [1, 2, 2, 3, 5, 5], 2) returns [2].'\n    pass\n"
   },
@@ -194,6 +194,11 @@
       "input": "primary_codes=[1, 1, 2, 2, 2, 5], replica_codes=[1, 2, 2, 3, 5, 5], min_repeats=2",
       "output": "[2]",
       "explanation": "Only code 2 reaches the repeat threshold in both sorted streams."
+    },
+    {
+      "input": "primary_codes=[1, 1, 1], replica_codes=[1, 1], min_repeats=2",
+      "output": "[1]",
+      "explanation": "Code 1 reaches the threshold in both lists. Include it once in the output."
     }
   ],
   "pattern_tags": [
@@ -215,5 +220,5 @@
       "description": "It is correct, but it ignores the sorted order and stores every distinct code."
     }
   ],
-  "description_md": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Each entry counts once, including repeated observations of the same code.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`."
+  "description_md": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Count occurrences in each list separately. Repeated observations in one list all count toward its own total.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`."
 }

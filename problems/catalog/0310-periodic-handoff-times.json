@@ -323,7 +323,7 @@
   "fallback_hints": [
     "First derive the earliest legal departure on one edge when arriving at its source at time t.",
     "Waiting changes the edge cost, but arriving later at an edge never lets that traversal finish earlier.",
-    "Use earliest known arrival times as priority-queue keys and relax each schedule with modular rounding."
+    "From the node with the earliest known arrival, check the next departure on each outgoing link."
   ],
   "tags": [
     "advanced-graphs",
@@ -335,7 +335,7 @@
     "How would you reconstruct one earliest-arrival route to a requested target?",
     "What changes if each edge has a finite final departure?"
   ],
-  "title": "Periodic Handoff Times",
+  "title": "Earliest Arrivals with Scheduled Departures",
   "starter_code": {
     "python": "def earliest_periodic_handoffs(n: int, edges: list[list[int]], start: int, start_time: int) -> list[int]:\n    'earliest_periodic_handoffs(4, [[0, 1, 2, 3, 0], [0, 2, 1, 2, 1], [2, 1, 1, 2, 0], [1, 3, 2, 4, 1]], 0, 0) returns [0, 2, 2, 7].'\n    pass\n"
   },
@@ -344,6 +344,11 @@
       "input": "n=4, edges=[[0,1,2,3,0],[0,2,1,2,1],[2,1,1,2,0],[1,3,2,4,1]], start=0, start_time=0",
       "output": "[0,2,2,7]",
       "explanation": "Nodes 1 and 2 are both first reached at time 2. The next usable 1-to-3 departure is time 5, so node 3 is reached at time 7."
+    },
+    {
+      "input": "n=3, edges=[[0, 1, 2, 5, 3]], start=0, start_time=4",
+      "output": "[4, 10, -1]",
+      "explanation": "Starting at time 4 misses the departure at 3. The next departure is at 8, and the trip takes 2."
     }
   ],
   "pattern_tags": [
@@ -366,5 +371,5 @@
       "description": "Simulates idle time explicitly and is unusable when periods or times are large."
     }
   ],
-  "description_md": "Node IDs run from 0 through `n - 1`. Begin at node `start` at `start_time`. Each entry `[u, v, travel, period, offset]` in `edges` offers travel from `u` to `v` in `travel` time units. Departures start at `offset` and repeat every `period` time units. You may wait at any node or depart at your arrival time. Return the earliest arrival times in node order, including `start_time` for the start and `-1` for unreachable nodes."
+  "description_md": "Travel between nodes numbered from 0 through `n - 1`. Begin at node `start` at `start_time`. Each entry `[u, v, travel, period, offset]` in `edges` offers travel from `u` to `v` in `travel` time units.\n\nDepartures start at `offset` and repeat every `period` time units. You may wait at any node or depart at your arrival time.\n\nReturn the earliest arrival times in node order, including `start_time` for the start and `-1` for unreachable nodes."
 }

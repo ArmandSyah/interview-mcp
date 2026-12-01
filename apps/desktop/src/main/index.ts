@@ -217,6 +217,16 @@ void app.whenReady().then(async () => {
     undefined,
     sandbox,
   );
+  const onlineChannels = new Set([
+    'update-check',
+    'update-download',
+    'update-install',
+    'open-provider-chat',
+    'checkout',
+    'sandbox-enable',
+  ]);
+  let onlineRequests = 0;
+  let changingOfflineMode = false;
   function handler(channel: string, action: (...args: unknown[]) => unknown) {
     ipcMain.handle(`workbench:${channel}`, async (event, ...args: unknown[]) => {
       const senderUrl = event.senderFrame?.url;
@@ -242,12 +252,25 @@ void app.whenReady().then(async () => {
           'sandbox-stop',
           'run',
           'settings',
+          'offline-mode',
           'update-check',
           'update-download',
           'update-install',
         ].includes(channel)
       )
         throw new Error('The window is closing.');
+      const online = onlineChannels.has(channel);
+      if (online) {
+        if (!store.isLoaded || changingOfflineMode)
+          throw new Error('Wait for the workspace to open.');
+        service.requireOnline();
+        onlineRequests++;
+      }
+      if (channel === 'offline-mode') {
+        if (onlineRequests || changingOfflineMode)
+          throw new Error('Wait for the current operation to finish.');
+        changingOfflineMode = true;
+      }
       const operation = Promise.resolve().then(() => action(...args));
       if (['close-ready', 'cancel', 'snapshot'].includes(channel)) return operation;
       pendingRequests.add(operation);
@@ -255,6 +278,8 @@ void app.whenReady().then(async () => {
         return await operation;
       } finally {
         pendingRequests.delete(operation);
+        if (online) onlineRequests--;
+        if (channel === 'offline-mode') changingOfflineMode = false;
       }
     });
   }
@@ -498,6 +523,7 @@ void app.whenReady().then(async () => {
     await writeExport(result.filePath, data);
     return result.filePath;
   });
+  handler('offline-mode', (enabled) => service.setOfflineMode(z.boolean().parse(enabled)));
   handler('reconnect', () => service.reconnect());
   const sessionId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}(?::[a-z]+)?$/);
   handler('start', (value, language) =>
@@ -626,7 +652,7 @@ void app.whenReady().then(async () => {
     }
     if (window.isDestroyed()) return;
     window.show();
-    await service.initialize(startupController.signal, findLocalCoach);
+    await service.initialize(startupController.signal, findLocalCoach, !net.isOnline());
   } catch (error) {
     await dialogDecision(() =>
       dialog.showMessageBox(window!, {

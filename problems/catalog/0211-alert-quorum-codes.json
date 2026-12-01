@@ -136,7 +136,7 @@
   "fallback_hints": [
     "A strict one-quarter threshold means the answer can contain only a few distinct codes.",
     "It is enough to preserve possible winners first, then verify their actual counts afterward.",
-    "Be careful with short streams: a single occurrence may exceed one quarter of the length."
+    "For a list of three codes, how many times must a code appear to qualify?"
   ],
   "tags": [
     "array",
@@ -148,7 +148,7 @@
     "When would a full hash map be simpler and acceptable in production code?",
     "How would the output change if ties had to preserve first-seen order instead of sorted order?"
   ],
-  "title": "Alert Quorum Codes",
+  "title": "Codes in More Than a Quarter of Alerts",
   "starter_code": {
     "python": "def find_alert_quorum_codes(codes: list[int]) -> list[int]:\n    'find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].'\n    pass\n"
   },
@@ -157,6 +157,11 @@
       "input": "codes=[5, 5, 6, 6, 7, 7, 8]",
       "output": "[5, 6, 7]",
       "explanation": "The stream length is 7, so a quorum code must appear more than 1.75 times. Codes 5, 6, and 7 each appear twice."
+    },
+    {
+      "input": "codes=[1, 2, 3, 4]",
+      "output": "[]",
+      "explanation": "Each code appears exactly once in four alerts. The rule requires strictly more than one occurrence."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Mechanically correct, but it misses the bounded-candidate insight when the interviewer asks for small auxiliary space."
     }
   ],
-  "description_md": "Each entry in `codes` gives an alert code. Return the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`."
+  "description_md": "The list `codes` contains one code per alert. A code can occur in several alerts.\n\nReturn the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`."
 }

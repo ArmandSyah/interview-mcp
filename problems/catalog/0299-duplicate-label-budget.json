@@ -134,7 +134,7 @@
     "Why does a label with frequency ten still consume only one unit?",
     "How would the predicate change if each label had its own repetition threshold?"
   ],
-  "title": "Duplicate Label Budget",
+  "title": "Longest Segment with at Most K Repeated Labels",
   "starter_code": {
     "python": "def longest_duplicate_label_budget(labels: list[int], k: int) -> int:\n    'longest_duplicate_label_budget([1, 1, 1, 2, 2, 3], 1) returns 4.'\n    pass\n"
   },
@@ -143,6 +143,16 @@
       "input": "labels=[1,1,1,2,2,3], k=1",
       "output": "4",
       "explanation": "A segment such as [1,1,1,2] has only label 1 repeated. Any length-5 segment repeats both 1 and 2."
+    },
+    {
+      "input": "labels=[1, 1, 2, 3], k=0",
+      "output": "3",
+      "explanation": "With zero repeated labels allowed, the first two entries cannot stay together. The last three entries are all distinct."
+    },
+    {
+      "input": "labels=[1, 2, 3], k=0",
+      "output": "3",
+      "explanation": "Every label appears exactly once. The whole list fits without using any allowance for repeated labels."
     }
   ],
   "pattern_tags": [
@@ -164,5 +174,5 @@
       "description": "Recounting frequencies per starting position misses the hereditary window constraint."
     }
   ],
-  "description_md": "Choose a consecutive segment of the list `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units. Return the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels."
+  "description_md": "Pick a run of adjacent entries from `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units.\n\nReturn the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels."
 }

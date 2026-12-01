@@ -1,6 +1,6 @@
 {
   "id": "0150-cycle-balanced-spans",
-  "title": "Cycle Balanced Spans",
+  "title": "Count Consecutive Runs With Sums Divisible by a Period",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,7 +10,7 @@
     "prefix-modulo",
     "subarray-counting"
   ],
-  "description": "The list `deltas` gives changes in time order. Choose nonempty runs of consecutive entries without wrapping around the list. A run qualifies when its sum is divisible by `period`, including when the sum is zero or negative. Return the number of qualifying runs. Different start or end positions identify different runs. If none qualify, return 0.",
+  "description": "`deltas` lists changes in time order. Choose nonempty runs of consecutive entries without wrapping around the list. A run qualifies when its sum is divisible by `period`, including when the sum is zero or negative.\n\nReturn the number of qualifying runs. Different start or end positions identify different runs. If none qualify, return 0.",
   "constraints": [
     "0 <= len(deltas) <= 100000",
     "1 <= period <= 100000",
@@ -22,6 +22,11 @@
       "input": "deltas=[6, -2, 4, 2], period=4",
       "output": "4",
       "explanation": "The qualifying runs are [6, -2], [6, -2, 4], [4], and [-2, 4, 2]."
+    },
+    {
+      "input": "deltas=[5, 10], period=5",
+      "output": "3",
+      "explanation": "Both single-entry runs and the full run have sums divisible by 5. There are three runs in all."
     }
   ],
   "entrypoint": "count_cycle_balanced_spans",
@@ -58,28 +63,38 @@
         4
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          5,
+          10
+        ],
+        5
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cycle_balanced_spans(std::vector<long long>{6, -2, 4, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cycle_balanced_spans(std::vector<long long>{6, -2, 4, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_cycle_balanced_spans(std::vector<long long>{5, 10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_cycle_balanced_spans([]int{6, -2, 4, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_cycle_balanced_spans([]int{6, -2, 4, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_cycle_balanced_spans([]int{5, 10}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_cycle_balanced_spans(new long[]{5L, 10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_cycle_balanced_spans(new long[]{5L, 10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_cycle_balanced_spans(vec![6, -2, 4, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_cycle_balanced_spans(vec![6, -2, 4, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_cycle_balanced_spans(vec![5, 10], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

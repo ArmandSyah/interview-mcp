@@ -277,7 +277,7 @@
     "How would the method change if the total expanded lengths could differ?",
     "How could the output also include the first start position of a longest agreement run?"
   ],
-  "title": "Compressed Replay Agreement",
+  "title": "Compare Two Run-Length Encoded Streams",
   "starter_code": {
     "python": "def compressed_replay_agreement(runs_a: list[list[object]], runs_b: list[list[object]]) -> list[int]:\n    \"compressed_replay_agreement([['a', 4], ['b', 2], ['c', 3]], [['a', 2], ['x', 2], ['b', 2], ['c', 3]]) returns [7, 5].\"\n    pass\n"
   },
@@ -286,6 +286,11 @@
       "input": "runs_a=[[\"a\",4],[\"b\",2],[\"c\",3]], runs_b=[[\"a\",2],[\"x\",2],[\"b\",2],[\"c\",3]]",
       "output": "[7,5]",
       "explanation": "The first two positions agree. Two positions then differ. The final five agree, including where both streams change from b to c."
+    },
+    {
+      "input": "runs_a=[[\"a\", 6]], runs_b=[[\"a\", 2], [\"b\", 2], [\"a\", 2]]",
+      "output": "[4, 2]",
+      "explanation": "The two streams match at the first two and last two positions. Four positions match in total, with a longest run of two."
     }
   ],
   "pattern_tags": [
@@ -308,5 +313,5 @@
       "description": "Materializes up to one trillion positions even though only run boundaries affect the result."
     }
   ],
-  "description_md": "The lists `runs_a` and `runs_b` describe streams of equal length. Each pair `[label, count]` represents `count` consecutive copies of `label`. At each position, the streams agree if their labels match. Return `[matching_positions, longest_agreement_run]` without expanding the streams. The first value counts all matching positions. The second counts the longest consecutive sequence of matches, even across changes of label.\n\nIf no positions match, return `[0, 0]`."
+  "description_md": "The two streams have equal length after decoding. The lists `runs_a` and `runs_b` describe those streams. Each pair `[label, count]` represents `count` consecutive copies of `label`. At each position, the streams agree if their labels match.\n\nReturn `[matching_positions, longest_agreement_run]` without expanding the streams. The first value counts all matching positions. The second counts the longest consecutive sequence of matches, even across changes of label.\n\nIf no positions match, return `[0, 0]`."
 }

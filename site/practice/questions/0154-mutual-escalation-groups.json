@@ -1,6 +1,6 @@
 {
   "id": "0154-mutual-escalation-groups",
-  "title": "Mutual Escalation Groups",
+  "title": "Count Groups of Queues With Two-Way Reachability",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "scc",
     "tarjan-or-kosaraju"
   ],
-  "description": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` allows a handoff from queue `a` to queue `b`. Group queues that can reach each other through handoffs. Each group includes every queue that can reach and be reached from its members. Count a group if it contains multiple queues or its only queue has a link to itself. Return the number of such groups.\n\nRepeated links do not change a group.",
+  "description": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`.\n\nTwo queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself.\n\nReturn the number of qualifying groups. Repeated links do not change group membership.",
   "constraints": [
     "1 <= n <= 3000",
     "0 <= len(links) <= 15000",
@@ -22,6 +22,11 @@
       "input": "n=5, links=[[0,1],[1,0],[2,3],[3,4],[4,2]]",
       "output": "2",
       "explanation": "Queues 0 and 1 form one mutual group. Queues 2, 3, and 4 form another."
+    },
+    {
+      "input": "n=3, links=[[0, 0], [1, 2], [2, 1]]",
+      "output": "2",
+      "explanation": "Queue 0 qualifies through its self-loop. Queues 1 and 2 can reach each other and form the second group."
     }
   ],
   "entrypoint": "count_mutual_escalation_groups",
@@ -74,34 +79,54 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_mutual_escalation_groups(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{4, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_mutual_escalation_groups(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}, std::vector<long long>{4, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_mutual_escalation_groups(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 2}, std::vector<long long>{2, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_mutual_escalation_groups(5, [][]int{[]int{0, 1}, []int{1, 0}, []int{2, 3}, []int{3, 4}, []int{4, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_mutual_escalation_groups(5, [][]int{[]int{0, 1}, []int{1, 0}, []int{2, 3}, []int{3, 4}, []int{4, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_mutual_escalation_groups(3, [][]int{[]int{0, 0}, []int{1, 2}, []int{2, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_mutual_escalation_groups(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_mutual_escalation_groups(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_mutual_escalation_groups(3L, new long[][]{new long[]{0L, 0L}, new long[]{1L, 2L}, new long[]{2L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_mutual_escalation_groups(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_mutual_escalation_groups(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{2L, 3L}, new long[]{3L, 4L}, new long[]{4L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_mutual_escalation_groups(3L, new long[][]{new long[]{0L, 0L}, new long[]{1L, 2L}, new long[]{2L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_mutual_escalation_groups(5, vec![vec![0, 1], vec![1, 0], vec![2, 3], vec![3, 4], vec![4, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_mutual_escalation_groups(5, vec![vec![0, 1], vec![1, 0], vec![2, 3], vec![3, 4], vec![4, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_mutual_escalation_groups(3, vec![vec![0, 0], vec![1, 2], vec![2, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "The requirement is about eventual reachability in both directions, not direct back edges.",
-    "Think about partitioning the directed graph into maximal groups of mutual reachability.",
-    "After component discovery, only components with multiple nodes or an explicit self-loop are counted."
+    "If two queues can reach each other, must they have a direct link in each direction?",
+    "Start with one queue. Which other queues can both receive a handoff from it and send one back through a path?",
+    "Count each group with multiple queues. For a group of one, check for a link from that queue to itself."
   ],
   "followups": [
     "How would you output the size of every mutual group instead of only the count?",

@@ -153,7 +153,7 @@
     "Can the same method report only the earliest balanced cut without storing all answers?",
     "How would updates to an event code after construction affect the data structure choice?"
   ],
-  "title": "Balanced Replay Cuts",
+  "title": "Find Cuts That Nearly Balance Every Code Count",
   "starter_code": {
     "python": "def balanced_replay_cuts(events: list[int]) -> list[int]:\n    'balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].'\n    pass\n"
   },
@@ -161,7 +161,12 @@
     {
       "input": "events=[1, 2, 2, 1, 2, 1]",
       "output": "[2, 3, 4]",
-      "explanation": "At each listed cut, both codes are divided into side counts that differ by at most one. Other cuts leave all three copies of one code on the same side."
+      "explanation": "At cut 2, each code occurs once on the left and twice on the right. Cuts 3 and 4 also qualify. At cut 1, all three 2s lie on the right. At cut 5, all three 2s lie on the left."
+    },
+    {
+      "input": "events=[1, 1, 1, 1, 1]",
+      "output": "[2, 3]",
+      "explanation": "Split after two or three entries. Either split leaves the counts on the two sides just one apart."
     }
   ],
   "pattern_tags": [
@@ -183,5 +188,5 @@
       "description": "Rechecks labels whose counts did not change when the cut moved."
     }
   ],
-  "description_md": "A cut at index `c` splits `events` into two nonempty parts. The first part contains entries before `c`. The second starts at `c`. For each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`."
+  "description_md": "Make a cut at index `c` in `events`, leaving at least one event on each side. The first part contains entries before `c`. The second starts at `c`.\n\nFor each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`."
 }

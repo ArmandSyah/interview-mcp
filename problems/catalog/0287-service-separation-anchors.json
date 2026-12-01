@@ -275,7 +275,7 @@
     "How would positive node weights change the subtree summaries?",
     "Could the same method answer many different max_component queries efficiently?"
   ],
-  "title": "Service Separation Anchors",
+  "title": "Find Nodes Whose Removal Leaves Only Small Components",
   "starter_code": {
     "python": "def find_service_separation_anchors(n: int, edges: list[list[int]], max_component: int) -> list[int]:\n    'find_service_separation_anchors(7, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], 3) returns [0].'\n    pass\n"
   },
@@ -284,6 +284,11 @@
       "input": "n=7, edges=[[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], max_component=3",
       "output": "[0]",
       "explanation": "Removing node 0 leaves two components of size 3. Removing any other node leaves a component with more than 3 nodes."
+    },
+    {
+      "input": "n=5, edges=[[0, 1], [0, 2], [0, 3], [0, 4]], max_component=1",
+      "output": "[0]",
+      "explanation": "Remove the center node 0. The four remaining nodes become separate components of size one."
     }
   ],
   "pattern_tags": [
@@ -305,5 +310,5 @@
       "description": "Repeats nearly the same component traversal for every possible isolated node."
     }
   ],
-  "description_md": "The `n` services form a tree with zero-based IDs. Each pair `[u, v]` in `edges` connects those services in both directions. Isolating one service removes that service and every link touching it.\n\nReturn the IDs whose individual removal leaves every connected group with at most `max_component` services. Check each removal against the original tree. Return qualifying IDs in increasing order. If there is only one service, its removal leaves no groups and its ID qualifies."
+  "description_md": "The services form a tree. Their IDs run from 0 through `n - 1`. Each pair `[u, v]` in `edges` connects those services in both directions. Isolating one service removes that service and every link touching it.\n\nReturn the IDs whose individual removal leaves every connected group with at most `max_component` services. Check each removal against the original tree.\n\nReturn qualifying IDs in increasing order. If there is only one service, its removal leaves no groups and its ID qualifies."
 }

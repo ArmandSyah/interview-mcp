@@ -1,6 +1,6 @@
 {
   "id": "0200-compact-review-subsequence",
-  "title": "Compact Review Subsequence",
+  "title": "Smallest Subsequence of K Review Scores",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -9,7 +9,7 @@
     "monotonic-stack",
     "subsequence"
   ],
-  "description": "The list `scores` gives review scores in time order. Choose exactly `keep` entries and preserve their relative order. Compare two choices at the first position where their scores differ. The choice with the lower score there comes first. Return the first possible list under this ordering. If `keep` is zero, return `[]`.",
+  "description": "`scores` lists review scores in time order.\n\nChoose exactly `keep` entries and preserve their relative order. Compare two choices at the first position where their scores differ. The choice with the lower score there comes first.\n\nReturn the first possible list under this ordering. If `keep` is zero, return `[]`.",
   "constraints": [
     "0 <= keep <= len(scores) <= 100000",
     "-1000000000 <= scores[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "scores=[6, 1, 8, 3, 5], keep=3",
       "output": "[1, 3, 5]",
       "explanation": "Keep 1, 3, and 5. After choosing 1, the smaller possible second value is 3."
+    },
+    {
+      "input": "scores=[4, 2, 7], keep=3",
+      "output": "[4, 2, 7]",
+      "explanation": "The requested length equals the full list length. Every score must remain in its original position."
     }
   ],
   "entrypoint": "lexicographically_smallest_review",
@@ -62,33 +67,48 @@
         3,
         5
       ]
+    },
+    {
+      "input": [
+        [
+          4,
+          2,
+          7
+        ],
+        3
+      ],
+      "expected": [
+        4,
+        2,
+        7
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = lexicographically_smallest_review(std::vector<long long>{6, 1, 8, 3, 5}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = lexicographically_smallest_review(std::vector<long long>{6, 1, 8, 3, 5}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = lexicographically_smallest_review(std::vector<long long>{4, 2, 7}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := lexicographically_smallest_review([]int{6, 1, 8, 3, 5}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := lexicographically_smallest_review([]int{6, 1, 8, 3, 5}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := lexicographically_smallest_review([]int{4, 2, 7}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.lexicographically_smallest_review(new long[]{6L, 1L, 8L, 3L, 5L}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.lexicographically_smallest_review(new long[]{6L, 1L, 8L, 3L, 5L}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.lexicographically_smallest_review(new long[]{4L, 2L, 7L}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.lexicographically_smallest_review(new long[]{6L, 1L, 8L, 3L, 5L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.lexicographically_smallest_review(new long[]{6L, 1L, 8L, 3L, 5L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.lexicographically_smallest_review(new long[]{4L, 2L, 7L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = lexicographically_smallest_review(vec![6, 1, 8, 3, 5], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = lexicographically_smallest_review(vec![6, 1, 8, 3, 5], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = lexicographically_smallest_review(vec![4, 2, 7], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "Earlier positions dominate lexicographic order, so a smaller incoming score can justify dropping a larger previous score.",
-    "The stack should stay as small as possible from the left, but only within the available discard budget.",
+    "Before dropping an earlier score, check whether enough entries remain to reach the required length.",
     "After scanning all scores, leftover discard budget can only remove suffix scores."
   ],
   "followups": [

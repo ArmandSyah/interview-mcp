@@ -1,6 +1,6 @@
 {
   "id": "0287-service-separation-anchors",
-  "title": "Service Separation Anchors",
+  "title": "Find Nodes Whose Removal Leaves Only Small Components",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -10,7 +10,7 @@
     "rerooting-state",
     "component-threshold"
   ],
-  "description": "The `n` services form a tree with zero-based IDs. Each pair `[u, v]` in `edges` connects those services in both directions. Isolating one service removes that service and every link touching it.\n\nReturn the IDs whose individual removal leaves every connected group with at most `max_component` services. Check each removal against the original tree. Return qualifying IDs in increasing order. If there is only one service, its removal leaves no groups and its ID qualifies.",
+  "description": "The services form a tree. Their IDs run from 0 through `n - 1`. Each pair `[u, v]` in `edges` connects those services in both directions. Isolating one service removes that service and every link touching it.\n\nReturn the IDs whose individual removal leaves every connected group with at most `max_component` services. Check each removal against the original tree.\n\nReturn qualifying IDs in increasing order. If there is only one service, its removal leaves no groups and its ID qualifies.",
   "constraints": [
     "1 <= n <= 200000",
     "len(edges) = n - 1, and every edge is [u, v] with 0 <= u, v < n and u != v.",
@@ -22,6 +22,11 @@
       "input": "n=7, edges=[[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], max_component=3",
       "output": "[0]",
       "explanation": "Removing node 0 leaves two components of size 3. Removing any other node leaves a component with more than 3 nodes."
+    },
+    {
+      "input": "n=5, edges=[[0, 1], [0, 2], [0, 3], [0, 4]], max_component=1",
+      "output": "[0]",
+      "explanation": "Remove the center node 0. The four remaining nodes become separate components of size one."
     }
   ],
   "entrypoint": "find_service_separation_anchors",
@@ -85,28 +90,55 @@
       "expected": [
         0
       ]
+    },
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        1
+      ],
+      "expected": [
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_service_separation_anchors(7, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{2, 6}}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_service_separation_anchors(7, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{2, 6}}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_service_separation_anchors(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{0, 3}, std::vector<long long>{0, 4}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := find_service_separation_anchors(7, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{1, 4}, []int{2, 5}, []int{2, 6}}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := find_service_separation_anchors(7, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 3}, []int{1, 4}, []int{2, 5}, []int{2, 6}}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_service_separation_anchors(5, [][]int{[]int{0, 1}, []int{0, 2}, []int{0, 3}, []int{0, 4}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_service_separation_anchors(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{2L, 6L}}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_service_separation_anchors(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{2L, 6L}}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_service_separation_anchors(5L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{0L, 3L}, new long[]{0L, 4L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_service_separation_anchors(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{2L, 6L}}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_service_separation_anchors(7L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{2L, 6L}}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_service_separation_anchors(5L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{0L, 3L}, new long[]{0L, 4L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = find_service_separation_anchors(7, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![1, 4], vec![2, 5], vec![2, 6]], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = find_service_separation_anchors(7, vec![vec![0, 1], vec![0, 2], vec![1, 3], vec![1, 4], vec![2, 5], vec![2, 6]], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_service_separation_anchors(5, vec![vec![0, 1], vec![0, 2], vec![0, 3], vec![0, 4]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

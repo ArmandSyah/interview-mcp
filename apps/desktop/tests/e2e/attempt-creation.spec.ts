@@ -78,12 +78,12 @@ for (const mode of ['coding', 'design'] as const) {
         page.on('pageerror', (error) => errors.push(error.message));
         await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
         if (mode === 'coding') {
-          await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+          await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
           await pasteAccountDraft(page, '# Previous attempt draft\n');
         } else {
           await page.getByRole('button', { name: 'System design', exact: true }).click();
           await page
-            .getByRole('button', { name: /Link Alias Service/ })
+            .getByRole('button', { name: /Design a URL Shortener/ })
             .first()
             .click();
           await page
@@ -94,9 +94,7 @@ for (const mode of ['coding', 'design'] as const) {
         await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
         const before = await page.evaluate(() => window.interview.snapshot());
         const target =
-          mode === 'coding'
-            ? before.problems.find((problem) => problem.title === 'Training Mix Segment')!.id
-            : before.designSessions[0].problem_id;
+          mode === 'coding' ? '0012-training-mix-segment' : before.designSessions[0].problem_id;
         write = await holdCreationWrite(
           app,
           data,
@@ -108,7 +106,8 @@ for (const mode of ['coding', 'design'] as const) {
         draft = await gateIpc(app, mode === 'coding' ? 'save' : 'design-save');
         const create = () =>
           page.getByRole('button', {
-            name: mode === 'coding' ? /Training Mix Segment/ : 'New attempt',
+            name:
+              mode === 'coding' ? /Longest Lesson Run With a Limit per Category/ : 'New attempt',
             exact: mode === 'design',
           });
         await create().evaluate((button: HTMLButtonElement) => {
@@ -213,7 +212,9 @@ for (const mode of ['coding', 'design'] as const) {
         page.on('pageerror', (error) => errors.push(error.message));
         await expect(
           page.getByText(
-            mode === 'coding' ? 'MCP connected · 5 problems' : 'MCP connected · 5 design briefs',
+            mode === 'coding'
+              ? 'MCP connected · 5 problems'
+              : 'MCP connected · 5 system design questions',
           ),
         ).toBeVisible({ timeout: 20_000 });
         const restored = await page.evaluate(() => window.interview.snapshot());
@@ -221,7 +222,7 @@ for (const mode of ['coding', 'design'] as const) {
           expect(restored.activeProblemId).toBe(target);
           expect(restored.sessions).toHaveLength(2);
           expect(restored.sessions[0].code).toBe('# Edit during attempt creation\n');
-          await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+          await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
           await expect(page.locator('.view-lines')).toContainText('# Edit during attempt creation');
         } else {
           expect(restored.designSessions).toHaveLength(2);

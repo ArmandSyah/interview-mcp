@@ -132,7 +132,7 @@
     "Can memory be reduced when only the final answer is needed?",
     "What data structure might help if the batch-size cap were much larger?"
   ],
-  "title": "Review Batch Variation Cost",
+  "title": "Minimum Cost to Divide Review Scores into Batches",
   "starter_code": {
     "python": "def minimum_review_batch_variation_cost(\n    scores: list[int], max_batch_size: int, batch_overhead: int\n) -> int:\n    'minimum_review_batch_variation_cost([4, 9, 5, 12], 3, 4) returns 13.'\n    pass\n"
   },
@@ -140,12 +140,17 @@
     {
       "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
       "output": "13",
-      "explanation": "Batch `[4, 9, 5]` costs 9 and batch `[12]` costs 4. Other valid partitions cost at least 13."
+      "explanation": "The scores in [4, 9, 5] range from 4 to 9, so this batch costs 4 + 5 = 9. The single score [12] costs 4. The total is 13."
     },
     {
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",
       "output": "10",
       "explanation": "Two batches are required by the size cap, and each has zero variation plus overhead 5."
+    },
+    {
+      "input": "scores=[7], max_batch_size=1, batch_overhead=4",
+      "output": "4",
+      "explanation": "A single score has range zero. The only cost is the fixed batch charge of 4."
     }
   ],
   "pattern_tags": [
@@ -173,5 +178,5 @@
       "description": "Use prefix dynamic programming but rescan every candidate batch to find its range, which can take cubic time."
     }
   ],
-  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each. Every score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores. Return the smallest possible total cost. For an empty list, return 0."
+  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each.\n\nEvery score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores.\n\nReturn the smallest total cost. For an empty list, return 0."
 }

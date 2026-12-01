@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 from collections.abc import Callable
+from unittest.mock import Mock
 
 import pytest
+from fastmcp.exceptions import ToolError
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
@@ -159,25 +163,75 @@ def test_empty_code_raises(attempt_id: str) -> None:
         main.run_tests(attempt_id, "")
 
 
-def test_transport_error_surfaces_per_test(
-    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("operation", [main.run_tests, main.submit_solution])
+@pytest.mark.parametrize("completed_cases", [0, 1])
+def test_unavailable_runner_aborts_without_recording_a_grade(
+    attempt_id: str,
+    monkeypatch: pytest.MonkeyPatch,
+    operation: Callable[[str, str], object],
+    completed_cases: int,
 ) -> None:
+    calls = 0
+
     def handler(_code: str) -> ExecutionResult:
+        nonlocal calls
+        calls += 1
         return ExecutionResult(
-            stdout="",
+            stdout="__INTERVIEW_MCP_RESULT__\n[1, 2]\n",
             stderr="",
-            exit_code=-1,
+            exit_code=0,
             timed_out=False,
             wall_time_ms=0,
-            transport_error="piston unreachable",
+            transport_error="piston unreachable" if calls > completed_cases else None,
         )
 
     _install_fake_client(monkeypatch, handler)
+    with pytest.raises(ToolError, match=r"Code runner unavailable.*No score was saved"):
+        operation(attempt_id, "def pair_budget_match(p, b): return [1, 2]")
 
-    result = main.run_tests(attempt_id, "def pair_budget_match(p, b): return [0, 0]")
+    assert calls == completed_cases + 1
+    with base.SessionLocal() as session:
+        assert not session.scalars(
+            select(Event).where(Event.kind.in_(["test_run", "submission"]))
+        ).all()
+    attempt = repo.get_attempt(attempt_id)
+    assert attempt is not None and attempt.completed_at is None
 
-    assert result.all_passed is False
-    assert all(test.error == "piston unreachable" for test in result.tests)
+
+@pytest.mark.parametrize("worker_code", [-6, 1])
+def test_offline_worker_exit_preserves_previous_grade(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch, worker_code: int
+) -> None:
+    # The worker can return a complete answer before the process fails on exit.
+    response = json.dumps(["__INTERVIEW_MCP_RESULT__\n[1, 2]\n", "", 0]).encode()
+    ok = subprocess.CompletedProcess(["worker"], 0, stdout=response)
+    interrupted = subprocess.CompletedProcess(["worker"], worker_code, stdout=response)
+    run = Mock(side_effect=[ok, ok, ok, interrupted])
+    monkeypatch.setattr(main.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(main.bundled_python.subprocess, "run", run)
+    code = "def pair_budget_match(p, b): return [1, 2]"
+
+    previous = main.run_tests(attempt_id, code)
+    assert (previous.tests_passed, previous.tests_total) == (1, 2)
+    with pytest.raises(RuntimeError) as failure:
+        main.submit_solution(attempt_id, code)
+    assert str(failure.value) == (
+        f"The Python runner stopped unexpectedly (exit code {worker_code}). "
+        "No score was saved. Run tests again."
+    )
+    with base.SessionLocal() as session:
+        events = session.scalars(select(Event).where(Event.attempt_id == attempt_id)).all()
+    assert [(event.kind, event.payload) for event in events] == [
+        ("test_run", {"tests_total": 2, "tests_passed": 1, "all_passed": False})
+    ]
+    attempt = repo.get_attempt(attempt_id)
+    assert attempt is not None and attempt.completed_at is None
+
+
+def test_offline_runner_cannot_launch(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main.bundled_python.subprocess, "run", Mock(side_effect=PermissionError()))
+    with pytest.raises(RuntimeError, match="could not start the Python runner"):
+        main.bundled_python.execute("print(1)")
 
 
 def test_timeout_surfaces_per_test(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> None:

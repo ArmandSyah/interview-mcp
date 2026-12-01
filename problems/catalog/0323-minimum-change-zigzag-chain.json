@@ -122,7 +122,7 @@
     "Under what relaxed threshold rule could a greedy wiggle strategy become sufficient?",
     "How would reconstruction of one maximum chain change the stored state?"
   ],
-  "title": "Minimum-Change Zigzag Chain",
+  "title": "Longest Alternating Subsequence with a Minimum Step",
   "starter_code": {
     "python": "def minimum_change_zigzag_chain(scores: list[int], min_change: int) -> int:\n    'minimum_change_zigzag_chain([2, 10, 9, 4, 11, 3], 4) returns 5.'\n    pass\n"
   },
@@ -131,6 +131,11 @@
       "input": "scores=[2, 10, 9, 4, 11, 3], min_change=4",
       "output": "5",
       "explanation": "Choose 2, 10, 4, 11, and 3. Using all six scores would include the change from 10 to 9, whose magnitude is below 4."
+    },
+    {
+      "input": "scores=[1, 2, 3, 4], min_change=1",
+      "output": "2",
+      "explanation": "Each step goes upward. Any two entries can form an increasing step, but a third cannot make the direction alternate."
     }
   ],
   "pattern_tags": [
@@ -151,5 +156,5 @@
       "description": "Checks every possible chain even though its extendability is summarized by an ending index and direction."
     }
   ],
-  "description_md": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value. After the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the greatest possible number of chosen scores."
+  "description_md": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value.\n\nAfter the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the largest number of chosen scores."
 }

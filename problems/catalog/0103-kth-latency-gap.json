@@ -107,7 +107,7 @@
     "What changes if the input is already sorted?",
     "Why does the pair-count predicate remain monotonic with duplicate values?"
   ],
-  "title": "Kth Latency Gap",
+  "title": "Kth Smallest Difference Between Latency Samples",
   "starter_code": {
     "python": "def kth_latency_gap(samples: list[int], k: int) -> int:\n    'kth_latency_gap([12, 7, 12, 15], 4) returns 5.'\n    pass\n"
   },
@@ -116,6 +116,11 @@
       "input": "samples=[12, 7, 12, 15], k=4",
       "output": "5",
       "explanation": "The six gaps in order are 0, 3, 3, 5, 5, and 8. The fourth gap is 5."
+    },
+    {
+      "input": "samples=[5, 5, 5, 5], k=6",
+      "output": "0",
+      "explanation": "Four equal samples make six distinct index pairs. Every difference is zero, including the sixth."
     }
   ],
   "pattern_tags": [
@@ -142,5 +147,5 @@
       "description": "The kth gap may come from non-adjacent values, especially for larger k."
     }
   ],
-  "description_md": "Each entry in `samples` gives a latency measurement. For every index pair `i < j`, take the absolute difference between the two measurements. Keep repeated differences, including zeros from equal measurements. Return the value at position `k` in ascending order, counting from 1."
+  "description_md": "Use the measurements in `samples` to compare latencies. Each position holds one measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero.\n\nKeep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`."
 }

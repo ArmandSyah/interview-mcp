@@ -1,6 +1,6 @@
 {
   "id": "0343-weighted-window-xor-repair",
-  "title": "Weighted Window XOR Repair",
+  "title": "Minimum Flip Cost to Reach the Target XOR in Every Window",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -10,7 +10,7 @@
     "residue-groups",
     "parity-correction"
   ],
-  "description": "The list `bits` holds zeros and ones. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0. Every consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise. Return the lowest total flip cost. Return `0` if all groups already meet the requirement.",
+  "description": "Read `bits` as a sequence of values that are either 0 or 1. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0.\n\nEvery consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise.\n\nReturn the lowest total flip cost. Return `0` if all groups already meet the requirement.",
   "constraints": [
     "1 <= len(bits) == len(flip_costs) <= 200000",
     "bits[i] is 0 or 1, and target is 0 or 1.",
@@ -22,6 +22,11 @@
       "input": "bits=[0,1,1,0], flip_costs=[1,2,3,4], window_size=2, target=1",
       "output": "3",
       "explanation": "Flip the first two bits for a cost of 1 + 2 = 3. Each two-bit window in [1, 0, 1, 0] has XOR 1."
+    },
+    {
+      "input": "bits=[0, 1, 0, 1], flip_costs=[5, 5, 5, 5], window_size=2, target=1",
+      "output": "0",
+      "explanation": "Every adjacent pair already has XOR 1. No flip is necessary."
     }
   ],
   "entrypoint": "minimum_window_xor_repair",
@@ -73,28 +78,47 @@
         1
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          0,
+          1
+        ],
+        [
+          5,
+          5,
+          5,
+          5
+        ],
+        2,
+        1
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_window_xor_repair(std::vector<long long>{0, 1, 1, 0}, std::vector<long long>{1, 2, 3, 4}, 2, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_window_xor_repair(std::vector<long long>{0, 1, 1, 0}, std::vector<long long>{1, 2, 3, 4}, 2, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_window_xor_repair(std::vector<long long>{0, 1, 0, 1}, std::vector<long long>{5, 5, 5, 5}, 2, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_window_xor_repair([]int{0, 1, 1, 0}, []int{1, 2, 3, 4}, 2, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_window_xor_repair([]int{0, 1, 1, 0}, []int{1, 2, 3, 4}, 2, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_window_xor_repair([]int{0, 1, 0, 1}, []int{5, 5, 5, 5}, 2, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_window_xor_repair(new long[]{0L, 1L, 0L, 1L}, new long[]{5L, 5L, 5L, 5L}, 2L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_window_xor_repair(new long[]{0L, 1L, 1L, 0L}, new long[]{1L, 2L, 3L, 4L}, 2L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_window_xor_repair(new long[]{0L, 1L, 0L, 1L}, new long[]{5L, 5L, 5L, 5L}, 2L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_window_xor_repair(vec![0, 1, 1, 0], vec![1, 2, 3, 4], 2, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_window_xor_repair(vec![0, 1, 1, 0], vec![1, 2, 3, 4], 2, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_window_xor_repair(vec![0, 1, 0, 1], vec![5, 5, 5, 5], 2, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
@@ -103,7 +127,7 @@
     "Choose the cheaper value for each remainder group, then fix a wrong global parity with the least expensive group change."
   ],
   "followups": [
-    "How would zero-cost flips affect the proof or implementation?",
+    "How would your approach change if some flips were free?",
     "What changes if each window is allowed its own target value?",
     "How would the problem change for values wider than one bit?"
   ]

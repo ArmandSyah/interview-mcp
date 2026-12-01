@@ -1,6 +1,6 @@
 {
   "id": "0136-collision-audit-span",
-  "title": "Collision Audit Span",
+  "title": "Shortest Span That Preserves the Highest Frequency",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "frequency-map",
     "first-last-index"
   ],
-  "description": "Each entry in `events` gives one event ID in log order. The collision level is the largest number of times any one ID occurs. Find a run of consecutive events with the same collision level as the entire log. Return the length of the shortest such run. If the log is empty, return 0.",
+  "description": "Count how often each ID appears in `events`. Keep the highest of those counts as the target. Return the length of the shortest consecutive run in which some ID occurs that many times.\n\nIf several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0.",
   "constraints": [
     "0 <= len(events) <= 100000",
     "-1000000000 <= events[i] <= 1000000000",
@@ -20,6 +20,11 @@
       "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
       "output": "5",
       "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+    },
+    {
+      "input": "events=[5, 5, 1, 1, 1, 5]",
+      "output": "3",
+      "explanation": "Both 1 and 5 occur three times. The three adjacent copies of 1 give the shortest qualifying span."
     }
   ],
   "entrypoint": "shortest_collision_audit_span",
@@ -55,28 +60,41 @@
         ]
       ],
       "expected": 5
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          1,
+          1,
+          1,
+          5
+        ]
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_collision_audit_span(std::vector<long long>{8, 4, 8, 6, 4, 4, 8, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_collision_audit_span(std::vector<long long>{8, 4, 8, 6, 4, 4, 8, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_collision_audit_span(std::vector<long long>{5, 5, 1, 1, 1, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := shortest_collision_audit_span([]int{8, 4, 8, 6, 4, 4, 8, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := shortest_collision_audit_span([]int{8, 4, 8, 6, 4, 4, 8, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_collision_audit_span([]int{5, 5, 1, 1, 1, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_collision_audit_span(new long[]{5L, 5L, 1L, 1L, 1L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_collision_audit_span(new long[]{8L, 4L, 8L, 6L, 4L, 4L, 8L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_collision_audit_span(new long[]{5L, 5L, 1L, 1L, 1L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = shortest_collision_audit_span(vec![8, 4, 8, 6, 4, 4, 8, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = shortest_collision_audit_span(vec![8, 4, 8, 6, 4, 4, 8, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_collision_audit_span(vec![5, 5, 1, 1, 1, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

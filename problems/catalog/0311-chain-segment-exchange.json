@@ -179,7 +179,7 @@
     "How would the links change if the two ranges were allowed in either input order?",
     "Could the operation use constant auxiliary space if mutation of the input were allowed?"
   ],
-  "title": "Chain Segment Exchange",
+  "title": "Swap Two Ranges in a Linked List",
   "starter_code": {
     "python": "def exchange_chain_segments(next_indices: list[int], head: int, first_start: int, first_end: int, second_start: int, second_end: int) -> list:\n    'exchange_chain_segments([1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].'\n    pass\n"
   },
@@ -188,6 +188,11 @@
       "input": "next_indices=[1, 2, 3, 4, -1], head=0, first_start=1, first_end=2, second_start=4, second_end=4",
       "output": "[0, [4, 2, -1, 1, 3]]",
       "explanation": "The node order changes from [0, 1, 2, 3, 4] to [0, 4, 3, 1, 2]. Node 2 becomes the tail."
+    },
+    {
+      "input": "next_indices=[1, 2, 3, -1], head=0, first_start=0, first_end=0, second_start=1, second_end=2",
+      "output": "[1, [3, 2, 0, -1]]",
+      "explanation": "The original chain is 0, 1, 2, 3. Swapping node 0 with the range 1, 2 gives the chain 1, 2, 0, 3."
     }
   ],
   "pattern_tags": [
@@ -209,5 +214,5 @@
       "description": "Restarts from the head to locate each boundary and successor separately."
     }
   ],
-  "description_md": "In the chain, `head` gives the first node index and `next_indices[i]` gives the successor of node `i`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them. Return `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list."
+  "description_md": "Start the chain at `head`. After visiting node `i`, follow its link at `next_indices[i]`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them.\n\nReturn `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list."
 }

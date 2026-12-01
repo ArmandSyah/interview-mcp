@@ -128,7 +128,7 @@
     "How would the approach change if the input arrived as linked TreeNode objects?",
     "Can the tree-building step be avoided with an index-based traversal over the sparse list?"
   ],
-  "title": "Search Ordered Subtree Size",
+  "title": "Size of the Largest Binary Search Subtree",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef largest_search_ordered_subtree(level_order: list[int | None]) -> int:\n    'largest_search_ordered_subtree([12, 7, 19, 4, 9, 11, 24]) returns 3.'\n    pass\n"
   },
@@ -137,6 +137,11 @@
       "input": "level_order=[12, 7, 19, 4, 9, 11, 24]",
       "output": "3",
       "explanation": "The subtrees rooted at 7 and 19 each have three correctly ordered nodes. The root fails because 11 lies to its right."
+    },
+    {
+      "input": "level_order=[1, 1, 2]",
+      "output": "1",
+      "explanation": "The left child equals its parent. The root fails the strict ordering rule, but either leaf is a valid subtree of size one."
     }
   ],
   "pattern_tags": [
@@ -149,7 +154,7 @@
     "0 <= len(level_order) <= 100000",
     "Each non-None value is an integer between -1000000000 and 1000000000.",
     "Child positions beneath a None parent are ignored.",
-    "Duplicate values are not allowed within a search-ordered subtree boundary because ordering is strict."
+    "All values in a valid binary search subtree are distinct."
   ],
   "suboptimal_solutions": [
     {
@@ -158,5 +163,5 @@
       "description": "Rechecks descendant ranges many times instead of sharing postorder summaries."
     }
   ],
-  "description_md": "The list `level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`. A `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a search-ordered subtree, all left descendants have smaller values and all right descendants have larger values. Return the number of nodes in the largest such subtree. An empty tree gives 0."
+  "description_md": "`level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`.\n\nA `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a binary search tree, all left descendants have smaller values and all right descendants have larger values.\n\nReturn the number of nodes in the largest such subtree. An empty tree gives 0."
 }

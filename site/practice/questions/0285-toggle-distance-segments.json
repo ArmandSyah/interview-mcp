@@ -1,6 +1,6 @@
 {
   "id": "0285-toggle-distance-segments",
-  "title": "Toggle Distance Segments",
+  "title": "Count Segments That Change Exactly K Bits",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -10,7 +10,7 @@
     "prefix-state-pairs",
     "bounded-mask-enumeration"
   ],
-  "description": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
+  "description": "Read the toggle for each step from `toggles`. Its mask has `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately.\n\nWith `exact_bits == 0`, count segments with no net change. An empty list gives `0`.",
   "constraints": [
     "0 <= len(toggles) <= 50000",
     "1 <= bit_width <= 10",
@@ -23,6 +23,11 @@
       "input": "toggles=[1, 2, 4], bit_width=3, exact_bits=1",
       "output": "3",
       "explanation": "Only the three single-event segments have a one-bit net effect."
+    },
+    {
+      "input": "toggles=[0, 0], bit_width=3, exact_bits=0",
+      "output": "3",
+      "explanation": "Each zero changes no bits. Both single entries and the two-entry segment meet the requested count of zero."
     }
   ],
   "entrypoint": "count_toggle_distance_segments",
@@ -63,33 +68,44 @@
         1
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ],
+        3,
+        0
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_toggle_distance_segments(std::vector<long long>{1, 2, 4}, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_toggle_distance_segments(std::vector<long long>{1, 2, 4}, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_toggle_distance_segments(std::vector<long long>{0, 0}, 3, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_toggle_distance_segments([]int{1, 2, 4}, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_toggle_distance_segments([]int{1, 2, 4}, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_toggle_distance_segments([]int{0, 0}, 3, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_toggle_distance_segments(new long[]{0L, 0L}, 3L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_toggle_distance_segments(new long[]{1L, 2L, 4L}, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_toggle_distance_segments(new long[]{0L, 0L}, 3L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_toggle_distance_segments(vec![1, 2, 4], 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_toggle_distance_segments(vec![1, 2, 4], 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_toggle_distance_segments(vec![0, 0], 3, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "How can the XOR of two prefixes give the net change for the segment between their ends?",
-    "Two prefix states form a valid segment when their XOR has the requested population count.",
+    "When you compare two prefix masks, how many bit positions differ?",
     "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
   ],
   "followups": [

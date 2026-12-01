@@ -96,7 +96,7 @@
     "How would the problem change if the two trails were arrays of tokens instead of strings?",
     "What if there were three input trails instead of two?"
   ],
-  "title": "Trail Weave Count",
+  "title": "Count Ways to Interleave Two Strings",
   "starter_code": {
     "python": "def count_trail_weaves(left: str, right: str, target: str) -> int:\n    \"count_trail_weaves('aa', 'aa', 'aaaa') returns 6.\"\n    pass\n"
   },
@@ -104,7 +104,12 @@
     {
       "input": "left='aa', right='aa', target='aaaa'",
       "output": "6",
-      "explanation": "The four target positions can choose the two characters from left in any two positions, with the rest from right."
+      "explanation": "Choose two of the four positions for the characters from left. The characters from right occupy the other two positions. There are six choices."
+    },
+    {
+      "input": "left=\"ab\", right=\"cd\", target=\"adbc\"",
+      "output": "0",
+      "explanation": "The target needs d before c. The source cd requires c first, so no interleaving can produce adbc."
     }
   ],
   "pattern_tags": [
@@ -126,5 +131,5 @@
       "description": "Branches on matching characters and repeats the same prefix states many times."
     }
   ],
-  "description_md": "The strings `left` and `right` contain two audit trails. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match. If the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence."
+  "description_md": "Each character is an event in an audit trail. The two trails are `left` and `right`. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match.\n\nIf the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence."
 }

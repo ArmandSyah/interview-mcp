@@ -144,7 +144,7 @@
     "Can the final order be produced without scanning every original index?",
     "What extra state would support undoing the most recent merge?"
   ],
-  "title": "Adjacent Merge Ledger",
+  "title": "Repeatedly Merge the Adjacent Pair with the Smallest Sum",
   "starter_code": {
     "python": "def merge_adjacent_segments(segments: list[int], merge_count: int) -> list[int]:\n    'merge_adjacent_segments([4, 2, 7, 1], 2) returns [6, 8].'\n    pass\n"
   },
@@ -152,7 +152,17 @@
     {
       "input": "segments=[4, 2, 7, 1], merge_count=2",
       "output": "[6, 8]",
-      "explanation": "Merge 4 and 2 first, then merge 7 and 1."
+      "explanation": "The smallest adjacent sum is 4 + 2 = 6, leaving [6, 7, 1]. Next merge 7 and 1, which leaves [6, 8]."
+    },
+    {
+      "input": "segments=[1, 2, 2, 1], merge_count=1",
+      "output": "[3, 2, 1]",
+      "explanation": "The two end pairs both sum to 3. Merge the leftmost pair, leaving 3, 2, 1."
+    },
+    {
+      "input": "segments=[3], merge_count=0",
+      "output": "[3]",
+      "explanation": "There is one segment and zero merges. Its value stays 3."
     }
   ],
   "pattern_tags": [
@@ -179,5 +189,5 @@
       "description": "Copy the whole sequence into a new array after every operation, adding unnecessary movement even if pair selection is optimized."
     }
   ],
-  "description_md": "The list `segments` gives positive segment values in order. Repeat the following merge exactly `merge_count` times. Find the two adjacent current segments with the smallest sum. If several pairs tie, choose the leftmost pair. Replace that pair with its sum at the same position.\n\nReturn the final segment values in order. If `merge_count` is zero, return the original sequence of values."
+  "description_md": "Use the positive values in `segments` in their given order. On each merge, choose two adjacent values with the smallest sum. If several pairs tie, choose the leftmost pair.\n\nReplace both values with their sum at the same position. Choose the next pair from the updated list. After exactly `merge_count` merges, return the values in order. If the count is zero, return the original sequence of values."
 }

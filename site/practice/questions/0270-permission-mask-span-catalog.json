@@ -1,6 +1,6 @@
 {
   "id": "0270-permission-mask-span-catalog",
-  "title": "Permission Mask Span Catalog",
+  "title": "Longest Span for Each Bitwise AND Result",
   "difficulty": "Hard",
   "topics": [
     "bit-manipulation",
@@ -10,7 +10,7 @@
     "subarray-and",
     "earliest-start"
   ],
-  "description": "Each entry in `masks` represents a permission state. A span contains one or more consecutive entries. Its effective mask is the bitwise AND of every entry in the span.\n\nReturn one pair `[effective_mask, maximum_span_length]` per distinct effective mask. The length is the greatest number of entries in any span with that mask. Sort pairs by increasing mask value. An empty list gives `[]`.",
+  "description": "The permission states appear in `masks`, one integer mask per state. A span contains one or more consecutive entries. Its effective mask is the bitwise AND of every entry in the span.\n\nReturn one pair `[effective_mask, maximum_span_length]` per distinct effective mask. The length is the greatest number of entries in any span with that mask.\n\nSort pairs by increasing mask value. An empty list gives `[]`.",
   "constraints": [
     "0 <= len(masks) <= 50000",
     "0 <= masks[i] < 2^20",
@@ -22,6 +22,11 @@
       "input": "masks=[7, 7, 3]",
       "output": "[[3, 3], [7, 2]]",
       "explanation": "Mask 7 is sustained for the first two positions, while the full three-position span has effective mask 3."
+    },
+    {
+      "input": "masks=[0, 0, 0]",
+      "output": "[[0, 3]]",
+      "explanation": "Every nonempty span has AND zero. The longest such span uses all three entries."
     }
   ],
   "entrypoint": "permission_mask_span_catalog",
@@ -61,28 +66,43 @@
           2
         ]
       ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          3
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = permission_mask_span_catalog(std::vector<long long>{7, 7, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = permission_mask_span_catalog(std::vector<long long>{7, 7, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = permission_mask_span_catalog(std::vector<long long>{0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := permission_mask_span_catalog([]int{7, 7, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := permission_mask_span_catalog([]int{7, 7, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := permission_mask_span_catalog([]int{0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.permission_mask_span_catalog(new long[]{0L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.permission_mask_span_catalog(new long[]{0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = permission_mask_span_catalog(vec![7, 7, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = permission_mask_span_catalog(vec![7, 7, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = permission_mask_span_catalog(vec![0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

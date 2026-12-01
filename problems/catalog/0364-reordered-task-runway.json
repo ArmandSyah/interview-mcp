@@ -126,18 +126,18 @@
   "fallback_hints": [
     "Separate tasks that increase or preserve the balance from tasks that reduce it.",
     "For a losing task, compare how much balance remains when it begins at exactly its requirement.",
-    "Put gain tasks in increasing requirement order and loss tasks in decreasing residual-at-requirement order, then measure the largest prefix deficit."
+    "Try tasks with nonnegative changes in order of increasing requirement. For the other tasks, compare their requirement plus their change."
   ],
   "tags": [
     "greedy",
     "sorting"
   ],
   "follow_up_questions": [
-    "How would you return one optimal task order as well as the minimum runway?",
+    "How would you return a task order that works with the smallest starting balance?",
     "Does the ordering remain valid if some losing task may take the balance below zero after completion?",
     "What changes if precedence constraints are added between tasks?"
   ],
-  "title": "Reordered Task Runway",
+  "title": "Smallest Starting Balance to Complete All Tasks",
   "starter_code": {
     "python": "def minimum_reordered_task_runway(requirements: list[int], changes: list[int]) -> int:\n    'minimum_reordered_task_runway([5, 8, 4], [3, -6, 2]) returns 4.'\n    pass\n"
   },
@@ -145,7 +145,12 @@
     {
       "input": "requirements=[5, 8, 4], changes=[3, -6, 2]",
       "output": "4",
-      "explanation": "Start with 4, complete the third task to reach 6, complete the first to reach 9, then complete the second."
+      "explanation": "Start with 4. Task 2 raises the balance to 6, then task 0 raises it to 9. Task 1 requires 8, so you can finish it."
+    },
+    {
+      "input": "requirements=[5, 6], changes=[10, -6]",
+      "output": "5",
+      "explanation": "Start with 5 and complete the first task to reach 15. The second task then meets its starting requirement of 6."
     }
   ],
   "pattern_tags": [
@@ -173,5 +178,5 @@
       "description": "Repeatedly choose the currently feasible task with the largest gain, which lacks a global guarantee for the losing suffix."
     }
   ],
-  "description_md": "Task `i` requires a balance of at least `requirements[i]` when it starts. Completing it adds `changes[i]` to the balance. A negative change spends part of the balance. You can complete the tasks in any order. Return the smallest nonnegative initial balance that lets you complete every task exactly once."
+  "description_md": "You can start task `i` only when your current balance reaches or exceeds `requirements[i]`. Completing it adds `changes[i]` to the balance.\n\nA negative change spends part of the balance. You can complete the tasks in any order.\n\nReturn the smallest nonnegative initial balance that lets you complete every task exactly once."
 }

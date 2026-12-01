@@ -184,7 +184,7 @@
     "How would you support multiple identical retry workers?",
     "What additional state would be needed to return start and finish times, not just indices?"
   ],
-  "title": "Retry Lane Drain Order",
+  "title": "Completion Order With Shortest Ready Job First",
   "starter_code": {
     "python": "def retry_lane_drain_order(jobs: list[list[int]]) -> list[int]:\n    'retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].'\n    pass\n"
   },
@@ -193,6 +193,11 @@
       "input": "jobs=[[4,3],[4,2],[5,1],[4,2],[12,1]]",
       "output": "[1, 2, 3, 0, 4]",
       "explanation": "Jobs 1 and 3 tie at time 4, so job 1 goes first. At time 6, job 2 has the shortest duration."
+    },
+    {
+      "input": "jobs=[[2, 2], [2, 2], [2, 2]]",
+      "output": "[0, 1, 2]",
+      "explanation": "All three jobs arrive together and take equal time. Their original indices break the tie."
     }
   ],
   "pattern_tags": [
@@ -220,5 +225,5 @@
       "description": "Processes jobs chronologically but fails when multiple ready jobs require duration and index tie-breaking."
     }
   ],
-  "description_md": "Each entry `[ready_time, duration]` in `jobs` describes one job. Its zero-based index identifies it. A single worker runs each job to completion. A job can start at or after its ready time.\n\nWhen the worker is free, choose the ready job with the shortest duration. Break ties by smallest index. If none is ready, wait for the next ready time. Return the job indices in completion order. An empty job list gives `[]`."
+  "description_md": "For each job in `jobs`, `[ready_time, duration]` tells you when it becomes available and how long it takes to finish. Its zero-based index identifies it.\n\nA single worker runs each job to completion. A job can start at or after its ready time.\n\nWhen the worker is free, choose the ready job with the shortest duration. Break ties by smallest index. If none is ready, wait for the next ready time.\n\nReturn the job indices in completion order. An empty job list gives `[]`."
 }

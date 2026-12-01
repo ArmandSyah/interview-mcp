@@ -1,6 +1,6 @@
 {
   "id": "0369-minimum-audit-checkpoints",
-  "title": "Minimum Audit Checkpoints",
+  "title": "Minimum Audit Cost with a Limit on Skipped Checkpoints",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "sliding-minimum",
     "virtual-boundaries"
   ],
-  "description": "Each entry in `costs` gives the cost of auditing one checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end. Return the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint.",
+  "description": "The checkpoints appear in `costs` in order. Each entry tells you what you pay to audit that checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end.\n\nReturn the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint.",
   "constraints": [
     "1 <= costs.length <= 200000",
     "0 <= costs[i] <= 10^9",
@@ -20,7 +20,12 @@
     {
       "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
       "output": "3",
-      "explanation": "Audit indices 1 and 3. Every unaudited run then has length one."
+      "explanation": "Audit checkpoints 1 and 3 for a total cost of 1 + 2 = 3. Each skipped checkpoint is alone, so the longest skipped run has length 1."
+    },
+    {
+      "input": "costs=[3], max_skip=1",
+      "output": "0",
+      "explanation": "The one checkpoint can be skipped because the limit is one. The audit costs nothing."
     }
   ],
   "entrypoint": "minimum_checkpoint_cost",
@@ -58,28 +63,37 @@
         1
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        1
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_checkpoint_cost(std::vector<long long>{5, 1, 4, 2, 6}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_checkpoint_cost(std::vector<long long>{5, 1, 4, 2, 6}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_checkpoint_cost(std::vector<long long>{3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_checkpoint_cost([]int{5, 1, 4, 2, 6}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_checkpoint_cost([]int{5, 1, 4, 2, 6}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_checkpoint_cost([]int{3}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_checkpoint_cost(new long[]{3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_checkpoint_cost(new long[]{3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_checkpoint_cost(vec![5, 1, 4, 2, 6], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_checkpoint_cost(vec![5, 1, 4, 2, 6], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_checkpoint_cost(vec![3], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

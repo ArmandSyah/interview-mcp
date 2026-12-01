@@ -43,12 +43,12 @@ for (const mode of ['coding', 'design'] as const) {
       const page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
       if (mode === 'coding') {
-        await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+        await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
         await expect(page.getByTestId('code-editor')).toBeVisible();
       } else {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await expect(
@@ -137,7 +137,7 @@ for (const mode of ['coding', 'design'] as const) {
         if (mode === 'design') {
           await page.getByRole('button', { name: 'System design', exact: true }).click();
           await page
-            .getByRole('button', { name: /Link Alias Service/ })
+            .getByRole('button', { name: /Design a URL Shortener/ })
             .first()
             .click();
           await expect(

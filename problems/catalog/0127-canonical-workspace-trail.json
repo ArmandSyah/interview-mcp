@@ -90,9 +90,9 @@
   ],
   "id": "0127-canonical-workspace-trail",
   "fallback_hints": [
-    "The only token that can remove prior work is the backtrack marker.",
-    "Root has no parent, so extra backtracks should not create special output.",
-    "The maintained structure should always represent the current canonical trail."
+    "Which token can remove a directory name from the path?",
+    "What should happen if you read `\"..\"` when the path is empty?",
+    "Keep the directory names in path order. The last name identifies the current directory when you are below the root."
   ],
   "tags": [
     "stack",
@@ -103,7 +103,7 @@
     "How would you validate segment names if more characters were allowed?",
     "How could this be adapted to stream tokens without storing the original list?"
   ],
-  "title": "Canonical Workspace Trail",
+  "title": "Resolve a Path From Directory Names",
   "starter_code": {
     "python": "def canonical_workspace_trail(tokens: list[str]) -> list[str]:\n    \"canonical_workspace_trail(['api', '..', 'web', '.', 'logs']) returns ['web', 'logs'].\"\n    pass\n"
   },
@@ -112,6 +112,11 @@
       "input": "tokens=[\"api\",\"..\",\"web\",\".\",\"logs\"]",
       "output": "[\"web\",\"logs\"]",
       "explanation": "The first two tokens enter api and return to the root. The remaining tokens enter web, stay there, and enter logs."
+    },
+    {
+      "input": "tokens=[\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"]",
+      "output": "[\"db\"]",
+      "explanation": "The first parent step leaves the path at the root. Later parent steps remove worker and core, leaving only db."
     }
   ],
   "pattern_tags": [
@@ -132,5 +137,5 @@
       "description": "String rebuilding after every token wastes work compared with maintaining segment state."
     }
   ],
-  "description_md": "Start at the workspace root and read `tokens` in order. A segment name enters that child of the current workspace. The token `\".\"` keeps the current location. The token `\"..\"` returns to the parent, or keeps the current location at the root. Return the list of segment names from the root to the final location. At the root, return `[]`."
+  "description_md": "Your starting location is the workspace root. Read the entries in `tokens` in order. A directory name enters that child directory.\n\nThe token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there.\n\nReturn the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`."
 }

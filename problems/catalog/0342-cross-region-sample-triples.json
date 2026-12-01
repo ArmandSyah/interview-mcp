@@ -192,10 +192,10 @@
   ],
   "follow_up_questions": [
     "How would you generalize the count to four sorted regions?",
-    "What changes if the arrays arrive as iterators rather than materialized lists?",
+    "What changes if you can read each list only once, one value at a time?",
     "How could you report the count after each new sample in one region?"
   ],
-  "title": "Cross-Region Sample Triples",
+  "title": "Count Triples Within a Given Range Across Three Regions",
   "starter_code": {
     "python": "def count_cross_region_triples(region_a: list[int], region_b: list[int], region_c: list[int], tolerance: int) -> int:\n    'count_cross_region_triples([0, 4], [2, 4], [4], 4) returns 4.'\n    pass\n"
   },
@@ -203,7 +203,12 @@
     {
       "input": "region_a=[0,4], region_b=[2,4], region_c=[4], tolerance=4",
       "output": "4",
-      "explanation": "All four choices formed by one value from each region have spread at most 4."
+      "explanation": "The third value must be 4. Each of the two choices from the first region works with both choices from the second."
+    },
+    {
+      "input": "region_a=[1, 1], region_b=[1], region_c=[1, 1], tolerance=0",
+      "output": "4",
+      "explanation": "All values are equal. The two choices from the first region and two from the third give four triples."
     }
   ],
   "pattern_tags": [
@@ -225,5 +230,5 @@
       "description": "Checks the spread independently for every index choice and ignores sorted order."
     }
   ],
-  "description_md": "The sorted lists `region_a`, `region_b`, and `region_c` give sample values for three regions, one list per region. Choose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`. Return the number of qualifying index triples. Count equal values at different positions as separate choices."
+  "description_md": "Take samples from three sorted lists. The measurements from each region are in its own list: `region_a`, `region_b`, or `region_c`.\n\nChoose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`.\n\nReturn the number of qualifying index triples. Count equal values at different positions as separate choices."
 }

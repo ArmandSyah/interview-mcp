@@ -106,7 +106,7 @@
     "How could you speed up many budget queries over the same loads array?",
     "What if each load had a different deferral weight per excess unit?"
   ],
-  "title": "Incident Load Cap",
+  "title": "Smallest Load Cap Within a Deferral Budget",
   "starter_code": {
     "python": "def minimum_incident_load_cap(loads: list[int], defer_budget: int) -> int:\n    'minimum_incident_load_cap([10, 20, 30], 15) returns 18.'\n    pass\n"
   },
@@ -115,6 +115,11 @@
       "input": "loads=[10, 20, 30], defer_budget=15",
       "output": "18",
       "explanation": "With cap 18, the deferred total is 0 + 2 + 12 = 14. Cap 17 would defer 16 units, which is too high."
+    },
+    {
+      "input": "loads=[5, 5, 5], defer_budget=15",
+      "output": "0",
+      "explanation": "The total load is 15. The budget can defer all of it, so a cap of zero works."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Works only for tiny values and ignores monotonicity."
     }
   ],
-  "description_md": "The list `loads` gives the number of units in each incident. A nonnegative integer cap applies separately to each incident. For a load above the cap, defer the difference. A load at or below the cap defers zero units. Return the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0."
+  "description_md": "`loads` lists the number of units in each incident. A nonnegative integer cap applies separately to each incident.\n\nFor a load above the cap, defer the difference. A load at or below the cap defers zero units.\n\nReturn the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0."
 }

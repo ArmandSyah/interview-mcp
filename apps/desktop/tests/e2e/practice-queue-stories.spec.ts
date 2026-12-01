@@ -14,7 +14,7 @@ test('queue date and practice filters preserve reminders at the exact due time',
     await dialog.getByRole('button', { name: 'Close practice queue', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toBeVisible();
@@ -27,12 +27,12 @@ test('queue date and practice filters preserve reminders at the exact due time',
     await dialog.getByRole('button', { name: 'Add to queue', exact: true }).click();
     const cards = dialog.locator('.practice-queue-card');
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText('Link Alias Service');
+    await expect(cards).toContainText('Design a URL Shortener');
     await dialog.getByLabel('Practice type').selectOption('coding');
     await expect(cards).toHaveCount(0);
     await dialog.getByRole('button', { name: /^Due now/ }).click();
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText('Delivery Hold Clusters');
+    await expect(cards).toContainText('Merge Nearby Delivery Holds');
     await dialog.getByRole('button', { name: 'Pause reminder', exact: true }).click();
     await expect(cards).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Paused', exact: true }).click();
@@ -53,11 +53,11 @@ test('queue date and practice filters preserve reminders at the exact due time',
     await expect(cards).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Due now (1)', exact: true }).click();
     await expect(cards).toHaveCount(1);
-    await expect(cards).toContainText('Link Alias Service');
+    await expect(cards).toContainText('Design a URL Shortener');
     await dialog.getByLabel('Practice type').selectOption('all');
     await expect(cards).toHaveCount(1);
     await dialog.getByRole('button', { name: 'Paused', exact: true }).click();
-    await expect(cards).toContainText('Delivery Hold Clusters');
+    await expect(cards).toContainText('Merge Nearby Delivery Holds');
     expect(await page.evaluate(() => window.interview.practiceQueue())).toEqual(before);
   } finally {
     await app.close();

@@ -177,7 +177,7 @@
     "How would you handle region streams that arrive lazily instead of as arrays?",
     "How would you return the chosen sample index from each region in addition to the band?"
   ],
-  "title": "Tight Sample Band",
+  "title": "Smallest Range Covering Every Region",
   "starter_code": {
     "python": "def tight_sample_band(samples: list[list[int]]) -> list[int]:\n    'tight_sample_band([[-3, 6, 11], [0, 8], [1, 10]]) returns [8, 11].'\n    pass\n"
   },
@@ -186,6 +186,11 @@
       "input": "samples=[[-3, 6, 11], [0, 8], [1, 10]]",
       "output": "[8, 11]",
       "explanation": "The band [8, 11] contains 11 from the first region, 8 from the second, and 10 from the third. Its width is 3."
+    },
+    {
+      "input": "samples=[[1, 2, 3], [1, 2, 3]]",
+      "output": "[1, 1]",
+      "explanation": "Both regions contain 1. The range from 1 to 1 covers both and has width zero."
     }
   ],
   "pattern_tags": [
@@ -212,5 +217,5 @@
       "description": "A numeric window is only valid when it includes every region at least once."
     }
   ],
-  "description_md": "Each list in `samples` contains the sorted latency measurements for one region. Choose one measurement from each region. Let `left` and `right` be the smallest and largest chosen measurements.\n\nReturn the pair `[left, right]` with the smallest width `right - left`. If several pairs have that width, choose the smallest `left`. Measurements from different regions can have the same value, so a width of zero is possible."
+  "description_md": "Each list in `samples` contains the sorted latency measurements for one region. Pick one value from every region so that the chosen values are as close together as possible. Let `left` and `right` be the smallest and largest chosen measurements.\n\nReturn the pair `[left, right]` with the smallest width `right - left`. If several pairs have that width, choose the smallest `left`. Measurements from different regions can have the same value, so a width of zero is possible."
 }

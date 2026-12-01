@@ -4,7 +4,7 @@
     "caption": "Prerequisites for three jobs",
     "alt": "Job 0 must finish before job 1 starts. Job 1 must finish before job 2 starts."
   },
-  "title": "Release Prerequisites",
+  "title": "Can All Release Jobs Finish?",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -12,7 +12,7 @@
     "indegree",
     "cycle-detection"
   ],
-  "description": "A release has `job_count` jobs numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` requires job `before` to finish before job `after` starts. Return `True` if you can finish every job, including when there are no jobs. If a cycle prevents completion, return `False`. Repeating a prerequisite pair adds no further requirement.",
+  "description": "There are `job_count` jobs, numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` means that the first job must finish before the second job starts. Repeated pairs describe the same requirement.\n\nReturn `True` if every job can finish. This includes a release with no jobs. Return `False` if the jobs depend on each other in a cycle.",
   "constraints": [
     "0 <= job_count <= 100000",
     "Prerequisite pairs contain valid job indices."
@@ -27,6 +27,11 @@
       "input": "job_count=3, prerequisites=[[0,2],[1,2],[0,2]]",
       "output": "true",
       "explanation": "Jobs 0 and 1 must both finish before job 2 starts. Job 0 only needs to finish once."
+    },
+    {
+      "input": "job_count=2, prerequisites=[[0, 1], [1, 0]]",
+      "output": "false",
+      "explanation": "Job 0 must wait for job 1, and job 1 must wait for job 0. Neither can start."
     }
   ],
   "entrypoint": "can_complete_release",
@@ -87,34 +92,50 @@
         ]
       ],
       "expected": true
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": false
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_complete_release(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_complete_release(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_complete_release(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_complete_release(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_complete_release(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := can_complete_release(3, [][]int{[]int{0, 1}, []int{1, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_complete_release(3, [][]int{[]int{0, 2}, []int{1, 2}, []int{0, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := can_complete_release(3, [][]int{[]int{0, 1}, []int{1, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_complete_release(3, [][]int{[]int{0, 2}, []int{1, 2}, []int{0, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_complete_release(2, [][]int{[]int{0, 1}, []int{1, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_complete_release(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_complete_release(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{0L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_complete_release(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_complete_release(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{0L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_complete_release(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_complete_release(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_complete_release(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{0L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_complete_release(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_complete_release(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{0L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_complete_release(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = can_complete_release(3, vec![vec![0, 1], vec![1, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_complete_release(3, vec![vec![0, 2], vec![1, 2], vec![0, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+      "\nfn main() {\n    { let result = can_complete_release(3, vec![vec![0, 1], vec![1, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_complete_release(3, vec![vec![0, 2], vec![1, 2], vec![0, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_complete_release(2, vec![vec![0, 1], vec![1, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
     ]
   },
   "hints": [
-    "A job becomes available only after all incoming prerequisites are cleared.",
+    "Which jobs can start before you finish any other job?",
     "Track how many unmet prerequisites each job still has.",
-    "If some jobs never become ready, think about what dependency shape causes that."
+    "If jobs remain and none can start, which prerequisites are still unmet?"
   ],
   "followups": [
     "How would you produce one valid release order?",

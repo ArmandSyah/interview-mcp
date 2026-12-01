@@ -7,6 +7,11 @@ const themes = new Map([
   ['hc-dark', 'Dark High Contrast'],
   ['hc-light', 'Light High Contrast'],
 ]);
+const palettes = new Map([
+  ['classic', 'Classic'],
+  ['ocean', 'Ocean'],
+  ['orchid', 'Orchid'],
+]);
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const contrast = matchMedia('(prefers-contrast: more)');
 const forced = matchMedia('(forced-colors: active)');
@@ -20,6 +25,7 @@ const root = document.documentElement;
 function normalize(value) {
   return {
     theme: themes.has(value?.theme) ? value.theme : 'system',
+    palette: palettes.has(value?.palette) ? value.palette : 'classic',
     font: typeof value?.font === 'string' && value.font.length <= 200 &&
       CSS.supports('font-family', value.font) ? value.font : '',
     size: Number.isInteger(value?.size) && value.size >= 6 && value.size <= 100 ? value.size : defaultSize,
@@ -40,6 +46,7 @@ function apply() {
     if (contrast.matches || forced.matches) theme = 'hc-' + theme;
   }
   root.dataset.colorTheme = theme;
+  root.dataset.syntaxPalette = preferences.palette;
   root.style.setProperty('--editor-font', preferences.font || defaultFont);
   root.style.setProperty('--editor-size', preferences.size + 'px');
   root.style.setProperty('--editor-leading', mac ? '1.5' : '1.35');
@@ -74,6 +81,11 @@ class WorkbenchAppearance extends HTMLElement {
     };
     const theme = add('Color theme', document.createElement('select'));
     for (const [value, label] of themes) theme.add(new Option(label, value));
+    const palette = add('Syntax colors', document.createElement('select'));
+    for (const [value, label] of palettes) palette.add(new Option(label, value));
+    const contrastPalette = new Option('High contrast', 'contrast');
+    contrastPalette.disabled = true;
+    palette.add(contrastPalette);
     const font = add('Editor font family', document.createElement('input'));
     font.type = 'text';
     font.maxLength = 200;
@@ -89,6 +101,7 @@ class WorkbenchAppearance extends HTMLElement {
     reset.addEventListener('click', () => save(normalize(null)));
     controls.append(reset);
     theme.addEventListener('change', () => save({ theme: theme.value }));
+    palette.addEventListener('change', () => save({ palette: palette.value }));
     font.addEventListener('change', () => {
       const value = font.value.trim();
       if (value && !CSS.supports('font-family', value)) {
@@ -111,6 +124,10 @@ class WorkbenchAppearance extends HTMLElement {
     });
     this.refresh = () => {
       theme.value = preferences.theme;
+      const highContrast = root.dataset.colorTheme.startsWith('hc-');
+      contrastPalette.hidden = !highContrast;
+      palette.disabled = highContrast;
+      palette.value = highContrast ? 'contrast' : preferences.palette;
       font.value = preferences.font;
       font.setCustomValidity('');
       size.value = String(preferences.size);

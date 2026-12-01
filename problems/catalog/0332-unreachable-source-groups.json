@@ -212,7 +212,7 @@
   "id": "0332-unreachable-source-groups",
   "fallback_hints": [
     "Ignore vertices that the start can already reach before deciding where new links are needed.",
-    "A directed cycle of unreachable vertices should require at most one entry link.",
+    "If two services can reach each other, what happens when you connect the start to either one?",
     "After compressing mutual-reachability groups, identify which groups have no incoming dependency from another unreachable group."
   ],
   "tags": [
@@ -225,7 +225,7 @@
     "What changes if recovery links may originate from any already reachable vertex rather than only `start`?",
     "How would the answer differ if all vertices had to reach `start` as well?"
   ],
-  "title": "Unreachable Source Groups",
+  "title": "Fewest New Links to Reach Every Service",
   "starter_code": {
     "python": "def minimum_recovery_links(node_count: int, edges: list[list[int]], start: int) -> int:\n    'minimum_recovery_links(5, [[0, 1], [2, 3], [3, 2], [4, 3]], 0) returns 1.'\n    pass\n"
   },
@@ -233,7 +233,12 @@
     {
       "input": "node_count=5, edges=[[0,1],[2,3],[3,2],[4,3]], start=0",
       "output": "1",
-      "explanation": "A link from 0 to vertex 4 reaches 4 and then the cycle containing 2 and 3."
+      "explanation": "Service 0 already reaches service 1. Add a link from 0 to 4. From 4 you can reach 3, then 2."
+    },
+    {
+      "input": "node_count=4, edges=[[1, 2], [2, 1], [3, 3]], start=0",
+      "output": "2",
+      "explanation": "A new link to either node 1 or node 2 reaches both. Node 3 needs a separate link."
     }
   ],
   "pattern_tags": [
@@ -256,5 +261,5 @@
       "description": "Repeats reachability work and misses the component-level structure that determines the minimum."
     }
   ],
-  "description_md": "Service IDs run from 0 through `node_count - 1`. Each entry `[u, v]` in `edges` offers travel from `u` to `v`. Start at service `start`. Each new link may lead directly from `start` to any service. Return the fewest new links that make all services reachable from `start`. If all are already reachable, return `0`."
+  "description_md": "The services you must reach have IDs from 0 through `node_count - 1`. Each entry `[u, v]` in `edges` offers travel from `u` to `v`.\n\nStart at service `start`. Each new link may lead directly from `start` to any service.\n\nReturn the fewest new links that make all services reachable from `start`. If all are already reachable, return `0`."
 }

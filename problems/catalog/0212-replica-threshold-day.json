@@ -150,7 +150,7 @@
     "Which approach would you prefer if target could be extremely large?",
     "How would the predicate change if needed varied per query?"
   ],
-  "title": "Replica Threshold Day",
+  "title": "First Day Enough Replicas Reach the Target Capacity",
   "starter_code": {
     "python": "def earliest_replica_threshold_day(base: list[int], growth: list[int], target: int, needed: int) -> int:\n    'earliest_replica_threshold_day([2, 5, 1], [2, 1, 3], 8, 2) returns 3.'\n    pass\n"
   },
@@ -158,7 +158,12 @@
     {
       "input": "base=[2, 5, 1], growth=[2, 1, 3], target=8, needed=2",
       "output": "3",
-      "explanation": "On day 2, no replica has reached 8. On day 3, all three replicas have reached at least 8."
+      "explanation": "The capacities on day 2 are 6, 7, and 7. On day 3 they are 8, 8, and 10. At least two reach 8 for the first time."
+    },
+    {
+      "input": "base=[5, 6], growth=[0, 1], target=5, needed=2",
+      "output": "0",
+      "explanation": "Both replicas already have capacity at least 5 on day zero. Their growth rates need no time to take effect."
     }
   ],
   "pattern_tags": [
@@ -180,5 +185,5 @@
       "description": "Works for tiny answers but fails when the earliest valid day is large."
     }
   ],
-  "description_md": "The arrays `base` and `growth` give each replica's initial capacity and daily increase. On day `d`, replica `i` has capacity `base[i] + growth[i] * d`. Return the first nonnegative integer day when at least `needed` replicas each have capacity at least `target`. Include day 0. If too few replicas can ever reach the target, return -1."
+  "description_md": "For replica `i`, `base[i]` gives its capacity on day zero and `growth[i]` gives its increase per day. On day `d`, replica `i` has capacity `base[i] + growth[i] * d`.\n\nReturn the first nonnegative integer day when at least `needed` replicas each have capacity at least `target`. Include day 0. If too few replicas can ever reach the target, return -1."
 }

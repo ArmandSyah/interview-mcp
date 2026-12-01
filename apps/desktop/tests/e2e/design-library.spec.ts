@@ -9,7 +9,7 @@ async function openDesign(page: Page) {
   await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
-    .getByRole('button', { name: /Link Alias Service/ })
+    .getByRole('button', { name: /Design a URL Shortener/ })
     .first()
     .click();
   await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
@@ -51,7 +51,7 @@ test('Personal Library retains a saved component through mode changes and restar
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     await page.locator('.default-sidebar-trigger').click();
@@ -141,7 +141,7 @@ test('native close waits for the latest library edit while an older save is pend
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     await page.locator('.default-sidebar-trigger').click();

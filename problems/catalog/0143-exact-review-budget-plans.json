@@ -111,7 +111,7 @@
     "What changes if each item can be chosen unlimited times?",
     "How would the constraints change your approach if target could be 1,000,000,000?"
   ],
-  "title": "Exact Review Budget Plans",
+  "title": "Count Subsets With an Exact Total Duration",
   "starter_code": {
     "python": "def count_exact_review_budget_plans(durations: list[int], target: int) -> int:\n    'count_exact_review_budget_plans([2, 3, 5, 7], 10) returns 2.'\n    pass\n"
   },
@@ -120,6 +120,11 @@
       "input": "durations=[2, 3, 5, 7], target=10",
       "output": "2",
       "explanation": "The valid index subsets have durations 3+7 and 2+3+5."
+    },
+    {
+      "input": "durations=[1, 1, 1], target=2",
+      "output": "3",
+      "explanation": "Choose any two of the three positions. The durations match, but the three choices of positions are distinct."
     }
   ],
   "pattern_tags": [
@@ -141,5 +146,5 @@
       "description": "Checks every possible plan and becomes infeasible as the item count grows."
     }
   ],
-  "description_md": "Each entry in `durations` gives the duration of a separate checklist item. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices. Return the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset."
+  "description_md": "Read one duration per checklist item from `durations`. Two items with the same duration are still distinct. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices.\n\nReturn the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset."
 }

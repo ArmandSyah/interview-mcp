@@ -123,9 +123,9 @@
   "follow_up_questions": [
     "How would the output change if equal severity also counted as a cooldown?",
     "How would you return the index of the next lower severity instead of the wait length?",
-    "Can this be solved by scanning from right to left, and what invariant would you keep?"
+    "If you scan from the last minute to the first, which later scores can you discard?"
   ],
-  "title": "Incident Cooldown Waits",
+  "title": "Minutes Until a Lower Severity",
   "starter_code": {
     "python": "def minutes_until_lower_severity(severities: list[int]) -> list[int]:\n    'minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].'\n    pass\n"
   },
@@ -134,6 +134,11 @@
       "input": "severities=[5, 4, 4, 2, 3]",
       "output": "[1, 2, 1, 0, 0]",
       "explanation": "Minute 1 and minute 2 both wait until the severity 2 at index 3. The final two minutes never see a lower later severity."
+    },
+    {
+      "input": "severities=[2, 2, 1]",
+      "output": "[2, 1, 0]",
+      "explanation": "The second reading equals the first, so it does not end the wait. Both first see a lower value at index 2."
     }
   ],
   "pattern_tags": [
@@ -159,5 +164,5 @@
       "description": "Sorting destroys the time-order requirement needed to compute wait lengths."
     }
   ],
-  "description_md": "The list `severities` gives one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score. Return the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`."
+  "description_md": "`severities` lists one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score.\n\nReturn the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`."
 }

@@ -10,7 +10,7 @@
     "gcd-normalization",
     "direction-hashing"
   ],
-  "description": "Each entry `[x, y]` in `points` locates one sensor relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other. Return the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray.",
+  "description": "Read each sensor position from `points`. The pair `[x, y]` gives its coordinates relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other.\n\nReturn the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray.",
   "constraints": [
     "1 <= len(points) <= 200000",
     "Each point has exactly two integer coordinates [x, y].",
@@ -23,6 +23,11 @@
       "input": "points=[[1,1],[2,2],[-1,-1],[2,0],[5,0],[0,3],[0,-6]]",
       "output": "2",
       "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical sensors point in opposite directions."
+    },
+    {
+      "input": "points=[[3, 6], [1, 2], [2, 4], [-1, -2]]",
+      "output": "3",
+      "explanation": "The three points with positive coordinates lie on one ray and make three pairs. The negative point lies on the opposite ray."
     }
   ],
   "entrypoint": "count_same_ray_pairs",
@@ -78,28 +83,51 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            6
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            -1,
+            -2
+          ]
+        ]
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_same_ray_pairs(std::vector<std::vector<long long>>{std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{-1, -1}, std::vector<long long>{2, 0}, std::vector<long long>{5, 0}, std::vector<long long>{0, 3}, std::vector<long long>{0, -6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_same_ray_pairs(std::vector<std::vector<long long>>{std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{-1, -1}, std::vector<long long>{2, 0}, std::vector<long long>{5, 0}, std::vector<long long>{0, 3}, std::vector<long long>{0, -6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_same_ray_pairs(std::vector<std::vector<long long>>{std::vector<long long>{3, 6}, std::vector<long long>{1, 2}, std::vector<long long>{2, 4}, std::vector<long long>{-1, -2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_same_ray_pairs([][]int{[]int{1, 1}, []int{2, 2}, []int{-1, -1}, []int{2, 0}, []int{5, 0}, []int{0, 3}, []int{0, -6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_same_ray_pairs([][]int{[]int{1, 1}, []int{2, 2}, []int{-1, -1}, []int{2, 0}, []int{5, 0}, []int{0, 3}, []int{0, -6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_same_ray_pairs([][]int{[]int{3, 6}, []int{1, 2}, []int{2, 4}, []int{-1, -2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_same_ray_pairs(new long[][]{new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{-1L, -1L}, new long[]{2L, 0L}, new long[]{5L, 0L}, new long[]{0L, 3L}, new long[]{0L, -6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_same_ray_pairs(new long[][]{new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{-1L, -1L}, new long[]{2L, 0L}, new long[]{5L, 0L}, new long[]{0L, 3L}, new long[]{0L, -6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_same_ray_pairs(new long[][]{new long[]{3L, 6L}, new long[]{1L, 2L}, new long[]{2L, 4L}, new long[]{-1L, -2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_same_ray_pairs(new long[][]{new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{-1L, -1L}, new long[]{2L, 0L}, new long[]{5L, 0L}, new long[]{0L, 3L}, new long[]{0L, -6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_same_ray_pairs(new long[][]{new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{-1L, -1L}, new long[]{2L, 0L}, new long[]{5L, 0L}, new long[]{0L, 3L}, new long[]{0L, -6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_same_ray_pairs(new long[][]{new long[]{3L, 6L}, new long[]{1L, 2L}, new long[]{2L, 4L}, new long[]{-1L, -2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_same_ray_pairs(vec![vec![1, 1], vec![2, 2], vec![-1, -1], vec![2, 0], vec![5, 0], vec![0, 3], vec![0, -6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_same_ray_pairs(vec![vec![1, 1], vec![2, 2], vec![-1, -1], vec![2, 0], vec![5, 0], vec![0, 3], vec![0, -6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_same_ray_pairs(vec![vec![3, 6], vec![1, 2], vec![2, 4], vec![-1, -2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

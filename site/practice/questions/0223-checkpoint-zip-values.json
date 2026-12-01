@@ -1,6 +1,6 @@
 {
   "id": "0223-checkpoint-zip-values",
-  "title": "Checkpoint Zip Values",
+  "title": "Read Linked List Values from Alternating Ends",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
@@ -9,7 +9,7 @@
     "front-back-merge",
     "runner-compatible-encoding"
   ],
-  "description": "Node `i` holds `values[i]` and links to index `next_indices[i]`. The first node has index `head`. A next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain. Use each node once, even if values repeat. If `head` is `-1`, return `[]`.",
+  "description": "Look up each node by index. At node `i`, read `values[i]` and follow `next_indices[i]`. The first node has index `head`.\n\nA next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain.\n\nUse each node once, even if values repeat. If `head` is `-1`, return `[]`.",
   "constraints": [
     "0 <= len(values) = len(next_indices) <= 100000",
     "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
@@ -21,6 +21,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0",
       "output": "[10, 50, 20, 40, 30]",
       "explanation": "The reachable order is 10, 20, 30, 40, 50. Alternating from the front and back produces 10, 50, 20, 40, 30."
+    },
+    {
+      "input": "values=[99, 1, 2, 3, 4], next_indices=[-1, 2, 3, 4, -1], head=1",
+      "output": "[1, 4, 2, 3]",
+      "explanation": "The head points to value 1, so the unrelated 99 is ignored. Alternating ends gives 1, 4, 2, 3."
     }
   ],
   "entrypoint": "zip_checkpoint_values",
@@ -75,28 +80,53 @@
         40,
         30
       ]
+    },
+    {
+      "input": [
+        [
+          99,
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          -1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        1
+      ],
+      "expected": [
+        1,
+        4,
+        2,
+        3
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = zip_checkpoint_values(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = zip_checkpoint_values(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = zip_checkpoint_values(std::vector<long long>{99, 1, 2, 3, 4}, std::vector<long long>{-1, 2, 3, 4, -1}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := zip_checkpoint_values([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := zip_checkpoint_values([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := zip_checkpoint_values([]int{99, 1, 2, 3, 4}, []int{-1, 2, 3, 4, -1}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.zip_checkpoint_values(new long[]{99L, 1L, 2L, 3L, 4L}, new long[]{-1L, 2L, 3L, 4L, -1L}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.zip_checkpoint_values(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.zip_checkpoint_values(new long[]{99L, 1L, 2L, 3L, 4L}, new long[]{-1L, 2L, 3L, 4L, -1L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = zip_checkpoint_values(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = zip_checkpoint_values(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = zip_checkpoint_values(vec![99, 1, 2, 3, 4], vec![-1, 2, 3, 4, -1], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

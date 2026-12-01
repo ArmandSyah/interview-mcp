@@ -1,6 +1,6 @@
 {
   "id": "0357-minimum-label-repair",
-  "title": "Minimum Label Repair Window",
+  "title": "Shortest Segment to Relabel to Meet the Target Counts",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -9,7 +9,7 @@
     "outside-counts",
     "quota-repair"
   ],
-  "description": "The list `labels` gives the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position. Return the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0.",
+  "description": "`labels` lists the current label at each position. The dictionary `target_counts` gives the required final count for each allowed label. Its counts sum to the number of positions.\n\nChoose one consecutive part of the list. Within that part, you can assign any allowed label to each position.\n\nReturn the smallest number of consecutive positions needed to reach all target counts. If the current counts already match, return 0.",
   "constraints": [
     "1 <= labels.length <= 200000",
     "1 <= target_counts.size <= 200000 and every target count is a nonnegative integer",
@@ -21,6 +21,11 @@
       "input": "labels=['A', 'A', 'B', 'C', 'A', 'B'], target_counts={'A': 2, 'B': 2, 'C': 2}",
       "output": "1",
       "explanation": "Change one of the three A labels to C. Each label then occurs twice."
+    },
+    {
+      "input": "labels=[\"A\", \"A\", \"A\", \"B\"], target_counts={\"A\": 1, \"B\": 3}",
+      "output": "2",
+      "explanation": "There are two extra copies of A and two missing copies of B. Relabel two adjacent A entries to meet both targets."
     }
   ],
   "entrypoint": "minimum_label_repair_window",
@@ -63,28 +68,43 @@
         }
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          "A",
+          "A",
+          "A",
+          "B"
+        ],
+        {
+          "A": 1,
+          "B": 3
+        }
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_label_repair_window(std::vector<std::string>{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}, {\"C\", 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_label_repair_window(std::vector<std::string>{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, std::map<std::string, long long>{{\"A\", 2}, {\"B\", 2}, {\"C\", 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_label_repair_window(std::vector<std::string>{\"A\", \"A\", \"A\", \"B\"}, std::map<std::string, long long>{{\"A\", 1}, {\"B\", 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_label_repair_window([]string{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, map[string]int{\"A\": 2, \"B\": 2, \"C\": 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_label_repair_window([]string{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, map[string]int{\"A\": 2, \"B\": 2, \"C\": 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_label_repair_window([]string{\"A\", \"A\", \"A\", \"B\"}, map[string]int{\"A\": 1, \"B\": 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_label_repair_window(new String[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L), java.util.Map.entry(\"C\", 2L))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_label_repair_window(new String[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 2L), java.util.Map.entry(\"B\", 2L), java.util.Map.entry(\"C\", 2L))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_label_repair_window(new String[]{\"A\", \"A\", \"A\", \"B\"}, java.util.Map.ofEntries(java.util.Map.entry(\"A\", 1L), java.util.Map.entry(\"B\", 3L))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_label_repair_window(new string[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}, {\"C\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_label_repair_window(new string[]{\"A\", \"A\", \"B\", \"C\", \"A\", \"B\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 2L}, {\"B\", 2L}, {\"C\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_label_repair_window(new string[]{\"A\", \"A\", \"A\", \"B\"}, new System.Collections.Generic.Dictionary<string, long>{{\"A\", 1L}, {\"B\", 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_label_repair_window(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"B\"), String::from(\"C\"), String::from(\"A\"), String::from(\"B\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2), (String::from(\"C\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_label_repair_window(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"B\"), String::from(\"C\"), String::from(\"A\"), String::from(\"B\")], vec![(String::from(\"A\"), 2), (String::from(\"B\"), 2), (String::from(\"C\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_label_repair_window(vec![String::from(\"A\"), String::from(\"A\"), String::from(\"A\"), String::from(\"B\")], vec![(String::from(\"A\"), 1), (String::from(\"B\"), 3)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
@@ -95,6 +115,6 @@
   "followups": [
     "How would weighted relabeling costs change the problem?",
     "How could all minimum-length repair windows be reported?",
-    "What changes if only a restricted label-to-label conversion graph is allowed?"
+    "What changes if each label can change only to certain other labels?"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "0227-shadowed-maintenance-windows",
-  "title": "Shadowed Maintenance Windows",
+  "title": "Count Windows That No Other Window Fully Covers",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,7 +9,7 @@
     "sort-and-scan",
     "containment"
   ],
-  "description": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. Two windows can share one endpoint and still satisfy this rule of containment. An empty list gives `0`.",
+  "description": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. A shorter window can still be covered if it shares the longer window’s start or end. An empty list gives `0`.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window is [start, end] with start < end.",
@@ -21,6 +21,11 @@
       "input": "windows=[[1, 4], [2, 3], [3, 6]]",
       "output": "2",
       "explanation": "[2, 3) is fully covered by [1, 4), while [1, 4) and [3, 6) both remain."
+    },
+    {
+      "input": "windows=[[1, 5], [1, 4], [1, 6]]",
+      "output": "1",
+      "explanation": "All three windows start at 1. The window ending at 6 covers both shorter windows."
     }
   ],
   "entrypoint": "count_unshadowed_windows",
@@ -60,32 +65,51 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            6
+          ]
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_unshadowed_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 3}, std::vector<long long>{3, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_unshadowed_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 3}, std::vector<long long>{3, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_unshadowed_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{1, 4}, std::vector<long long>{1, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_unshadowed_windows([][]int{[]int{1, 4}, []int{2, 3}, []int{3, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_unshadowed_windows([][]int{[]int{1, 4}, []int{2, 3}, []int{3, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_unshadowed_windows([][]int{[]int{1, 5}, []int{1, 4}, []int{1, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 4L}, new long[]{2L, 3L}, new long[]{3L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 4L}, new long[]{2L, 3L}, new long[]{3L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 5L}, new long[]{1L, 4L}, new long[]{1L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 4L}, new long[]{2L, 3L}, new long[]{3L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 4L}, new long[]{2L, 3L}, new long[]{3L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_unshadowed_windows(new long[][]{new long[]{1L, 5L}, new long[]{1L, 4L}, new long[]{1L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_unshadowed_windows(vec![vec![1, 4], vec![2, 3], vec![3, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_unshadowed_windows(vec![vec![1, 4], vec![2, 3], vec![3, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_unshadowed_windows(vec![vec![1, 5], vec![1, 4], vec![1, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Full containment is stricter than ordinary overlap.",
+    "If two windows overlap, must one contain the other? Compare their start and end times.",
     "When two windows share a start, the longer one must be considered first.",
     "A single running farthest endpoint is enough after the right ordering is chosen."
   ],

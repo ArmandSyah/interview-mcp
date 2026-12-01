@@ -122,7 +122,7 @@
     "What if diagonal moves were also allowed?",
     "How would obstacles change the boundary handling?"
   ],
-  "title": "Incident Drain Route",
+  "title": "Minimum Starting Charge for a Grid Route",
   "starter_code": {
     "python": "def minimum_start_charge(grid: list[list[int]]) -> int:\n    'minimum_start_charge([[-3, 4, -8], [2, -6, -2]]) returns 8.'\n    pass\n"
   },
@@ -131,6 +131,11 @@
       "input": "grid=[[-3, 4, -8], [2, -6, -2]]",
       "output": "8",
       "explanation": "Start with 8 units and move right, down, then right. Your charge after each cell is 5, 9, 3, and 1."
+    },
+    {
+      "input": "grid=[[-5]]",
+      "output": "6",
+      "explanation": "Start with 6 units. Paying the only cell's cost of 5 leaves 1, the smallest allowed charge."
     }
   ],
   "pattern_tags": [
@@ -152,5 +157,5 @@
       "description": "Enumerates many overlapping suffix routes instead of reusing cell requirements."
     }
   ],
-  "description_md": "Each entry in `grid` gives the charge gained or lost on entering that cell. Start with a positive integer charge before entering the top-left cell. Move only right or down until you reach the bottom-right cell. Apply each visited cell's change, including the first and last cells. Your charge must stay at least 1 throughout the route. Return the lowest starting charge that permits any such route."
+  "description_md": "Start just outside the top-left cell with a positive integer charge. Move through `grid` to the bottom-right cell. You can move only right or down.\n\nEntering a cell adds its value to your charge. Apply this change in the first and last cells too. Return the lowest starting charge that lets you finish with at least 1 unit at every point on the route."
 }

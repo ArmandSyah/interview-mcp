@@ -1,1 +1,1 @@
-"""Offline system-design practice: original briefs and evidence-bound reviews."""
+"""Offline system-design practice: original questions and evidence-bound reviews."""

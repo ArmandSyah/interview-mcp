@@ -20,7 +20,7 @@ test('test cleanup records the connection and stops the backend with a pending f
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await app.evaluate(({ dialog }) => {
       const fixture = ((globalThis as FixtureHost).fileDialogFixture = { calls: 0 });
       dialog.showSaveDialog = () => {
@@ -68,13 +68,13 @@ for (const kind of ['solution', 'design', 'backup', 'corpus', 'pack'] as const) 
       try {
         const page = await app.firstWindow();
         await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-        await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+        await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
         const code = '# Keep this draft when the file dialog closes.\n';
         await pasteAccountDraft(page, code);
         if (kind === 'design') {
           await page.getByRole('button', { name: 'System design', exact: true }).click();
           await page
-            .getByRole('button', { name: /Link Alias Service/ })
+            .getByRole('button', { name: /Design a URL Shortener/ })
             .first()
             .click();
           await page.getByLabel('Requirements', { exact: true }).fill('Keep these design notes.');

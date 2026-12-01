@@ -109,9 +109,9 @@
   "follow_up_questions": [
     "How would you return one longest window's start and end indices?",
     "How would the solution change if readings arrived online and old readings expired after a fixed time?",
-    "What invariant proves each index is processed a constant number of times?"
+    "How many times can one index enter and leave each list of candidates?"
   ],
-  "title": "Stable Alert Window",
+  "title": "Longest Alert Window Within a Score Range",
   "starter_code": {
     "python": "def longest_stable_alert_window(readings: list[int], limit: int) -> int:\n    'longest_stable_alert_window([18, 6, 8, 5, 7, 11, 10], 3) returns 4.'\n    pass\n"
   },
@@ -120,6 +120,11 @@
       "input": "readings=[18, 6, 8, 5, 7, 11, 10], limit=3",
       "output": "4",
       "explanation": "The four readings 6, 8, 5, and 7 span 3 points. Every longer window contains scores more than 3 apart."
+    },
+    {
+      "input": "readings=[5, 5, 5], limit=0",
+      "output": "3",
+      "explanation": "The difference between the highest and lowest scores is zero. All three alerts fit."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Finds a value band, not a contiguous chronological window."
     }
   ],
-  "description_md": "The list `readings` gives alert scores in time order. A window consists of consecutive scores. It qualifies if its largest score minus its smallest score is at most `limit`. Return the length of the longest qualifying window. For an empty list, return `0`."
+  "description_md": "`readings` lists alert scores in time order. A window consists of consecutive scores. It qualifies if its largest score minus its smallest score is at most `limit`.\n\nReturn the length of the longest qualifying window. For an empty list, return `0`."
 }

@@ -177,7 +177,7 @@
     "How would the approach change if routes were added online?",
     "How could a depth-first search track which services are on the current path? Compare it with your approach."
   ],
-  "title": "Terminal-Safe Services",
+  "title": "Which Services Always Reach a Terminal Node?",
   "starter_code": {
     "python": "def terminal_safe_services(service_count: int, routes: list[list[int]]) -> list[int]:\n    'terminal_safe_services(6, [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 3], [2, 5]]) returns [5].'\n    pass\n"
   },
@@ -191,6 +191,11 @@
       "input": "service_count=4, routes=[[0,1],[1,2]]",
       "output": "[0,1,2,3]",
       "explanation": "Services 2 and 3 have no outgoing routes. Every path from 0 or 1 ends at 2."
+    },
+    {
+      "input": "service_count=3, routes=[[0, 0], [1, 2]]",
+      "output": "[1, 2]",
+      "explanation": "Service 0 can stay in its loop forever. Service 1 leads to terminal service 2, so both 1 and 2 qualify."
     }
   ],
   "pattern_tags": [
@@ -218,5 +223,5 @@
       "description": "A service with one safe path and one cyclic path is still unsafe."
     }
   ],
-  "description_md": "The `service_count` services have IDs from 0 through `service_count - 1`. Each entry `[a, b]` in `routes` lets service `a` send work to service `b`. A service is safe if every path from it eventually stops at a service with no outgoing route. A service with no outgoing route is itself safe. Any reachable cycle makes the starting service unsafe, even if another path stops. Return the safe service IDs in increasing order."
+  "description_md": "Requests can travel between `service_count` services, numbered from 0 through `service_count - 1`. Each entry `[a, b]` in `routes` lets service `a` send work to service `b`. A service is safe if every path from it eventually stops at a service with no outgoing route.\n\nA service with no outgoing route is itself safe. Any reachable cycle makes the starting service unsafe, even if another path stops. Return the safe service IDs in increasing order."
 }

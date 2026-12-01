@@ -1,6 +1,6 @@
 {
   "id": "0356-nested-scope-overload",
-  "title": "Nested Scope Overload",
+  "title": "Find the First Operation That Overloads a Scope",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -9,7 +9,7 @@
     "running-minimum",
     "nested-scopes"
   ],
-  "description": "Read the pairs in `operations` in order. The pair `['open', capacity]` opens a new scope with zero load. The pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1.",
+  "description": "Process each pair in `operations` before you read the next pair. The pair `['open', capacity]` opens a new scope with zero load.\n\nThe pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1.",
   "constraints": [
     "1 <= operations.length <= 200000",
     "Each kind is open, load, or close. Capacities range from 0 through 10^18. Load amounts range from 1 through 10^9.",
@@ -20,7 +20,12 @@
     {
       "input": "operations=[['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]",
       "output": "5",
-      "explanation": "The outer scope has accumulated 11 units at operation 5. The nested scope closed after accumulating only 3."
+      "explanation": "At operation 5, the outer scope has received 4 + 3 + 4 = 11, above its capacity of 10. The inner scope closed with load 3."
+    },
+    {
+      "input": "operations=[[\"open\", 5], [\"load\", 5], [\"close\", 0]]",
+      "output": "-1",
+      "explanation": "The load reaches the limit of 5 exactly. It never exceeds that limit, so no operation overloads the scope."
     }
   ],
   "entrypoint": "first_overloaded_scope",
@@ -79,28 +84,47 @@
         ]
       ],
       "expected": 5
+    },
+    {
+      "input": [
+        [
+          [
+            "open",
+            5
+          ],
+          [
+            "load",
+            5
+          ],
+          [
+            "close",
+            0
+          ]
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 3LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 3LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_overloaded_scope(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"open\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"load\"), 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"close\"), 0LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := first_overloaded_scope([][]interface{}{[]interface{}{\"open\", 10}, []interface{}{\"load\", 4}, []interface{}{\"open\", 5}, []interface{}{\"load\", 3}, []interface{}{\"close\", 0}, []interface{}{\"load\", 4}, []interface{}{\"close\", 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := first_overloaded_scope([][]interface{}{[]interface{}{\"open\", 10}, []interface{}{\"load\", 4}, []interface{}{\"open\", 5}, []interface{}{\"load\", 3}, []interface{}{\"close\", 0}, []interface{}{\"load\", 4}, []interface{}{\"close\", 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_overloaded_scope([][]interface{}{[]interface{}{\"open\", 5}, []interface{}{\"load\", 5}, []interface{}{\"close\", 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_overloaded_scope(new Object[][]{new Object[]{\"open\", 10L}, new Object[]{\"load\", 4L}, new Object[]{\"open\", 5L}, new Object[]{\"load\", 3L}, new Object[]{\"close\", 0L}, new Object[]{\"load\", 4L}, new Object[]{\"close\", 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_overloaded_scope(new Object[][]{new Object[]{\"open\", 10L}, new Object[]{\"load\", 4L}, new Object[]{\"open\", 5L}, new Object[]{\"load\", 3L}, new Object[]{\"close\", 0L}, new Object[]{\"load\", 4L}, new Object[]{\"close\", 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_overloaded_scope(new Object[][]{new Object[]{\"open\", 5L}, new Object[]{\"load\", 5L}, new Object[]{\"close\", 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_overloaded_scope(new object[][]{new object[]{\"open\", 10L}, new object[]{\"load\", 4L}, new object[]{\"open\", 5L}, new object[]{\"load\", 3L}, new object[]{\"close\", 0L}, new object[]{\"load\", 4L}, new object[]{\"close\", 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_overloaded_scope(new object[][]{new object[]{\"open\", 10L}, new object[]{\"load\", 4L}, new object[]{\"open\", 5L}, new object[]{\"load\", 3L}, new object[]{\"close\", 0L}, new object[]{\"load\", 4L}, new object[]{\"close\", 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_overloaded_scope(new object[][]{new object[]{\"open\", 5L}, new object[]{\"load\", 5L}, new object[]{\"close\", 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(10)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(3)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(10)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(3)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)], vec![Value::Text(String::from(\"load\")), Value::Integer(4)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_overloaded_scope(vec![vec![Value::Text(String::from(\"open\")), Value::Integer(5)], vec![Value::Text(String::from(\"load\")), Value::Integer(5)], vec![Value::Text(String::from(\"close\")), Value::Integer(0)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

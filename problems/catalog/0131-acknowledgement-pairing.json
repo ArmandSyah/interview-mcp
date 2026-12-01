@@ -140,8 +140,8 @@
   "id": "0131-acknowledgement-pairing",
   "fallback_hints": [
     "Think of each acknowledgement as usable at most once, so early feasible matches are valuable.",
-    "Two pointers can preserve the invariant that skipped records cannot make a future match.",
-    "Compare the current acknowledgement with the current request's allowed delay band, then consume one side or both."
+    "If an acknowledgement is too early for the current request, can it match any later request?",
+    "If it is too late, check the next request. When a pair fits, use both entries."
   ],
   "tags": [
     "array",
@@ -153,7 +153,7 @@
     "What if each request had its own delay band?",
     "How would you produce the actual matched index pairs with deterministic tie-breaking?"
   ],
-  "title": "Acknowledgement Pairing",
+  "title": "Match Requests to Acknowledgements Within a Delay Range",
   "starter_code": {
     "python": "def count_acknowledgement_pairs(requests: list[int], acknowledgements: list[int], min_delay: int, max_delay: int) -> int:\n    'count_acknowledgement_pairs([1, 4, 8], [2, 6, 11], 1, 3) returns 3.'\n    pass\n"
   },
@@ -162,6 +162,11 @@
       "input": "requests=[1, 4, 8], acknowledgements=[2, 6, 11], min_delay=1, max_delay=3",
       "output": "3",
       "explanation": "Match times 1 and 2, 4 and 6, and 8 and 11. The delays are 1, 2, and 3."
+    },
+    {
+      "input": "requests=[1, 1, 1], acknowledgements=[1, 2], min_delay=0, max_delay=0",
+      "output": "1",
+      "explanation": "With zero allowed delay, only the acknowledgement at time 1 matches. It can serve just one request."
     }
   ],
   "pattern_tags": [
@@ -183,5 +188,5 @@
       "description": "Checks compatibility repeatedly and does not use the sorted order."
     }
   ],
-  "description_md": "The lists `requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry is a separate event, including entries with equal timestamps. Pair a request at time `r` with an acknowledgement at time `a` only if `min_delay <= a - r <= max_delay`. Use each entry at most once. Return the largest number of pairs. If either list is empty, return `0`."
+  "description_md": "`requests` and `acknowledgements` contain timestamps in nondecreasing order. Each entry is a separate event, including entries with equal timestamps.\n\nPair a request at time `r` with an acknowledgement at time `a` only if `min_delay <= a - r <= max_delay`. Use each entry at most once.\n\nReturn the largest number of pairs. If either list is empty, return `0`."
 }

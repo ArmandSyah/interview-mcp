@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import inspect
 import json
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from server.sandbox.languages import (
     build_starter,
     signature_from_python,
 )
+from server.sandbox.runner import same_json_result
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "site/practice/catalog.json"
@@ -45,23 +47,32 @@ def example_value(node: ast.AST) -> Any:
 
 
 def public_question(source: dict[str, Any]) -> dict[str, Any]:
-    """Return the public brief, examples, and starters. Keep private grading cases off the site."""
+    """Export the question, examples, and starters. Omit private grading cases."""
     signature = signature_from_python(source["starter_code"]["python"])
     names = [name for name, _kind in signature.parameters]
+    parameters = inspect.Signature(
+        [inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD) for name in names]
+    )
     cases = []
-    for example in source["examples"]:
+    for number, example in enumerate(source["examples"], start=1):
+        label = f"{source['id']} example {number}"
         call = ast.parse(f"f({example['input']})", mode="eval").body
         if not isinstance(call, ast.Call):
-            raise ValueError(f"Expected example arguments for {source['id']}")
-        values = dict(zip(names, (example_value(arg) for arg in call.args), strict=False))
-        values.update({arg.arg: example_value(arg.value) for arg in call.keywords if arg.arg})
-        args = [values[name] for name in names]
+            raise ValueError(f"{label}: expected example arguments: {example['input']}")
+        keywords = {arg.arg: example_value(arg.value) for arg in call.keywords if arg.arg}
+        if len(keywords) != len(call.keywords):
+            raise ValueError(f"{label}: repeated or expanded keyword: {example['input']}")
+        try:
+            bound = parameters.bind(*(example_value(arg) for arg in call.args), **keywords)
+        except TypeError as exc:
+            raise ValueError(f"{label}: {example['input']}: {exc}") from exc
+        args = list(bound.arguments.values())
         expected = example_value(ast.parse(example["output"], mode="eval").body)
         if not any(
-            case["input"] == args and case["expected"] == expected
+            same_json_result(case["input"], args) and same_json_result(case["expected"], expected)
             for case in source["test_cases"]["python"]
         ):
-            raise ValueError(f"Example in {source['id']} has no matching test: {example}")
+            raise ValueError(f"{label}: no matching grading case for {args!r} -> {expected!r}")
         cases.append({"input": args, "expected": expected})
     return {
         "id": source["id"],

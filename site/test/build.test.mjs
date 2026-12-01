@@ -15,9 +15,11 @@ test('build excludes unlisted public files and removes stale output', async () =
     await writeFile(join(directory, 'public', 'private-notes.txt'), 'DO_NOT_PUBLISH');
     await mkdir(join(directory, 'dist'));
     await writeFile(join(directory, 'dist', 'old-settings.json'), 'DO_NOT_PUBLISH');
+    await writeFile(join(directory, 'public/fonts', 'unlisted.txt'), 'not for publishing');
     const result = spawnSync(process.execPath, [buildScript], { cwd: directory, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), ['app.js', 'appearance.css', 'appearance.js', 'coding-workbench.png', 'config.json', 'design-workbench.png', 'index.html', 'styles.css']);
+    assert.deepEqual((await readdir(join(directory, 'dist'))).sort(), ['app.js', 'appearance.css', 'appearance.js', 'coding-workbench.png', 'config.json', 'design-workbench.png', 'fonts', 'index.html', 'styles.css']);
+    assert.deepEqual((await readdir(join(directory, 'dist/fonts'))).sort(), ['Roboto-LICENSE.txt', 'roboto-latin-wght-normal.woff2']);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 test('invalid configuration cannot replace a previously safe build', async () => {

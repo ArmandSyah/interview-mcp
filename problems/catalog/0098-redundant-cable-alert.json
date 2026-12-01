@@ -155,7 +155,7 @@
     "How would the answer change for directed links?",
     "How would you maintain the result if links can later be removed?"
   ],
-  "title": "Redundant Cable Alert",
+  "title": "Find the First Redundant Cable",
   "starter_code": {
     "python": "def first_redundant_cable(n: int, edges: list[list[int]]) -> int:\n    'first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.'\n    pass\n"
   },
@@ -164,6 +164,11 @@
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 0], [2, 3]]",
       "output": "2",
       "explanation": "At index 2, the proposed cable joins racks 2 and 0. They already connect through rack 1."
+    },
+    {
+      "input": "n=5, edges=[[0, 1], [0, 1]]",
+      "output": "1",
+      "explanation": "The first cable already connects 0 and 1. The second copy is redundant at index 1."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "High degree does not necessarily imply a cycle, and low degree can still be part of one."
     }
   ],
-  "description_md": "The `n` racks have IDs from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order. Return the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies."
+  "description_md": "The cables connect `n` racks, numbered from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order.\n\nReturn the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies."
 }

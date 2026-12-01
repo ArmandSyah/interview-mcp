@@ -1,6 +1,6 @@
 {
   "id": "0112-audit-level-width",
-  "title": "Audit Level Width",
+  "title": "Maximum Width of a Binary Tree Level",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -9,7 +9,7 @@
     "level-order-traversal",
     "indexed-tree-width"
   ],
-  "description": "The list `level_order` gives the slots of a binary audit tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot containing `None` or beyond the list is empty.\n\nOn each occupied level, count the slots from its first node through its last node, including gaps. Return the largest such count. Return `0` if the tree has no nodes.",
+  "description": "Read `level_order` as the positions of nodes in a binary tree. Some positions can be empty. Slot 0 holds the root.\n\nThe children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Every nonempty slot holds an integer. Its value does not affect the width.",
@@ -21,6 +21,11 @@
       "input": "level_order=[8, 4, 9, None, 6, None, 2]",
       "output": "3",
       "explanation": "Slots 4 and 6 on the lowest level hold nodes. Counting slot 5 between them gives a width of 3."
+    },
+    {
+      "input": "level_order=[1, 2, 3, 4, null, null, 7]",
+      "output": "4",
+      "explanation": "The bottom level extends from 4 to 7. The two missing positions between them still count toward its width."
     }
   ],
   "entrypoint": "max_audit_level_width",
@@ -55,38 +60,52 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          null,
+          null,
+          7
+        ]
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_audit_level_width(std::vector<std::optional<long long>>{8, 4, 9, std::nullopt, 6, std::nullopt, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_audit_level_width(std::vector<std::optional<long long>>{8, 4, 9, std::nullopt, 6, std::nullopt, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_audit_level_width(std::vector<std::optional<long long>>{1, 2, 3, 4, std::nullopt, std::nullopt, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_audit_level_width([]*int{func() *int { v := 8; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_audit_level_width([]*int{func() *int { v := 8; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_audit_level_width([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 4; return &v }(), nil, nil, func() *int { v := 7; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_audit_level_width(new Long[]{8L, 4L, 9L, null, 6L, null, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_audit_level_width(new Long[]{8L, 4L, 9L, null, 6L, null, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_audit_level_width(new Long[]{1L, 2L, 3L, 4L, null, null, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_audit_level_width(new long?[]{8L, 4L, 9L, null, 6L, null, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_audit_level_width(new long?[]{8L, 4L, 9L, null, 6L, null, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_audit_level_width(new long?[]{1L, 2L, 3L, 4L, null, null, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_audit_level_width(vec![Some(8), Some(4), Some(9), None, Some(6), None, Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_audit_level_width(vec![Some(8), Some(4), Some(9), None, Some(6), None, Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_audit_level_width(vec![Some(1), Some(2), Some(3), Some(4), None, None, Some(7)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "A level's visible node count is not enough because missing slots inside the span still matter.",
     "Carry the position each node would have in a complete binary tree.",
-    "Normalize positions at each level so very deep sparse trees do not create unwieldy numbers."
+    "Subtract the first position on each level from all positions on that level. How does this affect the width?"
   ],
   "followups": [
     "How would the approach change if the input were an actual TreeNode root?",
-    "Why is it safe to normalize positions separately at each level?",
+    "Why does subtracting the first position preserve the distance between two slots on the same level?",
     "What edge cases distinguish width from simple level size?"
   ]
 }

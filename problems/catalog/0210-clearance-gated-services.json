@@ -246,7 +246,7 @@
   "fallback_hints": [
     "Separate the question 'has this service been revealed?' from 'can this service be audited now?'",
     "Group revealed services by the clearance they still need. When can you check that group again?",
-    "When a newly audited service grants a clearance, all already reached services waiting on that clearance can rejoin the frontier."
+    "When a service grants a new clearance, revisit every revealed service waiting for it."
   ],
   "tags": [
     "graphs",
@@ -259,7 +259,7 @@
     "What additional state is needed to report the order in which services become auditable?",
     "How would you detect services that were reachable but permanently locked at the end?"
   ],
-  "title": "Clearance Gated Services",
+  "title": "Count Services You Can Unlock and Audit",
   "starter_code": {
     "python": "def count_clearance_reachable(n: int, edges: list[list[int]], required: list[str], grants: list[str], starts: list[int], initial_keys: list[str]) -> int:\n    \"count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], ['', '', 'prod', 'qa', ''], ['', 'prod', 'qa', '', ''], [0], []) returns 5.\"\n    pass\n"
   },
@@ -268,6 +268,11 @@
       "input": "n=5, edges=[[0, 1], [1, 2], [0, 3], [3, 4]], required=['', '', 'prod', 'qa', ''], grants=['', 'prod', 'qa', '', ''], starts=[0], initial_keys=[]",
       "output": "5",
       "explanation": "Service 2 grants qa, which unlocks the previously revealed service 3."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2]], required=[\"admin\", \"\", \"\"], grants=[\"\", \"\", \"\"], starts=[0], initial_keys=[]",
+      "output": "0",
+      "explanation": "The starting service requires admin, and no initial grant provides it. The audit cannot begin there."
     }
   ],
   "pattern_tags": [
@@ -295,5 +300,5 @@
       "description": "Treat the problem as plain graph reachability and ignore clearance eligibility."
     }
   ],
-  "description_md": "Services have labels from 0 through `n - 1`. Initially, `starts` lists the revealed services and `initial_keys` lists the clearances you hold. You can audit a revealed service `i` if `required[i]` is empty or you hold that clearance. After the audit, add `grants[i]` to your clearances if it is nonempty. Each directed edge `[i, j]` in `edges` reveals service `j` when you audit service `i`.\n\nClearances persist, so a newly acquired clearance can unlock a previously revealed service. Return the number of distinct services you can audit. Count each service once, including services in `starts` that qualify. With no starting services, return 0."
+  "description_md": "You are auditing services numbered from 0 through `n - 1`. Initially, `starts` lists the revealed services and `initial_keys` lists the clearances you hold. You can audit a revealed service `i` if `required[i]` is empty or you hold that clearance.\n\nAfter the audit, add `grants[i]` to your clearances if it is nonempty. Each directed edge `[i, j]` in `edges` reveals service `j` when you audit service `i`.\n\nClearances persist, so a newly acquired clearance can unlock a previously revealed service.\n\nReturn the number of distinct services you can audit. Count each service once, including services in `starts` that qualify. With no starting services, return 0."
 }

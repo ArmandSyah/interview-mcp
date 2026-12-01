@@ -1,6 +1,6 @@
 {
   "id": "0289-calibration-cohort-tolerance",
-  "title": "Calibration Cohort Tolerance",
+  "title": "Form Groups with the Smallest Maximum Spread",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,7 +10,7 @@
     "ordered-grouping",
     "feasibility-scan"
   ],
-  "description": "Each entry in `readings` is a separate measurement, even when values repeat. Form exactly `cohorts` groups of exactly `cohort_size` entries each. Each entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest. Return the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`.",
+  "description": "Treat each position in `readings` as its own measurement. Equal readings at different positions are separate measurements. Form exactly `cohorts` groups of exactly `cohort_size` entries each.\n\nEach entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest.\n\nReturn the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`.",
   "constraints": [
     "0 <= len(readings) <= 200000",
     "-1000000000 <= readings[i] <= 1000000000",
@@ -21,7 +21,12 @@
     {
       "input": "readings=[10, 1, 4, 7, 13, 15], cohorts=2, cohort_size=2",
       "output": "3",
-      "explanation": "One optimal choice is cohorts [1,4] and [13,15], whose tolerances are 3 and 2."
+      "explanation": "Use [1, 4] and [13, 15]. Their spreads are 3 and 2. Only 13 and 15 are within 2 of each other, so two groups cannot both do better."
+    },
+    {
+      "input": "readings=[1, 2], cohorts=2, cohort_size=2",
+      "output": "-1",
+      "explanation": "Two groups of size two need four entries. Only two entries are available."
     }
   ],
   "entrypoint": "minimum_calibration_cohort_tolerance",
@@ -65,28 +70,39 @@
         2
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        2,
+        2
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_calibration_cohort_tolerance(std::vector<long long>{10, 1, 4, 7, 13, 15}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_calibration_cohort_tolerance(std::vector<long long>{10, 1, 4, 7, 13, 15}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_calibration_cohort_tolerance(std::vector<long long>{1, 2}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_calibration_cohort_tolerance([]int{10, 1, 4, 7, 13, 15}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_calibration_cohort_tolerance([]int{10, 1, 4, 7, 13, 15}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_calibration_cohort_tolerance([]int{1, 2}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_calibration_cohort_tolerance(new long[]{1L, 2L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_calibration_cohort_tolerance(new long[]{10L, 1L, 4L, 7L, 13L, 15L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_calibration_cohort_tolerance(new long[]{1L, 2L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_calibration_cohort_tolerance(vec![10, 1, 4, 7, 13, 15], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_calibration_cohort_tolerance(vec![10, 1, 4, 7, 13, 15], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_calibration_cohort_tolerance(vec![1, 2], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

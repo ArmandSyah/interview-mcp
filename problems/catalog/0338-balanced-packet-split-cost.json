@@ -123,7 +123,7 @@
     "Can the allocation be accelerated when `extra_packets` is extremely large?",
     "Which other convex cost functions preserve the diminishing-return argument?"
   ],
-  "title": "Balanced Packet Split Cost",
+  "title": "Split Packets to Minimize the Sum of Squares",
   "starter_code": {
     "python": "def minimum_balanced_packet_cost(workloads: list[int], extra_packets: int) -> int:\n    'minimum_balanced_packet_cost([3, 6], 2) returns 21.'\n    pass\n"
   },
@@ -131,7 +131,12 @@
     {
       "input": "workloads=[3,6], extra_packets=2",
       "output": "21",
-      "explanation": "Split 6 into three packets of size 2 and leave 3 unchanged. The cost is 9+4+4+4=21."
+      "explanation": "Split 6 into 2 and 4. Split 4 into 2 and 2. The final sizes are 3, 2, 2, and 2. Their squares sum to 21."
+    },
+    {
+      "input": "workloads=[5], extra_packets=1",
+      "output": "13",
+      "explanation": "Split 5 into sizes 2 and 3. The sum of their squares is 4 + 9 = 13."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Enumerates how many extra packets each workload receives without exploiting diminishing returns."
     }
   ],
-  "description_md": "Each positive entry in `workloads` starts as one packet of that size. A split replaces one packet with two positive integer sizes that sum to its size. Packets from different workloads stay separate. Make exactly `extra_packets` splits in total. Return the lowest possible sum of squared final sizes. With zero splits, sum the squares of the original sizes."
+  "description_md": "Each positive entry in `workloads` starts as one packet of that size.\n\nA split replaces one packet with two positive integer sizes that sum to its size. Packets from different workloads stay separate. Make exactly `extra_packets` splits in total.\n\nReturn the lowest sum of squared final sizes. With zero splits, sum the squares of the original sizes."
 }

@@ -27,7 +27,7 @@ for (const stage of [
     try {
       const page = await seed.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Preserve practice through interrupted engine startup.\n');
     } finally {
       await seed.close();

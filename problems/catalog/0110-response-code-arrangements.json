@@ -104,7 +104,7 @@
     "How would you return the lexicographically smallest valid code if one exists?",
     "How would you optimize the count for much larger counts?"
   ],
-  "title": "Response Code Arrangements",
+  "title": "Count Codes With Different Adjacent Digits",
   "starter_code": {
     "python": "def count_response_code_arrangements(counts: list[int]) -> int:\n    'count_response_code_arrangements([2, 1, 1]) returns 6.'\n    pass\n"
   },
@@ -113,6 +113,11 @@
       "input": "counts=[2,1,1]",
       "output": "6",
       "explanation": "Order labels 1 and 2 in either direction. Choose two of the three gaps around them for the zeros. This gives 2 × 3 = 6 codes."
+    },
+    {
+      "input": "counts=[2, 1, 0]",
+      "output": "1",
+      "explanation": "Place the digit that occurs once between the two equal digits. This is the only valid order."
     }
   ],
   "pattern_tags": [
@@ -138,5 +143,5 @@
       "description": "Can produce one valid code in some cases but cannot count all valid arrangements."
     }
   ],
-  "description_md": "A response code is a sequence of labels drawn from 0, 1, and 2. Each label `i` must occur exactly `counts[i]` times. Adjacent labels must differ. Return the number of distinct sequences that meet both rules. Three zero counts give one sequence, the empty code. Return `0` when no sequence qualifies."
+  "description_md": "Use only the labels 0, 1, and 2 to build a response code. Each label `i` must occur exactly `counts[i]` times. Adjacent labels must differ.\n\nReturn the number of distinct sequences that meet both rules. Three zero counts give one sequence, the empty code. Return `0` when no sequence qualifies."
 }

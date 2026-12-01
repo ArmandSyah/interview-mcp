@@ -18,7 +18,9 @@ authoring = [
     "markdown-it-py>=4.0",
     "pypdf>=6.0",
 ]
+desktop = ["wasmtime==51.0.0"]
 dev = [
+    {include-group = "desktop"},
     "mypy>=2.1.0",
     "pytest>=9.0.3",
     "ruff>=0.15.13",

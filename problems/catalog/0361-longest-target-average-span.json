@@ -143,7 +143,7 @@
     "What changes if the target is a rational number represented by a numerator and denominator?",
     "Can the same technique return the longest span for many target queries efficiently?"
   ],
-  "title": "Longest Target Average Span",
+  "title": "Longest Run of Readings with the Target Average",
   "starter_code": {
     "python": "def longest_target_average_span(readings: list[int], target: int) -> list[int]:\n    'longest_target_average_span([4, 6, 2, 8, 5], 5) returns [0, 4].'\n    pass\n"
   },
@@ -151,7 +151,12 @@
     {
       "input": "readings=[4, 6, 2, 8, 5], target=5",
       "output": "[0, 4]",
-      "explanation": "The entire span sums to 25, so its average is exactly 5."
+      "explanation": "All five readings sum to 25. Their average is 25 ÷ 5 = 5, so return the indices of the first and last readings."
+    },
+    {
+      "input": "readings=[8, 0, 5, 3], target=4",
+      "output": "[0, 3]",
+      "explanation": "The full list sums to 16 over four entries. Its average is exactly 4, with inclusive endpoints 0 and 3."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Compute every candidate average with floating-point division, which is both quadratic and numerically fragile."
     }
   ],
-  "description_md": "The list `readings` contains integers in time order. Find the longest nonempty run of consecutive readings whose sum equals `target` times the run length. Use exact integer arithmetic. Return the first and last indices of that run as `[start, end]`, using zero-based indices. If several longest runs qualify, choose the earliest start. If none qualifies, return `[-1, -1]`."
+  "description_md": "`readings` contains integers in time order. Find the longest nonempty run of consecutive readings whose sum equals `target` times the run length. Use exact integer arithmetic.\n\nReturn the first and last indices of that run as `[start, end]`, using zero-based indices. If several longest runs qualify, choose the earliest start. If none qualifies, return `[-1, -1]`."
 }

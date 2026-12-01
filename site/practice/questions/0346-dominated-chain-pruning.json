@@ -1,6 +1,6 @@
 {
   "id": "0346-dominated-chain-pruning",
-  "title": "Dominated Chain Pruning",
+  "title": "Remove Chain Nodes When a Later Score Is High Enough",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
@@ -9,7 +9,7 @@
     "right-to-left-scan",
     "dominance-pruning"
   ],
-  "description": "Node `i` has score `values[i]` and successor `next_indices[i]`. Follow the chain from `head` until the successor is `-1`. Remove a node if any later node in the original chain has a score at least `gap` greater. That later node counts even if it also qualifies for removal.\n\nReturn `[new_head, new_next_indices]`, retaining the original node indices and order of the surviving nodes. Set the successor of each removed node and the final surviving node to `-1`. Create the result without modifying the input lists.",
+  "description": "At node `i`, read the score from `values[i]` and follow the link stored at `next_indices[i]`. Follow the chain from `head` until the successor is `-1`.\n\nRemove a node if any later node in the original chain has a score at least `gap` greater. That later node counts even if it also qualifies for removal.\n\nReturn `[new_head, new_next_indices]`, retaining the original node indices and order of the surviving nodes. Set the successor of each removed node and the final surviving node to `-1`. Create the result without modifying the input lists.",
   "constraints": [
     "1 <= len(values) == len(next_indices) <= 200000",
     "-1000000000 <= values[i] <= 1000000000",
@@ -20,7 +20,12 @@
     {
       "input": "values=[5,1,4,2], next_indices=[1,2,3,-1], head=0, gap=3",
       "output": "[0,[2,-1,3,-1]]",
-      "explanation": "Node 1 is dominated by the later value 4. Nodes 0, 2, and 3 remain in that order."
+      "explanation": "At node 1 the score is 1. Node 2 has score 4, which meets the required gap of 3. Remove node 1 and link node 0 to node 2."
+    },
+    {
+      "input": "values=[9, 7, 5, 3], next_indices=[1, 2, 3, -1], head=0, gap=2",
+      "output": "[0, [1, 2, 3, -1]]",
+      "explanation": "Scores decrease along the chain. No later score can exceed an earlier one by 2, so every node stays."
     }
   ],
   "entrypoint": "prune_dominated_chain",
@@ -80,33 +85,60 @@
           -1
         ]
       ]
+    },
+    {
+      "input": [
+        [
+          9,
+          7,
+          5,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          -1
+        ],
+        0,
+        2
+      ],
+      "expected": [
+        0,
+        [
+          1,
+          2,
+          3,
+          -1
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\nvoid print(const std::pair<long long, std::vector<long long>>& value) {\n    std::cout << '['; print(value.first); std::cout << ','; print(value.second); std::cout << ']';\n}\n}\nint main() {\n    { auto result = prune_dominated_chain(std::vector<long long>{5, 1, 4, 2}, std::vector<long long>{1, 2, 3, -1}, 0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\nvoid print(const std::pair<long long, std::vector<long long>>& value) {\n    std::cout << '['; print(value.first); std::cout << ','; print(value.second); std::cout << ']';\n}\n}\nint main() {\n    { auto result = prune_dominated_chain(std::vector<long long>{5, 1, 4, 2}, std::vector<long long>{1, 2, 3, -1}, 0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = prune_dominated_chain(std::vector<long long>{9, 7, 5, 3}, std::vector<long long>{1, 2, 3, -1}, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := prune_dominated_chain([]int{5, 1, 4, 2}, []int{1, 2, 3, -1}, 0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := prune_dominated_chain([]int{5, 1, 4, 2}, []int{1, 2, 3, -1}, 0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := prune_dominated_chain([]int{9, 7, 5, 3}, []int{1, 2, 3, -1}, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.prune_dominated_chain(new long[]{5L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.prune_dominated_chain(new long[]{5L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.prune_dominated_chain(new long[]{9L, 7L, 5L, 3L}, new long[]{1L, 2L, 3L, -1L}, 0L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.prune_dominated_chain(new long[]{5L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.prune_dominated_chain(new long[]{5L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.prune_dominated_chain(new long[]{9L, 7L, 5L, 3L}, new long[]{1L, 2L, 3L, -1L}, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = prune_dominated_chain(vec![5, 1, 4, 2], vec![1, 2, 3, -1], 0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{},{}]\", result.0, format!(\"[{}]\", result.1.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\")))); }\n}\n"
+      "\nfn main() {\n    { let result = prune_dominated_chain(vec![5, 1, 4, 2], vec![1, 2, 3, -1], 0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{},{}]\", result.0, format!(\"[{}]\", result.1.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\")))); }\n    { let result = prune_dominated_chain(vec![9, 7, 5, 3], vec![1, 2, 3, -1], 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{},{}]\", result.0, format!(\"[{}]\", result.1.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\")))); }\n}\n"
     ]
   },
   "hints": [
     "The removal decision depends only on the greatest value to the right in the original chain.",
-    "Make dominance decisions separately from constructing the retained links.",
+    "Decide which nodes to remove before you change any links.",
     "A right-to-left scan can track both the suffix maximum and the next retained node."
   ],
   "followups": [

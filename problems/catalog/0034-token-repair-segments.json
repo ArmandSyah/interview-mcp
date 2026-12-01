@@ -164,7 +164,7 @@
     "How would you return one minimum-cost segmentation?",
     "What changes if each piece can be used at most once?"
   ],
-  "title": "Token Repair Segments",
+  "title": "Minimum Cost to Build a String From Pieces",
   "starter_code": {
     "python": "def minimum_token_repair_cost(target: str, pieces: list[str], costs: list[int]) -> int:\n    \"minimum_token_repair_cost('deploy', ['de', 'dep', 'ploy', 'loy', 'deploy'], [2, 3, 4, 2, 10]) returns 5.\"\n    pass\n"
   },
@@ -173,6 +173,11 @@
       "input": "target=\"deploy\", pieces=[\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"], costs=[2, 3, 4, 2, 10]",
       "output": "5",
       "explanation": "The target can be formed as \"dep\" + \"loy\" with cost 3 + 2. The single piece \"deploy\" costs more."
+    },
+    {
+      "input": "target=\"aaaa\", pieces=[\"a\", \"aa\", \"aaa\"], costs=[3, 4, 6]",
+      "output": "8",
+      "explanation": "Two copies of aa cost 4 each. They build all four letters for a total cost of 8."
     }
   ],
   "pattern_tags": [
@@ -200,5 +205,5 @@
       "description": "A cheap local piece can block a valid or cheaper full segmentation."
     }
   ],
-  "description_md": "Build the string `target` by joining entries from `pieces` in any order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once. Return the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0."
+  "description_md": "Spell `target` by joining strings from `pieces`. You may choose their order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once.\n\nReturn the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0."
 }

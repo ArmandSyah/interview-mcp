@@ -160,7 +160,7 @@
     "How would you reconstruct the selected original indices with deterministic tie-breaking?",
     "Can you prove the greedy feasibility scan using an exchange argument?"
   ],
-  "title": "Calibration Cohort Tolerance",
+  "title": "Form Groups with the Smallest Maximum Spread",
   "starter_code": {
     "python": "def minimum_calibration_cohort_tolerance(readings: list[int], cohorts: int, cohort_size: int) -> int:\n    'minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.'\n    pass\n"
   },
@@ -168,7 +168,12 @@
     {
       "input": "readings=[10, 1, 4, 7, 13, 15], cohorts=2, cohort_size=2",
       "output": "3",
-      "explanation": "One optimal choice is cohorts [1,4] and [13,15], whose tolerances are 3 and 2."
+      "explanation": "Use [1, 4] and [13, 15]. Their spreads are 3 and 2. Only 13 and 15 are within 2 of each other, so two groups cannot both do better."
+    },
+    {
+      "input": "readings=[1, 2], cohorts=2, cohort_size=2",
+      "output": "-1",
+      "explanation": "Two groups of size two need four entries. Only two entries are available."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "Tries combinations and partitions without using the ordered structure or monotonic objective."
     }
   ],
-  "description_md": "Each entry in `readings` is a separate measurement, even when values repeat. Form exactly `cohorts` groups of exactly `cohort_size` entries each. Each entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest. Return the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`."
+  "description_md": "Treat each position in `readings` as its own measurement. Equal readings at different positions are separate measurements. Form exactly `cohorts` groups of exactly `cohort_size` entries each.\n\nEach entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest.\n\nReturn the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`."
 }

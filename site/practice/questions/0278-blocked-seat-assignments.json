@@ -1,6 +1,6 @@
 {
   "id": "0278-blocked-seat-assignments",
-  "title": "Blocked Seat Assignments",
+  "title": "Count Cell Selections with Distinct Rows and Columns",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -11,7 +11,7 @@
     "used-column-mask",
     "cardinality-pruning"
   ],
-  "description": "Each cell in the rectangular `available` matrix represents one row-column pairing. A value of one permits the pairing and zero blocks it. Choose exactly `k` permitted cells so that no two share a row or column.\n\nReturn the number of distinct sets of chosen cells. Selection order has no effect. If `k` is zero, count one empty set. If there are too few rows or columns, return `0`.",
+  "description": "Choosing a cell in the rectangular matrix `available` means choosing its row and its column together. A value of one permits the pairing and zero blocks it. Choose exactly `k` permitted cells so that no two share a row or column.\n\nReturn the number of distinct sets of chosen cells. Selection order has no effect.\n\nIf `k` is zero, count one empty set. If there are too few rows or columns, return `0`.",
   "constraints": [
     "0 <= len(available) <= 10",
     "All rows have the same length and 0 <= column count <= 10.",
@@ -24,6 +24,11 @@
       "input": "available=[[1, 1], [1, 1]], k=2",
       "output": "2",
       "explanation": "The two diagonal pairings are the only selections that use both rows and both columns."
+    },
+    {
+      "input": "available=[], k=0",
+      "output": "1",
+      "explanation": "Selecting zero cells produces one selection: the empty set. An empty board still permits that selection."
     }
   ],
   "entrypoint": "count_blocked_seat_assignments",
@@ -64,32 +69,39 @@
         2
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_blocked_seat_assignments(std::vector<std::vector<long long>>{std::vector<long long>{1, 1}, std::vector<long long>{1, 1}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_blocked_seat_assignments(std::vector<std::vector<long long>>{std::vector<long long>{1, 1}, std::vector<long long>{1, 1}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_blocked_seat_assignments(std::vector<std::vector<long long>>{}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_blocked_seat_assignments([][]int{[]int{1, 1}, []int{1, 1}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_blocked_seat_assignments([][]int{[]int{1, 1}, []int{1, 1}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_blocked_seat_assignments([][]int{}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_blocked_seat_assignments(new long[][]{new long[]{1L, 1L}, new long[]{1L, 1L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_blocked_seat_assignments(new long[][]{new long[]{1L, 1L}, new long[]{1L, 1L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_blocked_seat_assignments(new long[][]{}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_blocked_seat_assignments(new long[][]{new long[]{1L, 1L}, new long[]{1L, 1L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_blocked_seat_assignments(new long[][]{new long[]{1L, 1L}, new long[]{1L, 1L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_blocked_seat_assignments(new long[][]{}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_blocked_seat_assignments(vec![vec![1, 1], vec![1, 1]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_blocked_seat_assignments(vec![vec![1, 1], vec![1, 1]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_blocked_seat_assignments(vec![], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Fix one dimension's processing order so the same set of cells cannot be counted in multiple orders.",
+    "If you visit rows from top to bottom, can the same selection appear in two different orders?",
     "The only past column information that matters is which columns are already occupied.",
     "Explore skipping a row or assigning one allowed unused column, and cache states described by row, used-column mask, and chosen count."
   ],

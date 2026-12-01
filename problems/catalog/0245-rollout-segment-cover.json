@@ -168,7 +168,7 @@
     "How would you output one actual chosen segment set with deterministic tie-breaking?",
     "What if the target timeline started at an arbitrary value instead of zero?"
   ],
-  "title": "Rollout Segment Cover",
+  "title": "Fewest Intervals to Cover the Timeline",
   "starter_code": {
     "python": "def min_rollout_segment_cover(segments: list[list[int]], target_end: int) -> int:\n    'min_rollout_segment_cover([[0, 4], [2, 8], [7, 10], [1, 3]], 10) returns 3.'\n    pass\n"
   },
@@ -177,6 +177,11 @@
       "input": "segments=[[0, 4], [2, 8], [7, 10], [1, 3]], target_end=10",
       "output": "3",
       "explanation": "Segments [0, 4), [2, 8), and [7, 10) cover the target timeline."
+    },
+    {
+      "input": "segments=[[0, 2], [3, 5]], target_end=5",
+      "output": "-1",
+      "explanation": "The gap between times 2 and 3 remains uncovered even if both intervals are used."
     }
   ],
   "pattern_tags": [
@@ -198,5 +203,5 @@
       "description": "Searches every combination even though the farthest-extension choice gives an optimal greedy step."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `segments` covers the time from its start up to, but excluding, its end. The target starts at zero and excludes `target_end`. Segments can overlap or meet at an endpoint.\n\nReturn the fewest available segments that together cover the entire target with no gaps. If `target_end` is zero, return `0`. If any part of the target is unreachable, return `-1`."
+  "description_md": "Each pair `[start, end]` in `segments` covers the time from its start up to, but excluding, its end. Cover time zero up to, but excluding, `target_end`. Segments can overlap or meet at an endpoint.\n\nReturn the fewest available segments that together cover the entire target with no gaps. If `target_end` is zero, return `0`. If any part of the target is unreachable, return `-1`."
 }

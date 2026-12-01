@@ -168,7 +168,7 @@
     "What changes if some milestones have prerequisites?",
     "How would weights or business value change the greedy choice?"
   ],
-  "title": "Milestone Deadline Selector",
+  "title": "Most Milestones Before Their Deadlines",
   "starter_code": {
     "python": "def max_on_time_milestones(milestones: list[list[int]]) -> int:\n    'max_on_time_milestones([[5, 5], [4, 6], [2, 6]]) returns 2.'\n    pass\n"
   },
@@ -177,6 +177,11 @@
       "input": "milestones=[[5,5],[4,6],[2,6]]",
       "output": "2",
       "explanation": "Choosing the milestones with durations 4 and 2 finishes exactly by day 6, while doing all three is impossible."
+    },
+    {
+      "input": "milestones=[[3, 2]]",
+      "output": "0",
+      "explanation": "The milestone needs three units of time, but its deadline is 2. It cannot finish on time."
     }
   ],
   "pattern_tags": [
@@ -204,5 +209,5 @@
       "description": "Ignores deadlines and can spend early time on work that was not urgent."
     }
   ],
-  "description_md": "Each entry `[duration, deadline]` in `milestones` describes one independent milestone. Start at time 0 and work on one milestone at a time. Each takes `duration` whole days and must finish by time `deadline`, inclusive. You may skip milestones or change their order. Return the largest number you can finish on time. If none can finish on time, return 0."
+  "description_md": "Each milestone can run independently. Its entry in `milestones` gives its duration first and its deadline second. Start at time 0 and work on one milestone at a time.\n\nEach takes `duration` whole days and must finish by time `deadline`, inclusive. You may skip milestones or change their order.\n\nReturn the largest number you can finish on time. If none can finish on time, return 0."
 }

@@ -170,7 +170,7 @@
     "How would the solution change if moves in all four directions were allowed?",
     "How would you reduce the memory usage to one row?"
   ],
-  "title": "Review Grid Min Cost",
+  "title": "Minimum Path Cost Through a Grid",
   "starter_code": {
     "python": "def minimum_review_path_cost(grid: list[list[int]]) -> int:\n    'minimum_review_path_cost([[3, 6, 1, 2], [1, -1, 5, 1], [2, 2, 3, 1]]) returns 12.'\n    pass\n"
   },
@@ -179,6 +179,11 @@
       "input": "grid=[[3, 6, 1, 2], [1, -1, 5, 1], [2, 2, 3, 1]]",
       "output": "12",
       "explanation": "Move down twice and then right three times. The visited costs total 3 + 1 + 2 + 2 + 3 + 1 = 12."
+    },
+    {
+      "input": "grid=[[5]]",
+      "output": "5",
+      "explanation": "The starting cell is also the destination. Its cost of 5 still counts."
     }
   ],
   "pattern_tags": [
@@ -205,5 +210,5 @@
       "description": "A locally cheap cell may force an expensive or blocked suffix."
     }
   ],
-  "description_md": "The rectangular array `grid` gives the effort cost of each checkpoint. A value of -1 marks a blocked checkpoint. Travel from the top-left cell to the bottom-right cell using only right and down moves. Visit only cells that are open. Return the smallest sum of costs along such a path, including both endpoints. If both endpoints are the same cell, count its cost once.\n\nIf the grid has no cells or no valid path, return -1."
+  "description_md": "Each cell in `grid` gives the cost to enter it. A value of `-1` marks a blocked cell.\n\nTravel from the top-left cell to the bottom-right cell. Move only right or down and enter only open cells.\n\nReturn the lowest total cost, including the starting cell and the destination. When they are the same cell, count its cost once. Return -1 if the grid has no cells or no route reaches the destination."
 }

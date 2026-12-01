@@ -47,6 +47,10 @@ export function loadSession(problem, language) {
       const found = JSON.parse(raw);
       if (typeof found.code === "string") {
         return {
+          attemptId: found.attemptId || crypto.randomUUID(),
+          revision: found.revision || crypto.randomUUID(),
+          run: found.run ?? null,
+          prediction: typeof found.prediction?.text === "string" ? found.prediction : null,
           code: found.code,
           hints: Math.max(
             0,
@@ -64,7 +68,7 @@ export function loadSession(problem, language) {
             : [],
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: found.stale === true,
+          stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),
           opened: true,
         };
       }
@@ -73,6 +77,10 @@ export function loadSession(problem, language) {
     }
   }
   return {
+    attemptId: crypto.randomUUID(),
+    revision: crypto.randomUUID(),
+    run: null,
+    prediction: null,
     code: problem.starters[language],
     hints: 0,
     chat: [],
@@ -88,12 +96,28 @@ export function saveSession(id, lang, session) {
   write(id + "/" + lang, JSON.stringify(session));
 }
 
-// The library index contains no starter code. Read saved progress without loading briefs.
-export function libraryProgress(problem) {
+// The library index contains no starter code. Read saved progress without loading questions.
+export function catalogProgress(catalog) {
+  const saved = new Set(memory.keys());
+  try {
+    const count = localStorage.length;
+    for (let i = 0; i < count; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) saved.add(key.slice(prefix.length));
+    }
+  } catch {
+    durable = false;
+  }
+  return new Map(catalog.map(problem => [problem.id, libraryProgress(problem, saved)]));
+}
+
+export function libraryProgress(problem, saved) {
   let language;
   let passed = false;
   for (const lang of Object.keys(languages)) {
-    const raw = read(problem.id + "/" + lang);
+    const key = problem.id + "/" + lang;
+    if (saved && !saved.has(key)) continue;
+    const raw = read(key);
     if (!raw) continue;
     try {
       const session = JSON.parse(raw);

@@ -185,7 +185,7 @@
     "How would the state change when diagonal moves are also allowed?",
     "Can an early bound on the maximum possible turns skip unnecessary state layers?"
   ],
-  "title": "Exact-Turn Grid Routes",
+  "title": "Count Grid Paths with an Exact Number of Turns",
   "starter_code": {
     "python": "def count_exact_turn_routes(grid: list[list[int]], turns: int) -> int:\n    'count_exact_turn_routes([[0, 0, 0], [0, 0, 0], [0, 0, 0]], 2) returns 2.'\n    pass\n"
   },
@@ -194,6 +194,11 @@
       "input": "grid=[[0,0,0],[0,0,0],[0,0,0]], turns=2",
       "output": "2",
       "explanation": "Two routes change direction twice. One goes right, down, down, right. The other goes down, right, right, down."
+    },
+    {
+      "input": "grid=[[0]], turns=1",
+      "output": "0",
+      "explanation": "A one-cell path makes no moves. It cannot make exactly one turn."
     }
   ],
   "pattern_tags": [
@@ -215,5 +220,5 @@
       "description": "Generating complete move strings explores many paths that share the same cell, direction, and turn count."
     }
   ],
-  "description_md": "In `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down per step through open cells. A turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn. Return the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route."
+  "description_md": "A path through `grid` may enter cells marked 0. Cells marked 1 are blocked. Start in the top-left cell and move one cell right or down per step through open cells.\n\nA turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn.\n\nReturn the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route."
 }

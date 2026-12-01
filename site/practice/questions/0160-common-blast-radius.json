@@ -1,6 +1,6 @@
 {
   "id": "0160-common-blast-radius",
-  "title": "Common Blast Radius",
+  "title": "Count Services Reachable From Every Starting Service",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "reachability-counting",
     "directed-graph"
   ],
-  "description": "Services have labels from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it. Return the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0.",
+  "description": "The starting points and destinations are services numbered from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it.\n\nReturn the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0.",
   "constraints": [
     "0 <= n <= 100000",
     "0 <= len(edges) <= 200000",
@@ -23,6 +23,11 @@
       "input": "n=5, edges=[[0, 1], [1, 2], [3, 2], [2, 4]], sources=[0, 3]",
       "output": "2",
       "explanation": "Services 2 and 4 are reachable from both starting services."
+    },
+    {
+      "input": "n=4, edges=[[0, 1], [2, 3]], sources=[0, 2]",
+      "output": "0",
+      "explanation": "One starting service reaches only 0 and 1. The other reaches only 2 and 3. No service belongs to both groups."
     }
   ],
   "entrypoint": "count_common_blast_radius",
@@ -79,28 +84,48 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_common_blast_radius(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}}, std::vector<long long>{0, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_common_blast_radius(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 2}, std::vector<long long>{2, 4}}, std::vector<long long>{0, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_common_blast_radius(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{2, 3}}, std::vector<long long>{0, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_common_blast_radius(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 2}, []int{2, 4}}, []int{0, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_common_blast_radius(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 2}, []int{2, 4}}, []int{0, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_common_blast_radius(4, [][]int{[]int{0, 1}, []int{2, 3}}, []int{0, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_common_blast_radius(4L, new long[][]{new long[]{0L, 1L}, new long[]{2L, 3L}}, new long[]{0L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_common_blast_radius(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 2L}, new long[]{2L, 4L}}, new long[]{0L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_common_blast_radius(4L, new long[][]{new long[]{0L, 1L}, new long[]{2L, 3L}}, new long[]{0L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_common_blast_radius(5, vec![vec![0, 1], vec![1, 2], vec![3, 2], vec![2, 4]], vec![0, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_common_blast_radius(5, vec![vec![0, 1], vec![1, 2], vec![3, 2], vec![2, 4]], vec![0, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_common_blast_radius(4, vec![vec![0, 1], vec![2, 3]], vec![0, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

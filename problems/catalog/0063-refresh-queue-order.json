@@ -149,7 +149,7 @@
     "How would you support temporarily disabling a shard?",
     "How would the output change if ties were broken by longest-waiting shard instead of index?"
   ],
-  "title": "Refresh Queue Order",
+  "title": "Order of the First K Shard Refreshes",
   "starter_code": {
     "python": "def refresh_order(first_due: list[int], periods: list[int], k: int) -> list[int]:\n    'refresh_order([2, 1, 2], [3, 2, 4], 6) returns [1, 0, 2, 1, 0, 1].'\n    pass\n"
   },
@@ -158,6 +158,11 @@
       "input": "first_due=[2,1,2], periods=[3,2,4], k=6",
       "output": "[1,0,2,1,0,1]",
       "explanation": "The first six refresh times are 1, 2, 2, 3, 5, and 5. Shard 0 wins the index tie at times 2 and 5."
+    },
+    {
+      "input": "first_due=[5], periods=[2], k=4",
+      "output": "[0, 0, 0, 0]",
+      "explanation": "Shard 0 is the only shard. Each of the four refreshes therefore belongs to it."
     }
   ],
   "pattern_tags": [
@@ -184,5 +189,5 @@
       "description": "Creates far more events than needed before the first k outputs are known."
     }
   ],
-  "description_md": "Each index `i` identifies a shard. Its first refresh is due at time `first_due[i]`. A refresh at time `t` sets its next due time to `t + periods[i]`.\n\nAlways refresh the shard with the earliest due time. When shards tie, choose the smallest index. Return the shard indices for the first `k` refreshes, in order. If there are no shards or `k` is zero, return `[]`."
+  "description_md": "Shards use their array index `i` as their ID. Its first refresh is due at time `first_due[i]`. A refresh at time `t` sets its next due time to `t + periods[i]`.\n\nAlways refresh the shard with the earliest due time. When shards tie, choose the smallest index.\n\nReturn the shard indices for the first `k` refreshes, in order. If there are no shards or `k` is zero, return `[]`."
 }

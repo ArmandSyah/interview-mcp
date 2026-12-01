@@ -157,7 +157,7 @@
     "What validation would be needed if the reachable chain could contain a cycle?",
     "How would the output change if positions were grouped by modulo three instead of parity?"
   ],
-  "title": "Odd Even Checkpoint Chain",
+  "title": "List Chain Values From Odd Positions First",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef odd_even_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'odd_even_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 30, 50, 20, 40].'\n    pass\n"
   },
@@ -166,6 +166,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0",
       "output": "[10, 30, 50, 20, 40]",
       "explanation": "Positions 1, 3, and 5 come before positions 2 and 4."
+    },
+    {
+      "input": "values=[99, 10, 20, 30, 40], next_indices=[-1, 2, 3, 4, -1], head=1",
+      "output": "[10, 30, 20, 40]",
+      "explanation": "Follow the chain from index 1. Its odd positions contain 10 and 30, and its even positions contain 20 and 40."
     }
   ],
   "pattern_tags": [
@@ -187,5 +192,5 @@
       "description": "Appears efficient but is incorrect whenever head is not zero or nodes are unreachable."
     }
   ],
-  "description_md": "Node `i` has value `values[i]` and points to index `next_indices[i]`. Start at `head` and follow the chain until -1. Number the visited positions from 1. Return their values with odd positions first and even positions second. Keep chain order within each group and omit unreachable nodes. An empty chain gives `[]`."
+  "description_md": "Look up node `i` in both arrays: `values[i]` is its value and `next_indices[i]` is the next node index. Start at `head` and follow the chain until -1. Number the visited positions from 1.\n\nReturn their values with odd positions first and even positions second. Keep chain order within each group and omit unreachable nodes. An empty chain gives `[]`."
 }

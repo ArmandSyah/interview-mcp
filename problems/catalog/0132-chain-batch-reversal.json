@@ -178,7 +178,7 @@
     "What extra validation would be needed if the input might contain a reachable cycle?",
     "How would memory usage change if the output had to be a head index instead of a value list?"
   ],
-  "title": "Chain Batch Reversal",
+  "title": "Reverse Complete Groups in a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef reverse_complete_chain_batches(values: list[int], next_indices: list[int], head: int, k: int) -> list[int]:\n    'reverse_complete_chain_batches([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [20, 10, 40, 30, 50].'\n    pass\n"
   },
@@ -187,6 +187,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, k=2",
       "output": "[20, 10, 40, 30, 50]",
       "explanation": "Reverse the groups [10, 20] and [30, 40]. The last group has only one value, 50."
+    },
+    {
+      "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, k=3",
+      "output": "[30, 20, 10, 40, 50]",
+      "explanation": "Reverse the first three nodes. The two remaining nodes do not make a complete group, so they keep their order."
     }
   ],
   "pattern_tags": [
@@ -209,5 +214,5 @@
       "description": "Looks linear but is wrong whenever head is not zero or unreachable nodes exist."
     }
   ],
-  "description_md": "In the chain, node `i` has value `values[i]`. Its successor is `next_indices[i]`, with `-1` marking the end. Follow the links from `head` and use only the nodes you reach. Divide their values into consecutive groups of `k` in traversal order. Reverse each complete group and keep any shorter final group in its original order. Return the combined list of values, or `[]` if `head` is `-1`."
+  "description_md": "Read a node's value from `values` using its index `i`. Its successor is `next_indices[i]`, with `-1` marking the end. Follow the links from `head` and use only the nodes you reach.\n\nDivide their values into consecutive groups of `k` in traversal order. Reverse each complete group and keep any shorter final group in its original order. Return the combined list of values, or `[]` if `head` is `-1`."
 }

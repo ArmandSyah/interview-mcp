@@ -165,7 +165,7 @@
     "How would the answer change if grants could be reordered?",
     "What trade-off would you make if there were many independent queries over the same grants?"
   ],
-  "title": "Range Grant Threshold",
+  "title": "Shortest Grant Prefix That Meets Every Requirement",
   "starter_code": {
     "python": "def first_sufficient_grant(requirements: list[int], grants: list[list[int]]) -> int:\n    'first_sufficient_grant([2, 1, 3], [[0, 1, 1], [2, 2, 2], [0, 2, 1], [2, 2, 1]]) returns 3.'\n    pass\n"
   },
@@ -179,6 +179,11 @@
       "input": "requirements=[3,1], grants=[[0,0,1],[1,1,1]]",
       "output": "-1",
       "explanation": "Even after both grants, module 0 has only 1 of its required 3 credits."
+    },
+    {
+      "input": "requirements=[0, 0], grants=[[0, 1, 5]]",
+      "output": "0",
+      "explanation": "Both requirements already equal zero. They need no grants, so the shortest prefix has length zero."
     }
   ],
   "pattern_tags": [
@@ -206,5 +211,5 @@
       "description": "A large global total does not guarantee every individual module is covered."
     }
   ],
-  "description_md": "Each module `i` starts with zero credits and needs at least `requirements[i]` credits. Apply the entries in `grants` in list order. A grant `[left, right, amount]` adds `amount` credits to each module from `left` through `right`, inclusive. Return the fewest grants from the start of the list that meet every requirement. If all requirements are zero, return `0`. If all grants together are insufficient, return `-1`."
+  "description_md": "Every module starts with zero credits. Module `i` needs at least `requirements[i]` credits. Apply the entries in `grants` in list order. A grant `[left, right, amount]` adds `amount` credits to each module from `left` through `right`, inclusive.\n\nReturn the fewest grants from the start of the list that meet every requirement. If all requirements are zero, return `0`. If all grants together are insufficient, return `-1`."
 }

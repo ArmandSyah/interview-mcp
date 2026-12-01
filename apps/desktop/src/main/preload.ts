@@ -57,6 +57,7 @@ const api: DesktopAPI = {
   grade: () => ipcRenderer.invoke('workbench:grade'),
   cancelChat: (chatId) => ipcRenderer.invoke('workbench:cancel', chatId),
   approve: (id: string, allow: boolean) => ipcRenderer.invoke('workbench:approve', id, allow),
+  setOfflineMode: (enabled: boolean) => ipcRenderer.invoke('workbench:offline-mode', enabled),
   updateSettings: (settings: SettingsUpdate) => ipcRenderer.invoke('workbench:settings', settings),
   chooseCorpus: () => ipcRenderer.invoke('workbench:corpus'),
   exportSolution: () => ipcRenderer.invoke('workbench:export'),

@@ -149,7 +149,7 @@
     "Can you produce the actual sequence of push and pop operations for a valid trace?",
     "How would this change if there were two stacks instead of one?"
   ],
-  "title": "Artifact Stack Trace",
+  "title": "Check Whether a Stack Can Produce a Pop Order",
   "starter_code": {
     "python": "def is_artifact_stack_trace_possible(push_order: list[int], pop_order: list[int]) -> bool:\n    'is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns True.'\n    pass\n"
   },
@@ -158,6 +158,11 @@
       "input": "push_order=[8, 4, 9, 6], pop_order=[4, 6, 9, 8]",
       "output": "True",
       "explanation": "Push 8 and 4, then pop 4. Push 9 and 6, then pop 6, 9, and 8."
+    },
+    {
+      "input": "push_order=[1, 2, 3], pop_order=[3, 2, 1]",
+      "output": "true",
+      "explanation": "Push all three values, then pop them one at a time. The last value pushed comes out first."
     }
   ],
   "pattern_tags": [
@@ -179,5 +184,5 @@
       "description": "Explores many schedules even though the next requested output determines when popping is forced."
     }
   ],
-  "description_md": "Start with an empty stack. Push artifact IDs in the exact order given by `push_order`. Between pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`. An omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`."
+  "description_md": "Use a stack that contains no values before the first push. Push artifact IDs in the exact order given by `push_order`.\n\nBetween pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`.\n\nAn omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`."
 }
