@@ -1874,3 +1874,115 @@ it('refreshes the saved question on local reconnect and selection without changi
     await service.close();
   }
 });
+
+it('keeps remote credentials and drafts separate during offline practice and restart', async () => {
+  const vault: Vault = {
+    available: () => true,
+    encrypt: (value) => 'encrypted-' + value,
+    decrypt: (value) => value.slice('encrypted-'.length),
+  };
+  const { service, store, mcp } = await fixture(undefined, vault);
+  const localId = service.snapshot().workspaceId;
+  await service.startProblem(problem.id);
+  await service.saveCode(problem.id, '# saved locally');
+  await service.updateSettings({
+    ...defaultSettings,
+    connection: 'remote',
+    mcpUrl: 'https://example.test/mcp',
+    provider: 'anthropic',
+    model: 'saved-model',
+    apiKey: 'saved-api',
+    mcpKey: 'saved-mcp',
+  });
+  const remoteId = service.snapshot().workspaceId;
+  expect(remoteId).not.toBe(localId);
+  await service.startProblem(problem.id);
+  await service.saveCode(problem.id, '# saved remotely scoped draft');
+  const savedSettings = structuredClone(store.state.settings);
+  const credentials = structuredClone(store.state.credentials);
+  await service.setOfflineMode(true);
+  expect(mcp.connect).toHaveBeenLastCalledWith(defaultSettings, '', undefined);
+  expect(service.snapshot()).toMatchObject({
+    workspaceId: localId,
+    settings: { offlineMode: true, provider: 'disabled', hasMcpKey: false, hasApiKey: false },
+    sessions: [{ code: '# saved locally' }],
+  });
+  await expect(service.chat('hello')).rejects.toThrow('previous connection');
+  await expect(service.grade()).rejects.toThrow('previous connection');
+  await expect(service.enableSandbox()).rejects.toThrow('previous connection');
+  await expect(service.updateSettings(defaultSettings)).rejects.toThrow('previous connection');
+  await expect(service.runTests(true)).rejects.toThrow('bundled Python');
+  expect(mcp.call.mock.calls.filter(([name]) => name === 'submit_solution')).toHaveLength(0);
+  await service.hint();
+  await service.saveCode(problem.id, '# updated offline');
+  await service.close();
+  const reloaded = new LocalStore(store.root);
+  const reopened = new WorkbenchService(reloaded, mcp as unknown as McpConnection, vault, () => {});
+  const discover = vi.fn(async () => 'unused');
+  mcp.connect.mockClear();
+  await reopened.initialize(undefined, discover);
+  expect(discover).not.toHaveBeenCalled();
+  expect(mcp.connect).toHaveBeenCalledExactlyOnceWith(defaultSettings, '', undefined);
+  expect(reloaded.state.credentials).toEqual(credentials);
+  expect(reloaded.state.settings).toEqual(savedSettings);
+  expect(reopened.snapshot().sessions[0]).toMatchObject({
+    code: '# updated offline',
+    hintDepth: 1,
+  });
+  await reopened.setOfflineMode(false);
+  expect(mcp.connect).toHaveBeenLastCalledWith(savedSettings, 'saved-mcp', undefined);
+  expect(reopened.snapshot()).toMatchObject({
+    workspaceId: remoteId,
+    sessions: [{ code: '# saved remotely scoped draft' }],
+    settings: { offlineMode: false, provider: 'anthropic', hasApiKey: true },
+  });
+  await reopened.close();
+
+  // The network went away while the app was closed with the remote account selected.
+  mcp.connect.mockClear();
+  const disconnected = new WorkbenchService(
+    new LocalStore(store.root),
+    mcp as unknown as McpConnection,
+    vault,
+    () => {},
+  );
+  await disconnected.initialize(undefined, discover, true);
+  expect(mcp.connect).toHaveBeenCalledExactlyOnceWith(defaultSettings, '', undefined);
+  expect(disconnected.snapshot().workspaceId).toBe(localId);
+  expect(disconnected.snapshot().sessions[0].code).toBe('# updated offline');
+  await disconnected.close();
+});
+
+it('starts offline on a new device without discovering a model', async () => {
+  const { mcp } = await fixture();
+  const store = new LocalStore(await mkdtemp(join(tmpdir(), 'interview-new-offline-')));
+  const service = new WorkbenchService(
+    store,
+    mcp as unknown as McpConnection,
+    memoryVault,
+    () => {},
+  );
+  const discover = vi.fn(async () => 'unused');
+  await service.initialize(undefined, discover, true);
+  expect(service.snapshot()).toMatchObject({
+    connection: 'connected',
+    settings: { offlineMode: true },
+  });
+  expect(discover).not.toHaveBeenCalled();
+  expect(JSON.parse(await readFile(join(store.root, 'workspace.json'), 'utf8')).offlineMode).toBe(
+    true,
+  );
+  await service.close();
+});
+
+it('keeps the active connection when it cannot save the offline choice', async () => {
+  const { service, store, mcp } = await fixture();
+  vi.spyOn(store, 'persist').mockRejectedValueOnce(new Error('Disk full'));
+  await expect(service.setOfflineMode(true)).rejects.toThrow('Disk full');
+  expect(service.snapshot()).toMatchObject({
+    connection: 'connected',
+    settings: { offlineMode: false },
+  });
+  expect(mcp.connect).toHaveBeenCalledTimes(1);
+  await service.close();
+});

@@ -1,7 +1,7 @@
 import { sessionKey, solutionFile, type Language } from '../shared/languages';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { LocalStore } from './storage';
+import { defaultSettings, LocalStore } from './storage';
 import { McpConnection } from './mcp';
 import { ManagedSandbox } from './sandbox';
 import { MANAGED_PISTON_URL, type SandboxStatus } from '../shared/sandbox';
@@ -141,8 +141,13 @@ export class WorkbenchService {
   async initialize(
     signal?: AbortSignal,
     discoverCoach?: (signal: AbortSignal) => Promise<string | null>,
+    initiallyOffline = false,
   ): Promise<void> {
     await this.store.load();
+    if (initiallyOffline && !this.offlineMode && !signal?.aborted) {
+      await this.store.persist({ ...this.store.state, offlineMode: true });
+      this.store.state.offlineMode = true;
+    }
     let credentialError: string | null = null;
     if (this.vault.available()) {
       const unlock = (stored: string | undefined) => {
@@ -160,7 +165,7 @@ export class WorkbenchService {
     this.scope = this.store.scope(this.mcpKey);
     if (signal?.aborted) return;
     await this.reconnect(signal);
-    if (this.store.isNewWorkspace && discoverCoach && !signal?.aborted) {
+    if (this.store.isNewWorkspace && !this.offlineMode && discoverCoach && !signal?.aborted) {
       const discovery = this.localCoachDiscovery.signal;
       void this.selectFirstCoach(
         discoverCoach,
@@ -194,11 +199,39 @@ export class WorkbenchService {
     }
   }
 
+  get offlineMode(): boolean {
+    return this.store.state.offlineMode === true;
+  }
+
+  private get connectionSettings() {
+    return this.offlineMode ? defaultSettings : this.store.state.settings;
+  }
+
+  requireOnline(): void {
+    if (this.offlineMode)
+      throw new Error('Return to your previous connection to use this feature.');
+  }
+
+  async setOfflineMode(enabled: boolean): Promise<void> {
+    if (!this.store.isLoaded) throw new Error('Wait for the workspace to open.');
+    if (this.offlineMode === enabled) return;
+    this.idle();
+    this.localCoachDiscovery.abort();
+    await this.practiceAction(() =>
+      this.withDraftBarrier(async () => {
+        await this.store.persist({ ...this.store.state, offlineMode: enabled });
+        this.store.state.offlineMode = enabled;
+        await this.connect();
+      }),
+    );
+  }
+
   settings(): Settings {
     return {
-      ...this.store.state.settings,
-      hasApiKey: !!this.apiKey,
-      hasMcpKey: !!this.mcpKey,
+      ...this.connectionSettings,
+      offlineMode: this.offlineMode,
+      hasApiKey: !this.offlineMode && !!this.apiKey,
+      hasMcpKey: !this.offlineMode && !!this.mcpKey,
       secureStorage: this.vault.available(),
     };
   }
@@ -269,9 +302,9 @@ export class WorkbenchService {
     this.error = null;
     this.publish();
     try {
-      await this.mcp.connect(this.store.state.settings, this.mcpKey, signal);
+      await this.mcp.connect(this.connectionSettings, this.offlineMode ? '' : this.mcpKey, signal);
       signal?.throwIfAborted();
-      if (this.mcp.accountIdentity) {
+      if (this.connectionSettings.connection === 'remote' && this.mcp.accountIdentity) {
         const next = structuredClone(this.store.state);
         const scope = this.store.bindAccount(this.mcpKey, this.mcp.accountIdentity, next);
         await this.store.persist(next);
@@ -304,6 +337,7 @@ export class WorkbenchService {
   }
 
   async updateSettings(input: SettingsUpdate): Promise<void> {
+    this.requireOnline();
     this.idle();
     const { apiKey, mcpKey, clearApiKey, clearMcpKey, ...settings } = settingsSchema.parse(input);
     if (settings.managedSandbox && !this.store.state.settings.managedSandbox)
@@ -391,6 +425,7 @@ export class WorkbenchService {
     );
   }
   async inspectSandbox(): Promise<SandboxStatus> {
+    this.requireOnline();
     this.idle();
     if (!this.sandbox) throw new Error('Sandbox manager is unavailable');
     this.busy = true;
@@ -403,6 +438,7 @@ export class WorkbenchService {
     }
   }
   async enableSandbox(): Promise<SandboxStatus> {
+    this.requireOnline();
     this.idle();
     if (!this.sandbox) throw new Error('Sandbox manager is unavailable');
     if (this.store.state.settings.connection !== 'local' && !this.mcp.usesLocalExecution)
@@ -666,7 +702,7 @@ export class WorkbenchService {
     const session = this.active();
     if (
       !session ||
-      this.store.state.settings.connection !== 'local' ||
+      this.connectionSettings.connection !== 'local' ||
       !this.mcp.tools.some((tool) => tool.name === 'get_saved_question_display')
     )
       return;
@@ -751,7 +787,7 @@ export class WorkbenchService {
   }
 
   async installContentPack(packageJson: string, licenseJson: string): Promise<void> {
-    if (this.store.state.settings.connection !== 'local')
+    if (this.connectionSettings.connection !== 'local')
       throw new Error('Install packs in a local workspace');
     await this.designAction(async () => {
       await this.mcp.call('install_content_pack', {
@@ -1210,15 +1246,21 @@ export class WorkbenchService {
       input.depth = depth;
     }
     const bundledPython =
-      this.store.state.settings.connection === 'local' &&
+      this.connectionSettings.connection === 'local' &&
       this.mcp.hasBundledPython &&
       (session?.language ?? 'python') === 'python';
+    if (this.offlineMode && ['run_tests', 'submit_solution'].includes(name) && !bundledPython)
+      throw new Error(
+        (session?.language ?? 'python') === 'python'
+          ? 'Install the desktop download to use the bundled Python runner offline.'
+          : 'Offline grading supports Python. You can edit and save this language offline.',
+      );
     const invoke = () => this.mcp.call(name, input, signal);
     const value =
       ['run_tests', 'submit_solution'].includes(name) &&
       !bundledPython &&
-      (this.store.state.settings.connection === 'local' || this.mcp.usesLocalExecution) &&
-      this.store.state.settings.managedSandbox
+      (this.connectionSettings.connection === 'local' || this.mcp.usesLocalExecution) &&
+      this.connectionSettings.managedSandbox
         ? await (this.sandbox
             ? this.sandbox.withExecution(invoke, session?.language)
             : Promise.reject(new Error('The app-managed sandbox is unavailable')))
@@ -1293,6 +1335,7 @@ export class WorkbenchService {
    * Keep test results, curated reviews, progress, and completion status separate from AI scores.
    */
   async grade(): Promise<void> {
+    this.requireOnline();
     this.idle();
     const settings = this.settings();
     if (settings.provider === 'disabled')
@@ -1396,6 +1439,7 @@ export class WorkbenchService {
   }
 
   async chat(text: string): Promise<void> {
+    this.requireOnline();
     this.idle();
     if (!text.trim() || text.length > 8000)
       throw new Error('Message must contain 1-8000 characters');

@@ -1,8 +1,24 @@
 import { expect, type Page } from '@playwright/test';
+import alerts from '../../../../problems/catalog/0008-alert-leaderboard.json' with { type: 'json' };
 import { pasteAccountDraft } from './account-fixture';
 
+export async function expectBundledCatalog(page: Page) {
+  await expect
+    .poll(
+      async () => {
+        const state = await page.evaluate(() => window.interview.snapshot());
+        return [state.connection, state.problems.length];
+      },
+      { timeout: 20_000 },
+    )
+    .toEqual(['connected', 370]);
+  await expect(page.locator('.statusbar')).toContainText(
+    /MCP connected · 370 problems|Practicing offline/,
+  );
+}
+
 export async function gradeBundledPython(page: Page) {
-  await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
+  await expectBundledCatalog(page);
   expect((await page.evaluate(() => window.interview.snapshot())).settings).toMatchObject({
     provider: 'disabled',
     connection: 'local',
@@ -17,6 +33,10 @@ export async function gradeBundledPython(page: Page) {
   expect(title).toBeTruthy();
   await page.getByRole('textbox', { name: 'Search problems' }).fill(title!);
   await page.locator('.problem-card').filter({ hasText: title! }).click();
+  await page.getByRole('button', { name: 'Hint', exact: true }).click();
+  await expect(page.locator('.chat-message.assistant').last()).toContainText(
+    alerts.fallback_hints[0],
+  );
   // This answer passes the public example. Five other cases must fail.
   await pasteAccountDraft(page, 'def top_alert_ids(alerts, k): return [1, 2]\n');
   await page.getByRole('button', { name: 'Run tests', exact: true }).click();

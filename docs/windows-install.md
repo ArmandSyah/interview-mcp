@@ -47,7 +47,11 @@ Use the public release record to check the source commit before installation.
 4. Complete installation.
 5. Open **Interview Workbench** from the Start menu.
 
-In a new workspace, the app checks your running local Ollama service for an installed model that supports chat and tool calls.
+If your build shows **Practice offline**, select it in the top bar to keep practice on this PC.
+The app remembers this choice after restart. You can run Python tests, use built-in hints, and save system design work.
+Select **Return to previous connection** to use your saved server and model settings.
+
+In a new workspace with a network connection, the app checks your running local Ollama service for an installed model that supports chat and tool calls.
 If it finds one, it selects that model. Otherwise, you can practice with built-in hints.
 Change the provider in **Settings → AI coach**. Later launches keep your saved choice, including **Off**.
 The [desktop guide](../apps/desktop/README.md) gives instructions for optional Docker and AI setup.

@@ -1,7 +1,7 @@
 import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Excalidraw,
   MainMenu,
@@ -59,6 +59,7 @@ type Props = {
   setMessage: (value: string | ((previous: string) => string)) => void;
   switchMode: () => void;
   openQueue: () => void;
+  connectionControl: ReactNode;
   clearError: () => void;
 };
 function errorText(error: unknown): string {
@@ -97,8 +98,10 @@ export function DesignWorkbench({
   setMessage,
   switchMode,
   openQueue,
+  connectionControl,
   clearError,
 }: Props) {
+  const offline = snapshot.settings.offlineMode;
   const canvasTheme = useCanvasTheme();
   const actions = useActions();
   const { draftsFrozen } = actions;
@@ -304,6 +307,7 @@ export function DesignWorkbench({
           <button className="primary small" aria-pressed="true">
             System design
           </button>
+          {connectionControl}
         </div>
         <button
           className="icon-button"
@@ -314,7 +318,7 @@ export function DesignWorkbench({
           <Settings2 size={18} />
         </button>
       </header>
-      <div className="design-layout">
+      <div className="design-layout" inert={draftsFrozen()}>
         <aside className="design-brief">
           <div className="section-heading">
             SYSTEM DESIGN QUESTIONS <span className="count">{snapshot.designProblems.length}</span>
@@ -532,7 +536,7 @@ export function DesignWorkbench({
                 key={value}
                 onClick={() => setTab(value)}
               >
-                {value}
+                {offline && value === 'coach' ? 'Hints' : value}
               </button>
             ))}
           </div>
@@ -616,18 +620,29 @@ export function DesignWorkbench({
           {tab === 'coach' && (
             <>
               <div className="coach-mode">
-                {snapshot.settings.provider === 'disabled'
-                  ? 'AI OFF · CURATED HINTS AVAILABLE'
-                  : 'OPTIONAL AI · READ-ONLY CHECKPOINT CONTEXT'}
+                {offline
+                  ? 'BUILT-IN HINTS'
+                  : snapshot.settings.provider === 'disabled'
+                    ? 'AI OFF · CURATED HINTS AVAILABLE'
+                    : 'OPTIONAL AI · READ-ONLY CHECKPOINT CONTEXT'}
               </div>
-              {shortenedLabels && (
+              {!offline && shortenedLabels && (
                 <p className="design-warning">
                   Long labels are shortened and marked in checkpoint/coach summaries. Full text
                   stays in your canvas and exports; the coach cannot read text inside images.
                 </p>
               )}
               <div className="chat-history">
-                {!session?.chat.length && (
+                {offline && (
+                  <div className="coach-welcome">
+                    <h3>Design hints</h3>
+                    <p>
+                      In guided practice, choose One curated hint for a clue from the question
+                      author. You can save diagrams, notes, and review checkpoints on this computer.
+                    </p>
+                  </div>
+                )}
+                {!offline && !session?.chat.length && (
                   <div className="coach-welcome">
                     <h3>A coach, not an architect for you.</h3>
                     <p>
@@ -636,7 +651,7 @@ export function DesignWorkbench({
                     </p>
                   </div>
                 )}
-                {session && (
+                {!offline && session && (
                   <ProviderChat
                     questionId={session.id}
                     context={{
@@ -656,83 +671,87 @@ export function DesignWorkbench({
                 ))}
                 <div ref={chatEnd} />
               </div>
-              <div className="chat-composer">
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (message.trim())
-                      void action(async () => {
-                        const text = message;
-                        setMessage((current) => (current === text ? '' : current));
-                        try {
-                          await window.interview.chat(text);
-                        } catch (error) {
-                          setMessage((current) => current || text);
-                          throw error;
-                        }
-                      });
-                  }}
-                >
-                  <textarea
-                    aria-label="Message the design coach"
-                    value={message}
-                    maxLength={8000}
-                    disabled={!ready || locked || snapshot.settings.provider === 'disabled'}
-                    placeholder="Ask one focused question…"
-                    onChange={(event) => setMessage(event.target.value)}
-                  />
-                  <div className="composer-footer">
-                    <span>Checkpoint attached on send</span>
-                    {snapshot.chatId ? (
-                      <button
-                        type="button"
-                        className="send-button stop"
-                        aria-label="Stop coach"
-                        disabled={chatStop.stopping || actions.closing}
-                        onClick={() => void chatStop.stop()}
-                      >
-                        <Square size={13} />
-                      </button>
-                    ) : (
-                      <button
-                        className="send-button"
-                        aria-label="Send design message"
-                        disabled={
-                          busy ||
-                          !message.trim() ||
-                          !ready ||
-                          locked ||
-                          snapshot.settings.provider === 'disabled'
-                        }
-                      >
-                        <Send size={14} />
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </div>
+              {!offline && (
+                <div className="chat-composer">
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (message.trim())
+                        void action(async () => {
+                          const text = message;
+                          setMessage((current) => (current === text ? '' : current));
+                          try {
+                            await window.interview.chat(text);
+                          } catch (error) {
+                            setMessage((current) => current || text);
+                            throw error;
+                          }
+                        });
+                    }}
+                  >
+                    <textarea
+                      aria-label="Message the design coach"
+                      value={message}
+                      maxLength={8000}
+                      disabled={!ready || locked || snapshot.settings.provider === 'disabled'}
+                      placeholder="Ask one focused question…"
+                      onChange={(event) => setMessage(event.target.value)}
+                    />
+                    <div className="composer-footer">
+                      <span>Checkpoint attached on send</span>
+                      {snapshot.chatId ? (
+                        <button
+                          type="button"
+                          className="send-button stop"
+                          aria-label="Stop coach"
+                          disabled={chatStop.stopping || actions.closing}
+                          onClick={() => void chatStop.stop()}
+                        >
+                          <Square size={13} />
+                        </button>
+                      ) : (
+                        <button
+                          className="send-button"
+                          aria-label="Send design message"
+                          disabled={
+                            busy ||
+                            !message.trim() ||
+                            !ready ||
+                            locked ||
+                            snapshot.settings.provider === 'disabled'
+                          }
+                        >
+                          <Send size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </form>
+                </div>
+              )}
             </>
           )}
           <div className="design-panel-actions">
-            <button
-              className="secondary small"
-              title="Examine a new checkpoint. Scores are model estimates."
-              disabled={
-                !ready ||
-                busy ||
-                locked ||
-                snapshot.connection !== 'connected' ||
-                snapshot.settings.provider === 'disabled'
-              }
-              onClick={() =>
-                void action(async () => {
-                  setTab('coach');
-                  await window.interview.grade();
-                })
-              }
-            >
-              AI review
-            </button>
+            {!offline && (
+              <button
+                className="secondary small"
+                title="Examine a new checkpoint. Scores are model estimates."
+                disabled={
+                  !ready ||
+                  busy ||
+                  locked ||
+                  snapshot.connection !== 'connected' ||
+                  snapshot.settings.provider === 'disabled'
+                }
+                onClick={() =>
+                  void action(async () => {
+                    setTab('coach');
+                    await window.interview.grade();
+                  })
+                }
+              >
+                AI review
+              </button>
+            )}
             <button
               className="secondary small"
               disabled={!ready || busy || locked || draft?.practiceMode === 'mock'}
@@ -768,22 +787,24 @@ export function DesignWorkbench({
               Retry canvas load
             </button>
           )}
-          {(error || snapshot.error) && (
+          {(error || snapshot.error) && (!offline || snapshot.connection !== 'connected') && (
             <button
               className="secondary small"
               disabled={busy}
               onClick={() => void action(() => window.interview.reconnect())}
             >
-              Reconnect
+              {offline ? 'Retry local server' : 'Reconnect'}
             </button>
           )}
         </div>
       )}
       <footer className="statusbar">
         <span>
-          {snapshot.connection === 'connected'
-            ? `MCP connected · ${snapshot.designProblems.length} system design questions`
-            : 'MCP disconnected'}
+          {offline
+            ? 'Practicing offline'
+            : snapshot.connection === 'connected'
+              ? `MCP connected · ${snapshot.designProblems.length} system design questions`
+              : 'MCP disconnected'}
         </span>
         <span>
           {session

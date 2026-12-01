@@ -1,5 +1,9 @@
 # Practice offline on an 8 GB laptop
 
+The desktop app now includes a persistent **Practice offline** mode. For setup, supported actions, and saved work, see the [desktop guide](../apps/desktop/README.md#practice-offline).
+
+The research below records the earlier build, design targets, and proposed hardware tests.
+
 An installed Workbench should open a question, save an answer, reveal hints, and grade a Python solution with Wi-Fi off. A candidate should need neither an account nor a local language model. The website should run public examples after one offline download. Apple lists an A18 Pro chip, 8 GB of unified memory, and a 256 GB or 512 GB SSD for MacBook Neo. Use the 256 GB model for the first hardware trial. [Apple specifications](https://www.apple.com/macbook-neo/specs/)
 
 ## What works today

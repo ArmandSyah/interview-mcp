@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { launch } from '../e2e/desktop';
-import { gradeBundledPython } from '../e2e/bundled-python';
+import { expectBundledCatalog, gradeBundledPython } from '../e2e/bundled-python';
 import { pasteAccountDraft } from '../e2e/account-fixture';
 
 const execute = promisify(execFile);
@@ -112,19 +112,25 @@ test('the Windows installer preserves practice after removal and reinstallation'
     await firewall('Block');
     app = await launchOffline();
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
-    const runtime = await app.evaluate(({ app }) => ({
+    await expectBundledCatalog(page);
+    const runtime = await app.evaluate(({ app, net }) => ({
+      systemOnline: net.isOnline(),
       packaged: app.isPackaged,
       architecture: process.arch,
       resources: process.resourcesPath,
     }));
     expect(runtime).toMatchObject({ packaged: true, architecture: 'x64' });
     expect(relative(destination, runtime.resources)).toBe('resources');
-    expect((await page.evaluate(() => window.interview.snapshot())).settings.provider).toBe(
-      'disabled',
-    );
+    expect((await page.evaluate(() => window.interview.snapshot())).settings).toMatchObject({
+      provider: 'disabled',
+      offlineMode: !runtime.systemOnline,
+    });
     await app.context().setOffline(true);
     const code = await gradeBundledPython(page);
+    if (runtime.systemOnline) {
+      await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+    }
+    await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })
@@ -162,6 +168,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     app = await launchOffline();
     await app.context().setOffline(true);
     page = await app.firstWindow();
+    await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toHaveValue(
       notes,
       { timeout: 20_000 },
@@ -196,6 +205,8 @@ test('the Windows installer preserves practice after removal and reinstallation'
       )
       .toBe(true);
     await expect(page.getByText('6 of 6 tests passed')).toBeVisible();
+    await page.getByRole('button', { name: 'Return to previous connection', exact: true }).click();
+    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     await app.close();
     app = undefined;
     await nsis('uninstall');

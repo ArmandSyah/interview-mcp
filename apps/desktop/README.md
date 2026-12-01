@@ -5,10 +5,26 @@ When you open the app, it starts its built-in interview server and loads the que
 The Electron main process communicates with the Python server through a private Model Context Protocol (MCP) connection over standard input and output.
 Local practice works without a hosting account, domain, or database server.
 
-Built-in hints work immediately. In a new workspace, the app checks local Ollama for an installed model that can answer questions and call tools.
+Built-in hints work immediately. In a new workspace with a network connection, the app checks local Ollama for an installed model that can answer questions and call tools.
 Later launches keep your saved provider choice, including **Off**.
 In the desktop download, Python tests work offline from the first launch. Other languages use the local Piston sandbox.
 See the [sandbox setup](#enable-code-execution), [app terms](../../docs/terminology.md), and [public release plan](../../docs/public-release-plan.md).
+
+## Practice offline
+
+Install the desktop app while you have a connection, or copy its installer from another device.
+Open the app and select **Practice offline** in the top bar.
+At startup, the app selects this mode automatically if the operating system reports that the device is offline.
+
+- Open any bundled coding or system design question. Select **Hint** for a hint from the question author.
+- Select Python to run tests or submit a solution. The desktop installer includes the Python runner.
+- You can edit and save other languages offline. Their grading requires the regular connection and a configured runner.
+- Save code, design notes, diagrams, and checkpoints on the device. Reopen the app to resume your work.
+- Select **Return to previous connection** to use the previous server and coach settings.
+
+Offline mode uses the same drafts as regular local practice. A remote account has a separate workspace.
+The app keeps offline attempts on the device when you return to a remote account.
+Offline practice requires no account, model, Docker installation, or runtime download.
 
 ## Choose and practice a question
 

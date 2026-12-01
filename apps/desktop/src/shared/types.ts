@@ -57,6 +57,7 @@ export type PracticeSession = {
   updatedAt: number;
 };
 export type Settings = {
+  offlineMode: boolean;
   provider: 'disabled' | 'ollama' | 'anthropic';
   model: string;
   ollamaUrl: string;
@@ -69,7 +70,10 @@ export type Settings = {
   hasMcpKey: boolean;
   secureStorage: boolean;
 };
-export type SettingsUpdate = Omit<Settings, 'hasApiKey' | 'hasMcpKey' | 'secureStorage'> & {
+export type SettingsUpdate = Omit<
+  Settings,
+  'offlineMode' | 'hasApiKey' | 'hasMcpKey' | 'secureStorage'
+> & {
   apiKey?: string;
   mcpKey?: string;
   clearApiKey?: boolean;
@@ -175,6 +179,7 @@ export type DesktopAPI = {
   ): Promise<string | null>;
   snapshot(): Promise<Snapshot>;
   reconnect(): Promise<void>;
+  setOfflineMode(enabled: boolean): Promise<void>;
   startProblem(id: string, language?: Language): Promise<void>;
   activateProblem(id: string): Promise<void>;
   saveCode(problemId: string, code: string): Promise<void>;
