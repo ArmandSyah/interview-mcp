@@ -11,6 +11,8 @@ Checked on December 1, 2026. Browser practice runs on the user's device. The des
 | Grade a desktop answer | The Windows preview at `07fb0e3` runs Python through Wasmtime, a WebAssembly runtime. Other languages use Piston with Docker. | Grading runs on the user's computer in the default setup. The published Linux and Mac previews at `e9f2c5f` also use Piston for Python. |
 | Use a model in the desktop coach | The desktop app controls tool calls. It can use an installed Ollama model or a configured Anthropic API account. | Ollama uses the local service. With the Claude API, the selected provider receives the message and relevant practice context. Built-in hints work without either provider. |
 
+Some browsers also expose an on-device language model. The optional follow-up chat checks for that model. The failed-example flow works on devices without it. [Browser follow-up implementation](https://armandsyah.github.io/interview-mcp/practice/conversation.mjs)
+
 The desktop keeps submitted grades separate from browser examples. A database backup and a browser draft belong to different stores. Downloading a desktop update does not move a browser draft into the app. [Desktop storage](../apps/desktop/README.md#local-storage-and-backups) · [Browser runner](../site/practice/runner/README.md) · [Current downloads](https://armandsyah.github.io/interview-mcp/#downloads)
 
 ## Supabase, Strands, and AWS
