@@ -8,7 +8,7 @@
     "palindrome-check",
     "one-deletion"
   ],
-  "description": "A palindrome reads the same forward and backward. The string `token` contains lowercase English letters. Return `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes.",
+  "description": "To check for a palindrome, compare the characters in forward order with the characters in reverse order. They must match. The string `token` contains lowercase English letters.\n\nReturn `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes.",
   "constraints": [
     "0 <= len(token) <= 100000",
     "token contains only lowercase English letters.",
@@ -20,6 +20,11 @@
       "input": "token='levelx'",
       "output": "True",
       "explanation": "Deleting the final x leaves level, which reads the same in either direction."
+    },
+    {
+      "input": "token=\"deeee\"",
+      "output": "true",
+      "explanation": "Remove the leading d. The four remaining letters are all e, so the result reads the same in both directions."
     }
   ],
   "entrypoint": "can_trim_to_palindrome",
@@ -46,28 +51,34 @@
         "levelx"
       ],
       "expected": true
+    },
+    {
+      "input": [
+        "deeee"
+      ],
+      "expected": true
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_trim_to_palindrome(\"levelx\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_trim_to_palindrome(\"levelx\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_trim_to_palindrome(\"deeee\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := can_trim_to_palindrome(\"levelx\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := can_trim_to_palindrome(\"levelx\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_trim_to_palindrome(\"deeee\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_trim_to_palindrome(\"levelx\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_trim_to_palindrome(\"levelx\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_trim_to_palindrome(\"deeee\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_trim_to_palindrome(\"levelx\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_trim_to_palindrome(\"levelx\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_trim_to_palindrome(\"deeee\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = can_trim_to_palindrome(String::from(\"levelx\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+      "\nfn main() {\n    { let result = can_trim_to_palindrome(String::from(\"levelx\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_trim_to_palindrome(String::from(\"deeee\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
     ]
   },
   "hints": [

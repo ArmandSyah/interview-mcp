@@ -10,7 +10,7 @@
     "two-sided-frequency-ledger",
     "prefix-balance"
   ],
-  "description": "Consider each cut between consecutive entries of `values`. The zero-based index of its last left entry identifies the cut. Test each cut independently. You may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero. Return all cut indices where the two sums can be equal, in increasing order.",
+  "description": "Try each gap between two neighboring entries in `values` as a possible cut. The zero-based index of its last left entry identifies the cut. Test each cut independently.\n\nYou may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero.\n\nReturn all cut indices where the two sums can be equal, in increasing order.",
   "constraints": [
     "2 <= len(values) <= 200000",
     "-1000000000 <= values[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "values=[4,1,2,7]",
       "output": "[1,2]",
       "explanation": "After index 1, move 2 from the right to the left. After index 2, the side sums are already equal."
+    },
+    {
+      "input": "values=[0, 0, 0]",
+      "output": "[0, 1]",
+      "explanation": "Each side of either cut already sums to zero. No move is needed."
     }
   ],
   "entrypoint": "one_move_balance_cuts",
@@ -56,28 +61,41 @@
         1,
         2
       ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = one_move_balance_cuts(std::vector<long long>{4, 1, 2, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = one_move_balance_cuts(std::vector<long long>{4, 1, 2, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = one_move_balance_cuts(std::vector<long long>{0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := one_move_balance_cuts([]int{4, 1, 2, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := one_move_balance_cuts([]int{4, 1, 2, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := one_move_balance_cuts([]int{0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.one_move_balance_cuts(new long[]{4L, 1L, 2L, 7L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.one_move_balance_cuts(new long[]{4L, 1L, 2L, 7L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.one_move_balance_cuts(new long[]{0L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.one_move_balance_cuts(new long[]{4L, 1L, 2L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.one_move_balance_cuts(new long[]{4L, 1L, 2L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.one_move_balance_cuts(new long[]{0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = one_move_balance_cuts(vec![4, 1, 2, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = one_move_balance_cuts(vec![4, 1, 2, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = one_move_balance_cuts(vec![0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -8,7 +8,7 @@
     "prefix-balance",
     "first-index-map"
   ],
-  "description": "In `events`, 0 represents a resolution and 1 represents an escalation. Return the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input.",
+  "description": "Read each entry in `events` as one of two event types: 0 for a resolution or 1 for an escalation.\n\nReturn the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input.",
   "constraints": [
     "0 <= len(events) <= 100000",
     "Each events[i] is either 0 or 1.",
@@ -20,6 +20,11 @@
       "input": "events=[0, 1, 1, 0, 1, 1, 0]",
       "output": "4",
       "explanation": "The first four events contain two resolutions and two escalations. Neither span of six events has equal counts."
+    },
+    {
+      "input": "events=[0]",
+      "output": "0",
+      "explanation": "The one-element input has one zero and no ones. No nonempty run has equal counts."
     }
   ],
   "entrypoint": "longest_audit_balance_span",
@@ -54,28 +59,36 @@
         ]
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_audit_balance_span(std::vector<long long>{0, 1, 1, 0, 1, 1, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_audit_balance_span(std::vector<long long>{0, 1, 1, 0, 1, 1, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_audit_balance_span(std::vector<long long>{0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_audit_balance_span([]int{0, 1, 1, 0, 1, 1, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_audit_balance_span([]int{0, 1, 1, 0, 1, 1, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_audit_balance_span([]int{0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_audit_balance_span(new long[]{0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_audit_balance_span(new long[]{0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_audit_balance_span(vec![0, 1, 1, 0, 1, 1, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_audit_balance_span(vec![0, 1, 1, 0, 1, 1, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_audit_balance_span(vec![0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

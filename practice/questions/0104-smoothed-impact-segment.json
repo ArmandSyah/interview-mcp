@@ -9,7 +9,7 @@
     "state-compression",
     "optional-deletion"
   ],
-  "description": "Choose a nonempty run of consecutive entries from `impacts`. You can keep every entry or delete one entry from the run. At least one entry must remain. Return the largest sum you can obtain from the remaining entries.",
+  "description": "Start with at least one entry from `impacts`. All the entries you choose must be consecutive. You can keep every entry or delete one entry from the run. At least one entry must remain.\n\nReturn the largest sum you can obtain from the remaining entries.",
   "constraints": [
     "1 <= len(impacts) <= 100000",
     "-1000000000 <= impacts[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "impacts=[4, -7, 3, 2, -9, 1]",
       "output": "9",
       "explanation": "Choose the first four scores and drop −7. The remaining scores sum to 4 + 3 + 2 = 9."
+    },
+    {
+      "input": "impacts=[-1, -1, -1]",
+      "output": "-1",
+      "explanation": "At least one value must remain. Keeping one −1 gives the largest possible sum."
     }
   ],
   "entrypoint": "max_smoothed_impact",
@@ -54,28 +59,38 @@
         ]
       ],
       "expected": 9
+    },
+    {
+      "input": [
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_smoothed_impact(std::vector<long long>{4, -7, 3, 2, -9, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_smoothed_impact(std::vector<long long>{4, -7, 3, 2, -9, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_smoothed_impact(std::vector<long long>{-1, -1, -1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_smoothed_impact([]int{4, -7, 3, 2, -9, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_smoothed_impact([]int{4, -7, 3, 2, -9, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_smoothed_impact([]int{-1, -1, -1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_smoothed_impact(new long[]{-1L, -1L, -1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_smoothed_impact(new long[]{4L, -7L, 3L, 2L, -9L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_smoothed_impact(new long[]{-1L, -1L, -1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_smoothed_impact(vec![4, -7, 3, 2, -9, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_smoothed_impact(vec![4, -7, 3, 2, -9, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_smoothed_impact(vec![-1, -1, -1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

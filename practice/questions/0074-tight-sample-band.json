@@ -9,7 +9,7 @@
     "k-way-merge",
     "min-range-cover"
   ],
-  "description": "Each list in `samples` contains the sorted latency measurements for one region. Choose one measurement from each region. Let `left` and `right` be the smallest and largest chosen measurements.\n\nReturn the pair `[left, right]` with the smallest width `right - left`. If several pairs have that width, choose the smallest `left`. Measurements from different regions can have the same value, so a width of zero is possible.",
+  "description": "Each list in `samples` contains the sorted latency measurements for one region. Pick one value from every region so that the chosen values are as close together as possible. Let `left` and `right` be the smallest and largest chosen measurements.\n\nReturn the pair `[left, right]` with the smallest width `right - left`. If several pairs have that width, choose the smallest `left`. Measurements from different regions can have the same value, so a width of zero is possible.",
   "constraints": [
     "1 <= len(samples) <= 2000",
     "1 <= len(samples[i]) for every region",
@@ -22,6 +22,11 @@
       "input": "samples=[[-3, 6, 11], [0, 8], [1, 10]]",
       "output": "[8, 11]",
       "explanation": "The band [8, 11] contains 11 from the first region, 8 from the second, and 10 from the third. Its width is 3."
+    },
+    {
+      "input": "samples=[[1, 2, 3], [1, 2, 3]]",
+      "output": "[1, 1]",
+      "explanation": "Both regions contain 1. The range from 1 to 1 covers both and has width zero."
     }
   ],
   "entrypoint": "tight_sample_band",
@@ -65,28 +70,48 @@
         8,
         11
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = tight_sample_band(std::vector<std::vector<long long>>{std::vector<long long>{-3, 6, 11}, std::vector<long long>{0, 8}, std::vector<long long>{1, 10}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = tight_sample_band(std::vector<std::vector<long long>>{std::vector<long long>{-3, 6, 11}, std::vector<long long>{0, 8}, std::vector<long long>{1, 10}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = tight_sample_band(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 3}, std::vector<long long>{1, 2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := tight_sample_band([][]int{[]int{-3, 6, 11}, []int{0, 8}, []int{1, 10}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := tight_sample_band([][]int{[]int{-3, 6, 11}, []int{0, 8}, []int{1, 10}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := tight_sample_band([][]int{[]int{1, 2, 3}, []int{1, 2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.tight_sample_band(new long[][]{new long[]{-3L, 6L, 11L}, new long[]{0L, 8L}, new long[]{1L, 10L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.tight_sample_band(new long[][]{new long[]{-3L, 6L, 11L}, new long[]{0L, 8L}, new long[]{1L, 10L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.tight_sample_band(new long[][]{new long[]{1L, 2L, 3L}, new long[]{1L, 2L, 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.tight_sample_band(new long[][]{new long[]{-3L, 6L, 11L}, new long[]{0L, 8L}, new long[]{1L, 10L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.tight_sample_band(new long[][]{new long[]{-3L, 6L, 11L}, new long[]{0L, 8L}, new long[]{1L, 10L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.tight_sample_band(new long[][]{new long[]{1L, 2L, 3L}, new long[]{1L, 2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = tight_sample_band(vec![vec![-3, 6, 11], vec![0, 8], vec![1, 10]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = tight_sample_band(vec![vec![-3, 6, 11], vec![0, 8], vec![1, 10]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = tight_sample_band(vec![vec![1, 2, 3], vec![1, 2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

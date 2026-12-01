@@ -8,7 +8,7 @@
     "top-k",
     "streaming"
   ],
-  "description": "Each entry in `signals` is [severity, timestamp, signal_id]. Each ID identifies one signal. Rank signals by decreasing severity. For equal severity, an earlier timestamp ranks first. For equal severity and timestamp, the smaller ID ranks first.\n\nReturn the first `k` IDs in this order. If fewer than `k` signals exist, return all their IDs in ranked order. Return an empty list if `k` is zero or the input is empty.",
+  "description": "Each entry in `signals` has the form `[severity, timestamp, signal_id]`. Each signal has a unique ID. Rank the most severe signal first.\n\nIf two signals have the same severity, put the earlier timestamp first. If their timestamps also match, put the smaller ID first.\n\nReturn up to `k` IDs in rank order. If there are fewer than `k` signals, return all their IDs. If the list is empty or `k` is zero, return `[]`.",
   "constraints": [
     "0 <= len(signals) <= 100000",
     "0 <= k <= 100000",
@@ -25,6 +25,11 @@
       "input": "signals=[[-1,5,9],[-3,0,7],[-1,5,2]], k=5",
       "output": "[2, 9, 7]",
       "explanation": "There are only three signals. IDs 2 and 9 share the highest severity and the same timestamp. ID 2 comes first."
+    },
+    {
+      "input": "signals=[[9, 5, 10], [9, 5, 3], [9, 4, 8]], k=2",
+      "output": "[8, 3]",
+      "explanation": "All three signals have severity 9. ID 8 comes first on time, then ID 3 wins the remaining tie."
     }
   ],
   "entrypoint": "top_triage_signals",
@@ -102,28 +107,54 @@
         9,
         7
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            9,
+            5,
+            10
+          ],
+          [
+            9,
+            5,
+            3
+          ],
+          [
+            9,
+            4,
+            8
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        8,
+        3
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{-1, 5, 9}, std::vector<long long>{-3, 0, 7}, std::vector<long long>{-1, 5, 2}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{5, 10, 8}, std::vector<long long>{7, 12, 3}, std::vector<long long>{7, 9, 4}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{-1, 5, 9}, std::vector<long long>{-3, 0, 7}, std::vector<long long>{-1, 5, 2}}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = top_triage_signals(std::vector<std::vector<long long>>{std::vector<long long>{9, 5, 10}, std::vector<long long>{9, 5, 3}, std::vector<long long>{9, 4, 8}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{-1, 5, 9}, []int{-3, 0, 7}, []int{-1, 5, 2}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := top_triage_signals([][]int{[]int{5, 10, 8}, []int{7, 12, 3}, []int{7, 9, 4}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{-1, 5, 9}, []int{-3, 0, 7}, []int{-1, 5, 2}}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := top_triage_signals([][]int{[]int{9, 5, 10}, []int{9, 5, 3}, []int{9, 4, 8}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.top_triage_signals(new long[][]{new long[]{9L, 5L, 10L}, new long[]{9L, 5L, 3L}, new long[]{9L, 4L, 8L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{5L, 10L, 8L}, new long[]{7L, 12L, 3L}, new long[]{7L, 9L, 4L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{-1L, 5L, 9L}, new long[]{-3L, 0L, 7L}, new long[]{-1L, 5L, 2L}}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.top_triage_signals(new long[][]{new long[]{9L, 5L, 10L}, new long[]{9L, 5L, 3L}, new long[]{9L, 4L, 8L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![-1, 5, 9], vec![-3, 0, 7], vec![-1, 5, 2]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = top_triage_signals(vec![vec![5, 10, 8], vec![7, 12, 3], vec![7, 9, 4]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![-1, 5, 9], vec![-3, 0, 7], vec![-1, 5, 2]], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = top_triage_signals(vec![vec![9, 5, 10], vec![9, 5, 3], vec![9, 4, 8]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

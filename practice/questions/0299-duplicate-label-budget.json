@@ -10,7 +10,7 @@
     "duplicate-label-count",
     "two-pointers"
   ],
-  "description": "Choose a consecutive segment of the list `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units. Return the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels.",
+  "description": "Pick a run of adjacent entries from `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units.\n\nReturn the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels.",
   "constraints": [
     "0 <= len(labels) <= 200000",
     "-1000000000 <= labels[i] <= 1000000000",
@@ -22,6 +22,16 @@
       "input": "labels=[1,1,1,2,2,3], k=1",
       "output": "4",
       "explanation": "A segment such as [1,1,1,2] has only label 1 repeated. Any length-5 segment repeats both 1 and 2."
+    },
+    {
+      "input": "labels=[1, 1, 2, 3], k=0",
+      "output": "3",
+      "explanation": "With zero repeated labels allowed, the first two entries cannot stay together. The last three entries are all distinct."
+    },
+    {
+      "input": "labels=[1, 2, 3], k=0",
+      "output": "3",
+      "explanation": "Every label appears exactly once. The whole list fits without using any allowance for repeated labels."
     }
   ],
   "entrypoint": "longest_duplicate_label_budget",
@@ -60,28 +70,51 @@
         1
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          3
+        ],
+        0
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        0
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_duplicate_label_budget(std::vector<long long>{1, 1, 1, 2, 2, 3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_duplicate_label_budget(std::vector<long long>{1, 1, 1, 2, 2, 3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_duplicate_label_budget(std::vector<long long>{1, 1, 2, 3}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_duplicate_label_budget(std::vector<long long>{1, 2, 3}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_duplicate_label_budget([]int{1, 1, 1, 2, 2, 3}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_duplicate_label_budget([]int{1, 1, 1, 2, 2, 3}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_duplicate_label_budget([]int{1, 1, 2, 3}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_duplicate_label_budget([]int{1, 2, 3}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 1L, 2L, 2L, 3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 1L, 2L, 2L, 3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 2L, 3L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_duplicate_label_budget(new long[]{1L, 2L, 3L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 1L, 2L, 2L, 3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 1L, 2L, 2L, 3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_duplicate_label_budget(new long[]{1L, 1L, 2L, 3L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_duplicate_label_budget(new long[]{1L, 2L, 3L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_duplicate_label_budget(vec![1, 1, 1, 2, 2, 3], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_duplicate_label_budget(vec![1, 1, 1, 2, 2, 3], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_duplicate_label_budget(vec![1, 1, 2, 3], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_duplicate_label_budget(vec![1, 2, 3], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

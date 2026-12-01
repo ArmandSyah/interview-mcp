@@ -10,7 +10,7 @@
     "frequency-map",
     "modular-arithmetic"
   ],
-  "description": "Experiment event `i` has binary result `outcomes[i]` and processing cost `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once. A total cost of zero is divisible by every allowed modulus. An empty log gives `0`.",
+  "description": "For event `i`, `outcomes[i]` is either 0 or 1. The cost to process that event is `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once.\n\nA total cost of zero is divisible by every allowed modulus. An empty log gives `0`.",
   "constraints": [
     "0 <= len(outcomes) = len(costs) <= 200000",
     "Each outcomes[i] is either 0 or 1.",
@@ -23,6 +23,11 @@
       "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
       "output": "2",
       "explanation": "Indices 1 through 2 contain one zero and one one, with cost 4. The whole list contains two of each, with cost 8. Both costs are divisible by 4."
+    },
+    {
+      "input": "outcomes=[1, 0], costs=[5, 1], modulus=3",
+      "output": "1",
+      "explanation": "The full window has one event of each type. Its cost is 6, which is divisible by 3."
     }
   ],
   "entrypoint": "count_balanced_experiment_windows",
@@ -69,28 +74,42 @@
         4
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        3
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balanced_experiment_windows(std::vector<long long>{1, 0, 1, 0}, std::vector<long long>{2, 3, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balanced_experiment_windows(std::vector<long long>{1, 0, 1, 0}, std::vector<long long>{2, 3, 1, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_balanced_experiment_windows(std::vector<long long>{1, 0}, std::vector<long long>{5, 1}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_balanced_experiment_windows([]int{1, 0, 1, 0}, []int{2, 3, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_balanced_experiment_windows([]int{1, 0, 1, 0}, []int{2, 3, 1, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_balanced_experiment_windows([]int{1, 0}, []int{5, 1}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_balanced_experiment_windows(new long[]{1L, 0L}, new long[]{5L, 1L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balanced_experiment_windows(new long[]{1L, 0L, 1L, 0L}, new long[]{2L, 3L, 1L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_balanced_experiment_windows(new long[]{1L, 0L}, new long[]{5L, 1L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_balanced_experiment_windows(vec![1, 0, 1, 0], vec![2, 3, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_balanced_experiment_windows(vec![1, 0, 1, 0], vec![2, 3, 1, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_balanced_experiment_windows(vec![1, 0], vec![5, 1], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

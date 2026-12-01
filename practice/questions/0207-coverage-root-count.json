@@ -10,7 +10,7 @@
     "postorder-aggregation",
     "subtree-bitmask"
   ],
-  "description": "Each index identifies one review area. Its parent is `parent[i]`, or -1 if the area has no parent. Each character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants. Count the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0.",
+  "description": "Use the same index for a review area wherever it appears in the input. Its parent is `parent[i]`, or -1 if the area has no parent.\n\nEach character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants.\n\nCount the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0.",
   "constraints": [
     "0 <= len(parent) == len(labels) <= 200000",
     "parent[i] is -1 or an integer from 0 to len(parent) - 1.",
@@ -23,6 +23,11 @@
       "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
       "output": "2",
       "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+    },
+    {
+      "input": "parent=[-1, 0, 0], labels=[\"x\", \"y\", \"\"], required=\"\"",
+      "output": "3",
+      "explanation": "The required permission set is empty. Every subtree contains all required permissions."
     }
   ],
   "entrypoint": "count_coverage_roots",
@@ -73,28 +78,44 @@
         "abd"
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          "x",
+          "y",
+          ""
+        ],
+        ""
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_coverage_roots(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::string>{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_coverage_roots(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::string>{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_coverage_roots(std::vector<long long>{-1, 0, 0}, std::vector<std::string>{\"x\", \"y\", \"\"}, \"\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_coverage_roots([]int{-1, 0, 0, 1, 1, 2}, []string{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_coverage_roots([]int{-1, 0, 0, 1, 1, 2}, []string{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_coverage_roots([]int{-1, 0, 0}, []string{\"x\", \"y\", \"\"}, \"\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_coverage_roots(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new String[]{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_coverage_roots(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new String[]{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_coverage_roots(new long[]{-1L, 0L, 0L}, new String[]{\"x\", \"y\", \"\"}, \"\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_coverage_roots(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new string[]{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_coverage_roots(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new string[]{\"a\", \"b\", \"c\", \"a\", \"d\", \"bd\"}, \"abd\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_coverage_roots(new long[]{-1L, 0L, 0L}, new string[]{\"x\", \"y\", \"\"}, \"\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_coverage_roots(vec![-1, 0, 0, 1, 1, 2], vec![String::from(\"a\"), String::from(\"b\"), String::from(\"c\"), String::from(\"a\"), String::from(\"d\"), String::from(\"bd\")], String::from(\"abd\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_coverage_roots(vec![-1, 0, 0, 1, 1, 2], vec![String::from(\"a\"), String::from(\"b\"), String::from(\"c\"), String::from(\"a\"), String::from(\"d\"), String::from(\"bd\")], String::from(\"abd\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_coverage_roots(vec![-1, 0, 0], vec![String::from(\"x\"), String::from(\"y\"), String::from(\"\")], String::from(\"\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

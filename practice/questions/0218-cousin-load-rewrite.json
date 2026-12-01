@@ -10,7 +10,7 @@
     "level-order",
     "sibling-groups"
   ],
-  "description": "The array `levels` stores a binary tree with its root at index `0`. The child positions of index `i` are `2*i + 1` and `2*i + 2`. A value of `None` marks a missing node.\n\nFor each node, sum the original values of other nodes at the same depth that have a different parent. Return those sums at the original indices. Use zero for the root or any node with no such relatives. Preserve all missing positions and the array length.",
+  "description": "Read the tree from `levels`. Index `0` holds the root. The child positions of index `i` are `2*i + 1` and `2*i + 2`. A value of `None` marks a missing node.\n\nFor each node, sum the original values of other nodes at the same depth that have a different parent.\n\nReturn those sums at the original indices. Use zero for the root or any node with no such relatives. Preserve all missing positions and the array length.",
   "constraints": [
     "0 <= len(levels) <= 100000",
     "Each present value is an integer between -1000000 and 1000000.",
@@ -22,6 +22,11 @@
       "input": "levels=[-3, 8, 2, 4, None, -1, 9]",
       "output": "[0, 0, 0, 8, None, 4, 4]",
       "explanation": "The node with value 4 receives the sum -1 + 9 = 8. Each child of the node with value 2 receives the value 4."
+    },
+    {
+      "input": "levels=[1, 2, 3]",
+      "output": "[0, 0, 0]",
+      "explanation": "The two children have the same parent. Neither child has a cousin, and the root has none either."
     }
   ],
   "entrypoint": "rewrite_cousin_loads",
@@ -64,28 +69,42 @@
         4,
         4
       ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(std::optional<long long> n) { if (n) print(*n); else std::cout << \"null\"; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = rewrite_cousin_loads(std::vector<std::optional<long long>>{-3, 8, 2, 4, std::nullopt, -1, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(std::optional<long long> n) { if (n) print(*n); else std::cout << \"null\"; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = rewrite_cousin_loads(std::vector<std::optional<long long>>{-3, 8, 2, 4, std::nullopt, -1, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = rewrite_cousin_loads(std::vector<std::optional<long long>>{1, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := rewrite_cousin_loads([]*int{func() *int { v := -3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := -1; return &v }(), func() *int { v := 9; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := rewrite_cousin_loads([]*int{func() *int { v := -3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := -1; return &v }(), func() *int { v := 9; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := rewrite_cousin_loads([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.rewrite_cousin_loads(new Long[]{-3L, 8L, 2L, 4L, null, -1L, 9L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.rewrite_cousin_loads(new Long[]{-3L, 8L, 2L, 4L, null, -1L, 9L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.rewrite_cousin_loads(new Long[]{1L, 2L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.rewrite_cousin_loads(new long?[]{-3L, 8L, 2L, 4L, null, -1L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.rewrite_cousin_loads(new long?[]{-3L, 8L, 2L, 4L, null, -1L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.rewrite_cousin_loads(new long?[]{1L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = rewrite_cousin_loads(vec![Some(-3), Some(8), Some(2), Some(4), None, Some(-1), Some(9)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.map_or_else(|| \"null\".to_string(), |number| number.to_string())).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn main() {\n    { let result = rewrite_cousin_loads(vec![Some(-3), Some(8), Some(2), Some(4), None, Some(-1), Some(9)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.map_or_else(|| \"null\".to_string(), |number| number.to_string())).collect::<Vec<_>>().join(\",\"))); }\n    { let result = rewrite_cousin_loads(vec![Some(1), Some(2), Some(3)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.map_or_else(|| \"null\".to_string(), |number| number.to_string())).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [

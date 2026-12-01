@@ -47,6 +47,10 @@ export function loadSession(problem, language) {
       const found = JSON.parse(raw);
       if (typeof found.code === "string") {
         return {
+          attemptId: found.attemptId || crypto.randomUUID(),
+          revision: found.revision || crypto.randomUUID(),
+          run: found.run ?? null,
+          prediction: typeof found.prediction?.text === "string" ? found.prediction : null,
           code: found.code,
           hints: Math.max(
             0,
@@ -64,7 +68,7 @@ export function loadSession(problem, language) {
             : [],
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: found.stale === true,
+          stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),
           opened: true,
         };
       }
@@ -73,6 +77,10 @@ export function loadSession(problem, language) {
     }
   }
   return {
+    attemptId: crypto.randomUUID(),
+    revision: crypto.randomUUID(),
+    run: null,
+    prediction: null,
     code: problem.starters[language],
     hints: 0,
     chat: [],

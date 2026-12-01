@@ -10,7 +10,7 @@
     "sliding-maximum",
     "reachability"
   ],
-  "description": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index. Each hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last. Return the largest possible total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once.",
+  "description": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index.\n\nEach hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last.\n\nReturn the largest total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once.",
   "constraints": [
     "1 <= len(scores) <= 200000",
     "-1000000000 <= scores[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "scores=[5,-4,2,10], min_hop=1, max_hop=2",
       "output": "17",
       "explanation": "Visit indices 0, 2, and 3 for a total of 5+2+10."
+    },
+    {
+      "input": "scores=[1, 2, 3, 4], min_hop=2, max_hop=2",
+      "output": "null",
+      "explanation": "From index 0, jumps of exactly two can reach index 2 but cannot reach the final index 3."
     }
   ],
   "entrypoint": "maximum_bounded_hop_score",
@@ -63,28 +68,41 @@
         2
       ],
       "expected": 17
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        2,
+        2
+      ],
+      "expected": null
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(std::optional<long long> n) { if (n) print(*n); else std::cout << \"null\"; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_bounded_hop_score(std::vector<long long>{5, -4, 2, 10}, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(std::optional<long long> n) { if (n) print(*n); else std::cout << \"null\"; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_bounded_hop_score(std::vector<long long>{5, -4, 2, 10}, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = maximum_bounded_hop_score(std::vector<long long>{1, 2, 3, 4}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := maximum_bounded_hop_score([]int{5, -4, 2, 10}, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := maximum_bounded_hop_score([]int{5, -4, 2, 10}, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := maximum_bounded_hop_score([]int{1, 2, 3, 4}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.maximum_bounded_hop_score(new long[]{5L, -4L, 2L, 10L}, 1L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.maximum_bounded_hop_score(new long[]{5L, -4L, 2L, 10L}, 1L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.maximum_bounded_hop_score(new long[]{1L, 2L, 3L, 4L}, 2L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_bounded_hop_score(new long[]{5L, -4L, 2L, 10L}, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_bounded_hop_score(new long[]{5L, -4L, 2L, 10L}, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.maximum_bounded_hop_score(new long[]{1L, 2L, 3L, 4L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = maximum_bounded_hop_score(vec![5, -4, 2, 10], 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.map_or_else(|| \"null\".to_string(), |number| number.to_string())); }\n}\n"
+      "\nfn main() {\n    { let result = maximum_bounded_hop_score(vec![5, -4, 2, 10], 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.map_or_else(|| \"null\".to_string(), |number| number.to_string())); }\n    { let result = maximum_bounded_hop_score(vec![1, 2, 3, 4], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.map_or_else(|| \"null\".to_string(), |number| number.to_string())); }\n}\n"
     ]
   },
   "hints": [

@@ -21,16 +21,32 @@ video{width:100%;height:auto;aspect-ratio:1180/800;display:block;background:#202
 <h1>Watch a practice session</h1>
 <p>Play, pause, or drag the time slider to examine a step. Each recording also has a downloadable GIF.</p>
 <section aria-labelledby="coding"><h2 id="coding">Find a missed reading</h2>
-<p>A Python draft returns 3 when the example expects 7. Follow the failing input and the one-line change that fixes it.</p>
+<p>Two of three Python examples pass. Follow the failed example into the coach, predict which pair the loop checked last, and test the correction.</p>
 <figure><video controls playsinline preload="none" poster="coding-example.png" aria-label="Coding demo with written step captions"><source src="coding-example.mp4" type="video/mp4"><a href="coding-example.gif">Open the coding GIF</a></video>
-<figcaption><a href="coding-example.gif">Open the 66-second coding GIF</a> · <a href="../practice/#0002-peak-signal-window/python">Try Maximum Sum of Consecutive Readings</a></figcaption></figure>
-<details><summary>Read the coding walkthrough</summary><ol><li>Search the question library for <strong>Maximum Sum of Consecutive Readings</strong>.</li><li>Read the example. Its last two readings, 4 and 3, give the largest sum.</li><li>Run the Python draft. Its loop skips the final reading and returns 3.</li><li>Include the final reading and run the example again. The result is 7.</li><li>Return to the library and reopen the question. The browser restores the draft and its result.</li></ol></details>
+<figcaption><a href="coding-example.gif">Open the 87-second coding GIF</a> · <a href="../practice/#0002-peak-signal-window/python">Try Maximum Sum of Consecutive Readings</a></figcaption></figure>
+<details><summary>Read the coding walkthrough</summary><ol>
+<li><strong>0:00</strong> Open the question library. Search for <strong>Maximum Sum of Consecutive Readings</strong> and open the question in Python.</li>
+<li><strong>0:13</strong> Read the example. For <code>[2, -1, 4, 3]</code> and a window size of 2, the largest sum is 7.</li>
+<li><strong>0:19</strong> Write the first draft and run all three examples. Two pass. The first example returns 3, but its final pair adds up to 7.</li>
+<li><strong>0:39</strong> Select <strong>Discuss failed example</strong>. The coach asks which adjacent pair the loop inspected last. Enter “It stopped at -1 and 4.” and select <strong>Save prediction</strong>.</li>
+<li><strong>0:54</strong> Compare the predicted pair with the input. The loop skipped 4 and 3. Remove <code> - 1</code> from the upper bound <code>len(signals) - 1</code>.</li>
+<li><strong>1:07</strong> Run all three examples again. All three pass.</li>
+<li><strong>1:15</strong> Return to the library and reopen the question. The browser restores the corrected code and its passing result.</li>
+</ol></details>
 </section>
 <section aria-labelledby="design"><h2 id="design">Save a design checkpoint</h2>
 <p>Follow a redirect request from a service to its database. Save the diagram with a note about when a cache could return an old destination.</p>
 <figure><video controls playsinline preload="none" poster="design-checkpoint.png" aria-label="System design demo with written step captions"><source src="design-checkpoint.mp4" type="video/mp4"><a href="design-checkpoint.gif">Open the design GIF</a></video>
 <figcaption><a href="design-checkpoint.gif">Open the 59-second design GIF</a> · <a href="../practice/design/#design-link-aliases">Try this system design question</a></figcaption></figure>
-<details><summary>Read the design walkthrough</summary><ol><li>Open <strong>Design a URL Shortener</strong> and read the redirect requirements.</li><li>Add a redirect service and a database. Connect them with the label <strong>look up alias</strong>.</li><li>Record the cost of adding a cache. A cache can speed up reads and still return an old destination after a link changes.</li><li>Save a checkpoint named <strong>Redirect lookup</strong>.</li><li>Return to the list of system design questions, open Design a URL Shortener again, and reopen the checkpoint. Its diagram, connection, and tradeoff note are present.</li></ol></details>
+<details><summary>Read the design walkthrough</summary><ol>
+<li><strong>0:00</strong> Open <strong>Design a URL Shortener</strong>. Read how a publisher creates a short link and a visitor reaches its destination.</li>
+<li><strong>0:10</strong> Add <strong>Redirect API</strong> as a service. Add <strong>Alias database</strong> as a database.</li>
+<li><strong>0:23</strong> Connect the service to the database. Label the connection <strong>look up alias</strong>.</li>
+<li><strong>0:30</strong> Record the decision to read aliases from one database first. A cache could speed up redirects and still serve an old destination after a link changes.</li>
+<li><strong>0:38</strong> Save the diagram and note in a checkpoint named <strong>Redirect lookup</strong>.</li>
+<li><strong>0:45</strong> Return to the question list. Reopen the URL shortener and select <strong>Open copy</strong> for the saved checkpoint.</li>
+<li><strong>0:52</strong> Check that the note, both components, and their labeled connection are present in the restored draft.</li>
+</ol></details>
 </section>
-</main><footer>Recorded in the Interview Workbench browser app. <a href="https://github.com/ArmandSyah/interview-mcp/tree/320dff509c7372904065684ae84480d8757b780a/site/scripts">Recording scripts</a></footer>
+</main><footer>Recorded in the Interview Workbench browser app. <a href="https://github.com/ArmandSyah/interview-mcp/tree/f9ddef80db40328bb895fea8c90b83c42b772ff2/site/scripts">Recording scripts</a></footer>
 </body></html>

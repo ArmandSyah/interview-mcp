@@ -10,7 +10,7 @@
     "online-assignment",
     "tie-breaking"
   ],
-  "description": "The list `job_loads` gives the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load. Assign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0.",
+  "description": "`job_loads` lists the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load.\n\nAssign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0.",
   "constraints": [
     "1 <= workers <= 100000",
     "0 <= len(job_loads) <= 200000",
@@ -22,6 +22,11 @@
       "input": "job_loads=[5, 2, 4, 7], workers=2",
       "output": "[12, 6]",
       "explanation": "Jobs go to workers 0, 1, 1, and 0, producing final loads [12, 6]."
+    },
+    {
+      "input": "job_loads=[], workers=4",
+      "output": "[0, 0, 0, 0]",
+      "explanation": "There are no jobs to assign. All four workers still appear in the result with load zero."
     }
   ],
   "entrypoint": "assign_shard_loads",
@@ -61,28 +66,40 @@
         12,
         6
       ]
+    },
+    {
+      "input": [
+        [],
+        4
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = assign_shard_loads(std::vector<long long>{5, 2, 4, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = assign_shard_loads(std::vector<long long>{5, 2, 4, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = assign_shard_loads(std::vector<long long>{}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := assign_shard_loads([]int{5, 2, 4, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := assign_shard_loads([]int{5, 2, 4, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := assign_shard_loads([]int{}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.assign_shard_loads(new long[]{}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.assign_shard_loads(new long[]{}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = assign_shard_loads(vec![5, 2, 4, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = assign_shard_loads(vec![5, 2, 4, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = assign_shard_loads(vec![], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

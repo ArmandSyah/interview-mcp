@@ -8,7 +8,7 @@
     "monotonic-stack",
     "next-smaller-element"
   ],
-  "description": "The list `severities` gives one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score. Return the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`.",
+  "description": "`severities` lists one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score.\n\nReturn the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`.",
   "constraints": [
     "0 <= len(severities) <= 100000",
     "0 <= severities[i] <= 1000000000",
@@ -20,6 +20,11 @@
       "input": "severities=[5, 4, 4, 2, 3]",
       "output": "[1, 2, 1, 0, 0]",
       "explanation": "Minute 1 and minute 2 both wait until the severity 2 at index 3. The final two minutes never see a lower later severity."
+    },
+    {
+      "input": "severities=[2, 2, 1]",
+      "output": "[2, 1, 0]",
+      "explanation": "The second reading equals the first, so it does not end the wait. Both first see a lower value at index 2."
     }
   ],
   "entrypoint": "minutes_until_lower_severity",
@@ -58,28 +63,42 @@
         0,
         0
       ]
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minutes_until_lower_severity(std::vector<long long>{5, 4, 4, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minutes_until_lower_severity(std::vector<long long>{5, 4, 4, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minutes_until_lower_severity(std::vector<long long>{2, 2, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minutes_until_lower_severity([]int{5, 4, 4, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minutes_until_lower_severity([]int{5, 4, 4, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minutes_until_lower_severity([]int{2, 2, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.minutes_until_lower_severity(new long[]{2L, 2L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minutes_until_lower_severity(new long[]{5L, 4L, 4L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minutes_until_lower_severity(new long[]{2L, 2L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minutes_until_lower_severity(vec![5, 4, 4, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minutes_until_lower_severity(vec![5, 4, 4, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minutes_until_lower_severity(vec![2, 2, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

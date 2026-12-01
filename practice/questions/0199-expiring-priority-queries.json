@@ -10,7 +10,7 @@
     "offline-queries",
     "lazy-expiration"
   ],
-  "description": "Each notice in `events` has the form `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`. For each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice.",
+  "description": "A notice specifies when it starts, how long it lasts, and its priority. The entry in `events` is `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`.\n\nFor each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice.",
   "constraints": [
     "0 <= len(events), len(queries) <= 100000",
     "Each event is [start, duration, priority].",
@@ -23,6 +23,11 @@
       "input": "events=[[1, 5, 3], [2, 2, 10], [6, 3, 4]], queries=[0, 2, 4, 6, 8, 9]",
       "output": "[-1, 10, 3, 4, 4, -1]",
       "explanation": "The notice with priority 10 expires at time 4. At time 4 the first notice is still active and has priority 3."
+    },
+    {
+      "input": "events=[[0, 1, 9]], queries=[0, 1]",
+      "output": "[9, -1]",
+      "explanation": "The entry is active at time 0. It expires at time 1, so that query has no active priority."
     }
   ],
   "entrypoint": "highest_active_priority",
@@ -84,28 +89,47 @@
         4,
         -1
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            1,
+            9
+          ]
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": [
+        9,
+        -1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = highest_active_priority(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 3}, std::vector<long long>{2, 2, 10}, std::vector<long long>{6, 3, 4}}, std::vector<long long>{0, 2, 4, 6, 8, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = highest_active_priority(std::vector<std::vector<long long>>{std::vector<long long>{1, 5, 3}, std::vector<long long>{2, 2, 10}, std::vector<long long>{6, 3, 4}}, std::vector<long long>{0, 2, 4, 6, 8, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = highest_active_priority(std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 9}}, std::vector<long long>{0, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := highest_active_priority([][]int{[]int{1, 5, 3}, []int{2, 2, 10}, []int{6, 3, 4}}, []int{0, 2, 4, 6, 8, 9})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := highest_active_priority([][]int{[]int{1, 5, 3}, []int{2, 2, 10}, []int{6, 3, 4}}, []int{0, 2, 4, 6, 8, 9})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := highest_active_priority([][]int{[]int{0, 1, 9}}, []int{0, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.highest_active_priority(new long[][]{new long[]{0L, 1L, 9L}}, new long[]{0L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.highest_active_priority(new long[][]{new long[]{1L, 5L, 3L}, new long[]{2L, 2L, 10L}, new long[]{6L, 3L, 4L}}, new long[]{0L, 2L, 4L, 6L, 8L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.highest_active_priority(new long[][]{new long[]{0L, 1L, 9L}}, new long[]{0L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = highest_active_priority(vec![vec![1, 5, 3], vec![2, 2, 10], vec![6, 3, 4]], vec![0, 2, 4, 6, 8, 9]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = highest_active_priority(vec![vec![1, 5, 3], vec![2, 2, 10], vec![6, 3, 4]], vec![0, 2, 4, 6, 8, 9]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = highest_active_priority(vec![vec![0, 1, 9]], vec![0, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

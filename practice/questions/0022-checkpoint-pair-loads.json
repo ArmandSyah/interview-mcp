@@ -9,7 +9,7 @@
     "reverse-second-half",
     "symmetric-pairs"
   ],
-  "description": "The arrays `values` and `next_indices` describe a chain of checkpoints. Checkpoint `i` has load `values[i]`. Start at index `head` and follow `next_indices[i]` until the next index is -1. The chain has even length. Pair the first checkpoint with the last, the second with the second last, and continue inward. Return the number of pairs whose two loads sum to more than `limit`.\n\nIf `head` is -1, the chain is empty and the count is 0.",
+  "description": "Follow a chain of checkpoints to compare loads at opposite ends. The chain uses two arrays, `values` and `next_indices`. Checkpoint `i` has load `values[i]`. Start at index `head` and follow `next_indices[i]` until the next index is -1.\n\nThe chain has even length. Pair the first checkpoint with the last, the second with the second last, and continue inward.\n\nReturn the number of pairs whose two loads sum to more than `limit`.\n\nIf `head` is -1, the chain is empty and the count is 0.",
   "constraints": [
     "0 <= len(values) == len(next_indices) <= 200000",
     "head is -1 when the chain is empty, otherwise 0 <= head < len(values).",
@@ -22,6 +22,11 @@
       "input": "values=[3,1,4,2], next_indices=[1,2,3,-1], head=0, limit=4",
       "output": "2",
       "explanation": "The pair sums are 3+2 and 1+4, and both are greater than 4."
+    },
+    {
+      "input": "values=[5, 1], next_indices=[1, -1], head=0, limit=5",
+      "output": "1",
+      "explanation": "The two end nodes have values 5 and 1. Their sum of 6 exceeds the limit of 5."
     }
   ],
   "entrypoint": "count_overloaded_checkpoint_pairs",
@@ -73,28 +78,43 @@
         4
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          -1
+        ],
+        0,
+        5
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_overloaded_checkpoint_pairs(std::vector<long long>{3, 1, 4, 2}, std::vector<long long>{1, 2, 3, -1}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_overloaded_checkpoint_pairs(std::vector<long long>{3, 1, 4, 2}, std::vector<long long>{1, 2, 3, -1}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_overloaded_checkpoint_pairs(std::vector<long long>{5, 1}, std::vector<long long>{1, -1}, 0, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_overloaded_checkpoint_pairs([]int{3, 1, 4, 2}, []int{1, 2, 3, -1}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_overloaded_checkpoint_pairs([]int{3, 1, 4, 2}, []int{1, 2, 3, -1}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_overloaded_checkpoint_pairs([]int{5, 1}, []int{1, -1}, 0, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_overloaded_checkpoint_pairs(new long[]{3L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_overloaded_checkpoint_pairs(new long[]{3L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_overloaded_checkpoint_pairs(new long[]{5L, 1L}, new long[]{1L, -1L}, 0L, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_overloaded_checkpoint_pairs(new long[]{3L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_overloaded_checkpoint_pairs(new long[]{3L, 1L, 4L, 2L}, new long[]{1L, 2L, 3L, -1L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_overloaded_checkpoint_pairs(new long[]{5L, 1L}, new long[]{1L, -1L}, 0L, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_overloaded_checkpoint_pairs(vec![3, 1, 4, 2], vec![1, 2, 3, -1], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_overloaded_checkpoint_pairs(vec![3, 1, 4, 2], vec![1, 2, 3, -1], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_overloaded_checkpoint_pairs(vec![5, 1], vec![1, -1], 0, 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -9,7 +9,7 @@
     "interval-stabbing",
     "sort-by-end"
   ],
-  "description": "Each pair `[start, end]` in `windows` contains every integer time from its start through its end, inclusive. Choose at least one time in each window. One time can cover several windows. Return the fewest distinct times that cover every window. If there are no windows, return 0.",
+  "description": "A window `[start, end]` in `windows` includes both endpoints. You may choose any integer time between them, including the endpoints.\n\nChoose at least one time in each window. One time can cover several windows.\n\nReturn the fewest distinct times that cover every window. If there are no windows, return 0.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window has exactly two integers [start, end].",
@@ -21,6 +21,11 @@
       "input": "windows=[[1, 4], [2, 6], [5, 7]]",
       "output": "2",
       "explanation": "Time 4 belongs to the first two windows. Time 7 belongs to the last window."
+    },
+    {
+      "input": "windows=[[5, 5], [5, 5]]",
+      "output": "1",
+      "explanation": "Both intervals contain only time 5. Choosing that instant covers both."
     }
   ],
   "entrypoint": "min_audit_anchor_points",
@@ -60,28 +65,43 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ]
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_audit_anchor_points(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 6}, std::vector<long long>{5, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_audit_anchor_points(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 6}, std::vector<long long>{5, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_audit_anchor_points(std::vector<std::vector<long long>>{std::vector<long long>{5, 5}, std::vector<long long>{5, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_audit_anchor_points([][]int{[]int{1, 4}, []int{2, 6}, []int{5, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_audit_anchor_points([][]int{[]int{1, 4}, []int{2, 6}, []int{5, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_audit_anchor_points([][]int{[]int{5, 5}, []int{5, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_audit_anchor_points(new long[][]{new long[]{5L, 5L}, new long[]{5L, 5L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_audit_anchor_points(new long[][]{new long[]{1L, 4L}, new long[]{2L, 6L}, new long[]{5L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_audit_anchor_points(new long[][]{new long[]{5L, 5L}, new long[]{5L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_audit_anchor_points(vec![vec![1, 4], vec![2, 6], vec![5, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_audit_anchor_points(vec![vec![1, 4], vec![2, 6], vec![5, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_audit_anchor_points(vec![vec![5, 5], vec![5, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
