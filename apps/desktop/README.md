@@ -122,7 +122,10 @@ See the [AppImage FUSE guide](https://docs.appimage.org/user-guide/troubleshooti
 ## Enable code execution
 
 The app does not execute solution code in the editor or your host Python.
-Tests use Piston in a local Docker container.
+The built-in interview server opens the question catalog. Piston runs your code in a separate local Docker container.
+If **Run tests** or **Submit** shows **Code runner unavailable**, select **Set up code runner** to open its settings.
+If Piston stops during a test run, the app keeps the draft and the last complete score.
+Retry the run after setup.
 
 1. Install Docker with Compose.
 2. Start Docker.

@@ -43,7 +43,7 @@ import { matchesQuestionSearch, QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
-import { parseTestReport } from '../shared/test-report';
+import { IncompleteTestRunError, parseTestReport } from '../shared/test-report';
 import type { DesignDraft, DesignLibrary } from '../shared/design';
 
 function cleanError(error: unknown): string {
@@ -82,7 +82,7 @@ function Workbench() {
   const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const queueOpener = useRef<HTMLElement | null>(null);
   const [approval, setApproval] = useState<Approval | null>(null);
@@ -469,6 +469,9 @@ function Workbench() {
     });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
   const currentError = error || snapshot.error;
+  const needsLocalRunner =
+    currentError?.includes('Code runner unavailable.') &&
+    (snapshot.settings.connection === 'local' || currentError.includes('Piston on this device'));
   const openQueue = () => {
     queueOpener.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -865,7 +868,7 @@ function Workbench() {
                 onClick={() => setBottomTab('tests')}
               >
                 <Terminal size={13} /> TEST RESULTS
-                {activeResult && (
+                {activeResult && activeResult !== 'unavailable' && (
                   <span className={activeResult.all_passed ? 'result-pill success' : 'result-pill'}>
                     {activeResult.tests_passed}/{activeResult.tests_total}
                   </span>
@@ -1075,10 +1078,14 @@ function Workbench() {
           <span>{currentError}</span>
           <button
             className="secondary small"
-            onClick={() => void action(() => window.interview.reconnect())}
+            onClick={() =>
+              needsLocalRunner
+                ? setSettingsOpen('runner')
+                : void action(() => window.interview.reconnect())
+            }
             disabled={busy}
           >
-            Reconnect
+            {needsLocalRunner ? 'Set up code runner' : 'Reconnect'}
           </button>
           <button
             className="icon-button"
@@ -1136,6 +1143,7 @@ function Workbench() {
       {settingsOpen && (
         <SettingsDialog
           settings={snapshot.settings}
+          focusRunner={settingsOpen === 'runner'}
           beforeAction={flush}
           onClose={() => setSettingsOpen(false)}
           onSave={async (settings) => {
@@ -1230,8 +1238,8 @@ function savedTestReport(session?: PracticeSession) {
   if (session?.result == null) return null;
   try {
     return parseTestReport(session.result, session.attemptId, session.problem.id);
-  } catch {
-    return null;
+  } catch (error) {
+    return error instanceof IncompleteTestRunError ? 'unavailable' : null;
   }
 }
 
@@ -1245,6 +1253,10 @@ function TestResults({
   discussFailure?: () => void;
 }) {
   const result = savedTestReport(session);
+  if (result === 'unavailable')
+    return (
+      <p role="status">Piston could not finish the saved test run. Run tests again for a score.</p>
+    );
   if (session?.result != null && !result)
     return <p role="alert">Cannot display the saved test report. Run tests again.</p>;
   if (!result)

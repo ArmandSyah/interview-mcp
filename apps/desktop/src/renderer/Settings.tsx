@@ -12,12 +12,18 @@ export function SettingsDialog({
   onClose,
   onSave,
   beforeAction,
+  focusRunner = false,
 }: {
   settings: SettingsType;
   onClose: () => void;
   onSave: (settings: SettingsUpdate) => Promise<void>;
   beforeAction: () => Promise<void>;
+  focusRunner?: boolean;
 }) {
+  const runnerHeading = useRef<HTMLLegendElement>(null);
+  useEffect(() => {
+    if (focusRunner) runnerHeading.current?.focus();
+  }, [focusRunner]);
   const actions = useActions();
   const [values, setValues] = useState<SettingsUpdate>({
     provider: settings.provider,
@@ -277,6 +283,11 @@ export function SettingsDialog({
               </p>
             </>
           )}
+        </fieldset>
+        <fieldset disabled={busy}>
+          <legend tabIndex={-1} ref={runnerHeading}>
+            Code runner
+          </legend>
           <label>
             Local Piston URL
             <input

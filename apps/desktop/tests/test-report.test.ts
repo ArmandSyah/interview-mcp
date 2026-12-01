@@ -74,3 +74,16 @@ it.each([
 ])('rejects a submission with %s', (_label, value) => {
   expect(() => parseSubmission(value, 'attempt', 'problem')).toThrow(/Invalid .* report/);
 });
+
+it('rejects a saved or incoming report that graded a Piston outage', () => {
+  const value = report();
+  value.tests[0].error = 'piston unreachable: [WinError 10061] Connection refused';
+  expect(() => parseTestReport(value, 'attempt', 'problem')).toThrow('Code runner unavailable.');
+  expect(() =>
+    parseSubmission(
+      { completed: false, test_run: value, message: '0 passed' },
+      'attempt',
+      'problem',
+    ),
+  ).toThrow('Code runner unavailable.');
+});
