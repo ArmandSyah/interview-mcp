@@ -2,6 +2,7 @@ import asyncio
 import os
 import sqlite3
 import tempfile
+from contextlib import closing
 from pathlib import Path
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
@@ -14,7 +15,7 @@ question = '0002-peak-signal-window'
 solution = 'def peak_signal_window(signals, size): return max(sum(signals[i:i+size]) for i in range(len(signals)-size+1))'
 async def main():
     with tempfile.TemporaryDirectory() as data:
-        transport = StdioTransport(command=str(exe), args=[], env={'INTERVIEW_MCP_DB_DIR': data, 'LLM_PROVIDER':'fallback'}, cwd=str(root))
+        transport = StdioTransport(command=str(exe), args=[], env={'INTERVIEW_MCP_DB_DIR': data, 'LLM_PROVIDER':'fallback'}, cwd=str(root), keep_alive=False)
         async with Client(transport, timeout=30, init_timeout=20) as client:
             print('Connected to packaged MCP', flush=True)
             start = await client.call_tool('start_problem', {'problem_id':question})
@@ -25,7 +26,7 @@ async def main():
             assert first.data.all_passed, first.data
             db = Path(data)/'interview_mcp.sqlite'
             def events():
-                with sqlite3.connect(db) as conn:
+                with closing(sqlite3.connect(db)) as conn:
                     return conn.execute('SELECT kind, payload FROM events WHERE attempt_id = ? ORDER BY created_at, id',(attempt,)).fetchall()
             earlier = events()
             assert not held.exists()
