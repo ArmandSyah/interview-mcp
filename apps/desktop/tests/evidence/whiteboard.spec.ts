@@ -1,3 +1,4 @@
+import { glide, demoClick, demoType } from '../../scripts/demo-input';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -55,11 +56,8 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Open a blank whiteboard',
           'The system design question opens with an empty canvas.',
           async () => {
-            await page.getByRole('button', { name: 'System design', exact: true }).click();
-            await page
-              .getByRole('button', { name: /Design a URL Shortener/ })
-              .first()
-              .click();
+            await demoClick(page.getByRole('button', { name: 'System design', exact: true }));
+            await demoClick(page.getByRole('button', { name: /Design a URL Shortener/ }).first());
             await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
             expect(await liveElements(page)).toEqual([]);
           },
@@ -70,7 +68,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
             `Draw a ${tool === 'freedraw' ? 'freehand stroke' : tool}`,
             'The local scene saves the shape made with the pointer.',
             async () => {
-              await page.getByTestId(`toolbar-${tool}`).locator('..').click();
+              await demoClick(page.getByTestId(`toolbar-${tool}`).locator('..'));
               const box = (await page
                 .locator('canvas.excalidraw__canvas.interactive')
                 .boundingBox())!;
@@ -78,7 +76,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
                 x: box.x + box.width * (0.4 + (index % 3) * 0.18),
                 y: box.y + box.height * (index < 3 ? 0.3 : 0.58),
               };
-              await page.mouse.move(point.x, point.y);
+              await glide(page, point.x, point.y);
               await page.mouse.down();
               // Separate pointer moves make the drawing action visible in the GIF.
               for (let part = 1; part <= 8; part++) {
@@ -108,8 +106,9 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Move the rectangle',
           'The same rectangle moves right and retains its identity.',
           async () => {
-            await page.getByTestId('toolbar-selection').locator('..').click();
+            await demoClick(page.getByTestId('toolbar-selection').locator('..'));
             // An unfilled shape is selected at its outline, not its empty center.
+            await glide(page, start.x, start.y + 30);
             await page.mouse.click(start.x, start.y + 30);
             await page.mouse.move(start.x + 40, start.y + 30);
             await page.mouse.down();
@@ -129,10 +128,11 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Add a label inside the rectangle',
           'The saved label belongs to the rectangle.',
           async () => {
+            await glide(page, start.x + 80, start.y + 70);
             await page.mouse.dblclick(start.x + 80, start.y + 70);
             const editor = page.locator('textarea.excalidraw-wysiwyg');
             await expect(editor).toBeVisible();
-            await editor.pressSequentially('API service', { delay: 100 });
+            await demoType(editor, 'API service');
             await editor.press('Escape');
             await expect
               .poll(
@@ -148,7 +148,8 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Delete the labeled rectangle',
           'The rectangle and its label leave the active scene together.',
           async () => {
-            await page.getByTestId('toolbar-selection').locator('..').click();
+            await demoClick(page.getByTestId('toolbar-selection').locator('..'));
+            await glide(page, start.x + 80, start.y + 70);
             await page.mouse.click(start.x + 80, start.y + 70);
             await page.keyboard.press('Delete');
             await expect.poll(async () => (await liveElements(page)).length).toBe(5);
@@ -163,7 +164,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Undo the deletion',
           'Undo restores the rectangle and its bound label.',
           async () => {
-            await page.getByTestId('design-canvas').getByTestId('button-undo').click();
+            await demoClick(page.getByTestId('design-canvas').getByTestId('button-undo'));
             await expect.poll(async () => (await liveElements(page)).length).toBe(7);
             expect(
               (await liveElements(page)).find((element) => element.originalText === 'API service')
@@ -172,14 +173,14 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           },
         );
         await step('Redo the deletion', 'Redo removes the same two elements again.', async () => {
-          await page.getByTestId('design-canvas').getByTestId('button-redo').click();
+          await demoClick(page.getByTestId('design-canvas').getByTestId('button-redo'));
           await expect.poll(async () => (await liveElements(page)).length).toBe(5);
         });
         await step(
           'Restore the labeled rectangle',
           'Undo returns all seven active elements.',
           async () => {
-            await page.getByTestId('design-canvas').getByTestId('button-undo').click();
+            await demoClick(page.getByTestId('design-canvas').getByTestId('button-undo'));
             await expect.poll(async () => (await liveElements(page)).length).toBe(7);
           },
         );
@@ -214,9 +215,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Save notes beside the diagram',
           'The notes are saved separately from the canvas elements.',
           async () => {
-            await page
-              .getByLabel('Requirements', { exact: true })
-              .pressSequentially(notes, { delay: 65 });
+            await demoType(page.getByLabel('Requirements', { exact: true }), notes);
             await expect(page.getByText(/Saved locally/)).toBeVisible();
           },
         );
@@ -224,8 +223,8 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Inspect the Clear canvas confirmation',
           'Clear canvas requires a choice before removing the diagram.',
           async () => {
-            await page.getByTestId('main-menu-trigger').click();
-            await page.getByTestId('clear-canvas-button').click();
+            await demoClick(page.getByTestId('main-menu-trigger'));
+            await demoClick(page.getByTestId('clear-canvas-button'));
             await expect(
               page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }),
             ).toBeVisible();
@@ -236,10 +235,9 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Cancel Clear canvas',
           'All seven elements remain after cancellation.',
           async () => {
-            await page
-              .getByRole('dialog')
-              .getByRole('button', { name: 'Cancel', exact: true })
-              .click();
+            await demoClick(
+              page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }),
+            );
             await expect(
               page.getByRole('dialog').filter({
                 has: page.getByRole('button', { name: 'Confirm', exact: true }),
@@ -252,12 +250,11 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Confirm Clear canvas',
           'The canvas becomes empty and the notes remain.',
           async () => {
-            await page.getByTestId('main-menu-trigger').click();
-            await page.getByTestId('clear-canvas-button').click();
-            await page
-              .getByRole('dialog')
-              .getByRole('button', { name: 'Confirm', exact: true })
-              .click();
+            await demoClick(page.getByTestId('main-menu-trigger'));
+            await demoClick(page.getByTestId('clear-canvas-button'));
+            await demoClick(
+              page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }),
+            );
             await expect.poll(() => liveElements(page)).toEqual([]);
             await expect(page.getByLabel('Requirements', { exact: true })).toHaveValue(notes);
           },
@@ -266,7 +263,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Undo Clear canvas',
           'The complete diagram returns beside the unchanged notes.',
           async () => {
-            await page.getByTestId('design-canvas').getByTestId('button-undo').click();
+            await demoClick(page.getByTestId('design-canvas').getByTestId('button-undo'));
             await expect.poll(async () => (await liveElements(page)).length).toBe(7);
             await expect(page.getByLabel('Requirements', { exact: true })).toHaveValue(notes);
           },
@@ -275,7 +272,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Save a design checkpoint',
           'The real backend stores a checkpoint of the diagram and notes.',
           async () => {
-            await page.getByRole('button', { name: 'Checkpoint', exact: true }).click();
+            await demoClick(page.getByRole('button', { name: 'Checkpoint', exact: true }));
             await expect
               .poll(
                 async () =>
@@ -315,7 +312,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
           'Inspect checkpoint history',
           'The saved checkpoint remains available after restart.',
           async () => {
-            await page.getByRole('button', { name: 'History', exact: true }).click();
+            await demoClick(page.getByRole('button', { name: 'History', exact: true }));
             await expect(
               page.getByRole('dialog', { name: 'Design checkpoint history' }),
             ).toBeVisible();

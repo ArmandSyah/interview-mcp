@@ -1,3 +1,4 @@
+import { demoClick, demoSelect, demoType } from '../../scripts/demo-input';
 import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -21,7 +22,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Open settings',
           'The default configuration uses local practice with AI off.',
           async () => {
-            await page.getByRole('button', { name: 'Open settings' }).click();
+            await demoClick(page.getByRole('button', { name: 'Open settings' }));
             await expect(dialog.getByLabel('Provider')).toHaveValue('disabled');
             await expect(
               dialog.getByRole('combobox', { name: 'Connection', exact: true }),
@@ -32,7 +33,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Inspect the local model option',
           'Ollama exposes a model name and local server address.',
           async () => {
-            await dialog.getByLabel('Provider').selectOption('ollama');
+            await demoSelect(dialog.getByLabel('Provider'), 'ollama');
             await expect(dialog.getByLabel('Model', { exact: true })).toBeVisible();
             await expect(dialog.getByLabel('Ollama URL')).toBeVisible();
             await expect(
@@ -47,9 +48,9 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Inspect the API key option',
           'The key field masks a dummy value and explains usage charges.',
           async () => {
-            await dialog.getByLabel('Provider').selectOption('anthropic');
+            await demoSelect(dialog.getByLabel('Provider'), 'anthropic');
             const key = dialog.getByLabel('Claude API key', { exact: true });
-            await key.pressSequentially('fixture-value-not-a-real-credential', { delay: 50 });
+            await demoType(key, 'fixture-value-not-a-real-credential');
             await expect(key).toHaveAttribute('type', 'password');
             await expect(
               dialog.getByText(/bills API use separately from Claude subscriptions/),
@@ -60,7 +61,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Select removal of a saved key',
           'The removal checkbox reflects the unsaved choice.',
           async () => {
-            await dialog.getByRole('checkbox', { name: 'Remove saved API key' }).check();
+            await demoClick(dialog.getByRole('checkbox', { name: 'Remove saved API key' }));
             await expect(
               dialog.getByRole('checkbox', { name: 'Remove saved API key' }),
             ).toBeChecked();
@@ -70,7 +71,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Cancel the settings changes',
           'Closing the dialog leaves all saved settings unchanged.',
           async () => {
-            await dialog.getByRole('button', { name: 'Close settings' }).click();
+            await demoClick(dialog.getByRole('button', { name: 'Close settings' }));
             await expect(dialog).toBeHidden();
             expect((await page.evaluate(() => window.interview.snapshot())).settings).toEqual(
               initial,
@@ -82,7 +83,7 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Reopen the saved settings',
           'AI remains off and no API key was saved.',
           async () => {
-            await page.getByRole('button', { name: 'Open settings' }).click();
+            await demoClick(page.getByRole('button', { name: 'Open settings' }));
             await expect(dialog.getByLabel('Provider')).toHaveValue('disabled');
             expect(
               (await page.evaluate(() => window.interview.snapshot())).settings.hasApiKey,
@@ -93,9 +94,10 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Inspect the remote connection fields',
           'The remote URL and masked token fields are available.',
           async () => {
-            await dialog
-              .getByRole('combobox', { name: 'Connection', exact: true })
-              .selectOption('remote');
+            await demoSelect(
+              dialog.getByRole('combobox', { name: 'Connection', exact: true }),
+              'remote',
+            );
             await expect(dialog.getByLabel('HTTPS MCP URL')).toBeVisible();
             await expect(
               dialog.getByLabel('MCP bearer key or account token', { exact: true }),
@@ -107,8 +109,8 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Reject an insecure remote address',
           'The dialog explains that remote connections require HTTPS.',
           async () => {
-            await dialog.getByLabel('HTTPS MCP URL').fill('http://example.invalid/mcp');
-            await dialog.getByRole('button', { name: 'Save & connect' }).click();
+            await demoType(dialog.getByLabel('HTTPS MCP URL'), 'http://example.invalid/mcp', true);
+            await demoClick(dialog.getByRole('button', { name: 'Save & connect' }));
             await expect(dialog.getByRole('alert')).toContainText(
               'Use HTTPS for a remote MCP connection',
             );
@@ -122,11 +124,12 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Reject an invalid local execution address',
           'The dialog explains the HTTP loopback requirement.',
           async () => {
-            await dialog
-              .getByRole('combobox', { name: 'Connection', exact: true })
-              .selectOption('local');
-            await dialog.getByLabel('Local Piston URL').fill('https://127.0.0.1:2000');
-            await dialog.getByRole('button', { name: 'Save & connect' }).click();
+            await demoSelect(
+              dialog.getByRole('combobox', { name: 'Connection', exact: true }),
+              'local',
+            );
+            await demoType(dialog.getByLabel('Local Piston URL'), 'https://127.0.0.1:2000', true);
+            await demoClick(dialog.getByRole('button', { name: 'Save & connect' }));
             await expect(dialog.getByRole('alert')).toContainText(
               'Local services must use HTTP loopback URLs',
             );
@@ -139,9 +142,9 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Inspect canvas and font notices',
           'The app shows its bundled license notices.',
           async () => {
-            await dialog
-              .getByRole('button', { name: 'View canvas & font notices', exact: true })
-              .click();
+            await demoClick(
+              dialog.getByRole('button', { name: 'View canvas & font notices', exact: true }),
+            );
             await expect(dialog.locator('.license-notices')).toContainText('Excalidraw');
             await dialog.locator('.license-notices').scrollIntoViewIfNeeded();
           },
@@ -150,8 +153,8 @@ test('settings choices, cancellation, validation, notices, and local reconnect',
           'Save the corrected local configuration',
           'The real local MCP reconnects and closes the settings dialog.',
           async () => {
-            await dialog.getByLabel('Local Piston URL').fill('http://127.0.0.1:2000');
-            await dialog.getByRole('button', { name: 'Save & connect' }).click();
+            await demoType(dialog.getByLabel('Local Piston URL'), 'http://127.0.0.1:2000', true);
+            await demoClick(dialog.getByRole('button', { name: 'Save & connect' }));
             await expect(dialog).toBeHidden({ timeout: 20_000 });
             await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({
               timeout: 20_000,

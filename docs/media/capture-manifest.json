@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-10-21T13:37:05.285Z",
+  "captured_at": "2026-11-26T14:09:20.884Z",
   "app_version": "0.2.0",
   "source": "Actual Electron UI with the Python MCP engine over stdio",
   "model": "Deterministic loopback Ollama wire-format fixture; no live model inference",
@@ -8,9 +8,9 @@
   "recordings": [
     {
       "file": "agent-workflow.gif",
-      "frames": 185,
-      "frames_per_second": 6,
-      "duration_seconds": 30.8,
+      "frames": 400,
+      "frames_per_second": 8,
+      "duration_seconds": 50,
       "steps": [
         {
           "caption": "1. Open a coding problem",
@@ -18,31 +18,31 @@
         },
         {
           "caption": "2. Save your own draft",
-          "start_frame": 27
+          "start_frame": 52
         },
         {
           "caption": "3. Ask one focused question",
-          "start_frame": 53
+          "start_frame": 161
         },
         {
           "caption": "4. Send the saved draft to the coach",
-          "start_frame": 99
+          "start_frame": 250
         },
         {
           "caption": "5. Inspect the real MCP hint result",
-          "start_frame": 111
+          "start_frame": 276
         },
         {
           "caption": "6. Read the next question. Your draft stays unchanged.",
-          "start_frame": 132
+          "start_frame": 339
         }
       ]
     },
     {
       "file": "offline-design.gif",
-      "frames": 207,
-      "frames_per_second": 6,
-      "duration_seconds": 34.5,
+      "frames": 704,
+      "frames_per_second": 8,
+      "duration_seconds": 88,
       "steps": [
         {
           "caption": "1. Open a system-design brief",
@@ -50,27 +50,27 @@
         },
         {
           "caption": "2. Add components to the canvas",
-          "start_frame": 29
+          "start_frame": 71
         },
         {
           "caption": "3. Draw connections with the arrow tool",
-          "start_frame": 63
+          "start_frame": 189
         },
         {
           "caption": "4. Record a design requirement",
-          "start_frame": 94
+          "start_frame": 293
         },
         {
           "caption": "5. Explain a tradeoff",
-          "start_frame": 132
+          "start_frame": 416
         },
         {
           "caption": "6. Save an immutable checkpoint",
-          "start_frame": 147
+          "start_frame": 540
         },
         {
           "caption": "7. Review discussion coverage, not correctness",
-          "start_frame": 169
+          "start_frame": 628
         }
       ]
     }
