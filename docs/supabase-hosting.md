@@ -1,6 +1,8 @@
 # Supabase MCP preview
 
-The Supabase Edge Function supplies a private practice preview.
+This guide describes the optional private preview. Browser and desktop practice use local storage by default. [Current runtime stack](runtime-stack.md)
+
+The Supabase Edge Function supports remote practice.
 It has coding catalogs, owned attempts, curated hints, and system-design tools.
 It does not execute code. The desktop can execute remote attempts in local Docker.
 The function stores the resulting reports as personal practice evidence.

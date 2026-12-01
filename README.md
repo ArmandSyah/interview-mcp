@@ -4,13 +4,15 @@ Practice a coding interview in your browser, or sketch a system design and expla
 
 **[Try a coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python)** · **[Try a system design](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)** · [Download the desktop app](https://armandsyah.github.io/interview-mcp/)
 
+The public browser app includes 800 worked examples. On Windows, extract the ZIP, run the installer, and open a Python question. Select **Run tests** to grade your code offline on the first launch. [Windows preview and checksums](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.07fb0e3)
+
 ## Try a first session
 
-**Coding.** Open *Delivery Hold Clusters*. Two delivery holds have a gap between them. Read the worked example to see when they belong in one cluster. Edit the starter, select **Run examples**, and compare your output with the expected result. Open **Practice coach** for a hint.
+**Coding.** Open *Merge Nearby Delivery Holds*. Two delivery holds have a gap between them. Read the worked example to see when they belong in one cluster. Edit the starter, select **Run examples**, and compare your output with the expected result. Open **Practice coach** for a hint.
 
-**System design.** Open *Link Alias Service*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
+**System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-The catalog in this repository contains 370 coding questions and five design briefs. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+The catalog in this repository contains 370 coding questions and five system design questions. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 
@@ -20,24 +22,28 @@ Select a picture to open its captioned GIF. Each recording uses the browser app 
 
 [![The Python example expects 7. The draft returns 3.](docs/media/coding-example.png)](docs/media/coding-example.gif)
 
-The draft returns 3. Watch the final two readings add up to 7, then see the corrected loop pass the example. The recording ends by reopening the saved draft. [Watch the coding GIF](docs/media/coding-example.gif) · [Try Peak Signal Window](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python)
+The draft returns 3. Watch the final two readings add up to 7, then see the corrected loop pass the example. The recording ends by reopening the saved draft. [Watch the coding GIF](docs/media/coding-example.gif) · [Try Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python)
 
 ### Save a design checkpoint
 
 [![Diagram and design notes in the browser design studio.](docs/media/design-checkpoint.png)](docs/media/design-checkpoint.gif)
 
-Watch a design take shape, read the tradeoff, and see what a saved checkpoint keeps. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif) · [Try Link Alias Service](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
+Watch a design take shape, read the tradeoff, and see what a saved checkpoint keeps. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif) · [Try the URL shortener exercise](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
 
 ## Browser or desktop?
 
+The table describes the browser and the desktop build with offline Python. The Linux and Mac previews from build `e9f2c5f` use Docker for code execution. Check the setup instructions beside your platform’s download. [Desktop downloads](https://armandsyah.github.io/interview-mcp/#downloads)
+
 | | Browser | Desktop |
 | --- | --- | --- |
-| Get started | Open a question or design brief. Public practice works without an account. | Download the app for Windows x64, Linux x64, Apple silicon, or Intel Mac. |
-| Run code | Python, JavaScript, and TypeScript run on your device. C++, C#, Go, Java, and Rust ask permission to send your draft and example inputs to Wandbox. | Run examples and graded tests with the local Docker sandbox on a supported system. |
+| Get started | Open a coding or system design question. Public practice works without an account. | Download the app for Windows x64, Linux x64, Apple silicon, or Intel Mac. |
+| Run code | Python, JavaScript, and TypeScript run on your device. C++, C#, Go, Java, and Rust ask permission to send your draft and example inputs to Wandbox. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
 | Save practice | This browser profile keeps drafts, example results, design notes, and checkpoints. | The local workspace keeps attempts, drawings, checkpoints, and reflections across restarts. |
 | Get a hint | Use the built-in prompts. You can copy a selected excerpt to your own ChatGPT or Claude chat. | Use curated hints, an installed Ollama model, or your Claude API account. |
 
 Passing a browser example confirms the result for that input. A desktop submission uses the question’s graded cases. See the [browser guide](docs/browser-practice.md), [desktop guide](apps/desktop/README.md), and [sandbox requirements](apps/desktop/README.md#enable-code-execution).
+
+See [what runs Interview Workbench](docs/runtime-stack.md) for the public site, desktop app, optional cloud services, and coaching experiments.
 
 ## How the desktop coach works
 
@@ -63,7 +69,7 @@ npm run install:electron
 npm run dev
 ```
 
-The packaged app includes Python and the interview server. Docker is optional for editing, hints, and design practice. To execute code on desktop, follow the [sandbox setup](apps/desktop/README.md#enable-code-execution). For source and package tests, see the [desktop build guide](apps/desktop/README.md#build-and-check).
+The packaged app includes Python and the interview server. Open a local Python question and click **Run tests**. To run other languages on desktop, follow the [sandbox setup](apps/desktop/README.md#enable-code-execution). For source and package tests, see the [desktop build guide](apps/desktop/README.md#build-and-check).
 
 ## Project guides
 
