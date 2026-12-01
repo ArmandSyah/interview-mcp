@@ -21,7 +21,14 @@ def execute(code: str) -> ExecutionResult:
             check=False,
         )
     except subprocess.TimeoutExpired:
-        raise RuntimeError("The bundled Python runner did not respond. Run tests again.") from None
+        raise RuntimeError(
+            "The Python runner did not respond. No score was saved. Run tests again."
+        ) from None
+    except OSError:
+        raise RuntimeError(
+            "Interview Workbench could not start the Python runner. "
+            "No score was saved. Close and reopen the app, then run tests again."
+        ) from None
     wall_ms = int((time.monotonic() - started) * 1000)
     if proc.returncode == 124:
         return ExecutionResult(
@@ -29,7 +36,8 @@ def execute(code: str) -> ExecutionResult:
         )
     if proc.returncode:
         raise RuntimeError(
-            "The bundled Python runner could not start. Reinstall Interview Workbench."
+            f"The Python runner stopped unexpectedly (exit code {proc.returncode}). "
+            "No score was saved. Run tests again."
         )
     stdout, stderr, status = json.loads(proc.stdout)
     return ExecutionResult(

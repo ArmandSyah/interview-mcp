@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 from collections.abc import Callable
+from unittest.mock import Mock
 
 import pytest
 from fastmcp.exceptions import ToolError
@@ -193,6 +196,42 @@ def test_unavailable_runner_aborts_without_recording_a_grade(
         ).all()
     attempt = repo.get_attempt(attempt_id)
     assert attempt is not None and attempt.completed_at is None
+
+
+@pytest.mark.parametrize("worker_code", [-6, 1])
+def test_offline_worker_exit_preserves_previous_grade(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch, worker_code: int
+) -> None:
+    # The worker can return a complete answer before the process fails on exit.
+    response = json.dumps(["__INTERVIEW_MCP_RESULT__\n[1, 2]\n", "", 0]).encode()
+    ok = subprocess.CompletedProcess(["worker"], 0, stdout=response)
+    interrupted = subprocess.CompletedProcess(["worker"], worker_code, stdout=response)
+    run = Mock(side_effect=[ok, ok, ok, interrupted])
+    monkeypatch.setattr(main.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(main.bundled_python.subprocess, "run", run)
+    code = "def pair_budget_match(p, b): return [1, 2]"
+
+    previous = main.run_tests(attempt_id, code)
+    assert (previous.tests_passed, previous.tests_total) == (1, 2)
+    with pytest.raises(RuntimeError) as failure:
+        main.submit_solution(attempt_id, code)
+    assert str(failure.value) == (
+        f"The Python runner stopped unexpectedly (exit code {worker_code}). "
+        "No score was saved. Run tests again."
+    )
+    with base.SessionLocal() as session:
+        events = session.scalars(select(Event).where(Event.attempt_id == attempt_id)).all()
+    assert [(event.kind, event.payload) for event in events] == [
+        ("test_run", {"tests_total": 2, "tests_passed": 1, "all_passed": False})
+    ]
+    attempt = repo.get_attempt(attempt_id)
+    assert attempt is not None and attempt.completed_at is None
+
+
+def test_offline_runner_cannot_launch(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main.bundled_python.subprocess, "run", Mock(side_effect=PermissionError()))
+    with pytest.raises(RuntimeError, match="could not start the Python runner"):
+        main.bundled_python.execute("print(1)")
 
 
 def test_timeout_surfaces_per_test(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
