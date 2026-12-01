@@ -65,17 +65,17 @@ These are acceptance targets. The build sizes and Chromium results above are the
 | Startup and run time | Across 20 launches, target a 95th percentile of five seconds to an editable draft. Target ten seconds for the first six-case desktop Python run and five seconds for a repeat. For the browser, target ten seconds for one cold example. Record OS, browser, power mode, and runtime version. |
 | Network and recovery | Require zero external app requests during a complete offline session. Require every saved fixture to survive a process restart and a failed asset update. |
 
-The desktop judge and offline mode must pass the same acceptance checks. These checks also cover the installed Windows failure reported for **Alert Leaderboard**. The fixture has six Python cases. [Question and full cases](../problems/catalog/0008-alert-leaderboard.json)
+The desktop judge and offline mode must pass the same acceptance checks. Use question ID `0008-alert-leaderboard` and its six Python cases. The reported Windows build calls this question **Alert Leaderboard**. The updated catalog calls it **Top Alerts by Score**. [Question and full cases](../problems/catalog/0008-alert-leaderboard.json) · [Catalog update](https://github.com/ArmandSyah/interview-mcp/pull/64)
 
 | Desktop check | Method and required result |
 | --- | --- |
-| First Windows x64 launch | Copy the installer to a clean disposable Windows machine. Disable networking before installation. Start without Docker, Python on the host, a model, or an account. Open **Alert Leaderboard** directly. |
+| First Windows x64 launch | Copy the installer to a clean disposable Windows machine. Disable networking before installation. Start without Docker, Python on the host, a model, or an account. Open question ID `0008-alert-leaderboard`. |
 | Full tests and submission | Run a deliberately wrong constant result. At least one of six cases must fail. Run a verified correct fixture. All six must pass. Submit, close the app, and reopen while disconnected. Verify the saved draft and recorded completion. |
-| Service unavailable | Use a disposable installation with the judge package missing. Show a service error and preserve grades. Repeat with an unavailable optional Piston service. |
+| Service unavailable | Use a disposable installation with the judge package missing. Show a service error and preserve grades. Repeat with an unavailable optional Piston service. [Piston recovery test](https://github.com/ArmandSyah/interview-mcp/pull/66) |
 | Execution boundary | Use synthetic fixtures only. Check that candidate code cannot read a host-only marker file or contact a loopback test listener. Check time and output limits. Cancel, then run the correct fixture again. |
 | MacBook Neo | Repeat the six-case run and restart on a physical 8 GB Apple silicon Neo. Measure size, cold and repeat times, and peak process-tree memory. Record each platform result separately. |
 
-MacBook Neo performance and the clean Windows installer tests still require release evidence. A Linux browser test cannot establish either result.
+The packaged Python judge still needs clean Windows installer tests and physical MacBook Neo measurements. The proposed website download still needs a successful offline reopening test.
 
 1. With no network, open the site in a clean profile. Verify that the first visit requires a connection.
 2. Connect, download the site, and close all tabs. Disconnect and reopen direct links in Safari and Chromium.
