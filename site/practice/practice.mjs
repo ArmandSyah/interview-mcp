@@ -12,6 +12,7 @@ import {
   displayText,
   escapeHTML as esc,
 } from "./state.mjs?catalog=2";
+import { attachSyntaxColors } from "./syntax-editor.mjs";
 import { runSamples, runnerCapability } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
@@ -20,6 +21,7 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
+let detachSyntax;
 let catalog = [],
   active,
   language,
@@ -123,12 +125,13 @@ function practiceView() {
   )
     .map(([id, [label]]) => option(id, label, language))
     .join("")}</select></label></div>
-  <label class="sr" for="editor">Solution code</label><textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+  <label class="sr" for="editor">Solution code</label><div class="code-surface"><textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><pre class="syntax-layer" aria-hidden="true"></pre></div>
   <div class="editor-foot"><span id="storage" class="storage"></span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button></div></div></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
   const editor = main.querySelector("#editor");
   editor.value = draft.code;
+  detachSyntax = attachSyntaxColors(editor, language);
   main.querySelector("#storage").textContent = currentStorageMessage();
   editor.oninput = () => {
     if (draft.code === editor.value) return;
@@ -385,6 +388,8 @@ const briefs = new Map();
 let navigation = 0;
 async function navigate() {
   const version = ++navigation;
+  detachSyntax?.();
+  detachSyntax = undefined;
   stopCoach();
   request?.abort();
   request = null;

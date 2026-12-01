@@ -14,7 +14,15 @@ await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig))
 await cp(new URL("./src/hosted-coach.js", import.meta.url), join(output, "hosted-coach.js"));
 await build({entryPoints:[fileURLToPath(new URL("./src/hosted-session.js", import.meta.url))],
   outfile:join(output,"hosted-session.js"), platform:"browser", format:"esm", bundle:true, minify:true, target:"es2022"});
+await build({
+  entryPoints: [join(source, "syntax-worker.mjs")],
+  outfile: join(output, "syntax-worker.js"),
+  platform: "browser", bundle: true, minify: true, target: "es2022",
+});
+await cp(new URL("LICENSE", import.meta.resolve("highlight.js/package.json")),
+  join(output, "highlight-LICENSE.txt"));
 for (const file of [
+  "syntax-editor.mjs",
   "index.html",
   "practice.css",
   "practice.mjs",
