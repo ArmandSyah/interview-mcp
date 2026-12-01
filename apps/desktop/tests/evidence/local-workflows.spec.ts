@@ -142,10 +142,14 @@ test('design components, notes, timer, checkpoint, and review', async () => {
             page.getByRole('button', { name: /Design a URL Shortener/ }).first(),
           ).toBeVisible();
         });
-        await step('Open a system design question', 'The editable whiteboard is visible.', async () => {
-          await demoClick(page.getByRole('button', { name: /Design a URL Shortener/ }).first());
-          await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
-        });
+        await step(
+          'Open a system design question',
+          'The editable whiteboard is visible.',
+          async () => {
+            await demoClick(page.getByRole('button', { name: /Design a URL Shortener/ }).first());
+            await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
+          },
+        );
         for (const component of ['Client', 'Service', 'Database']) {
           await step(
             `Add a ${component.toLowerCase()}`,

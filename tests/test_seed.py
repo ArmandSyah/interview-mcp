@@ -21,7 +21,7 @@ def test_load_problem_files_recurses_into_examples(
                 "id": "0001-example",
                 "title": "Example",
                 "difficulty": "easy",
-                "description_md": "Example description.",
+                "description_md": "Compare the mentor’s score.",
                 "canonical_solution_md": "Example solution.",
                 "tags": ["array"],
                 "pattern_tags": ["scan"],
@@ -35,13 +35,16 @@ def test_load_problem_files_recurses_into_examples(
                 "suboptimal_solutions": [],
                 "pattern_spec": "private/content-factory/path.md",
             },
+            ensure_ascii=False,
         ),
+        encoding="utf-8",
     )
     monkeypatch.setattr(seed, "PROBLEMS_DIR", tmp_path)
 
     loaded = seed.load_problem_files()
 
     assert [problem["id"] for problem in loaded] == ["0001-example"]
+    assert loaded[0]["description_md"] == "Compare the mentor’s score."
     assert "pattern_spec" not in loaded[0]
 
 
