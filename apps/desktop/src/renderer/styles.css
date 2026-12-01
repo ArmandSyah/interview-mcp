@@ -522,7 +522,8 @@ svg {
   padding: 0;
 }
 .difficulty-filters {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   margin: 0 13px 15px;
 }
@@ -532,13 +533,24 @@ svg {
   border: 1px solid var(--outline);
   background: transparent;
   border-radius: 4px;
-  padding: 5px 9px;
+  padding: 5px 1px;
   color: var(--text);
 }
 .difficulty-filters button.active {
   background: var(--selection);
   color: var(--link);
   border-color: var(--link);
+}
+.reset-filters {
+  align-self: flex-start;
+  margin: -7px 13px 8px;
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  color: #c9b8e2;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .problem-list {
   overflow: auto;

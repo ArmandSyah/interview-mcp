@@ -82,6 +82,7 @@ function Workbench() {
   const loadPending = useRef(false);
   const loadVersion = useRef(0);
   const [catalogOpen, setCatalogOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState('all');
   const [showQuestion, setShowQuestion] = useState(true);
@@ -471,11 +472,15 @@ function Workbench() {
     : localEngine
       ? 'The app could not start the built-in interview server.'
       : 'The remote practice server is unavailable.';
+  const filtersApplied = Boolean(query) || difficulty !== 'all';
   const filtered = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
       matchesQuestionSearch(problem, query),
   );
+  const problemCount = filtersApplied
+    ? `${filtered.length} of ${snapshot.problems.length}`
+    : snapshot.problems.length;
   const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
@@ -616,8 +621,8 @@ function Workbench() {
           )}
           <div className="section-heading">
             <span>{sidebar === 'problems' ? 'PROBLEM EXPLORER' : 'YOUR WORKSPACE'}</span>
-            <span className="count">
-              {sidebar === 'problems' ? snapshot.problems.length : snapshot.sessions.length}
+            <span className="count" role="status" aria-atomic="true">
+              {sidebar === 'problems' ? problemCount : snapshot.sessions.length}
             </span>
           </div>
           {sidebar === 'problems' ? (
@@ -625,6 +630,7 @@ function Workbench() {
               <label className="search-field">
                 <Search size={14} />
                 <input
+                  ref={searchInput}
                   aria-label="Search problems"
                   placeholder="Search problems or patterns"
                   value={query}
@@ -643,6 +649,18 @@ function Workbench() {
                   </button>
                 ))}
               </div>
+              {filtersApplied && (
+                <button
+                  className="reset-filters"
+                  onClick={() => {
+                    setQuery('');
+                    setDifficulty('all');
+                    searchInput.current?.focus();
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
               <div className="problem-list">
                 {filtered.map((problem) => {
                   const attempts = snapshot.sessions.filter(
@@ -673,7 +691,11 @@ function Workbench() {
                 })}
                 {!filtered.length && (
                   <p className="empty-small">
-                    {connected ? 'No matching problems.' : engineMessage}
+                    {connected
+                      ? snapshot.problems.length
+                        ? 'No matching problems.'
+                        : 'No problems in this catalog.'
+                      : engineMessage}
                   </p>
                 )}
               </div>
@@ -876,7 +898,11 @@ function Workbench() {
                   </button>
                 </>
               ) : connected ? (
-                <p>Change your search or difficulty filter to find a problem.</p>
+                <p>
+                  {snapshot.problems.length
+                    ? 'Use Clear filters in the explorer to see all problems.'
+                    : 'The connected catalog has no problems.'}
+                </p>
               ) : (
                 <>
                   <p role="status">{engineMessage}</p>
