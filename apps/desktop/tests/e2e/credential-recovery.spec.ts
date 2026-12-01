@@ -15,6 +15,12 @@ const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
 const { safeStorage } = require('electron');
+const nativeConsoleError = console.error;
+console.error = function(...args) {
+  if (args[0] instanceof Error) fs.appendFileSync('/tmp/iw-fixture-early-main-errors.log', JSON.stringify({pid: process.pid, name: args[0].name, message: args[0].message, stack: args[0].stack}) + '\\n');
+  return nativeConsoleError.apply(this, args);
+};
+
 safeStorage.isEncryptionAvailable = () => true;
 safeStorage.getSelectedStorageBackend = () => 'gnome_libsecret';
 safeStorage.encryptString = value => Buffer.from('fixture-vault:' + value);
