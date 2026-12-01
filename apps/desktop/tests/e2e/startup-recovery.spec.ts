@@ -55,7 +55,8 @@ for (const [action, failedLoads] of [
     await store.persist();
     const saved = await readFile(join(data, 'workspace.json'), 'utf8');
     const automatic = action.endsWith('automatic retry');
-    const nativeClose = action === 'close' || action === 'window-close';
+    const nativeClose =
+      process.platform === 'win32' && (action === 'close' || action === 'window-close');
     const closePath = join(directory, 'close-request.json');
     const entry = join(directory, 'entry.cjs');
     const lifecyclePath = join(directory, 'startup-lifecycle.jsonl');
@@ -129,13 +130,12 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
 `,
     );
     if (nativeClose) {
-      // A Node inspector can hold Electron open after quit. Observe the native process directly.
+      // On Windows the Node inspector can hold Electron open after quit.
       const executable: string = createRequire(import.meta.url)('electron');
-      await promisify(execFile)(
-        executable,
-        [...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []), entry],
-        { env: desktopEnvironment(data, ''), timeout: 20_000 },
-      );
+      await promisify(execFile)(executable, [entry], {
+        env: desktopEnvironment(data, ''),
+        timeout: 20_000,
+      });
       const exitedAt = Date.now();
       const request = JSON.parse(await readFile(closePath, 'utf8'));
       expect(request).toMatchObject({
@@ -203,6 +203,14 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.settings.model).toBe('saved-model-choice');
         await app.close();
+      } else {
+        const exited = app.waitForEvent('close', { timeout: 5000 });
+        await app.evaluate(({ BrowserWindow }, action) => {
+          if (action === 'window-close') BrowserWindow.getAllWindows()[0].close();
+          else (globalThis as FixtureHost).startupFixture.respond!(1);
+        }, action);
+        await exited;
+        expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
       }
     } catch (error) {
       // Capture before forced cleanup. The lifecycle file survives a closed inspector.
