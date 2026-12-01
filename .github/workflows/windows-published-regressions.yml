@@ -1,0 +1,54 @@
+name: Published Windows regression checks
+on:
+  push:
+    branches: [verify/published-windows-regressions]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 07fb0e35d99f58357a4ca8d0fed3420cfa975b3c
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install the matching Playwright tests
+        working-directory: apps/desktop
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Download, verify, and install the public preview
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'Workbench.zip'
+          $release = 'https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-windows-preview.07fb0e3'
+          Invoke-WebRequest "$release/interview-workbench-windows-x64-07fb0e3.zip" -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne '626fb9ecd5c1cfbe50ed81c2a5e929677a1d7f1aa6bb1a5281c58c9ea0e15041') { throw 'Public ZIP checksum mismatch' }
+          $extracted = Join-Path $env:RUNNER_TEMP 'public-preview'
+          Expand-Archive $zip $extracted
+          $setup = @(Get-ChildItem $extracted -File -Filter '*.exe')
+          if ($setup.Count -ne 1) { throw 'Expected one installer' }
+          if ((Get-FileHash $setup[0].FullName).Hash -ne '5e355371dc6eb53f3104b0a90c5fad665c850f58f93d9948535ac2d8dbe369d1') { throw 'Installer checksum mismatch' }
+          $install = Join-Path $env:RUNNER_TEMP 'Published Interview Workbench'
+          $process = Start-Process -FilePath $setup[0].FullName -ArgumentList "/S /currentuser /D=$install" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
+          $app = Join-Path $install 'Interview Workbench.exe'
+          if (!(Test-Path $app)) { throw 'Installed executable missing' }
+          "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> $env:GITHUB_ENV
+      - name: Repeat the four tests that failed on 636b388 and bd49891
+        working-directory: apps/desktop
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: original-windows-results.json
+        run: npx playwright test tests/e2e/ai-review.spec.ts tests/e2e/design-library.spec.ts --grep "coding AI review captures one draft|Personal Library retains a saved component|a failed library save blocks navigation|native close waits for the latest library edit" --retries=0 --repeat-each=3 --workers=1 --reporter=list,json
+      - name: Preserve individual results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-windows-results
+          path: apps/desktop/original-windows-results.json
+          if-no-files-found: error
