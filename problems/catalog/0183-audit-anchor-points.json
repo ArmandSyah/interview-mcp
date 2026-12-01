@@ -192,6 +192,11 @@
       "input": "windows=[[1, 4], [2, 6], [5, 7]]",
       "output": "2",
       "explanation": "Time 4 belongs to the first two windows. Time 7 belongs to the last window."
+    },
+    {
+      "input": "windows=[[5, 5], [5, 5]]",
+      "output": "1",
+      "explanation": "Both intervals contain only time 5. Choosing that instant covers both."
     }
   ],
   "pattern_tags": [
@@ -213,5 +218,5 @@
       "description": "Searches many combinations even though a local endpoint choice has a greedy proof."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` contains every integer time from its start through its end, inclusive. Choose at least one time in each window. One time can cover several windows. Return the fewest distinct times that cover every window. If there are no windows, return 0."
+  "description_md": "A window `[start, end]` in `windows` includes both endpoints. You may choose any integer time between them, including the endpoints.\n\nChoose at least one time in each window. One time can cover several windows.\n\nReturn the fewest distinct times that cover every window. If there are no windows, return 0."
 }

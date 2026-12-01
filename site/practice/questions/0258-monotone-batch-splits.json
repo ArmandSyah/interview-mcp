@@ -10,7 +10,7 @@
     "balanced-partition",
     "carried-bound"
   ],
-  "description": "Each value in `loads` is a positive batch size. You may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits.",
+  "description": "Read `loads` in order. Each entry is the positive size of one batch.\n\nYou may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits.",
   "constraints": [
     "1 <= len(loads) <= 100000",
     "1 <= loads[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "loads=[5, 4, 3]",
       "output": "3",
       "explanation": "Replace 5 with [1, 2, 2] at a cost of two splits. Replace 4 with [2, 2] at a cost of one. The resulting sizes never decrease."
+    },
+    {
+      "input": "loads=[10, 1]",
+      "output": "9",
+      "explanation": "The final piece has size 1. The 10 must become ten pieces of size 1, which takes nine splits."
     }
   ],
   "entrypoint": "min_monotone_splits",
@@ -52,28 +57,37 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          10,
+          1
+        ]
+      ],
+      "expected": 9
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_monotone_splits(std::vector<long long>{5, 4, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_monotone_splits(std::vector<long long>{5, 4, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_monotone_splits(std::vector<long long>{10, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_monotone_splits([]int{5, 4, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_monotone_splits([]int{5, 4, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_monotone_splits([]int{10, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_monotone_splits(new long[]{5L, 4L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_monotone_splits(new long[]{5L, 4L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_monotone_splits(new long[]{10L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_monotone_splits(new long[]{5L, 4L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_monotone_splits(new long[]{5L, 4L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_monotone_splits(new long[]{10L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_monotone_splits(vec![5, 4, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_monotone_splits(vec![5, 4, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_monotone_splits(vec![10, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

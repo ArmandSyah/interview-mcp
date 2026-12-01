@@ -10,7 +10,7 @@
     "disjoint-set-union",
     "threshold-connectivity"
   ],
-  "description": "Services have IDs from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`. Return one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`.",
+  "description": "Check routes through `n` services, numbered from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`.\n\nReturn one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`.",
   "constraints": [
     "1 <= n <= 100000",
     "0 <= len(links) <= 100000",
@@ -25,6 +25,11 @@
       "input": "n=5, links=[[0,1,7],[1,2,5],[2,3,8],[3,4,3],[0,4,2]], queries=[[0,2,5],[0,3,6],[0,4,3],[1,1,10]]",
       "output": "[True, False, True, True]",
       "explanation": "At threshold 5, services 0 and 2 connect through 1. At threshold 6, the 1-2 link is unavailable, so 0 cannot reach 3. At threshold 3, the chain to 4 is available. A service reaches itself."
+    },
+    {
+      "input": "n=4, links=[[0, 1, 4], [1, 2, 4], [2, 3, 4]], queries=[[0, 3, 4], [0, 3, 5]]",
+      "output": "[true, false]",
+      "explanation": "Every link has reliability 4. The route meets a threshold of 4, but it cannot meet 5."
     }
   ],
   "entrypoint": "threshold_reachable",
@@ -113,28 +118,66 @@
         true,
         true
       ]
+    },
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            1,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            3,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        false
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = threshold_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 2, 5}, std::vector<long long>{2, 3, 8}, std::vector<long long>{3, 4, 3}, std::vector<long long>{0, 4, 2}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2, 5}, std::vector<long long>{0, 3, 6}, std::vector<long long>{0, 4, 3}, std::vector<long long>{1, 1, 10}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = threshold_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 7}, std::vector<long long>{1, 2, 5}, std::vector<long long>{2, 3, 8}, std::vector<long long>{3, 4, 3}, std::vector<long long>{0, 4, 2}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2, 5}, std::vector<long long>{0, 3, 6}, std::vector<long long>{0, 4, 3}, std::vector<long long>{1, 1, 10}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = threshold_reachable(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 4}, std::vector<long long>{1, 2, 4}, std::vector<long long>{2, 3, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 3, 4}, std::vector<long long>{0, 3, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := threshold_reachable(5, [][]int{[]int{0, 1, 7}, []int{1, 2, 5}, []int{2, 3, 8}, []int{3, 4, 3}, []int{0, 4, 2}}, [][]int{[]int{0, 2, 5}, []int{0, 3, 6}, []int{0, 4, 3}, []int{1, 1, 10}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := threshold_reachable(5, [][]int{[]int{0, 1, 7}, []int{1, 2, 5}, []int{2, 3, 8}, []int{3, 4, 3}, []int{0, 4, 2}}, [][]int{[]int{0, 2, 5}, []int{0, 3, 6}, []int{0, 4, 3}, []int{1, 1, 10}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := threshold_reachable(4, [][]int{[]int{0, 1, 4}, []int{1, 2, 4}, []int{2, 3, 4}}, [][]int{[]int{0, 3, 4}, []int{0, 3, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.threshold_reachable(4L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 4L}, new long[]{2L, 3L, 4L}}, new long[][]{new long[]{0L, 3L, 4L}, new long[]{0L, 3L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.threshold_reachable(5L, new long[][]{new long[]{0L, 1L, 7L}, new long[]{1L, 2L, 5L}, new long[]{2L, 3L, 8L}, new long[]{3L, 4L, 3L}, new long[]{0L, 4L, 2L}}, new long[][]{new long[]{0L, 2L, 5L}, new long[]{0L, 3L, 6L}, new long[]{0L, 4L, 3L}, new long[]{1L, 1L, 10L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.threshold_reachable(4L, new long[][]{new long[]{0L, 1L, 4L}, new long[]{1L, 2L, 4L}, new long[]{2L, 3L, 4L}}, new long[][]{new long[]{0L, 3L, 4L}, new long[]{0L, 3L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = threshold_reachable(5, vec![vec![0, 1, 7], vec![1, 2, 5], vec![2, 3, 8], vec![3, 4, 3], vec![0, 4, 2]], vec![vec![0, 2, 5], vec![0, 3, 6], vec![0, 4, 3], vec![1, 1, 10]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn main() {\n    { let result = threshold_reachable(5, vec![vec![0, 1, 7], vec![1, 2, 5], vec![2, 3, 8], vec![3, 4, 3], vec![0, 4, 2]], vec![vec![0, 2, 5], vec![0, 3, 6], vec![0, 4, 3], vec![1, 1, 10]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n    { let result = threshold_reachable(4, vec![vec![0, 1, 4], vec![1, 2, 4], vec![2, 3, 4]], vec![vec![0, 3, 4], vec![0, 3, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [

@@ -10,7 +10,7 @@
     "shortest-window",
     "bitwise-or"
   ],
-  "description": "Each integer in `masks` gives the features present at one event, using one bit per feature. Choose consecutive events. Every bit set in `required` must occur in at least one chosen event mask. Return the fewest events in a qualifying run. If `required` is zero, return 0 for the empty run. If no run qualifies, return -1.",
+  "description": "Each event has an integer mask in `masks`. A set bit means the event has the corresponding feature. Choose consecutive events. Every bit set in `required` must occur in at least one chosen event mask.\n\nReturn the fewest events in a qualifying run. If `required` is zero, return 0 for the empty run. If no run qualifies, return -1.",
   "constraints": [
     "0 <= len(masks) <= 100000",
     "0 <= masks[i] < 2^20",
@@ -22,6 +22,11 @@
       "input": "masks=[0, 1, 0, 2, 0, 4], required=6",
       "output": "3",
       "explanation": "The run [2, 0, 4] includes the bits worth 2 and 4. Together they cover the mask 6."
+    },
+    {
+      "input": "masks=[0, 0], required=0",
+      "output": "0",
+      "explanation": "There are no required features. An empty run already contains all of them."
     }
   ],
   "entrypoint": "shortest_feature_quorum_segment",
@@ -60,28 +65,38 @@
         6
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_feature_quorum_segment(std::vector<long long>{0, 1, 0, 2, 0, 4}, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_feature_quorum_segment(std::vector<long long>{0, 1, 0, 2, 0, 4}, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_feature_quorum_segment(std::vector<long long>{0, 0}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := shortest_feature_quorum_segment([]int{0, 1, 0, 2, 0, 4}, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := shortest_feature_quorum_segment([]int{0, 1, 0, 2, 0, 4}, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_feature_quorum_segment([]int{0, 0}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_feature_quorum_segment(new long[]{0L, 0L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_feature_quorum_segment(new long[]{0L, 0L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = shortest_feature_quorum_segment(vec![0, 1, 0, 2, 0, 4], 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = shortest_feature_quorum_segment(vec![0, 1, 0, 2, 0, 4], 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_feature_quorum_segment(vec![0, 0], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -176,6 +176,11 @@
       "input": "scores=[5,-4,2,10], min_hop=1, max_hop=2",
       "output": "17",
       "explanation": "Visit indices 0, 2, and 3 for a total of 5+2+10."
+    },
+    {
+      "input": "scores=[1, 2, 3, 4], min_hop=2, max_hop=2",
+      "output": "null",
+      "explanation": "From index 0, jumps of exactly two can reach index 2 but cannot reach the final index 3."
     }
   ],
   "pattern_tags": [
@@ -197,5 +202,5 @@
       "description": "Evaluates the recurrence directly without reusing the maximum of overlapping predecessor windows."
     }
   ],
-  "description_md": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index. Each hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last. Return the largest possible total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once."
+  "description_md": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index.\n\nEach hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last.\n\nReturn the largest total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once."
 }

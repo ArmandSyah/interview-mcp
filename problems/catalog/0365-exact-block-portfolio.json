@@ -147,6 +147,11 @@
       "input": "values=[5, -1, 4, 2, -2, 3], block_length=2, block_count=2",
       "output": "10",
       "explanation": "Choose indices 0–1 and 2–3. These blocks touch without sharing any entry. Their sums are 4 and 6, for a total of 10."
+    },
+    {
+      "input": "values=[-5, -2, -3], block_length=1, block_count=2",
+      "output": "-5",
+      "explanation": "Exactly two blocks of length one are required. Choose −2 and −3, even though their sum is negative."
     }
   ],
   "pattern_tags": [
@@ -174,5 +179,5 @@
       "description": "Use a three-dimensional table that separately records block endpoints, which stores information the transition does not need."
     }
   ],
-  "description_md": "Each entry in `values` contributes its signed value when selected. Choose exactly `block_count` blocks, each with exactly `block_length` consecutive entries. Blocks may touch. Each entry can belong to at most one block. Return the largest sum of all selected entries. Choose the required number of blocks even when the best sum is negative."
+  "description_md": "When you choose an entry from `values`, add its value to the sum with its original sign.\n\nChoose exactly `block_count` blocks, each with exactly `block_length` consecutive entries. Blocks may touch. Each entry can belong to at most one block.\n\nReturn the largest sum of all selected entries. Choose the required number of blocks even when the best sum is negative."
 }

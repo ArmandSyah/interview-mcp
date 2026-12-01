@@ -112,6 +112,11 @@
       "input": "backlogs=[10, 20, 7], passes=3",
       "output": "17",
       "explanation": "Halving 20, then the two buckets of size 10, leaves 7+5+5=17 items."
+    },
+    {
+      "input": "backlogs=[1, 1], passes=100",
+      "output": "2",
+      "explanation": "Halving a backlog of 1 and rounding up leaves 1. Even 100 operations cannot reduce the total below 2."
     }
   ],
   "pattern_tags": [
@@ -133,5 +138,5 @@
       "description": "Finds the largest bucket by scanning all buckets before every cleanup pass."
     }
   ],
-  "description_md": "Each entry in `backlogs` gives the number of items in one bucket. A cleanup pass chooses one bucket and halves its item count, rounding up to the next integer when necessary. You can choose the same bucket again. Return the smallest total number of remaining items after at most `passes` passes. With no buckets, return 0. With no passes, return the starting total."
+  "description_md": "The buckets start with the item counts in `backlogs`, one count per bucket. A cleanup pass chooses one bucket and halves its item count, rounding up to the next integer when necessary. You can choose the same bucket again.\n\nReturn the smallest total number of remaining items after at most `passes` passes. With no buckets, return 0. With no passes, return the starting total."
 }

@@ -247,6 +247,11 @@
       "input": "intervals=[[1,5],[2,6],[4,7]], max_overlap=2",
       "output": "1",
       "explanation": "All three intervals contain 4. Remove any one interval, and at most two intervals cover each coordinate."
+    },
+    {
+      "input": "intervals=[[0, 2], [0, 2], [0, 2], [0, 2]], max_overlap=2",
+      "output": "2",
+      "explanation": "Four identical intervals are active together. Remove two to leave at most two active ones."
     }
   ],
   "pattern_tags": [
@@ -268,5 +273,5 @@
       "description": "Enumerates choices even though a local latest-end exchange rule is globally safe."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` covers coordinates from `start` up to but excluding `end`. Remove whole intervals until at most `max_overlap` remaining intervals cover any coordinate. Intervals that only touch do not overlap. Return the fewest removals required, or `0` if the intervals already meet the limit."
+  "description_md": "The ranges in `intervals` use the form `[start, end]`. A range includes `start` and stops just before `end`. Remove whole intervals until at most `max_overlap` remaining intervals cover any coordinate. Intervals that only touch do not overlap.\n\nReturn the fewest removals required, or `0` if the intervals already meet the limit."
 }

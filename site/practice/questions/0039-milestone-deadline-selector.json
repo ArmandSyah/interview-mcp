@@ -10,7 +10,7 @@
     "max-heap-replacement",
     "greedy-selection"
   ],
-  "description": "Each entry `[duration, deadline]` in `milestones` describes one independent milestone. Start at time 0 and work on one milestone at a time. Each takes `duration` whole days and must finish by time `deadline`, inclusive. You may skip milestones or change their order. Return the largest number you can finish on time. If none can finish on time, return 0.",
+  "description": "Each milestone can run independently. Its entry in `milestones` gives its duration first and its deadline second. Start at time 0 and work on one milestone at a time.\n\nEach takes `duration` whole days and must finish by time `deadline`, inclusive. You may skip milestones or change their order.\n\nReturn the largest number you can finish on time. If none can finish on time, return 0.",
   "constraints": [
     "0 <= len(milestones) <= 100000",
     "Each milestone is a two-item list [duration, deadline].",
@@ -23,6 +23,11 @@
       "input": "milestones=[[5,5],[4,6],[2,6]]",
       "output": "2",
       "explanation": "Choosing the milestones with durations 4 and 2 finishes exactly by day 6, while doing all three is impossible."
+    },
+    {
+      "input": "milestones=[[3, 2]]",
+      "output": "0",
+      "explanation": "The milestone needs three units of time, but its deadline is 2. It cannot finish on time."
     }
   ],
   "entrypoint": "max_on_time_milestones",
@@ -62,28 +67,39 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            2
+          ]
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_on_time_milestones(std::vector<std::vector<long long>>{std::vector<long long>{5, 5}, std::vector<long long>{4, 6}, std::vector<long long>{2, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_on_time_milestones(std::vector<std::vector<long long>>{std::vector<long long>{5, 5}, std::vector<long long>{4, 6}, std::vector<long long>{2, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_on_time_milestones(std::vector<std::vector<long long>>{std::vector<long long>{3, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_on_time_milestones([][]int{[]int{5, 5}, []int{4, 6}, []int{2, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_on_time_milestones([][]int{[]int{5, 5}, []int{4, 6}, []int{2, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_on_time_milestones([][]int{[]int{3, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_on_time_milestones(new long[][]{new long[]{5L, 5L}, new long[]{4L, 6L}, new long[]{2L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_on_time_milestones(new long[][]{new long[]{5L, 5L}, new long[]{4L, 6L}, new long[]{2L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_on_time_milestones(new long[][]{new long[]{3L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_on_time_milestones(new long[][]{new long[]{5L, 5L}, new long[]{4L, 6L}, new long[]{2L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_on_time_milestones(new long[][]{new long[]{5L, 5L}, new long[]{4L, 6L}, new long[]{2L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_on_time_milestones(new long[][]{new long[]{3L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_on_time_milestones(vec![vec![5, 5], vec![4, 6], vec![2, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_on_time_milestones(vec![vec![5, 5], vec![4, 6], vec![2, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_on_time_milestones(vec![vec![3, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

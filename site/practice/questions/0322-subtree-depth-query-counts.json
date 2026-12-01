@@ -10,7 +10,7 @@
     "offline-indexing",
     "depth-buckets"
   ],
-  "description": "Node 0 is the root and has `parents[0] == -1`. For every other node `i`, `parents[i]` gives its parent. Each pair `[node, depth_offset]` in `queries` asks how many nodes lie exactly `depth_offset` child links below `node`. Return the counts in query order. Offset zero counts the queried node itself. An offset beyond every descendant gives zero.",
+  "description": "The tree starts at node 0. Its parent entry, `parents[0]`, is `-1`. For every other node `i`, `parents[i]` gives its parent. Each pair `[node, depth_offset]` in `queries` asks how many nodes lie exactly `depth_offset` child links below `node`.\n\nReturn the counts in query order. Offset zero counts the queried node itself. An offset beyond every descendant gives zero.",
   "constraints": [
     "1 <= len(parents) <= 200000",
     "parents[0] == -1 and, for every i > 0, 0 <= parents[i] < i",
@@ -22,6 +22,16 @@
       "input": "parents=[-1,0,0,1,1,2,2], queries=[[0,0],[0,1],[0,2],[1,1],[2,2],[6,0]]",
       "output": "[1,2,4,2,0,1]",
       "explanation": "The root has two children and four grandchildren. Node 1 has two descendants exactly one edge below it."
+    },
+    {
+      "input": "parents=[-1], queries=[[0, 0], [0, 1]]",
+      "output": "[1, 0]",
+      "explanation": "The root is at distance zero from itself. It has no node one level below it."
+    },
+    {
+      "input": "parents=[-1, 0, 0, 0], queries=[[0, 1], [1, 0], [1, 1]]",
+      "output": "[3, 1, 0]",
+      "explanation": "The root has three children one level below it. Node 1 counts itself at distance zero and has no children."
     }
   ],
   "entrypoint": "subtree_depth_query_counts",
@@ -93,28 +103,78 @@
         0,
         1
       ]
+    },
+    {
+      "input": [
+        [
+          -1
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        1,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = subtree_depth_query_counts(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{6, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = subtree_depth_query_counts(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{6, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = subtree_depth_query_counts(std::vector<long long>{-1}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = subtree_depth_query_counts(std::vector<long long>{-1, 0, 0, 0}, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}, std::vector<long long>{1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := subtree_depth_query_counts([]int{-1, 0, 0, 1, 1, 2, 2}, [][]int{[]int{0, 0}, []int{0, 1}, []int{0, 2}, []int{1, 1}, []int{2, 2}, []int{6, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := subtree_depth_query_counts([]int{-1, 0, 0, 1, 1, 2, 2}, [][]int{[]int{0, 0}, []int{0, 1}, []int{0, 2}, []int{1, 1}, []int{2, 2}, []int{6, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := subtree_depth_query_counts([]int{-1}, [][]int{[]int{0, 0}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := subtree_depth_query_counts([]int{-1, 0, 0, 0}, [][]int{[]int{0, 1}, []int{1, 0}, []int{1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{6L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{6L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.subtree_depth_query_counts(new long[]{-1L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 0L}, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{1L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{6L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{6L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.subtree_depth_query_counts(new long[]{-1L}, new long[][]{new long[]{0L, 0L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.subtree_depth_query_counts(new long[]{-1L, 0L, 0L, 0L}, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}, new long[]{1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = subtree_depth_query_counts(vec![-1, 0, 0, 1, 1, 2, 2], vec![vec![0, 0], vec![0, 1], vec![0, 2], vec![1, 1], vec![2, 2], vec![6, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = subtree_depth_query_counts(vec![-1, 0, 0, 1, 1, 2, 2], vec![vec![0, 0], vec![0, 1], vec![0, 2], vec![1, 1], vec![2, 2], vec![6, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = subtree_depth_query_counts(vec![-1], vec![vec![0, 0], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = subtree_depth_query_counts(vec![-1, 0, 0, 0], vec![vec![0, 1], vec![1, 0], vec![1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

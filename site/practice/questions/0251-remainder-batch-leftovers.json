@@ -10,7 +10,7 @@
     "complement-buckets",
     "frequency-map"
   ],
-  "description": "Each entry in `sizes` is the signed size of one record. Two different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`.",
+  "description": "Read one signed size per record from `sizes`. Keep the sign when you add two sizes.\n\nTwo different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`.",
   "constraints": [
     "0 <= len(sizes) <= 100000",
     "1 <= cycle <= 100000",
@@ -22,6 +22,11 @@
       "input": "sizes=[2, 4, 6, 1, 5], cycle=3",
       "output": "1",
       "explanation": "Pair 2 with 4 and 1 with 5. Both sums are divisible by 3. The record of size 6 remains."
+    },
+    {
+      "input": "sizes=[-1, 1, 2, 4], cycle=3",
+      "output": "0",
+      "explanation": "Pair −1 with 1 and 2 with 4. Their sums of zero and six are both divisible by 3."
     }
   ],
   "entrypoint": "min_remainder_batch_leftovers",
@@ -59,28 +64,40 @@
         3
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          -1,
+          1,
+          2,
+          4
+        ],
+        3
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_remainder_batch_leftovers(std::vector<long long>{2, 4, 6, 1, 5}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_remainder_batch_leftovers(std::vector<long long>{2, 4, 6, 1, 5}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_remainder_batch_leftovers(std::vector<long long>{-1, 1, 2, 4}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_remainder_batch_leftovers([]int{2, 4, 6, 1, 5}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_remainder_batch_leftovers([]int{2, 4, 6, 1, 5}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_remainder_batch_leftovers([]int{-1, 1, 2, 4}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_remainder_batch_leftovers(new long[]{-1L, 1L, 2L, 4L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_remainder_batch_leftovers(new long[]{2L, 4L, 6L, 1L, 5L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_remainder_batch_leftovers(new long[]{-1L, 1L, 2L, 4L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_remainder_batch_leftovers(vec![2, 4, 6, 1, 5], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_remainder_batch_leftovers(vec![2, 4, 6, 1, 5], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_remainder_batch_leftovers(vec![-1, 1, 2, 4], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

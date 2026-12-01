@@ -10,7 +10,7 @@
     "longest-subtree-first",
     "parallel-scheduling"
   ],
-  "description": "The list `parent` describes a tree rooted at node 0. The root has parent -1. Each other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round. Return the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0.",
+  "description": "`parent` describes a tree rooted at node 0. The root has parent -1.\n\nEach other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round.\n\nReturn the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0.",
   "constraints": [
     "1 <= parent.length <= 200000",
     "parent[0] == -1",
@@ -22,6 +22,11 @@
       "input": "parent=[-1, 0, 0, 1, 1, 2, 2]",
       "output": "4",
       "explanation": "Node 0 calls node 1 in round 1 and node 2 in round 2. Each child then needs two rounds to call its own children. Node 2 finishes in round 4."
+    },
+    {
+      "input": "parent=[-1, 0, 0, 0]",
+      "output": "3",
+      "explanation": "Only the root can tell its three children, and it can tell one child per round. Three rounds are necessary."
     }
   ],
   "entrypoint": "minimum_parallel_broadcast_rounds",
@@ -56,28 +61,39 @@
         ]
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 1, 1, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 1, 1, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 1, 1, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 1, 1, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -248,6 +248,11 @@
       "input": "workloads=[[1,2,4],[2,1,5],[2,2,8]], cpu_budget=3, memory_budget=3",
       "output": "9",
       "explanation": "Choosing the first two workloads uses exactly three units of each resource and yields value 9."
+    },
+    {
+      "input": "workloads=[[0, 0, 5], [1, 1, 2]], cpu_budget=0, memory_budget=0",
+      "output": "5",
+      "explanation": "The workload worth 5 needs no CPU or memory. It still fits when both limits are zero."
     }
   ],
   "pattern_tags": [
@@ -269,5 +274,5 @@
       "description": "Checks the two resource totals separately for every workload subset."
     }
   ],
-  "description_md": "Each entry `[cpu, memory, value]` in `workloads` gives its processor use, memory use, and value. Select each entry at most once. Total processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource. Return the largest sum of selected values. Selecting none gives `0`."
+  "description_md": "Each `[cpu, memory, value]` in `workloads` represents its processor use, memory use, and value. Select each entry at most once.\n\nTotal processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource.\n\nReturn the largest sum of selected values. Selecting none gives `0`."
 }

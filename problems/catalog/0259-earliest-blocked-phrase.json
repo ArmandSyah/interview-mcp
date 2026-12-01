@@ -156,6 +156,11 @@
       "input": "text='xrenewed', blocked=['new', 'renew', 'wed']",
       "output": "[1, 6]",
       "explanation": "Both \"new\" and \"renew\" end just before index 6. The longer phrase starts at index 1, so it wins the tie."
+    },
+    {
+      "input": "text=\"zabcab\", blocked=[\"abc\", \"bc\", \"cab\"]",
+      "output": "[1, 4]",
+      "explanation": "Both abc and bc end at position 4 when the end is excluded. The earlier start at index 1 wins the tie."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Repeats the same prefix comparisons and cannot handle the aggregate input limit."
     }
   ],
-  "description_md": "The lowercase string `text` contains a sequence of characters. Each string in `blocked` is a nonempty phrase. Any exact consecutive occurrence of a blocked phrase is a match.\n\nReturn the match with the earliest end as `[start, end]` using a zero-based start and an exclusive end. If matches end together, choose the smallest start. If none match, return `[-1, -1]`."
+  "description_md": "Find a phrase from `blocked` in the lowercase string `text`. A match must contain the entire nonempty phrase, with no gaps.\n\nChoose the match that ends first. If two matches end together, choose the one that starts earlier. Return `[start, end]` with zero-based indices. The start is included and the end is excluded. If no phrase matches, return `[-1, -1]`."
 }

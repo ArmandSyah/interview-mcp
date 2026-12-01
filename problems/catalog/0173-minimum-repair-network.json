@@ -183,6 +183,11 @@
       "input": "n=4, links=[[0,1,3],[1,2,1],[2,3,4],[0,3,10],[0,2,2]]",
       "output": "7",
       "explanation": "Use costs 1, 2, and 4 to connect all four services."
+    },
+    {
+      "input": "n=3, links=[[0, 1, 10], [0, 1, 2], [1, 2, 3], [0, 2, 100]]",
+      "output": "5",
+      "explanation": "Of the two links between 0 and 1, choose the one costing 2. The link from 1 to 2 adds 3."
     }
   ],
   "pattern_tags": [
@@ -205,5 +210,5 @@
       "description": "Checks too many possible networks and does not exploit the spanning-tree structure."
     }
   ],
-  "description_md": "Services have labels from 0 through `n - 1`. Each entry `[a, b, cost]` in `links` gives the price to activate a link in both directions. Choose links so every service can reach every other service. Return the lowest total price, or -1 if the links cannot connect all services. For zero or one service, return 0. Separate links may have the same endpoints."
+  "description_md": "Services have labels from 0 through `n - 1`. Each `[a, b, cost]` in `links` represents the price to activate a link in both directions. Choose links so every service can reach every other service.\n\nReturn the lowest total price, or -1 if the links cannot connect all services. For zero or one service, return 0. Separate links may have the same endpoints."
 }

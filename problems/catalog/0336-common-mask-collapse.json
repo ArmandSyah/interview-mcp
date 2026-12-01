@@ -175,6 +175,11 @@
       "input": "feature_masks=[7,3,4]",
       "output": "[2,1]",
       "explanation": "The segment [3, 4] has bitwise AND zero. No single mask is zero."
+    },
+    {
+      "input": "feature_masks=[0, 7]",
+      "output": "[1, 0]",
+      "explanation": "The first entry already equals zero. A one-entry segment at index 0 is the shortest possible answer."
     }
   ],
   "pattern_tags": [
@@ -196,5 +201,5 @@
       "description": "Expands every start position independently and repeats most bitwise work."
     }
   ],
-  "description_md": "Each entry in `feature_masks` is a 30-bit mask. Find a nonempty consecutive segment whose bitwise AND equals zero. This means no bit is set in every entry of the segment. Return `[length, start_index]` for the shortest such segment, choosing the smallest zero-based start index for ties. Return `[-1, -1]` if none qualifies. A single zero mask qualifies by itself."
+  "description_md": "Each value in `feature_masks` represents a set of features using 30 bits. Find a nonempty consecutive segment whose bitwise AND equals zero. This means no bit is set in every entry of the segment.\n\nReturn `[length, start_index]` for the shortest such segment, choosing the smallest zero-based start index for ties. Return `[-1, -1]` if none qualifies. A single zero mask qualifies by itself."
 }

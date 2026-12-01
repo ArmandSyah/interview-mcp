@@ -8,7 +8,7 @@
     "length-alignment",
     "encoded-chain"
   ],
-  "description": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Two acyclic chains start at indices `head_a` and `head_b` in this same array.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`.",
+  "description": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Start one traversal at `head_a` and another at `head_b`. Both use the same array of links, and neither chain loops.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`.",
   "constraints": [
     "0 <= len(next_indices) <= 100000",
     "Each next_indices entry is -1 or a valid node index.",
@@ -20,6 +20,11 @@
       "input": "next_indices=[1, 2, 3, -1, 2], head_a=0, head_b=4",
       "output": "2",
       "explanation": "The first chain is 0 -> 1 -> 2 -> 3, and the second is 4 -> 2 -> 3."
+    },
+    {
+      "input": "next_indices=[1, -1], head_a=0, head_b=0",
+      "output": "0",
+      "explanation": "Both heads already point to node 0, so it is their first shared node."
     }
   ],
   "entrypoint": "first_shared_checkpoint",
@@ -62,28 +67,39 @@
         4
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          -1
+        ],
+        0,
+        0
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_shared_checkpoint(std::vector<long long>{1, 2, 3, -1, 2}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_shared_checkpoint(std::vector<long long>{1, 2, 3, -1, 2}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_shared_checkpoint(std::vector<long long>{1, -1}, 0, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := first_shared_checkpoint([]int{1, 2, 3, -1, 2}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := first_shared_checkpoint([]int{1, 2, 3, -1, 2}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_shared_checkpoint([]int{1, -1}, 0, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_shared_checkpoint(new long[]{1L, -1L}, 0L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_shared_checkpoint(new long[]{1L, 2L, 3L, -1L, 2L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_shared_checkpoint(new long[]{1L, -1L}, 0L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = first_shared_checkpoint(vec![1, 2, 3, -1, 2], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = first_shared_checkpoint(vec![1, 2, 3, -1, 2], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_shared_checkpoint(vec![1, -1], 0, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

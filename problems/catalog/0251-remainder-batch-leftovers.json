@@ -125,6 +125,11 @@
       "input": "sizes=[2, 4, 6, 1, 5], cycle=3",
       "output": "1",
       "explanation": "Pair 2 with 4 and 1 with 5. Both sums are divisible by 3. The record of size 6 remains."
+    },
+    {
+      "input": "sizes=[-1, 1, 2, 4], cycle=3",
+      "output": "0",
+      "explanation": "Pair −1 with 1 and 2 with 4. Their sums of zero and six are both divisible by 3."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Repeatedly searches compatible partners and misses that only remainder counts matter."
     }
   ],
-  "description_md": "Each entry in `sizes` is the signed size of one record. Two different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`."
+  "description_md": "Read one signed size per record from `sizes`. Keep the sign when you add two sizes.\n\nTwo different records can form a pair if their sum is divisible by `cycle`. A sum of zero qualifies. Each record can occur in at most one pair.\n\nReturn the smallest number of unpaired records after choosing the pairs. If there are no records, return `0`."
 }

@@ -20,7 +20,7 @@
   ],
   "interview_signal": "Candidate can model a local compatibility rule without using a greedy choice.",
   "expected_time_minutes": 30,
-  "description_md": "The list `inspections` gives inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available. Skipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
+  "description_md": "`inspections` lists inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available.\n\nSkipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
   "examples": [
     {
       "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",
@@ -36,6 +36,11 @@
       "input": "inspections=[[8,2],[9,3],[7,0],[7,0]]",
       "output": "15",
       "explanation": "Take indices 0 and 3 for 8 + 7. Taking index 0 excludes indices 1 and 2. The two final grants alone total 14."
+    },
+    {
+      "input": "inspections=[[5, 2], [100, 0], [100, 0]]",
+      "output": "200",
+      "explanation": "Taking the first inspection would block both grants of 100. Skipping it allows both later inspections."
     }
   ],
   "constraints": [

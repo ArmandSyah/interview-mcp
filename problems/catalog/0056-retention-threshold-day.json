@@ -158,6 +158,11 @@
       "input": "daily_gains=[2,0,3,5], targets=[1,2,3,5,6,10,11]",
       "output": "[0,0,2,2,3,3,-1]",
       "explanation": "The cumulative gains are [2,2,5,10], so target 6 first becomes reachable on day 3 and target 11 is never reached."
+    },
+    {
+      "input": "daily_gains=[5], targets=[1, 5, 6]",
+      "output": "[0, 0, -1]",
+      "explanation": "Day 0 already has a total of 5. It reaches both 1 and 5, but never reaches 6."
     }
   ],
   "pattern_tags": [
@@ -185,5 +190,5 @@
       "description": "Efficient but adds ordering bookkeeping; lower-bound keeps each answer independent and simpler."
     }
   ],
-  "description_md": "Day numbers start at 0. The value `daily_gains[i]` gives the gain on day `i`. The total on day `i` includes all gains from day 0 through that day.\n\nFor each value in `targets`, find the first day when the total is at least that value. Return the day numbers in target order. Use `-1` for each target you never reach. An empty target list gives `[]`."
+  "description_md": "Count days from 0, so the first entry belongs to day 0. The value `daily_gains[i]` gives the gain on day `i`. The total on day `i` includes all gains from day 0 through that day.\n\nFor each value in `targets`, find the first day when the total is at least that value.\n\nReturn the day numbers in target order. Use `-1` for each target you never reach. An empty target list gives `[]`."
 }

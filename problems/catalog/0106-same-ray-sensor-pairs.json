@@ -208,6 +208,11 @@
       "input": "points=[[1,1],[2,2],[-1,-1],[2,0],[5,0],[0,3],[0,-6]]",
       "output": "2",
       "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical sensors point in opposite directions."
+    },
+    {
+      "input": "points=[[3, 6], [1, 2], [2, 4], [-1, -2]]",
+      "output": "3",
+      "explanation": "The three points with positive coordinates lie on one ray and make three pairs. The negative point lies on the opposite ray."
     }
   ],
   "pattern_tags": [
@@ -234,5 +239,5 @@
       "description": "Looks fast but can merge or split directions incorrectly because of precision and sign handling."
     }
   ],
-  "description_md": "Each entry `[x, y]` in `points` locates one sensor relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other. Return the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray."
+  "description_md": "Read each sensor position from `points`. The pair `[x, y]` gives its coordinates relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other.\n\nReturn the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray."
 }

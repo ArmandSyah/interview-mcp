@@ -90,6 +90,11 @@
       "input": "fees=[6, 2, 8, 4]",
       "output": "14",
       "explanation": "Taking projects with fees 6 and 8 gives the best total."
+    },
+    {
+      "input": "fees=[10, 1, 1, 10]",
+      "output": "20",
+      "explanation": "The first and last projects pay 10 each. They are far enough apart to take both."
     }
   ],
   "pattern_tags": [
@@ -108,5 +113,5 @@
       "description": "Branches on every project without remembering repeated prefix results."
     }
   ],
-  "description_md": "The list `fees` gives the project fees in schedule order. Choose projects so that no two are consecutive. Return the largest total fee you can earn. If there are no projects, return 0."
+  "description_md": "`fees` lists the project fees in schedule order. Choose projects so that no two are consecutive.\n\nReturn the largest total fee you can earn. If there are no projects, return 0."
 }

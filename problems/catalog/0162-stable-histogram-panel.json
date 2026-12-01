@@ -108,6 +108,11 @@
       "input": "heights=[4, 7, 4, 2, 8, 8, 3]",
       "output": "16",
       "explanation": "The two slots with height 8 give 8 × 2 = 16. Every longer run has a smaller product."
+    },
+    {
+      "input": "heights=[2, 2, 2]",
+      "output": "6",
+      "explanation": "All capacities are 2. Taking all three entries gives length 3 times minimum 2, or 6."
     }
   ],
   "pattern_tags": [
@@ -129,5 +134,5 @@
       "description": "Maintains a minimum for each starting slot and becomes too slow at the input limit."
     }
   ],
-  "description_md": "Each entry in `heights` gives the capacity of one time slot. Choose a nonempty run of consecutive slots. Multiply the number of slots by the lowest capacity in the run. Return the largest product you can obtain. If there are no slots, return 0."
+  "description_md": "Read the capacities in `heights` in time-slot order, one value per slot. Choose a nonempty run of consecutive slots. Multiply the number of slots by the lowest capacity in the run.\n\nReturn the largest product you can obtain. If there are no slots, return 0."
 }

@@ -9,7 +9,7 @@
     "merge-intervals",
     "coverage-query"
   ],
-  "description": "Each pair `[start, end]` in `coverage` or `queries` includes its start time and excludes its end time. Adjacent coverage windows leave no gap when one starts exactly where another ends.\n\nFor each query, return `True` if the union of the coverage windows contains its entire interval. Return `False` for any query with an uncovered part. Return the Booleans in query order. If there are no queries, return `[]`.",
+  "description": "Both `coverage` and `queries` store time ranges as `[start, end]`. The start belongs to the range and the end does not. Adjacent coverage windows leave no gap when one starts exactly where another ends.\n\nFor each query, return `True` if the union of the coverage windows contains its entire interval.\n\nReturn `False` for any query with an uncovered part. Return the Booleans in query order. If there are no queries, return `[]`.",
   "constraints": [
     "0 <= len(coverage), len(queries) <= 100000",
     "Each coverage window and query is [start, end] with start < end.",
@@ -21,6 +21,11 @@
       "input": "coverage=[[5, 8], [1, 3], [3, 5], [10, 12]], queries=[[1, 8], [2, 6], [8, 10], [10, 11]]",
       "output": "[True, True, False, True]",
       "explanation": "The windows [1, 3), [3, 5), and [5, 8) cover the first two queries. The gap from 8 to 10 leaves the third query uncovered."
+    },
+    {
+      "input": "coverage=[[0, 2], [2, 4]], queries=[[0, 4], [1, 3]]",
+      "output": "[true, true]",
+      "explanation": "The intervals meet at 2. Together they cover the whole range from 0 to 4, including the shared endpoint."
     }
   ],
   "entrypoint": "covered_windows",
@@ -91,28 +96,56 @@
         false,
         true
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        true
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = covered_windows(std::vector<std::vector<long long>>{std::vector<long long>{5, 8}, std::vector<long long>{1, 3}, std::vector<long long>{3, 5}, std::vector<long long>{10, 12}}, std::vector<std::vector<long long>>{std::vector<long long>{1, 8}, std::vector<long long>{2, 6}, std::vector<long long>{8, 10}, std::vector<long long>{10, 11}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = covered_windows(std::vector<std::vector<long long>>{std::vector<long long>{5, 8}, std::vector<long long>{1, 3}, std::vector<long long>{3, 5}, std::vector<long long>{10, 12}}, std::vector<std::vector<long long>>{std::vector<long long>{1, 8}, std::vector<long long>{2, 6}, std::vector<long long>{8, 10}, std::vector<long long>{10, 11}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = covered_windows(std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{2, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 4}, std::vector<long long>{1, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := covered_windows([][]int{[]int{5, 8}, []int{1, 3}, []int{3, 5}, []int{10, 12}}, [][]int{[]int{1, 8}, []int{2, 6}, []int{8, 10}, []int{10, 11}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := covered_windows([][]int{[]int{5, 8}, []int{1, 3}, []int{3, 5}, []int{10, 12}}, [][]int{[]int{1, 8}, []int{2, 6}, []int{8, 10}, []int{10, 11}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := covered_windows([][]int{[]int{0, 2}, []int{2, 4}}, [][]int{[]int{0, 4}, []int{1, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.covered_windows(new long[][]{new long[]{5L, 8L}, new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{10L, 12L}}, new long[][]{new long[]{1L, 8L}, new long[]{2L, 6L}, new long[]{8L, 10L}, new long[]{10L, 11L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.covered_windows(new long[][]{new long[]{5L, 8L}, new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{10L, 12L}}, new long[][]{new long[]{1L, 8L}, new long[]{2L, 6L}, new long[]{8L, 10L}, new long[]{10L, 11L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.covered_windows(new long[][]{new long[]{0L, 2L}, new long[]{2L, 4L}}, new long[][]{new long[]{0L, 4L}, new long[]{1L, 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.covered_windows(new long[][]{new long[]{5L, 8L}, new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{10L, 12L}}, new long[][]{new long[]{1L, 8L}, new long[]{2L, 6L}, new long[]{8L, 10L}, new long[]{10L, 11L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.covered_windows(new long[][]{new long[]{5L, 8L}, new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{10L, 12L}}, new long[][]{new long[]{1L, 8L}, new long[]{2L, 6L}, new long[]{8L, 10L}, new long[]{10L, 11L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.covered_windows(new long[][]{new long[]{0L, 2L}, new long[]{2L, 4L}}, new long[][]{new long[]{0L, 4L}, new long[]{1L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = covered_windows(vec![vec![5, 8], vec![1, 3], vec![3, 5], vec![10, 12]], vec![vec![1, 8], vec![2, 6], vec![8, 10], vec![10, 11]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn main() {\n    { let result = covered_windows(vec![vec![5, 8], vec![1, 3], vec![3, 5], vec![10, 12]], vec![vec![1, 8], vec![2, 6], vec![8, 10], vec![10, 11]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n    { let result = covered_windows(vec![vec![0, 2], vec![2, 4]], vec![vec![0, 4], vec![1, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [

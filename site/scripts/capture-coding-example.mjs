@@ -43,12 +43,12 @@ await recordDemo(
     await pause(3300);
     await app
       .getByText(
-        "Run the example to compare your output with the expected value.",
+        "Run the 3 worked examples to compare your output with the expected values.",
       )
       .waitFor();
-    const run = app.getByRole("button", { name: "Run example", exact: true });
+    const run = app.getByRole("button", { name: "Run examples", exact: true });
     await click(run);
-    const wrong = app.getByText("Example failed", { exact: true });
+    const wrong = app.getByText("2 of 3 examples passed", { exact: true });
     await wrong.waitFor({ timeout: 75000 });
     const details = app.locator(".case[open]");
     await details.scrollIntoViewIfNeeded();
@@ -79,7 +79,7 @@ await recordDemo(
     await pause(3200);
     await caption("Run the same example again.");
     await click(run);
-    const passed = app.getByText("Example passed", { exact: true });
+    const passed = app.getByText("3 of 3 examples passed", { exact: true });
     await passed.waitFor({ timeout: 75000 });
     await passed.scrollIntoViewIfNeeded();
     await pause(4700);

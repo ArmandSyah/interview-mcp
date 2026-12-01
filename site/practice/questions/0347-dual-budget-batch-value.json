@@ -10,7 +10,7 @@
     "zero-one-knapsack",
     "two-resource-budget"
   ],
-  "description": "Each entry `[cpu, memory, value]` in `workloads` gives its processor use, memory use, and value. Select each entry at most once. Total processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource. Return the largest sum of selected values. Selecting none gives `0`.",
+  "description": "Each `[cpu, memory, value]` in `workloads` represents its processor use, memory use, and value. Select each entry at most once.\n\nTotal processor use must stay within `cpu_budget`, and total memory use must stay within `memory_budget`. A workload may use zero units of either resource.\n\nReturn the largest sum of selected values. Selecting none gives `0`.",
   "constraints": [
     "0 <= len(workloads) <= 200",
     "Every workload is [cpu, memory, value] with 0 <= cpu, memory <= 200 and 1 <= value <= 1000000",
@@ -22,6 +22,11 @@
       "input": "workloads=[[1,2,4],[2,1,5],[2,2,8]], cpu_budget=3, memory_budget=3",
       "output": "9",
       "explanation": "Choosing the first two workloads uses exactly three units of each resource and yields value 9."
+    },
+    {
+      "input": "workloads=[[0, 0, 5], [1, 1, 2]], cpu_budget=0, memory_budget=0",
+      "output": "5",
+      "explanation": "The workload worth 5 needs no CPU or memory. It still fits when both limits are zero."
     }
   ],
   "entrypoint": "maximum_dual_budget_value",
@@ -74,28 +79,47 @@
         3
       ],
       "expected": 9
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0,
+            5
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        0,
+        0
+      ],
+      "expected": 5
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_dual_budget_value(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 4}, std::vector<long long>{2, 1, 5}, std::vector<long long>{2, 2, 8}}, 3, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_dual_budget_value(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 4}, std::vector<long long>{2, 1, 5}, std::vector<long long>{2, 2, 8}}, 3, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = maximum_dual_budget_value(std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 5}, std::vector<long long>{1, 1, 2}}, 0, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := maximum_dual_budget_value([][]int{[]int{1, 2, 4}, []int{2, 1, 5}, []int{2, 2, 8}}, 3, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := maximum_dual_budget_value([][]int{[]int{1, 2, 4}, []int{2, 1, 5}, []int{2, 2, 8}}, 3, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := maximum_dual_budget_value([][]int{[]int{0, 0, 5}, []int{1, 1, 2}}, 0, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.maximum_dual_budget_value(new long[][]{new long[]{0L, 0L, 5L}, new long[]{1L, 1L, 2L}}, 0L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_dual_budget_value(new long[][]{new long[]{1L, 2L, 4L}, new long[]{2L, 1L, 5L}, new long[]{2L, 2L, 8L}}, 3L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.maximum_dual_budget_value(new long[][]{new long[]{0L, 0L, 5L}, new long[]{1L, 1L, 2L}}, 0L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = maximum_dual_budget_value(vec![vec![1, 2, 4], vec![2, 1, 5], vec![2, 2, 8]], 3, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = maximum_dual_budget_value(vec![vec![1, 2, 4], vec![2, 1, 5], vec![2, 2, 8]], 3, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = maximum_dual_budget_value(vec![vec![0, 0, 5], vec![1, 1, 2]], 0, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

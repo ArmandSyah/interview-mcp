@@ -175,6 +175,11 @@
       "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
       "output": "[1, 0, 0, 1]",
       "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+    },
+    {
+      "input": "suffixes=[\"service\"], actions=[0], requests=[\"service\", \"myservice\", \"services\"]",
+      "output": "[0, 0, 1]",
+      "explanation": "The suffix service matches both service and myservice. The final s prevents a match in services."
     }
   ],
   "pattern_tags": [
@@ -201,5 +206,5 @@
       "description": "Misses valid suffix matches from longer request hostnames."
     }
   ],
-  "description_md": "Each rule consists of the text `suffixes[i]` and its action `actions[i]`. An action of 1 allows a request. An action of 0 blocks it. A rule matches a hostname when the hostname ends with the exact rule text, including any dots. For each hostname in `requests`, return the action of the longest matching rule, or 1 if none matches. Return the actions in request order, including repeats."
+  "description_md": "A rule matches a hostname if the hostname ends with the exact text in `suffixes[i]`. Dots count as ordinary characters. The matching rule's action is `actions[i]`: 1 allows the request and 0 blocks it.\n\nFor each hostname in `requests`, use the longest matching suffix. If none matches, allow the request. Return one action per request, in order, including repeated hostnames."
 }

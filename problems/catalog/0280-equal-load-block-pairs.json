@@ -154,6 +154,11 @@
       "input": "first=[1, 1], second=[1, 1]",
       "output": "5",
       "explanation": "Each list has two blocks with sum 1 and one block with sum 2. This gives 2 × 2 + 1 × 1 = 5 matching pairs."
+    },
+    {
+      "input": "first=[1, 2], second=[3]",
+      "output": "1",
+      "explanation": "The block [1, 2] has sum 3. It matches the one-entry block [3] in the other list."
     }
   ],
   "pattern_tags": [
@@ -181,5 +186,5 @@
       "description": "It repeats additions that a running sum can reuse."
     }
   ],
-  "description_md": "Choose one nonempty contiguous block from `first` and one from `second`. Each block has a sum, which can be negative, positive, or zero.\n\nReturn the number of block pairs with equal sums. Count different index ranges separately, even when they contain the same values. If either list is empty, return `0`."
+  "description_md": "Choose one nonempty contiguous block from `first` and one from `second`. Add up the entries in each block. The two sums can match at any value, including zero or a negative number.\n\nReturn the number of block pairs with equal sums. Count different index ranges separately, even when they contain the same values. If either list is empty, return `0`."
 }

@@ -125,6 +125,11 @@
       "input": "scores=[4, 2, 5, 3, 7]",
       "output": "3",
       "explanation": "One best chain is 2, 3, 7."
+    },
+    {
+      "input": "scores=[1, 2, 2, 3]",
+      "output": "3",
+      "explanation": "Keep 1, one copy of 2, and 3. Using both copies of 2 would break strict increase."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Checks every earlier release before each score, which is too slow at the upper constraint."
     }
   ],
-  "description_md": "The list `scores` gives release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score. Return the largest number of entries you can choose. An empty history gives 0."
+  "description_md": "`scores` lists release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score.\n\nReturn the largest number of entries you can choose. An empty history gives 0."
 }

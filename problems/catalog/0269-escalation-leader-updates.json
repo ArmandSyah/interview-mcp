@@ -330,6 +330,11 @@
       "input": "operations=[['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]",
       "output": "[[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]]",
       "explanation": "ID 2 wins the priority tie after the second operation. ID 4 then takes the lead with priority 12. The two cancellations leave no active ID."
+    },
+    {
+      "input": "operations=[[\"set\", 1, 5], [\"set\", 2, 7], [\"set\", 2, 3]]",
+      "output": "[[1, 5], [2, 7], [1, 5]]",
+      "explanation": "Lowering the priority of escalation 2 from 7 to 3 puts escalation 1 back on top at priority 5."
     }
   ],
   "pattern_tags": [
@@ -352,5 +357,5 @@
       "description": "Ignores that only updates and stale leaders require heap work."
     }
   ],
-  "description_md": "Initially, no escalation ID is active. Process `operations` in order. `['set', id, priority]` activates the ID with the given priority, replacing its previous priority if active. `['cancel', id]` removes the ID if active. Canceling an inactive ID has no effect.\n\nReturn the leader after every operation as `[id, priority]`. The leader has the largest active priority, with the smallest ID first on a tie. Use `[-1, -1]` when no ID is active. An empty operation list gives `[]`."
+  "description_md": "Start with an empty set of active escalations.\n\nProcess `operations` in order. `['set', id, priority]` activates the ID with the given priority, replacing its previous priority if active.\n\n`['cancel', id]` removes the ID if active. Canceling an inactive ID has no effect.\n\nReturn the leader after every operation as `[id, priority]`. The leader has the largest active priority, with the smallest ID first on a tie.\n\nUse `[-1, -1]` when no ID is active. An empty operation list gives `[]`."
 }

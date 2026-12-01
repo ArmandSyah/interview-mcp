@@ -169,6 +169,11 @@
       "input": "current=[1, 0, 3], target=[0, 2, 2]",
       "output": "2",
       "explanation": "Move one unit from position 0 to 1 and one unit from position 2 to 1."
+    },
+    {
+      "input": "current=[5], target=[3]",
+      "output": "-1",
+      "explanation": "Transfers preserve the total. A starting total of 5 cannot become a target total of 3."
     }
   ],
   "pattern_tags": [
@@ -196,5 +201,5 @@
       "description": "It searches pairings despite the fixed order of optimal transport on a line."
     }
   ],
-  "description_md": "The lists `current` and `target` give the current and required loads at the same positions on a line. One operation moves one available unit between adjacent positions in either direction.\n\nReturn the fewest operations that make every current load equal its target. If the totals differ, return `-1`. Empty lists or equal initial and target loads require zero operations."
+  "description_md": "`current` and `target` give the current and required loads at the same positions on a line. One operation moves one available unit between adjacent positions in either direction.\n\nReturn the fewest operations that make every current load equal its target. If the totals differ, return `-1`. Empty lists or equal initial and target loads require zero operations."
 }

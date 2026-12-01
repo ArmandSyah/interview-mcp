@@ -160,6 +160,11 @@
       "input": "windows=[[1,3],[5,7],[8,10]], bridge=2",
       "output": "6",
       "explanation": "Fill the two-unit gap between 3 and 5. The first two windows then cover time 1 up to time 7, a duration of 6."
+    },
+    {
+      "input": "windows=[[0, 2], [10, 12]], bridge=8",
+      "output": "12",
+      "explanation": "The gap from 2 to 10 uses the entire allowance of 8. The joined interval has length 12."
     }
   ],
   "pattern_tags": [
@@ -181,5 +186,5 @@
       "description": "Checking all interval ranges after merging is unnecessary because the gap budget can be maintained incrementally."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` covers time from `start` up to, but excluding, `end`. Overlapping or touching windows form one continuous interval. You may fill whole gaps between covered intervals. Their total length must be at most `bridge`. You can fill only gaps with a covered interval on both sides.\n\nReturn the longest continuous duration you can cover, including any gaps you fill. With no windows, return `0`."
+  "description_md": "The covered time in a window `[start, end]` begins at `start` and stops just before `end`. The input list is `windows`. Overlapping or touching windows form one continuous interval.\n\nYou may fill whole gaps between covered intervals. Their total length must be at most `bridge`. You can fill only gaps with a covered interval on both sides.\n\nReturn the longest continuous duration you can cover, including any gaps you fill. With no windows, return `0`."
 }

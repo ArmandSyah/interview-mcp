@@ -253,6 +253,11 @@
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 3], [0, 3]], quotas=[2, 1, 1]",
       "output": "4",
       "explanation": "Choose participants 0 and 2 or participants 1 and 3 for team 0. Each choice leaves two ways to fill teams 1 and 2."
+    },
+    {
+      "input": "n=2, edges=[[0, 1]], quotas=[1, 1, 0]",
+      "output": "2",
+      "explanation": "Put one person on each of the two nonempty teams. Swapping their assignments gives the second valid choice."
     }
   ],
   "pattern_tags": [
@@ -274,5 +279,5 @@
       "description": "Ignores conflicts and quota exhaustion until a complete assignment has been formed."
     }
   ],
-  "description_md": "Assign each of the `n` participants, numbered from 0, to one of three teams labeled 0, 1, and 2. Each pair `[u, v]` in `edges` requires participants `u` and `v` to join different teams. Team `c` must contain exactly `quotas[c]` participants. Return the number of distinct assignments that meet all rules. Different team labels distinguish assignments. With no participants and all quotas zero, count the empty assignment once."
+  "description_md": "Number the `n` participants from 0 through `n - 1`. Put each participant on exactly one team: 0, 1, or 2. Each pair `[u, v]` in `edges` requires participants `u` and `v` to join different teams. Team `c` must contain exactly `quotas[c]` participants.\n\nReturn the number of distinct assignments that meet all rules. Different team labels distinguish assignments. With no participants and all quotas zero, count the empty assignment once."
 }

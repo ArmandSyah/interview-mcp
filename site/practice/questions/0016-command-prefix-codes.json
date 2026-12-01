@@ -8,7 +8,7 @@
     "prefix-count",
     "trie-lookup"
   ],
-  "description": "Each name in `commands` is unique. No command name is a prefix of another. For each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it. Return -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`.",
+  "description": "The catalog `commands` contains command names. Each name appears once. No command name is a prefix of another.\n\nFor each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it.\n\nReturn -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`.",
   "constraints": [
     "0 <= len(commands) <= 100000",
     "1 <= len(command) <= 100 for every command",
@@ -21,6 +21,11 @@
       "input": "commands=[\"deploy\", \"debug\", \"delete\", \"status\"], queries=[\"deploy\", \"delete\", \"status\", \"restart\"]",
       "output": "[3, 3, 1, -1]",
       "explanation": "The shortest prefixes are dep, del, and s. The query restart does not name a command."
+    },
+    {
+      "input": "commands=[\"checkout\"], queries=[\"checkout\", \"check\"]",
+      "output": "[1, -1]",
+      "explanation": "Only checkout is a command, so c identifies it. The query check is not itself a command name."
     }
   ],
   "entrypoint": "shortest_command_prefixes",
@@ -67,28 +72,43 @@
         1,
         -1
       ]
+    },
+    {
+      "input": [
+        [
+          "checkout"
+        ],
+        [
+          "checkout",
+          "check"
+        ]
+      ],
+      "expected": [
+        1,
+        -1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_command_prefixes(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"deploy\", \"delete\", \"status\", \"restart\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_command_prefixes(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"deploy\", \"delete\", \"status\", \"restart\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_command_prefixes(std::vector<std::string>{\"checkout\"}, std::vector<std::string>{\"checkout\", \"check\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := shortest_command_prefixes([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"deploy\", \"delete\", \"status\", \"restart\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := shortest_command_prefixes([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"deploy\", \"delete\", \"status\", \"restart\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_command_prefixes([]string{\"checkout\"}, []string{\"checkout\", \"check\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_command_prefixes(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"deploy\", \"delete\", \"status\", \"restart\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_command_prefixes(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"deploy\", \"delete\", \"status\", \"restart\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_command_prefixes(new String[]{\"checkout\"}, new String[]{\"checkout\", \"check\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_command_prefixes(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"deploy\", \"delete\", \"status\", \"restart\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_command_prefixes(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"deploy\", \"delete\", \"status\", \"restart\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_command_prefixes(new string[]{\"checkout\"}, new string[]{\"checkout\", \"check\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = shortest_command_prefixes(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"status\"), String::from(\"restart\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = shortest_command_prefixes(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"status\"), String::from(\"restart\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_command_prefixes(vec![String::from(\"checkout\")], vec![String::from(\"checkout\"), String::from(\"check\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

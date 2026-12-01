@@ -192,6 +192,11 @@
       "input": "values=[5, 1, 4, 3, 6], next_indices=[1, 2, 3, 4, -1], head=0, lookahead=2",
       "output": "[5, 6]",
       "explanation": "Only 5 and 6 are at least every value in their next two reachable positions."
+    },
+    {
+      "input": "values=[4, 1, 3], next_indices=[1, 2, -1], head=0, lookahead=0",
+      "output": "[4, 1, 3]",
+      "explanation": "With zero following scores to check, every visited score qualifies."
     }
   ],
   "pattern_tags": [
@@ -214,5 +219,5 @@
       "description": "Works for short chains but repeatedly scans overlapping windows, where r is the reachable length."
     }
   ],
-  "description_md": "The arrays `values` and `next_indices` give each node's score and next index. Start at `head` and follow next indices until -1. Ignore unreachable nodes. A node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`."
+  "description_md": "To visit a node, read its score from `values` and the next index from `next_indices`. Use the same index in both arrays. Start at `head` and follow next indices until -1. Ignore unreachable nodes.\n\nA node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`."
 }

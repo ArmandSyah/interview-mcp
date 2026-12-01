@@ -102,6 +102,11 @@
       "input": "sizes=[8,4,6,12]",
       "output": "58",
       "explanation": "Merge sizes 4 and 6, then 8 and 10, then 12 and 18. The costs sum to 10 + 18 + 30 = 58."
+    },
+    {
+      "input": "sizes=[7]",
+      "output": "0",
+      "explanation": "There is already just one bundle. Keeping it costs nothing because no merge occurs."
     }
   ],
   "pattern_tags": [
@@ -128,5 +133,5 @@
       "description": "A deterministic order can overpay badly when small bundles appear later."
     }
   ],
-  "description_md": "Each entry in `sizes` gives the size of a replay bundle. Choose any two current bundles and replace them with a single bundle. Its size and the cost of the merge both equal the sum of the two sizes. You may use the new bundle in later merges. Return the lowest total cost to leave a single bundle. With fewer than two bundles, return `0`."
+  "description_md": "Each replay bundle starts with the size given by its entry in `sizes`.\n\nChoose any two current bundles and replace them with a single bundle. Its size and the cost of the merge both equal the sum of the two sizes. You may use the new bundle in later merges.\n\nReturn the lowest total cost to leave a single bundle. With fewer than two bundles, return `0`."
 }

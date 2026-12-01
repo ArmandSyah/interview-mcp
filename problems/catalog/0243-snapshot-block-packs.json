@@ -115,6 +115,11 @@
       "input": "pack_sizes=[1, 5, 7], target_blocks=11",
       "output": "3",
       "explanation": "Two packs of size 5 and one pack of size 1 allocate exactly 11 blocks."
+    },
+    {
+      "input": "pack_sizes=[4, 6], target_blocks=5",
+      "output": "-1",
+      "explanation": "Every available pack has even size. A sum of those sizes cannot equal 5."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Fast but incorrect when a locally large pack blocks an exact fill."
     }
   ],
-  "description_md": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can use any pack size any number of times. Duplicate sizes give the same choice.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`."
+  "description_md": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can take several packs of the same size. Listing a size twice gives you no additional size to choose from.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`."
 }

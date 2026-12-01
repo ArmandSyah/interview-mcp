@@ -226,6 +226,11 @@
       "input": "matrix=[[7, 3, 9], [-2, 6, 1], [5, 4, 0]]",
       "output": "[[0, 1, 9], [-2, 6, 3], [5, 4, 7]]",
       "explanation": "The main diagonal becomes [0, 6, 7]. The diagonal above it becomes [1, 3]."
+    },
+    {
+      "input": "matrix=[[8, 4, 1]]",
+      "output": "[[8, 4, 1]]",
+      "explanation": "Each diagonal of a one-row matrix contains just one entry. Sorting each diagonal keeps the row as given."
     }
   ],
   "pattern_tags": [
@@ -247,5 +252,5 @@
       "description": "Destroys diagonal boundaries and produces the wrong shape of sorted regions."
     }
   ],
-  "description_md": "The rectangular `matrix` gives backlog scores. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right. Keep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`."
+  "description_md": "The backlog scores form a rectangular grid called `matrix`. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right.\n\nKeep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`."
 }

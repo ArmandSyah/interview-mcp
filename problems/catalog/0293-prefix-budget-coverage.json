@@ -171,6 +171,11 @@
       "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
       "output": "11",
       "explanation": "The prefix \"api\" covers only the command worth 5. The prefix \"b\" covers \"bat\", worth 6. Their total is 11."
+    },
+    {
+      "input": "commands=[\"car\", \"cart\", \"cat\"], weights=[-5, 8, 4], max_prefixes=1",
+      "output": "8",
+      "explanation": "Choosing cart alone collects 8. A shorter prefix that also covers car would include its negative weight."
     }
   ],
   "pattern_tags": [
@@ -193,5 +198,5 @@
       "description": "Generates candidate antichains directly and becomes infeasible even for modest catalogs."
     }
   ],
-  "description_md": "Each distinct command name in `commands` has a value in the same position in `weights`. Select at most `max_prefixes` distinct, nonempty prefixes of command names. No selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix. Return the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
+  "description_md": "Command names in `commands` are distinct. If you cover `commands[i]`, its value is `weights[i]`. Select at most `max_prefixes` distinct, nonempty prefixes of command names.\n\nNo selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix.\n\nReturn the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
 }

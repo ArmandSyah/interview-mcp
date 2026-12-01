@@ -315,6 +315,11 @@
       "input": "operations=[['set', 'theme', 'dark'], ['get', 'theme'], ['push'], ['set', 'theme', 'light'], ['get', 'theme'], ['pop'], ['get', 'theme']]",
       "output": "['dark', 'light', 'dark']",
       "explanation": "The first get reads \"dark\" from the root. The child sets \"light\" for its own scope. After the pop, the final get reads \"dark\" again."
+    },
+    {
+      "input": "operations=[[\"set\", \"a\", \"root\"], [\"push\"], [\"set\", \"a\", \"one\"], [\"set\", \"a\", \"two\"], [\"get\", \"a\"], [\"pop\"], [\"get\", \"a\"]]",
+      "output": "[\"two\", \"root\"]",
+      "explanation": "Within the inner scope, the second assignment changes a to two. After the pop, the root value is visible again."
     }
   ],
   "pattern_tags": [
@@ -336,5 +341,5 @@
       "description": "Keeps every scope dictionary and searches outward for each get operation."
     }
   ],
-  "description_md": "Begin with one empty root scope. Process `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope. `[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key. Return one string per get, in operation order."
+  "description_md": "Start with one scope, the root. It has no settings yet.\n\nProcess `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope.\n\n`[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key.\n\nReturn one string per get, in operation order."
 }

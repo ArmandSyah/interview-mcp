@@ -212,6 +212,11 @@
       "input": "operations=[['open', 10], ['load', 4], ['open', 5], ['load', 3], ['close', 0], ['load', 4], ['close', 0]]",
       "output": "5",
       "explanation": "At operation 5, the outer scope has received 4 + 3 + 4 = 11, above its capacity of 10. The inner scope closed with load 3."
+    },
+    {
+      "input": "operations=[[\"open\", 5], [\"load\", 5], [\"close\", 0]]",
+      "output": "-1",
+      "explanation": "The load reaches the limit of 5 exactly. It never exceeds that limit, so no operation overloads the scope."
     }
   ],
   "pattern_tags": [
@@ -238,5 +243,5 @@
       "description": "Store all loads per scope and recompute totals when scopes close, which uses unnecessary memory and detects overload too late."
     }
   ],
-  "description_md": "Read the pairs in `operations` in order. The pair `['open', capacity]` opens a new scope with zero load. The pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1."
+  "description_md": "Process each pair in `operations` before you read the next pair. The pair `['open', capacity]` opens a new scope with zero load.\n\nThe pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1."
 }

@@ -132,6 +132,11 @@
       "input": "tasks=[\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"], cooldown=2",
       "output": "7",
       "explanation": "One optimal order is a, b, c, a, b, idle, a."
+    },
+    {
+      "input": "tasks=[\"a\", \"b\", \"c\"], cooldown=5",
+      "output": "3",
+      "explanation": "Each task has a different label. All three can run consecutively, even with a long cooldown."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "At each slot, scans all task types to find an available task, which is too slow for large inputs."
     }
   ],
-  "description_md": "The list `tasks` contains one code per task. Process every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle. Return the fewest slots needed, including idle slots. If there are no tasks, return 0."
+  "description_md": "`tasks` contains one code per task.\n\nProcess every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle.\n\nReturn the fewest slots needed, including idle slots. If there are no tasks, return 0."
 }

@@ -138,6 +138,11 @@
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
       "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
+    },
+    {
+      "input": "required=[\"a\"], forbidden=[\"ab\"]",
+      "output": "-1",
+      "explanation": "The only nonempty prefix of a is a. It also matches the forbidden name ab, so no valid choice covers a."
     }
   ],
   "pattern_tags": [
@@ -166,5 +171,5 @@
       "description": "Enumerate subsets of all possible prefixes, which ignores the laminar structure of trie subtrees."
     }
   ],
-  "description_md": "The lists `required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name. Choose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers. Return the smallest number of prefixes needed, or -1 if no choice meets both conditions."
+  "description_md": "`required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name.\n\nChoose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers.\n\nReturn the smallest number of prefixes needed, or -1 if no choice meets both conditions."
 }

@@ -9,7 +9,7 @@
     "greedy-bitmask",
     "candidate-filtering"
   ],
-  "description": "Each entry in `masks` is a permission profile. A one bit indicates that the profile grants that permission. Choose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask.",
+  "description": "Read one permission profile from each entry in `masks`. A one bit indicates that the profile grants that permission.\n\nChoose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask.",
   "constraints": [
     "1 <= len(masks) <= 100000",
     "1 <= k <= len(masks)",
@@ -21,6 +21,11 @@
       "input": "masks=[14, 13, 11, 7], k=2",
       "output": "12",
       "explanation": "In binary, 14 is 1110 and 13 is 1101. Their AND is 1100, or 12. Every other pair gives a smaller value."
+    },
+    {
+      "input": "masks=[8, 4, 2], k=1",
+      "output": "8",
+      "explanation": "With one selected mask, its AND equals the mask itself. Choose the largest value, 8."
     }
   ],
   "entrypoint": "maximum_shared_permission_mask",
@@ -57,28 +62,39 @@
         2
       ],
       "expected": 12
+    },
+    {
+      "input": [
+        [
+          8,
+          4,
+          2
+        ],
+        1
+      ],
+      "expected": 8
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_shared_permission_mask(std::vector<long long>{14, 13, 11, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_shared_permission_mask(std::vector<long long>{14, 13, 11, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = maximum_shared_permission_mask(std::vector<long long>{8, 4, 2}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := maximum_shared_permission_mask([]int{14, 13, 11, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := maximum_shared_permission_mask([]int{14, 13, 11, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := maximum_shared_permission_mask([]int{8, 4, 2}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.maximum_shared_permission_mask(new long[]{8L, 4L, 2L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.maximum_shared_permission_mask(new long[]{8L, 4L, 2L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = maximum_shared_permission_mask(vec![14, 13, 11, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = maximum_shared_permission_mask(vec![14, 13, 11, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = maximum_shared_permission_mask(vec![8, 4, 2], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

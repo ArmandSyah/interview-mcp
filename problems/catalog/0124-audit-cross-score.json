@@ -205,6 +205,11 @@
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
       "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
+    },
+    {
+      "input": "grid=[[1, 0], [0, 1]]",
+      "output": "1",
+      "explanation": "Neither open cell has an open neighbor in all four directions. A single open center gives order one."
     }
   ],
   "pattern_tags": [
@@ -226,5 +231,5 @@
       "description": "Checking arms one step at a time repeats local information that directional counts can cache."
     }
   ],
-  "description_md": "In the rectangular `grid`, 1 marks an open cell and 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1. Return the highest score, or `0` if the grid has no open cells."
+  "description_md": "Look for a cross in the rectangular `grid`. A 1 marks an open cell and a 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right.\n\nEvery cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1.\n\nReturn the highest score, or `0` if the grid has no open cells."
 }

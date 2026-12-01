@@ -10,7 +10,7 @@
     "translation-vector-frequency",
     "deterministic-tie-break"
   ],
-  "description": "The lists `source` and `target` each contain distinct points `[x, y]`. Choose one pair of integers `dx, dy` and add it to every source coordinate pair. Count the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`.",
+  "description": "Both `source` and `target` contain coordinate pairs `[x, y]`. Neither list repeats a point within itself. Choose one pair of integers `dx, dy` and add it to every source coordinate pair.\n\nCount the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`.",
   "constraints": [
     "1 <= len(source), len(target) <= 1000",
     "len(source) * len(target) <= 1000000",
@@ -22,6 +22,11 @@
       "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
       "output": "[2,2,3]",
       "explanation": "Translation (2,3) aligns the first two source points with target points."
+    },
+    {
+      "input": "source=[[0, 0], [1, 0]], target=[[0, 0], [1, 0], [2, 0]]",
+      "output": "[2, 0, 0]",
+      "explanation": "A shift of zero and a shift of one unit to the right both match two points. The smaller shift in x wins."
     }
   ],
   "entrypoint": "best_translation_overlap",
@@ -83,28 +88,61 @@
         2,
         3
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        0,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_translation_overlap(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 3}, std::vector<long long>{3, 3}, std::vector<long long>{5, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_translation_overlap(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 3}, std::vector<long long>{3, 3}, std::vector<long long>{5, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = best_translation_overlap(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{2, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := best_translation_overlap([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}}, [][]int{[]int{2, 3}, []int{3, 3}, []int{5, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := best_translation_overlap([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}}, [][]int{[]int{2, 3}, []int{3, 3}, []int{5, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := best_translation_overlap([][]int{[]int{0, 0}, []int{1, 0}}, [][]int{[]int{0, 0}, []int{1, 0}, []int{2, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}}, new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{2L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}}, new long[][]{new long[]{2L, 3L}, new long[]{3L, 3L}, new long[]{5L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.best_translation_overlap(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}}, new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{2L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = best_translation_overlap(vec![vec![0, 0], vec![1, 0], vec![0, 1]], vec![vec![2, 3], vec![3, 3], vec![5, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = best_translation_overlap(vec![vec![0, 0], vec![1, 0], vec![0, 1]], vec![vec![2, 3], vec![3, 3], vec![5, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = best_translation_overlap(vec![vec![0, 0], vec![1, 0]], vec![vec![0, 0], vec![1, 0], vec![2, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

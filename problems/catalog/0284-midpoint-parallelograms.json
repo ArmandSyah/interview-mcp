@@ -268,6 +268,11 @@
       "input": "points=[[0, 0], [2, 0], [0, 2], [2, 2]]",
       "output": "1",
       "explanation": "The four corners form one square, which is also a nondegenerate parallelogram."
+    },
+    {
+      "input": "points=[[-2, 0], [-1, 0], [1, 0], [2, 0]]",
+      "output": "0",
+      "explanation": "All four points lie on one line. They cannot enclose a parallelogram with positive area."
     }
   ],
   "pattern_tags": [
@@ -290,5 +295,5 @@
       "description": "It repeatedly rediscovers the same diagonal midpoint relationships."
     }
   ],
-  "description_md": "Each pair `[x, y]` in `points` gives a different marker location. Four markers form a parallelogram if they can make a quadrilateral with both pairs of opposite sides parallel and positive area. Any orientation qualifies.\n\nReturn the number of distinct four-marker sets that qualify. Count each set once regardless of vertex order. Collinear points cannot form a qualifying shape. Fewer than four markers give `0`."
+  "description_md": "The markers are distinct points. Read their coordinates from `points` as pairs `[x, y]`. Four markers form a parallelogram if they can make a quadrilateral with both pairs of opposite sides parallel and positive area. Any orientation qualifies.\n\nReturn the number of distinct four-marker sets that qualify. Count each set once regardless of vertex order.\n\nCollinear points cannot form a qualifying shape. Fewer than four markers give `0`."
 }

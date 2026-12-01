@@ -10,7 +10,7 @@
     "cheapest-promotions",
     "order-statistic"
   ],
-  "description": "For each index `i`, you may raise `values[i]` to any integer up to `caps[i]`. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1. Return the largest achievable value at position `rank`. You may leave part or all of the budget unused.",
+  "description": "You may increase the entry at index `i` to any integer from `values[i]` through `caps[i]`, inclusive. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1.\n\nReturn the largest achievable value at position `rank`. You may leave part or all of the budget unused.",
   "constraints": [
     "1 <= len(values) = len(caps) <= 20000",
     "0 <= values[i] <= caps[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "values=[2,4,5], caps=[8,4,9], rank=2, budget=3",
       "output": "5",
       "explanation": "Raise 2 to 5 for a cost of 3. The sorted values are [4, 5, 5]. To reach rank value 6, both 2 and 5 must reach 6, which costs 5."
+    },
+    {
+      "input": "values=[1], caps=[10], rank=1, budget=9",
+      "output": "10",
+      "explanation": "All nine increments can go to the single entry. They raise it from 1 to its cap of 10."
     }
   ],
   "entrypoint": "max_budgeted_rank",
@@ -71,28 +76,41 @@
         3
       ],
       "expected": 5
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        [
+          10
+        ],
+        1,
+        9
+      ],
+      "expected": 10
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_budgeted_rank(std::vector<long long>{2, 4, 5}, std::vector<long long>{8, 4, 9}, 2, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_budgeted_rank(std::vector<long long>{2, 4, 5}, std::vector<long long>{8, 4, 9}, 2, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_budgeted_rank(std::vector<long long>{1}, std::vector<long long>{10}, 1, 9);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_budgeted_rank([]int{2, 4, 5}, []int{8, 4, 9}, 2, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_budgeted_rank([]int{2, 4, 5}, []int{8, 4, 9}, 2, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_budgeted_rank([]int{1}, []int{10}, 1, 9)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_budgeted_rank(new long[]{1L}, new long[]{10L}, 1L, 9L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_budgeted_rank(new long[]{1L}, new long[]{10L}, 1L, 9L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_budgeted_rank(vec![2, 4, 5], vec![8, 4, 9], 2, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_budgeted_rank(vec![2, 4, 5], vec![8, 4, 9], 2, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_budgeted_rank(vec![1], vec![10], 1, 9); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -243,6 +243,11 @@
       "input": "events=[[1, 5, 3], [2, 2, 10], [6, 3, 4]], queries=[0, 2, 4, 6, 8, 9]",
       "output": "[-1, 10, 3, 4, 4, -1]",
       "explanation": "The notice with priority 10 expires at time 4. At time 4 the first notice is still active and has priority 3."
+    },
+    {
+      "input": "events=[[0, 1, 9]], queries=[0, 1]",
+      "output": "[9, -1]",
+      "explanation": "The entry is active at time 0. It expires at time 1, so that query has no active priority."
     }
   ],
   "pattern_tags": [
@@ -265,5 +270,5 @@
       "description": "Simple but too slow for large schedules."
     }
   ],
-  "description_md": "Each notice in `events` has the form `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`. For each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice."
+  "description_md": "A notice specifies when it starts, how long it lasts, and its priority. The entry in `events` is `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`.\n\nFor each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice."
 }

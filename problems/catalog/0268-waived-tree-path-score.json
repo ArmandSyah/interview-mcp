@@ -146,6 +146,11 @@
       "input": "level_order=[5, -10, 4, 3, 2, None, 6]",
       "output": "18",
       "explanation": "Follow 3 → −10 → 5 → 4 → 6. Count −10 as zero. The sum is 3 + 0 + 5 + 4 + 6 = 18."
+    },
+    {
+      "input": "level_order=[-5]",
+      "output": "0",
+      "explanation": "Take the single node as the path and ignore its negative score. The resulting sum is zero."
     }
   ],
   "pattern_tags": [
@@ -168,5 +173,5 @@
       "description": "Recomputes overlapping path scores and waiver choices for many pairs."
     }
   ],
-  "description_md": "The binary tree in `level_order` starts with the root. For each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path. Return the largest possible sum of path scores. An empty tree gives `0`."
+  "description_md": "The binary tree in `level_order` starts with the root.\n\nFor each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path.\n\nReturn the largest sum of path scores. An empty tree gives `0`."
 }

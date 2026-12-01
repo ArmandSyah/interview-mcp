@@ -249,6 +249,10 @@ function feedback() {
     area.innerHTML = `<p>${instruction}</p><small>${mode.requiresConsent ? "You will choose whether to send this solution to the external compiler." : "This language runs on your device."}</small>`;
     return;
   }
+  if (draft.report.length !== active.cases.length) {
+    area.innerHTML = '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
+    return;
+  }
   const pass = draft.report.filter((x) => x.passed).length;
   const result = draft.report.length === 1
     ? (pass ? "Example passed" : "Example failed")

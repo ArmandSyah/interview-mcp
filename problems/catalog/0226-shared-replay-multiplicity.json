@@ -194,6 +194,11 @@
       "input": "primary_codes=[1, 1, 2, 2, 2, 5], replica_codes=[1, 2, 2, 3, 5, 5], min_repeats=2",
       "output": "[2]",
       "explanation": "Only code 2 reaches the repeat threshold in both sorted streams."
+    },
+    {
+      "input": "primary_codes=[1, 1, 1], replica_codes=[1, 1], min_repeats=2",
+      "output": "[1]",
+      "explanation": "Code 1 reaches the threshold in both lists. Include it once in the output."
     }
   ],
   "pattern_tags": [
@@ -215,5 +220,5 @@
       "description": "It is correct, but it ignores the sorted order and stores every distinct code."
     }
   ],
-  "description_md": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Each entry counts once, including repeated observations of the same code.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`."
+  "description_md": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Count occurrences in each list separately. Repeated observations in one list all count toward its own total.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`."
 }

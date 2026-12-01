@@ -129,6 +129,11 @@
       "input": "days=[1, 2, 4, 8, 9], span=3",
       "output": "2",
       "explanation": "One optimal grouping is [1, 2, 4] and [8, 9]."
+    },
+    {
+      "input": "days=[5, 5, 5], span=0",
+      "output": "1",
+      "explanation": "All three certificates have the same time. They fit in one batch even with a span of zero."
     }
   ],
   "pattern_tags": [
@@ -150,5 +155,5 @@
       "description": "Explores many equivalent batch choices even though the earliest uncovered day determines a safe greedy step."
     }
   ],
-  "description_md": "Each entry in `days` gives one certificate's refresh day. Assign every certificate to exactly one batch. Within each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch. Return the fewest batches that cover all certificates, or 0 for an empty list."
+  "description_md": "Read one refresh day per certificate from `days`. Several certificates can share a day. Assign every certificate to exactly one batch.\n\nWithin each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch.\n\nReturn the fewest batches that cover all certificates, or 0 for an empty list."
 }

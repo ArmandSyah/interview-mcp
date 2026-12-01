@@ -144,6 +144,11 @@
       "input": "values=[4,1,3,2], max_inversions=3",
       "output": "3",
       "explanation": "The full list has four inversions. The value 4 precedes three smaller values, and 3 precedes 2. Both three-entry windows stay within the limit."
+    },
+    {
+      "input": "values=[3, 2, 1], max_inversions=0",
+      "output": "1",
+      "explanation": "Every pair in this descending list is an inversion. With a limit of zero, only one-entry windows qualify."
     }
   ],
   "pattern_tags": [
@@ -165,5 +170,5 @@
       "description": "Enumerates windows and their internal pairs without reusing boundary updates."
     }
   ],
-  "description_md": "A window contains consecutive entries of `values`. An inversion is a pair of positions `i < j` in the window with `values[i] > values[j]`. Equal values do not form an inversion. Return the longest window length with at most `max_inversions` inversions. For an empty list, return `0`."
+  "description_md": "Choose a stretch of consecutive entries from `values` to form a window. An inversion is a pair of positions `i < j` in the window with `values[i] > values[j]`. Equal values do not form an inversion.\n\nReturn the longest window length with at most `max_inversions` inversions. For an empty list, return `0`."
 }

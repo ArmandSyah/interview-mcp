@@ -224,6 +224,16 @@
       "input": "room_count=4, corridors=[[0,1,0],[1,2,1],[2,3,0]], start=0, target=3, badges=1",
       "output": "3",
       "explanation": "The route 0 → 1 → 2 → 3 takes three moves. Crossing from room 1 to room 2 uses the badge."
+    },
+    {
+      "input": "room_count=3, corridors=[[0, 1, 1], [1, 2, 1]], start=0, target=2, badges=1",
+      "output": "-1",
+      "explanation": "The only route crosses two locked corridors. One badge pays for just one crossing."
+    },
+    {
+      "input": "room_count=1, corridors=[], start=0, target=0, badges=0",
+      "output": "0",
+      "explanation": "You start in the target room. Staying there requires neither a move nor a badge."
     }
   ],
   "pattern_tags": [
@@ -242,5 +252,5 @@
       "description": "Explores many repeated states and does not naturally guarantee shortest distance."
     }
   ],
-  "description_md": "Rooms have numbers from 0 through `room_count - 1`. Each entry `[a, b, locked]` in `corridors` connects rooms `a` and `b` in both directions. Each crossing takes one move. A crossing uses one badge if `locked` is 1 and none if it is 0. Start with `badges` badges. Return the fewest moves from `start` to `target` that you can afford.\n\nIf the rooms are the same, return 0. If you cannot reach the target, return -1."
+  "description_md": "Find the fewest moves from room `start` to room `target`. Rooms are numbered from 0 through `room_count - 1`. You start with `badges` badges.\n\nEach corridor `[a, b, locked]` connects rooms `a` and `b` in both directions. Crossing takes one move. If `locked` is 1, spend one badge. If it is 0, keep your badges.\n\nReturn 0 if you start in the target room. Return -1 if you cannot reach it with the badges available."
 }

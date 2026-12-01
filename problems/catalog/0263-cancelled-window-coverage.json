@@ -217,6 +217,11 @@
       "input": "windows=[[1, 5], [3, 7]]",
       "output": "[4, 0]",
       "explanation": "Either cancellation leaves four protected units, so index 0 wins the tie."
+    },
+    {
+      "input": "windows=[[2, 6], [2, 6]]",
+      "output": "[4, 0]",
+      "explanation": "Either cancellation leaves an identical window of length 4. Choose the smaller original index, 0."
     }
   ],
   "pattern_tags": [
@@ -239,5 +244,5 @@
       "description": "Repeats nearly the same interval merge for each possible removed index."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` protects the time from `start` up to, but excluding, `end`. Cancel exactly one list entry. The remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage."
+  "description_md": "A window protects time beginning at `start` and ending just before `end`. It appears in `windows` as `[start, end]`. Cancel exactly one list entry.\n\nThe remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage."
 }

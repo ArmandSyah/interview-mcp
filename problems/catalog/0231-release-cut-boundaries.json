@@ -116,6 +116,11 @@
       "input": "scores=[3, 1, 2, 5, 4, 6]",
       "output": "2",
       "explanation": "Split after the value 2 or the value 4. In each case, the largest left score is at most the smallest right score."
+    },
+    {
+      "input": "scores=[5]",
+      "output": "0",
+      "explanation": "A split must leave at least one score on each side. A single score has no split position."
     }
   ],
   "pattern_tags": [
@@ -137,5 +142,5 @@
       "description": "Checks the same prefix and suffix values repeatedly instead of preserving summaries."
     }
   ],
-  "description_md": "The list `scores` contains release risk scores in order. A cut divides the list between consecutive entries into two nonempty parts. It qualifies if every score on the left is at most every score on the right.\n\nReturn the number of qualifying cut positions. Equal scores on opposite sides are allowed. If the list has fewer than two scores, return `0`."
+  "description_md": "`scores` contains release risk scores in order. A cut divides the list between consecutive entries into two nonempty parts. It qualifies if every score on the left is at most every score on the right.\n\nReturn the number of qualifying cut positions. Equal scores on opposite sides are allowed. If the list has fewer than two scores, return `0`."
 }

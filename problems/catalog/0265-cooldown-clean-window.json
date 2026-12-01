@@ -215,6 +215,11 @@
       "input": "events=['a', 'b', 'a', 'c', 'a'], cooldowns={'a': 3, 'b': 1, 'c': 1}",
       "output": "[1, 4]",
       "explanation": "The window from index 1 through index 3 contains b, a, and c. Every longer window contains two occurrences of a only two positions apart."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"a\"], cooldowns={\"a\": 2}",
+      "output": "[0, 1]",
+      "explanation": "Adjacent copies of a are only one position apart. A cooldown of two permits a one-entry window, and the earliest starts at 0."
     }
   ],
   "pattern_tags": [
@@ -237,5 +242,5 @@
       "description": "Rechecks label spacing throughout many overlapping windows."
     }
   ],
-  "description_md": "Each entry in `events` is an event label. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end. On a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`."
+  "description_md": "Read the event labels from `events` in arrival order. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end.\n\nOn a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`."
 }

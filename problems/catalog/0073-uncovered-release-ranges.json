@@ -200,6 +200,11 @@
       "input": "covered=[[5,7],[1,2],[4,4]], lower=1, upper=10",
       "output": "[[3, 3], [8, 10]]",
       "explanation": "The uncovered integers are 3, 8, 9, and 10. They form the runs [3, 3] and [8, 10]."
+    },
+    {
+      "input": "covered=[[1, 1], [3, 3], [5, 5]], lower=1, upper=5",
+      "output": "[[2, 2], [4, 4]]",
+      "explanation": "Positions 1, 3, and 5 are covered. Each uncovered position forms a gap of length one."
     }
   ],
   "pattern_tags": [
@@ -226,5 +231,5 @@
       "description": "Unsorted, overlapping, and out-of-domain intervals make adjacency in the input meaningless."
     }
   ],
-  "description_md": "Each entry `[start, end]` in `covered` covers all integers from `start` through `end`, inclusive. Ranges can overlap, arrive in any order, or extend beyond `lower` and `upper`.\n\nWithin the inclusive range from `lower` through `upper`, find every maximal run of consecutive uncovered integers. Return each run as `[first, last]`, in increasing order of `first`. A single uncovered integer forms a run by itself. If coverage leaves no gap, return `[]`."
+  "description_md": "A range `[start, end]` in `covered` includes both endpoints and every integer between them. Ranges can overlap, arrive in any order, or extend beyond `lower` and `upper`.\n\nWithin the inclusive range from `lower` through `upper`, find every maximal run of consecutive uncovered integers.\n\nReturn each run as `[first, last]`, in increasing order of `first`. A single uncovered integer forms a run by itself. If coverage leaves no gap, return `[]`."
 }

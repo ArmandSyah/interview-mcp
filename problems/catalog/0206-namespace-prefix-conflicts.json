@@ -140,6 +140,11 @@
       "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
       "output": "-1",
       "explanation": "The first two paths start with \"team\". Their second segments differ, so neither complete path is a prefix of the other."
+    },
+    {
+      "input": "paths=[[\"a\", \"b\"], [\"a\"], [\"b\"]]",
+      "output": "1",
+      "explanation": "The namespace a is a prefix of the earlier namespace a/b. The conflict first appears at index 1."
     }
   ],
   "pattern_tags": [
@@ -165,5 +170,5 @@
       "description": "Join segments with a delimiter and use string prefix checks, which can become incorrect unless segment boundaries are handled perfectly."
     }
   ],
-  "description_md": "The list `paths` gives proposed namespaces in reservation order. Each namespace consists of complete path segments. Two paths conflict when one is a prefix of the other, including equality. The empty path is a prefix of every path. Return the zero-based index of the first path that conflicts with any earlier path. If no conflict occurs, return -1."
+  "description_md": "`paths` lists proposed namespaces in reservation order. Each namespace consists of complete path segments.\n\nTwo paths conflict when one is a prefix of the other, including equality. The empty path is a prefix of every path.\n\nReturn the zero-based index of the first path that conflicts with any earlier path. If no conflict occurs, return -1."
 }

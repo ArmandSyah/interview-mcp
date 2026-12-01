@@ -10,7 +10,7 @@
     "monotonic-feasibility",
     "ceiling-division"
   ],
-  "description": "Each positive value in `run_lengths` counts consecutive incidents with the same code. Each run uses its own pages. At width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width.",
+  "description": "Each value in `run_lengths` is positive. It tells you how many consecutive incidents share one code. Each run uses its own pages.\n\nAt width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width.",
   "constraints": [
     "0 <= len(run_lengths) <= 100000",
     "Each run length is a positive integer between 1 and 1000000000.",
@@ -22,6 +22,11 @@
       "input": "run_lengths=[9, 4, 7], max_pages=8",
       "output": "3",
       "explanation": "Width 2 uses 5 + 2 + 4 pages, which exceeds the budget. Width 3 uses 3 + 2 + 3 pages, so it is the smallest feasible width."
+    },
+    {
+      "input": "run_lengths=[5, 5, 5], max_pages=2",
+      "output": "-1",
+      "explanation": "Each of the three entries needs at least one page. A limit of two pages is impossible at any width."
     }
   ],
   "entrypoint": "minimum_digest_page_width",
@@ -57,28 +62,39 @@
         8
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ],
+        2
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_digest_page_width(std::vector<long long>{9, 4, 7}, 8);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_digest_page_width(std::vector<long long>{9, 4, 7}, 8);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_digest_page_width(std::vector<long long>{5, 5, 5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_digest_page_width([]int{9, 4, 7}, 8)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_digest_page_width([]int{9, 4, 7}, 8)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_digest_page_width([]int{5, 5, 5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_digest_page_width(new long[]{9L, 4L, 7L}, 8L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_digest_page_width(new long[]{9L, 4L, 7L}, 8L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_digest_page_width(new long[]{5L, 5L, 5L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_digest_page_width(new long[]{9L, 4L, 7L}, 8L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_digest_page_width(new long[]{9L, 4L, 7L}, 8L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_digest_page_width(new long[]{5L, 5L, 5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_digest_page_width(vec![9, 4, 7], 8); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_digest_page_width(vec![9, 4, 7], 8); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_digest_page_width(vec![5, 5, 5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

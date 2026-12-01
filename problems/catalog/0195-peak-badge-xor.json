@@ -118,6 +118,11 @@
       "input": "badges=[6, 18, 11, 4]",
       "output": "25",
       "explanation": "The pair 18 and 11 gives 25. Each other pair has a smaller XOR."
+    },
+    {
+      "input": "badges=[7]",
+      "output": "0",
+      "explanation": "There is only one index. A pair needs two different indices, so the result is zero."
     }
   ],
   "pattern_tags": [
@@ -139,5 +144,5 @@
       "description": "Directly tests all choices and becomes infeasible when the audit list is large."
     }
   ],
-  "description_md": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
+  "description_md": "The badge codes are the values in `badges`, one per entry. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit.\n\nReturn the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0."
 }

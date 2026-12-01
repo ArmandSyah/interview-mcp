@@ -170,6 +170,11 @@
       "input": "values=[4,2,4,3,2], next_indices=[1,2,3,4,-1], head=0",
       "output": "[4,2,3]",
       "explanation": "The second 4 and second 2 are later duplicates on the reachable chain."
+    },
+    {
+      "input": "values=[99, 5, 6, 5, 7], next_indices=[-1, 2, 3, 4, -1], head=1",
+      "output": "[5, 6, 7]",
+      "explanation": "Start at index 1. The value 99 is unreachable, and the second visit to value 5 adds no new output."
     }
   ],
   "pattern_tags": [
@@ -197,5 +202,5 @@
       "description": "Destroys the required chain order and cannot preserve first occurrence positions."
     }
   ],
-  "description_md": "Node `i` holds value `values[i]` and points to index `next_indices[i]`. Start at `head` and follow these indices until -1. The chain never visits a node twice. Return each distinct value once, in the order you first visit it. Ignore nodes outside the chain. If `head` is -1, return `[]`."
+  "description_md": "To visit node `i`, read `values[i]` and then follow the link at `next_indices[i]`. Start at `head` and follow these indices until -1. The chain never visits a node twice.\n\nReturn each distinct value once, in the order you first visit it. Ignore nodes outside the chain. If `head` is -1, return `[]`."
 }

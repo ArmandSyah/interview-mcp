@@ -499,9 +499,9 @@ def get_problem_description(attempt_id: str) -> str:
         return "Problem for this attempt could not be found."
 
     examples = "\n\n".join(
-        f"Input: {example.input}\nOutput: {example.output}"
-        + (f"\nExplanation: {example.explanation}" if example.explanation else "")
-        for example in problem.examples
+        f"### Example {index}\n\nInput: `{example.input}`\n\nOutput: `{example.output}`"
+        + (f"\n\n{example.explanation}" if example.explanation else "")
+        for index, example in enumerate(problem.examples, start=1)
     )
     constraints = "\n".join(f"- {item}" for item in problem.constraints)
     return (

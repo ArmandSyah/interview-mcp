@@ -156,6 +156,11 @@
       "input": "values=[3,1,4,2], next_indices=[1,2,3,-1], head=0, limit=4",
       "output": "2",
       "explanation": "The pair sums are 3+2 and 1+4, and both are greater than 4."
+    },
+    {
+      "input": "values=[5, 1], next_indices=[1, -1], head=0, limit=5",
+      "output": "1",
+      "explanation": "The two end nodes have values 5 and 1. Their sum of 6 exceeds the limit of 5."
     }
   ],
   "pattern_tags": [
@@ -183,5 +188,5 @@
       "description": "Finds symmetric partners by rescanning from the head many times."
     }
   ],
-  "description_md": "The arrays `values` and `next_indices` describe a chain of checkpoints. Checkpoint `i` has load `values[i]`. Start at index `head` and follow `next_indices[i]` until the next index is -1. The chain has even length. Pair the first checkpoint with the last, the second with the second last, and continue inward. Return the number of pairs whose two loads sum to more than `limit`.\n\nIf `head` is -1, the chain is empty and the count is 0."
+  "description_md": "Follow a chain of checkpoints to compare loads at opposite ends. The chain uses two arrays, `values` and `next_indices`. Checkpoint `i` has load `values[i]`. Start at index `head` and follow `next_indices[i]` until the next index is -1.\n\nThe chain has even length. Pair the first checkpoint with the last, the second with the second last, and continue inward.\n\nReturn the number of pairs whose two loads sum to more than `limit`.\n\nIf `head` is -1, the chain is empty and the count is 0."
 }

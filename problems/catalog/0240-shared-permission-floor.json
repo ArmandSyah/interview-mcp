@@ -127,6 +127,11 @@
       "input": "masks=[14, 13, 11, 7], k=2",
       "output": "12",
       "explanation": "In binary, 14 is 1110 and 13 is 1101. Their AND is 1100, or 12. Every other pair gives a smaller value."
+    },
+    {
+      "input": "masks=[8, 4, 2], k=1",
+      "output": "8",
+      "explanation": "With one selected mask, its AND equals the mask itself. Choose the largest value, 8."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Fast but wrong because large individual masks may not share important bits."
     }
   ],
-  "description_md": "Each entry in `masks` is a permission profile. A one bit indicates that the profile grants that permission. Choose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask."
+  "description_md": "Read one permission profile from each entry in `masks`. A one bit indicates that the profile grants that permission.\n\nChoose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask."
 }

@@ -8,7 +8,7 @@
     "sliding-window",
     "frequency-map"
   ],
-  "description": "The list `lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
+  "description": "`lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
   "constraints": [
     "0 <= len(lessons) <= 100000",
     "1 <= max_per_category <= 100000",
@@ -29,6 +29,11 @@
       "input": "lessons=[\"x\",\"x\",\"y\",\"x\",\"y\",\"y\"], max_per_category=2",
       "output": "4",
       "explanation": "The middle four lessons contain two of each category. The first five contain three x entries. The last five contain three y entries."
+    },
+    {
+      "input": "lessons=[\"a\", \"a\", \"a\"], max_per_category=1",
+      "output": "1",
+      "explanation": "Every lesson has category a. A run of two would already exceed the limit."
     }
   ],
   "entrypoint": "longest_balanced_training_segment",
@@ -92,28 +97,39 @@
         2
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "a"
+        ],
+        1
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"a\", \"b\", \"b\", \"c\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"a\", \"b\", \"b\", \"c\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_balanced_training_segment(std::vector<std::string>{\"a\", \"a\", \"a\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"a\", \"b\", \"b\", \"c\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_balanced_training_segment([]string{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"a\", \"b\", \"b\", \"c\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_balanced_training_segment([]string{\"a\", \"a\", \"a\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"a\", \"b\", \"b\", \"c\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"a\", \"b\", \"b\", \"c\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_balanced_training_segment(new String[]{\"a\", \"a\", \"a\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"a\", \"b\", \"b\", \"c\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"sql\", \"api\", \"sql\", \"sql\", \"testing\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"a\", \"b\", \"b\", \"c\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"x\", \"x\", \"y\", \"x\", \"y\", \"y\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_balanced_training_segment(new string[]{\"a\", \"a\", \"a\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"x\"), String::from(\"x\"), String::from(\"y\"), String::from(\"x\"), String::from(\"y\"), String::from(\"y\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_balanced_training_segment(vec![String::from(\"sql\"), String::from(\"api\"), String::from(\"sql\"), String::from(\"sql\"), String::from(\"testing\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"b\"), String::from(\"c\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"x\"), String::from(\"x\"), String::from(\"y\"), String::from(\"x\"), String::from(\"y\"), String::from(\"y\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_balanced_training_segment(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"a\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -141,6 +141,11 @@
       "input": "credits=[3, 1, 7], target=12",
       "output": "1",
       "explanation": "Add a credit worth 2. The credits 1, 2, and 3 can make every amount through 6. With 7, they also cover 7 through 13."
+    },
+    {
+      "input": "credits=[], target=7",
+      "output": "3",
+      "explanation": "Add credits of 1, 2, and 4. Their subsets cover each amount from 1 through 7."
     }
   ],
   "pattern_tags": [
@@ -162,5 +167,5 @@
       "description": "Builds explicit reachability for every amount, which is infeasible for large targets."
     }
   ],
-  "description_md": "The list `credits` gives the values of available credits. You may add new credits with positive integer values. For every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit. Return the fewest added credits required, or 0 when `target` is zero."
+  "description_md": "`credits` lists the values of available credits. You may add new credits with positive integer values.\n\nFor every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit.\n\nReturn the fewest added credits required, or 0 when `target` is zero."
 }

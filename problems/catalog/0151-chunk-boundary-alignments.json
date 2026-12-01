@@ -141,6 +141,11 @@
       "input": "left_chunks=[3], right_chunks=[1, 1]",
       "output": "-1",
       "explanation": "The total byte counts differ, so no valid alignment of the whole stream exists."
+    },
+    {
+      "input": "left_chunks=[1, 1, 1], right_chunks=[3]",
+      "output": "1",
+      "explanation": "Only the final boundary at byte 3 occurs in both layouts. The start at byte zero does not count."
     }
   ],
   "pattern_tags": [
@@ -167,5 +172,5 @@
       "description": "It ignores the positive-size invariant that determines which side must advance."
     }
   ],
-  "description_md": "The positive sizes in `left_chunks` and `right_chunks` describe two ways to divide a byte stream. Each chunk boundary lies at the total number of bytes through that chunk. Count every positive byte position that is a boundary in both lists, including the end of the stream. If the lists describe different total byte counts, return -1. Otherwise, return the boundary count."
+  "description_md": "The same byte stream has two layouts. The positive numbers in `left_chunks` and `right_chunks` are the chunk sizes in each layout. Each chunk boundary lies at the total number of bytes through that chunk.\n\nCount every positive byte position that is a boundary in both lists, including the end of the stream. If the lists describe different total byte counts, return -1. Otherwise, return the boundary count."
 }

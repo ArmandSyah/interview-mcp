@@ -155,6 +155,11 @@
       "input": "catalog=[\"deploy\",\"debug\",\"defer\",\"rollback\"], queries=[\"de\",\"dep\",\"roll\",\"x\"]",
       "output": "[3,1,1,0]",
       "explanation": "Three entries start with de. Only deploy starts with dep, only rollback starts with roll, and none starts with x."
+    },
+    {
+      "input": "catalog=[\"aa\", \"aa\", \"ab\"], queries=[\"a\", \"aa\", \"b\"]",
+      "output": "[3, 2, 0]",
+      "explanation": "The two copies of aa both count. All three names start with a, and none starts with b."
     }
   ],
   "pattern_tags": [
@@ -176,5 +181,5 @@
       "description": "This is simple but repeats the same prefix checks too many times for large inputs."
     }
   ],
-  "description_md": "Each string in `catalog` is a registered command name. For each prefix in `queries`, count the catalog entries that start with that prefix. Count repeated registrations separately. An empty prefix matches every entry. Return the counts in query order, using `0` for a prefix with no matches."
+  "description_md": "Read the registered command names from `catalog`, one name per entry.\n\nFor each prefix in `queries`, count the catalog entries that start with that prefix. Count repeated registrations separately. An empty prefix matches every entry.\n\nReturn the counts in query order, using `0` for a prefix with no matches."
 }

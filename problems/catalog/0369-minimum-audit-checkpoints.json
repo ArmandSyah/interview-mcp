@@ -128,6 +128,11 @@
       "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
       "output": "3",
       "explanation": "Audit checkpoints 1 and 3 for a total cost of 1 + 2 = 3. Each skipped checkpoint is alone, so the longest skipped run has length 1."
+    },
+    {
+      "input": "costs=[3], max_skip=1",
+      "output": "0",
+      "explanation": "The one checkpoint can be skipped because the limit is one. The audit costs nothing."
     }
   ],
   "pattern_tags": [
@@ -154,5 +159,5 @@
       "description": "Use the same dynamic-programming state but scan every legal predecessor, leading to quadratic work when the skip limit is large."
     }
   ],
-  "description_md": "Each entry in `costs` gives the cost of auditing one checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end. Return the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint."
+  "description_md": "The checkpoints appear in `costs` in order. Each entry tells you what you pay to audit that checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end.\n\nReturn the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint."
 }

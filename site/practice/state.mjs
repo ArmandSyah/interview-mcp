@@ -64,7 +64,7 @@ export function loadSession(problem, language) {
             : [],
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: found.stale === true,
+          stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),
           opened: true,
         };
       }

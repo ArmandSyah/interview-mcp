@@ -146,6 +146,11 @@
       "input": "costs=[5, 1, 4, 2, 7], max_gap=1",
       "output": "3",
       "explanation": "Selecting stages 1 and 3 costs 3 and leaves at most one unselected stage in every gap."
+    },
+    {
+      "input": "costs=[8, 3], max_gap=2",
+      "output": "0",
+      "explanation": "Both stages can be left unselected because the limit is two. Selecting no checkpoint costs zero."
     }
   ],
   "pattern_tags": [
@@ -167,5 +172,5 @@
       "description": "Computes the correct recurrence but repeats overlapping minimum searches."
     }
   ],
-  "description_md": "Each value `costs[i]` gives the cost of selecting stage `i` as a checkpoint. Any run of consecutive unselected stages can have at most `max_gap` entries. Apply this limit before, between, and after checkpoints.\n\nReturn the lowest total cost for a valid selection. Selecting no stages is valid if the whole list fits within the limit. An empty list costs `0`. If `max_gap` is zero, select every stage."
+  "description_md": "Selecting stage `i` as a checkpoint costs `costs[i]`. Any run of consecutive unselected stages can have at most `max_gap` entries. Apply this limit before, between, and after checkpoints.\n\nReturn the lowest total cost for a valid selection. Selecting no stages is valid if the whole list fits within the limit.\n\nAn empty list costs `0`. If `max_gap` is zero, select every stage."
 }

@@ -97,6 +97,11 @@
       "input": "stream='vxktyrkt', pattern='kyt'",
       "output": "2",
       "explanation": "The window \"kty\" starts at index 2 and contains the same three letters as \"kyt\"."
+    },
+    {
+      "input": "stream=\"aaab\", pattern=\"aab\"",
+      "output": "1",
+      "explanation": "The first three letters are aaa. Starting one position later gives aab, the first match."
     }
   ],
   "pattern_tags": [
@@ -118,5 +123,5 @@
       "description": "Compares each window by sorting its characters, which repeats too much work."
     }
   ],
-  "description_md": "The strings `stream` and `pattern` contain lowercase letters. A matching window consists of consecutive characters in `stream` with exactly the same letter counts as `pattern`, in any order.\n\nReturn the smallest zero-based starting index of a matching window. An empty pattern matches at index `0`. If no window matches, return `-1`."
+  "description_md": "The strings `stream` and `pattern` contain lowercase letters. Find consecutive letters in `stream` that you could rearrange to spell `pattern`. Every letter must occur the same number of times.\n\nReturn the smallest zero-based starting index of a matching window. An empty pattern matches at index `0`. If no window matches, return `-1`."
 }

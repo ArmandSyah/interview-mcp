@@ -110,6 +110,11 @@
       "input": "durations=[3,1,4], max_bundle_size=1",
       "output": "8",
       "explanation": "Each group contains one task. The costs sum to 3 + 1 + 4 = 8."
+    },
+    {
+      "input": "durations=[9, 1, 8], max_bundle_size=5",
+      "output": "9",
+      "explanation": "All three entries fit in one batch. Its maximum is 9, which a split cannot reduce."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Fast but can place boundaries poorly around large durations."
     }
   ],
-  "description_md": "The list `durations` gives the task lengths in order. Divide it into batches of consecutive tasks. Each batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest possible sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations."
+  "description_md": "`durations` lists the task lengths in order. Divide it into batches of consecutive tasks.\n\nEach batch must contain between 1 and `max_bundle_size` tasks. Use every task exactly once and keep their order.\n\nA batch costs as much as its longest task. Return the smallest sum of the batch costs. If each batch can contain only one task, the total cost is the sum of all durations."
 }

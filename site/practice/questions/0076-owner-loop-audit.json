@@ -8,7 +8,7 @@
     "functional-graph",
     "cycle-detection"
   ],
-  "description": "Service `i` belongs to team `owners[i]` and sends escalations to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies. Return the largest number of services in a qualifying loop. If none qualifies, return `-1`.",
+  "description": "For service `i`, `owners[i]` names its team. The service passes an escalation to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies.\n\nReturn the largest number of services in a qualifying loop. If none qualifies, return `-1`.",
   "constraints": [
     "1 <= len(next_service) == len(owners) <= 200000",
     "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
@@ -20,6 +20,11 @@
       "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
       "output": "3",
       "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+    },
+    {
+      "input": "next_service=[1, 2, -1], owners=[\"a\", \"b\", \"a\"]",
+      "output": "-1",
+      "explanation": "Following the links reaches an endpoint after service 2. There is no loop."
     }
   ],
   "entrypoint": "longest_reviewable_loop",
@@ -63,28 +68,43 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_reviewable_loop(std::vector<long long>{1, 2, 0, 4, 3}, std::vector<std::string>{\"api\", \"db\", \"web\", \"ml\", \"ml\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_reviewable_loop(std::vector<long long>{1, 2, 0, 4, 3}, std::vector<std::string>{\"api\", \"db\", \"web\", \"ml\", \"ml\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_reviewable_loop(std::vector<long long>{1, 2, -1}, std::vector<std::string>{\"a\", \"b\", \"a\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_reviewable_loop([]int{1, 2, 0, 4, 3}, []string{\"api\", \"db\", \"web\", \"ml\", \"ml\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_reviewable_loop([]int{1, 2, 0, 4, 3}, []string{\"api\", \"db\", \"web\", \"ml\", \"ml\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_reviewable_loop([]int{1, 2, -1}, []string{\"a\", \"b\", \"a\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new String[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new String[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_reviewable_loop(new long[]{1L, 2L, -1L}, new String[]{\"a\", \"b\", \"a\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new string[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new string[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_reviewable_loop(new long[]{1L, 2L, -1L}, new string[]{\"a\", \"b\", \"a\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_reviewable_loop(vec![1, 2, 0, 4, 3], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"web\"), String::from(\"ml\"), String::from(\"ml\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_reviewable_loop(vec![1, 2, 0, 4, 3], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"web\"), String::from(\"ml\"), String::from(\"ml\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_reviewable_loop(vec![1, 2, -1], vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -9,7 +9,7 @@
     "sequence-constraints",
     "local-transition"
   ],
-  "description": "Each index in `top` and `bottom` identifies one release stage. At any stage, you can exchange its top and bottom scores. Scores stay at the same stage. Return the fewest exchanges that make both sequences strictly increasing from left to right. If that is impossible, return -1. If both sequences already qualify, return 0.",
+  "description": "A release stage has two values. Read them from the same index in `top` and `bottom`. At any stage, you can exchange its top and bottom scores. Scores stay at the same stage.\n\nReturn the fewest exchanges that make both sequences strictly increasing from left to right. If that is impossible, return -1. If both sequences already qualify, return 0.",
   "constraints": [
     "0 <= len(top) == len(bottom) <= 100000",
     "-1000000000 <= top[i], bottom[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "top=[1, 5, 4, 9], bottom=[1, 2, 6, 10]",
       "output": "1",
       "explanation": "Swapping stage 2 produces top=[1, 5, 6, 9] and bottom=[1, 2, 4, 10]."
+    },
+    {
+      "input": "top=[1, 3, 2], bottom=[1, 2, 2]",
+      "output": "-1",
+      "explanation": "Both values at index 2 are 2. Whichever sequence gets the 3 at index 1 cannot increase at the next position."
     }
   ],
   "entrypoint": "min_release_lane_swaps",
@@ -62,28 +67,43 @@
         ]
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_release_lane_swaps(std::vector<long long>{1, 5, 4, 9}, std::vector<long long>{1, 2, 6, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_release_lane_swaps(std::vector<long long>{1, 5, 4, 9}, std::vector<long long>{1, 2, 6, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_release_lane_swaps(std::vector<long long>{1, 3, 2}, std::vector<long long>{1, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_release_lane_swaps([]int{1, 5, 4, 9}, []int{1, 2, 6, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_release_lane_swaps([]int{1, 5, 4, 9}, []int{1, 2, 6, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_release_lane_swaps([]int{1, 3, 2}, []int{1, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_release_lane_swaps(new long[]{1L, 3L, 2L}, new long[]{1L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_release_lane_swaps(new long[]{1L, 3L, 2L}, new long[]{1L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_release_lane_swaps(vec![1, 5, 4, 9], vec![1, 2, 6, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_release_lane_swaps(vec![1, 5, 4, 9], vec![1, 2, 6, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_release_lane_swaps(vec![1, 3, 2], vec![1, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

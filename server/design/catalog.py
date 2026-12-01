@@ -56,10 +56,15 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "medium",
         "tags": ["read-heavy", "data-model", "caching"],
         "brief_md": (
-            "A publisher wants to print a short link on a campaign poster. Design a URL "
-            "shortener that lets the publisher choose a destination and lets a visitor open it. "
-            "Walk through one redirect. What changes if thousands of visitors scan the same "
-            "poster at once?"
+            "A publisher prints a short link on a campaign poster. Design a URL shortener "
+            "that lets the publisher set the destination and lets a visitor open it. Trace "
+            "one redirect, then explain what changes when thousands of visitors scan that "
+            "poster at once.\n\n"
+            "Example 1. A visitor opens /summer on a new phone. The link is active. The "
+            "visitor should reach the destination the publisher chose.\n\n"
+            "Example 2. The publisher disables /summer just after a visitor opens it. A "
+            "second visitor scans the poster. What can the second visitor see, and for how "
+            "long?"
         ),
         "requirements": [
             "Create a short link for a destination URL. Redirect visitors who open that link.",
@@ -111,10 +116,14 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "hard",
         "tags": ["concurrency", "correctness", "rate-limiting"],
         "brief_md": (
-            "A customer can send 100 requests per second across 100 API servers. Design a rate "
-            "limiter that enforces a separate quota for each customer. Walk through two "
-            "simultaneous requests when only one request remains. What response does each "
-            "caller get?"
+            "A customer's API requests can arrive at any of 100 servers. Design a rate "
+            "limiter that gives each customer a separate quota of 100 requests per second "
+            "across all servers together.\n\n"
+            "Example 1. Two customers each send their first request after an idle period. One "
+            "customer's request should not consume the other customer's allowance.\n\n"
+            "Example 2. A customer has one request left. Two servers receive a request from "
+            "that customer at the same instant. Trace both decisions. What does each caller "
+            "receive?"
         ),
         "requirements": [
             (
@@ -175,10 +184,15 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "medium",
         "tags": ["queues", "idempotency", "retries"],
         "brief_md": (
-            "A store needs to send an order update by email or mobile notification. Design a "
-            "service that accepts the request and follows the customer's preferences. Walk "
-            "through one message from acceptance to the provider. What can the store tell the "
-            "customer if the provider times out?"
+            "A store sends order updates by email or mobile notification. Design a service "
+            "that accepts the store's request and applies the customer's preferences. Trace "
+            "one message from acceptance to the delivery provider.\n\n"
+            "Example 1. A customer allows email and disables mobile notifications. The store "
+            "requests an order update. Which channel can your service use, and what status "
+            "can it report immediately?\n\n"
+            "Example 2. The provider accepts an email, but its reply never reaches your "
+            "service. The store retries the same update. Explain how you handle the retry and "
+            "what you can tell the customer about delivery."
         ),
         "requirements": [
             "Accept notification requests and apply the customer's preferences.",
@@ -233,9 +247,15 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "hard",
         "tags": ["fanout", "pagination", "read-write-tradeoffs"],
         "brief_md": (
-            "A reader follows 200 accounts and wants their posts in time order. Design the feed "
-            "the reader sees when they open the app. Walk through publishing one post and "
-            "fetching the first page. Leave ranking and advertising outside this question."
+            "A reader follows 200 accounts. Design a feed that shows their posts in "
+            "chronological order when the reader opens the app. Trace one post from "
+            "publication to the first page. Ranking and advertising are outside the scope of "
+            "the question.\n\n"
+            "Example 1. Two followed accounts publish at the same timestamp. The first page "
+            "ends after one of those posts. How will the reader get the other one on the next "
+            "page?\n\n"
+            "Example 2. A publisher deletes a post after a reader loads page one. What should "
+            "that reader see on the next request if a cached page still contains the post?"
         ),
         "requirements": [
             "Let a publisher add a post and a reader request one page at a time.",
@@ -287,9 +307,15 @@ _CASES: list[dict[str, object]] = [
         "difficulty": "hard",
         "tags": ["storage", "integrity", "lifecycle"],
         "brief_md": (
-            "A customer loses their connection halfway through a large file upload. Design an "
-            "object storage service that lets them resume, download, list, and delete their "
-            "files. How does another device know when the file is ready to download?"
+            "A customer loses their connection halfway through a large upload. Design an "
+            "object storage service that lets the customer resume uploads, download completed "
+            "files, list files, and delete them.\n\n"
+            "Example 1. A laptop uploads two parts of a file and disconnects during the "
+            "third. On reconnect, how does the laptop tell which parts the service has "
+            "received?\n\n"
+            "Example 2. The upload finishes, but the final acknowledgement is lost. A second "
+            "device tries to download the file. Explain how it can tell whether the complete "
+            "file is ready."
         ),
         "requirements": [
             (

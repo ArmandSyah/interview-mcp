@@ -9,7 +9,7 @@
     "low-link",
     "bridge-finding"
   ],
-  "description": "The network has `n` services numbered from 0 through `n - 1`. Each pair in `links` connects two services in both directions. A link is critical if removing it disconnects two services that previously had a route between them. Test each removal against the original network, including separate components. Return the critical pairs with the smaller index first. Sort the pairs by first index, then second index.\n\nIf no link is critical, return `[]`.",
+  "description": "Work with `n` services in a network. Their IDs run from 0 through `n - 1`. Each pair in `links` connects two services in both directions.\n\nA link is critical if removing it disconnects two services that previously had a route between them. Test each removal against the original network, including separate components.\n\nReturn the critical pairs with the smaller index first. Sort the pairs by first index, then second index.\n\nIf no link is critical, return `[]`.",
   "constraints": [
     "0 <= n <= 100000",
     "0 <= len(links) <= 200000",
@@ -22,6 +22,11 @@
       "input": "n=5, links=[[0, 1], [1, 2], [0, 2], [1, 3], [3, 4]]",
       "output": "[[1, 3], [3, 4]]",
       "explanation": "The triangle among 0, 1, and 2 has alternate paths, but the tail links are critical."
+    },
+    {
+      "input": "n=4, links=[[0, 1], [1, 2], [2, 3], [0, 3]]",
+      "output": "[]",
+      "explanation": "All four services form a cycle. After removing any one link, an alternate route still connects its endpoints."
     }
   ],
   "entrypoint": "critical_alert_bridges",
@@ -83,28 +88,52 @@
           4
         ]
       ]
+    },
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      ],
+      "expected": []
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = critical_alert_bridges(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = critical_alert_bridges(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = critical_alert_bridges(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{0, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := critical_alert_bridges(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 2}, []int{1, 3}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := critical_alert_bridges(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 2}, []int{1, 3}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := critical_alert_bridges(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 3}, []int{0, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.critical_alert_bridges(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.critical_alert_bridges(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}, new long[]{1L, 3L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.critical_alert_bridges(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = critical_alert_bridges(5, vec![vec![0, 1], vec![1, 2], vec![0, 2], vec![1, 3], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = critical_alert_bridges(5, vec![vec![0, 1], vec![1, 2], vec![0, 2], vec![1, 3], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = critical_alert_bridges(4, vec![vec![0, 1], vec![1, 2], vec![2, 3], vec![0, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

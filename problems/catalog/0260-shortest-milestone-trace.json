@@ -125,6 +125,11 @@
       "input": "events='vxaubvcxaubvc', milestones='abc'",
       "output": "[2, 7]",
       "explanation": "The windows \"aubvc\" at indices 2 and 8 both contain a, b, c in order. The first has bounds [2, 7]."
+    },
+    {
+      "input": "events=\"aaaaa\", milestones=\"aa\"",
+      "output": "[0, 2]",
+      "explanation": "Every pair of adjacent letters matches aa. Among the shortest windows, the one starting at index 0 wins."
     }
   ],
   "pattern_tags": [
@@ -147,5 +152,5 @@
       "description": "Tests all substrings independently and repeats nearly identical scans."
     }
   ],
-  "description_md": "The string `events` records event codes in order. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`."
+  "description_md": "Read the event codes in `events` from left to right. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`."
 }

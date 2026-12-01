@@ -112,6 +112,11 @@
       "input": "tokens=[\"api\",\"..\",\"web\",\".\",\"logs\"]",
       "output": "[\"web\",\"logs\"]",
       "explanation": "The first two tokens enter api and return to the root. The remaining tokens enter web, stay there, and enter logs."
+    },
+    {
+      "input": "tokens=[\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"]",
+      "output": "[\"db\"]",
+      "explanation": "The first parent step leaves the path at the root. Later parent steps remove worker and core, leaving only db."
     }
   ],
   "pattern_tags": [
@@ -132,5 +137,5 @@
       "description": "String rebuilding after every token wastes work compared with maintaining segment state."
     }
   ],
-  "description_md": "Start in the workspace root directory. Read the entries in `tokens` in order. A directory name enters that child directory. The token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there. Return the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`."
+  "description_md": "Your starting location is the workspace root. Read the entries in `tokens` in order. A directory name enters that child directory.\n\nThe token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there.\n\nReturn the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`."
 }

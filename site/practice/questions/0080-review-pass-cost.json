@@ -9,7 +9,7 @@
     "1d-dp",
     "interval-coverage-choice"
   ],
-  "description": "The sorted list `days` contains the days that require review access. Each entry `[duration, cost]` in `passes` gives one purchase option. A pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`.",
+  "description": "The sorted list `days` contains the days that require review access. Each `[duration, cost]` in `passes` represents one purchase option.\n\nA pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`.",
   "constraints": [
     "0 <= len(days) <= 2000",
     "days is strictly increasing and each day is between 1 and 1000000",
@@ -21,6 +21,11 @@
       "input": "days=[2, 3, 8, 10, 12], passes=[[1, 4], [3, 7], [6, 9]]",
       "output": "16",
       "explanation": "Buy a three-day pass on day 2 and a six-day pass on day 8. They cover all five days for a total of 16."
+    },
+    {
+      "input": "days=[10], passes=[[1, 5], [10, 20]]",
+      "output": "5",
+      "explanation": "Only day 10 needs coverage. The one-day pass costs 5 and covers that day."
     }
   ],
   "entrypoint": "minimum_review_pass_cost",
@@ -71,28 +76,46 @@
         ]
       ],
       "expected": 16
+    },
+    {
+      "input": [
+        [
+          10
+        ],
+        [
+          [
+            1,
+            5
+          ],
+          [
+            10,
+            20
+          ]
+        ]
+      ],
+      "expected": 5
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_review_pass_cost(std::vector<long long>{2, 3, 8, 10, 12}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{3, 7}, std::vector<long long>{6, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_review_pass_cost(std::vector<long long>{2, 3, 8, 10, 12}, std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{3, 7}, std::vector<long long>{6, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_review_pass_cost(std::vector<long long>{10}, std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{10, 20}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_review_pass_cost([]int{2, 3, 8, 10, 12}, [][]int{[]int{1, 4}, []int{3, 7}, []int{6, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_review_pass_cost([]int{2, 3, 8, 10, 12}, [][]int{[]int{1, 4}, []int{3, 7}, []int{6, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_review_pass_cost([]int{10}, [][]int{[]int{1, 5}, []int{10, 20}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_review_pass_cost(new long[]{10L}, new long[][]{new long[]{1L, 5L}, new long[]{10L, 20L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_review_pass_cost(new long[]{2L, 3L, 8L, 10L, 12L}, new long[][]{new long[]{1L, 4L}, new long[]{3L, 7L}, new long[]{6L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_review_pass_cost(new long[]{10L}, new long[][]{new long[]{1L, 5L}, new long[]{10L, 20L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_review_pass_cost(vec![2, 3, 8, 10, 12], vec![vec![1, 4], vec![3, 7], vec![6, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_review_pass_cost(vec![2, 3, 8, 10, 12], vec![vec![1, 4], vec![3, 7], vec![6, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_review_pass_cost(vec![10], vec![vec![1, 5], vec![10, 20]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

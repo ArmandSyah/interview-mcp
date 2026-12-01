@@ -246,6 +246,11 @@
       "input": "n=3, prerequisites=[[0, 1], [1, 2], [2, 0]], priorities=[3, 2, 1]",
       "output": "[]",
       "explanation": "Every task is part of a dependency cycle, so no complete execution order exists."
+    },
+    {
+      "input": "n=3, prerequisites=[], priorities=[5, 5, 7]",
+      "output": "[2, 0, 1]",
+      "explanation": "Task 2 has the highest priority. Tasks 0 and 1 tie, so the smaller index runs first."
     }
   ],
   "pattern_tags": [
@@ -273,5 +278,5 @@
       "description": "Generate every topological ordering and choose the best one, which is exponential and unnecessary because the policy is local and deterministic."
     }
   ],
-  "description_md": "Task IDs range from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished. Choose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step.\n\nReturn the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`."
+  "description_md": "Schedule the tasks numbered from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished.\n\nChoose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step.\n\nReturn the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`."
 }
