@@ -40,9 +40,9 @@ jobs:
       - run: uv sync --frozen --dev --python 3.12
         working-directory: .
         env:
-          UV_COMPILE_BYTECODE: ${{ runner.os == 'Windows' && '1' || '0' }}
-      - name: Check first and repeated Windows desktop connections
-        if: runner.os == 'Windows'
+          UV_COMPILE_BYTECODE: ${{ (runner.os == 'Windows' || runner.os == 'macOS') && '1' || '0' }}
+      - name: Check first and repeated desktop connections
+        if: runner.os == 'Windows' || runner.os == 'macOS'
         working-directory: .
         run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
       - name: Install Linux window dependencies
