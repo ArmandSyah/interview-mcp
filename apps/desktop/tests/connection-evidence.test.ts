@@ -83,6 +83,21 @@ it('records only known startup error classes and codes before the first workspac
   expect(JSON.stringify(value.evidence())).not.toContain(privateText);
 });
 
+it('records only approved startup operations without the error message or paths', () => {
+  const value = fixture();
+  const error = new TypeError('private-value');
+  error.stack =
+    'TypeError: private-value\n    at new Request (node:internal/deps/undici/undici:1:2)\n    at private (/private/path:3:4)';
+  value.logger.error(error);
+  expect(value.evidence().entries[1]).toEqual({
+    elapsedMs: 0,
+    event: 'startup-main-error',
+    type: 'TypeError',
+    operations: 'Request, Node HTTP',
+  });
+  expect(JSON.stringify(value.evidence())).not.toContain('private');
+});
+
 it('records document load phases and error codes without URLs or error text', () => {
   const value = fixture();
   value.window.webContents.emit('did-start-loading');

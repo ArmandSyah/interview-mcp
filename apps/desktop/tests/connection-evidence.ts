@@ -60,7 +60,23 @@ export function captureConnectionEvidence(
     const error = args[0];
     if (error instanceof Error) {
       const code = (error as NodeJS.ErrnoException).code;
+      const frames = (error.stack || '')
+        .split('\n')
+        .filter((line) => line.trimStart().startsWith('at '));
+      const knownSites: [string, RegExp][] = [
+        ['Request', /^\s*at new Request \(/],
+        ['Response', /^\s*at new Response \(/],
+        ['Headers', /^\s*at new Headers \(/],
+        ['URL', /^\s*at new URL \(/],
+        ['Readable.fromWeb', /^\s*at Readable\.fromWeb \(/],
+        ['Node HTTP', /\(node:internal\/deps\/undici\//],
+        ['Node streams', /\(node:internal\/(?:web)?streams\//],
+        ['Node file system', /\(node:internal\/fs\//],
+        ['Electron protocol', /\(node:electron\/js2c\/browser_init:/],
+      ];
+      const sites = knownSites.filter(([, pattern]) => frames.some((line) => pattern.test(line)));
       record('startup-main-error', {
+        ...(sites.length > 0 && { operations: sites.map(([name]) => name).join(', ') }),
         type: errorTypes.includes(error.name) ? error.name : 'OtherError',
         ...(typeof code === 'string' && errorCodes.includes(code) ? { code } : {}),
       });
