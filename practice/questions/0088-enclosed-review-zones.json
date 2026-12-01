@@ -1,6 +1,6 @@
 {
   "id": "0088-enclosed-review-zones",
-  "title": "Enclosed Review Zones",
+  "title": "Count Regions That Do Not Touch the Grid Edge",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -11,7 +11,7 @@
     "connected-components",
     "boundary-condition"
   ],
-  "description": "In the rectangular `grid`, a `1` marks a reviewable cell and a `0` marks a blocked cell. A zone contains all reviewable cells reachable from one another by horizontal or vertical steps through reviewable cells. Diagonal contact does not connect zones.\n\nReturn the number of zones with no cell in the first or last row or column. Each qualifying zone counts once regardless of its size. A grid with no cells gives `0`.",
+  "description": "In the rectangular `grid`, 1 marks an open cell and 0 marks a blocked cell. A region consists of all open cells you can reach from one another using horizontal or vertical steps. Count a region only if none of its cells touch the outer edge of the grid. Return the number of such regions. A grid with no cells gives 0.",
   "constraints": [
     "0 <= len(grid) <= 300",
     "0 <= len(grid[0]) <= 300 when grid is non-empty",
@@ -23,12 +23,12 @@
     {
       "input": "grid=[[0,0,0,0],[0,1,1,0],[0,1,0,0],[0,0,0,0]]",
       "output": "1",
-      "explanation": "The three reviewable cells form one zone. All three cells lie inside the outer rows and columns."
+      "explanation": "The three open cells form one region. None of them lies on the outer edge."
     },
     {
       "input": "grid=[[1,1,0],[0,1,0],[0,0,0]]",
       "output": "0",
-      "explanation": "The only review zone touches the top boundary, so it is not enclosed."
+      "explanation": "The only region touches the top edge."
     }
   ],
   "entrypoint": "count_enclosed_review_zones",
@@ -127,9 +127,9 @@
     ]
   },
   "hints": [
-    "Treat each connected group of 1-cells as one candidate zone.",
-    "A component is disqualified if any cell in it lies on the outer boundary.",
-    "Use a visited mark so each reviewable cell contributes to exactly one component traversal."
+    "Find all open cells reachable from one open cell.",
+    "What happens to the whole region if even one of its cells lies on the outer edge?",
+    "Mark each open cell you visit so that you examine its region only once."
   ],
   "followups": [
     "How would you count the total area of enclosed zones instead of the number of zones?",

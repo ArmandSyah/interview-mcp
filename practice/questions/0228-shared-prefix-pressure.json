@@ -1,6 +1,6 @@
 {
   "id": "0228-shared-prefix-pressure",
-  "title": "Shared Prefix Pressure",
+  "title": "Sum of Shared Prefix Lengths Across All Pairs",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -20,7 +20,7 @@
     {
       "input": "commands=['team', 'tear', 'tenant', 'arc']",
       "output": "7",
-      "explanation": "The shared-prefix lengths are 3, 2, 0, 2, 0, and 0."
+      "explanation": "\"team\" and \"tear\" share \"tea\". Each shares \"te\" with \"tenant\". No other pair shares a first letter. The total is 3 + 2 + 2 = 7."
     }
   ],
   "entrypoint": "shared_prefix_pressure",

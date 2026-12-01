@@ -1,6 +1,6 @@
 {
   "id": "0286-balanced-experiment-windows",
-  "title": "Balanced Experiment Windows",
+  "title": "Count Balanced Windows with a Divisible Cost",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -22,7 +22,7 @@
     {
       "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
       "output": "2",
-      "explanation": "The windows at indices [1, 2] and [0, 3] are balanced and have costs 4 and 8."
+      "explanation": "Indices 1 through 2 contain one zero and one one, with cost 4. The whole list contains two of each, with cost 8. Both costs are divisible by 4."
     }
   ],
   "entrypoint": "count_balanced_experiment_windows",

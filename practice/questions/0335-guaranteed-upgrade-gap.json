@@ -1,6 +1,6 @@
 {
   "id": "0335-guaranteed-upgrade-gap",
-  "title": "Guaranteed Upgrade Gap",
+  "title": "Maximize the Smallest Gap Between Paired Levels",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -21,7 +21,7 @@
     {
       "input": "requirements=[2,5,6], capacities=[7,8,10], pair_count=3",
       "output": "3",
-      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4, so the guaranteed gap is 3."
+      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4. The smallest gap is 3."
     }
   ],
   "entrypoint": "maximum_guaranteed_upgrade_gap",

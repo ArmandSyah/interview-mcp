@@ -1,6 +1,6 @@
 {
   "id": "0196-shift-signature-pairs",
-  "title": "Shift Signature Pairs",
+  "title": "Count Label Pairs That Match After a Letter Shift",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -21,7 +21,7 @@
     {
       "input": "labels=[\"az\", \"ba\", \"yx\", \"mn\"]",
       "output": "3",
-      "explanation": "\"az\", \"ba\", and \"yx\" share the same one-step backward signature, giving three pairs."
+      "explanation": "Shifting each letter of \"az\" forward once gives \"ba\". The first three labels are shifts of one another. \"mn\" matches none of them."
     }
   ],
   "entrypoint": "count_shift_signature_pairs",

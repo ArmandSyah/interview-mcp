@@ -1,6 +1,6 @@
 {
   "id": "0280-equal-load-block-pairs",
-  "title": "Equal Load Block Pairs",
+  "title": "Count Pairs of Blocks with Equal Sums",
   "difficulty": "Medium",
   "topics": [
     "arrays-hashing",
@@ -23,7 +23,7 @@
     {
       "input": "first=[1, 1], second=[1, 1]",
       "output": "5",
-      "explanation": "Each array has two blocks summing to 1 and one block summing to 2, producing 2 times 2 plus 1 times 1 pairs."
+      "explanation": "Each list has two blocks with sum 1 and one block with sum 2. This gives 2 × 2 + 1 × 1 = 5 matching pairs."
     }
   ],
   "entrypoint": "equal_load_block_pairs",

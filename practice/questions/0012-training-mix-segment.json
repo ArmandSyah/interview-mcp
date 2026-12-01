@@ -1,6 +1,6 @@
 {
   "id": "0012-training-mix-segment",
-  "title": "Training Mix Segment",
+  "title": "Longest Lesson Run With a Limit per Category",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -117,9 +117,9 @@
     ]
   },
   "hints": [
-    "Think about a current contiguous segment that can grow and then be repaired.",
-    "A count table tells you exactly when the newest lesson makes the segment invalid.",
-    "Only move the left boundary until the overrepresented category is allowed again."
+    "Which category could exceed the limit when you add one more lesson?",
+    "Keep a count for each category in the current segment.",
+    "Remove lessons from the start until the count for the newest category fits the limit."
   ],
   "followups": [
     "How would this change if each category had a different maximum?",

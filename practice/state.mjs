@@ -88,7 +88,7 @@ export function saveSession(id, lang, session) {
   write(id + "/" + lang, JSON.stringify(session));
 }
 
-// The library index contains no starter code. Read saved progress without loading briefs.
+// The library index contains no starter code. Read saved progress without loading questions.
 export function libraryProgress(problem) {
   let language;
   let passed = false;

@@ -1,6 +1,6 @@
 {
   "id": "0361-longest-target-average-span",
-  "title": "Longest Target Average Span",
+  "title": "Longest Run of Readings with the Target Average",
   "difficulty": "Medium",
   "topics": [
     "arrays-hashing",
@@ -20,7 +20,7 @@
     {
       "input": "readings=[4, 6, 2, 8, 5], target=5",
       "output": "[0, 4]",
-      "explanation": "The entire span sums to 25, so its average is exactly 5."
+      "explanation": "All five readings sum to 25. Their average is 25 ÷ 5 = 5, so return the indices of the first and last readings."
     }
   ],
   "entrypoint": "longest_target_average_span",

@@ -4,7 +4,7 @@
     "caption": "Hold dates and the resulting clusters",
     "alt": "Holds A and B form one cluster from day 1 through day 6. Day 4 is in the cluster gap. Hold C forms a second cluster on days 11 and 12."
   },
-  "title": "Delivery Hold Clusters",
+  "title": "Merge Nearby Delivery Holds",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -13,7 +13,7 @@
     "interval-merge",
     "gap-threshold"
   ],
-  "description": "A logistics system records delivery holds as [start_day, end_day] ranges. Each range includes its start and end days.\n\nTwo holds are in the same cluster if their ranges have overlap. For holds without overlap, the gap is the distance from end_day of one hold to start_day of the subsequent hold. If the gap is at most grace_days, the holds are in the same cluster. If two clusters contain the same hold, they are one cluster.\n\nReturn a range for each cluster. Use the minimum start day and the maximum end day of the holds in the cluster. Put each cluster after clusters with smaller start_day values.",
+  "description": "Each pair `[start_day, end_day]` in `holds` gives the first and last day of a delivery hold. Merge holds that overlap. Also merge two holds if the later start day minus the earlier end day is at most `grace_days`. A hold can connect two other holds into one group.\n\nReturn one pair per group, from its earliest start day to its latest end day. Order the pairs by start day. Return `[]` if there are no holds.",
   "constraints": [
     "0 <= len(holds) <= 100000",
     "Each hold is [start_day, end_day] with start_day <= end_day.",
@@ -153,9 +153,9 @@
     ]
   },
   "hints": [
-    "Nearby holds can belong together even when they do not overlap.",
-    "After sorting, compare the next hold with the current active cluster.",
-    "Remember that threshold-based connections can chain through several holds."
+    "How can one hold connect two others whose own gap exceeds the limit?",
+    "Sort the holds by start day. Compare each new start with the latest end in the current group.",
+    "When a hold joins a group, use the later of their end days for the next comparison."
   ],
   "followups": [
     "How can you keep clusters correct when the system gets one new hold at a time?",

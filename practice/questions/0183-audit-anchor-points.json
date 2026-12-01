@@ -1,6 +1,6 @@
 {
   "id": "0183-audit-anchor-points",
-  "title": "Audit Anchor Points",
+  "title": "Fewest Times That Cover All Intervals",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -9,7 +9,7 @@
     "interval-stabbing",
     "sort-by-end"
   ],
-  "description": "Each pair `[start, end]` in `windows` includes both endpoints. Choose integer times so that every window contains at least one chosen time. One time can cover several windows. Return the fewest times you need to choose. If there are no windows, return 0.",
+  "description": "Each pair `[start, end]` in `windows` contains every integer time from its start through its end, inclusive. Choose at least one time in each window. One time can cover several windows. Return the fewest distinct times that cover every window. If there are no windows, return 0.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window has exactly two integers [start, end].",
@@ -20,7 +20,7 @@
     {
       "input": "windows=[[1, 4], [2, 6], [5, 7]]",
       "output": "2",
-      "explanation": "One anchor at 4 covers the first two windows, and one anchor at 7 covers the last window."
+      "explanation": "Time 4 belongs to the first two windows. Time 7 belongs to the last window."
     }
   ],
   "entrypoint": "min_audit_anchor_points",

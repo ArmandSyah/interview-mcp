@@ -1,6 +1,6 @@
 {
   "id": "0353-exact-mask-distance-pairs",
-  "title": "Exact Mask Distance Pairs",
+  "title": "Count Pairs That Differ in Exactly the Requested Number of Bits",
   "difficulty": "Medium",
   "topics": [
     "Arrays & Hashing",
@@ -22,7 +22,7 @@
     {
       "input": "masks=[0, 3, 5, 6], width=3, distance=2",
       "output": "6",
-      "explanation": "Every pair of the four three-bit masks differs in exactly two positions."
+      "explanation": "For example, 0 is 000 and 3 is 011 in binary. They differ in two positions. The other five pairs also differ in two positions."
     },
     {
       "input": "masks=[4, 4, 5, 7], width=3, distance=0",
@@ -109,7 +109,7 @@
   "hints": [
     "Bitwise exclusive OR sets a bit wherever two masks differ. How many set bits should the result contain?",
     "Instead of comparing every pair, generate all exact-distance neighbors of each current mask and look up earlier occurrences.",
-    "Precompute the fixed-popcount toggle masks, scan left to right with a frequency map, and add counts before recording the current value."
+    "List all ways to flip exactly the requested number of bits. For each resulting mask, look up how often it appeared earlier."
   ],
   "followups": [
     "How would you answer many distance queries over the same mask list?",

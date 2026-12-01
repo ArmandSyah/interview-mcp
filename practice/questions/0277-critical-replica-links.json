@@ -1,6 +1,6 @@
 {
   "id": "0277-critical-replica-links",
-  "title": "Critical Replica Links",
+  "title": "Find Links Whose Removal Disconnects Nodes",
   "difficulty": "Medium",
   "topics": [
     "graphs",
@@ -23,7 +23,7 @@
     {
       "input": "n=5, links=[[0, 1], [1, 2], [2, 0], [1, 3], [3, 4], [1, 3]]",
       "output": "[4]",
-      "explanation": "The two links between 1 and 3 protect each other, while removing the link from 3 to 4 isolates node 4."
+      "explanation": "Either link between 1 and 3 can replace the other. Removing link 4, between 3 and 4, isolates node 4. Return its index."
     }
   ],
   "entrypoint": "critical_replica_links",

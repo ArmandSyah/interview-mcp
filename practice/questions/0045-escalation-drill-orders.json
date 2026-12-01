@@ -1,6 +1,6 @@
 {
   "id": "0045-escalation-drill-orders",
-  "title": "Escalation Drill Orders",
+  "title": "Count Drill Orders Without Forbidden Neighbors",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -87,7 +87,7 @@
   },
   "hints": [
     "The only constraint that matters when placing the next step is its relationship with the previous step.",
-    "Normalize blocked pairs so the pair has the same meaning in both orders.",
+    "If a pair forbids step A next to step B, how can you recognize either order?",
     "Use backtracking over unused steps, pruning immediately when the next adjacency would be blocked."
   ],
   "followups": [

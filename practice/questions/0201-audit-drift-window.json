@@ -1,6 +1,6 @@
 {
   "id": "0201-audit-drift-window",
-  "title": "Audit Drift Window",
+  "title": "Shortest Section to Sort",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -80,7 +80,7 @@
     ]
   },
   "hints": [
-    "A local drop marks that some value near it must be inside the repaired block.",
+    "Find two neighboring scores where the second is smaller than the first. Could both lie outside the section you reorder?",
     "The smallest and largest values inside the first disordered span determine whether the span must grow.",
     "Values before the block must be no larger than the block minimum, and values after it must be no smaller than the block maximum."
   ],

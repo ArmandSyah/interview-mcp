@@ -1,6 +1,6 @@
 {
   "id": "0104-smoothed-impact-segment",
-  "title": "Smoothed Impact Segment",
+  "title": "Maximum Segment Sum After at Most One Deletion",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "state-compression",
     "optional-deletion"
   ],
-  "description": "The list `impacts` contains impact scores in time order. Choose a nonempty sequence of consecutive scores. You may delete one score from the sequence, provided at least one score remains. Return the largest possible sum of the remaining scores. You may keep every score in your chosen sequence.",
+  "description": "Choose a nonempty run of consecutive entries from `impacts`. You can keep every entry or delete one entry from the run. At least one entry must remain. Return the largest sum you can obtain from the remaining entries.",
   "constraints": [
     "1 <= len(impacts) <= 100000",
     "-1000000000 <= impacts[i] <= 1000000000",

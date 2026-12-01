@@ -1,6 +1,6 @@
 {
   "id": "0193-backlog-pair-frontier",
-  "title": "Backlog Pair Frontier",
+  "title": "First K Pairs by Increasing Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -109,7 +109,7 @@
     ]
   },
   "hints": [
-    "The full Cartesian product is much larger than the requested output.",
+    "How many pairs would you create by taking every possible combination? Compare that number with k.",
     "For a fixed item in the first list, pair sums rise as the second-list index moves right.",
     "A heap can hold the next unseen candidate from several sorted rows at once."
   ],

@@ -1,6 +1,6 @@
 {
   "id": "0370-review-mentor-pairs",
-  "title": "Review Mentor Pairs",
+  "title": "Maximum Number of Mentor–Trainee Pairs",
   "difficulty": "Medium",
   "topics": [
     "two-pointers",
@@ -20,7 +20,7 @@
     {
       "input": "scores=[9, 1, 8, 2, 7], minimum_gap=6",
       "output": "2",
-      "explanation": "After sorting, pair 1 with 8 and 2 with 9."
+      "explanation": "Pair scores 1 and 8, then 2 and 9. Each gap is at least 6. Five people can form at most two pairs."
     }
   ],
   "entrypoint": "maximum_mentor_pairs",
@@ -83,9 +83,9 @@
     ]
   },
   "hints": [
-    "Sorting turns the score requirement into a monotone condition.",
-    "No solution can contain more than half as many pairs as people, suggesting separate lower and upper candidate regions.",
-    "Match the smallest remaining trainee with the first mentor whose score meets the gap. Earlier mentors cannot qualify for a higher-scoring trainee."
+    "If you arrange the scores in order, which people can mentor the person with the lowest score?",
+    "Each pair uses two people. How many trainees could there be at most?",
+    "Consider the lowest remaining trainee score. Choose the lowest available mentor score that meets the gap."
   ],
   "followups": [
     "How would you output the original indices of one maximum pairing?",

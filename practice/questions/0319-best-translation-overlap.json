@@ -1,6 +1,6 @@
 {
   "id": "0319-best-translation-overlap",
-  "title": "Best Translation Overlap",
+  "title": "Shift Points to Maximize Overlap",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -110,7 +110,7 @@
   "hints": [
     "A single aligned source-target pair uniquely determines a translation.",
     "Let every possible point pair vote for its required translation vector.",
-    "Track the strongest vector and apply the coordinate tie rule explicitly."
+    "If two shifts match the same number of points, how do you choose between their coordinates?"
   ],
   "followups": [
     "Why does a translation-vector frequency equal the number of overlaps?",

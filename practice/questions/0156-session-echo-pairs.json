@@ -1,6 +1,6 @@
 {
   "id": "0156-session-echo-pairs",
-  "title": "Session Echo Pairs",
+  "title": "Count Nearby Event Pairs With a Target Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -21,7 +21,7 @@
     {
       "input": "codes=[2, 4, 1, 5, 3], target=6, max_gap=3",
       "output": "2",
-      "explanation": "The echo pairs are values (2, 4) and (1, 5)."
+      "explanation": "The codes at indices 0 and 1 add to 6. The codes at indices 2 and 3 also add to 6."
     }
   ],
   "entrypoint": "count_session_echo_pairs",
@@ -91,7 +91,7 @@
   "hints": [
     "The index-distance rule means older events eventually become irrelevant.",
     "Keep counts of eligible previous codes, then look up the complement of the current code.",
-    "Evict from the left before counting pairs that end at the current index."
+    "Remove codes that are more than max_gap positions behind before counting pairs for the current code."
   ],
   "followups": [
     "How would the answer change if max_gap were different per event?",

@@ -1,6 +1,6 @@
 {
   "id": "0332-unreachable-source-groups",
-  "title": "Unreachable Source Groups",
+  "title": "Fewest New Links to Reach Every Service",
   "difficulty": "Hard",
   "topics": [
     "directed-graph",
@@ -22,7 +22,7 @@
     {
       "input": "node_count=5, edges=[[0,1],[2,3],[3,2],[4,3]], start=0",
       "output": "1",
-      "explanation": "A link from 0 to vertex 4 reaches 4 and then the cycle containing 2 and 3."
+      "explanation": "Service 0 already reaches service 1. Add a link from 0 to 4. From 4 you can reach 3, then 2."
     }
   ],
   "entrypoint": "minimum_recovery_links",
@@ -102,7 +102,7 @@
   },
   "hints": [
     "Ignore vertices that the start can already reach before deciding where new links are needed.",
-    "A directed cycle of unreachable vertices should require at most one entry link.",
+    "If two services can reach each other, what happens when you connect the start to either one?",
     "After compressing mutual-reachability groups, identify which groups have no incoming dependency from another unreachable group."
   ],
   "followups": [

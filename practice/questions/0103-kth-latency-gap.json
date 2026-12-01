@@ -1,6 +1,6 @@
 {
   "id": "0103-kth-latency-gap",
-  "title": "Kth Latency Gap",
+  "title": "Kth Smallest Difference Between Latency Samples",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,7 +10,7 @@
     "pair-counting",
     "sorted-window"
   ],
-  "description": "Each entry in `samples` gives a latency measurement. For every index pair `i < j`, take the absolute difference between the two measurements. Keep repeated differences, including zeros from equal measurements. Return the value at position `k` in ascending order, counting from 1.",
+  "description": "Each entry in `samples` is a latency measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero. Keep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`.",
   "constraints": [
     "2 <= len(samples) <= 100000",
     "-1000000000 <= samples[i] <= 1000000000",

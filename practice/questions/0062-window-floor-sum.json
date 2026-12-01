@@ -1,6 +1,6 @@
 {
   "id": "0062-window-floor-sum",
-  "title": "Window Floor Sum",
+  "title": "Sum of Minimum Values in All Consecutive Windows",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -8,7 +8,7 @@
     "monotonic-stack",
     "contribution-counting"
   ],
-  "description": "The list `costs` contains nonnegative integer costs in order. A window contains one or more consecutive entries. Its floor is its smallest entry.\n\nReturn the sum of the floors of all windows, modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. An empty list gives `0`.",
+  "description": "The list `costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window. Return the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0.",
   "constraints": [
     "0 <= len(costs) <= 200000",
     "0 <= costs[i] <= 1000000000",
@@ -76,11 +76,11 @@
   },
   "hints": [
     "Try to add the contribution of all windows ending at the current position together.",
-    "A new low value becomes the floor for many recent windows at once.",
-    "A monotonic stack can summarize groups of windows with the same current floor."
+    "A new low value can become the minimum for several windows at once.",
+    "Use a stack to group windows that end at the same position and share a minimum."
   ],
   "followups": [
-    "How would you adapt the method to sum window ceilings instead?",
+    "How would you find the sum of the maximum values in all windows?",
     "How would you explain the equal-value tie rule to avoid double counting?",
     "What changes if the array is updated between queries?"
   ]

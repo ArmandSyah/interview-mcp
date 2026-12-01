@@ -1,6 +1,6 @@
 {
   "id": "0042-review-grid-min-cost",
-  "title": "Review Grid Min Cost",
+  "title": "Minimum Path Cost Through a Grid",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,7 +8,7 @@
     "grid-dp",
     "min-path-cost"
   ],
-  "description": "The rectangular array `grid` gives the effort cost of each checkpoint. A value of -1 marks a blocked checkpoint. Travel from the top-left cell to the bottom-right cell using only right and down moves. Visit only cells that are open. Return the smallest sum of costs along such a path, including both endpoints. If both endpoints are the same cell, count its cost once.\n\nIf the grid has no cells or no valid path, return -1.",
+  "description": "Each cell in `grid` gives the cost to enter it. The value -1 marks a blocked cell. Travel from the top-left cell to the bottom-right cell. Move only right or down and enter only open cells.\n\nReturn the lowest total cost, including the starting cell and the destination. When they are the same cell, count its cost once. Return -1 if the grid has no cells or no route reaches the destination.",
   "constraints": [
     "0 <= len(grid) <= 400",
     "0 <= len(grid[0]) <= 400 when the grid is non-empty",

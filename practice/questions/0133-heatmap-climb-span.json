@@ -1,6 +1,6 @@
 {
   "id": "0133-heatmap-climb-span",
-  "title": "Heatmap Climb Span",
+  "title": "Longest Increasing Path in a Grid",
   "difficulty": "Medium",
   "topics": [
     "matrix",
@@ -10,7 +10,7 @@
     "grid-dp",
     "directed-acyclic-state"
   ],
-  "description": "Each cell in the rectangular `grid` holds a heat reading. Start at any cell. Each step must move to a neighboring cell directly above, below, left, or right with a strictly larger value. Return the largest number of cells in a climb, including the starting cell. If the grid has no cells, return `0`.",
+  "description": "Each cell in `grid` holds a heat reading. Start at any cell. Move only to an adjacent cell with a strictly higher reading. You may move up, down, left, or right. Return the largest number of cells you can visit, including the starting cell. If the grid has no cells, return `0`.",
   "constraints": [
     "0 <= len(grid) <= 1000",
     "If grid is non-empty, all rows have the same length.",

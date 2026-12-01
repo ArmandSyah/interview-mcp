@@ -1,6 +1,6 @@
 {
   "id": "0256-smallest-dispatch-trail",
-  "title": "Smallest Dispatch Trail",
+  "title": "Smallest Hub Sequence That Uses Every Trip",
   "difficulty": "Hard",
   "topics": [
     "advanced-graphs",
@@ -16,7 +16,7 @@
     "1 <= len(transfers) <= 200000",
     "Each transfer has exactly two integers in the range [0, node_count - 1].",
     "Parallel transfers and self-transfers are distinct edges and must each be consumed once.",
-    "At least one directed Eulerian trail using every transfer exactly once begins at hub 0."
+    "At least one route starts at hub 0 and uses each listed trip exactly once."
   ],
   "examples": [
     {

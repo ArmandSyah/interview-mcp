@@ -1,6 +1,6 @@
 {
   "id": "0124-audit-cross-score",
-  "title": "Audit Cross Score",
+  "title": "Largest Cross of Open Cells",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "directional-counts",
     "grid"
   ],
-  "description": "In the rectangular `grid`, 1 marks a ready cell and 0 marks a blocked cell. A cross has a ready center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be ready. The score is one plus the length of one arm. A ready cell alone scores 1. Return the highest score, or `0` if the grid has no ready cells.",
+  "description": "In the rectangular `grid`, 1 marks an open cell and 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1. Return the highest score, or `0` if the grid has no open cells.",
   "constraints": [
     "0 <= number of rows <= 500",
     "0 <= number of columns <= 500",
@@ -20,7 +20,7 @@
     {
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
-      "explanation": "The center cell has one ready cell in each direction. Its score is 1 + 1 = 2."
+      "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
     }
   ],
   "entrypoint": "largest_audit_cross",
@@ -88,7 +88,7 @@
     ]
   },
   "hints": [
-    "A center is only as strong as its shortest direction.",
+    "At one center, which of the four available arm lengths limits the size of the cross?",
     "Directional run lengths can be built with simple passes over rows and columns.",
     "Blocked cells reset the run length in every direction that crosses them."
   ],

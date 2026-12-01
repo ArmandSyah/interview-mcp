@@ -1,6 +1,6 @@
 {
   "id": "0226-shared-replay-multiplicity",
-  "title": "Shared Replay Multiplicity",
+  "title": "Find Codes That Repeat Enough in Both Lists",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -98,7 +98,7 @@
     ]
   },
   "hints": [
-    "A duplicate-heavy stream should not require checking every repeated code against every repeated code.",
+    "In a sorted list, where do you find all copies of a given code?",
     "Because both streams are sorted, a smaller current code cannot become useful later.",
     "Compare whole equal-code runs and keep the code only when both run lengths meet the threshold."
   ],

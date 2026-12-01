@@ -1,6 +1,6 @@
 {
   "id": "0258-monotone-batch-splits",
-  "title": "Monotone Batch Splits",
+  "title": "Fewest Splits to Put Batch Sizes in Order",
   "difficulty": "Hard",
   "topics": [
     "greedy",
@@ -21,7 +21,7 @@
     {
       "input": "loads=[5, 4, 3]",
       "output": "3",
-      "explanation": "Split 5 into [1,2,2] and 4 into [2,2], producing [1,2,2,2,2,3]."
+      "explanation": "Replace 5 with [1, 2, 2] at a cost of two splits. Replace 4 with [2, 2] at a cost of one. The resulting sizes never decrease."
     }
   ],
   "entrypoint": "min_monotone_splits",

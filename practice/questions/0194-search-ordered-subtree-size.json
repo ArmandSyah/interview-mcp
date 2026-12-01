@@ -1,6 +1,6 @@
 {
   "id": "0194-search-ordered-subtree-size",
-  "title": "Search Ordered Subtree Size",
+  "title": "Size of the Largest Binary Search Subtree",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -10,12 +10,12 @@
     "postorder",
     "range-validation"
   ],
-  "description": "The list `level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`. A `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a search-ordered subtree, all left descendants have smaller values and all right descendants have larger values. Return the number of nodes in the largest such subtree. An empty tree gives 0.",
+  "description": "The list `level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`. A `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a binary search tree, all left descendants have smaller values and all right descendants have larger values. Return the number of nodes in the largest such subtree. An empty tree gives 0.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Each non-None value is an integer between -1000000000 and 1000000000.",
     "Child positions beneath a None parent are ignored.",
-    "Duplicate values are not allowed within a search-ordered subtree boundary because ordering is strict."
+    "All values in a valid binary search subtree are distinct."
   ],
   "examples": [
     {

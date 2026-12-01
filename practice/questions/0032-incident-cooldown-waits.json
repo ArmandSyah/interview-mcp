@@ -1,6 +1,6 @@
 {
   "id": "0032-incident-cooldown-waits",
-  "title": "Incident Cooldown Waits",
+  "title": "Minutes Until a Lower Severity",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -90,6 +90,6 @@
   "followups": [
     "How would the output change if equal severity also counted as a cooldown?",
     "How would you return the index of the next lower severity instead of the wait length?",
-    "Can this be solved by scanning from right to left, and what invariant would you keep?"
+    "If you scan from the last minute to the first, which later scores can you discard?"
   ]
 }

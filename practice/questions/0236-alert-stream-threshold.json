@@ -1,6 +1,6 @@
 {
   "id": "0236-alert-stream-threshold",
-  "title": "Alert Stream Threshold",
+  "title": "First Time Alert Pressure Reaches the Target",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -108,7 +108,7 @@
   "hints": [
     "The streams are already sorted individually, so avoid flattening them unless you are choosing a simpler baseline.",
     "Events with the same timestamp must be treated as one batch before comparing pressure with target.",
-    "A small priority frontier can always expose the next timestamp among the streams."
+    "Keep the next event from each stream available. Which timestamp must you process first?"
   ],
   "followups": [
     "How would the approach change if each stream could contain duplicate timestamps?",

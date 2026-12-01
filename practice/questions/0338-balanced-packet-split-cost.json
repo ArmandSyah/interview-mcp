@@ -1,6 +1,6 @@
 {
   "id": "0338-balanced-packet-split-cost",
-  "title": "Balanced Packet Split Cost",
+  "title": "Split Packets to Minimize the Sum of Squares",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -21,7 +21,7 @@
     {
       "input": "workloads=[3,6], extra_packets=2",
       "output": "21",
-      "explanation": "Split 6 into three packets of size 2 and leave 3 unchanged. The cost is 9+4+4+4=21."
+      "explanation": "Split 6 into 2 and 4. Split 4 into 2 and 2. The final sizes are 3, 2, 2, and 2. Their squares sum to 21."
     }
   ],
   "entrypoint": "minimum_balanced_packet_cost",

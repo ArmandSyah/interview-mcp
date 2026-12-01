@@ -1,6 +1,6 @@
 {
   "id": "0056-retention-threshold-day",
-  "title": "Retention Threshold Day",
+  "title": "First Day Each Cumulative Target Is Reached",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -10,7 +10,7 @@
     "prefix-sums",
     "monotonic-search"
   ],
-  "description": "The list `daily_gains` contains the gain for each day, starting with day `0`. Each value in `targets` is a positive cumulative gain. The total for a day includes that day's gain.\n\nFor each target, return the earliest day index whose total reaches or exceeds the target. Use `-1` for each unreachable target. Return the indices in target order. If there are no targets, return `[]`.",
+  "description": "Day numbers start at 0. The value `daily_gains[i]` gives the gain on day `i`. The total on day `i` includes all gains from day 0 through that day.\n\nFor each value in `targets`, find the first day when the total is at least that value. Return the day numbers in target order. Use `-1` for each target you never reach. An empty target list gives `[]`.",
   "constraints": [
     "0 <= len(daily_gains) <= 100000",
     "0 <= daily_gains[i] <= 1000000000",

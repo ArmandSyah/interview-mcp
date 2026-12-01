@@ -1,6 +1,6 @@
 {
   "id": "0341-required-gateway-cycle",
-  "title": "Required Gateway Cycle",
+  "title": "Shortest Cycle Through the Gateway",
   "difficulty": "Medium",
   "topics": [
     "graphs",
@@ -106,7 +106,7 @@
   "hints": [
     "Every qualifying cycle leaves the gateway through one neighbor and comes back through a different neighbor.",
     "Imagine removing the gateway and asking for the closest pair of its former neighbors.",
-    "Start one breadth-first search from all gateway neighbors and track which source first owns each visited vertex."
+    "Start a breadth-first search from all neighbors of the gateway. For each vertex, remember which neighbor reached it first."
   ],
   "followups": [
     "How would the approach change if edge weights were positive?",
