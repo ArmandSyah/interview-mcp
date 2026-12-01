@@ -1,5 +1,7 @@
 # Coaching agent options
 
+Follow one failed test through a coaching workflow, then compare local and hosted implementations. [Coaching workflows and agent platforms](coaching-workflows.md)
+
 Start with Python Strands and local Ollama for hands-on agent development.
 This path needs no AWS account and creates no cloud bill.
 The [local Strands lab](../experiments/strands-coach/README.md) is available as a separate command-line example.
