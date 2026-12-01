@@ -43,6 +43,9 @@ article { padding: 1.5rem; background: var(--panel); border: 1px solid var(--sep
 h2,h3 { line-height: 1.2 } h3 { font-size: 1.35rem; margin-top: 0 }
 .button { display: inline-block; color: var(--on-action); background: var(--action); border-radius: .35rem; padding: .65rem 1rem; font-weight: 650; text-decoration: none }
 .button:hover { background: var(--action-hover) }
+article details { margin-top: 1rem }
+article summary { color: var(--link); cursor: pointer }
+article details p:last-child { margin-bottom: 0 }
 footer { border-top: 1px solid var(--separator); margin-top: 2rem }
 @media(max-width:48rem) { .hero,.platforms { grid-template-columns: 1fr } }
 header nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap }
@@ -72,7 +75,11 @@ header nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap }
 <div class="platforms">
 <article><h3>Windows x64</h3><p>Extract the ZIP file and open the setup program. Windows may show an unknown publisher because the installer is unsigned.</p>
 <p>Open a Python question and select <strong>Run tests</strong>. Python works offline from the first launch. Other languages use an optional code runner. <a href="https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.07fb0e3">Windows release notes and checksums</a></p>
-<a class="button" href="https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-windows-preview.07fb0e3/interview-workbench-windows-x64-07fb0e3.zip">Download for Windows</a></article>
+<a class="button" href="https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-windows-preview.07fb0e3/interview-workbench-windows-x64-07fb0e3.zip">Download for Windows</a>
+<details><summary>Update an existing Windows installation</summary>
+<p>Close Interview Workbench. Extract the new ZIP and run the installer. Choose the same installation folder and Windows account.</p>
+<p>Open a saved Python answer. If the question has new examples, the app keeps your code and asks you to run the tests again. Select <strong>Run tests</strong> to grade the saved answer.</p>
+</details></article>
 <article><h3>Linux x64</h3><p>On Debian or Ubuntu, open the Debian package with your software installer. Start Interview Workbench from the applications menu.</p>
 <a class="button" href="https://github.com/ArmandSyah/interview-mcp/releases/download/desktop-v0.2.0-preview.e9f2c5f/interview-workbench_0.2.0_amd64.deb">Download for Linux</a></article>
 <article><h3>Mac · Apple silicon</h3><p>Open the disk image. Drag Interview Workbench into Applications.</p>
