@@ -1,3 +1,7 @@
+import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { promisify } from 'node:util';
+import { desktopEnvironment } from '../desktop-environment';
 import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -51,6 +55,8 @@ for (const [action, failedLoads] of [
     await store.persist();
     const saved = await readFile(join(data, 'workspace.json'), 'utf8');
     const automatic = action.endsWith('automatic retry');
+    const nativeClose = action === 'close' || action === 'window-close';
+    const closePath = join(directory, 'close-request.json');
     const entry = join(directory, 'entry.cjs');
     const lifecyclePath = join(directory, 'startup-lifecycle.jsonl');
     await writeFile(
@@ -99,6 +105,17 @@ electron.protocol.handle = (scheme, handle) => register(scheme, (request) => {
 });
 electron.dialog.showMessageBox = async (_window, options) => {
   state.dialogs.push(options);
+  ${
+    nativeClose
+      ? `
+    setImmediate(() => {
+      fs.writeFileSync(${JSON.stringify(closePath)}, JSON.stringify({
+        requestedAt: Date.now(), dialogs: state.dialogs, attempts: state.attempts, spawns: state.spawns
+      }));
+      ${action === 'window-close' ? '_window.close();' : 'state.respond(1);'}
+    });`
+      : ''
+  }
   return new Promise(resolve => { state.respond = response => {
     record('dialog-response', { response });
     resolve({ response, checkboxChecked: false });
@@ -111,6 +128,36 @@ loaded.paths = Module._nodeModulePaths(path.dirname(original));
 loaded._compile(fs.readFileSync(original, 'utf8'), original);
 `,
     );
+    if (nativeClose) {
+      // A Node inspector can hold Electron open after quit. Observe the native process directly.
+      const executable: string = createRequire(import.meta.url)('electron');
+      await promisify(execFile)(
+        executable,
+        [...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []), entry],
+        { env: desktopEnvironment(data, ''), timeout: 20_000 },
+      );
+      const exitedAt = Date.now();
+      const request = JSON.parse(await readFile(closePath, 'utf8'));
+      expect(request).toMatchObject({
+        attempts: failedLoads,
+        spawns: 0,
+        dialogs: [
+          expect.objectContaining({
+            title: 'Cannot load the workspace page',
+            buttons: ['Retry', 'Close'],
+            defaultId: 0,
+            cancelId: 1,
+          }),
+        ],
+      });
+      expect(
+        exitedAt - request.requestedAt,
+        'Native Electron process must exit within five seconds of the close request',
+      ).toBeLessThan(5_000);
+      expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
+      console.log(JSON.stringify({ action, nativeExitMs: exitedAt - request.requestedAt }));
+      return;
+    }
     const app = await launch(data, '', entry);
     try {
       if (!automatic) {
@@ -156,14 +203,6 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.settings.model).toBe('saved-model-choice');
         await app.close();
-      } else {
-        const exited = app.waitForEvent('close', { timeout: 5000 });
-        await app.evaluate(({ BrowserWindow }, action) => {
-          if (action === 'window-close') BrowserWindow.getAllWindows()[0].close();
-          else (globalThis as FixtureHost).startupFixture.respond!(1);
-        }, action);
-        await exited;
-        expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
       }
     } catch (error) {
       // Capture before forced cleanup. The lifecycle file survives a closed inspector.
