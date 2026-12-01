@@ -136,7 +136,7 @@
   "fallback_hints": [
     "A strict one-quarter threshold means the answer can contain only a few distinct codes.",
     "It is enough to preserve possible winners first, then verify their actual counts afterward.",
-    "Be careful with short streams: a single occurrence may exceed one quarter of the length."
+    "For a list of three codes, how many times must a code appear to qualify?"
   ],
   "tags": [
     "array",
@@ -148,7 +148,7 @@
     "When would a full hash map be simpler and acceptable in production code?",
     "How would the output change if ties had to preserve first-seen order instead of sorted order?"
   ],
-  "title": "Alert Quorum Codes",
+  "title": "Codes in More Than a Quarter of Alerts",
   "starter_code": {
     "python": "def find_alert_quorum_codes(codes: list[int]) -> list[int]:\n    'find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].'\n    pass\n"
   },

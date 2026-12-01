@@ -132,7 +132,7 @@
     "Can memory be reduced when only the final answer is needed?",
     "What data structure might help if the batch-size cap were much larger?"
   ],
-  "title": "Review Batch Variation Cost",
+  "title": "Minimum Cost to Divide Review Scores into Batches",
   "starter_code": {
     "python": "def minimum_review_batch_variation_cost(\n    scores: list[int], max_batch_size: int, batch_overhead: int\n) -> int:\n    'minimum_review_batch_variation_cost([4, 9, 5, 12], 3, 4) returns 13.'\n    pass\n"
   },
@@ -140,7 +140,7 @@
     {
       "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
       "output": "13",
-      "explanation": "Batch `[4, 9, 5]` costs 9 and batch `[12]` costs 4. Other valid partitions cost at least 13."
+      "explanation": "The scores in [4, 9, 5] range from 4 to 9, so this batch costs 4 + 5 = 9. The single score [12] costs 4. The total is 13."
     },
     {
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",

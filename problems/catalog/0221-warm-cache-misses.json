@@ -117,7 +117,7 @@
   ],
   "id": "0221-warm-cache-misses",
   "fallback_hints": [
-    "If the full future is known, the least valuable cached item is the one needed farthest from now.",
+    "At a miss, you know every future request. Which cached item could you evict for the longest time before you need it again?",
     "Precompute where each access will appear next so cache decisions can compare future positions.",
     "A priority queue can hold next-use priorities, but old priorities must be ignored after an item is touched again."
   ],
@@ -132,7 +132,7 @@
     "How would you report the actual evicted item at each miss?",
     "What changes if cache items have different sizes instead of each taking one slot?"
   ],
-  "title": "Warm Cache Misses",
+  "title": "Fewest Misses in an Initially Empty Cache",
   "starter_code": {
     "python": "def minimum_warm_cache_misses(accesses: list[int], capacity: int) -> int:\n    'minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.'\n    pass\n"
   },

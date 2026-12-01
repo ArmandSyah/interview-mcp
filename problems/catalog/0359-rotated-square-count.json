@@ -218,7 +218,7 @@
   "fallback_hints": [
     "A pair of opposite vertices determines a square uniquely.",
     "Use the diagonal midpoint and a quarter-turn of the diagonal vector to reconstruct the other vertices.",
-    "Keep doubled coordinates until parity proves that both reconstructed vertices are integral."
+    "A diagonal can have a midpoint halfway between grid points. How could you check both missing corners using only integers?"
   ],
   "tags": [
     "math",
@@ -230,7 +230,7 @@
     "How could the actual vertex sets be listed in a deterministic order?",
     "What changes if duplicate input points are permitted but represent the same geometric location?"
   ],
-  "title": "Rotated Square Count",
+  "title": "Count Squares in Any Orientation",
   "starter_code": {
     "python": "def count_rotated_squares(points: list[list[int]]) -> int:\n    'count_rotated_squares([[0, 1], [1, 0], [0, -1], [-1, 0], [4, 4]]) returns 1.'\n    pass\n"
   },

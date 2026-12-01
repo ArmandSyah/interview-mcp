@@ -1,6 +1,6 @@
 {
   "id": "0131-acknowledgement-pairing",
-  "title": "Acknowledgement Pairing",
+  "title": "Match Requests to Acknowledgements Within a Delay Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -96,8 +96,8 @@
   },
   "hints": [
     "Think of each acknowledgement as usable at most once, so early feasible matches are valuable.",
-    "Two pointers can preserve the invariant that skipped records cannot make a future match.",
-    "Compare the current acknowledgement with the current request's allowed delay band, then consume one side or both."
+    "If an acknowledgement is too early for the current request, can it match any later request?",
+    "If it is too late, check the next request. When a pair fits, use both entries."
   ],
   "followups": [
     "How would the approach change if inputs arrived as unsorted logs?",

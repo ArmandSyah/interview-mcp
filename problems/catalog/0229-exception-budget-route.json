@@ -150,7 +150,7 @@
   ],
   "id": "0229-exception-budget-route",
   "fallback_hints": [
-    "The route position alone is not enough state because two paths can arrive with different exception budget remaining.",
+    "Two routes reach the same cell with equal risk. Which route has more choices if one has used fewer exceptions?",
     "Treat an exception cell as zero added risk plus one unit of budget consumption.",
     "At the finish, compare all reachable states that used no more than the budget."
   ],
@@ -164,7 +164,7 @@
     "What algorithm would you use if movement in all four directions were allowed?",
     "How would the solution change if exception cells had a penalty instead of zero risk?"
   ],
-  "title": "Exception Budget Route",
+  "title": "Lowest-Risk Grid Path with Limited Exceptions",
   "starter_code": {
     "python": "def min_exception_route_risk(risk_grid: list[list[int]], max_exceptions: int) -> int:\n    'min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.'\n    pass\n"
   },

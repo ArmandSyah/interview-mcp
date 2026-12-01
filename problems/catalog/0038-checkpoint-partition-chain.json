@@ -169,7 +169,7 @@
     "How would you detect an invalid cycle in the input chain?",
     "How would the partition change if values equal to the pivot needed a separate middle group?"
   ],
-  "title": "Checkpoint Partition Chain",
+  "title": "Partition a Linked List Around a Value",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None) -> None:\n        self.val = val\n        self.next = next\n\ndef partition_checkpoint_chain(values: list[int], next_indices: list[int], head: int, pivot: int) -> list[int]:\n    'partition_checkpoint_chain([3, 5, 2, 4, 1], [1, 2, 3, 4, -1], 0, 4) returns [3, 2, 1, 5, 4].'\n    pass\n"
   },
@@ -204,5 +204,5 @@
       "description": "Linear but reverses one or both partitions unless handled carefully."
     }
   ],
-  "description_md": "Each node at index `i` has value `values[i]` and next index `next_indices[i]`. Start at `head` and follow the next indices until -1. Use only the nodes you visit. Return their values in two groups, first those below `pivot`, then those at least `pivot`. Keep chain order within each group. If `head` is -1, return `[]`."
+  "description_md": "Each node at index `i` has value `values[i]` and next index `next_indices[i]`. Start at `head` and follow the next indices until -1. Return a single list of the values you visit. First include the values below `pivot`. Then include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`."
 }

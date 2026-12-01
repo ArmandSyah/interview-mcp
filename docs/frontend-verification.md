@@ -127,7 +127,7 @@ Both workflows use Playwright to drive the app.
 
 Use a disposable workspace for the reset check.
 
-- [ ] Open System design. Start Link Alias Service. Add a Service shape with its label.
+- [ ] Open System design. Start Design a URL Shortener. Add a Service shape with its label.
 - [ ] Select the shape and label. Open Library and add the selection. Expect one reusable item.
 - [ ] Switch to Coding and back. Expect the item in Personal Library.
 - [ ] Start another design attempt. Insert the item. Move the copy. Check the first attempt still has its original diagram.

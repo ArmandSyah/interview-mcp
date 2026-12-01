@@ -1,6 +1,6 @@
 {
   "id": "0214-trail-weave-count",
-  "title": "Trail Weave Count",
+  "title": "Count Ways to Interleave Two Strings",
   "difficulty": "Medium",
   "topics": [
     "string",
@@ -20,7 +20,7 @@
     {
       "input": "left='aa', right='aa', target='aaaa'",
       "output": "6",
-      "explanation": "The four target positions can choose the two characters from left in any two positions, with the rest from right."
+      "explanation": "Choose two of the four positions for the characters from left. The characters from right occupy the other two positions. There are six choices."
     }
   ],
   "entrypoint": "count_trail_weaves",

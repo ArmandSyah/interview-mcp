@@ -1,6 +1,6 @@
 {
   "id": "0125-maintenance-gap-bridge",
-  "title": "Maintenance Gap Bridge",
+  "title": "Longest Covered Interval After Filling Gaps",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,7 +9,7 @@
     "gap-window",
     "coverage"
   ],
-  "description": "Each pair `[start, end]` in `windows` covers time from `start` up to but excluding `end`. Overlapping or touching windows form one covered interval. You may fill whole gaps between covered intervals if their total length is at most `bridge`. The budget only connects intervals. Return the longest resulting continuous duration, including any gaps you filled. With no windows, return `0`.",
+  "description": "Each pair `[start, end]` in `windows` covers time from `start` up to, but excluding, `end`. Overlapping or touching windows form one continuous interval. You may fill whole gaps between covered intervals. Their total length must be at most `bridge`. You can fill only gaps with a covered interval on both sides.\n\nReturn the longest continuous duration you can cover, including any gaps you fill. With no windows, return `0`.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window is [start, end) with integer start and end, and start < end.",

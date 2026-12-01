@@ -107,7 +107,7 @@
     "How would the problem change if each valid cut also had to balance the two side lengths?",
     "What if the input arrived as a stream and only approximate answers were acceptable?"
   ],
-  "title": "Release Cut Boundaries",
+  "title": "Count Splits Where Left Scores Never Exceed Right Scores",
   "starter_code": {
     "python": "def count_release_cut_boundaries(scores: list[int]) -> int:\n    'count_release_cut_boundaries([3, 1, 2, 5, 4, 6]) returns 2.'\n    pass\n"
   },
@@ -115,7 +115,7 @@
     {
       "input": "scores=[3, 1, 2, 5, 4, 6]",
       "output": "2",
-      "explanation": "Cuts after 2 and after 4 are valid because the maximum score on the left does not exceed the minimum score on the right."
+      "explanation": "Split after the value 2 or the value 4. In each case, the largest left score is at most the smallest right score."
     }
   ],
   "pattern_tags": [

@@ -263,7 +263,7 @@
     "How does unwinding differ after reaching a solved acyclic node versus a solved cyclic node?",
     "How would you also report the first cycle-node index for each head?"
   ],
-  "title": "Chain Cycle Profiles",
+  "title": "Find the Tail and Cycle Length for Each Head",
   "starter_code": {
     "python": "def chain_cycle_profiles(next_index: list[int], heads: list[int]) -> list[list[int]]:\n    'chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].'\n    pass\n"
   },
@@ -286,7 +286,7 @@
     "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",
-    "The total expected running time should be O(n + len(heads))."
+    "Aim for O(n + len(heads)) time, where n is len(next_index)."
   ],
   "suboptimal_solutions": [
     {

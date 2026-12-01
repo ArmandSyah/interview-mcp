@@ -1,6 +1,6 @@
 {
   "id": "0293-prefix-budget-coverage",
-  "title": "Prefix Budget Coverage",
+  "title": "Choose Command Prefixes with Maximum Total Weight",
   "difficulty": "Hard",
   "topics": [
     "trie",
@@ -23,7 +23,7 @@
     {
       "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
       "output": "11",
-      "explanation": "Select prefixes 'api' and 'b'. They cover values 5 and 6 while avoiding the negative-value command 'app'."
+      "explanation": "The prefix \"api\" covers only the command worth 5. The prefix \"b\" covers \"bat\", worth 6. Their total is 11."
     }
   ],
   "entrypoint": "max_prefix_coverage_score",

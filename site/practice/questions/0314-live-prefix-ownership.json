@@ -1,6 +1,6 @@
 {
   "id": "0314-live-prefix-ownership",
-  "title": "Live Prefix Ownership",
+  "title": "Shortest Unique Prefix After Word Updates",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -101,7 +101,7 @@
     ]
   },
   "hints": [
-    "The relevant quantity at a prefix is active occurrence multiplicity, not the number of distinct spellings.",
+    "When a word has two active copies, how many occurrences match its full spelling?",
     "Store a count on every visited trie node so additions and removals affect the same path.",
     "During a query, the first path node with one active passage identifies the shortest owned prefix."
   ],

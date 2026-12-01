@@ -1,6 +1,6 @@
 {
   "id": "0155-availability-overlap-windows",
-  "title": "Availability Overlap Windows",
+  "title": "Find Shared Availability for Two Teams",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -25,7 +25,7 @@
     {
       "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
       "output": "[]",
-      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+      "explanation": "The first team stops being available at time 4, exactly when the second team becomes available."
     }
   ],
   "entrypoint": "find_overlap_windows",

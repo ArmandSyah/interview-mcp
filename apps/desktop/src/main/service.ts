@@ -722,7 +722,7 @@ export class WorkbenchService {
     const session = workspace.designSessions.find(
       (item) => item.id === (id ?? workspace.activeDesignSessionId),
     );
-    if (!session) throw new Error('Choose a system-design brief first');
+    if (!session) throw new Error('Choose a system design question first');
     return session;
   }
 
@@ -754,7 +754,7 @@ export class WorkbenchService {
       .find((item) => item.problem_id === problemId && item.status === 'in_progress');
     if (existing && !newAttempt) return this.activateDesign(existing.id);
     if (!this.designProblems.some((item) => item.id === problemId))
-      throw new Error('Brief is not in the connected catalog');
+      throw new Error('This question is not in the connected catalog');
     this.busy = true;
     this.error = null;
     this.publish();
@@ -1377,7 +1377,7 @@ export class WorkbenchService {
     this.publish();
     try {
       const context = design
-        ? `Pinned system-design brief:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
+        ? `Pinned system design question:\n${JSON.stringify(design.brief)}\nImmutable checkpoint evidence:\n${JSON.stringify(checkpoint)}\nThis is not a correctness grade. Only refer to this checkpoint, even if the live canvas changes.`
         : session
           ? `Problem: ${session.problem.title}\nAttempt ID: ${session.attemptId}\nDescription:\n${session.description}\nLanguage: ${session.language ?? 'python'}\nSaved editor draft:\n${code}\nHighest hint level used: ${session.hintDepth}/3\nLast tests: ${coachTestEvidence(session)}`
           : 'No selected problem. You may browse the catalog and suggest a problem; the user opens it from the sidebar.';

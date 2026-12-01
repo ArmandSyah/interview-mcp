@@ -218,7 +218,7 @@
     "What if there were many teams instead of two?",
     "How would you find only the earliest overlap of at least a requested duration?"
   ],
-  "title": "Availability Overlap Windows",
+  "title": "Find Shared Availability for Two Teams",
   "starter_code": {
     "python": "def find_overlap_windows(primary: list[list[int]], secondary: list[list[int]], min_duration: int) -> list[list[int]]:\n    'find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].'\n    pass\n"
   },
@@ -231,7 +231,7 @@
     {
       "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
       "output": "[]",
-      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+      "explanation": "The first team stops being available at time 4, exactly when the second team becomes available."
     }
   ],
   "pattern_tags": [

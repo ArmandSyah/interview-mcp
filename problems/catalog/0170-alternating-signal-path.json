@@ -120,7 +120,7 @@
     "What if the alternating condition used value sign instead of parity?",
     "How would you reconstruct one maximum path, not only its length?"
   ],
-  "title": "Alternating Signal Path",
+  "title": "Longest Tree Path With Alternating Even and Odd Values",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef longest_alternating_signal_path(values: list[int | None]) -> int:\n    'longest_alternating_signal_path([1, 2, 3, 4, 5, None, 6]) returns 3.'\n    pass\n"
   },

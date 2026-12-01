@@ -106,7 +106,7 @@
     "How would the problem change if the first and last slots were also adjacent?",
     "How would you handle negative rewards if at least one slot had to be chosen?"
   ],
-  "title": "Adjacent Backup Rewards",
+  "title": "Maximum Reward From Nonconsecutive Backup Slots",
   "starter_code": {
     "python": "def max_backup_reward(rewards: list[int]) -> int:\n    'max_backup_reward([4, 8, 6, 2, 9]) returns 19.'\n    pass\n"
   },
@@ -145,5 +145,5 @@
       "description": "Local pair decisions can block a better global combination."
     }
   ],
-  "description_md": "Each value `rewards[i]` gives the reward for choosing backup slot `i`. You can choose any slots except two with consecutive indices.\n\nReturn the largest sum of rewards you can choose. Choosing no slots gives a sum of `0`, including when the list is empty."
+  "description_md": "Each value `rewards[i]` gives the reward for choosing backup slot `i`. Choose a set of slots with no two consecutive indices. Return the largest total reward. Choosing no slots gives 0, including when the list is empty."
 }

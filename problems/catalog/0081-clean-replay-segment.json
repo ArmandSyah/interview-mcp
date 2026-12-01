@@ -98,9 +98,9 @@
   ],
   "id": "0081-clean-replay-segment",
   "fallback_hints": [
-    "A segment is cleanable when the number of repeated positions is within the deletion budget.",
+    "For each ID in the segment, how many entries must you delete to leave one copy?",
     "Track frequencies inside a moving segment so you know how many items are beyond the first copy.",
-    "When the repeated-position count becomes too large, move the left edge until the segment is cleanable again."
+    "When the required deletions exceed the limit, remove entries from the start of the segment."
   ],
   "tags": [
     "array",
@@ -112,7 +112,7 @@
     "How would you recover one segment that achieves the maximum length?",
     "What changes if deletions have per-event costs instead of a simple count budget?"
   ],
-  "title": "Clean Replay Segment",
+  "title": "Longest Segment That Can Have All Distinct IDs",
   "starter_code": {
     "python": "def longest_clean_replay_segment(events: list[int], removals: int) -> int:\n    'longest_clean_replay_segment([5, 1, 5, 2, 5, 3, 5], 2) returns 6.'\n    pass\n"
   },

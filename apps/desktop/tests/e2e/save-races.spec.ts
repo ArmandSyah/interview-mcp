@@ -25,7 +25,7 @@ test('coding draft stays visible when an older snapshot arrives during a save', 
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const older = await page.evaluate(() => window.interview.snapshot());
     older.connection = 'disconnected';
@@ -65,7 +65,7 @@ test('a mode change waits for notes edited during an earlier save', async () => 
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = page.getByRole('textbox', { name: 'Requirements', exact: true });
@@ -105,7 +105,7 @@ test('a failed coding save prevents navigation and a retry keeps the latest edit
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     gate = await gateIpc(app, 'save');
     await pasteCode(page, '# first draft\n');
@@ -141,7 +141,7 @@ test('window close waits for a newer code edit and restores it after restart', a
   try {
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     gate = await gateIpc(app, 'save');
     await pasteCode(page, '# first draft\n');
@@ -180,7 +180,7 @@ test('a failed recall save keeps the dialog open and retains the latest answer o
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const initial = await page.evaluate(() => window.interview.snapshot());
     await page.getByRole('button', { name: 'Practice queue', exact: true }).click();

@@ -14,7 +14,7 @@ for (const kind of ['open', 'save'] as const) {
     try {
       const page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Preserve draft with a real native picker.\n');
       await page.getByRole('button', { name: 'Open settings' }).click();
       const saved = await readFile(join(data, 'workspace.json'), 'utf8');

@@ -189,7 +189,7 @@
     "Which data structure would you use when the target rank is close to the largest position?",
     "Can the answer exceed every original value, and what bounds the search interval?"
   ],
-  "title": "Budgeted Percentile Lift",
+  "title": "Maximize the Value at a Given Sorted Rank",
   "starter_code": {
     "python": "def max_budgeted_rank(values: list[int], caps: list[int], rank: int, budget: int) -> int:\n    'max_budgeted_rank([2, 4, 5], [8, 4, 9], 2, 3) returns 5.'\n    pass\n"
   },
@@ -197,7 +197,7 @@
     {
       "input": "values=[2,4,5], caps=[8,4,9], rank=2, budget=3",
       "output": "5",
-      "explanation": "Raising the first entry from 2 to 5 yields sorted values [4,5,5]. Reaching 6 would require two entries at least 6, which costs more than the budget."
+      "explanation": "Raise 2 to 5 for a cost of 3. The sorted values are [4, 5, 5]. To reach rank value 6, both 2 and 5 must reach 6, which costs 5."
     }
   ],
   "pattern_tags": [

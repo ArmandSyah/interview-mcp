@@ -150,7 +150,7 @@
     "What changes if each service can escalate to multiple next services?",
     "How would you count all reviewable loops instead of only the longest one?"
   ],
-  "title": "Owner Loop Audit",
+  "title": "Longest Service Loop With Different Adjacent Owners",
   "starter_code": {
     "python": "def longest_reviewable_loop(next_service: list[int], owners: list[str]) -> int:\n    \"longest_reviewable_loop([1, 2, 0, 4, 3], ['api', 'db', 'web', 'ml', 'ml']) returns 3.\"\n    pass\n"
   },
@@ -170,7 +170,7 @@
     "1 <= len(next_service) == len(owners) <= 200000",
     "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
     "owners[i] is a non-empty lowercase string with length at most 20",
-    "A self-loop is considered not reviewable because the service would be adjacent to itself"
+    "A loop of one service cannot qualify because both ends of its only link have the same owner."
   ],
   "suboptimal_solutions": [
     {

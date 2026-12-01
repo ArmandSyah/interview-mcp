@@ -9,7 +9,7 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
     const before = await page.evaluate(() => window.interview.snapshot());
@@ -27,7 +27,7 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
         page.locator('.problem-card'),
         `Search ${JSON.stringify(query)} must match the delivery problem`,
       ).toHaveCount(1);
-      await expect(page.locator('.problem-card')).toContainText('Delivery Hold Clusters');
+      await expect(page.locator('.problem-card')).toContainText('Merge Nearby Delivery Holds');
     }
     await page.getByRole('button', { name: 'hard', exact: true }).click();
     await expect(page.getByRole('button', { name: 'hard', exact: true })).toHaveAttribute(
@@ -78,14 +78,16 @@ for (const operation of [
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
-      await page.getByRole('button', { name: /Training Mix Segment/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+      await page
+        .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
+        .click();
       await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
       if (operation === 'file') await page.getByRole('button', { name: 'Files explorer' }).click();
       if (operation.startsWith('design')) {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await page
@@ -137,7 +139,7 @@ for (const operation of [
                     ? 'System design'
                     : operation === 'design-mode'
                       ? 'Coding'
-                      : /Delivery Hold Clusters/,
+                      : /Merge Nearby Delivery Holds/,
                 exact: operation.endsWith('mode'),
               })
               .click();

@@ -1,6 +1,6 @@
 {
   "id": "0079-anomaly-signature-groups",
-  "title": "Anomaly Signature Groups",
+  "title": "Count Anagrams of Each Label",
   "difficulty": "Easy",
   "topics": [
     "hash-table",
@@ -9,7 +9,7 @@
     "frequency-signature",
     "group-counts"
   ],
-  "description": "The list `labels` contains lowercase incident labels. Two labels share a signature if each letter occurs equally often in both labels. The order of their letters does not matter.\n\nFor each label, count all entries in `labels` with its signature, including itself and identical copies. Return the counts in input order. An empty list gives `[]`.",
+  "description": "Two labels are anagrams if they contain the same letters with the same counts, in any order. For each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies. Return the counts in input order. Return `[]` if the list is empty.",
   "constraints": [
     "0 <= len(labels) <= 100000",
     "1 <= len(label) <= 100 for every label",
@@ -86,13 +86,13 @@
     ]
   },
   "hints": [
-    "The original order of letters should not affect the grouping key.",
-    "Count all groups before producing the aligned output list.",
-    "For lowercase English letters, a fixed set of character counts can represent a signature."
+    "Which property of two labels stays the same when you reorder their letters?",
+    "Count the labels in each group before you produce a result for each entry.",
+    "Two lowercase labels belong to the same group when the counts of all 26 letters match."
   ],
   "followups": [
     "How would you support arbitrary Unicode characters instead of lowercase English letters?",
     "What changes if labels arrive as a stream and queries ask for the current group size?",
-    "How would you return one representative label for each signature?"
+    "How would you return one representative label for each group of anagrams?"
   ]
 }

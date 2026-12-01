@@ -160,7 +160,7 @@
     "How would you reconstruct the selected original indices with deterministic tie-breaking?",
     "Can you prove the greedy feasibility scan using an exchange argument?"
   ],
-  "title": "Calibration Cohort Tolerance",
+  "title": "Form Groups with the Smallest Maximum Spread",
   "starter_code": {
     "python": "def minimum_calibration_cohort_tolerance(readings: list[int], cohorts: int, cohort_size: int) -> int:\n    'minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.'\n    pass\n"
   },
@@ -168,7 +168,7 @@
     {
       "input": "readings=[10, 1, 4, 7, 13, 15], cohorts=2, cohort_size=2",
       "output": "3",
-      "explanation": "One optimal choice is cohorts [1,4] and [13,15], whose tolerances are 3 and 2."
+      "explanation": "Use [1, 4] and [13, 15]. Their spreads are 3 and 2. Only 13 and 15 are within 2 of each other, so two groups cannot both do better."
     }
   ],
   "pattern_tags": [

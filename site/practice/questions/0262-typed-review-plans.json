@@ -1,6 +1,6 @@
 {
   "id": "0262-typed-review-plans",
-  "title": "Typed Review Plans",
+  "title": "Count Valid Sequences of Three Bracket Types",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -83,7 +83,7 @@
     ]
   },
   "hints": [
-    "The unmatched opening tokens, not the full partial sequence, determine which closing token is legal next.",
+    "Which opening bracket must the next closing bracket match?",
     "Choose opening tokens by type count so identical pairs never acquire artificial identities.",
     "At each state, consider the forced matching close and every legal new opening that respects remaining counts, depth, and the top type."
   ],

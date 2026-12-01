@@ -217,7 +217,7 @@ def list_design_problems() -> list[DesignSummary]:
 
 @mcp.tool
 def start_design_session(problem_id: str) -> DesignSessionRead:
-    """Start an owned design session, pinning the brief and rubric revision."""
+    """Start a design session for the caller and save the current question and rubric in it."""
     return design_repo.start(problem_id)
 
 

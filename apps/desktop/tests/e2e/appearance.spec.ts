@@ -9,7 +9,7 @@ test('theme and typography update the open editor and survive restart', async ()
   let app = await launch(data);
   try {
     let page = await app.firstWindow();
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await page.getByRole('button', { name: 'Open settings' }).click();
     await page.getByLabel('Color theme').selectOption('hc-dark');

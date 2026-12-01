@@ -108,7 +108,7 @@
     "What changes if labels are case-insensitive?",
     "How would the approach adapt if the audit trail arrived as a stream and splits were queried online?"
   ],
-  "title": "Shared Audit Labels",
+  "title": "Split a List to Maximize Shared Labels",
   "starter_code": {
     "python": "def max_shared_audit_labels(labels: list[str]) -> int:\n    \"max_shared_audit_labels(['login', 'error', 'login', 'deploy', 'error']) returns 2.\"\n    pass\n"
   },
@@ -138,5 +138,5 @@
       "description": "Repeatedly scans prefixes and suffixes instead of updating counts incrementally."
     }
   ],
-  "description_md": "The list `labels` gives event labels in trail order. Split it between two adjacent events, leaving at least one event on each side. The score is the number of distinct labels that occur on both sides. Return the largest score over all splits. If there are fewer than two events, return 0."
+  "description_md": "The list `labels` gives the event labels in order. Split it between two adjacent events. Leave at least one event on each side. Count the distinct labels that appear on both sides of the split. Return the largest count you can obtain. If there are fewer than two events, return 0."
 }

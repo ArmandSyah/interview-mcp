@@ -1,6 +1,6 @@
 {
   "id": "0178-nested-batch-score",
-  "title": "Nested Batch Score",
+  "title": "Score Nested Groups of Numbers",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -21,7 +21,7 @@
     {
       "input": "encoded='2[3[4]5]'",
       "output": "34",
-      "explanation": "The inner group contributes 8. The outer group contributes twice 3 + 8 + 5, plus the leading 2."
+      "explanation": "The inner group contributes 2 × 4 = 8. The full score is 2 + 2 × (3 + 8 + 5) = 34."
     },
     {
       "input": "encoded=']1['",

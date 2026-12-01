@@ -178,7 +178,7 @@
     "What extra validation would be needed if the input might contain a reachable cycle?",
     "How would memory usage change if the output had to be a head index instead of a value list?"
   ],
-  "title": "Chain Batch Reversal",
+  "title": "Reverse Complete Groups in a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef reverse_complete_chain_batches(values: list[int], next_indices: list[int], head: int, k: int) -> list[int]:\n    'reverse_complete_chain_batches([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0, 2) returns [20, 10, 40, 30, 50].'\n    pass\n"
   },

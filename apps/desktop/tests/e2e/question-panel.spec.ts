@@ -11,8 +11,8 @@ test('read a complete question beside the editor and recover the same draft at m
     const page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
-    const panel = page.getByRole('article', { name: 'Delivery Hold Clusters' });
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    const panel = page.getByRole('article', { name: 'Merge Nearby Delivery Holds' });
     await expect(panel.getByRole('heading', { name: 'Constraints' })).toBeAttached();
     await expect(panel.getByRole('heading', { name: 'Examples' })).toBeAttached();
     const editor = page.getByTestId('code-editor');
@@ -47,7 +47,7 @@ test('read a complete question beside the editor and recover the same draft at m
     await page.getByRole('button', { name: 'Show question' }).click();
     await expect(panel).toBeVisible();
     await page.getByRole('button', { name: 'problem.md', exact: true }).click();
-    await expect(page.getByRole('article', { name: 'Delivery Hold Clusters' })).toHaveCount(1);
+    await expect(page.getByRole('article', { name: 'Merge Nearby Delivery Holds' })).toHaveCount(1);
     await expect(page.locator('.editor-area .problem-description')).toBeVisible();
     await page.getByRole('button', { name: 'solution.py', exact: true }).click();
     await expect(page.locator('.monaco-editor .view-lines')).toContainText('# kept after reading');

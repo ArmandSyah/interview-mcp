@@ -48,10 +48,10 @@ test('coding navigation, a saved draft, and a real curated hint', async () => {
           },
         );
         await step(
-          'Open Delivery Hold Clusters',
+          'Open Merge Nearby Delivery Holds',
           'The problem opens in the code editor.',
           async () => {
-            await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+            await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
             await expect(page.getByTestId('code-editor')).toBeVisible();
           },
         );
@@ -103,7 +103,7 @@ test('coding navigation, a saved draft, and a real curated hint', async () => {
           'The file explorer shows the active attempt.',
           async () => {
             await page.getByRole('button', { name: 'Files explorer' }).click();
-            await expect(page.locator('.file-tree')).toContainText('Delivery Hold Clusters');
+            await expect(page.locator('.file-tree')).toContainText('Merge Nearby Delivery Holds');
             await expect(page.locator('.file-tree')).toContainText('solution.py');
           },
         );
@@ -140,16 +140,20 @@ test('design components, notes, timer, checkpoint, and review', async () => {
         await step('Switch to system design', 'The design catalog is visible.', async () => {
           await page.getByRole('button', { name: 'System design', exact: true }).click();
           await expect(
-            page.getByRole('button', { name: /Link Alias Service/ }).first(),
+            page.getByRole('button', { name: /Design a URL Shortener/ }).first(),
           ).toBeVisible();
         });
-        await step('Open a design brief', 'The editable whiteboard is visible.', async () => {
-          await page
-            .getByRole('button', { name: /Link Alias Service/ })
-            .first()
-            .click();
-          await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
-        });
+        await step(
+          'Open a system design question',
+          'The editable whiteboard is visible.',
+          async () => {
+            await page
+              .getByRole('button', { name: /Design a URL Shortener/ })
+              .first()
+              .click();
+            await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
+          },
+        );
         for (const component of ['Client', 'Service', 'Database']) {
           await step(
             `Add a ${component.toLowerCase()}`,

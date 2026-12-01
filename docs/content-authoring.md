@@ -2,11 +2,17 @@
 
 Keep the private curriculum, drafts, review records, and source notes in your private authoring repository.
 Do not put these files in this runtime checkout.
-Installers contain the 370 public coding questions and five design briefs. The website uses the same coding briefs, worked examples, and hints.
+Installers contain the 370 public coding questions and five system design questions. The website uses the same coding questions, worked examples, and hints.
 
 These tools validate a file that you select.
 They do not examine private repositories or copy drafts into installers.
 The curriculum commands do not call a model, contact checkout, publish content, or install content.
+
+## Write a system design question
+
+Use the name an interviewer would say out loud, such as *Design an API Rate Limiter*. Open with a person, a task, and a decision. State the scale only where it affects that decision. Ask the candidate to trace one request before changing the conditions. [Hello Interview’s interview framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery)
+
+For a notification service, ask what happens when a provider accepts a message but its confirmation never arrives. For a rate limiter, ask what two callers see when one request remains. Write an original scenario and leave the choice of architecture to the candidate. [Mikhail’s notification service walkthrough](https://www.youtube.com/watch?v=bBTPZ9NdSk8) · [Jordan’s rate limiter walkthrough](https://www.youtube.com/watch?v=VzW41m4USGs)
 
 ## Draft contract
 
@@ -210,7 +216,7 @@ The source files keep their previous values after errors or interruption.
 
 ### Reviewed example
 
-The [Delivery Hold Clusters question](../problems/examples/0015-delivery-hold-clusters.json) contains a corrected example for all users.
+The [Merge Nearby Delivery Holds question](../problems/examples/0015-delivery-hold-clusters.json) contains a corrected example for all users.
 The tool examined nine selected fields. Six text fields changed, and three fields kept their text.
 The tool did not change the other 83 values.
 

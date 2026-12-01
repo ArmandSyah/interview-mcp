@@ -129,7 +129,7 @@
     "How would you support many quota queries over the same event stream?",
     "What state would you expose to explain why no satisfying window exists?"
   ],
-  "title": "Quota Coverage Window",
+  "title": "Shortest Event Window That Meets Every Quota",
   "starter_code": {
     "python": "def shortest_quota_window(events: list[str], quota: dict[str, int]) -> int:\n    \"shortest_quota_window(['a', 'b', 'a', 'c', 'b', 'a'], {'a': 2, 'b': 1}) returns 3.\"\n    pass\n"
   },

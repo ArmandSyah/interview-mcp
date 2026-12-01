@@ -162,7 +162,7 @@
     "How would you reconstruct the selected prefixes?",
     "What simplification becomes possible when every command value is nonnegative?"
   ],
-  "title": "Prefix Budget Coverage",
+  "title": "Choose Command Prefixes with Maximum Total Weight",
   "starter_code": {
     "python": "def max_prefix_coverage_score(commands: list[str], weights: list[int], max_prefixes: int) -> int:\n    \"max_prefix_coverage_score(['api', 'app', 'bat'], [5, -4, 6], 2) returns 11.\"\n    pass\n"
   },
@@ -170,7 +170,7 @@
     {
       "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
       "output": "11",
-      "explanation": "Select prefixes 'api' and 'b'. They cover values 5 and 6 while avoiding the negative-value command 'app'."
+      "explanation": "The prefix \"api\" covers only the command worth 5. The prefix \"b\" covers \"bat\", worth 6. Their total is 11."
     }
   ],
   "pattern_tags": [

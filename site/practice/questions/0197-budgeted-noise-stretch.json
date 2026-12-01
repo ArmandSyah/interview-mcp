@@ -1,6 +1,6 @@
 {
   "id": "0197-budgeted-noise-stretch",
-  "title": "Budgeted Noise Stretch",
+  "title": "Longest Event Run Within Both Limits",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -102,7 +102,7 @@
     ]
   },
   "hints": [
-    "The nonnegative costs make the window shrink direction predictable after a violation.",
+    "When a run exceeds its cost limit, can adding another event lower its cost?",
     "Track both total cost and label frequencies, and shrink until both constraints are valid.",
     "After repairing the window for a right endpoint, its current length is safe to compare with the best."
   ],

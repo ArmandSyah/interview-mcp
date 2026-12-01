@@ -183,7 +183,7 @@
     "How would the approach change if the result only needed to say whether any valid policy exists?",
     "What additional bookkeeping would let you reconstruct one valid policy?"
   ],
-  "title": "Policy Bundle Count",
+  "title": "Count Valid Policy Combinations",
   "starter_code": {
     "python": "def count_policy_bundles(groups: list[list[str]], conflicts: list[list[str]]) -> int:\n    \"count_policy_bundles([['mfa', 'sso'], ['us', 'eu'], ['email', 'sms']], [['mfa', 'sms'], ['eu', 'email']]) returns 4.\"\n    pass\n"
   },

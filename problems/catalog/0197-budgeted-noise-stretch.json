@@ -159,7 +159,7 @@
   ],
   "id": "0197-budgeted-noise-stretch",
   "fallback_hints": [
-    "The nonnegative costs make the window shrink direction predictable after a violation.",
+    "When a run exceeds its cost limit, can adding another event lower its cost?",
     "Track both total cost and label frequencies, and shrink until both constraints are valid.",
     "After repairing the window for a right endpoint, its current length is safe to compare with the best."
   ],
@@ -173,7 +173,7 @@
     "How would you also report the earliest longest stretch?",
     "How would the approach change if max_distinct were replaced by per-label quotas?"
   ],
-  "title": "Budgeted Noise Stretch",
+  "title": "Longest Event Run Within Both Limits",
   "starter_code": {
     "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n"
   },

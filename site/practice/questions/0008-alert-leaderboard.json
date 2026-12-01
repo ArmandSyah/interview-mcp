@@ -1,6 +1,6 @@
 {
   "id": "0008-alert-leaderboard",
-  "title": "Alert Leaderboard",
+  "title": "Top Alerts by Score",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -91,9 +91,9 @@
     ]
   },
   "hints": [
-    "You do not need to keep every alert if only the top k matter.",
-    "The item easiest to discard should be at the top of the bounded structure.",
-    "Tie-breaking belongs in the comparison, not as an afterthought."
+    "If you already hold k alerts, which one would you replace when a higher-ranked alert arrives?",
+    "Keep the lowest-ranked of the retained alerts easy to find.",
+    "For equal scores, the larger ID ranks lower. Apply that rule when you compare two alerts."
   ],
   "followups": [
     "How would you support score updates for existing ids?",

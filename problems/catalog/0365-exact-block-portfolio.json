@@ -138,7 +138,7 @@
     "What changes if block lengths may range between two bounds?",
     "Can the solution be improved when the block count is close to the maximum possible?"
   ],
-  "title": "Exact Block Portfolio",
+  "title": "Maximum Sum of Nonoverlapping Fixed-Length Blocks",
   "starter_code": {
     "python": "def maximum_exact_block_portfolio(values: list[int], block_length: int, block_count: int) -> int:\n    'maximum_exact_block_portfolio([5, -1, 4, 2, -2, 3], 2, 2) returns 10.'\n    pass\n"
   },
@@ -146,7 +146,7 @@
     {
       "input": "values=[5, -1, 4, 2, -2, 3], block_length=2, block_count=2",
       "output": "10",
-      "explanation": "Select [5, -1] and [4, 2] for scores 4 and 6."
+      "explanation": "Choose indices 0–1 and 2–3. These blocks touch without sharing any entry. Their sums are 4 and 6, for a total of 10."
     }
   ],
   "pattern_tags": [

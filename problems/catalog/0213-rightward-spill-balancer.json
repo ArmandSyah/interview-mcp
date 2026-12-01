@@ -95,7 +95,7 @@
   "id": "0213-rightward-spill-balancer",
   "fallback_hints": [
     "Once a bucket is over capacity, the extra units have only one possible direction.",
-    "Movement cost is paid each time carried overflow crosses an edge.",
+    "If a unit crosses two bucket boundaries, how many moves does it cost?",
     "The only impossible case is leftover overflow after processing the final bucket."
   ],
   "tags": [
@@ -108,7 +108,7 @@
     "What if each edge had a different movement cost per unit?",
     "How would you also output the final bucket loads?"
   ],
-  "title": "Rightward Spill Balancer",
+  "title": "Fewest Rightward Moves to Fit All Buckets",
   "starter_code": {
     "python": "def minimum_rightward_spill(loads: list[int], capacity: int) -> int:\n    'minimum_rightward_spill([4, 4, 0], 3) returns 3.'\n    pass\n"
   },

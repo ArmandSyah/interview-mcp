@@ -122,7 +122,7 @@
     "How would you handle an arbitrary number of children per node?",
     "What changes if node values can be updated and many stability queries follow?"
   ],
-  "title": "Stable Subtree Ranges",
+  "title": "Count Subtrees With a Limited Value Range",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef count_stable_subtree_ranges(values: list[int | None], limit: int) -> int:\n    'count_stable_subtree_ranges([9, 4, 12, None, 6, None, 16, None, None, 5], 4) returns 5.'\n    pass\n"
   },

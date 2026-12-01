@@ -1,6 +1,6 @@
 {
   "id": "0273-minimum-fragment-plan",
-  "title": "Minimum Fragment Plan",
+  "title": "Build a String with the Fewest Fragments",
   "difficulty": "Medium",
   "topics": [
     "tries",
@@ -10,7 +10,7 @@
     "suffix-dp",
     "lexicographic-reconstruction"
   ],
-  "description": "Build `text` by joining strings from `fragments` in order. You can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one. If one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists.",
+  "description": "Choose strings from `fragments` and concatenate them to form `text`. You may choose the strings in any order. You can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one. If one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists.",
   "constraints": [
     "0 <= len(text) <= 5000",
     "1 <= len(fragments) <= 20000",

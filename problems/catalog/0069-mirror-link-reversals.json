@@ -191,7 +191,7 @@
     "How would you recover one path with the minimum number of reversals?",
     "How would you answer the query for many different start nodes?"
   ],
-  "title": "Mirror Link Reversals",
+  "title": "Fewest Link Reversals From a Starting Service",
   "starter_code": {
     "python": "def min_link_reversals(node_count: int, links: list[list[int]], start: int) -> list[int]:\n    'min_link_reversals(5, [[0, 1], [2, 1], [2, 3], [4, 3]], 0) returns [0, 0, 1, 1, 2].'\n    pass\n"
   },
@@ -199,7 +199,7 @@
     {
       "input": "node_count=5, links=[[0,1],[2,1],[2,3],[4,3]], start=0",
       "output": "[0, 0, 1, 1, 2]",
-      "explanation": "Node 2 needs one mirrored use of 2->1. Node 4 needs one more mirrored use of 4->3 after reaching node 3."
+      "explanation": "To reach service 2, follow the link from 2 to 1 in reverse. To reach service 4, also follow the link from 4 to 3 in reverse."
     }
   ],
   "pattern_tags": [

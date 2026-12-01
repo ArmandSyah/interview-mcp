@@ -1,6 +1,6 @@
 {
   "id": "0265-cooldown-clean-window",
-  "title": "Cooldown-Clean Window",
+  "title": "Longest Window That Respects Every Label Cooldown",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -92,7 +92,7 @@
     ]
   },
   "hints": [
-    "When one new event arrives, ask which existing cooldown relationship could newly become invalid.",
+    "When you add one event at the right, which label could start violating its cooldown?",
     "Only the latest occurrence of the arriving label can be its consecutive predecessor inside the current window.",
     "If that predecessor is too close, move the left boundary just beyond it and keep the best half-open bounds seen so far."
   ],

@@ -1,6 +1,6 @@
 {
   "id": "0229-exception-budget-route",
-  "title": "Exception Budget Route",
+  "title": "Lowest-Risk Grid Path with Limited Exceptions",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -95,7 +95,7 @@
     ]
   },
   "hints": [
-    "The route position alone is not enough state because two paths can arrive with different exception budget remaining.",
+    "Two routes reach the same cell with equal risk. Which route has more choices if one has used fewer exceptions?",
     "Treat an exception cell as zero added risk plus one unit of budget consumption.",
     "At the finish, compare all reachable states that used no more than the budget."
   ],

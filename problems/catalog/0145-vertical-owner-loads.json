@@ -133,7 +133,7 @@
     "How would the output change if nodes in the same column had to be sorted by depth and then value?",
     "What changes if the input is already a TreeNode root instead of a level-order list?"
   ],
-  "title": "Vertical Owner Loads",
+  "title": "Sum Binary Tree Values by Column",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef vertical_owner_loads(level_order: list[int | None]) -> list[int]:\n    'vertical_owner_loads([6, None, 4, 8, 3, 2]) returns [2, 14, 4, 3].'\n    pass\n"
   },

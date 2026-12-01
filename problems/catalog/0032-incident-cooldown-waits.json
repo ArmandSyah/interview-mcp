@@ -123,9 +123,9 @@
   "follow_up_questions": [
     "How would the output change if equal severity also counted as a cooldown?",
     "How would you return the index of the next lower severity instead of the wait length?",
-    "Can this be solved by scanning from right to left, and what invariant would you keep?"
+    "If you scan from the last minute to the first, which later scores can you discard?"
   ],
-  "title": "Incident Cooldown Waits",
+  "title": "Minutes Until a Lower Severity",
   "starter_code": {
     "python": "def minutes_until_lower_severity(severities: list[int]) -> list[int]:\n    'minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].'\n    pass\n"
   },

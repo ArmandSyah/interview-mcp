@@ -212,7 +212,7 @@ From the repository root, examine catalog parity:
 uv run python -m tools.cloud_catalog --check
 ```
 
-The catalog contains only the five public coding examples and five built-in design briefs.
+The catalog contains only the five public coding examples and five built-in system design questions.
 The generator uses the Python engine's content revisions and scaffold builder.
 It does not read a private authoring repository.
 Do not change an applied migration to publish new content.

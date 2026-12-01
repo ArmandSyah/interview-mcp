@@ -1,6 +1,6 @@
 {
   "id": "0010-consultant-schedule",
-  "title": "Consultant Schedule",
+  "title": "Maximum Fee From Nonconsecutive Projects",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "prefix-dp",
     "non-adjacent-choice"
   ],
-  "description": "The list `fees` gives the project fees in schedule order. You can accept any set of projects, provided no two occupy consecutive positions. Return the largest total fee you can earn. If there are no projects, return 0.",
+  "description": "The list `fees` gives the project fees in schedule order. Choose projects so that no two are consecutive. Return the largest total fee you can earn. If there are no projects, return 0.",
   "constraints": [
     "0 <= len(fees) <= 100000",
     "Project fees are non-negative integers."

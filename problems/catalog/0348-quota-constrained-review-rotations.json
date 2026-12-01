@@ -191,7 +191,7 @@
     "What changes if the first and last positions must also be compatible?",
     "Could the count be computed modulo a supplied integer without changing the state graph?"
   ],
-  "title": "Quota-Constrained Review Rotations",
+  "title": "Count Review Sequences That Meet Type Quotas",
   "starter_code": {
     "python": "def count_review_rotations(allowed_masks: list[int], quotas: list[int], blocked_pairs: list[list[int]]) -> int:\n    'count_review_rotations([7, 7, 7], [1, 1, 1], []) returns 6.'\n    pass\n"
   },
@@ -199,7 +199,7 @@
     {
       "input": "allowed_masks=[7,7,7], quotas=[1,1,1], blocked_pairs=[]",
       "output": "6",
-      "explanation": "Every permutation of the three distinct types is valid."
+      "explanation": "Mask 7 allows all three types at every position. Use each type once. There are 3 choices for the first position, then 2, then 1."
     }
   ],
   "pattern_tags": [
@@ -222,5 +222,5 @@
       "description": "Assigns identities to equal type occurrences and later deduplicates equivalent rotations."
     }
   ],
-  "description_md": "Type IDs run from 0 through `len(quotas) - 1`. At each position `i`, select a type whose bit is set in `allowed_masks[i]`. Use each type `t` exactly `quotas[t]` times. Neighboring positions must have different types. A pair in `blocked_pairs` also forbids its two types from occupying neighboring positions in either order.\n\nReturn the number of complete sequences that meet all rules. Positions run from first to last without wrapping. Two sequences are different only if they differ at some position."
+  "description_md": "Each position in a review sequence needs one review type. Number the types from 0 through `len(quotas) - 1`. At position `i`, choose a type whose bit is set in `allowed_masks[i]`. Use type `t` exactly `quotas[t]` times. Adjacent positions must have different types. Types in a pair from `blocked_pairs` cannot be adjacent in either order.\n\nReturn the number of complete sequences that meet these rules. The first and last positions do not wrap around. Two sequences differ if they use different types at any position."
 }

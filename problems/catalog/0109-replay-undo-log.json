@@ -115,7 +115,7 @@
     "How would memory usage change if event names were very large?",
     "How would you report the active log after every prefix of operations?"
   ],
-  "title": "Replay Undo Log",
+  "title": "Rebuild an Event Log With Undo and Redo",
   "starter_code": {
     "python": "def final_replay_log(operations: list[str]) -> list[str]:\n    \"final_replay_log(['record:build', 'record:test', 'undo', 'record:deploy', 'redo']) returns ['build', 'deploy'].\"\n    pass\n"
   },
@@ -149,5 +149,5 @@
       "description": "Cannot distinguish active events from undone events that are eligible for redo."
     }
   ],
-  "description_md": "Start with an empty event log and empty redo history. Process the strings in `operations` in order. `record:name` appends `name` to the log and clears the redo history. `undo` moves the last event from the log to the redo history. `redo` restores the most recently undone event to the end of the log. An undo or redo with no available event has no effect.\n\nReturn the names in the final log, from first to last."
+  "description_md": "Start with an empty event log and an empty redo history. Process `operations` in order.\n\n`record:name` appends `name` to the log and clears the redo history. `undo` removes the last event from the log and saves it in the redo history. `redo` moves the most recently undone event back to the end of the log. An undo or redo with no available event has no effect.\n\nReturn the names in the final log, from first to last."
 }

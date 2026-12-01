@@ -1,6 +1,6 @@
 {
   "id": "0310-periodic-handoff-times",
-  "title": "Periodic Handoff Times",
+  "title": "Earliest Arrivals with Scheduled Departures",
   "difficulty": "Hard",
   "topics": [
     "advanced-graphs",
@@ -125,7 +125,7 @@
   "hints": [
     "First derive the earliest legal departure on one edge when arriving at its source at time t.",
     "Waiting changes the edge cost, but arriving later at an edge never lets that traversal finish earlier.",
-    "Use earliest known arrival times as priority-queue keys and relax each schedule with modular rounding."
+    "From the node with the earliest known arrival, check the next departure on each outgoing link."
   ],
   "followups": [
     "What change could let a later arrival at a stop reach the next stop sooner? Would Dijkstra's algorithm still work?",

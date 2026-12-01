@@ -1,6 +1,6 @@
 {
   "id": "0296-nested-counter-replay",
-  "title": "Nested Counter Replay",
+  "title": "Track a Counter Through Nested Transactions",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -96,7 +96,7 @@
   },
   "hints": [
     "Separate what is currently visible from what has been permanently committed.",
-    "Store only the net delta owned by each open transaction frame.",
+    "When a transaction opens, which counter value would you need to restore if it rolls back?",
     "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
   ],
   "followups": [

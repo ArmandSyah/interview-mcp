@@ -12,7 +12,7 @@ test('question library filters without starting attempts and reopens the same sa
     const browse = page.getByRole('button', { name: 'Browse questions' });
     const dialog = page.getByRole('dialog', { name: 'Question library' });
     const search = dialog.getByRole('textbox', { name: 'Search the question library' });
-    const title = 'Delivery Hold Clusters';
+    const title = 'Merge Nearby Delivery Holds';
     const choose = dialog.getByRole('button', { name: title, exact: true });
     await browse.focus();
     await page.keyboard.press('Enter');
@@ -28,7 +28,9 @@ test('question library filters without starting attempts and reopens the same sa
     );
     await page.keyboard.type('sliding window');
     await expect(dialog.getByRole('status')).toHaveText('1 question');
-    await expect(dialog.getByRole('button', { name: 'Training Mix Segment' })).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Longest Lesson Run With a Limit per Category' }),
+    ).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(dialog.getByRole('combobox', { name: 'Topic', exact: true })).toBeFocused();
     await page.keyboard.press('Tab');

@@ -1,6 +1,6 @@
 {
   "id": "0362-budget-band-end-removals",
-  "title": "Budget Band End Removals",
+  "title": "Fewest End Removals to Keep the Sum in Range",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -93,7 +93,7 @@
   },
   "hints": [
     "Think about what remains after removing a prefix and a suffix.",
-    "Positive costs make the window sum move monotonically as either boundary advances.",
+    "With positive costs, adding the next entry increases the sum. Removing the first entry decreases it.",
     "For each right endpoint, shrink only until the sum is at most the upper limit, then test the lower limit."
   ],
   "followups": [

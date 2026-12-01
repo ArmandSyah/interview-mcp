@@ -282,7 +282,7 @@
     "Why is breadth-first search sufficient even with parallel edges?",
     "How could the state representation be packed when the provider count is fixed and small?"
   ],
-  "title": "Provider Cooldown Hop Counts",
+  "title": "Fewest Hops Without Reusing Either Recent Provider",
   "starter_code": {
     "python": "def provider_cooldown_hop_counts(n: int, provider_count: int, edges: list[list[int]]) -> list[int]:\n    'provider_cooldown_hop_counts(5, 3, [[0, 1, 0], [1, 2, 1], [2, 3, 0], [1, 3, 2], [3, 4, 0], [0, 4, 0]]) returns [0, 1, 2, 2, 1].'\n    pass\n"
   },
@@ -313,5 +313,5 @@
       "description": "Explores complete route histories even though only two recent providers affect future legality."
     }
   ],
-  "description_md": "The `n` services have IDs from 0 through `n - 1`. Each entry `[u, v, p]` in `edges` offers a directed hop from `u` to `v` through provider `p`. Provider IDs run from 0 through `provider_count - 1`. Start at service 0. Each hop must use a different provider from each of the preceding two hops, or all preceding hops if fewer exist.\n\nReturn the fewest hops to each service in ID order. Use `0` for service 0 and `-1` for each unreachable service. Parallel edges from the same provider obey the same restriction."
+  "description_md": "The `n` services have IDs from 0 through `n - 1`. Each entry `[u, v, p]` in `edges` offers a directed hop from `u` to `v` through provider `p`. Provider IDs run from 0 through `provider_count - 1`. Start at service 0. Before each hop, check the providers used on the last two hops, if present. Choose a provider outside that set.\n\nReturn the fewest hops to each service in ID order. Use `0` for service 0 and `-1` for each unreachable service. Parallel edges from the same provider obey the same restriction."
 }

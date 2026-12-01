@@ -116,7 +116,7 @@
     "How would the approach change for an n-ary tree?",
     "Can you solve it with depth-first traversal instead of breadth-first traversal?"
   ],
-  "title": "Deepest Active Level",
+  "title": "Sum of Values on the Deepest Tree Level",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef deepest_active_level_sum(level_order: list[int | None]) -> int:\n    'deepest_active_level_sum([1, 2, 3, None, 4, 5, None]) returns 9.'\n    pass\n"
   },

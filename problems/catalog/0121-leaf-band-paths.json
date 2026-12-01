@@ -108,7 +108,7 @@
     "What would you track to also list one qualifying path?",
     "How would very deep skewed trees affect a recursive implementation?"
   ],
-  "title": "Leaf Band Paths",
+  "title": "Count Root-to-Leaf Paths With Sums in a Range",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_leaf_band_paths(level_order: list[int | None], low: int, high: int) -> int:\n    'count_leaf_band_paths([6, 2, 9, None, 5, -3, 4], 12, 14) returns 2.'\n    pass\n"
   },

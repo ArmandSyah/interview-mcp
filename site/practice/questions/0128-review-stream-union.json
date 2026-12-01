@@ -1,6 +1,6 @@
 {
   "id": "0128-review-stream-union",
-  "title": "Review Stream Union",
+  "title": "Smallest Distinct IDs From Sorted Lists",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,7 +10,7 @@
     "deduplication",
     "min-heap"
   ],
-  "description": "Each list in `streams` contains item IDs in nondecreasing order. Combine the IDs from all streams and count each distinct ID once. Return up to `limit` IDs, starting with the smallest and continuing in increasing order. If there are fewer distinct IDs, return all of them. If `limit` is zero or all streams are empty, return `[]`.",
+  "description": "Each list in `streams` contains item IDs in nondecreasing order. Find the smallest distinct IDs across all streams. An ID can appear many times in one or more streams. Include it only once.\n\nReturn up to `limit` IDs in increasing order. If fewer distinct IDs exist, return all of them. If the limit is zero or all streams are empty, return `[]`.",
   "constraints": [
     "0 <= len(streams) <= 10000",
     "0 <= limit <= 200000",

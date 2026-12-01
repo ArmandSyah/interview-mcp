@@ -105,7 +105,7 @@
     "How would the approach change if the log arrived as a stream and queries were asked after each append?",
     "What extra state would support deleting events from the front of the log?"
   ],
-  "title": "Collision Audit Span",
+  "title": "Shortest Span That Preserves the Highest Frequency",
   "starter_code": {
     "python": "def shortest_collision_audit_span(events: list[int]) -> int:\n    'shortest_collision_audit_span([8, 4, 8, 6, 4, 4, 8, 5]) returns 5.'\n    pass\n"
   },
@@ -134,5 +134,5 @@
       "description": "Builds frequencies repeatedly instead of using first and last occurrence metadata."
     }
   ],
-  "description_md": "Each entry in `events` gives one event ID in log order. The collision level is the largest number of times any one ID occurs. Find a run of consecutive events with the same collision level as the entire log. Return the length of the shortest such run. If the log is empty, return 0."
+  "description_md": "Find the largest number of times any ID occurs in `events`. Return the length of the shortest consecutive run in which some ID occurs that many times. If several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0."
 }

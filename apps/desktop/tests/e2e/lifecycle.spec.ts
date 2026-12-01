@@ -49,7 +49,7 @@ test('settings prevent focus and edits in the code editor behind the dialog', as
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
@@ -86,7 +86,7 @@ for (const [kind, mode] of [
       }
       if (kind === 'history') {
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await expect(
@@ -151,7 +151,7 @@ test('settings and a long checkpoint history stay usable in a small desktop view
     );
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = page.getByRole('textbox', { name: 'Requirements', exact: true });
@@ -269,7 +269,7 @@ test('Escape preserves an unsaved recall answer when its write fails and saves i
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const initial = await page.evaluate(() => window.interview.snapshot());
     const opener = page.getByRole('button', { name: 'Practice queue', exact: true });
@@ -317,7 +317,7 @@ test('history exposes a failed restore inside the modal and permits a successful
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = page.getByRole('textbox', { name: 'Requirements', exact: true });
@@ -365,7 +365,7 @@ test('a failed initial snapshot offers one retry and keeps the saved workspace',
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     gate = await gateIpc(app, 'snapshot');
     await page.reload();

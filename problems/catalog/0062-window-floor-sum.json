@@ -90,19 +90,19 @@
   "id": "0062-window-floor-sum",
   "fallback_hints": [
     "Try to add the contribution of all windows ending at the current position together.",
-    "A new low value becomes the floor for many recent windows at once.",
-    "A monotonic stack can summarize groups of windows with the same current floor."
+    "A new low value can become the minimum for several windows at once.",
+    "Use a stack to group windows that end at the same position and share a minimum."
   ],
   "tags": [
     "stack",
     "array"
   ],
   "follow_up_questions": [
-    "How would you adapt the method to sum window ceilings instead?",
+    "How would you find the sum of the maximum values in all windows?",
     "How would you explain the equal-value tie rule to avoid double counting?",
     "What changes if the array is updated between queries?"
   ],
-  "title": "Window Floor Sum",
+  "title": "Sum of Minimum Values in All Consecutive Windows",
   "starter_code": {
     "python": "def sum_window_floors(costs: list[int]) -> int:\n    'sum_window_floors([5, 2, 2]) returns 15.'\n    pass\n"
   },
@@ -136,5 +136,5 @@
       "description": "Sorting loses the contiguous-window boundaries that determine each value contribution."
     }
   ],
-  "description_md": "The list `costs` contains nonnegative integer costs in order. A window contains one or more consecutive entries. Its floor is its smallest entry.\n\nReturn the sum of the floors of all windows, modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. An empty list gives `0`."
+  "description_md": "The list `costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window. Return the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0."
 }

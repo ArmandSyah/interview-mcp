@@ -166,7 +166,7 @@
     "How would memory usage change if suffixes were very long but heavily shared?",
     "What changes if rules also have priorities that can override length?"
   ],
-  "title": "Suffix Rule Firewall",
+  "title": "Apply the Longest Matching Hostname Suffix",
   "starter_code": {
     "python": "def suffix_firewall_actions(suffixes: list[str], actions: list[int], requests: list[str]) -> list[int]:\n    \"suffix_firewall_actions(['.internal', 'api.internal', '.beta'], [0, 1, 0], ['pay.api.internal', 'jobs.internal', 'shop.beta', 'public.com']) returns [1, 0, 0, 1].\"\n    pass\n"
   },

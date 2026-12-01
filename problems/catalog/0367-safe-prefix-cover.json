@@ -129,7 +129,7 @@
     "What changes if selected prefixes have different costs?",
     "How could the trie be compressed when long single-child paths dominate?"
   ],
-  "title": "Safe Prefix Cover",
+  "title": "Fewest Prefixes That Cover Only the Required Names",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children: dict[str, 'TrieNode'] = {}\n        self.is_required = False\n        self.is_forbidden = False\n\ndef minimum_safe_prefixes(required: list[str], forbidden: list[str]) -> int:\n    \"minimum_safe_prefixes(['api', 'app', 'bat'], ['ape', 'bar']) returns 3.\"\n    pass\n"
   },
@@ -137,7 +137,7 @@
     {
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
-      "explanation": "The prefixes api, app, and bat are safe. Their shorter shared prefixes also cover a forbidden string."
+      "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
     }
   ],
   "pattern_tags": [

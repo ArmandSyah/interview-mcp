@@ -24,7 +24,7 @@ async function openSandbox(initial: Parameters<typeof sandboxSetupFixture>[1] = 
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await pasteAccountDraft(page, code);
     const before = await page.evaluate(() => window.interview.snapshot());
     await page.getByRole('button', { name: 'Open settings' }).click();

@@ -1,6 +1,6 @@
 {
   "id": "0188-weighted-release-windows",
-  "title": "Weighted Release Windows",
+  "title": "Choose Release Windows with Maximum Total Value",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -88,7 +88,7 @@
     ]
   },
   "hints": [
-    "A locally highest-value window can block several smaller compatible windows, so pure greedy is risky.",
+    "In the example, what happens if you take only the window worth 10?",
     "Sort by end time and ask what the best value is before the current window starts.",
     "For each window, compare skipping it with taking it plus the best compatible previous total."
   ],

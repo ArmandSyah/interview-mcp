@@ -171,7 +171,7 @@
   ],
   "id": "0226-shared-replay-multiplicity",
   "fallback_hints": [
-    "A duplicate-heavy stream should not require checking every repeated code against every repeated code.",
+    "In a sorted list, where do you find all copies of a given code?",
     "Because both streams are sorted, a smaller current code cannot become useful later.",
     "Compare whole equal-code runs and keep the code only when both run lengths meet the threshold."
   ],
@@ -185,7 +185,7 @@
     "How would you emit counts alongside each shared code?",
     "What changes if the streams are too large to fit in memory but arrive in sorted chunks?"
   ],
-  "title": "Shared Replay Multiplicity",
+  "title": "Find Codes That Repeat Enough in Both Lists",
   "starter_code": {
     "python": "def shared_replay_multiplicity(primary_codes: list[int], replica_codes: list[int], min_repeats: int) -> list[int]:\n    'shared_replay_multiplicity([1, 1, 2, 2, 2, 5], [1, 2, 2, 3, 5, 5], 2) returns [2].'\n    pass\n"
   },

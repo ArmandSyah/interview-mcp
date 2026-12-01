@@ -336,10 +336,10 @@
   ],
   "follow_up_questions": [
     "Why is one fixed base minimum spanning tree sufficient for all single-edge decreases?",
-    "How would the approach change with two credits?",
+    "How would you choose edges if you could apply a discount to each of two edges?",
     "Could path maxima be answered with a different tree-query technique?"
   ],
-  "title": "Edge-Credit Network Tree",
+  "title": "Minimum Cost to Connect All Vertices with One Edge Discount",
   "starter_code": {
     "python": "def minimum_credited_spanning_tree(n: int, edges: list[list[int]]) -> int:\n    'minimum_credited_spanning_tree(3, [[0, 1, 5, 0], [1, 2, 5, 0], [0, 2, 9, 8]]) returns 6.'\n    pass\n"
   },

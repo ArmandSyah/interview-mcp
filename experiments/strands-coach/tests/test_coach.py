@@ -202,7 +202,7 @@ async def test_bad_context_never_allows_hint(client, result):
 
 async def test_failed_snapshot_cannot_repeat_mcp_reads_within_turn(client):
     client.call_tool_async.side_effect = [
-        {"status": "success", "content": [{"text": "Saved design brief."}]},
+        {"status": "success", "content": [{"text": "Saved system design question."}]},
         {"status": "error", "content": [{"text": "Snapshot unavailable."}]},
     ]
     model = ScriptedModel([[("read_context", {})]] * (MAX_MODELS + 1))

@@ -1,6 +1,6 @@
 {
   "id": "0367-safe-prefix-cover",
-  "title": "Safe Prefix Cover",
+  "title": "Fewest Prefixes That Cover Only the Required Names",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -23,7 +23,7 @@
     {
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
-      "explanation": "The prefixes api, app, and bat are safe. Their shorter shared prefixes also cover a forbidden string."
+      "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
     }
   ],
   "entrypoint": "minimum_safe_prefixes",

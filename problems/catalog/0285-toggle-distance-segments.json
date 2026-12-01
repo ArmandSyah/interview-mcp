@@ -124,7 +124,7 @@
   "id": "0285-toggle-distance-segments",
   "fallback_hints": [
     "How can the XOR of two prefixes give the net change for the segment between their ends?",
-    "Two prefix states form a valid segment when their XOR has the requested population count.",
+    "When you compare two prefix masks, how many bit positions differ?",
     "The bit universe is small enough to enumerate every difference mask with the desired number of set bits."
   ],
   "tags": [
@@ -137,7 +137,7 @@
     "What approach might help if bit_width increased to 20 or more?",
     "How would you answer many exact_bits queries over the same toggle stream?"
   ],
-  "title": "Toggle Distance Segments",
+  "title": "Count Segments That Change Exactly K Bits",
   "starter_code": {
     "python": "def count_toggle_distance_segments(toggles: list[int], bit_width: int, exact_bits: int) -> int:\n    'count_toggle_distance_segments([1, 2, 4], 3, 1) returns 3.'\n    pass\n"
   },

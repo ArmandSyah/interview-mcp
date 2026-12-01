@@ -184,7 +184,7 @@
   ],
   "id": "0193-backlog-pair-frontier",
   "fallback_hints": [
-    "The full Cartesian product is much larger than the requested output.",
+    "How many pairs would you create by taking every possible combination? Compare that number with k.",
     "For a fixed item in the first list, pair sums rise as the second-list index moves right.",
     "A heap can hold the next unseen candidate from several sorted rows at once."
   ],
@@ -198,7 +198,7 @@
     "What if both lists were unsorted and could not be sorted in place?",
     "How would you adapt the approach for three sorted lists?"
   ],
-  "title": "Backlog Pair Frontier",
+  "title": "First K Pairs by Increasing Sum",
   "starter_code": {
     "python": "def smallest_backlog_pairs(loads_a: list[int], loads_b: list[int], k: int) -> list[list[int]]:\n    'smallest_backlog_pairs([2, 5, 8], [1, 4, 9], 4) returns [[2, 1], [2, 4], [5, 1], [5, 4]].'\n    pass\n"
   },

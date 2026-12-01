@@ -111,7 +111,7 @@
   ],
   "id": "0206-namespace-prefix-conflicts",
   "fallback_hints": [
-    "Think of each namespace as a route through ownership decisions, not as a plain string comparison.",
+    "Compare whole segments in order. What happens when the shorter path ends before the first difference?",
     "A terminal marker inside the route means an earlier namespace already owns a prefix of the current reservation.",
     "After walking every segment, check both whether this exact node was already reserved and whether it already has descendants."
   ],
@@ -126,7 +126,7 @@
     "What memory trade-offs appear if segment strings are very large but repeated often?",
     "How would you support deletion of previously reserved namespaces while preserving conflict checks?"
   ],
-  "title": "Namespace Prefix Conflicts",
+  "title": "Find the First Conflicting Namespace",
   "starter_code": {
     "python": "def first_namespace_conflict(paths: list[list[str]]) -> int:\n    \"first_namespace_conflict([['prod'], ['prod', 'api'], ['dev']]) returns 1.\"\n    pass\n"
   },
@@ -139,7 +139,7 @@
     {
       "input": "paths=[['team', 'alpha'], ['team', 'beta'], ['ops']]",
       "output": "-1",
-      "explanation": "The paths share some leading segments, but no path owns another whole path."
+      "explanation": "The first two paths start with \"team\". Their second segments differ, so neither complete path is a prefix of the other."
     }
   ],
   "pattern_tags": [
