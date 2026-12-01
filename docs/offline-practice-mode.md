@@ -54,9 +54,28 @@ Add **Export practice data** and **Import practice data** for the local workspac
 
 Save personal work separately from the replaceable asset cache. Offer persistent browser storage when available. The browser can decline persistence, and a user can still clear site data. If a write fails, keep the editor open and offer a file export. **Remove offline download** should clear only practice assets. Display the separate effect of **Delete local practice data** before deletion. [Browser storage and eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
+## Linux worker test
+
+Each Python case uses one worker process. Wasmtime uses Tokio for input and output. The installed worker sets one Tokio I/O thread for its own process.
+
+On x64 WSL2 Linux with 28 available CPUs, the original worker could not start under a 5 GiB process address-space limit.
+Tokio reported that it could not create a thread. With one I/O thread, the worker graded all six cases for question `0008-alert-leaderboard` under the same limit.
+It rejected excess output, stopped an infinite loop, and ran the next case.
+
+The table covers six runs of the full six-case question with default host limits. CPU and elapsed times are medians per run.
+Thread and memory counts are peak values for one worker. Resident memory counts pages in use. Virtual memory includes reserved addresses.
+
+| Worker measurement | Original | One I/O thread |
+| --- | ---: | ---: |
+| Total threads | 33 | 5 |
+| Resident memory | 53.9 MiB | 53.8 MiB |
+| Virtual memory | 6.21 GiB | 4.47 GiB |
+| CPU time | 1.81 s | 1.80 s |
+| Elapsed time | 1.81 s | 1.82 s |
+
 ## Proposed release tests
 
-These are acceptance targets. The build sizes and Chromium results above are the only measurements from this investigation.
+The following targets apply to the complete app.
 
 | Measurement | Proposed target and method |
 | --- | --- |

@@ -64,6 +64,12 @@ def run(root: Path, code: str) -> tuple[str, str, int]:
 
 
 def main(root: Path) -> None:
+    # This child runs one synchronous guest. WASI needs one Tokio thread for I/O.
+    os.environ["TOKIO_WORKER_THREADS"] = "1"
     code = sys.stdin.buffer.read().decode("utf-8")
     result = run(root, code)
     sys.stdout.buffer.write(json.dumps(result).encode("ascii"))
+    sys.stdout.buffer.flush()
+    # Native WASI threads can still release Python output callbacks. End this one-case
+    # process before CPython finalizes those callbacks.
+    os._exit(0)
