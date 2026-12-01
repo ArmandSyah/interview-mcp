@@ -43,6 +43,8 @@ The table describes the browser and the desktop build with offline Python. The L
 
 Passing a browser example confirms the result for that input. A desktop submission uses the question’s graded cases. See the [browser guide](docs/browser-practice.md), [desktop guide](apps/desktop/README.md), and [sandbox requirements](apps/desktop/README.md#enable-code-execution).
 
+See [what runs Interview Workbench](docs/runtime-stack.md) for the public site, desktop app, optional cloud services, and coaching experiments.
+
 ## How the desktop coach works
 
 The app starts its built-in interview server when you open it. The server loads the catalog, keeps attempts, and supplies hints. It gives the coach access to these tools through the Model Context Protocol (MCP).
