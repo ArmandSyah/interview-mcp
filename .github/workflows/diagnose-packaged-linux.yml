@@ -7,7 +7,7 @@ permissions:
 jobs:
   grade:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: apps/desktop
@@ -34,23 +34,68 @@ jobs:
         run: |
           sha256sum backend/python-runner/python.cwasm backend/_internal/wasmtime/linux-x86_64/_libwasmtime.so
           printf 'print(123)\n' | backend/interview-mcp --run-python-case
+      - name: Record worker status and available resources through the full workflow
+        run: |
+          cat <<'SH' > /tmp/iw-host-state.sh
+          date -u
+          free -m
+          df -h / /tmp /dev/shm
+          cat /proc/sys/vm/overcommit_memory /proc/sys/vm/max_map_count
+          cat /proc/self/cgroup
+          cat /proc/self/limits
+          ps -e -o stat= | sort | uniq -c
+          ps -eL | wc -l
+          for item in pids.current pids.max memory.current memory.events memory.max; do
+            test ! -e "/sys/fs/cgroup/$item" || cat "/sys/fs/cgroup/$item"
+          done
+          SH
+          bash /tmp/iw-host-state.sh
+      - run: npm test
+      - run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
+      - run: uv run python scripts/check-desktop-traces.py
+      - name: Exercise the managed sandbox lifecycle
+        run: npm test -- --run tests/managed-sandbox.integration.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
+      - name: Start Piston and install Python as in the full workflow
+        working-directory: .
+        run: |
+          docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
+          uv run python -c "import httpx; r=httpx.post('http://127.0.0.1:2000/api/v2/packages', json={'language':'python','version':'3.12.0'}, timeout=300); r.raise_for_status()"
+          bash /tmp/iw-host-state.sh
+      - name: Run the source suite and record resource use
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+        run: |
+          xvfb-run -a sh -c 'openbox --sm-disable >/tmp/iw-openbox.log 2>&1 & npm run test:desktop'
+          bash /tmp/iw-host-state.sh
+      - name: Run the remote Piston contract
+        run: npm test -- --run tests/remote-mcp.test.ts
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - run: npx electron-builder --linux --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Execute a case from the Linux release tree
         run: |
+          bash /tmp/iw-host-state.sh
           cd release/linux-unpacked/resources/backend
           ls -la python-runner python-runner/stdlib _internal/wasmtime/linux-x86_64
           sha256sum python-runner/python.cwasm _internal/wasmtime/linux-x86_64/_libwasmtime.so
           printf 'print(123)\n' | ./interview-mcp --run-python-case
-      - name: Run the three failing packaged UI tests
+      - name: Run the full packaged UI suite
         if: success() || failure()
-        run: xvfb-run -a sh -c 'openbox --sm-disable >/tmp/iw-openbox.log 2>&1 & npx playwright test tests/e2e/approval-stories.spec.ts tests/e2e/bundled-python.spec.ts tests/e2e/workbench.spec.ts -g "fresh installed app grades|explicit approval submits the captured draft|desktop run/submit against"'
+        run: xvfb-run -a sh -c 'openbox --sm-disable >/tmp/iw-openbox.log 2>&1 & npm run test:desktop'
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - name: Read the diagnostic output for the fixed sample cases
         if: always()
         run: |
+          bash /tmp/iw-host-state.sh
           if [ -f /tmp/iw-diagnostic-worker-stderr ]; then tail -80 /tmp/iw-diagnostic-worker-stderr; fi
           if [ -f /tmp/iw-diagnostic-worker-status ]; then cat /tmp/iw-diagnostic-worker-status; fi
+      - name: Stop this job's Piston container
+        if: always()
+        working-directory: .
+        run: docker compose -f compose.desktop.yml down
