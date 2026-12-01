@@ -41,7 +41,7 @@ test('native window size, maximize, full screen, and menu zoom preserve practice
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await pasteAccountDraft(page, '# Preserve this practice through window changes.\n');
     const before = await page.evaluate(() => window.interview.snapshot());
     const native = () =>
@@ -102,11 +102,11 @@ for (const mode of ['coding', 'design'] as const) {
     try {
       const page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       if (mode === 'design') {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await expect(page.getByText(/Saved locally/)).toBeVisible();
@@ -200,7 +200,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
     try {
       const page = await app.firstWindow();
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await pasteAccountDraft(page, '# Preserve the first instance draft.\n');
       const before = await page.evaluate(() => window.interview.snapshot());
       const spawned = await readFile(record, 'utf8');

@@ -176,7 +176,7 @@
     "What changes if each request has a minimum acceptable gap of its own?",
     "Can repeated feasibility scans be reduced when values come from a small bounded domain?"
   ],
-  "title": "Guaranteed Upgrade Gap",
+  "title": "Maximize the Smallest Gap Between Paired Levels",
   "starter_code": {
     "python": "def maximum_guaranteed_upgrade_gap(requirements: list[int], capacities: list[int], pair_count: int) -> int:\n    'maximum_guaranteed_upgrade_gap([2, 5, 6], [7, 8, 10], 3) returns 3.'\n    pass\n"
   },
@@ -184,7 +184,7 @@
     {
       "input": "requirements=[2,5,6], capacities=[7,8,10], pair_count=3",
       "output": "3",
-      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4, so the guaranteed gap is 3."
+      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4. The smallest gap is 3."
     }
   ],
   "pattern_tags": [

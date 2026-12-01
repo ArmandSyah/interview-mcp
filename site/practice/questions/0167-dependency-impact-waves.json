@@ -1,6 +1,6 @@
 {
   "id": "0167-dependency-impact-waves",
-  "title": "Dependency Impact Waves",
+  "title": "Count Newly Failed Services in Each Wave",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -113,7 +113,7 @@
   },
   "hints": [
     "The first time a service is reached determines its wave.",
-    "Multiple initial failures can share the same traversal frontier.",
+    "Start the first search step from all the initially failed services together.",
     "A visited set prevents cycles and duplicate edges from inflating the counts."
   ],
   "followups": [

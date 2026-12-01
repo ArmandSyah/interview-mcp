@@ -198,7 +198,7 @@
     "What optimization is possible when `max_streak` is at least the number of items?",
     "How would you reconstruct one minimum-cost assignment with deterministic tie-breaking?"
   ],
-  "title": "Reviewer Streak Cost",
+  "title": "Cheapest Reviewer Schedule with a Streak Limit",
   "starter_code": {
     "python": "def min_reviewer_streak_cost(primary_costs: list[int], backup_costs: list[int], max_streak: int, switch_cost: int) -> int:\n    'min_reviewer_streak_cost([1, 10, 1], [10, 1, 10], 1, 2) returns 7.'\n    pass\n"
   },

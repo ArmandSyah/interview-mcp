@@ -317,7 +317,7 @@
     "How would edge deletions after round zero change the approach?",
     "How could the output also group nodes by activation round without another graph traversal?"
   ],
-  "title": "Quorum Activation Rounds",
+  "title": "First Round Each Node Becomes Active",
   "starter_code": {
     "python": "def activation_rounds(n: int, edges: list[list[int]], thresholds: list[int], sources: list[int]) -> list[int]:\n    'activation_rounds(6, [[0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5]], [1, 1, 2, 1, 2, 1], [0, 1]) returns [0, 0, 1, 2, 3, 4].'\n    pass\n"
   },

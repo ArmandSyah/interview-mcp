@@ -12,14 +12,14 @@ try {
   await page.getByRole("heading", { name: "Question library" }).waitFor();
   assert.equal(await page.locator(".question-name").count(), 370);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
-  await page.getByRole("link", { name: "Review Mentor Pairs" }).click();
+  await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
   assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
   await page.getByRole("link", { name: "Library", exact: true }).click();
-  await page.getByLabel("Search questions").fill("training mix segment");
+  await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
   const editor = page.getByLabel("Solution code");
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
@@ -83,7 +83,7 @@ try {
     .selectOption("In progress");
   assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();
   assert.equal(
     await editor.evaluate((el) => el === document.activeElement),

@@ -146,7 +146,7 @@
   ],
   "id": "0278-blocked-seat-assignments",
   "fallback_hints": [
-    "Fix one dimension's processing order so the same set of cells cannot be counted in multiple orders.",
+    "If you visit rows from top to bottom, can the same selection appear in two different orders?",
     "The only past column information that matters is which columns are already occupied.",
     "Explore skipping a row or assigning one allowed unused column, and cache states described by row, used-column mask, and chosen count."
   ],
@@ -161,7 +161,7 @@
     "How would the state change if every row had to be assigned exactly once?",
     "Can the chosen-count dimension be derived from other state in any formulation?"
   ],
-  "title": "Blocked Seat Assignments",
+  "title": "Count Cell Selections with Distinct Rows and Columns",
   "starter_code": {
     "python": "def count_blocked_seat_assignments(available: list[list[int]], k: int) -> int:\n    'count_blocked_seat_assignments([[1, 1], [1, 1]], 2) returns 2.'\n    pass\n"
   },

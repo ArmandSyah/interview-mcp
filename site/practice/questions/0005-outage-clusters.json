@@ -1,6 +1,6 @@
 {
   "id": "0005-outage-clusters",
-  "title": "Outage Clusters",
+  "title": "Merge Nearby Outage Intervals",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -98,9 +98,9 @@
     ]
   },
   "hints": [
-    "Think of nearby incidents as connectable, not only overlapping.",
-    "After sorting, you only need the current cluster and the next incident.",
-    "A threshold connection can chain across multiple reports, so update the active end."
+    "Can a third incident connect two incidents that lie too far apart to join directly?",
+    "Sort the incidents by start time. Compare the next start with the latest end in the current group.",
+    "When an incident joins the group, keep the larger of its end and the group's current end."
   ],
   "followups": [
     "How would you update clusters when new reports arrive online?",

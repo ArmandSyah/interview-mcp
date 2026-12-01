@@ -1,6 +1,6 @@
 {
   "id": "0175-first-command-completion",
-  "title": "First Command Completion",
+  "title": "First Alphabetical Command for Each Prefix",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -20,7 +20,7 @@
     {
       "input": "commands=[\"deploy\", \"delete\", \"debug\", \"describe\"], prefixes=[\"de\", \"deb\", \"des\", \"x\"]",
       "output": "[\"debug\", \"debug\", \"describe\", \"\"]",
-      "explanation": "For prefix \"de\", \"debug\" is lexicographically smallest among all matching commands."
+      "explanation": "Among the commands that begin with \"de\", \"debug\" comes first in alphabetical order."
     }
   ],
   "entrypoint": "first_command_completions",

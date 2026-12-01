@@ -308,7 +308,7 @@
   "id": "0269-escalation-leader-updates",
   "fallback_hints": [
     "A standard heap does not need to delete an updated id immediately if stale entries can be recognized later.",
-    "Store the authoritative active priority separately from the heap.",
+    "Keep each active ID and its latest priority in a separate table.",
     "Before each report, discard top entries whose id is inactive or whose stored priority is no longer current."
   ],
   "tags": [
@@ -321,7 +321,7 @@
     "What changes if several identical operations must be processed concurrently?",
     "How could periodic heap compaction control memory in a long-lived service?"
   ],
-  "title": "Escalation Leader Updates",
+  "title": "Highest-Priority Escalation After Each Update",
   "starter_code": {
     "python": "def escalation_leader_updates(operations: list[list[int | str]]) -> list[list[int]]:\n    \"escalation_leader_updates([['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\"\n    pass\n"
   },

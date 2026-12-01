@@ -104,9 +104,9 @@
   "follow_up_questions": [
     "How would the strategy change if the merge formula were symmetric?",
     "How would you handle a stream of new loads arriving between merge operations?",
-    "What proof would you give that merging the two weakest scores is safe?"
+    "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
   ],
-  "title": "Incident Merge Threshold",
+  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
   "starter_code": {
     "python": "def min_merges_to_reach_threshold(loads: list[int], threshold: int) -> int:\n    'min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.'\n    pass\n"
   },

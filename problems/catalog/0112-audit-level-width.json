@@ -99,7 +99,7 @@
   "fallback_hints": [
     "A level's visible node count is not enough because missing slots inside the span still matter.",
     "Carry the position each node would have in a complete binary tree.",
-    "Normalize positions at each level so very deep sparse trees do not create unwieldy numbers."
+    "Subtract the first position on each level from all positions on that level. How does this affect the width?"
   ],
   "tags": [
     "tree",
@@ -108,10 +108,10 @@
   ],
   "follow_up_questions": [
     "How would the approach change if the input were an actual TreeNode root?",
-    "Why is it safe to normalize positions separately at each level?",
+    "Why does subtracting the first position preserve the distance between two slots on the same level?",
     "What edge cases distinguish width from simple level size?"
   ],
-  "title": "Audit Level Width",
+  "title": "Maximum Width of a Binary Tree Level",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef max_audit_level_width(level_order: list[int | None]) -> int:\n    'max_audit_level_width([8, 4, 9, None, 6, None, 2]) returns 3.'\n    pass\n"
   },
@@ -145,5 +145,5 @@
       "description": "Fast but incorrect when a level has internal gaps."
     }
   ],
-  "description_md": "The list `level_order` gives the slots of a binary audit tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot containing `None` or beyond the list is empty.\n\nOn each occupied level, count the slots from its first node through its last node, including gaps. Return the largest such count. Return `0` if the tree has no nodes."
+  "description_md": "The entries in `level_order` represent the slots of a binary tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`."
 }

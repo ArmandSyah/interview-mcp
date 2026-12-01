@@ -213,11 +213,11 @@
     "parity"
   ],
   "follow_up_questions": [
-    "How would zero-cost flips affect the proof or implementation?",
+    "How would your approach change if some flips were free?",
     "What changes if each window is allowed its own target value?",
     "How would the problem change for values wider than one bit?"
   ],
-  "title": "Weighted Window XOR Repair",
+  "title": "Minimum Flip Cost to Reach the Target XOR in Every Window",
   "starter_code": {
     "python": "def minimum_window_xor_repair(bits: list[int], flip_costs: list[int], window_size: int, target: int) -> int:\n    'minimum_window_xor_repair([0, 1, 1, 0], [1, 2, 3, 4], 2, 1) returns 3.'\n    pass\n"
   },

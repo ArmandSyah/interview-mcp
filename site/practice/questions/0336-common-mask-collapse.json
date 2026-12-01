@@ -1,6 +1,6 @@
 {
   "id": "0336-common-mask-collapse",
-  "title": "Common Mask Collapse",
+  "title": "Shortest Segment with Bitwise AND Equal to Zero",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -79,7 +79,7 @@
     ]
   },
   "hints": [
-    "Zero common bits remains true when more masks are added to a segment.",
+    "If a segment has bitwise AND zero, can adding another mask make its AND nonzero?",
     "A bit belongs to the segment AND only when every mask in the segment contains it.",
     "Maintain 30 counts so removing the leftmost mask does not require recomputing an AND from scratch."
   ],

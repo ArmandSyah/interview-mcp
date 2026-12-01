@@ -1,6 +1,6 @@
 {
   "id": "0073-uncovered-release-ranges",
-  "title": "Uncovered Release Ranges",
+  "title": "Find Gaps in Inclusive Ranges",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -104,7 +104,7 @@
     ]
   },
   "hints": [
-    "Normalize the intervals by start position before looking for missing space.",
+    "Sort the covered intervals by start. Which uncovered integers precede the next interval?",
     "Keep one pointer to the smallest target value that is not yet known to be covered.",
     "Clip each interval to the target range. An interval entirely outside the range covers none of its positions."
   ],

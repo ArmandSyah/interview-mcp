@@ -17,10 +17,12 @@ for (const kind of ['coding', 'design'] as const) {
       let item = initial.item;
       await initial.dialog.getByRole('button', { name: 'Close practice queue' }).click();
       await pasteAccountDraft(page, '# Saved coding practice from the queue.\n');
-      await page.getByRole('button', { name: /Training Mix Segment/ }).click();
+      await page
+        .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
+        .click();
       await page.getByRole('button', { name: 'System design', exact: true }).click();
       await page
-        .getByRole('button', { name: /Link Alias Service/ })
+        .getByRole('button', { name: /Design a URL Shortener/ })
         .first()
         .click();
       await page

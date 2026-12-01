@@ -137,7 +137,7 @@
     "How would you reconstruct the chosen path and waived node?",
     "What simplification is possible when all node scores are nonnegative?"
   ],
-  "title": "Waived Tree Path Score",
+  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n    @classmethod\n    def from_level_order(cls, values: list[int | None]) -> \"TreeNode | None\":\n        if not values or values[0] is None:\n            return None\n        root = cls(values[0])\n        queue = [root]\n        head = 0\n        index = 1\n        while head < len(queue) and index < len(values):\n            node = queue[head]\n            head += 1\n            if index < len(values) and values[index] is not None:\n                node.left = cls(values[index])\n                queue.append(node.left)\n            index += 1\n            if index < len(values) and values[index] is not None:\n                node.right = cls(values[index])\n                queue.append(node.right)\n            index += 1\n        return root\n\ndef max_waived_tree_path_score(level_order: list[int | None]) -> int:\n    'max_waived_tree_path_score([5, -10, 4, 3, 2, None, 6]) returns 18.'\n    pass\n"
   },
@@ -145,7 +145,7 @@
     {
       "input": "level_order=[5, -10, 4, 3, 2, None, 6]",
       "output": "18",
-      "explanation": "The path 3,-10,5,4,6 scores 18 when -10 is waived."
+      "explanation": "Follow 3 → −10 → 5 → 4 → 6. Count −10 as zero. The sum is 3 + 0 + 5 + 4 + 6 = 18."
     }
   ],
   "pattern_tags": [

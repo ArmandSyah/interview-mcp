@@ -166,7 +166,7 @@
     "How would you detect and report an invalid reachable cycle?",
     "What changes if the output should be encoded next_indices instead of a value list?"
   ],
-  "title": "Checkpoint Zip Values",
+  "title": "Read Linked List Values from Alternating Ends",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\ndef zip_checkpoint_values(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'zip_checkpoint_values([10, 20, 30, 40, 50], [1, 2, 3, 4, -1], 0) returns [10, 50, 20, 40, 30].'\n    pass\n"
   },

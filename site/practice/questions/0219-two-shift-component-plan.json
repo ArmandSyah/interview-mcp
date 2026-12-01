@@ -1,6 +1,6 @@
 {
   "id": "0219-two-shift-component-plan",
-  "title": "Two-Shift Component Plan",
+  "title": "Maximize the Number of Services on the Primary Shift",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -21,7 +21,7 @@
     {
       "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
       "output": "4",
-      "explanation": "The path component can place 0 and 2 on primary, the pair contributes one primary service, and isolated service 5 can be primary."
+      "explanation": "Put services 0, 2, 3, and 5 on the primary shift. Services 1 and 4 must work the other shift for this assignment."
     }
   ],
   "entrypoint": "max_primary_shift",

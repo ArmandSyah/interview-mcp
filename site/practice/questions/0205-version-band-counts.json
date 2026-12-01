@@ -1,6 +1,6 @@
 {
   "id": "0205-version-band-counts",
-  "title": "Version Band Counts",
+  "title": "Count Version Numbers in Each Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "range-counting",
     "lower-upper-bound"
   ],
-  "description": "The list `versions` gives version numbers in nondecreasing order. Each pair `[low, high]` in `queries` includes both endpoints. For each query, count all entries in the band, including repeated versions. Return the counts in query order. Use 0 when a band contains no entries.",
+  "description": "The list `versions` contains version numbers in nondecreasing order. For each pair `[low, high]` in `queries`, count the entries from `low` through `high`, inclusive. Count repeated values separately. Return the counts in query order. Use 0 for a range with no entries.",
   "constraints": [
     "0 <= len(versions) <= 100000",
     "versions is sorted in nondecreasing order.",

@@ -21,7 +21,7 @@ test('native design: local image paste, checkpoint restore, all export formats a
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const canvas = page.getByTestId('design-canvas');
@@ -285,7 +285,7 @@ test('native design: local image paste, checkpoint restore, all export formats a
     await app.close();
     app = await launch(directory);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     const reopened = await page.evaluate(async () => {

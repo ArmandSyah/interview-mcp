@@ -1,6 +1,6 @@
 {
   "id": "0003-budget-pair-order",
-  "title": "Budget Pair Order",
+  "title": "First Pair of Prices That Meets the Budget",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "complement-lookup",
     "tie-breaking"
   ],
-  "description": "Each entry in prices gives the price of one item. Use zero-based indices. Return [i, j] such that i < j and prices[i] + prices[j] equals budget. Choose the smallest possible j. If several pairs have that j, choose the smallest i. Return [] if no pair qualifies.",
+  "description": "Return the zero-based indices of two items whose prices add up to `budget`. For a pair `[i, j]`, require `i < j`. Choose the smallest possible `j`. If several pairs share that `j`, choose the smallest `i`. Return `[]` if no pair qualifies.",
   "constraints": [
     "0 <= len(prices) <= 100000",
     "Prices and budget are integers between -1000000000 and 1000000000."

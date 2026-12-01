@@ -187,7 +187,7 @@
   "fallback_hints": [
     "The streams are already sorted individually, so avoid flattening them unless you are choosing a simpler baseline.",
     "Events with the same timestamp must be treated as one batch before comparing pressure with target.",
-    "A small priority frontier can always expose the next timestamp among the streams."
+    "Keep the next event from each stream available. Which timestamp must you process first?"
   ],
   "tags": [
     "heap",
@@ -199,7 +199,7 @@
     "What if the input streams arrived lazily from iterators instead of fully materialized lists?",
     "How would you report all threshold-crossing intervals rather than only the first time?"
   ],
-  "title": "Alert Stream Threshold",
+  "title": "First Time Alert Pressure Reaches the Target",
   "starter_code": {
     "python": "def first_alert_threshold_time(streams: list[list[list[int]]], target: int) -> int:\n    'first_alert_threshold_time([[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], 7) returns 2.'\n    pass\n"
   },

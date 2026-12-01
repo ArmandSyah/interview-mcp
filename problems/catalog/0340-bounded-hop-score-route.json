@@ -155,7 +155,7 @@
   "fallback_hints": [
     "Write the best ending score at each checkpoint before choosing a data structure.",
     "The eligible predecessors of the current checkpoint form a sliding index range.",
-    "Keep reachable predecessor scores in decreasing order and expire indices that hop too far."
+    "Keep reachable scores in decreasing order. Remove an index when it is too far behind for a valid jump."
   ],
   "tags": [
     "dynamic-programming",
@@ -167,7 +167,7 @@
     "What tie rule would you use if the fewest hops were preferred among maximum scores?",
     "How would changing hop bounds between queries affect the design?"
   ],
-  "title": "Bounded-Hop Score Route",
+  "title": "Highest Checkpoint Score with Limited Jump Lengths",
   "starter_code": {
     "python": "def maximum_bounded_hop_score(scores: list[int], min_hop: int, max_hop: int) -> int | None:\n    'maximum_bounded_hop_score([5, -4, 2, 10], 1, 2) returns 17.'\n    pass\n"
   },

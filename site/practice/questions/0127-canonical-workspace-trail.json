@@ -1,6 +1,6 @@
 {
   "id": "0127-canonical-workspace-trail",
-  "title": "Canonical Workspace Trail",
+  "title": "Resolve a Path From Directory Names",
   "difficulty": "Easy",
   "topics": [
     "stack",
@@ -8,7 +8,7 @@
     "stack-simulation",
     "canonicalization"
   ],
-  "description": "Start at the workspace root and read `tokens` in order. A segment name enters that child of the current workspace. The token `\".\"` keeps the current location. The token `\"..\"` returns to the parent, or keeps the current location at the root. Return the list of segment names from the root to the final location. At the root, return `[]`.",
+  "description": "Start in the workspace root directory. Read the entries in `tokens` in order. A directory name enters that child directory. The token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there. Return the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`.",
   "constraints": [
     "0 <= len(tokens) <= 100000",
     "Each token is either \".\", \"..\", or a lowercase English segment name of length at least 1.",
@@ -80,9 +80,9 @@
     ]
   },
   "hints": [
-    "The only token that can remove prior work is the backtrack marker.",
-    "Root has no parent, so extra backtracks should not create special output.",
-    "The maintained structure should always represent the current canonical trail."
+    "Which token can remove a directory name from the path?",
+    "What should happen if you read `\"..\"` when the path is empty?",
+    "Keep the directory names in path order. The last name identifies the current directory when you are below the root."
   ],
   "followups": [
     "How would absolute and relative trails differ?",

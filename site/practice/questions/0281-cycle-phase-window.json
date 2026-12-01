@@ -1,6 +1,6 @@
 {
   "id": "0281-cycle-phase-window",
-  "title": "Cycle Phase Window",
+  "title": "Longest Segment That Matches a Repeating Pattern",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -22,7 +22,7 @@
     {
       "input": "events=[3, 1, 2, 3, 8, 2, 3], cycle=[1, 2, 3], max_changes=1",
       "output": "7",
-      "explanation": "Choose the phase that expects [3,1,2,3,1,2,3] and replace only 8."
+      "explanation": "Start at the 3 in the cycle. The expected values are [3, 1, 2, 3, 1, 2, 3]. Replace 8 with 1 to match all seven events."
     }
   ],
   "entrypoint": "longest_cycle_phase_window",

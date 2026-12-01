@@ -1,6 +1,6 @@
 {
   "id": "0358-strict-interval-containers",
-  "title": "Strict Interval Container Counts",
+  "title": "Count the Intervals That Strictly Contain Each Interval",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -90,7 +90,7 @@
     ]
   },
   "hints": [
-    "Order intervals so the start-coordinate part of containment is already guaranteed by earlier positions.",
+    "If you sort intervals by their start, which earlier intervals could contain the current one?",
     "After sorting by ascending start and descending end, the remaining question is how many earlier ends are at least the current end.",
     "Query identical intervals before inserting any member of their group so duplicates never count one another."
   ],

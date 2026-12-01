@@ -122,7 +122,7 @@
   ],
   "id": "0262-typed-review-plans",
   "fallback_hints": [
-    "The unmatched opening tokens, not the full partial sequence, determine which closing token is legal next.",
+    "Which opening bracket must the next closing bracket match?",
     "Choose opening tokens by type count so identical pairs never acquire artificial identities.",
     "At each state, consider the forced matching close and every legal new opening that respects remaining counts, depth, and the top type."
   ],
@@ -136,7 +136,7 @@
     "What changes if same-type nesting is allowed but adjacent equal pair blocks are forbidden?",
     "How would you generate the sequences in lexicographic order instead of only counting them?"
   ],
-  "title": "Typed Review Plans",
+  "title": "Count Valid Sequences of Three Bracket Types",
   "starter_code": {
     "python": "def count_typed_review_plans(pair_counts: list[int], max_depth: int) -> int:\n    'count_typed_review_plans([1, 1, 0], 2) returns 4.'\n    pass\n"
   },

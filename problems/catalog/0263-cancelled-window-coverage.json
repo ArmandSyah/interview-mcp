@@ -208,7 +208,7 @@
     "Can the active structure be simplified when all endpoints are already sorted?",
     "How would weighted coverage change the contribution accounting?"
   ],
-  "title": "Cancelled Window Coverage",
+  "title": "Keep the Most Coverage After Canceling One Window",
   "starter_code": {
     "python": "def best_coverage_after_cancellation(windows: list[list[int]]) -> list[int]:\n    'best_coverage_after_cancellation([[1, 5], [3, 7]]) returns [4, 0].'\n    pass\n"
   },
@@ -229,7 +229,7 @@
     "1 <= len(windows) <= 200000",
     "Each window is `[start, end]` with integer endpoints satisfying 0 <= start < end <= 1000000000.",
     "Windows may overlap, touch, nest, or be identical.",
-    "Coverage uses half-open endpoint semantics.",
+    "Each window includes its start time and excludes its end time.",
     "Exactly one window is cancelled."
   ],
   "suboptimal_solutions": [

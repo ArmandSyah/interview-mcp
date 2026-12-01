@@ -1,6 +1,6 @@
 {
   "id": "0347-dual-budget-batch-value",
-  "title": "Dual-Budget Batch Value",
+  "title": "Maximum Workload Value Within CPU and Memory Limits",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -105,7 +105,7 @@
   ],
   "followups": [
     "How would the state change if exactly k workloads had to be selected?",
-    "When would a sparse map of reachable capacity pairs be preferable?",
+    "When would it help to store only the combinations of processor and memory use that you can reach?",
     "What changes if each workload can be selected more than once?"
   ]
 }

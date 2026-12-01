@@ -48,7 +48,9 @@ for (const mode of ['coding', 'design'] as const) {
       app = await launch(data);
       page = await app.firstWindow();
       await expect(
-        page.getByText(`MCP connected · 5 ${mode === 'coding' ? 'problems' : 'design briefs'}`),
+        page.getByText(
+          `MCP connected · 5 ${mode === 'coding' ? 'problems' : 'system design questions'}`,
+        ),
       ).toBeVisible({ timeout: 20_000 });
       if (mode === 'design') await page.getByRole('button', { name: 'coach', exact: true }).click();
       const history = page.locator('.chat-history');
@@ -115,7 +117,9 @@ for (const mode of ['coding', 'design'] as const) {
       app = await launch(data);
       page = await app.firstWindow();
       await expect(
-        page.getByText(`MCP connected · 5 ${mode === 'coding' ? 'problems' : 'design briefs'}`),
+        page.getByText(
+          `MCP connected · 5 ${mode === 'coding' ? 'problems' : 'system design questions'}`,
+        ),
       ).toBeVisible({ timeout: 20_000 });
       expect(conversation(await page.evaluate(() => window.interview.snapshot()), mode)).toEqual(
         completed,

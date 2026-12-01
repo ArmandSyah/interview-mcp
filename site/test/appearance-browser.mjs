@@ -19,7 +19,7 @@ try {
   await dialog.getByRole('button', { name: 'Done' }).click();
   assert.equal(await theme(), 'hc-dark');
   await page.goto(new URL('practice/', base + '/').href);
-  await page.getByRole('link', { name: 'Delivery Hold Clusters' }).click();
+  await page.getByRole('link', { name: 'Merge Nearby Delivery Holds' }).click();
   const editor = page.getByLabel('Solution code');
   assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '21px');
   assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily), 'monospace');

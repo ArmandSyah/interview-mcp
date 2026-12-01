@@ -1,6 +1,6 @@
 {
   "id": "0365-exact-block-portfolio",
-  "title": "Exact Block Portfolio",
+  "title": "Maximum Sum of Nonoverlapping Fixed-Length Blocks",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -21,7 +21,7 @@
     {
       "input": "values=[5, -1, 4, 2, -2, 3], block_length=2, block_count=2",
       "output": "10",
-      "explanation": "Select [5, -1] and [4, 2] for scores 4 and 6."
+      "explanation": "Choose indices 0–1 and 2–3. These blocks touch without sharing any entry. Their sums are 4 and 6, for a total of 10."
     }
   ],
   "entrypoint": "maximum_exact_block_portfolio",

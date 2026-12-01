@@ -135,7 +135,7 @@
     "Can the auxiliary storage be reduced when only expiration totals are needed?",
     "What changes if each upgrade has a region-dependent cost?"
   ],
-  "title": "Rollout Readiness Floor",
+  "title": "Raise the Lowest Score with Fixed-Width Upgrades",
   "starter_code": {
     "python": "def max_rollout_readiness(readiness: list[int], window_size: int, max_upgrades: int) -> int:\n    'max_rollout_readiness([1, 2, 1], 2, 2) returns 2.'\n    pass\n"
   },
@@ -143,7 +143,7 @@
     {
       "input": "readiness=[1, 2, 1], window_size=2, max_upgrades=2",
       "output": "2",
-      "explanation": "Upgrade regions 0-1 once and regions 1-2 once, producing [2,4,2]."
+      "explanation": "Upgrade the first two scores, then the last two. The result is [2, 4, 2]. Each end needs its own upgrade to reach 2."
     }
   ],
   "pattern_tags": [

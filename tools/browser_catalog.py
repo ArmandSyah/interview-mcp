@@ -45,7 +45,7 @@ def example_value(node: ast.AST) -> Any:
 
 
 def public_question(source: dict[str, Any]) -> dict[str, Any]:
-    """Return the public brief, examples, and starters. Keep private grading cases off the site."""
+    """Export the question, examples, and starters. Omit private grading cases."""
     signature = signature_from_python(source["starter_code"]["python"])
     names = [name for name, _kind in signature.parameters]
     cases = []

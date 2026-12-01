@@ -139,9 +139,9 @@
   "follow_up_questions": [
     "How would the complexity change if there were three reviewers?",
     "Can the state space be reduced by treating the two reviewers as unordered?",
-    "How would negative grid scores affect the initialization and transition logic?"
+    "If some cells had negative scores, how would you distinguish an unreachable pair of cells from a pair with a negative total?"
   ],
-  "title": "Dual Review Sweep",
+  "title": "Maximum Grid Score for Two Reviewers",
   "starter_code": {
     "python": "def max_dual_sweep_score(grid: list[list[int]]) -> int:\n    'max_dual_sweep_score([[4, 1, 2], [2, 7, 1], [5, 1, 8]]) returns 28.'\n    pass\n"
   },

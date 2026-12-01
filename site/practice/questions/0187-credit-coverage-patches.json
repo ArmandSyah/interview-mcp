@@ -1,6 +1,6 @@
 {
   "id": "0187-credit-coverage-patches",
-  "title": "Credit Coverage Patches",
+  "title": "Fewest Extra Credits to Cover Every Amount",
   "difficulty": "Hard",
   "topics": [
     "array",
@@ -85,7 +85,7 @@
   },
   "hints": [
     "Track the smallest positive amount that is not yet representable.",
-    "A credit that is no larger than that missing amount can extend the covered prefix.",
+    "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
     "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
   ],
   "followups": [

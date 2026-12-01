@@ -1,6 +1,6 @@
 {
   "id": "0016-command-prefix-codes",
-  "title": "Command Prefix Codes",
+  "title": "Shortest Unique Command Prefixes",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -8,7 +8,7 @@
     "prefix-count",
     "trie-lookup"
   ],
-  "description": "The list `commands` contains distinct command names. No name starts with another complete command name. For each exact command name in `queries`, find its shortest nonempty prefix that no other command starts with. Return the prefix lengths in query order. Use -1 for a query that does not equal a command, even if it starts one. An empty query list gives `[]`.",
+  "description": "Each name in `commands` is unique. No command name is a prefix of another. For each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it. Return -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`.",
   "constraints": [
     "0 <= len(commands) <= 100000",
     "1 <= len(command) <= 100 for every command",

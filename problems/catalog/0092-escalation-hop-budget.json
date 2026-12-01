@@ -242,7 +242,7 @@
     "How would the approach change if max_hops were very large compared with n?",
     "How would negative handoff costs affect the algorithm and constraints?"
   ],
-  "title": "Escalation Hop Budget",
+  "title": "Cheapest Route With a Limit on Transfers",
   "starter_code": {
     "python": "def min_escalation_cost(n: int, handoffs: list[list[int]], source: int, target: int, max_hops: int) -> int:\n    'min_escalation_cost(4, [[0, 1, 80], [1, 3, 90], [0, 2, 300], [2, 3, 40], [0, 3, 500]], 0, 3, 2) returns 170.'\n    pass\n"
   },

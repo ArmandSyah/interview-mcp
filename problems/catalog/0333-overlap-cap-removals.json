@@ -238,7 +238,7 @@
     "What changes if every interval has a different removal cost?",
     "Can the same greedy proof handle closed intervals, and how must event ordering change?"
   ],
-  "title": "Overlap Cap Removals",
+  "title": "Fewest Intervals to Remove to Limit Overlap",
   "starter_code": {
     "python": "def minimum_overlap_cap_removals(intervals: list[list[int]], max_overlap: int) -> int:\n    'minimum_overlap_cap_removals([[1, 5], [2, 6], [4, 7]], 2) returns 1.'\n    pass\n"
   },
@@ -246,7 +246,7 @@
     {
       "input": "intervals=[[1,5],[2,6],[4,7]], max_overlap=2",
       "output": "1",
-      "explanation": "All three windows cover coordinates just after 4. Removing any one window restores the cap."
+      "explanation": "All three intervals contain 4. Remove any one interval, and at most two intervals cover each coordinate."
     }
   ],
   "pattern_tags": [
@@ -259,7 +259,7 @@
     "1 <= len(intervals) <= 200000",
     "Each interval is [start, end] with -1000000000 <= start < end <= 1000000000.",
     "1 <= max_overlap <= len(intervals)",
-    "Intervals are half-open, so an end event is processed before a start event at the same coordinate."
+    "An interval includes its start and excludes its end."
   ],
   "suboptimal_solutions": [
     {

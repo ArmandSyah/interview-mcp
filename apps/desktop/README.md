@@ -17,7 +17,7 @@ Combine a topic, difficulty, and practice status to narrow the list.
 Selecting a question starts an attempt or reopens your saved attempt in the current workspace.
 
 The left panel shows the question, examples, and constraints beside your code.
-Use **Hide question** for more room, or open **problem.md** to read the full-width brief.
+Use **Hide question** for more room, or open **problem.md** to read the full question.
 Select the solution file tab to return to your draft. Its name follows your language, such as **solution.py** for Python.
 
 With a model connected, select **Discuss failed case** to trace the first failure from the current report.
@@ -31,7 +31,7 @@ Curated hints still work with AI off.
 | [LeetCode practice lists](https://support.leetcode.com/hc/en-us/articles/360013577094-How-to-use-My-List) and [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) | Combine topic, difficulty, and status filters. Show how many questions the learner has submitted in the selected topic. |
 | [Airbnb search filters](https://www.airbnb.com/accessibility/) and [Apple search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) | Keep named filters next to the search field. Accept ordinary topic names such as “sliding window.” |
 | [Airbnb and News Deeply’s Another Lens](https://github.com/airbnb/anotherlens) | Check assumptions about the learner. The library tests cover someone who uses a keyboard and searches with spaces instead of stored topic identifiers. |
-| [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the brief beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
+| [Apple split views](https://developer.apple.com/design/human-interface-guidelines/split-views) | Keep the question beside the editor. Test both panes at the minimum window width, including after a coach panel resize. |
 | [Airbnb’s React testing workflow](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) and [Chrome accessibility tools](https://developer.chrome.com/docs/devtools/accessibility/reference) | Test the visible controls by name. Use the keyboard to open the library, search, clear filters, and return to the opener. |
 
 Google’s HEART framework connects product goals to measurable outcomes. For a learner study, measure whether people can find a question and resume their saved draft without help. The automated tests verify that both actions work. [Google Research](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/)
@@ -239,7 +239,7 @@ A catalog update does not replace the problem text of a saved attempt.
 
 ## System-design practice
 
-Select **System design**. Open one of the five design briefs.
+Select **System design**. Open one of the five system design questions.
 Use Excalidraw or the component palette to draw your design.
 Enter your design notes in the six sections.
 
@@ -300,7 +300,7 @@ Practice files are not encrypted.
 
 **AI review** examines captured work with a practice rubric.
 Coding has four criteria: requirements, approach, edge cases, and time and space complexity.
-Design uses the six criteria in its brief.
+Design uses the six criteria in its rubric.
 Each score is a model estimate. It can be incorrect.
 
 | Score | Meaning |
@@ -417,7 +417,7 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-Builds from this source tree bundle 370 coding questions and five design briefs.
+Builds from this source tree bundle 370 coding questions and five system design questions.
 For a custom catalog, select an accepted runtime JSON export in Settings.
 Keep private authoring repositories separate from these exports.
 
@@ -644,14 +644,14 @@ Unit tests include the 60-second deadline and submission of the captured draft a
 
 To check extra compilers in the managed integration test, set `INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES` to comma-separated execution IDs.
 Install the repository's Python development dependencies with `uv sync --frozen --dev --python 3.12` first.
-From `apps/desktop`, this example installs Python and C++ and runs the public Training Mix problem through the normal execution path:
+From `apps/desktop`, this example installs Python and C++ and runs *Longest Lesson Run With a Limit per Category*.
 
 ```bash
 INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES=cpp npm test -- tests/managed-sandbox.integration.test.ts
 ```
 
 To check all eight languages on GitHub, run the **Desktop** workflow with **Run only the eight-language Docker/Piston integration** selected.
-It installs each compiler once and compares every observed Training Mix result with the diagnostic draft’s expected return.
+It installs each compiler once and compares each result with the expected return for the diagnostic draft.
 Download **public-piston-language-results** from the run for the installed runtime, inputs, outputs, and per-case errors.
 
 For the Piston execution test, first start the sandbox.
@@ -1034,9 +1034,9 @@ If no saved attempt is available, it requests an attempt, description, and a pro
 It then saves the starter code and new workspace record before it changes the selection.
 A progress request error prevents this local save and selection change.
 
-`startDesign(problemId, newAttempt = false)` opens a design brief from the connected catalog.
-The `problemId` parameter identifies the brief.
-With `newAttempt: false`, the method selects the last saved session in progress for that brief, if available.
+`startDesign(problemId, newAttempt = false)` opens a system design question from the connected catalog.
+The `problemId` parameter identifies the question.
+With `newAttempt: false`, the method selects the last saved session in progress for that question, if available.
 With `newAttempt: true`, or without a saved session in progress, it creates a new session.
 It saves an empty design draft and the workspace record before it selects that session.
 

@@ -1,6 +1,6 @@
 {
   "id": "0212-replica-threshold-day",
-  "title": "Replica Threshold Day",
+  "title": "First Day Enough Replicas Reach the Target Capacity",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -20,7 +20,7 @@
     {
       "input": "base=[2, 5, 1], growth=[2, 1, 3], target=8, needed=2",
       "output": "3",
-      "explanation": "On day 2, no replica has reached 8. On day 3, all three replicas have reached at least 8."
+      "explanation": "The capacities on day 2 are 6, 7, and 7. On day 3 they are 8, 8, and 10. At least two reach 8 for the first time."
     }
   ],
   "entrypoint": "earliest_replica_threshold_day",

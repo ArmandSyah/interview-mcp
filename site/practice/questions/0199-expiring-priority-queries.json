@@ -1,6 +1,6 @@
 {
   "id": "0199-expiring-priority-queries",
-  "title": "Expiring Priority Queries",
+  "title": "Highest Active Priority at Each Query Time",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -110,7 +110,7 @@
   },
   "hints": [
     "Process query times in sorted order so newly active notices only move in one direction.",
-    "A heap can keep the strongest active notice near the top, but expired notices may need lazy cleanup.",
+    "If the highest-priority notice has expired, remove it and check the next one.",
     "Store original query positions before sorting so the final answer order is restored."
   ],
   "followups": [

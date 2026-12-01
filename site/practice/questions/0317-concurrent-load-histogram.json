@@ -1,6 +1,6 @@
 {
   "id": "0317-concurrent-load-histogram",
-  "title": "Concurrent Load Histogram",
+  "title": "Total Length at Each Interval Overlap Count",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -89,7 +89,7 @@
     ]
   },
   "hints": [
-    "Coverage multiplicity changes only at an interval boundary.",
+    "At which coordinates can the number of overlapping intervals change?",
     "The active count over the gap before a coordinate is known before that coordinate's events take effect.",
     "Combine all boundary changes at the same coordinate before advancing again."
   ],

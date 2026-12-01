@@ -1,6 +1,6 @@
 {
   "id": "0169-feature-quorum-segment",
-  "title": "Feature Quorum Segment",
+  "title": "Shortest Run That Contains Every Required Feature",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -87,7 +87,7 @@
   "hints": [
     "Bitwise OR does not undo itself when an element leaves a window.",
     "Per-bit counts make it clear whether a remaining element still supplies a required bit.",
-    "Once the window covers the quorum, shrink from the left until it would stop covering it."
+    "Once the run contains all required bits, remove masks from the start while the remaining masks still contain every required bit."
   ],
   "followups": [
     "How would the approach change if masks could use 60 bits?",

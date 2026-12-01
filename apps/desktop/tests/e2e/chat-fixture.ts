@@ -80,12 +80,12 @@ export async function openCoach(
   await page.getByRole('button', { name: 'Save & connect' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   if (mode === 'coding') {
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
   } else if (mode === 'design') {
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toBeVisible();

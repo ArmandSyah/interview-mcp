@@ -1,6 +1,6 @@
 {
   "id": "0339-weighted-broadcast-roots",
-  "title": "Weighted Broadcast Roots",
+  "title": "Minimum Edge Reversal Cost for Each Tree Root",
   "difficulty": "Medium",
   "topics": [
     "trees",
@@ -23,7 +23,7 @@
     {
       "input": "node_count=3, directed_edges=[[0,1,3],[2,1,4]]",
       "output": "[4,7,3]",
-      "explanation": "Root 0 needs the second edge reversed, root 1 needs both reversed, and root 2 needs only the first reversed."
+      "explanation": "Starting at 0 requires reversing the edge from 2 to 1 for 4. Starting at 1 costs 3 + 4. Starting at 2 costs 3."
     }
   ],
   "entrypoint": "weighted_broadcast_root_costs",

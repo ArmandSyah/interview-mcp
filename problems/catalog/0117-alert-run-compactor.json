@@ -130,7 +130,7 @@
     "What changes if a run should compact only when it exceeds the limit rather than reaches it?",
     "How would you support changing a code's limit midway through the stream?"
   ],
-  "title": "Alert Run Compactor",
+  "title": "Remove Consecutive Alerts at Their Count Limit",
   "starter_code": {
     "python": "def compact_alert_runs(events: list[str], limits: dict[str, int]) -> list[str]:\n    \"compact_alert_runs(['A', 'A', 'B', 'B', 'B', 'A'], {'A': 2, 'B': 3}) returns ['A'].\"\n    pass\n"
   },

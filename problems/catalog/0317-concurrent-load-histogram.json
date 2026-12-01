@@ -185,7 +185,7 @@
   ],
   "id": "0317-concurrent-load-histogram",
   "fallback_hints": [
-    "Coverage multiplicity changes only at an interval boundary.",
+    "At which coordinates can the number of overlapping intervals change?",
     "The active count over the gap before a coordinate is known before that coordinate's events take effect.",
     "Combine all boundary changes at the same coordinate before advancing again."
   ],
@@ -199,7 +199,7 @@
     "How would closed integer intervals change the length calculation?",
     "Can the same sweep report duration covered by at least a requested threshold?"
   ],
-  "title": "Concurrent Load Histogram",
+  "title": "Total Length at Each Interval Overlap Count",
   "starter_code": {
     "python": "def concurrent_load_histogram(intervals: list[list[int]]) -> list[int]:\n    'concurrent_load_histogram([[1, 5], [2, 4], [4, 7]]) returns [3, 3, 0].'\n    pass\n"
   },

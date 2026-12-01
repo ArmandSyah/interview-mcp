@@ -1,6 +1,6 @@
 {
   "id": "0168-reservation-cooldown-lanes",
-  "title": "Reservation Cooldown Lanes",
+  "title": "Fewest Lanes for Reservations With a Cooldown",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,7 +10,7 @@
     "min-heap",
     "cooldown-release"
   ],
-  "description": "Each pair `[start, end]` in `windows` reserves one lane from its start time until its end time. The lane becomes available again at time `end + cooldown`, inclusive. Windows can appear in any order and keep their original times. Return the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
+  "description": "Each pair `[start, end]` in `windows` gives the fixed times for one reservation. Assign each reservation a lane. After a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window is [start, end] with 0 <= start < end <= 1000000000.",

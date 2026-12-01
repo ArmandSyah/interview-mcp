@@ -109,9 +109,9 @@
   "follow_up_questions": [
     "How would you return one longest window's start and end indices?",
     "How would the solution change if readings arrived online and old readings expired after a fixed time?",
-    "What invariant proves each index is processed a constant number of times?"
+    "How many times can one index enter and leave each list of candidates?"
   ],
-  "title": "Stable Alert Window",
+  "title": "Longest Alert Window Within a Score Range",
   "starter_code": {
     "python": "def longest_stable_alert_window(readings: list[int], limit: int) -> int:\n    'longest_stable_alert_window([18, 6, 8, 5, 7, 11, 10], 3) returns 4.'\n    pass\n"
   },

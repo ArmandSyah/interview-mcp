@@ -1,6 +1,6 @@
 {
   "id": "0251-remainder-batch-leftovers",
-  "title": "Remainder Batch Leftovers",
+  "title": "Fewest Unpaired Records After Pairing Divisible Sums",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -86,7 +86,7 @@
   "hints": [
     "Only the remainder of each size matters for divisibility by cycle.",
     "Which remainders can pair with themselves? Every other remainder has exactly one complementary remainder.",
-    "After matching complementary buckets as much as possible, the count difference is unavoidable."
+    "If one remainder occurs more often than its partner, how many records from that group must remain?"
   ],
   "followups": [
     "How would the result change if compacted groups could contain three records instead of two?",

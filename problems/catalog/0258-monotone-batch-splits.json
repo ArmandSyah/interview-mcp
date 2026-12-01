@@ -112,7 +112,7 @@
     "What changes if every piece must also exceed a fixed minimum size?",
     "Can you give an exchange argument for balancing the pieces as evenly as possible?"
   ],
-  "title": "Monotone Batch Splits",
+  "title": "Fewest Splits to Put Batch Sizes in Order",
   "starter_code": {
     "python": "def min_monotone_splits(loads: list[int]) -> int:\n    'min_monotone_splits([5, 4, 3]) returns 3.'\n    pass\n"
   },
@@ -120,7 +120,7 @@
     {
       "input": "loads=[5, 4, 3]",
       "output": "3",
-      "explanation": "Split 5 into [1,2,2] and 4 into [2,2], producing [1,2,2,2,2,3]."
+      "explanation": "Replace 5 with [1, 2, 2] at a cost of two splits. Replace 4 with [2, 2] at a cost of one. The resulting sizes never decrease."
     }
   ],
   "pattern_tags": [

@@ -2,7 +2,7 @@
 
 Open the [public downloads page](https://armandsyah.github.io/interview-mcp/#downloads) and select **Download for Windows**. The Windows x64 preview comes as a ZIP file. Public downloads work without GitHub sign-in.
 
-Installers built from this source include Python, the interview server, 370 coding questions, and five design briefs. The app starts its interview server automatically.
+Installers built from this source include Python, the interview server, 370 coding questions, and five system design questions. The app starts its interview server automatically.
 You can open the installed app without setting up Node.js, uv, or Python.
 You can edit code, ask for a built-in hint, or use the whiteboard before setting up Docker for desktop code tests.
 

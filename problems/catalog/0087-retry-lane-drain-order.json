@@ -184,7 +184,7 @@
     "How would you support multiple identical retry workers?",
     "What additional state would be needed to return start and finish times, not just indices?"
   ],
-  "title": "Retry Lane Drain Order",
+  "title": "Completion Order With Shortest Ready Job First",
   "starter_code": {
     "python": "def retry_lane_drain_order(jobs: list[list[int]]) -> list[int]:\n    'retry_lane_drain_order([[4, 3], [4, 2], [5, 1], [4, 2], [12, 1]]) returns [1, 2, 3, 0, 4].'\n    pass\n"
   },

@@ -31,7 +31,7 @@ test('editor save and test shortcuts serialize requests and preserve drafts thro
     await page.getByRole('button', { name: 'Files explorer' }).click();
     await expect(page.getByText('Open a problem to create a practice workspace.')).toBeVisible();
     await page.getByRole('button', { name: 'Problem explorer' }).click();
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
     const first = '# first keyboard draft\n';
@@ -82,8 +82,12 @@ test('editor save and test shortcuts serialize requests and preserve drafts thro
     await run.restore();
     run = undefined;
 
-    await page.getByRole('button', { name: /Training Mix Segment/ }).click();
-    await expect(page.locator('.breadcrumb')).toContainText('Training Mix Segment');
+    await page
+      .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
+      .click();
+    await expect(page.locator('.breadcrumb')).toContainText(
+      'Longest Lesson Run With a Limit per Category',
+    );
     const second = '# different problem draft\n';
     await paste(page, second);
     await page.getByRole('button', { name: 'Files explorer' }).click();
@@ -92,21 +96,26 @@ test('editor save and test shortcuts serialize requests and preserve drafts thro
       .getByRole('button', { name: 'problem.md', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'Training Mix Segment', exact: true }),
+      page.getByRole('heading', {
+        name: 'Longest Lesson Run With a Limit per Category',
+        exact: true,
+      }),
     ).toBeVisible();
     await page
       .locator('.file-tree')
-      .getByRole('button', { name: /Delivery Hold Clusters/ })
+      .getByRole('button', { name: /Merge Nearby Delivery Holds/ })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'Delivery Hold Clusters', exact: true }),
+      page.getByRole('heading', { name: 'Merge Nearby Delivery Holds', exact: true }),
     ).toBeVisible();
     await page
       .locator('.file-tree')
       .getByRole('button', { name: 'solution.py', exact: true })
       .click();
     await expect(page.locator('.monaco-editor .view-lines')).toContainText('latest keyboard draft');
-    await page.getByRole('button', { name: /Training Mix Segment/ }).click();
+    await page
+      .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
+      .click();
     await expect(page.locator('.monaco-editor .view-lines')).toContainText(
       'different problem draft',
     );

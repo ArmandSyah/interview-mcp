@@ -109,7 +109,7 @@
   ],
   "id": "0191-label-frequency-cleanup",
   "fallback_hints": [
-    "Think about the multiset of label frequencies rather than the original label values.",
+    "Count how many times each label occurs. Which counts repeat?",
     "A collision between two positive frequencies can only be fixed by lowering one of them.",
     "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
   ],
@@ -123,7 +123,7 @@
     "Can the sorting step be avoided when the maximum frequency is small?",
     "How would you produce one possible remaining frequency assignment?"
   ],
-  "title": "Label Frequency Cleanup",
+  "title": "Fewest Deletions for Distinct Label Counts",
   "starter_code": {
     "python": "def min_label_frequency_deletions(labels: list[int]) -> int:\n    'min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.'\n    pass\n"
   },

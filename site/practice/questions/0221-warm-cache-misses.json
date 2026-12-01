@@ -1,6 +1,6 @@
 {
   "id": "0221-warm-cache-misses",
-  "title": "Warm Cache Misses",
+  "title": "Fewest Misses in an Initially Empty Cache",
   "difficulty": "Hard",
   "topics": [
     "array",
@@ -86,7 +86,7 @@
     ]
   },
   "hints": [
-    "If the full future is known, the least valuable cached item is the one needed farthest from now.",
+    "At a miss, you know every future request. Which cached item could you evict for the longest time before you need it again?",
     "Precompute where each access will appear next so cache decisions can compare future positions.",
     "A priority queue can hold next-use priorities, but old priorities must be ignored after an item is touched again."
   ],

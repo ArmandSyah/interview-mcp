@@ -1,6 +1,6 @@
 {
   "id": "0269-escalation-leader-updates",
-  "title": "Escalation Leader Updates",
+  "title": "Highest-Priority Escalation After Each Update",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -120,7 +120,7 @@
   },
   "hints": [
     "A standard heap does not need to delete an updated id immediately if stale entries can be recognized later.",
-    "Store the authoritative active priority separately from the heap.",
+    "Keep each active ID and its latest priority in a separate table.",
     "Before each report, discard top entries whose id is inactive or whose stored priority is no longer current."
   ],
   "followups": [

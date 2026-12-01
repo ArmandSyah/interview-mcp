@@ -118,7 +118,7 @@
   "id": "0271-bounded-volatility-total",
   "fallback_hints": [
     "Try charging each window's maximum and minimum to one index instead of enumerating windows.",
-    "Equal readings need an asymmetric boundary convention so that each window has one owner.",
+    "If a maximum appears twice in a window, which occurrence will you count?",
     "For one index, valid left and right extension choices form a rectangle clipped by a diagonal length limit."
   ],
   "tags": [
@@ -132,7 +132,7 @@
     "How do you count the capped extension pairs in constant time?",
     "How would the method change if only windows of lengths in an inclusive range were eligible?"
   ],
-  "title": "Bounded Volatility Total",
+  "title": "Sum of Score Ranges in Length-Limited Windows",
   "starter_code": {
     "python": "def bounded_volatility_total(readings: list[int], max_length: int) -> int:\n    'bounded_volatility_total([1, 3, 2], 2) returns 3.'\n    pass\n"
   },

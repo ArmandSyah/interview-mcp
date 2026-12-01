@@ -143,7 +143,7 @@
     "How would you support deleting routes while keeping query time efficient?",
     "How would you return the matched route string rather than its length?"
   ],
-  "title": "Fallback Route Lengths",
+  "title": "Longest Matching Route Prefix",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children = {}\n        self.route_length = -1\n\ndef fallback_route_lengths(routes: list[str], requests: list[str]) -> list[int]:\n    \"fallback_route_lengths(['/', '/api', '/api/users', '/status'], ['/api/users/42', '/api/admin', '/status', '/missing']) returns [2, 1, 1, 0].\"\n    pass\n"
   },

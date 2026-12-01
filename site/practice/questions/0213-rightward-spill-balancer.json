@@ -1,6 +1,6 @@
 {
   "id": "0213-rightward-spill-balancer",
-  "title": "Rightward Spill Balancer",
+  "title": "Fewest Rightward Moves to Fit All Buckets",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -82,7 +82,7 @@
   },
   "hints": [
     "Once a bucket is over capacity, the extra units have only one possible direction.",
-    "Movement cost is paid each time carried overflow crosses an edge.",
+    "If a unit crosses two bucket boundaries, how many moves does it cost?",
     "The only impossible case is leftover overflow after processing the final bucket."
   ],
   "followups": [

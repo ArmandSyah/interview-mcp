@@ -248,7 +248,7 @@ try {
   await record(page, 'agent-workflow', async (caption) => {
     await caption('1. Open a coding problem');
     await delay(1800);
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await delay(2500);
     await caption('2. Save your own draft');
@@ -295,12 +295,12 @@ try {
     'disabled',
   );
   await record(page, 'offline-design', async (caption) => {
-    await caption('1. Open a system-design brief');
+    await caption('1. Open a system design question');
     await delay(1500);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await delay(1200);
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.locator('.excalidraw')).toBeVisible();

@@ -1,6 +1,6 @@
 {
   "id": "0207-coverage-root-count",
-  "title": "Coverage Root Count",
+  "title": "Count Subtrees with All Required Permissions",
   "difficulty": "Medium",
   "topics": [
     "trees",
@@ -98,7 +98,7 @@
     ]
   },
   "hints": [
-    "A node's answer depends on everything below it, so reason from leaves upward.",
+    "Which permission letters can a parent collect from its children?",
     "Only labels that appear in the required set matter for qualification.",
     "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
   ],

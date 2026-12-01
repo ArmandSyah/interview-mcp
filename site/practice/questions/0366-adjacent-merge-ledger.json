@@ -1,6 +1,6 @@
 {
   "id": "0366-adjacent-merge-ledger",
-  "title": "Adjacent Merge Ledger",
+  "title": "Repeatedly Merge the Adjacent Pair with the Smallest Sum",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -21,7 +21,7 @@
     {
       "input": "segments=[4, 2, 7, 1], merge_count=2",
       "output": "[6, 8]",
-      "explanation": "Merge 4 and 2 first, then merge 7 and 1."
+      "explanation": "The smallest adjacent sum is 4 + 2 = 6, leaving [6, 7, 1]. Next merge 7 and 1, which leaves [6, 8]."
     }
   ],
   "entrypoint": "merge_adjacent_segments",

@@ -1,6 +1,6 @@
 {
   "id": "0234-checkpoint-route-counts",
-  "title": "Checkpoint Route Counts",
+  "title": "Count Directed Paths Between Checkpoints",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -95,7 +95,7 @@
     ]
   },
   "hints": [
-    "Enumerating every route is unnecessary when many prefixes share the same downstream suffixes.",
+    "If two routes reach the same checkpoint, how do their choices for the rest of the route compare?",
     "Acyclic graphs let you process a checkpoint after all destinations reachable from its outgoing edges are already summarized.",
     "Decide how duplicate edges should affect the graph before counting paths."
   ],

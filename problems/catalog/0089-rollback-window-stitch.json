@@ -224,7 +224,7 @@
   "fallback_hints": [
     "The existing list already has a useful order, so avoid sorting everything again.",
     "Separate the scan into windows before the new one, windows that merge with it, and windows after it.",
-    "Because touching windows should stitch, treat end equal to start as part of the merge phase."
+    "Merge two windows when one ends at the exact time the other starts."
   ],
   "tags": [
     "intervals",
@@ -235,7 +235,7 @@
     "How would you support many inserted windows efficiently?",
     "What checks would you add if the existing list might not be sorted or disjoint?"
   ],
-  "title": "Rollback Window Stitch",
+  "title": "Insert and Merge a Rollback Window",
   "starter_code": {
     "python": "def stitch_rollback_window(windows: list[list[int]], new_window: list[int]) -> list[list[int]]:\n    'stitch_rollback_window([[-4, 0], [3, 6], [8, 11]], [-1, 4]) returns [[-4, 6], [8, 11]].'\n    pass\n"
   },
@@ -248,7 +248,7 @@
     {
       "input": "windows=[[1,2],[5,7]], new_window=[2,5]",
       "output": "[[1,7]]",
-      "explanation": "The new window touches both existing windows, so all three stitch into one continuous window."
+      "explanation": "The new window touches both existing windows. All three merge into [1, 7]."
     }
   ],
   "pattern_tags": [

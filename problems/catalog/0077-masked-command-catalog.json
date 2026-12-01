@@ -167,7 +167,7 @@
     "How would the approach change if * matched zero or more characters?",
     "What query shapes cause the largest search, and how could you cache them?"
   ],
-  "title": "Masked Command Catalog",
+  "title": "Count Command Names That Match Each Pattern",
   "starter_code": {
     "python": "def count_mask_matches(commands: list[str], patterns: list[str]) -> list[int]:\n    \"count_mask_matches(['deploy', 'debug', 'delete', 'status'], ['de????', '?????', 'status']) returns [2, 1, 1].\"\n    pass\n"
   },

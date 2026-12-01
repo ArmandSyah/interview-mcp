@@ -118,9 +118,9 @@
   ],
   "id": "0079-anomaly-signature-groups",
   "fallback_hints": [
-    "The original order of letters should not affect the grouping key.",
-    "Count all groups before producing the aligned output list.",
-    "For lowercase English letters, a fixed set of character counts can represent a signature."
+    "Which property of two labels stays the same when you reorder their letters?",
+    "Count the labels in each group before you produce a result for each entry.",
+    "Two lowercase labels belong to the same group when the counts of all 26 letters match."
   ],
   "tags": [
     "hash-table",
@@ -130,9 +130,9 @@
   "follow_up_questions": [
     "How would you support arbitrary Unicode characters instead of lowercase English letters?",
     "What changes if labels arrive as a stream and queries ask for the current group size?",
-    "How would you return one representative label for each signature?"
+    "How would you return one representative label for each group of anagrams?"
   ],
-  "title": "Anomaly Signature Groups",
+  "title": "Count Anagrams of Each Label",
   "starter_code": {
     "python": "def signature_group_sizes(labels: list[str]) -> list[int]:\n    \"signature_group_sizes(['listen', 'silent', 'enlist', 'google', 'gogole', 'abc']) returns [3, 3, 3, 2, 2, 1].\"\n    pass\n"
   },
@@ -166,5 +166,5 @@
       "description": "Correct and often acceptable, but less direct than fixed letter-count signatures under the stated alphabet."
     }
   ],
-  "description_md": "The list `labels` contains lowercase incident labels. Two labels share a signature if each letter occurs equally often in both labels. The order of their letters does not matter.\n\nFor each label, count all entries in `labels` with its signature, including itself and identical copies. Return the counts in input order. An empty list gives `[]`."
+  "description_md": "Two labels are anagrams if they contain the same letters with the same counts, in any order. For each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies. Return the counts in input order. Return `[]` if the list is empty."
 }

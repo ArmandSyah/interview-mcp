@@ -83,11 +83,11 @@
     "greedy"
   ],
   "follow_up_questions": [
-    "How would the answer change if ties preferred the largest mask?",
+    "For a fixed base mask, can two different masks have the same XOR distance? Why?",
     "How would constraints change for 64-bit masks?",
     "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
   ],
-  "title": "Closest Active Mask",
+  "title": "Closest Mask with a Given Number of Set Bits",
   "starter_code": {
     "python": "def closest_active_mask(base_mask: int, required_active: int) -> int:\n    'closest_active_mask(10, 3) returns 11.'\n    pass\n"
   },

@@ -197,7 +197,7 @@
     "How would behavior change if rules also had priorities independent of prefix length?",
     "How would you compress the trie if prefixes were very long and sparse?"
   ],
-  "title": "Prefix Rule Router",
+  "title": "Apply the Longest Matching Prefix Rule",
   "starter_code": {
     "python": "def route_prefix_rules(rules: list[list[str]], keys: list[str]) -> list[str]:\n    \"route_prefix_rules([['pay', 'block'], ['payroll', 'allow'], ['admin', 'block']], ['pay', 'payment', 'payrolltax', 'admin2', 'ops']) returns ['block', 'block', 'allow', 'block', 'allow'].\"\n    pass\n"
   },

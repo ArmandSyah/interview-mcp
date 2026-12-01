@@ -1,6 +1,6 @@
 {
   "id": "0108-relay-upgrade-route",
-  "title": "Relay Upgrade Route",
+  "title": "Cheapest Route With One Free Link",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -111,7 +111,7 @@
   "hints": [
     "The route only needs to remember one extra fact: whether the upgrade is still available.",
     "For each link from an unused-upgrade state, there are two possible transitions.",
-    "Because all costs remain nonnegative, the usual priority-queue shortest-path invariant still applies."
+    "Each move costs zero or more. Process the route with the lowest known total cost first."
   ],
   "followups": [
     "How would the state change if two upgrades were available?",

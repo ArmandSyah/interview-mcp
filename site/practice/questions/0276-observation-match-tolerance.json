@@ -1,6 +1,6 @@
 {
   "id": "0276-observation-match-tolerance",
-  "title": "Observation Match Tolerance",
+  "title": "Smallest Tolerance That Matches All Required Timestamps",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -90,7 +90,7 @@
   },
   "hints": [
     "A larger tolerance can never invalidate a matching that already works.",
-    "After sorting, ask which recorded timestamp is safest to consume for the smallest unmatched requirement.",
+    "For the smallest unmatched required time, which observations are already too early?",
     "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
   ],
   "followups": [

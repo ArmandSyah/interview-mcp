@@ -123,11 +123,11 @@
     "two-pointers"
   ],
   "follow_up_questions": [
-    "How would the approach change if the original order had to be preserved?",
+    "What if the items you keep must occupy consecutive positions in the original list?",
     "How would you handle many queries with different limits over the same score list?",
     "How would you also output one set of kept item indices?"
   ],
-  "title": "Score Band Pruning",
+  "title": "Fewest Removals to Limit the Score Range",
   "starter_code": {
     "python": "def min_score_band_removals(scores: list[int], limit: int) -> int:\n    'min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.'\n    pass\n"
   },

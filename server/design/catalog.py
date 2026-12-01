@@ -11,254 +11,336 @@ RUBRIC = [
     Criterion(
         key="requirements",
         title="Requirements",
-        prompt="Which requirements are essential, and which are explicitly out of scope?",
+        prompt="Which requirements will your design meet? Which ones are outside its scope?",
     ),
     Criterion(
         key="api",
         title="API and contracts",
-        prompt="Trace one request end to end. What does success mean to its caller?",
+        prompt=(
+            "Trace one request from the caller to the response. What does a successful response "
+            "promise?"
+        ),
     ),
     Criterion(
         key="data",
         title="Data and ownership",
-        prompt=(
-            "Who owns the authoritative state, and which access patterns shape its representation?"
-        ),
+        prompt="Which service owns the current record? How do callers read and update it?",
     ),
     Criterion(
         key="capacity",
         title="Capacity assumptions",
         prompt=(
-            "Name your assumptions and units. Which estimate would actually change a design choice?"
+            "State the units for your estimates. Which estimate would change a design decision?"
         ),
     ),
     Criterion(
         key="tradeoffs",
         title="Decisions and tradeoffs",
-        prompt="What alternative did you reject, and what would make it preferable?",
+        prompt="Which alternative did you consider? Under what conditions would you choose it?",
     ),
     Criterion(
         key="failure_modes",
         title="Failure modes",
-        prompt="Trace a partial failure. What can users observe, and how is recovery bounded?",
+        prompt=(
+            "Trace a failure in one component. What does the user see, and how long can "
+            "recovery take?"
+        ),
     ),
 ]
+
 
 _CASES: list[dict[str, object]] = [
     {
         "id": "design-link-aliases",
-        "title": "Link Alias Service",
+        "title": "Design a URL Shortener",
         "difficulty": "medium",
         "tags": ["read-heavy", "data-model", "caching"],
         "brief_md": (
-            "A small publishing platform needs short links for customer campaigns. "
-            "Design creation and redirection of aliases. Start with a service the team "
-            "can operate today; justify any added scale or complexity."
+            "A publisher wants to print a short link on a campaign poster. Design a URL "
+            "shortener that lets the publisher choose a destination and lets a visitor open it. "
+            "Walk through one redirect. What changes if thousands of visitors scan the same "
+            "poster at once?"
         ),
         "requirements": [
-            "Create an alias for a destination URL and redirect visitors.",
-            "Owners can disable an alias; explain when that change becomes visible.",
-            "Define behavior for unknown, expired, and disabled aliases.",
-            "Prevent one customer's aliases from being managed by another customer.",
+            "Create a short link for a destination URL. Redirect visitors who open that link.",
+            "Let owners disable their links. Specify when visitors will see that change.",
+            "Define the response for an unknown, expired, or disabled link.",
+            "Only the customer who owns a link can manage it.",
         ],
         "constraints": [
             (
-                "Assume 20 million redirects and 100,000 creations per day, "
-                "with a 5x peak-to-average factor."
+                "Expect 20 million redirects and 100,000 new links per day. Peak traffic "
+                "reaches five times the average."
             ),
-            "Target p95 redirect latency below 150 ms; explain the boundary of that measurement.",
-            "The initial team has four engineers and one region.",
-            "Campaign links may be abused; specify a bounded abuse-control approach.",
+            (
+                "At least 95% of redirects should take less than 150 milliseconds. Define where "
+                "the measurement starts and ends."
+            ),
+            "Four engineers operate the first release in one region.",
+            "Explain how the team can limit abuse with the resources it has.",
         ],
         "scenarios": [
-            "A popular campaign becomes 30% of redirect traffic.",
-            "A malicious destination must be disabled within one minute.",
-            "Your primary state store is unavailable for ten minutes.",
-        ],
-        "hints": [
-            "Separate creation, redirection, and disabling. What must each caller observe?",
+            "One campaign receives 30% of all redirect traffic. What changes in your design?",
             (
-                "Compare the access patterns and correctness needs before deciding "
-                "where caching is acceptable."
+                "The team must disable a malicious link within one minute. What happens to "
+                "cached redirects?"
             ),
             (
-                "Trace a cached redirect after its owner disables the alias. "
-                "Make the visibility guarantee and failure behavior explicit."
+                "The primary data store is unavailable for ten minutes. Which requests can "
+                "still succeed?"
+            ),
+        ],
+        "hints": [
+            (
+                "What response should a customer or visitor get when they create, open, or "
+                "disable a link?"
+            ),
+            (
+                "Which requests are frequent? Which ones need the latest value? Use those "
+                "answers to decide what to cache."
+            ),
+            (
+                "Trace a visitor's request after the owner disables a cached link. When does "
+                "the redirect stop working?"
             ),
         ],
     },
     {
         "id": "design-request-admission",
-        "title": "Distributed Request Admission",
+        "title": "Design an API Rate Limiter",
         "difficulty": "hard",
         "tags": ["concurrency", "correctness", "rate-limiting"],
         "brief_md": (
-            "An API platform needs per-customer request admission across multiple "
-            "application instances. Define the admission contract before choosing "
-            "a counter or algorithm. Explain the accuracy-versus-availability tradeoff."
+            "A customer can send 100 requests per second across 100 API servers. Design a rate "
+            "limiter that enforces a separate quota for each customer. Walk through two "
+            "simultaneous requests when only one request remains. What response does each "
+            "caller get?"
         ),
         "requirements": [
-            "Apply separate customer quotas and return a useful rejection response.",
-            "State whether the policy permits bursts and how replenishment works.",
-            "Define what happens when two instances admit a request concurrently.",
-            "Support quota changes without allowing cross-customer interference.",
+            (
+                "Keep each customer's requests within their quota. Define the response when a "
+                "request exceeds the limit."
+            ),
+            (
+                "Specify whether customers can send a burst of requests. Explain when capacity "
+                "becomes available again."
+            ),
+            (
+                "A customer has one request left and two servers receive requests at once. "
+                "Which requests can proceed?"
+            ),
+            (
+                "Let operators change one customer's limit without changing another customer's "
+                "allowance."
+            ),
         ],
         "constraints": [
-            "Assume 50,000 admission checks per second across 100 application instances.",
+            "Expect 50,000 checks per second across 100 API servers.",
             (
-                "An example customer is entitled to 100 requests per second; "
-                "you must define a precise policy around that number."
+                "For a limit of 100 requests per second, specify exactly how time and bursts "
+                "affect admission."
             ),
-            "Budget 10 ms p95 additional admission latency.",
-            "Requests may be retried, and instance clocks may disagree.",
+            "Keep the extra time for at least 95% of checks within 10 milliseconds.",
+            "Clients can retry requests. Server clocks can disagree.",
         ],
         "scenarios": [
-            "The shared admission state becomes unreachable in one availability zone.",
-            "One tenant generates half of all checks.",
-            "An operator reduces a quota while requests are in flight.",
+            (
+                "Servers in one availability zone lose access to the shared count. How many "
+                "requests can they accept?"
+            ),
+            "One customer generates half of all checks. How does this affect other customers?",
+            (
+                "An operator lowers a quota while servers are processing requests. When does "
+                "the new limit apply?"
+            ),
         ],
         "hints": [
             (
-                "What exact event consumes quota, and what invariant must hold "
-                "across concurrent callers?"
+                "Which event uses one unit of quota? What must still hold when two servers "
+                "check at the same time?"
             ),
-            "Work through a tiny burst and a retry before comparing state-placement choices.",
             (
-                "Explain a partition: what is the maximum admitted traffic under your failure "
-                "policy, and which requirement pays for that choice?"
+                "Trace a small burst and one retry. Where do the servers need to read or update "
+                "counts?"
+            ),
+            (
+                "During a network outage, how far could accepted traffic exceed the limit? "
+                "Explain how the policy affects availability."
             ),
         ],
     },
     {
         "id": "design-notification-delivery",
-        "title": "Notification Delivery Pipeline",
+        "title": "Design a Notification Service",
         "difficulty": "medium",
         "tags": ["queues", "idempotency", "retries"],
         "brief_md": (
-            "A product sends transactional email and mobile notifications. "
-            "Design an observable delivery workflow from an accepted request to "
-            "an external provider. Treat delivery guarantees and user preferences "
-            "as explicit contracts."
+            "A store needs to send an order update by email or mobile notification. Design a "
+            "service that accepts the request and follows the customer's preferences. Walk "
+            "through one message from acceptance to the provider. What can the store tell the "
+            "customer if the provider times out?"
         ),
         "requirements": [
-            "Accept notification requests with customer-specific preferences.",
+            "Accept notification requests and apply the customer's preferences.",
             (
-                "Track acceptance, provider handoff, failures, and any delivery signals "
-                "the provider supports."
+                "Track request acceptance, provider acceptance, and failures. Record delivery "
+                "when the provider supplies that information."
             ),
-            "Make retries bounded and define duplicate behavior.",
+            "Set a limit on retries. Explain when a user might receive the same message twice.",
             (
-                "Allow an operator to inspect a failed request without exposing "
-                "another customer's messages."
+                "Let operators investigate a failed request while keeping each customer's "
+                "messages private."
             ),
         ],
         "constraints": [
-            "Assume 5 million requests per day, with a 10x peak.",
-            "Transactional requests should normally reach a provider within 60 seconds.",
-            "Provider calls have rate limits, transient errors, and ambiguous timeout outcomes.",
-            "Some notifications are no longer useful after their expiry time.",
+            "Expect five million requests per day. Peak traffic reaches ten times the average.",
+            "A transactional notification should normally reach a provider within 60 seconds.",
+            (
+                "Providers limit request rates and can fail temporarily. A timeout can leave "
+                "the result unknown."
+            ),
+            "Some messages expire before they reach the user.",
         ],
         "scenarios": [
-            "The primary provider is unavailable for an hour.",
-            "A worker crashes after provider acceptance but before recording success.",
-            "A user disables a channel while a queued notification waits.",
+            "The main provider is unavailable for one hour. What happens to waiting messages?",
+            (
+                "A worker stops after the provider accepts a message but before the worker "
+                "records success. What happens next?"
+            ),
+            (
+                "A user disables mobile notifications while a message waits for delivery. Which "
+                "preference applies?"
+            ),
         ],
         "hints": [
             (
-                "List the states you can truthfully observe. "
-                "Does provider acceptance prove user delivery?"
+                "Which events can the service observe? How does provider acceptance differ from "
+                "confirmed delivery?"
             ),
             (
-                "Choose where the request identity survives retries, "
-                "and which transitions need to be durable."
+                "How will a retry identify the original request? Which changes must survive a "
+                "worker restart?"
             ),
             (
-                "Trace a crash after a successful external side effect. Explain what your system "
-                "can guarantee without assuming a transaction with the provider."
+                "Trace a provider call that succeeds just before a worker stops. What can the "
+                "service guarantee without a shared transaction?"
             ),
         ],
     },
     {
         "id": "design-following-feed",
-        "title": "Following Feed",
+        "title": "Design a Chronological Feed",
         "difficulty": "hard",
         "tags": ["fanout", "pagination", "read-write-tradeoffs"],
         "brief_md": (
-            "Design a chronological feed of posts from accounts a user follows. "
-            "Explain the read and write paths, visibility changes, and pagination "
-            "behavior. Keep ranking and advertising outside the initial scope."
+            "A reader follows 200 accounts and wants their posts in time order. Design the feed "
+            "the reader sees when they open the app. Walk through publishing one post and "
+            "fetching the first page. Leave ranking and advertising outside this question."
         ),
         "requirements": [
-            "Publish a post and read a paginated chronological following feed.",
-            "Define visibility of deleted posts and changed follow relationships.",
-            "Explain ordering when timestamps tie or clocks differ.",
-            "Prevent private posts from leaking through cached or precomputed feeds.",
+            "Let a publisher add a post and a reader request one page at a time.",
+            "Define what readers see after a deletion, follow, or unfollow.",
+            "Specify the order when timestamps match or clocks disagree.",
+            "Keep private posts out of results, including results from a cache.",
         ],
         "constraints": [
-            "Assume 2 million daily active users and 20 feed opens per active user per day.",
-            "A typical user follows 200 accounts; a few publishers have millions of followers.",
-            "State an explicit freshness target and its failure behavior.",
-            "Older pages may be read while new posts arrive.",
+            "Expect two million active users per day. Each opens the feed 20 times per day.",
+            "A typical user follows 200 accounts. Some publishers have millions of followers.",
+            (
+                "Set a target for how quickly a post appears. Explain what readers see when the "
+                "system misses that target."
+            ),
+            "A reader can request an older page while new posts arrive.",
         ],
         "scenarios": [
-            "A publisher with five million followers posts repeatedly.",
-            "A user unfollows an account during pagination.",
-            "A delayed worker processes a post after that post was deleted.",
+            (
+                "A publisher posts several times to five million followers. Where does the "
+                "extra work occur?"
+            ),
+            (
+                "A reader unfollows an account between two page requests. What appears on the "
+                "second page?"
+            ),
+            (
+                "A worker handles a post after its author deletes it. How does the feed handle "
+                "that update?"
+            ),
         ],
         "hints": [
             (
-                "Start with one user's read path. Which correctness decisions belong "
-                "to ordering, membership, and visibility?"
+                "Trace one page request. Which posts belong on the page, in what order, and who "
+                "can see them?"
             ),
             (
-                "Compare when work happens for reads and writes, "
-                "including an unusually large publisher."
+                "Compare the work on a read with the work on a write. Repeat the comparison for "
+                "a publisher with millions of followers."
             ),
             (
-                "Trace a delayed update after deletion. What remains authoritative at read time, "
-                "and which shortcuts are safe?"
+                "Trace a late update for a deleted post. Which record tells the reader whether "
+                "the post is still visible?"
             ),
         ],
     },
     {
         "id": "design-object-vault",
-        "title": "Object Upload and Retrieval",
+        "title": "Design an Object Storage Service",
         "difficulty": "hard",
         "tags": ["storage", "integrity", "lifecycle"],
         "brief_md": (
-            "A team needs customer-owned object upload, download, listing, and deletion. "
-            "Design the metadata and object lifecycle, including partial uploads and "
-            "authorization. Do not assume that upload completion alone proves durability."
+            "A customer loses their connection halfway through a large file upload. Design an "
+            "object storage service that lets them resume, download, list, and delete their "
+            "files. How does another device know when the file is ready to download?"
         ),
         "requirements": [
-            "Upload large objects with retries and verify their integrity.",
-            "List a customer's completed objects and authorize every download.",
-            "Define overwrite, concurrent upload, and deletion semantics.",
-            "Bound storage consumed by unfinished or abandoned uploads.",
+            (
+                "Let clients retry large uploads. Verify that the stored bytes match what the "
+                "client sent."
+            ),
+            (
+                "List a customer's completed objects. Check the caller's permission on every "
+                "download."
+            ),
+            "Define what happens during an overwrite, a concurrent upload, and a deletion.",
+            "Set a limit on storage used by incomplete or abandoned uploads.",
         ],
         "constraints": [
-            "Assume 10 million objects, a 20 MB average size, and a 5 GB maximum object size.",
-            "Support unreliable clients without restarting every large upload.",
+            "Store ten million objects. The average size is 20 MB and the maximum size is 5 GB.",
+            "A client with an unreliable connection must be able to resume a large upload.",
             (
-                "The initial deployment uses one region; specify the durability "
-                "and availability goals separately."
+                "Start in one region. Set separate goals for keeping objects intact and serving "
+                "requests."
             ),
-            "Deletion and retention requirements must be stated rather than assumed.",
+            (
+                "Specify when deleted objects become unavailable and how long the service "
+                "retains their data."
+            ),
         ],
         "scenarios": [
-            "A client completes data transfer but times out before receiving confirmation.",
-            "Metadata commits while one object-storage operation fails.",
-            "An object is deleted while an existing download link is still valid.",
-        ],
-        "hints": [
-            "Name the authoritative states for an unfinished upload and a downloadable object.",
             (
-                "Trace retries at the boundary between metadata and object bytes. "
-                "What identifies the same operation?"
+                "A client finishes sending the bytes but times out before confirmation. What "
+                "happens when it retries?"
             ),
             (
-                "Work through confirmation loss and deletion independently. Explain how integrity, "
-                "authorization, and cleanup interact without assuming atomic cross-system writes."
+                "The service saves the metadata, but an operation on the object bytes fails. "
+                "What can readers see?"
+            ),
+            (
+                "A customer deletes an object while a download link is still valid. What "
+                "happens when someone opens it?"
+            ),
+        ],
+        "hints": [
+            (
+                "How can the service tell an incomplete upload from an object that is ready to "
+                "download?"
+            ),
+            (
+                "Trace a retry after a metadata update and after a data write. How can the "
+                "service identify the same operation?"
+            ),
+            (
+                "Trace a lost confirmation and a deletion separately. When can you verify the "
+                "bytes, allow a download, and remove old data?"
             ),
         ],
     },

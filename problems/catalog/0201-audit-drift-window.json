@@ -117,7 +117,7 @@
   ],
   "id": "0201-audit-drift-window",
   "fallback_hints": [
-    "A local drop marks that some value near it must be inside the repaired block.",
+    "Find two neighboring scores where the second is smaller than the first. Could both lie outside the section you reorder?",
     "The smallest and largest values inside the first disordered span determine whether the span must grow.",
     "Values before the block must be no larger than the block minimum, and values after it must be no smaller than the block maximum."
   ],
@@ -131,7 +131,7 @@
     "What changes if the dashboard requires strictly increasing scores?",
     "How could you detect whether exactly one adjacent swap caused the drift?"
   ],
-  "title": "Audit Drift Window",
+  "title": "Shortest Section to Sort",
   "starter_code": {
     "python": "def shortest_audit_drift_window(scores: list[int]) -> int:\n    'shortest_audit_drift_window([1, 3, 5, 4, 2, 6, 7]) returns 4.'\n    pass\n"
   },

@@ -1,6 +1,6 @@
 {
   "id": "0114-migration-capital-frontier",
-  "title": "Migration Capital Frontier",
+  "title": "Maximize the Final Budget With Limited Tasks",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -97,10 +97,10 @@
   "hints": [
     "Eligibility depends on current budget, but choice quality depends on gain.",
     "Sort tasks so newly affordable work can be discovered without rescanning everything.",
-    "Among all currently affordable tasks, taking the largest gain creates the widest future frontier."
+    "Which affordable task leaves you with the most money for the next round?"
   ],
   "followups": [
-    "Why does the largest available gain dominate smaller available gains?",
+    "Why can you always choose a task with the largest available gain?",
     "What changes if gains could be negative?",
     "How would you recover the selected task indices as well as the final budget?"
   ]

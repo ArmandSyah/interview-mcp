@@ -1,6 +1,6 @@
 {
   "id": "0231-release-cut-boundaries",
-  "title": "Release Cut Boundaries",
+  "title": "Count Splits Where Left Scores Never Exceed Right Scores",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -21,7 +21,7 @@
     {
       "input": "scores=[3, 1, 2, 5, 4, 6]",
       "output": "2",
-      "explanation": "Cuts after 2 and after 4 are valid because the maximum score on the left does not exceed the minimum score on the right."
+      "explanation": "Split after the value 2 or the value 4. In each case, the largest left score is at most the smallest right score."
     }
   ],
   "entrypoint": "count_release_cut_boundaries",

@@ -1,6 +1,6 @@
 {
   "id": "0359-rotated-square-count",
-  "title": "Rotated Square Count",
+  "title": "Count Squares in Any Orientation",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -96,7 +96,7 @@
   "hints": [
     "A pair of opposite vertices determines a square uniquely.",
     "Use the diagonal midpoint and a quarter-turn of the diagonal vector to reconstruct the other vertices.",
-    "Keep doubled coordinates until parity proves that both reconstructed vertices are integral."
+    "A diagonal can have a midpoint halfway between grid points. How could you check both missing corners using only integers?"
   ],
   "followups": [
     "How would the complexity change if the coordinate grid were small and dense?",

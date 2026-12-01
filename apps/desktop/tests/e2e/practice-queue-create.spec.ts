@@ -99,7 +99,7 @@ test('queue creation shows a new reminder when the previous practice filter excl
     await dialog.getByRole('button', { name: 'Close practice queue', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toBeVisible();
@@ -112,7 +112,7 @@ test('queue creation shows a new reminder when the previous practice filter excl
     await dialog.getByLabel('Reminder delay (days)').fill('0');
     await dialog.getByRole('button', { name: 'Add to queue', exact: true }).click();
     await expect(
-      dialog.locator('.practice-queue-card').filter({ hasText: 'Link Alias Service' }),
+      dialog.locator('.practice-queue-card').filter({ hasText: 'Design a URL Shortener' }),
     ).toBeVisible();
     await expect(dialog.getByLabel('Practice type')).toHaveValue('design');
     await page.screenshot({ path: 'test-results/queue-created-design.png' });

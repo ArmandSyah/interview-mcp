@@ -1,6 +1,6 @@
 {
   "id": "0254-incident-merge-threshold",
-  "title": "Incident Merge Threshold",
+  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -90,6 +90,6 @@
   "followups": [
     "How would the strategy change if the merge formula were symmetric?",
     "How would you handle a stream of new loads arriving between merge operations?",
-    "What proof would you give that merging the two weakest scores is safe?"
+    "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
   ]
 }

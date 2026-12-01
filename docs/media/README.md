@@ -6,8 +6,8 @@ The README and the public download page show static previews. Select a preview t
 
 | Recording | Playback time | What to follow |
 | --- | --- | --- |
-| [Find a missed reading](coding-example.gif) | 64 seconds | Search for *Peak Signal Window*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
-| [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Link Alias Service*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
+| [Find a missed reading](coding-example.gif) | 66 seconds | Search for *Maximum Sum of Consecutive Readings*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
+| [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Design a URL Shortener*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
 
 Each recording pauses after an action so you can read the result. The coding script checks the input, expected output, actual output, and restored code. The design script checks the saved components, connection, and note.
 

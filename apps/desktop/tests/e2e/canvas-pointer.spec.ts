@@ -10,7 +10,7 @@ async function openDesign(page: Page) {
   await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
-    .getByRole('button', { name: /Link Alias Service/ })
+    .getByRole('button', { name: /Design a URL Shortener/ })
     .first()
     .click();
   await expect(page.locator('canvas.excalidraw__canvas.interactive')).toBeVisible();
@@ -210,7 +210,9 @@ for (const exit of ['navigation', 'native close'] as const) {
       await app.close();
       app = await launch(data);
       page = await app.firstWindow();
-      await expect(page.getByText(/MCP connected · 5 (problems|design briefs)/)).toBeVisible({
+      await expect(
+        page.getByText(/MCP connected · 5 (problems|system design questions)/),
+      ).toBeVisible({
         timeout: 20_000,
       });
       expect((await savedScene(page)).elements.filter((element) => !element.isDeleted)).toEqual(

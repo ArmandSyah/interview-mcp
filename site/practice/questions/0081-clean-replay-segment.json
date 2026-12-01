@@ -1,6 +1,6 @@
 {
   "id": "0081-clean-replay-segment",
-  "title": "Clean Replay Segment",
+  "title": "Longest Segment That Can Have All Distinct IDs",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -86,9 +86,9 @@
     ]
   },
   "hints": [
-    "A segment is cleanable when the number of repeated positions is within the deletion budget.",
+    "For each ID in the segment, how many entries must you delete to leave one copy?",
     "Track frequencies inside a moving segment so you know how many items are beyond the first copy.",
-    "When the repeated-position count becomes too large, move the left edge until the segment is cleanable again."
+    "When the required deletions exceed the limit, remove entries from the start of the segment."
   ],
   "followups": [
     "How would the answer change if each event ID could appear at most twice after cleaning?",

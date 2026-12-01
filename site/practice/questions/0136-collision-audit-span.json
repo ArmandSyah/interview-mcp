@@ -1,6 +1,6 @@
 {
   "id": "0136-collision-audit-span",
-  "title": "Collision Audit Span",
+  "title": "Shortest Span That Preserves the Highest Frequency",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "frequency-map",
     "first-last-index"
   ],
-  "description": "Each entry in `events` gives one event ID in log order. The collision level is the largest number of times any one ID occurs. Find a run of consecutive events with the same collision level as the entire log. Return the length of the shortest such run. If the log is empty, return 0.",
+  "description": "Find the largest number of times any ID occurs in `events`. Return the length of the shortest consecutive run in which some ID occurs that many times. If several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0.",
   "constraints": [
     "0 <= len(events) <= 100000",
     "-1000000000 <= events[i] <= 1000000000",

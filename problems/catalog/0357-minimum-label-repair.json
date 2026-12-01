@@ -153,9 +153,9 @@
   "follow_up_questions": [
     "How would weighted relabeling costs change the problem?",
     "How could all minimum-length repair windows be reported?",
-    "What changes if only a restricted label-to-label conversion graph is allowed?"
+    "What changes if each label can change only to certain other labels?"
   ],
-  "title": "Minimum Label Repair Window",
+  "title": "Shortest Segment to Relabel to Meet the Target Counts",
   "starter_code": {
     "python": "def minimum_label_repair_window(labels: list[str], target_counts: dict[str, int]) -> int:\n    \"minimum_label_repair_window(['A', 'A', 'B', 'C', 'A', 'B'], {'A': 2, 'B': 2, 'C': 2}) returns 1.\"\n    pass\n"
   },

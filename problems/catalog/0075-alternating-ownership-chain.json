@@ -116,7 +116,7 @@
     "How would you recover the actual node IDs of one longest valid chain?",
     "How would you handle updates that change one owner label at a time?"
   ],
-  "title": "Alternating Ownership Chain",
+  "title": "Longest Tree Path With Different Adjacent Owners",
   "starter_code": {
     "python": "def longest_alternating_ownership(parent: list[int], owners: str) -> int:\n    \"longest_alternating_ownership([-1, 0, 0, 2, 2, 4, 4], 'abbcbaa') returns 4.\"\n    pass\n"
   },
@@ -151,5 +151,5 @@
       "description": "Misses paths that pass through an internal node using two child branches."
     }
   ],
-  "description_md": "Node `0` is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` identifies the owner of node `i`.\n\nA chain follows links in either direction and visits each node at most once. Consecutive nodes on the chain must have different owners. Return the largest number of nodes in such a chain. A single node forms a chain of length one."
+  "description_md": "Node 0 is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` gives the owner of node `i`.\n\nChoose a path that follows tree links in either direction. Visit each node at most once. Each pair of neighboring nodes on the path must have different owners. Return the largest number of nodes on such a path. A single node gives a path of length one."
 }

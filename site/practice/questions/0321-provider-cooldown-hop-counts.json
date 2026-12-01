@@ -1,6 +1,6 @@
 {
   "id": "0321-provider-cooldown-hop-counts",
-  "title": "Provider Cooldown Hop Counts",
+  "title": "Fewest Hops Without Reusing Either Recent Provider",
   "difficulty": "Medium",
   "topics": [
     "graphs",
@@ -10,7 +10,7 @@
     "shortest-unweighted-path",
     "bounded-history"
   ],
-  "description": "The `n` services have IDs from 0 through `n - 1`. Each entry `[u, v, p]` in `edges` offers a directed hop from `u` to `v` through provider `p`. Provider IDs run from 0 through `provider_count - 1`. Start at service 0. Each hop must use a different provider from each of the preceding two hops, or all preceding hops if fewer exist.\n\nReturn the fewest hops to each service in ID order. Use `0` for service 0 and `-1` for each unreachable service. Parallel edges from the same provider obey the same restriction.",
+  "description": "The `n` services have IDs from 0 through `n - 1`. Each entry `[u, v, p]` in `edges` offers a directed hop from `u` to `v` through provider `p`. Provider IDs run from 0 through `provider_count - 1`. Start at service 0. Before each hop, check the providers used on the last two hops, if present. Choose a provider outside that set.\n\nReturn the fewest hops to each service in ID order. Use `0` for service 0 and `-1` for each unreachable service. Parallel edges from the same provider obey the same restriction.",
   "constraints": [
     "1 <= n <= 2000",
     "1 <= provider_count <= 6",

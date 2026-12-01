@@ -1,6 +1,6 @@
 {
   "id": "0263-cancelled-window-coverage",
-  "title": "Cancelled Window Coverage",
+  "title": "Keep the Most Coverage After Canceling One Window",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -15,7 +15,7 @@
     "1 <= len(windows) <= 200000",
     "Each window is `[start, end]` with integer endpoints satisfying 0 <= start < end <= 1000000000.",
     "Windows may overlap, touch, nest, or be identical.",
-    "Coverage uses half-open endpoint semantics.",
+    "Each window includes its start time and excludes its end time.",
     "Exactly one window is cancelled."
   ],
   "examples": [

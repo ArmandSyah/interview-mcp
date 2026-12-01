@@ -143,7 +143,7 @@
     "How would the approach change if workers had different maximum capacities?",
     "What if ties should prefer the worker that was least recently assigned?"
   ],
-  "title": "Shard Rebalance Loads",
+  "title": "Assign Jobs to the Least Loaded Worker",
   "starter_code": {
     "python": "def assign_shard_loads(job_loads: list[int], workers: int) -> list[int]:\n    'assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].'\n    pass\n"
   },

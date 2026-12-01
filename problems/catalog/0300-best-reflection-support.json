@@ -191,7 +191,7 @@
     "Why can one point belong to at most one off-axis pair for a fixed axis?",
     "How would the method change for horizontal reflection axes?"
   ],
-  "title": "Best Reflection Support",
+  "title": "Most Points with Reflections Across One Vertical Line",
   "starter_code": {
     "python": "def max_vertical_reflection_support(points: list[list[int]]) -> int:\n    'max_vertical_reflection_support([[0, 0], [4, 0], [1, 1], [3, 1], [2, 2]]) returns 5.'\n    pass\n"
   },
@@ -199,7 +199,7 @@
     {
       "input": "points=[[0,0],[4,0],[1,1],[3,1],[2,2]]",
       "output": "5",
-      "explanation": "The axis x=2 pairs 0 with 4 and 1 with 3, while point (2,2) supports itself."
+      "explanation": "Across x = 2, (0, 0) reflects to (4, 0), and (1, 1) reflects to (3, 1). The point (2, 2) reflects to itself. All five count."
     }
   ],
   "pattern_tags": [

@@ -306,7 +306,7 @@
     "How would this change if values could be deleted explicitly?",
     "What trade-off would you make if get operations were rare but scope closures were huge?"
   ],
-  "title": "Scoped Setting Replay",
+  "title": "Look Up Settings in Nested Scopes",
   "starter_code": {
     "python": "def resolve_scoped_settings(operations: list[list[str]]) -> list[str]:\n    \"resolve_scoped_settings([['set', 'theme', 'dark'], ['get', 'theme'], ['push'], ['set', 'theme', 'light'], ['get', 'theme'], ['pop'], ['get', 'theme']]) returns ['dark', 'light', 'dark'].\"\n    pass\n"
   },

@@ -105,7 +105,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
     expect((await page.evaluate(() => window.interview.snapshot())).settings.provider).toBe(
       'disabled',
     );
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const code = '# Installer retention test.\n';
     await pasteCode(page, code);
@@ -114,7 +114,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
       .toBe(code);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     const notes = 'Keep this design requirement after installer removal and reinstallation.';

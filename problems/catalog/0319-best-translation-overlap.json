@@ -257,7 +257,7 @@
   "fallback_hints": [
     "A single aligned source-target pair uniquely determines a translation.",
     "Let every possible point pair vote for its required translation vector.",
-    "Track the strongest vector and apply the coordinate tie rule explicitly."
+    "If two shifts match the same number of points, how do you choose between their coordinates?"
   ],
   "tags": [
     "math",
@@ -269,7 +269,7 @@
     "What breaks if duplicate points are allowed inside an input set?",
     "How would rotation or reflection change the transformation key?"
   ],
-  "title": "Best Translation Overlap",
+  "title": "Shift Points to Maximize Overlap",
   "starter_code": {
     "python": "def best_translation_overlap(source: list[list[int]], target: list[list[int]]) -> list[int]:\n    'best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].'\n    pass\n"
   },

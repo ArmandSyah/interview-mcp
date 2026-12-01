@@ -317,7 +317,7 @@ export function DesignWorkbench({
       <div className="design-layout">
         <aside className="design-brief">
           <div className="section-heading">
-            SYSTEM-DESIGN BRIEFS <span className="count">{snapshot.designProblems.length}</span>
+            SYSTEM DESIGN QUESTIONS <span className="count">{snapshot.designProblems.length}</span>
           </div>
           <div className="design-catalog">
             {snapshot.designProblems.map((problem) => (
@@ -336,7 +336,7 @@ export function DesignWorkbench({
           </div>
           {!session && (
             <p className="empty-small">
-              Choose an original brief. Draw and reason offline—no Docker or model required.
+              Choose a question to draw a diagram and explain your design. You can work offline.
             </p>
           )}
           {session && (
@@ -364,7 +364,7 @@ export function DesignWorkbench({
                 </ul>
               </details>
               <p className="tiny muted">
-                Brief revision {session.brief.revision.slice(0, 10)} · pinned to this attempt
+                Question revision {session.brief.revision.slice(0, 10)} · pinned to this attempt
               </p>
               <button
                 className="secondary small"
@@ -518,7 +518,7 @@ export function DesignWorkbench({
               <div className="design-empty">
                 <Sparkles size={28} />
                 <h1>Make your reasoning visible.</h1>
-                <p>Choose a brief, sketch your architecture, and explain the tradeoffs.</p>
+                <p>Choose a question. Sketch your architecture and explain the tradeoffs.</p>
                 {session && !loadError && !error && <p>Loading saved canvas…</p>}
               </div>
             )}
@@ -782,7 +782,7 @@ export function DesignWorkbench({
       <footer className="statusbar">
         <span>
           {snapshot.connection === 'connected'
-            ? `MCP connected · ${snapshot.designProblems.length} design briefs`
+            ? `MCP connected · ${snapshot.designProblems.length} system design questions`
             : 'MCP disconnected'}
         </span>
         <span>

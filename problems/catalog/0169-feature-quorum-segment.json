@@ -116,7 +116,7 @@
   "fallback_hints": [
     "Bitwise OR does not undo itself when an element leaves a window.",
     "Per-bit counts make it clear whether a remaining element still supplies a required bit.",
-    "Once the window covers the quorum, shrink from the left until it would stop covering it."
+    "Once the run contains all required bits, remove masks from the start while the remaining masks still contain every required bit."
   ],
   "tags": [
     "sliding-window",
@@ -128,7 +128,7 @@
     "What if the problem asked for the number of satisfying segments instead?",
     "How would you handle an online stream where only the current best length is needed?"
   ],
-  "title": "Feature Quorum Segment",
+  "title": "Shortest Run That Contains Every Required Feature",
   "starter_code": {
     "python": "def shortest_feature_quorum_segment(masks: list[int], required: int) -> int:\n    'shortest_feature_quorum_segment([0, 1, 0, 2, 0, 4], 6) returns 3.'\n    pass\n"
   },
