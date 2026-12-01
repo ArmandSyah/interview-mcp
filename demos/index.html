@@ -3,23 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Watch a candidate debug a Python example and save a system design checkpoint in Interview Workbench. Pause or replay each step.">
+<meta name="description" content="Watch a Python solution go from two passing examples to three. See how a system design checkpoint restores a diagram and note.">
+<link rel="canonical" href="https://armandsyah.github.io/interview-mcp/demos/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://armandsyah.github.io/interview-mcp/demos/">
+<meta property="og:title" content="Practice demos · Interview Workbench">
+<meta property="og:description" content="Watch a Python solution go from two passing examples to three. See how a system design checkpoint restores a diagram and note.">
+<meta property="og:image" content="https://armandsyah.github.io/interview-mcp/demos/coding-example.png">
+<meta property="og:image:width" content="1180">
+<meta property="og:image:height" content="744">
+<meta property="og:image:alt" content="Python example with an expected result of 7 and an actual result of 3">
+<meta name="twitter:card" content="summary_large_image">
 <title>Practice demos · Interview Workbench</title>
+<link rel="stylesheet" href="../appearance.css">
+<script src="../appearance.js"></script>
+<script src="timestamps.js" defer></script>
 <style>
-:root{color-scheme:light dark;--canvas:#fff;--text:#1f1f1f;--muted:#525252;--link:#005a9e;--edge:#d4d4d4}
-@media(prefers-color-scheme:dark){:root{--canvas:#1f1f1f;--text:#eee;--muted:#bbb;--link:#78bcff;--edge:#535353}}
-*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--canvas);font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-header,main,footer{width:min(100% - 2.5rem,60rem);margin-inline:auto}header,footer{padding-block:1.1rem;border-bottom:1px solid var(--edge)}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--canvas);font:1rem/1.55 var(--ui-font)}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+code{font-family:var(--editor-font)}
+.time-link{font:inherit;font-variant-numeric:tabular-nums;color:var(--link);background:transparent;padding:.15em .3em;border:1px solid var(--outline);border-radius:.25em;cursor:pointer}
+.time-link:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+header,main,footer{width:min(100% - 2.5rem,60rem);margin-inline:auto}header,footer{padding-block:1.1rem;border-bottom:1px solid var(--separator)}
 header a{font-weight:600}main{padding-block:1rem 3rem}h1,h2{line-height:1.15;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:.7rem}
 section{margin-top:2.4rem}p{max-width:64ch}a{color:var(--link);text-underline-offset:.2em}a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid var(--link);outline-offset:3px}
-video{width:100%;height:auto;aspect-ratio:1180/800;display:block;background:#202328;border:1px solid var(--edge);border-radius:.4rem}figcaption,footer{color:var(--muted);font-size:.94rem}figure{margin:1rem 0}figcaption{margin-top:.55rem}details{margin:.85rem 0}summary{cursor:pointer}li+li{margin-top:.4rem}footer{border-top:1px solid var(--edge);border-bottom:0}
+video{width:100%;height:auto;aspect-ratio:1180/800;display:block;background:#202328;border:1px solid var(--separator);border-radius:.4rem}figcaption,footer{color:var(--secondary);font-size:.94rem}figure{margin:1rem 0}figcaption{margin-top:.55rem}details{margin:.85rem 0}summary{cursor:pointer}li+li{margin-top:.4rem}footer{border-top:1px solid var(--separator);border-bottom:0}
 </style>
 </head>
 <body>
-<header><a href="../">Interview Workbench</a></header>
+<header><a href="../">Interview Workbench</a><workbench-appearance></workbench-appearance></header>
 <main>
 <h1>Watch a practice session</h1>
-<p>Play, pause, or drag the time slider to examine a step. Each recording also has a downloadable GIF.</p>
+<p>Play a recording or select a time in its walkthrough to pause at that step. You can also download either GIF.</p>
 <section aria-labelledby="coding"><h2 id="coding">Find a missed reading</h2>
 <p>Two of three Python examples pass. Follow the failed example into the coach, predict which pair the loop checked last, and test the correction.</p>
 <figure><video controls playsinline preload="none" poster="coding-example.png" aria-label="Coding demo with written step captions"><source src="coding-example.mp4" type="video/mp4"><a href="coding-example.gif">Open the coding GIF</a></video>
