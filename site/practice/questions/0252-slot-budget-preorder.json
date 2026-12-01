@@ -14,7 +14,7 @@
     "preorder-validation",
     "stack-invariant"
   ],
-  "description": "`tokens` describes a binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe one tree and account for every required child position and every input token. Otherwise, return `False`.\n\nA single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes.",
+  "description": "Check whether `tokens` encodes one complete binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe one tree and account for every required child position and every input token. Otherwise, return `False`.\n\nA single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes.",
   "constraints": [
     "0 <= len(tokens) <= 100000",
     "Each token is '#', or a non-empty label that is not '#'.",

@@ -206,7 +206,7 @@
       "pagination",
       "read-write-tradeoffs"
     ],
-    "brief_md": "A reader follows 200 accounts. Design a feed that shows their posts in chronological order when the reader opens the app. Trace one post from publication to the first page. Ranking and advertising are outside the scope of the question.\n\nExample 1. Two followed accounts publish at the same timestamp. The first page ends after one of those posts. How will the reader get the other one on the next page?\n\nExample 2. A publisher deletes a post after a reader loads page one. What should that reader see on the next request if a cached page still contains the post?",
+    "brief_md": "A reader follows 200 accounts. Design a feed that lists the newest posts from those accounts first. Trace one post from publication to the first page. Ranking and advertising are outside the scope of the question.\n\nExample 1. Two followed accounts publish at the same timestamp. The first page ends after one of those posts. How will the reader get the other one on the next page?\n\nExample 2. A publisher deletes a post after a reader loads page one. What should that reader see on the next request if a cached page still contains the post?",
     "requirements": [
       "Let a publisher add a post and a reader request one page at a time.",
       "Define what readers see after a deletion, follow, or unfollow.",
