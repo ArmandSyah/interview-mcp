@@ -97,11 +97,27 @@ export function saveSession(id, lang, session) {
 }
 
 // The library index contains no starter code. Read saved progress without loading questions.
-export function libraryProgress(problem) {
+export function catalogProgress(catalog) {
+  const saved = new Set(memory.keys());
+  try {
+    const count = localStorage.length;
+    for (let i = 0; i < count; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) saved.add(key.slice(prefix.length));
+    }
+  } catch {
+    durable = false;
+  }
+  return new Map(catalog.map(problem => [problem.id, libraryProgress(problem, saved)]));
+}
+
+export function libraryProgress(problem, saved) {
   let language;
   let passed = false;
   for (const lang of Object.keys(languages)) {
-    const raw = read(problem.id + "/" + lang);
+    const key = problem.id + "/" + lang;
+    if (saved && !saved.has(key)) continue;
+    const raw = read(key);
     if (!raw) continue;
     try {
       const session = JSON.parse(raw);

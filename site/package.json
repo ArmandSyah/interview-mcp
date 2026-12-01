@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs && node build-practice.mjs",
-    "test": "node test/config.test.mjs && node test/build.test.mjs && node --test practice/runner/index.test.mjs test/coaching-flow.test.mjs",
+    "test": "node test/config.test.mjs && node test/build.test.mjs && node --test practice/runner/index.test.mjs test/coaching-flow.test.mjs test/library-progress.test.mjs",
     "test:browser": "node test/browser-qa.mjs && node test/appearance-browser.mjs",
     "build:practice": "node build-practice.mjs",
     "test:practice": "node test/practice-browser.mjs && node test/coaching-flow-browser.mjs && node test/hosted-coach-browser.mjs",

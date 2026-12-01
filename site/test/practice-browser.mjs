@@ -11,6 +11,8 @@ try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
   assert.equal(await page.locator(".question-name").count(), 370);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+    .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
   await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();

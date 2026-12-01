@@ -7,11 +7,11 @@ import {
   remember,
   loadSession,
   saveSession,
-  libraryProgress,
+  catalogProgress,
   durable,
   displayText,
   escapeHTML as esc,
-} from "./state.mjs";
+} from "./state.mjs?catalog=2";
 import { runSamples, runnerCapability } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
@@ -38,7 +38,7 @@ const focusTitle = () =>
 
 function libraryView() {
   const topics = [...new Set(catalog.flatMap((p) => p.topics))].sort();
-  const progress = new Map(catalog.map(p => [p.id, libraryProgress(p)]));
+  const progress = catalogProgress(catalog);
   const passed = [...progress.values()].filter(p => p.status === "Examples passed").length;
   const last = lastSession().split("/");
   main.innerHTML = `<div class="library"><div class="library-head">
