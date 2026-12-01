@@ -1,0 +1,25 @@
+name: Windows offline Python grading recovery
+on:
+  push:
+    branches: [verify/windows-worker-errors]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v3
+      - name: Install locked test dependencies
+        run: uv sync --frozen --dev --group authoring --group desktop --python 3.12
+      - name: Check launch errors and interrupted submissions
+        run: uv run --no-sync python -m pytest -q tests/test_run_tests.py
+      - name: Build the Windows Python executable
+        working-directory: apps/desktop
+        run: node scripts/build-backend.mjs
+      - name: Interrupt a real submission and recover the saved attempt
+        run: uv run --no-sync python -u scripts/verify_packaged_worker_error.py
