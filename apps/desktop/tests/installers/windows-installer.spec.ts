@@ -1,5 +1,6 @@
 import { expect, test, type ElectronApplication } from '@playwright/test';
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -7,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { launch } from '../e2e/desktop';
 import { gradeBundledPython } from '../e2e/bundled-python';
+import { pasteAccountDraft } from '../e2e/account-fixture';
 
 const execute = promisify(execFile);
 
@@ -60,6 +62,35 @@ test('the Windows installer preserves practice after removal and reinstallation'
       { timeout: 90_000, windowsHide: true },
     );
   }
+  const firewallId = randomUUID();
+  async function firewall(action: 'Block' | 'Remove') {
+    await execute(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-File',
+        resolve('scripts/windows-offline-test.ps1'),
+        '-Action',
+        action,
+        '-TestId',
+        firewallId,
+        '-Destination',
+        destination,
+      ],
+      { timeout: 45_000, windowsHide: true },
+    );
+  }
+  async function launchOffline() {
+    const searchPath = process.env.PATH;
+    try {
+      // Only Windows system programs are on PATH during first launch and after reinstall.
+      process.env.PATH = join(process.env.SystemRoot!, 'System32');
+      return await launch(data, '', undefined, 'bundled');
+    } finally {
+      process.env.PATH = searchPath;
+    }
+  }
   async function retained() {
     for (const marker of markers)
       expect(await readFile(marker, 'utf8'), `Removal must retain ${marker}`).toBe(
@@ -68,6 +99,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
   }
   let app: ElectronApplication | undefined;
   let needsCleanup = false;
+  let firewallStarted = false;
   const previousExecutable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
   const previousPython = process.env.INTERVIEW_DESKTOP_PYTHON;
   process.env.INTERVIEW_DESKTOP_EXECUTABLE = executable;
@@ -76,14 +108,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     needsCleanup = true;
     await nsis('install');
     expect((await stat(executable)).isFile()).toBe(true);
-    const searchPath = process.env.PATH;
-    try {
-      // A fresh install must run with only Windows system programs available.
-      process.env.PATH = join(process.env.SystemRoot!, 'System32');
-      app = await launch(data, '', undefined, 'bundled');
-    } finally {
-      process.env.PATH = searchPath;
-    }
+    firewallStarted = true;
+    await firewall('Block');
+    app = await launchOffline();
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     const runtime = await app.evaluate(({ app }) => ({
@@ -131,7 +158,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     await nsis('install');
     expect(await readFile(join(data, 'workspace.json'))).toEqual(workspace);
     expect(await readFile(draftPath)).toEqual(draft);
-    app = await launch(data, '', undefined, 'bundled');
+    await firewall('Block');
+    app = await launchOffline();
+    await app.context().setOffline(true);
     page = await app.firstWindow();
     await expect(page.getByRole('textbox', { name: 'Requirements', exact: true })).toHaveValue(
       notes,
@@ -150,6 +179,23 @@ test('the Windows installer preserves practice after removal and reinstallation'
       code,
       submitted: true,
     });
+    await pasteAccountDraft(page, code + '# Run again after reinstallation.\n');
+    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0].resultStale).toBe(
+      true,
+    );
+    await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+    await expect
+      .poll(
+        async () => {
+          const state = await page.evaluate(() => window.interview.snapshot());
+          return (
+            !state.busy && !state.sessions[0].resultStale && state.sessions[0].result?.all_passed
+          );
+        },
+        { timeout: 45_000 },
+      )
+      .toBe(true);
+    await expect(page.getByText('6 of 6 tests passed')).toBeVisible();
     await app.close();
     app = undefined;
     await nsis('uninstall');
@@ -165,6 +211,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
           contentType: 'text/plain',
         });
       });
+    if (firewallStarted) await firewall('Remove');
     if (previousExecutable === undefined) delete process.env.INTERVIEW_DESKTOP_EXECUTABLE;
     else process.env.INTERVIEW_DESKTOP_EXECUTABLE = previousExecutable;
     if (previousPython === undefined) delete process.env.INTERVIEW_DESKTOP_PYTHON;
