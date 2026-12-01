@@ -1,0 +1,35 @@
+name: Verify concurrent grading in the Windows installer
+on:
+  push:
+    branches: [qa/windows-installed-worker]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed-worker:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: interview-workbench-windows-preview
+          path: ${{ runner.temp }}/interview-nsis-worker/installer
+          github-token: ${{ github.token }}
+          run-id: 46674924767
+      - name: Install the verified Windows release candidate
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'interview-nsis-worker'
+          $files = Join-Path $root 'installer'
+          $info = Get-Content (Join-Path $files 'build-info.json') -Raw | ConvertFrom-Json
+          if ($info.sourceCommit -ne '07fb0e35d99f58357a4ca8d0fed3420cfa975b3c' -or $info.workflowRun -ne '46674924767') { throw 'Unexpected source build.' }
+          $setup = Join-Path $files $info.installer
+          if ((Get-FileHash $setup).Hash -ne '5e355371dc6eb53f3104b0a90c5fad665c850f58f93d9948535ac2d8dbe369d1') { throw 'Unexpected installer checksum.' }
+          $destination = Join-Path $root 'installed'
+          & ./apps/desktop/scripts/windows-installer-action.ps1 -Action install -Executable $setup -Destination $destination -TestRoot $root
+      - name: Grade two independent sets of cases at the same time
+        shell: pwsh
+        run: |
+          $engine = Join-Path $env:RUNNER_TEMP 'interview-nsis-worker/installed/resources/backend/interview-mcp.exe'
+          python .github/workflows/check-installed-grades.py $engine
