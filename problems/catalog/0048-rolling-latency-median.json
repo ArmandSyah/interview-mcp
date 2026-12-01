@@ -143,7 +143,7 @@
     "How would you support deleting old samples outside a rolling time window?",
     "What extra state would be needed to report percentile values other than the median?"
   ],
-  "title": "Rolling Latency Median",
+  "title": "Lower Median After Each Request",
   "starter_code": {
     "python": "def rolling_latency_medians(latencies: list[int]) -> list[int]:\n    'rolling_latency_medians([12, 4, 5, 20, 3]) returns [12, 4, 5, 5, 5].'\n    pass\n"
   },
@@ -152,6 +152,11 @@
       "input": "latencies=[12,4,5,20,3]",
       "output": "[12, 4, 5, 5, 5]",
       "explanation": "For the first two samples, 4 is the smaller middle value. For all five samples, the order is 3, 4, 5, 12, 20."
+    },
+    {
+      "input": "latencies=[1, 2, 3, 4]",
+      "output": "[1, 1, 2, 2]",
+      "explanation": "After the first two requests, the lower median is 1. After all four requests, it is 2."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Correct on small inputs but each insertion can shift many values."
     }
   ],
-  "description_md": "The list `latencies` contains request times in arrival order. After each arrival, consider all samples from the first through the current sample, including duplicates. With an odd number of samples, the lower median is the middle value in sorted order. With an even number of samples, it is the smaller of the two middle values.\n\nReturn the lower median after each arrival, in arrival order. If the list is empty, return `[]`."
+  "description_md": "`latencies` contains request times in arrival order. After each arrival, consider all samples from the first through the current sample, including duplicates.\n\nWith an odd number of samples, the lower median is the middle value in sorted order. With an even number of samples, it is the smaller of the two middle values.\n\nReturn the lower median after each arrival, in arrival order. If the list is empty, return `[]`."
 }

@@ -198,7 +198,7 @@
     "What optimization is possible when `max_streak` is at least the number of items?",
     "How would you reconstruct one minimum-cost assignment with deterministic tie-breaking?"
   ],
-  "title": "Reviewer Streak Cost",
+  "title": "Cheapest Reviewer Schedule with a Streak Limit",
   "starter_code": {
     "python": "def min_reviewer_streak_cost(primary_costs: list[int], backup_costs: list[int], max_streak: int, switch_cost: int) -> int:\n    'min_reviewer_streak_cost([1, 10, 1], [10, 1, 10], 1, 2) returns 7.'\n    pass\n"
   },
@@ -207,6 +207,11 @@
       "input": "primary_costs=[1, 10, 1], backup_costs=[10, 1, 10], max_streak=1, switch_cost=2",
       "output": "7",
       "explanation": "Alternating primary, backup, primary costs 3 for assignments and 4 for two switches."
+    },
+    {
+      "input": "primary_costs=[3], backup_costs=[2], max_streak=1, switch_cost=100",
+      "output": "2",
+      "explanation": "There is only one shift, so no switch takes place. Choose the reviewer who costs 2."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "Checks every binary schedule and discards streak violations only after generating them."
     }
   ],
-  "description_md": "Process all review items in order. Item `i` costs `primary_costs[i]` with the primary reviewer or `backup_costs[i]` with the backup reviewer. Assign each item to one reviewer. A reviewer can handle at most `max_streak` consecutive items.\n\nReturn the lowest total assignment cost, including `switch_cost` whenever consecutive items have different reviewers. The first item has no switch charge."
+  "description_md": "Assign reviewers to items in the order the items appear. Every item needs a reviewer. Item `i` costs `primary_costs[i]` with the primary reviewer or `backup_costs[i]` with the backup reviewer.\n\nAssign each item to one reviewer. A reviewer can handle at most `max_streak` consecutive items.\n\nReturn the lowest total assignment cost, including `switch_cost` whenever consecutive items have different reviewers. The first item has no switch charge."
 }

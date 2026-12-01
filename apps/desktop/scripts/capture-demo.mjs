@@ -1,3 +1,5 @@
+import { glide, demoClick, demoType } from './demo-input.ts';
+import { recordDemo } from './record-demo.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -11,7 +13,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 // The MCP engine, permission checks, autosave, and reviews are not mocked.
 const root = resolve('../..');
 const destination = resolve(root, 'docs/media');
-const framesPerSecond = 6;
 const force = process.argv.includes('--force');
 if (process.argv.some((argument, index) => index > 1 && argument !== '--force'))
   throw new Error('Usage: npm run demo [-- --force]');
@@ -22,6 +23,8 @@ if (encoder.error || encoder.status !== 0)
 const names = [
   'agent-workflow.gif',
   'offline-design.gif',
+  'agent-workflow.mp4',
+  'offline-design.mp4',
   'coding-workbench.png',
   'design-workbench.png',
   'practice-queue.png',
@@ -48,10 +51,8 @@ let toolResults = 0;
 const question = 'What should I establish before I write the merge loop?';
 const answer =
   'What does the active cluster represent after each hold? State that invariant before you write the loop.';
-const draftCode =
-  '# My next step: state the invariant before writing the loop.\n' +
-  'def merge_delivery_holds(holds: list[list[int]], grace_days: int) -> list[list[int]]:\n' +
-  '    pass\n';
+const draftNote = '# My next step: state the invariant before writing the loop.';
+let draftCode;
 const fixture = createServer(async (request, response) => {
   try {
     if (request.method !== 'POST' || request.url !== '/api/chat')
@@ -108,111 +109,16 @@ const fixture = createServer(async (request, response) => {
 await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve));
 const fixtureUrl = `http://127.0.0.1:${fixture.address().port}`;
 let app;
-let activeRecording;
 const recordings = [];
 
-async function record(page, name, actions) {
-  const directory = join(temporary, name);
-  await mkdir(directory);
-  let running = true;
-  let count = 0;
-  let failure;
-  const steps = [];
+function record(page, name, actions) {
   const note =
     name === 'agent-workflow'
       ? 'Scripted model. Real MCP tools.'
       : 'AI off. Real canvas and checkpoints.';
-  await page.evaluate((note) => {
-    const caption = document.createElement('div');
-    caption.dataset.demoCaption = '';
-    caption.style.cssText =
-      'position:fixed;bottom:42px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:700px;padding:13px 24px;border:1px solid #bea4ef;border-radius:10px;background:#121419f2;color:#f6f2ff;font:600 19px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 18px #0008';
-    const title = document.createElement('div');
-    title.dataset.demoStep = '';
-    caption.append(title);
-    const detail = document.createElement('div');
-    detail.textContent = note;
-    detail.style.cssText = 'font-size:13px;font-weight:400;color:#bea4ef';
-    caption.append(detail);
-    document.body.append(caption);
-    const cursor = document.createElement('div');
-    cursor.dataset.demoCursor = '';
-    cursor.style.cssText =
-      'position:fixed;z-index:2147483646;width:18px;height:18px;border:2px solid #9347ff;border-radius:50%;background:#ffffffb0;transform:translate(-50%,-50%);pointer-events:none;display:none';
-    document.body.append(cursor);
-    const move = (event) => {
-      cursor.style.display = '';
-      cursor.style.left = event.clientX + 'px';
-      cursor.style.top = event.clientY + 'px';
-    };
-    document.addEventListener('mousemove', move);
-    window.__removeDemoAnnotations = () => {
-      document.removeEventListener('mousemove', move);
-      caption.remove();
-      cursor.remove();
-      delete window.__removeDemoAnnotations;
-    };
-  }, note);
-  const caption = async (text) => {
-    steps.push({ caption: text, start_frame: count });
-    await page.evaluate((text) => {
-      document.querySelector('[data-demo-step]').textContent = text;
-    }, text);
-  };
-  const recording = (async () => {
-    try {
-      while (running) {
-        const started = performance.now();
-        await page.screenshot({
-          path: join(directory, `frame-${String(count++).padStart(4, '0')}.png`),
-        });
-        await delay(Math.max(0, 1000 / framesPerSecond - (performance.now() - started)));
-      }
-    } catch (error) {
-      failure = error;
-    }
-  })();
-  activeRecording = async () => {
-    running = false;
-    await recording;
-  };
-  try {
-    await actions(caption);
-  } finally {
-    await activeRecording();
-    activeRecording = undefined;
-    await page.evaluate(() => window.__removeDemoAnnotations?.());
-  }
-  if (failure) throw failure;
-  const result = spawnSync(
-    ffmpeg,
-    [
-      '-nostdin',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-y',
-      '-framerate',
-      String(framesPerSecond),
-      '-i',
-      join(directory, 'frame-%04d.png'),
-      '-filter_complex',
-      'scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3',
-      '-loop',
-      '0',
-      join(output, name + '.gif'),
-    ],
-    { encoding: 'utf8', timeout: 90_000 },
+  return recordDemo({ page, name, note, temporary, output, ffmpeg }, actions).then((result) =>
+    recordings.push(result),
   );
-  if (result.error || result.status !== 0)
-    throw new Error(result.stderr || 'GIF conversion failed');
-  recordings.push({
-    file: name + '.gif',
-    frames: count,
-    frames_per_second: framesPerSecond,
-    duration_seconds: Number((count / framesPerSecond).toFixed(1)),
-    steps,
-  });
 }
 
 try {
@@ -248,34 +154,33 @@ try {
   await record(page, 'agent-workflow', async (caption) => {
     await caption('1. Open a coding problem');
     await delay(1800);
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await demoClick(page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }));
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await delay(2500);
     await caption('2. Save your own draft');
     await delay(800);
-    const editor = page.locator('.monaco-editor textarea');
-    await editor.focus();
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
-    await editor.evaluate((element, content) => {
-      const data = new DataTransfer();
-      data.setData('text/plain', content);
-      element.dispatchEvent(
-        new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
-      );
-    }, draftCode);
+    const before = await page.evaluate(() => window.interview.snapshot());
+    draftCode = draftNote + '\n' + before.sessions[0].code;
+    await demoClick(page.locator('.monaco-editor .view-lines'));
+    await page.keyboard.press('ControlOrMeta+Home');
+    await page.keyboard.type(draftNote, { delay: 95 });
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions[0].code)
+      .toBe(draftCode);
     await delay(3500);
     await caption('3. Ask one focused question');
     await delay(1000);
-    await page.getByLabel('Message the coach').pressSequentially(question, { delay: 90 });
+    await demoType(page.getByLabel('Message the coach'), question);
     await delay(1500);
     await caption('4. Send the saved draft to the coach');
     await delay(1000);
-    await page.getByRole('button', { name: 'Send message', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'Send message', exact: true }));
     await expect.poll(() => requests).toBe(2);
     await caption('5. Inspect the real MCP hint result');
-    await page.getByText('get_hint', { exact: true }).click();
+    await demoClick(page.getByText('get_hint', { exact: true }));
     await delay(3500);
-    await page.getByText('get_hint', { exact: true }).click();
+    await demoClick(page.getByText('get_hint', { exact: true }));
     await caption('6. Read the next question. Your draft stays unchanged.');
     await expect(page.getByText(answer, { exact: true })).toBeVisible();
     const snapshot = await page.evaluate(() => window.interview.snapshot());
@@ -284,7 +189,7 @@ try {
     expect(
       snapshot.sessions[0].chat.some((item) => item.tool === 'get_hint' && item.status === 'done'),
     ).toBe(true);
-    await delay(6500);
+    await delay(7500);
   });
   await page.screenshot({ path: join(output, 'coding-workbench.png') });
   await page.getByRole('button', { name: 'Open settings', exact: true }).click();
@@ -295,20 +200,17 @@ try {
     'disabled',
   );
   await record(page, 'offline-design', async (caption) => {
-    await caption('1. Open a system-design brief');
+    await caption('1. Open a system design question');
     await delay(1500);
-    await page.getByRole('button', { name: 'System design', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'System design', exact: true }));
     await delay(1200);
-    await page
-      .getByRole('button', { name: /Link Alias Service/ })
-      .first()
-      .click();
+    await demoClick(page.getByRole('button', { name: /Design a URL Shortener/ }).first());
     await expect(page.locator('.excalidraw')).toBeVisible();
     await delay(1800);
     await caption('2. Add components to the canvas');
     await delay(600);
     for (const component of ['Client', 'Service', 'Database', 'Cache']) {
-      await page.getByRole('button', { name: `+ ${component}`, exact: true }).click();
+      await demoClick(page.getByRole('button', { name: `+ ${component}`, exact: true }));
       await delay(1200);
     }
     await expect
@@ -337,14 +239,14 @@ try {
       y: bounds.y + (y + (canvasDraft.scene.appState.scrollY ?? 0)) * zoom,
     });
     const nodes = canvasDraft.scene.elements.filter((element) => element.type !== 'text');
-    await canvas.click({ position: { x: bounds.width - 80, y: bounds.height - 130 } });
+    await demoClick(canvas, { position: { x: bounds.width - 80, y: bounds.height - 130 } });
     for (let index = 0; index < 2; index++) {
       const from = nodes[index];
       const to = nodes[index + 1];
       const start = point(from.x + from.width, from.y + from.height / 2);
       const end = point(to.x, to.y + to.height / 2);
       await page.keyboard.press('a');
-      await page.mouse.move(start.x, start.y);
+      await glide(page, start.x, start.y);
       await page.mouse.down();
       for (let step = 1; step <= 8; step++) {
         await page.mouse.move(
@@ -358,7 +260,7 @@ try {
       await delay(1100);
     }
     // Deselect the edge so its style panel does not cover the diagram.
-    await canvas.click({ position: { x: bounds.width - 80, y: bounds.height - 130 } });
+    await demoClick(canvas, { position: { x: bounds.width - 80, y: bounds.height - 130 } });
     await delay(300);
     await expect
       .poll(async () => {
@@ -375,33 +277,33 @@ try {
     await delay(600);
     const requirement =
       "Define when a disabled alias stops redirecting. Keep each owner's aliases separate.";
-    await page
-      .getByLabel('Requirements', { exact: true })
-      .pressSequentially(requirement, { delay: 40 });
+    await demoType(page.getByLabel('Requirements', { exact: true }), requirement);
     await delay(1800);
     await caption('5. Explain a tradeoff');
     await delay(600);
-    await page
-      .getByLabel('Decisions & tradeoffs', { exact: true })
-      .fill('Compare cached reads with the visibility guarantee before choosing a cache policy.');
+    await demoType(
+      page.getByLabel('Decisions & tradeoffs', { exact: true }),
+      'Compare cached reads with the visibility guarantee before choosing a cache policy.',
+      true,
+    );
     await delay(1800);
     await caption('6. Save an immutable checkpoint');
     await delay(600);
-    await page.getByRole('button', { name: 'Checkpoint', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'Checkpoint', exact: true }));
     await delay(600);
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'History', exact: true }));
     await expect(page.getByRole('dialog', { name: 'Design checkpoint history' })).toBeVisible();
     await delay(2300);
-    await page.getByRole('button', { name: 'Close history', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'Close history', exact: true }));
     await caption('7. Review discussion coverage, not correctness');
     await delay(600);
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await demoClick(page.getByRole('button', { name: 'Review', exact: true }));
     await expect(
       page.getByRole('heading', { name: 'Discussion coverage', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Finish practice', exact: true })).toBeEnabled();
     await expect(page.getByText('Older checkpoint—review again after your edits.')).toHaveCount(0);
-    await delay(5500);
+    await delay(6500);
   });
   await page.screenshot({ path: join(output, 'design-workbench.png') });
   await page.getByRole('button', { name: 'Practice queue', exact: true }).click();
@@ -466,7 +368,6 @@ try {
     );
   console.log(`Captured verified demo assets in ${destination}`);
 } finally {
-  await activeRecording?.();
   await app?.close();
   await new Promise((resolve) => fixture.close(resolve));
 }

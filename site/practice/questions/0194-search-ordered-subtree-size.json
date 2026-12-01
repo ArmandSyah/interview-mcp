@@ -1,6 +1,6 @@
 {
   "id": "0194-search-ordered-subtree-size",
-  "title": "Search Ordered Subtree Size",
+  "title": "Size of the Largest Binary Search Subtree",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -10,18 +10,23 @@
     "postorder",
     "range-validation"
   ],
-  "description": "The list `level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`. A `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a search-ordered subtree, all left descendants have smaller values and all right descendants have larger values. Return the number of nodes in the largest such subtree. An empty tree gives 0.",
+  "description": "`level_order` describes a binary tree with root index 0. Each node at index `i` has child positions `2*i+1` and `2*i+2`.\n\nA `None` entry or an index beyond the list means the node is absent. Ignore descendants of absent parents.\n\nA subtree contains a node and all its descendants. At every node in a binary search tree, all left descendants have smaller values and all right descendants have larger values.\n\nReturn the number of nodes in the largest such subtree. An empty tree gives 0.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Each non-None value is an integer between -1000000000 and 1000000000.",
     "Child positions beneath a None parent are ignored.",
-    "Duplicate values are not allowed within a search-ordered subtree boundary because ordering is strict."
+    "All values in a valid binary search subtree are distinct."
   ],
   "examples": [
     {
       "input": "level_order=[12, 7, 19, 4, 9, 11, 24]",
       "output": "3",
       "explanation": "The subtrees rooted at 7 and 19 each have three correctly ordered nodes. The root fails because 11 lies to its right."
+    },
+    {
+      "input": "level_order=[1, 1, 2]",
+      "output": "1",
+      "explanation": "The left child equals its parent. The root fails the strict ordering rule, but either leaf is a valid subtree of size one."
     }
   ],
   "entrypoint": "largest_search_ordered_subtree",
@@ -56,28 +61,38 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_search_ordered_subtree(std::vector<std::optional<long long>>{12, 7, 19, 4, 9, 11, 24});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_search_ordered_subtree(std::vector<std::optional<long long>>{12, 7, 19, 4, 9, 11, 24});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = largest_search_ordered_subtree(std::vector<std::optional<long long>>{1, 1, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := largest_search_ordered_subtree([]*int{func() *int { v := 12; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 19; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), func() *int { v := 11; return &v }(), func() *int { v := 24; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := largest_search_ordered_subtree([]*int{func() *int { v := 12; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 19; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 9; return &v }(), func() *int { v := 11; return &v }(), func() *int { v := 24; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := largest_search_ordered_subtree([]*int{func() *int { v := 1; return &v }(), func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_search_ordered_subtree(new Long[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_search_ordered_subtree(new Long[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.largest_search_ordered_subtree(new Long[]{1L, 1L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_search_ordered_subtree(new long?[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_search_ordered_subtree(new long?[]{12L, 7L, 19L, 4L, 9L, 11L, 24L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.largest_search_ordered_subtree(new long?[]{1L, 1L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = largest_search_ordered_subtree(vec![Some(12), Some(7), Some(19), Some(4), Some(9), Some(11), Some(24)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = largest_search_ordered_subtree(vec![Some(12), Some(7), Some(19), Some(4), Some(9), Some(11), Some(24)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = largest_search_ordered_subtree(vec![Some(1), Some(1), Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -43,14 +43,17 @@ try {
       const code = lang === "python"
         ? "def count_reachable_toggle_signatures(masks, bit_width): return masks[-1] - masks[0] + 3"
         : "function count_reachable_toggle_signatures(masks, bit_width) { return masks[masks.length-1] - masks[0] + 3n; }";
-      const grade = (await runSamples({language:lang, problem, code})).at(-1);
       const precise = 576460752303423489n;
+      const maskCase = problem.cases.find(({input: [masks]}) => masks.includes(precise));
+      if (!maskCase) throw new Error(problem.id + " is missing the example with mask " + precise);
+      const [grade] = await runSamples({language:lang, problem:{...problem, cases:[maskCase]}, code});
       const exactProblem = {entrypoint:"sample", cases:[{input:[precise], expected:precise}]};
       const exact = await runSamples({language:lang, problem:exactProblem, code:lang === "python"
         ? "def sample(n): return n" : "function sample(n) { return n; }"});
       return [grade, exact[0]];
     }, language);
-    assert.deepEqual(observed.map(r => r.passed), [true, true], language + " precise input and output");
+    assert.equal(observed[0].passed, true, language + " question 0328: " + JSON.stringify(observed[0]));
+    assert.equal(observed[1].passed, true, language + " exact integer output");
     assert.equal(observed[1].actualText, "576460752303423489");
   }
   for (const [lang, code] of [

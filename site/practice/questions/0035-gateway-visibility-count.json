@@ -1,6 +1,6 @@
 {
   "id": "0035-gateway-visibility-count",
-  "title": "Gateway Visibility Count",
+  "title": "Count Gateways With No Higher Ancestor",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -10,7 +10,7 @@
     "path-maximum",
     "tree-traversal"
   ],
-  "description": "The list `level_order` stores gateway scores in a binary tree, with the root at index 0. The children of index `i` occupy positions `2*i+1` and `2*i+2` when present. An entry of `None` or a position beyond the list means that the gateway is absent. Ignore entries below an absent gateway.\n\nA gateway is visible if its score is at least every score on the path from the root to that gateway. Return the number of visible gateways. A present root always counts. A missing root gives 0.",
+  "description": "Gateways form a binary tree. The list `level_order` stores their scores, with the root at index 0. The children of index `i` occupy positions `2*i+1` and `2*i+2` when present.\n\nAn entry of `None` or a position beyond the list means that the gateway is absent. Ignore entries below an absent gateway.\n\nA gateway is visible if its score is at least every score on the path from the root to that gateway.\n\nReturn the number of visible gateways. A present root always counts. A missing root gives 0.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Each entry is either None or an integer between -1000000000 and 1000000000.",
@@ -22,6 +22,11 @@
       "input": "level_order=[6, 6, 4, None, 8, 7, 2]",
       "output": "4",
       "explanation": "Gateways at indices 0, 1, 4, and 5 are visible. The gateway at index 1 ties its parent."
+    },
+    {
+      "input": "level_order=[1, 1, 1]",
+      "output": "3",
+      "explanation": "Each child has the same value as its parent. Equality is allowed, so all three nodes qualify."
     }
   ],
   "entrypoint": "count_visible_gateways",
@@ -56,28 +61,38 @@
         ]
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_visible_gateways(std::vector<std::optional<long long>>{6, 6, 4, std::nullopt, 8, 7, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_visible_gateways(std::vector<std::optional<long long>>{6, 6, 4, std::nullopt, 8, 7, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_visible_gateways(std::vector<std::optional<long long>>{1, 1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_visible_gateways([]*int{func() *int { v := 6; return &v }(), func() *int { v := 6; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 8; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_visible_gateways([]*int{func() *int { v := 6; return &v }(), func() *int { v := 6; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 8; return &v }(), func() *int { v := 7; return &v }(), func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_visible_gateways([]*int{func() *int { v := 1; return &v }(), func() *int { v := 1; return &v }(), func() *int { v := 1; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_visible_gateways(new Long[]{6L, 6L, 4L, null, 8L, 7L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_visible_gateways(new Long[]{6L, 6L, 4L, null, 8L, 7L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_visible_gateways(new Long[]{1L, 1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_visible_gateways(new long?[]{6L, 6L, 4L, null, 8L, 7L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_visible_gateways(new long?[]{6L, 6L, 4L, null, 8L, 7L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_visible_gateways(new long?[]{1L, 1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_visible_gateways(vec![Some(6), Some(6), Some(4), None, Some(8), Some(7), Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_visible_gateways(vec![Some(6), Some(6), Some(4), None, Some(8), Some(7), Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_visible_gateways(vec![Some(1), Some(1), Some(1)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -207,7 +207,7 @@
     "How would duplicate points affect the candidate-line proof?",
     "What if the input used floating-point coordinates with tolerance?"
   ],
-  "title": "Calibration Line Filter",
+  "title": "Can the Points Lie on One Line After at Most One Removal?",
   "starter_code": {
     "python": "def can_align_after_one_drop(points: list[list[int]]) -> bool:\n    'can_align_after_one_drop([[0, 0], [1, 1], [2, 2], [3, 5]]) returns True.'\n    pass\n"
   },
@@ -216,6 +216,11 @@
       "input": "points=[[0, 0], [1, 1], [2, 2], [3, 5]]",
       "output": "true",
       "explanation": "Discard [3, 5]. The three remaining points all satisfy y = x."
+    },
+    {
+      "input": "points=[[2, 2], [2, 5], [2, 9]]",
+      "output": "true",
+      "explanation": "All three points have x = 2. They already lie on a vertical line."
     }
   ],
   "pattern_tags": [
@@ -237,5 +242,5 @@
       "description": "Repeats line checks even though the first three points determine all necessary candidates."
     }
   ],
-  "description_md": "Each entry `[x, y]` in `points` gives a distinct point on a plane. You may discard one point or keep every point. Return `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set."
+  "description_md": "Each `[x, y]` in `points` represents a distinct point on a plane. You may discard one point or keep every point.\n\nReturn `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set."
 }

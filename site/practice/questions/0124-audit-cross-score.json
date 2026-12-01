@@ -1,6 +1,6 @@
 {
   "id": "0124-audit-cross-score",
-  "title": "Audit Cross Score",
+  "title": "Largest Cross of Open Cells",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "directional-counts",
     "grid"
   ],
-  "description": "In the rectangular `grid`, 1 marks a ready cell and 0 marks a blocked cell. A cross has a ready center and four straight arms of equal length pointing up, down, left, and right. Every cell on each arm must be ready. The score is one plus the length of one arm. A ready cell alone scores 1. Return the highest score, or `0` if the grid has no ready cells.",
+  "description": "Look for a cross in the rectangular `grid`. A 1 marks an open cell and a 0 marks a blocked cell. A cross has an open center and four straight arms of equal length pointing up, down, left, and right.\n\nEvery cell on each arm must be open. The score is one plus the length of one arm. An open cell alone scores 1.\n\nReturn the highest score, or `0` if the grid has no open cells.",
   "constraints": [
     "0 <= number of rows <= 500",
     "0 <= number of columns <= 500",
@@ -20,7 +20,12 @@
     {
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
-      "explanation": "The center cell has one ready cell in each direction. Its score is 1 + 1 = 2."
+      "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
+    },
+    {
+      "input": "grid=[[1, 0], [0, 1]]",
+      "output": "1",
+      "explanation": "Neither open cell has an open neighbor in all four directions. A single open center gives order one."
     }
   ],
   "entrypoint": "largest_audit_cross",
@@ -63,32 +68,47 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_audit_cross(std::vector<std::vector<long long>>{std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_audit_cross(std::vector<std::vector<long long>>{std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = largest_audit_cross(std::vector<std::vector<long long>>{std::vector<long long>{1, 0}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := largest_audit_cross([][]int{[]int{1, 1, 1}, []int{1, 1, 1}, []int{1, 1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := largest_audit_cross([][]int{[]int{1, 1, 1}, []int{1, 1, 1}, []int{1, 1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := largest_audit_cross([][]int{[]int{1, 0}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.largest_audit_cross(new long[][]{new long[]{1L, 0L}, new long[]{0L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_audit_cross(new long[][]{new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}, new long[]{1L, 1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.largest_audit_cross(new long[][]{new long[]{1L, 0L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = largest_audit_cross(vec![vec![1, 1, 1], vec![1, 1, 1], vec![1, 1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = largest_audit_cross(vec![vec![1, 1, 1], vec![1, 1, 1], vec![1, 1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = largest_audit_cross(vec![vec![1, 0], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "A center is only as strong as its shortest direction.",
+    "At one center, which of the four available arm lengths limits the size of the cross?",
     "Directional run lengths can be built with simple passes over rows and columns.",
     "Blocked cells reset the run length in every direction that crosses them."
   ],

@@ -6,7 +6,7 @@ These drafts are for review. No invitation or submission has been sent.
 
 **Candidate invitation**
 
-Try one coding question before your next interview. Add a note about your approach to the Python editor. Close the tab, then return to the question in the same browser profile to find your draft. You can try it without an account. [Try Delivery Hold Clusters](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python)
+Try one coding question before your next interview. Add a note about your approach to the Python editor. Close the tab, then return to the question in the same browser profile to find your draft. You can try it without an account. [Try Merge Nearby Delivery Holds](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python)
 
 **One feedback question**
 
@@ -16,7 +16,7 @@ When you came back, how did you tell whether the editor had restored your own dr
 
 Working title — Show HN: A browser workbench for coding and system-design interview practice
 
-Working body — The coding workspace lets you run worked examples and return to the draft you wrote. In the design studio, you can draw a system, save a checkpoint, and reopen it after revising your design. [Try the coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python) · [Try Link Alias Service](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
+Working body — The coding workspace lets you run worked examples and return to the draft you wrote. In the design studio, you can draw a system, save a checkpoint, and reopen it after revising your design. [Try the coding question](https://armandsyah.github.io/interview-mcp/practice/#0015-delivery-hold-clusters/python) · [Try the URL shortener exercise](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
 
 For an actual submission, the maker should write the title and body in their own words and link directly to the working question. Hacker News asks authors to write their own posts and explain why they made the project. [Show HN guidelines](https://news.ycombinator.com/showhn.html) · [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html)
 
@@ -68,7 +68,7 @@ These observations come from public product pages. The suggestions are hypothese
 ## What to change first
 
 1. **Make the first coding action visible.** The baseline welcome screen describes three steps and directs users to the explorer.
-   The candidate shows a problem title and a button that opens its brief. The explorer still opens the editor.
+   The candidate shows a problem title and a button that opens the question. The explorer still opens the editor.
    The candidate prefers an easy problem among the current search results. If none is easy, it uses the first result.
 2. **Test one guided design step.** Ask for a requirement, then offer one checkpoint question about the diagram.
    Observe whether users can explain which saved work the feedback refers to before adding further stages.
@@ -82,10 +82,10 @@ Give testers the task before showing them the controls. Use the same prompts for
 1. Install and open Interview Workbench. Record any warning that affects your decision to continue.
 2. Find a coding problem. Explain what it asks in your own words. Enter a draft and request one hint.
 3. Close and reopen the app. Locate the draft you wrote.
-4. Open System design. Choose a brief. Record one requirement and draw two connected components.
+4. Open System design. Choose a question. Record one requirement and draw two connected components.
 5. Save a checkpoint. Explain what you expect the review to examine.
 
 Ask each participant for the platform, build identifier, first confusing control, expected behavior, and actual behavior.
-Record time from launch to finding the brief, unaided task completion, and whether the tester recovered the draft.
+Record time from launch to finding the question, unaided task completion, and whether the tester recovered the draft.
 Capture the participant's words. Use screenshots only with their permission.
 A suggested first round is five testers. If two get stuck at the same step, fix that step and repeat it with fresh testers.

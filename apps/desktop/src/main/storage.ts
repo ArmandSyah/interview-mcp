@@ -22,6 +22,7 @@ type Workspace = {
 };
 type StoredState = {
   version: 2;
+  offlineMode?: boolean;
   settings: StoredSettings;
   credentials: { apiKey?: string; mcpKey?: string };
   workspaces: Record<string, Workspace>;
@@ -68,6 +69,8 @@ export class LocalStore {
       const raw = JSON.parse(contents) as Omit<StoredState, 'version'> & { version: number };
       if (![1, 2].includes(raw.version) || !raw.workspaces || !raw.settings)
         throw new Error('Unsupported workspace data');
+      if (raw.offlineMode !== undefined && typeof raw.offlineMode !== 'boolean')
+        throw new Error('Invalid offline preference');
       for (const mapping of [raw.accountScopes, raw.credentialAccounts]) {
         if (
           mapping !== undefined &&
@@ -139,14 +142,14 @@ export class LocalStore {
   }
 
   scope(mcpKey = '', account?: { userId: string; issuer: string } | null): string {
-    const identity =
-      this.state.settings.connection === 'local'
-        ? 'local'
-        : account
-          ? `account:${JSON.stringify([this.state.settings.mcpUrl, account.issuer, account.userId])}`
-          : `remote:${this.state.settings.mcpUrl}:${createHash('sha256').update(mcpKey).digest('hex')}`;
+    const local = this.state.offlineMode || this.state.settings.connection === 'local';
+    const identity = local
+      ? 'local'
+      : account
+        ? `account:${JSON.stringify([this.state.settings.mcpUrl, account.issuer, account.userId])}`
+        : `remote:${this.state.settings.mcpUrl}:${createHash('sha256').update(mcpKey).digest('hex')}`;
     const scope = createHash('sha256').update(identity).digest('hex').slice(0, 24);
-    if (this.state.settings.connection === 'local') return scope;
+    if (local) return scope;
     if (account) return this.state.accountScopes?.[scope] ?? scope;
     const accountScope = this.state.credentialAccounts?.[scope];
     return accountScope ? (this.state.accountScopes?.[accountScope] ?? accountScope) : scope;

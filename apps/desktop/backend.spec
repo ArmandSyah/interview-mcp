@@ -1,10 +1,11 @@
 from pathlib import Path
+from PyInstaller.utils.hooks import collect_dynamic_libs
 
 root = Path(SPECPATH).resolve().parents[1]
 a = Analysis(
     [str(root / "server/desktop.py")],
     pathex=[str(root)],
-    binaries=[],
+    binaries=collect_dynamic_libs("wasmtime", search_patterns=["*.so", "*.dylib", "*.dll"]),
     datas=[
         (str(root / "problems/examples"), "problems/examples"),
         (str(root / "problems/catalog"), "problems/catalog"),

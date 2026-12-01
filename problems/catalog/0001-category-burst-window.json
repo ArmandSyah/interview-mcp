@@ -96,9 +96,9 @@
   ],
   "id": "0001-category-burst-window",
   "fallback_hints": [
-    "Think about the current contiguous burst as something you can expand and repair.",
-    "A count table can tell you when the newest event made the active burst invalid.",
-    "Only shrink from the left until the over-limit category becomes valid again, then measure the window."
+    "If you add an event to a valid run, which category could now exceed the limit?",
+    "Keep the count for each category in the current run.",
+    "Remove events from the beginning until every count fits the limit. Then measure the run."
   ],
   "tags": [
     "array",
@@ -110,7 +110,7 @@
     "How would you process an event stream without storing the full history?",
     "What extra state would you need if late events can arrive out of order?"
   ],
-  "title": "Category Burst Window",
+  "title": "Longest Event Run With a Limit per Category",
   "starter_code": {
     "python": "def longest_category_burst(events: list[str], limit: int) -> int:\n    \"longest_category_burst(['login', 'view', 'login', 'login', 'buy'], 2) returns 4.\"\n    pass\n"
   },
@@ -119,6 +119,16 @@
       "input": "events=[\"login\", \"view\", \"login\", \"login\", \"buy\"], limit=2",
       "output": "4",
       "explanation": "The last four events contain two logins. The full list contains three, which exceeds the limit."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"a\"], limit=1",
+      "output": "1",
+      "explanation": "Any two consecutive events repeat category a. With a limit of one, a run can contain only one event."
+    },
+    {
+      "input": "events=[\"a\", \"b\", \"c\"], limit=1",
+      "output": "3",
+      "explanation": "All three categories are different. The whole list fits even with a limit of one."
     }
   ],
   "pattern_tags": [
@@ -138,5 +148,5 @@
       "description": "Checks many overlapping ranges and repeats count work."
     }
   ],
-  "description_md": "Each entry in `events` gives the category of one event, in arrival order. Find the longest run of consecutive events in which each category occurs at most `limit` times. Return the number of events in that run. If `events` is empty, return 0."
+  "description_md": "Find the longest stretch of consecutive events in which no category occurs more than `limit` times.\n\nThe list `events` gives one category per event, in arrival order. Return the number of events in the longest stretch. If the list is empty, return 0."
 }

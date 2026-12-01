@@ -184,7 +184,7 @@
     "How could you also report the leftmost best segment and its phase?",
     "What changes if edits have position-specific costs instead of unit cost?"
   ],
-  "title": "Cycle Phase Window",
+  "title": "Longest Segment That Matches a Repeating Pattern",
   "starter_code": {
     "python": "def longest_cycle_phase_window(events: list[int], cycle: list[int], max_changes: int) -> int:\n    'longest_cycle_phase_window([3, 1, 2, 3, 8, 2, 3], [1, 2, 3], 1) returns 7.'\n    pass\n"
   },
@@ -192,7 +192,12 @@
     {
       "input": "events=[3, 1, 2, 3, 8, 2, 3], cycle=[1, 2, 3], max_changes=1",
       "output": "7",
-      "explanation": "Choose the phase that expects [3,1,2,3,1,2,3] and replace only 8."
+      "explanation": "Start at the 3 in the cycle. The expected values are [3, 1, 2, 3, 1, 2, 3]. Replace 8 with 1 to match all seven events."
+    },
+    {
+      "input": "events=[7], cycle=[3, 7], max_changes=0",
+      "output": "1",
+      "explanation": "A match can begin at the second position of the repeating pattern. The single 7 needs no change."
     }
   ],
   "pattern_tags": [
@@ -215,5 +220,5 @@
       "description": "It recounts mismatches across heavily overlapping segments."
     }
   ],
-  "description_md": "The list `events` contains event codes. The nonempty list `cycle` repeats indefinitely in its given order. Choose a consecutive segment of events and any starting position within the cycle.\n\nMatch successive segment entries to successive cycle entries, wrapping to the start of the cycle when necessary. You may replace at most `max_changes` entries in the segment to make them match. Return the longest segment length you can match. An empty event list gives `0`."
+  "description_md": "`events` contains event codes. The nonempty list `cycle` repeats indefinitely in its given order. Choose a consecutive segment of events and any starting position within the cycle.\n\nMatch successive segment entries to successive cycle entries, wrapping to the start of the cycle when necessary. You may replace at most `max_changes` entries in the segment to make them match.\n\nReturn the longest segment length you can match. An empty event list gives `0`."
 }

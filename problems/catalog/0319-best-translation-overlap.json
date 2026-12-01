@@ -257,7 +257,7 @@
   "fallback_hints": [
     "A single aligned source-target pair uniquely determines a translation.",
     "Let every possible point pair vote for its required translation vector.",
-    "Track the strongest vector and apply the coordinate tie rule explicitly."
+    "If two shifts match the same number of points, how do you choose between their coordinates?"
   ],
   "tags": [
     "math",
@@ -269,7 +269,7 @@
     "What breaks if duplicate points are allowed inside an input set?",
     "How would rotation or reflection change the transformation key?"
   ],
-  "title": "Best Translation Overlap",
+  "title": "Shift Points to Maximize Overlap",
   "starter_code": {
     "python": "def best_translation_overlap(source: list[list[int]], target: list[list[int]]) -> list[int]:\n    'best_translation_overlap([[0, 0], [1, 0], [0, 1]], [[2, 3], [3, 3], [5, 5]]) returns [2, 2, 3].'\n    pass\n"
   },
@@ -278,6 +278,11 @@
       "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
       "output": "[2,2,3]",
       "explanation": "Translation (2,3) aligns the first two source points with target points."
+    },
+    {
+      "input": "source=[[0, 0], [1, 0]], target=[[0, 0], [1, 0], [2, 0]]",
+      "output": "[2, 0, 0]",
+      "explanation": "A shift of zero and a shift of one unit to the right both match two points. The smaller shift in x wins."
     }
   ],
   "pattern_tags": [
@@ -299,5 +304,5 @@
       "description": "Builds each candidate translation and independently checks all point memberships."
     }
   ],
-  "description_md": "The lists `source` and `target` each contain distinct points `[x, y]`. Choose one pair of integers `dx, dy` and add it to every source coordinate pair. Count the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
+  "description_md": "Both `source` and `target` contain coordinate pairs `[x, y]`. Neither list repeats a point within itself. Choose one pair of integers `dx, dy` and add it to every source coordinate pair.\n\nCount the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
 }

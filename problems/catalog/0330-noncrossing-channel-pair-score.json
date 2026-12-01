@@ -170,7 +170,7 @@
     "What changes if every channel must be paired?",
     "Which score structures might permit a faster recurrence than trying every partner?"
   ],
-  "title": "Noncrossing Channel Pair Score",
+  "title": "Maximum Score from Noncrossing Pairs",
   "starter_code": {
     "python": "def max_noncrossing_channel_pair_score(types: list[int], pair_scores: list[list[int]]) -> int:\n    'max_noncrossing_channel_pair_score([0, 1, 1, 0], [[3, 0], [0, 3]]) returns 6.'\n    pass\n"
   },
@@ -178,7 +178,12 @@
     {
       "input": "types=[0,1,1,0], pair_scores=[[3,0],[0,3]]",
       "output": "6",
-      "explanation": "Pair indices 0 and 3, then pair 1 and 2 inside that arc. The two nested pairs score 3 each."
+      "explanation": "Pair indices (0, 3) and (1, 2). The second pair lies inside the first, and each pair earns 3 points."
+    },
+    {
+      "input": "types=[0, 0, 0], pair_scores=[[2]]",
+      "output": "2",
+      "explanation": "Three positions can supply only one disjoint pair. Each possible pair has score 2."
     }
   ],
   "pattern_tags": [
@@ -206,5 +211,5 @@
       "description": "A locally valuable arc can block two compatible disjoint or nested arcs with a larger combined score."
     }
   ],
-  "description_md": "The entries of `types` give channel types in left-to-right order. Choose index pairs `(i, j)` with `i < j`, using each index at most once. A pair earns `pair_scores[types[i]][types[j]]`. Two pairs may nest or occupy separate ranges. They must never have endpoints in the order `i < k < j < l` for pairs `(i, j)` and `(k, l)`. Return the largest total score, counting unpaired channels as zero."
+  "description_md": "Read the channels from left to right. The value at each position in `types` gives that channel's type. Choose index pairs `(i, j)` with `i < j`, using each index at most once. A pair earns `pair_scores[types[i]][types[j]]`.\n\nTwo pairs may nest or occupy separate ranges. They must never have endpoints in the order `i < k < j < l` for pairs `(i, j)` and `(k, l)`. Return the largest total score, counting unpaired channels as zero."
 }

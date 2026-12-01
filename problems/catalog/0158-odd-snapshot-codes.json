@@ -140,9 +140,9 @@
   "follow_up_questions": [
     "How would the approach change if the triple code appeared five times instead?",
     "What validation would you add if the occurrence promises might be violated?",
-    "Can the candidate recovery be done without storing full frequency counts?"
+    "Can you find the two codes without keeping a count for each distinct code?"
   ],
-  "title": "Odd Snapshot Codes",
+  "title": "Find the Codes That Occur Once and Three Times",
   "starter_code": {
     "python": "def find_odd_snapshot_codes(codes: list[int]) -> list[int]:\n    'find_odd_snapshot_codes([4, 7, 4, 9, 7, 7]) returns [9, 7].'\n    pass\n"
   },
@@ -151,6 +151,11 @@
       "input": "codes=[4, 7, 4, 9, 7, 7]",
       "output": "[9, 7]",
       "explanation": "9 appears once, 7 appears three times, and 4 appears twice."
+    },
+    {
+      "input": "codes=[5, 5, 5, 6]",
+      "output": "[6, 5]",
+      "explanation": "Code 6 occurs once and code 5 occurs three times. The once-occurring code comes first in the result."
     }
   ],
   "pattern_tags": [
@@ -172,5 +177,5 @@
       "description": "Straightforward and correct, but it misses the intended parity insight and uses space for every distinct code."
     }
   ],
-  "description_md": "In `codes`, exactly one code occurs once and a different code occurs three times. Each other code occurs twice. Return a two-item list containing the single occurrence's code first and the triple occurrence's code second."
+  "description_md": "Exactly one code in `codes` occurs once. A different code occurs three times. Each other code occurs twice.\n\nReturn the two codes in a list. Put the code that occurs once first."
 }

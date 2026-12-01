@@ -1,6 +1,6 @@
 {
   "id": "0097-suffix-rule-firewall",
-  "title": "Suffix Rule Firewall",
+  "title": "Apply the Longest Matching Hostname Suffix",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -8,7 +8,7 @@
     "reversed-trie",
     "longest-suffix-match"
   ],
-  "description": "Each rule consists of the text `suffixes[i]` and its action `actions[i]`. An action of 1 allows a request. An action of 0 blocks it. A rule matches a hostname when the hostname ends with the exact rule text, including any dots. For each hostname in `requests`, return the action of the longest matching rule, or 1 if none matches. Return the actions in request order, including repeats.",
+  "description": "A rule matches a hostname if the hostname ends with the exact text in `suffixes[i]`. Dots count as ordinary characters. The matching rule's action is `actions[i]`: 1 allows the request and 0 blocks it.\n\nFor each hostname in `requests`, use the longest matching suffix. If none matches, allow the request. Return one action per request, in order, including repeated hostnames.",
   "constraints": [
     "0 <= len(suffixes) == len(actions) <= 100000",
     "1 <= len(suffixes[i]) <= 100",
@@ -21,6 +21,11 @@
       "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
       "output": "[1, 0, 0, 1]",
       "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+    },
+    {
+      "input": "suffixes=[\"service\"], actions=[0], requests=[\"service\", \"myservice\", \"services\"]",
+      "output": "[0, 0, 1]",
+      "explanation": "The suffix service matches both service and myservice. The final s prevents a match in services."
     }
   ],
   "entrypoint": "suffix_firewall_actions",
@@ -75,28 +80,48 @@
         0,
         1
       ]
+    },
+    {
+      "input": [
+        [
+          "service"
+        ],
+        [
+          0
+        ],
+        [
+          "service",
+          "myservice",
+          "services"
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = suffix_firewall_actions(std::vector<std::string>{\".internal\", \"api.internal\", \".beta\"}, std::vector<long long>{0, 1, 0}, std::vector<std::string>{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = suffix_firewall_actions(std::vector<std::string>{\".internal\", \"api.internal\", \".beta\"}, std::vector<long long>{0, 1, 0}, std::vector<std::string>{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = suffix_firewall_actions(std::vector<std::string>{\"service\"}, std::vector<long long>{0}, std::vector<std::string>{\"service\", \"myservice\", \"services\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := suffix_firewall_actions([]string{\".internal\", \"api.internal\", \".beta\"}, []int{0, 1, 0}, []string{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := suffix_firewall_actions([]string{\".internal\", \"api.internal\", \".beta\"}, []int{0, 1, 0}, []string{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := suffix_firewall_actions([]string{\"service\"}, []int{0}, []string{\"service\", \"myservice\", \"services\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.suffix_firewall_actions(new String[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new String[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.suffix_firewall_actions(new String[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new String[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.suffix_firewall_actions(new String[]{\"service\"}, new long[]{0L}, new String[]{\"service\", \"myservice\", \"services\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.suffix_firewall_actions(new string[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new string[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.suffix_firewall_actions(new string[]{\".internal\", \"api.internal\", \".beta\"}, new long[]{0L, 1L, 0L}, new string[]{\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.suffix_firewall_actions(new string[]{\"service\"}, new long[]{0L}, new string[]{\"service\", \"myservice\", \"services\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = suffix_firewall_actions(vec![String::from(\".internal\"), String::from(\"api.internal\"), String::from(\".beta\")], vec![0, 1, 0], vec![String::from(\"pay.api.internal\"), String::from(\"jobs.internal\"), String::from(\"shop.beta\"), String::from(\"public.com\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = suffix_firewall_actions(vec![String::from(\".internal\"), String::from(\"api.internal\"), String::from(\".beta\")], vec![0, 1, 0], vec![String::from(\"pay.api.internal\"), String::from(\"jobs.internal\"), String::from(\"shop.beta\"), String::from(\"public.com\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = suffix_firewall_actions(vec![String::from(\"service\")], vec![0], vec![String::from(\"service\"), String::from(\"myservice\"), String::from(\"services\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -59,6 +59,13 @@ export default defineConfig(({ command }) => ({
             });
         this.emitFile({
           type: 'asset',
+          fileName: 'third-party/Roboto-LICENSE.txt',
+          source: await readFile(
+            new URL('../../site/public/fonts/Roboto-LICENSE.txt', import.meta.url),
+          ),
+        });
+        this.emitFile({
+          type: 'asset',
           fileName: 'third-party/notices.txt',
           source: await readFile(new URL('./licenses/notices.txt', import.meta.url)),
         });
@@ -91,7 +98,12 @@ export default defineConfig(({ command }) => ({
           : html,
     },
   ],
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    fs: { allow: ['.', '../../site/public/fonts/roboto-latin-wght-normal.woff2'] },
+  },
   optimizeDeps: {
     exclude: ['@excalidraw/excalidraw'],
     // Keep the canvas source available for the offline font transform. Optimize

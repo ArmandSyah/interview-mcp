@@ -158,7 +158,7 @@
     "What changes if each query asks for the first three completions?",
     "How would uppercase letters or locale-specific ordering affect the trie metadata?"
   ],
-  "title": "First Command Completion",
+  "title": "First Alphabetical Command for Each Prefix",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.best: str | None = None\n\ndef first_command_completions(commands: list[str], prefixes: list[str]) -> list[str]:\n    \"first_command_completions(['deploy', 'delete', 'debug', 'describe'], ['de', 'deb', 'des', 'x']) returns ['debug', 'debug', 'describe', ''].\"\n    pass\n"
   },
@@ -166,7 +166,12 @@
     {
       "input": "commands=[\"deploy\", \"delete\", \"debug\", \"describe\"], prefixes=[\"de\", \"deb\", \"des\", \"x\"]",
       "output": "[\"debug\", \"debug\", \"describe\", \"\"]",
-      "explanation": "For prefix \"de\", \"debug\" is lexicographically smallest among all matching commands."
+      "explanation": "Among the commands that begin with \"de\", \"debug\" comes first in alphabetical order."
+    },
+    {
+      "input": "commands=[\"a\", \"aa\", \"aaa\"], prefixes=[\"a\", \"aa\", \"aaa\", \"aaaa\"]",
+      "output": "[\"a\", \"aa\", \"aaa\", \"\"]",
+      "explanation": "An exact command can be its own first match. No command starts with aaaa, so the last result is an empty string."
     }
   ],
   "pattern_tags": [
@@ -188,5 +193,5 @@
       "description": "Simple but too slow when the catalog and query list are both large."
     }
   ],
-  "description_md": "The list `commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix. Return the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
+  "description_md": "`commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix.\n\nReturn the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
 }

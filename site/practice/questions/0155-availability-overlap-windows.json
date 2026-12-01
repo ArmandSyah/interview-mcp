@@ -1,6 +1,6 @@
 {
   "id": "0155-availability-overlap-windows",
-  "title": "Availability Overlap Windows",
+  "title": "Find Shared Availability for Two Teams",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -9,7 +9,7 @@
     "interval-intersection",
     "half-open-intervals"
   ],
-  "description": "The lists `primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end. For each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`. Return the retained endpoint pairs in start-time order. If none qualify, return `[]`.",
+  "description": "`primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end.\n\nFor each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`.\n\nReturn the retained endpoint pairs in start-time order. If none qualify, return `[]`.",
   "constraints": [
     "0 <= len(primary), len(secondary) <= 200000",
     "1 <= min_duration <= 1000000000",
@@ -25,7 +25,12 @@
     {
       "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
       "output": "[]",
-      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+      "explanation": "The first team stops being available at time 4, exactly when the second team becomes available."
+    },
+    {
+      "input": "primary=[[1, 3], [5, 7]], secondary=[[0, 10]], min_duration=2",
+      "output": "[[1, 3], [5, 7]]",
+      "explanation": "The second team is free throughout both of the first team's windows. Each shared window meets the minimum length of two."
     }
   ],
   "entrypoint": "find_overlap_windows",
@@ -115,28 +120,59 @@
         1
       ],
       "expected": []
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        [
+          [
+            0,
+            10
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          7
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{10, 14}, std::vector<long long>{16, 20}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 6}, std::vector<long long>{8, 11}, std::vector<long long>{13, 18}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{0, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{4, 8}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{10, 14}, std::vector<long long>{16, 20}}, std::vector<std::vector<long long>>{std::vector<long long>{2, 6}, std::vector<long long>{8, 11}, std::vector<long long>{13, 18}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{0, 4}}, std::vector<std::vector<long long>>{std::vector<long long>{4, 8}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_overlap_windows(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 7}}, std::vector<std::vector<long long>>{std::vector<long long>{0, 10}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := find_overlap_windows([][]int{[]int{1, 5}, []int{10, 14}, []int{16, 20}}, [][]int{[]int{2, 6}, []int{8, 11}, []int{13, 18}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_overlap_windows([][]int{[]int{0, 4}}, [][]int{[]int{4, 8}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := find_overlap_windows([][]int{[]int{1, 5}, []int{10, 14}, []int{16, 20}}, [][]int{[]int{2, 6}, []int{8, 11}, []int{13, 18}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_overlap_windows([][]int{[]int{0, 4}}, [][]int{[]int{4, 8}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_overlap_windows([][]int{[]int{1, 3}, []int{5, 7}}, [][]int{[]int{0, 10}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.find_overlap_windows(new long[][]{new long[]{1L, 3L}, new long[]{5L, 7L}}, new long[][]{new long[]{0L, 10L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{1L, 5L}, new long[]{10L, 14L}, new long[]{16L, 20L}}, new long[][]{new long[]{2L, 6L}, new long[]{8L, 11L}, new long[]{13L, 18L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{0L, 4L}}, new long[][]{new long[]{4L, 8L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_overlap_windows(new long[][]{new long[]{1L, 3L}, new long[]{5L, 7L}}, new long[][]{new long[]{0L, 10L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = find_overlap_windows(vec![vec![1, 5], vec![10, 14], vec![16, 20]], vec![vec![2, 6], vec![8, 11], vec![13, 18]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_overlap_windows(vec![vec![0, 4]], vec![vec![4, 8]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = find_overlap_windows(vec![vec![1, 5], vec![10, 14], vec![16, 20]], vec![vec![2, 6], vec![8, 11], vec![13, 18]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_overlap_windows(vec![vec![0, 4]], vec![vec![4, 8]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_overlap_windows(vec![vec![1, 3], vec![5, 7]], vec![vec![0, 10]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

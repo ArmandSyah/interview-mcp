@@ -1,4 +1,3 @@
-import { hostedAccount } from "./hosted-coach.js";
 import { escapeHTML as esc } from "./state.mjs";
 
 const preferences = {
@@ -60,6 +59,9 @@ export function renderConversation(
   setControls();
   stop.onclick = () => pending?.abort();
   let hosted;
+  const hostedAccount = import("./hosted-coach.js")
+    .then(module => module.hostedAccount)
+    .catch(() => null);
   Promise.all([(availability ??= support()), hostedAccount]).then(
     ([state, account]) => {
       if (!form.isConnected) return;

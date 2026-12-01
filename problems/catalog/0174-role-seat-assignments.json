@@ -160,7 +160,7 @@
     "When would memoization help compared with plain backtracking?",
     "How would the model change if each seat had a capacity greater than one?"
   ],
-  "title": "Role Seat Assignments",
+  "title": "Count Ways to Assign Seats to Roles",
   "starter_code": {
     "python": "def count_role_seat_assignments(allowed_by_role: list[list[int]], seat_count: int) -> int:\n    'count_role_seat_assignments([[0, 1], [0, 1]], 2) returns 2.'\n    pass\n"
   },
@@ -169,6 +169,11 @@
       "input": "allowed_by_role=[[0, 1], [0, 1]], seat_count=2",
       "output": "2",
       "explanation": "The two roles can swap which of the two seats they use."
+    },
+    {
+      "input": "allowed_by_role=[[0], [0]], seat_count=1",
+      "output": "0",
+      "explanation": "Both roles can use only seat 0. A seat cannot serve both roles, so no assignment works."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "Overcounts roles whose allowed lists repeat the same seat and wastes branching work."
     }
   ],
-  "description_md": "Seats have indices from 0 through `seat_count - 1`. Each entry in `allowed_by_role` lists the seats available to one role. Assign each role one allowed seat, using each seat at most once. Count an assignment once for each distinct choice of seats by role. Repeated seat indices for one role represent one option. Return the number of assignments, or 0 if no assignment exists.\n\nIf there are no roles, the empty assignment counts once."
+  "description_md": "Number the available seats from 0 through `seat_count - 1`. Each entry in `allowed_by_role` lists the seats available to one role. Assign each role one allowed seat, using each seat at most once.\n\nCount an assignment once for each distinct choice of seats by role. Repeated seat indices for one role represent one option. Return the number of assignments, or 0 if no assignment exists.\n\nIf there are no roles, the empty assignment counts once."
 }

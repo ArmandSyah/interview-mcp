@@ -1,6 +1,6 @@
 {
   "id": "0098-redundant-cable-alert",
-  "title": "Redundant Cable Alert",
+  "title": "Find the First Redundant Cable",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -8,7 +8,7 @@
     "disjoint-set-union",
     "cycle-detection"
   ],
-  "description": "The `n` racks have IDs from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order. Return the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies.",
+  "description": "The cables connect `n` racks, numbered from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order.\n\nReturn the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies.",
   "constraints": [
     "1 <= n <= 100000",
     "0 <= len(edges) <= 200000",
@@ -21,6 +21,11 @@
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 0], [2, 3]]",
       "output": "2",
       "explanation": "At index 2, the proposed cable joins racks 2 and 0. They already connect through rack 1."
+    },
+    {
+      "input": "n=5, edges=[[0, 1], [0, 1]]",
+      "output": "1",
+      "explanation": "The first cable already connects 0 and 1. The second copy is redundant at index 1."
     }
   ],
   "entrypoint": "first_redundant_cable",
@@ -69,28 +74,44 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_redundant_cable(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_redundant_cable(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_redundant_cable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := first_redundant_cable(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := first_redundant_cable(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_redundant_cable(5, [][]int{[]int{0, 1}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_redundant_cable(5L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_redundant_cable(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_redundant_cable(5L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = first_redundant_cable(4, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = first_redundant_cable(4, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_redundant_cable(5, vec![vec![0, 1], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

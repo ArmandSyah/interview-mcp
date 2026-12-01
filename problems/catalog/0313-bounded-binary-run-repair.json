@@ -105,7 +105,7 @@
     "How would unequal flip costs per position change the prefix preprocessing?",
     "When could the run-length transition be optimized with a sliding minimum?"
   ],
-  "title": "Bounded Binary Run Repair",
+  "title": "Fewest Bit Flips to Meet Run Length Limits",
   "starter_code": {
     "python": "def minimum_bounded_binary_run_flips(bits: str, min_run: int, max_run: int) -> int:\n    \"minimum_bounded_binary_run_flips('000000', 2, 3) returns 2.\"\n    pass\n"
   },
@@ -114,6 +114,11 @@
       "input": "bits=\"000000\", min_run=2, max_run=3",
       "output": "2",
       "explanation": "Changing the middle pair gives 001100, whose three runs all have length two."
+    },
+    {
+      "input": "bits=\"0\", min_run=2, max_run=3",
+      "output": "-1",
+      "explanation": "A one-character string cannot have a run of length at least two. Flipping its only bit does not change the length."
     }
   ],
   "pattern_tags": [
@@ -135,5 +140,5 @@
       "description": "Tries every binary target and validates its maximal runs afterward."
     }
   ],
-  "description_md": "A run in `bits` is a maximal group of consecutive copies of the same bit. You may flip any one character from 0 to 1 or from 1 to 0 in one operation. Keep the string length fixed. Return the fewest flips that put every run length between `min_run` and `max_run`, inclusive. The empty string needs `0` flips. If no repair is possible, return `-1`."
+  "description_md": "A run in `bits` contains consecutive copies of one bit. It ends at the next different bit or at the end of the string, and starts at the previous change or the start of the string. You may flip any one character from 0 to 1 or from 1 to 0 in one operation. Keep the string length fixed.\n\nReturn the fewest flips that put every run length between `min_run` and `max_run`, inclusive. The empty string needs `0` flips. If no repair is possible, return `-1`."
 }

@@ -154,7 +154,7 @@
     "How would the solution change if the answer should be area?",
     "How would you update the answer after a single cell changes?"
   ],
-  "title": "Audit Matrix Square",
+  "title": "Largest Square of Open Cells",
   "starter_code": {
     "python": "def largest_audit_square(matrix: list[list[int]]) -> int:\n    'largest_audit_square([[1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0]]) returns 2.'\n    pass\n"
   },
@@ -163,6 +163,11 @@
       "input": "matrix=[[1,0,1,1],[1,1,1,1],[1,1,1,0]]",
       "output": "2",
       "explanation": "There are multiple 2 by 2 all-cleared squares, but no 3 by 3 all-cleared square."
+    },
+    {
+      "input": "matrix=[[]]",
+      "output": "0",
+      "explanation": "The grid has a row but no columns. It contains no square cells."
     }
   ],
   "pattern_tags": [
@@ -188,5 +193,5 @@
       "description": "May find a wide rectangle that is not a square."
     }
   ],
-  "description_md": "Each entry in the rectangular grid `matrix` is 1 for a cleared cell or 0 for a blocked cell. Find the largest square of cleared cells whose sides follow the rows and columns. Return its side length in cells. If the grid has no cleared cell, return 0."
+  "description_md": "In the rectangular grid `matrix`, a 1 means you can use the cell in a square. A 0 blocks the cell.\n\nFind the largest square of cleared cells whose sides follow the rows and columns. Return its side length in cells. If the grid has no cleared cell, return 0."
 }

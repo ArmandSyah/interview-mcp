@@ -180,7 +180,7 @@
     "What changes if some services are preassigned to a specific shift?",
     "How would the problem change with three shifts instead of two?"
   ],
-  "title": "Two-Shift Component Plan",
+  "title": "Maximize the Number of Services on the Primary Shift",
   "starter_code": {
     "python": "def max_primary_shift(n: int, conflicts: list[list[int]]) -> int:\n    'max_primary_shift(6, [[0, 1], [1, 2], [3, 4]]) returns 4.'\n    pass\n"
   },
@@ -188,7 +188,12 @@
     {
       "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
       "output": "4",
-      "explanation": "The path component can place 0 and 2 on primary, the pair contributes one primary service, and isolated service 5 can be primary."
+      "explanation": "Put services 0, 2, 3, and 5 on the primary shift. Services 1 and 4 must work the other shift for this assignment."
+    },
+    {
+      "input": "n=3, conflicts=[[1, 1]]",
+      "output": "-1",
+      "explanation": "Service 1 conflicts with itself. No assignment to the two shifts can separate it from itself."
     }
   ],
   "pattern_tags": [
@@ -210,5 +215,5 @@
       "description": "Branches on assignments without using the bipartite structure of each component."
     }
   ],
-  "description_md": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest possible number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently. If no assignment satisfies every conflict, return `-1`."
+  "description_md": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently.\n\nIf no assignment satisfies every conflict, return `-1`."
 }

@@ -88,7 +88,7 @@
     "What changes if `groups` can be any value up to a maximum instead of exact?",
     "How would you handle a much longer string if only the count modulo a prime were needed?"
   ],
-  "title": "Palindrome Label Splits",
+  "title": "Count Splits Into a Fixed Number of Palindromes",
   "starter_code": {
     "python": "def count_palindrome_splits(label: str, groups: int) -> int:\n    \"count_palindrome_splits('abba', 3) returns 1.\"\n    pass\n"
   },
@@ -102,6 +102,11 @@
       "input": "label=\"aaa\", groups=2",
       "output": "2",
       "explanation": "The valid cut positions are after the first character or after the second character."
+    },
+    {
+      "input": "label=\"aaaa\", groups=3",
+      "output": "3",
+      "explanation": "To make three pieces, one piece must contain two letters. It can come first, second, or last."
     }
   ],
   "pattern_tags": [
@@ -123,5 +128,5 @@
       "description": "It checks every possible cut pattern even when remaining length or cached suffix state can prune the search."
     }
   ],
-  "description_md": "Split the string `label` into exactly `groups` nonempty consecutive pieces, using every character once. Each piece must read the same forward and backward. Count two splits separately when they place a cut at different positions. Return the number of qualifying splits. Return 0 when none qualify, including when there are more groups than characters."
+  "description_md": "Cut `label` into exactly `groups` pieces. Keep all characters in their original order, with at least one character in each piece. Each piece must read the same forward and backward. Count two splits separately when they place a cut at different positions.\n\nReturn the number of qualifying splits. Return 0 when none qualify, including when there are more groups than characters."
 }

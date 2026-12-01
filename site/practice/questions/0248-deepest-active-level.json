@@ -1,6 +1,6 @@
 {
   "id": "0248-deepest-active-level",
-  "title": "Deepest Active Level",
+  "title": "Sum of Values on the Deepest Tree Level",
   "difficulty": "Easy",
   "topics": [
     "tree",
@@ -9,7 +9,7 @@
     "tree-frontier",
     "aggregation"
   ],
-  "description": "The list `level_order` gives the root first. Then each present parent supplies up to two child entries, left before right, in level order. A value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`.",
+  "description": "`level_order` lists the root first. Then each present parent supplies up to two child entries, left before right, in level order.\n\nA value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Each present node value is an integer between -1000000000 and 1000000000.",
@@ -21,6 +21,11 @@
       "input": "level_order=[1, 2, 3, None, 4, 5, None]",
       "output": "9",
       "explanation": "The deepest present nodes are 4 and 5."
+    },
+    {
+      "input": "level_order=[-1, -2, -3, null, -4]",
+      "output": "-4",
+      "explanation": "Only the node with value −4 reaches the deepest level. Its negative value is the sum."
     }
   ],
   "entrypoint": "deepest_active_level_sum",
@@ -55,28 +60,40 @@
         ]
       ],
       "expected": 9
+    },
+    {
+      "input": [
+        [
+          -1,
+          -2,
+          -3,
+          null,
+          -4
+        ]
+      ],
+      "expected": -4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = deepest_active_level_sum(std::vector<std::optional<long long>>{1, 2, 3, std::nullopt, 4, 5, std::nullopt});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = deepest_active_level_sum(std::vector<std::optional<long long>>{1, 2, 3, std::nullopt, 4, 5, std::nullopt});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = deepest_active_level_sum(std::vector<std::optional<long long>>{-1, -2, -3, std::nullopt, -4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := deepest_active_level_sum([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := deepest_active_level_sum([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := deepest_active_level_sum([]*int{func() *int { v := -1; return &v }(), func() *int { v := -2; return &v }(), func() *int { v := -3; return &v }(), nil, func() *int { v := -4; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.deepest_active_level_sum(new Long[]{1L, 2L, 3L, null, 4L, 5L, null}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.deepest_active_level_sum(new Long[]{1L, 2L, 3L, null, 4L, 5L, null}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.deepest_active_level_sum(new Long[]{-1L, -2L, -3L, null, -4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.deepest_active_level_sum(new long?[]{1L, 2L, 3L, null, 4L, 5L, null}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.deepest_active_level_sum(new long?[]{1L, 2L, 3L, null, 4L, 5L, null}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.deepest_active_level_sum(new long?[]{-1L, -2L, -3L, null, -4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = deepest_active_level_sum(vec![Some(1), Some(2), Some(3), None, Some(4), Some(5), None]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = deepest_active_level_sum(vec![Some(1), Some(2), Some(3), None, Some(4), Some(5), None]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = deepest_active_level_sum(vec![Some(-1), Some(-2), Some(-3), None, Some(-4)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

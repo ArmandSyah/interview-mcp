@@ -113,7 +113,7 @@
     "How would you count the number of cancellations without storing all survivors?",
     "How would you adapt this to string tokens with explicit plus and minus suffixes?"
   ],
-  "title": "Signal Cancellation Stack",
+  "title": "Cancel Adjacent Opposite Signals",
   "starter_code": {
     "python": "def reduce_signal_cancellations(signals: list[int]) -> list[int]:\n    'reduce_signal_cancellations([1, 2, -2, -1]) returns [].'\n    pass\n"
   },
@@ -127,6 +127,11 @@
       "input": "signals=[1,-2,2]",
       "output": "[1]",
       "explanation": "The last two signals, -2 and 2, cancel. Only 1 survives."
+    },
+    {
+      "input": "signals=[1, -1, -1, 1]",
+      "output": "[]",
+      "explanation": "The first 1 cancels the next −1. The remaining −1 and 1 also cancel."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Loses adjacency and order, which are essential to the rule."
     }
   ],
-  "description_md": "The list `signals` contains nonzero signed IDs in arrival order. Two neighboring IDs cancel if one is the negative of the other. Remove both IDs when they cancel. Their former neighbors can then cancel too.\n\nReturn the surviving IDs in their original order after all cancellations. If no IDs survive, return `[]`."
+  "description_md": "`signals` contains nonzero signed IDs in arrival order.\n\nTwo neighboring IDs cancel if one is the negative of the other. Remove both IDs when they cancel. Their former neighbors can then cancel too.\n\nReturn the surviving IDs in their original order after all cancellations. If no IDs survive, return `[]`."
 }

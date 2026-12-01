@@ -172,7 +172,7 @@
     "How would closed intervals [start, end] change the endpoint comparison?",
     "How would you maintain the lane count as windows are inserted online?"
   ],
-  "title": "Deployment Lane Count",
+  "title": "Minimum Lanes for Deployment Windows",
   "starter_code": {
     "python": "def minimum_deployment_lanes(windows: list[list[int]]) -> int:\n    'minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.'\n    pass\n"
   },
@@ -181,6 +181,11 @@
       "input": "windows=[[1,4],[2,5],[6,8]]",
       "output": "2",
       "explanation": "The first two windows overlap, while the third can reuse a lane."
+    },
+    {
+      "input": "windows=[[1, 3], [3, 5], [5, 7]]",
+      "output": "1",
+      "explanation": "Each deployment ends when the next begins. One lane serves all three."
     }
   ],
   "pattern_tags": [
@@ -206,5 +211,5 @@
       "description": "Merged clusters lose how many lanes are needed inside each cluster."
     }
   ],
-  "description_md": "Each entry `[start, end]` in `windows` reserves one deployment lane from `start` until `end`. Two windows can share a lane when one ends at or before the other's start. Windows can appear in any order. Return the fewest lanes that can serve every window at its given times. If there are no windows, return 0."
+  "description_md": "A deployment needs one lane for the entire time from `start` until `end`. Its entry in `windows` is `[start, end]`. Two windows can share a lane when one ends at or before the other's start. Windows can appear in any order.\n\nReturn the fewest lanes that can serve every window at its given times. If there are no windows, return 0."
 }

@@ -123,11 +123,11 @@
     "two-pointers"
   ],
   "follow_up_questions": [
-    "How would the approach change if the original order had to be preserved?",
+    "What if the items you keep must occupy consecutive positions in the original list?",
     "How would you handle many queries with different limits over the same score list?",
     "How would you also output one set of kept item indices?"
   ],
-  "title": "Score Band Pruning",
+  "title": "Fewest Removals to Limit the Score Range",
   "starter_code": {
     "python": "def min_score_band_removals(scores: list[int], limit: int) -> int:\n    'min_score_band_removals([8, 1, 5, 3, 6], 3) returns 2.'\n    pass\n"
   },
@@ -136,6 +136,11 @@
       "input": "scores=[8, 1, 5, 3, 6], limit=3",
       "output": "2",
       "explanation": "After sorting, scores 3, 5, and 6 fit within a band of width 3. Keeping 3 items is best, so 2 removals are needed."
+    },
+    {
+      "input": "scores=[10, 1, 2, 2, 3, 20], limit=2",
+      "output": "2",
+      "explanation": "Keep 1, 2, 2, and 3. Their range is 2 after removing 10 and 20."
     }
   ],
   "pattern_tags": [
@@ -162,5 +167,5 @@
       "description": "Local choices can discard values that belong to a larger feasible band."
     }
   ],
-  "description_md": "The list `scores` gives one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`."
+  "description_md": "`scores` lists one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`."
 }

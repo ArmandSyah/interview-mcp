@@ -1,3 +1,4 @@
+import { coachingStep } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
@@ -6,11 +7,12 @@ import {
   remember,
   loadSession,
   saveSession,
-  libraryProgress,
+  catalogProgress,
   durable,
   displayText,
   escapeHTML as esc,
-} from "./state.mjs";
+} from "./state.mjs?catalog=2";
+import { attachSyntaxColors } from "./syntax-editor.mjs";
 import { runSamples, runnerCapability } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
@@ -19,6 +21,7 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
+let detachSyntax;
 let catalog = [],
   active,
   language,
@@ -37,7 +40,7 @@ const focusTitle = () =>
 
 function libraryView() {
   const topics = [...new Set(catalog.flatMap((p) => p.topics))].sort();
-  const progress = new Map(catalog.map(p => [p.id, libraryProgress(p)]));
+  const progress = catalogProgress(catalog);
   const passed = [...progress.values()].filter(p => p.status === "Examples passed").length;
   const last = lastSession().split("/");
   main.innerHTML = `<div class="library"><div class="library-head">
@@ -65,11 +68,11 @@ function libraryView() {
       rows.length + (rows.length === 1 ? " question" : " questions");
     main.querySelector("#clear").hidden = !Object.values(filters).some(Boolean);
     main.querySelector("#matches").innerHTML = rows.length
-      ? `<table class="catalog"><thead><tr><th>Question</th><th>Difficulty</th><th>Practice status</th></tr></thead><tbody>${rows
+      ? `<table class="catalog" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Practice status</th></tr></thead><tbody role="rowgroup">${rows
           .map((p) => {
             const {status, language} = progress.get(p.id);
             const lang = last[0] === p.id && Object.hasOwn(languages, last[1]) ? last[1] : language;
-            return `<tr><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a><span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
+            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a><span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
           })
           .join("")}</tbody></table>`
       : '<p class="empty">No questions match these filters.</p>';
@@ -122,15 +125,18 @@ function practiceView() {
   )
     .map(([id, [label]]) => option(id, label, language))
     .join("")}</select></label></div>
-  <label class="sr" for="editor">Solution code</label><textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+  <label class="sr" for="editor">Solution code</label><div class="code-surface"><textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><pre class="syntax-layer" aria-hidden="true"></pre></div>
   <div class="editor-foot"><span id="storage" class="storage"></span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button></div></div></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
   const editor = main.querySelector("#editor");
   editor.value = draft.code;
+  detachSyntax = attachSyntaxColors(editor, language);
   main.querySelector("#storage").textContent = currentStorageMessage();
   editor.oninput = () => {
+    if (draft.code === editor.value) return;
     draft.code = editor.value;
+    draft.revision = crypto.randomUUID();
     if (draft.report) draft.stale = true;
     runError = "";
     persist();
@@ -172,6 +178,37 @@ function practiceView() {
   feedback();
 }
 
+function openPrediction(step) {
+  if (step.kind === "offer") {
+    draft.prediction = { runId: draft.run.id, index: step.index, promptId: step.promptId, text: "", answered: false };
+    persist();
+  }
+  tab = "coach";
+  feedback();
+  (main.querySelector("#prediction") ?? main.querySelector("#coach-tab")).focus();
+}
+
+function predictionPanel(step) {
+  if (step.kind === "passed") return `<p>${esc(step.question)}</p>`;
+  if (step.kind === "run") {
+    const message = step.reason === "missing"
+      ? "Before coding, walk through the first example. Which inputs affect the return value?"
+      : "Run the current draft to discuss its result.";
+    return `<p>${message}</p><button class="btn" id="coach-run">Run current draft</button>`;
+  }
+  const row = step.row;
+  const outcome = row.error
+    ? `Error <code>${esc(row.error)}</code>`
+    : `Expected <code>${esc(row.expectedText ?? print(row.expected))}</code>. Your code returned <code>${esc(row.actualText ?? print(row.actual))}</code>.`;
+  const evidence = `<p><strong>Example ${step.index + 1}</strong></p><p>Input <code>${esc(row.inputText ?? print(row.input))}</code></p><p>${outcome}</p>`;
+  if (step.kind === "offer") return evidence + '<button class="btn" id="discuss">Discuss failed example</button>';
+  if (step.kind === "review") return evidence + `<p>${esc(step.question)}</p>
+    <p><strong>Your prediction</strong></p><p class="prediction-text">${esc(draft.prediction.text)}</p><p>${esc(step.followup)}</p>
+    <button class="btn" id="coach-run">Run current draft</button>`;
+  return evidence + `<form id="prediction-form"><label for="prediction">${esc(step.question)}</label>
+    <textarea id="prediction" rows="2" required></textarea><button class="btn" type="submit">Save prediction</button></form>`;
+}
+
 function feedback() {
   const area = main.querySelector("#feedback");
   if (!area) return;
@@ -186,18 +223,8 @@ function feedback() {
     ? "Cancel run"
     : runLabel;
   if (tab === "coach") {
-    const first = draft.report?.find((item) => !item.passed);
-    const diagnosis =
-      first && !draft.stale
-        ? first.error
-          ? "The example stopped before it returned a value. Which operation runs first on this input?"
-          : `The example expected <code>${esc(first.expectedText ?? print(first.expected))}</code> and returned <code>${esc(first.actualText ?? print(first.actual))}</code>. Which intermediate value would you check first?`
-        : "";
-    const question =
-      draft.report?.length && !draft.stale && !first
-        ? active.followups[0]
-        : "Before coding, walk through the first example. Which inputs affect the return value?";
-    area.innerHTML = `<p>${diagnosis || esc(question)}</p>
+    const step = coachingStep(active, language, draft);
+    area.innerHTML = `${predictionPanel(step)}
       ${
         draft.hints
           ? `<ol class="coach-list">${active.hints
@@ -207,6 +234,28 @@ function feedback() {
           : ""
       }
       ${draft.hints < active.hints.length ? `<button class="btn" id="hint">Show hint ${draft.hints + 1} of ${active.hints.length}</button>` : "<small>All authored hints are visible.</small>"}`;
+    area.querySelector("#discuss")?.addEventListener("click", () => openPrediction(step));
+    const rerun = area.querySelector("#coach-run");
+    if (rerun) {
+      rerun.disabled = Boolean(request);
+      rerun.onclick = startRun;
+    }
+    const prediction = area.querySelector("#prediction");
+    if (prediction) {
+      prediction.value = draft.prediction.text;
+      prediction.oninput = () => {
+        draft.prediction.text = prediction.value;
+        persist();
+      };
+      area.querySelector("#prediction-form").onsubmit = event => {
+        event.preventDefault();
+        if (!prediction.value.trim()) return prediction.focus();
+        draft.prediction.answered = true;
+        persist();
+        feedback();
+        area.querySelector("#coach-run")?.focus();
+      };
+    }
     area.querySelector("#hint")?.addEventListener("click", () => {
       draft.hints++;
       persist();
@@ -249,12 +298,17 @@ function feedback() {
     area.innerHTML = `<p>${instruction}</p><small>${mode.requiresConsent ? "You will choose whether to send this solution to the external compiler." : "This language runs on your device."}</small>`;
     return;
   }
+  if (draft.report.length !== active.cases.length) {
+    area.innerHTML = '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
+    return;
+  }
+  const step = coachingStep(active, language, draft);
   const pass = draft.report.filter((x) => x.passed).length;
   const result = draft.report.length === 1
     ? (pass ? "Example passed" : "Example failed")
     : `${pass} of ${draft.report.length} examples passed`;
   area.innerHTML = `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
-  ${draft.stale ? '<p class="notice">These results belong to an earlier draft. Run the examples again.</p>' : ""}
+  ${step.kind === "run" ? `<p class="notice">${draft.stale ? "These results belong to an earlier draft. Run the examples again." : "Run the current draft to discuss this saved result."}</p>` : ""}
   ${draft.report
     .map(
       (
@@ -264,11 +318,9 @@ function feedback() {
   <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre></details>`,
     )
     .join("")}
-  ${!draft.stale && pass !== draft.report.length ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
+  ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
   area.querySelector("#discuss")?.addEventListener("click", () => {
-    tab = "coach";
-    feedback();
-    main.querySelector("#coach-tab").focus();
+    openPrediction(step);
   });
 }
 
@@ -297,6 +349,7 @@ async function startRun() {
 async function execute(allowRemote) {
   const controller = new AbortController();
   const code = draft.code;
+  const run = { id: crypto.randomUUID(), questionId: active.id, language, attemptId: draft.attemptId, revision: draft.revision };
   request = controller;
   tab = "results";
   runError = "";
@@ -315,7 +368,8 @@ async function execute(allowRemote) {
         "The runner returned an incomplete report. Run the examples again.",
       );
     draft.report = result;
-    draft.stale = draft.code !== code;
+    draft.run = run;
+    draft.stale = draft.revision !== run.revision;
     persist();
   } catch (e) {
     if (request === controller)
@@ -334,6 +388,8 @@ const briefs = new Map();
 let navigation = 0;
 async function navigate() {
   const version = ++navigation;
+  detachSyntax?.();
+  detachSyntax = undefined;
   stopCoach();
   request?.abort();
   request = null;

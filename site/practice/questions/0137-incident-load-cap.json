@@ -1,6 +1,6 @@
 {
   "id": "0137-incident-load-cap",
-  "title": "Incident Load Cap",
+  "title": "Smallest Load Cap Within a Deferral Budget",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "monotonic-feasibility",
     "answer-search"
   ],
-  "description": "The list `loads` gives the number of units in each incident. A nonnegative integer cap applies separately to each incident. For a load above the cap, defer the difference. A load at or below the cap defers zero units. Return the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0.",
+  "description": "`loads` lists the number of units in each incident. A nonnegative integer cap applies separately to each incident.\n\nFor a load above the cap, defer the difference. A load at or below the cap defers zero units.\n\nReturn the smallest cap that defers at most `defer_budget` units in total. If there are no loads, return 0.",
   "constraints": [
     "0 <= len(loads) <= 100000",
     "0 <= loads[i] <= 1000000000",
@@ -20,6 +20,11 @@
       "input": "loads=[10, 20, 30], defer_budget=15",
       "output": "18",
       "explanation": "With cap 18, the deferred total is 0 + 2 + 12 = 14. Cap 17 would defer 16 units, which is too high."
+    },
+    {
+      "input": "loads=[5, 5, 5], defer_budget=15",
+      "output": "0",
+      "explanation": "The total load is 15. The budget can defer all of it, so a cap of zero works."
     }
   ],
   "entrypoint": "minimum_incident_load_cap",
@@ -58,28 +63,39 @@
         15
       ],
       "expected": 18
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ],
+        15
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_incident_load_cap(std::vector<long long>{10, 20, 30}, 15);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_incident_load_cap(std::vector<long long>{10, 20, 30}, 15);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_incident_load_cap(std::vector<long long>{5, 5, 5}, 15);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_incident_load_cap([]int{10, 20, 30}, 15)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_incident_load_cap([]int{10, 20, 30}, 15)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_incident_load_cap([]int{5, 5, 5}, 15)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_incident_load_cap(new long[]{5L, 5L, 5L}, 15L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_incident_load_cap(new long[]{5L, 5L, 5L}, 15L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_incident_load_cap(vec![10, 20, 30], 15); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_incident_load_cap(vec![10, 20, 30], 15); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_incident_load_cap(vec![5, 5, 5], 15); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

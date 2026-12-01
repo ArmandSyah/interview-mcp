@@ -1,6 +1,6 @@
 {
   "id": "0026-ledger-balance-windows",
-  "title": "Ledger Balance Windows",
+  "title": "Count Consecutive Changes With a Target Sum",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "frequency-map",
     "subarray-count"
   ],
-  "description": "The entries in `deltas` give balance changes in time order. Return the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0.",
+  "description": "Read `deltas` from left to right. Each value is a change in the balance.\n\nReturn the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0.",
   "constraints": [
     "0 <= len(deltas) <= 200000",
     "-1000000000 <= deltas[i] <= 1000000000",
@@ -21,6 +21,16 @@
       "input": "deltas=[7, -4, 3, 0], target=3",
       "output": "3",
       "explanation": "The matching runs are [7, -4], [3], and [3, 0]."
+    },
+    {
+      "input": "deltas=[0, 0, 0], target=0",
+      "output": "6",
+      "explanation": "All six nonempty spans sum to zero: three of length one, two of length two, and one of length three."
+    },
+    {
+      "input": "deltas=[-1, 1, -1, 1], target=0",
+      "output": "4",
+      "explanation": "Two neighboring pairs sum to zero starting at −1, and one starts at 1. The full four-entry span also sums to zero."
     }
   ],
   "entrypoint": "count_balance_windows",
@@ -57,28 +67,51 @@
         3
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          -1,
+          1,
+          -1,
+          1
+        ],
+        0
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balance_windows(std::vector<long long>{7, -4, 3, 0}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balance_windows(std::vector<long long>{7, -4, 3, 0}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_balance_windows(std::vector<long long>{0, 0, 0}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_balance_windows(std::vector<long long>{-1, 1, -1, 1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_balance_windows([]int{7, -4, 3, 0}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_balance_windows([]int{7, -4, 3, 0}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_balance_windows([]int{0, 0, 0}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_balance_windows([]int{-1, 1, -1, 1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balance_windows(new long[]{7L, -4L, 3L, 0L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balance_windows(new long[]{7L, -4L, 3L, 0L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_balance_windows(new long[]{0L, 0L, 0L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_balance_windows(new long[]{-1L, 1L, -1L, 1L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balance_windows(new long[]{7L, -4L, 3L, 0L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balance_windows(new long[]{7L, -4L, 3L, 0L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_balance_windows(new long[]{0L, 0L, 0L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_balance_windows(new long[]{-1L, 1L, -1L, 1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_balance_windows(vec![7, -4, 3, 0], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_balance_windows(vec![7, -4, 3, 0], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_balance_windows(vec![0, 0, 0], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_balance_windows(vec![-1, 1, -1, 1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

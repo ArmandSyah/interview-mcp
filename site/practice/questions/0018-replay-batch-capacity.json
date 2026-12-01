@@ -1,6 +1,6 @@
 {
   "id": "0018-replay-batch-capacity",
-  "title": "Replay Batch Capacity",
+  "title": "Minimum Capacity for Replay Batches",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "binary-search-on-answer",
     "greedy-feasibility"
   ],
-  "description": "The list `events` gives event durations in replay order. Split all events into at most `sessions` nonempty batches of consecutive events. Each event belongs to exactly one batch. The capacity must be at least the sum of the durations in every batch. Return the smallest capacity that suffices. If there are no events, return 0.",
+  "description": "Divide the event durations in `events` into at most `sessions` nonempty batches. Keep events in replay order. Each event must belong to exactly one batch.\n\nA batch needs capacity equal to the sum of its durations. Return the smallest capacity that is enough for every batch. If there are no events, return 0.",
   "constraints": [
     "0 <= len(events) <= 100000",
     "1 <= sessions <= 100000",
@@ -20,6 +20,11 @@
       "input": "events=[6, 3, 8, 2, 4], sessions=2",
       "output": "14",
       "explanation": "Split after the second event. The batches total 9 and 14. Every other split gives a larger maximum."
+    },
+    {
+      "input": "events=[1, 2, 3], sessions=5",
+      "output": "3",
+      "explanation": "Each item can have its own batch. The item of size 3 still needs a capacity of at least 3."
     }
   ],
   "entrypoint": "minimum_replay_capacity",
@@ -57,28 +62,39 @@
         2
       ],
       "expected": 14
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        5
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_replay_capacity(std::vector<long long>{6, 3, 8, 2, 4}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_replay_capacity(std::vector<long long>{6, 3, 8, 2, 4}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_replay_capacity(std::vector<long long>{1, 2, 3}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_replay_capacity([]int{6, 3, 8, 2, 4}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_replay_capacity([]int{6, 3, 8, 2, 4}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_replay_capacity([]int{1, 2, 3}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_replay_capacity(new long[]{6L, 3L, 8L, 2L, 4L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_replay_capacity(new long[]{6L, 3L, 8L, 2L, 4L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_replay_capacity(new long[]{1L, 2L, 3L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_replay_capacity(new long[]{6L, 3L, 8L, 2L, 4L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_replay_capacity(new long[]{6L, 3L, 8L, 2L, 4L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_replay_capacity(new long[]{1L, 2L, 3L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_replay_capacity(vec![6, 3, 8, 2, 4], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_replay_capacity(vec![6, 3, 8, 2, 4], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_replay_capacity(vec![1, 2, 3], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

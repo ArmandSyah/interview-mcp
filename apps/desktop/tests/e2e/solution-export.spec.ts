@@ -116,13 +116,13 @@ for (const kind of ['solution', 'design', 'backup'] as const) {
         await connectAccount(page, server.url, 'fixture-alice');
         await page.getByRole('button', { name: /Account fixture/ }).click();
       } else {
-        await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+        await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       }
       await pasteAccountDraft(page, '# Replacement export\n');
       if (kind === 'design') {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await page

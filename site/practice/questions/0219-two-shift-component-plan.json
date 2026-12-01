@@ -1,6 +1,6 @@
 {
   "id": "0219-two-shift-component-plan",
-  "title": "Two-Shift Component Plan",
+  "title": "Maximize the Number of Services on the Primary Shift",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,7 +10,7 @@
     "bipartite-coloring",
     "component-aggregation"
   ],
-  "description": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest possible number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently. If no assignment satisfies every conflict, return `-1`.",
+  "description": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently.\n\nIf no assignment satisfies every conflict, return `-1`.",
   "constraints": [
     "1 <= n <= 100000",
     "0 <= len(conflicts) <= 200000",
@@ -21,7 +21,12 @@
     {
       "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
       "output": "4",
-      "explanation": "The path component can place 0 and 2 on primary, the pair contributes one primary service, and isolated service 5 can be primary."
+      "explanation": "Put services 0, 2, 3, and 5 on the primary shift. Services 1 and 4 must work the other shift for this assignment."
+    },
+    {
+      "input": "n=3, conflicts=[[1, 1]]",
+      "output": "-1",
+      "explanation": "Service 1 conflicts with itself. No assignment to the two shifts can separate it from itself."
     }
   ],
   "entrypoint": "max_primary_shift",
@@ -66,28 +71,40 @@
         ]
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_primary_shift(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_primary_shift(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_primary_shift(3, std::vector<std::vector<long long>>{std::vector<long long>{1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_primary_shift(6, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_primary_shift(6, [][]int{[]int{0, 1}, []int{1, 2}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_primary_shift(3, [][]int{[]int{1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_primary_shift(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_primary_shift(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_primary_shift(3L, new long[][]{new long[]{1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_primary_shift(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_primary_shift(6L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_primary_shift(3L, new long[][]{new long[]{1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_primary_shift(6, vec![vec![0, 1], vec![1, 2], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_primary_shift(6, vec![vec![0, 1], vec![1, 2], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_primary_shift(3, vec![vec![1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

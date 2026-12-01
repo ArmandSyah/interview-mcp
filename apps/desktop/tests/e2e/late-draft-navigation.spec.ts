@@ -18,12 +18,12 @@ for (const mode of ['coding', 'design'] as const) {
         page.on('pageerror', (error) => errors.push(error.message));
         await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
         if (mode === 'coding') {
-          await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+          await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
           await pasteAccountDraft(page, '# Previous code\n');
         } else {
           await page.getByRole('button', { name: 'System design', exact: true }).click();
           await page
-            .getByRole('button', { name: /Link Alias Service/ })
+            .getByRole('button', { name: /Design a URL Shortener/ })
             .first()
             .click();
           await page
@@ -44,7 +44,7 @@ for (const mode of ['coding', 'design'] as const) {
                   ? 'System design'
                   : 'Coding'
                 : mode === 'coding'
-                  ? /Training Mix Segment/
+                  ? /Longest Lesson Run With a Limit per Category/
                   : 'New attempt',
             exact: transition === 'mode' || mode === 'design',
           })
@@ -134,7 +134,9 @@ for (const mode of ['coding', 'design'] as const) {
         app = await launch(data);
         page = await app.firstWindow();
         page.on('pageerror', (error) => errors.push(error.message));
-        await expect(page.getByText(/MCP connected · 5 (problems|design briefs)/)).toBeVisible({
+        await expect(
+          page.getByText(/MCP connected · 5 (problems|system design questions)/),
+        ).toBeVisible({
           timeout: 20_000,
         });
         const after = await page.evaluate(() => window.interview.snapshot());
@@ -146,7 +148,7 @@ for (const mode of ['coding', 'design'] as const) {
             })
             .click();
         if (mode === 'coding') {
-          await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+          await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
           await expect(page.locator('.view-lines')).toContainText('# Late navigation code');
         } else {
           if (transition === 'attempt') {

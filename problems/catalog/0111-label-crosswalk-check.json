@@ -131,7 +131,7 @@
     "How would the solution change if labels arrived as a stream?",
     "What extra information would you store to explain all conflicts after one scan?"
   ],
-  "title": "Label Crosswalk Check",
+  "title": "Do the Label Lists Form a One-to-One Mapping?",
   "starter_code": {
     "python": "def is_label_crosswalk(source_labels: list[str], target_labels: list[str]) -> bool:\n    \"is_label_crosswalk(['user', 'order', 'user'], ['account', 'invoice', 'account']) returns True.\"\n    pass\n"
   },
@@ -145,6 +145,11 @@
       "input": "source_labels = [\"user\", \"order\", \"user\"], target_labels = [\"account\", \"invoice\", \"invoice\"]",
       "output": "false",
       "explanation": "`user` pairs with both `account` and `invoice`, so it lacks a single target."
+    },
+    {
+      "input": "source_labels=[\"a\", \"b\"], target_labels=[\"x\", \"x\"]",
+      "output": "false",
+      "explanation": "Both a and b would map to x. A one-to-one mapping cannot assign the same output to two different labels."
     }
   ],
   "pattern_tags": [
@@ -170,5 +175,5 @@
       "description": "Catches source conflicts but allows target reuse by different source labels."
     }
   ],
-  "description_md": "Pair the label at each position in `source_labels` with the label at the same position in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once. Return `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping."
+  "description_md": "Read the two label lists together. An entry in `source_labels` pairs with the entry at the same index in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once.\n\nReturn `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping."
 }

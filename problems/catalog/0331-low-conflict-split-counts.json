@@ -138,9 +138,9 @@
   "follow_up_questions": [
     "How would the method change if each shared label had a positive weight?",
     "Can the valid split positions themselves be returned without changing the asymptotic cost?",
-    "How would online label updates alter the data-structure choice?"
+    "How would you update the count after one label changes?"
   ],
-  "title": "Low-Conflict Split Counts",
+  "title": "Count Cuts with at Most a Given Number of Shared Labels",
   "starter_code": {
     "python": "def count_low_conflict_splits(labels: list[int], max_shared: int) -> int:\n    'count_low_conflict_splits([1, 2, 1, 3, 2], 1) returns 3.'\n    pass\n"
   },
@@ -149,6 +149,11 @@
       "input": "labels=[1,2,1,3,2], max_shared=1",
       "output": "3",
       "explanation": "The shared-label counts at cuts 1 through 4 are 1, 2, 1, and 1."
+    },
+    {
+      "input": "labels=[7, 7], max_shared=0",
+      "output": "0",
+      "explanation": "The only cut puts a 7 on each side. One shared label exceeds the limit of zero."
     }
   ],
   "pattern_tags": [
@@ -170,5 +175,5 @@
       "description": "Repeatedly reconstructs or intersects label sets despite each label affecting a contiguous cut range."
     }
   ],
-  "description_md": "Each cut divides `labels` into a nonempty prefix and a nonempty suffix. A label is shared if it occurs at least once on both sides of that cut. Count each distinct shared label once for that cut, regardless of repeated occurrences. Return the number of cuts with at most `max_shared` shared labels. With a limit of zero, only cuts with no shared labels qualify."
+  "description_md": "Choose a cut between two entries in `labels`. At least one label must remain on each side. A label is shared if it occurs at least once on both sides of that cut. Count each distinct shared label once for that cut, regardless of repeated occurrences.\n\nReturn the number of cuts with at most `max_shared` shared labels. With a limit of zero, only cuts with no shared labels qualify."
 }

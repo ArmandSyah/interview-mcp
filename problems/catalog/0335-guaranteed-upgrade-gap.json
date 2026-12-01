@@ -176,7 +176,7 @@
     "What changes if each request has a minimum acceptable gap of its own?",
     "Can repeated feasibility scans be reduced when values come from a small bounded domain?"
   ],
-  "title": "Guaranteed Upgrade Gap",
+  "title": "Maximize the Smallest Gap Between Paired Levels",
   "starter_code": {
     "python": "def maximum_guaranteed_upgrade_gap(requirements: list[int], capacities: list[int], pair_count: int) -> int:\n    'maximum_guaranteed_upgrade_gap([2, 5, 6], [7, 8, 10], 3) returns 3.'\n    pass\n"
   },
@@ -184,7 +184,12 @@
     {
       "input": "requirements=[2,5,6], capacities=[7,8,10], pair_count=3",
       "output": "3",
-      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4, so the guaranteed gap is 3."
+      "explanation": "Pair 2 with 7, 5 with 8, and 6 with 10. The gaps are 5, 3, and 4. The smallest gap is 3."
+    },
+    {
+      "input": "requirements=[5], capacities=[4], pair_count=1",
+      "output": "-1",
+      "explanation": "The available upper level is 4, below the lower level of 5. No valid pair is possible."
     }
   ],
   "pattern_tags": [
@@ -206,5 +211,5 @@
       "description": "Explores matchings directly instead of searching the monotonic guaranteed-gap threshold."
     }
   ],
-  "description_md": "Each entry in `requirements` gives a requested level, and each entry in `capacities` gives an available level. Pair a request with a capacity at least as large as that request. Each entry can appear in at most one pair, including entries with equal values. A pair's gap equals its capacity minus its requirement. Choose exactly `pair_count` pairs and return the largest achievable minimum gap. If too few valid pairs exist, return `-1`."
+  "description_md": "Match requested levels from `requirements` with available levels from `capacities`. Each entry gives one level. Pair a request with a capacity at least as large as that request.\n\nEach entry can appear in at most one pair, including entries with equal values. A pair's gap equals its capacity minus its requirement.\n\nChoose exactly `pair_count` pairs and return the largest achievable minimum gap. If too few valid pairs exist, return `-1`."
 }

@@ -113,7 +113,7 @@
     "What changes if the input stream is too large to sort in memory?",
     "How would you produce the actual pairs with deterministic ordering?"
   ],
-  "title": "Replay Double Pairs",
+  "title": "Can Every Value Pair with Its Double?",
   "starter_code": {
     "python": "def can_cleanup_double_pairs(codes: list[int]) -> bool:\n    'can_cleanup_double_pairs([0, -6, 5, -3, 10, 0]) returns True.'\n    pass\n"
   },
@@ -122,6 +122,11 @@
       "input": "codes=[0, -6, 5, -3, 10, 0]",
       "output": "True",
       "explanation": "Pair -3 with -6, 5 with 10, and the two zeros with each other."
+    },
+    {
+      "input": "codes=[0, 0, 0]",
+      "output": "false",
+      "explanation": "A zero must pair with another zero. Three zeros leave one value without a partner."
     }
   ],
   "pattern_tags": [
@@ -143,5 +148,5 @@
       "description": "Scans the remaining list for each doubled partner and becomes too slow on large inputs."
     }
   ],
-  "description_md": "Each entry in `codes` represents one batch record. A pair uses two different records with values `x` and `2*x`. A zero must pair with another zero. Negative values follow the same doubling rule.\n\nReturn `True` if every record can belong to exactly one such pair. Otherwise, return `False`. An odd number of records cannot form complete pairs. An empty list gives `True`."
+  "description_md": "Treat every position in `codes` as a separate batch record, even if two positions have the same value. A pair uses two different records with values `x` and `2*x`.\n\nA zero must pair with another zero. Negative values follow the same doubling rule.\n\nReturn `True` if every record can belong to exactly one such pair. Otherwise, return `False`.\n\nAn odd number of records cannot form complete pairs. An empty list gives `True`."
 }

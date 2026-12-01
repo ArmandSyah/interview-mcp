@@ -1,6 +1,6 @@
 {
   "id": "0187-credit-coverage-patches",
-  "title": "Credit Coverage Patches",
+  "title": "Fewest Extra Credits to Cover Every Amount",
   "difficulty": "Hard",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "coverage-frontier",
     "patching"
   ],
-  "description": "The list `credits` gives the values of available credits. You may add new credits with positive integer values. For every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit. Return the fewest added credits required, or 0 when `target` is zero.",
+  "description": "`credits` lists the values of available credits. You may add new credits with positive integer values.\n\nFor every amount from 1 through `target`, some subset of credits must sum to that amount. Use each credit at most once per amount. Different amounts can use the same credit.\n\nReturn the fewest added credits required, or 0 when `target` is zero.",
   "constraints": [
     "0 <= len(credits) <= 100000",
     "1 <= credits[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "credits=[3, 1, 7], target=12",
       "output": "1",
       "explanation": "Add a credit worth 2. The credits 1, 2, and 3 can make every amount through 6. With 7, they also cover 7 through 13."
+    },
+    {
+      "input": "credits=[], target=7",
+      "output": "3",
+      "explanation": "Add credits of 1, 2, and 4. Their subsets cover each amount from 1 through 7."
     }
   ],
   "entrypoint": "min_credit_patches",
@@ -59,33 +64,40 @@
         12
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [],
+        7
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_credit_patches(std::vector<long long>{3, 1, 7}, 12);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_credit_patches(std::vector<long long>{3, 1, 7}, 12);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_credit_patches(std::vector<long long>{}, 7);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_credit_patches([]int{3, 1, 7}, 12)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_credit_patches([]int{3, 1, 7}, 12)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_credit_patches([]int{}, 7)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_credit_patches(new long[]{3L, 1L, 7L}, 12L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_credit_patches(new long[]{3L, 1L, 7L}, 12L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_credit_patches(new long[]{}, 7L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_credit_patches(new long[]{3L, 1L, 7L}, 12L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_credit_patches(new long[]{3L, 1L, 7L}, 12L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_credit_patches(new long[]{}, 7L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_credit_patches(vec![3, 1, 7], 12); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_credit_patches(vec![3, 1, 7], 12); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_credit_patches(vec![], 7); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "Track the smallest positive amount that is not yet representable.",
-    "A credit that is no larger than that missing amount can extend the covered prefix.",
+    "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
     "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
   ],
   "followups": [

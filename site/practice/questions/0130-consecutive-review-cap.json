@@ -1,6 +1,6 @@
 {
   "id": "0130-consecutive-review-cap",
-  "title": "Consecutive Review Cap",
+  "title": "Maximum Score With a Limit on Consecutive Days",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "consecutive-limit",
     "choose-or-skip"
   ],
-  "description": "Each entry in `scores` gives the score for one day, in time order. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run. Return the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty.",
+  "description": "Read `scores` in time order, one score per day. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run.\n\nReturn the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty.",
   "constraints": [
     "0 <= len(scores) <= 100000",
     "1 <= max_consecutive <= 20",
@@ -21,6 +21,11 @@
       "input": "scores=[4,5,6], max_consecutive=2",
       "output": "11",
       "explanation": "Choose the last two days for 5 + 6 = 11. Choosing all three would exceed the limit."
+    },
+    {
+      "input": "scores=[-5, -1], max_consecutive=2",
+      "output": "0",
+      "explanation": "Both days have negative scores. Choosing no days gives a total of zero."
     }
   ],
   "entrypoint": "max_review_score",
@@ -56,28 +61,38 @@
         2
       ],
       "expected": 11
+    },
+    {
+      "input": [
+        [
+          -5,
+          -1
+        ],
+        2
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_review_score(std::vector<long long>{4, 5, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_review_score(std::vector<long long>{4, 5, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_review_score(std::vector<long long>{-5, -1}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_review_score([]int{4, 5, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_review_score([]int{4, 5, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_review_score([]int{-5, -1}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_review_score(new long[]{4L, 5L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_review_score(new long[]{4L, 5L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_review_score(new long[]{-5L, -1L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_review_score(new long[]{4L, 5L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_review_score(new long[]{4L, 5L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_review_score(new long[]{-5L, -1L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_review_score(vec![4, 5, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_review_score(vec![4, 5, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_review_score(vec![-5, -1], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

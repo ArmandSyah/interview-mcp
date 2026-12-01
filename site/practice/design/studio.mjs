@@ -99,7 +99,7 @@ const options = (nodes) =>
     .join("");
 function library() {
   return (
-    '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a brief, draw your architecture, and explain your decisions.</p></div></div><div class="briefs">' +
+    '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a question. Draw your architecture and explain your decisions.</p></div></div><div class="briefs">' +
     briefs
       .map(
         (p) =>
@@ -114,7 +114,7 @@ function library() {
           '</h2><p class="topics">' +
           p.tags.map(esc).join(" · ") +
           '</p><span class="open">' +
-          (records.has(keyPrefix + p.id) ? "Resume design" : "Open brief") +
+          (records.has(keyPrefix + p.id) ? "Resume design" : "Open question") +
           " →</span></a>",
       )
       .join("") +
@@ -298,13 +298,13 @@ function saved() {
           .join("") +
         "</ul>"
       : "") +
-    '<details><summary>Start again</summary><p class="meta">Restart with an empty draft. Your current work stays available as a checkpoint.</p><button id="restart" class="btn">Restart brief</button></details>'
+    '<details><summary>Start again</summary><p class="meta">Restart with an empty draft. Your current work stays available as a checkpoint.</p><button id="restart" class="btn">Restart question</button></details>'
   );
 }
 function workspace() {
   const p = brief;
   return (
-    '<section class="practice"><p class="trail"><a href="#library">Design briefs</a> / ' +
+    '<section class="practice"><p class="trail"><a href="#library">System design questions</a> / ' +
     esc(p.title) +
     '</p><div class="split"><article class="panel brief"><span class="time">' +
     esc(p.difficulty) +
@@ -312,9 +312,9 @@ function workspace() {
     p.time_budget_minutes +
     " minutes</span><h1>" +
     esc(p.title) +
-    "</h1><p>" +
-    esc(p.brief_md) +
-    "</p><h2>Requirements</h2>" +
+    "</h1>" +
+    p.brief_md.split(/\n\s*\n/).map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("") +
+    "<h2>Requirements</h2>" +
     list(p.requirements) +
     "<h2>Constraints</h2>" +
     list(p.constraints) +
@@ -484,5 +484,5 @@ try {
   addEventListener("hashchange", route);
 } catch {
   main.innerHTML =
-    '<p class="loading">Could not load the design briefs. Reload the page to try again.</p>';
+    '<p class="loading">Could not load the system design questions. Reload the page to try again.</p>';
 }

@@ -1,6 +1,6 @@
 {
   "id": "0184-release-quality-chain",
-  "title": "Release Quality Chain",
+  "title": "Longest Increasing Sequence of Release Scores",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,7 +10,7 @@
     "patience-sorting",
     "subsequence"
   ],
-  "description": "The list `scores` gives release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score. Return the largest number of entries you can choose. An empty history gives 0.",
+  "description": "`scores` lists release scores in chronological order. Choose a sequence of entries in their original order. You may skip entries, and each chosen score after the first must exceed the preceding chosen score.\n\nReturn the largest number of entries you can choose. An empty history gives 0.",
   "constraints": [
     "0 <= len(scores) <= 100000",
     "-1000000000 <= scores[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "scores=[4, 2, 5, 3, 7]",
       "output": "3",
       "explanation": "One best chain is 2, 3, 7."
+    },
+    {
+      "input": "scores=[1, 2, 2, 3]",
+      "output": "3",
+      "explanation": "Keep 1, one copy of 2, and 3. Using both copies of 2 would break strict increase."
     }
   ],
   "entrypoint": "longest_release_quality_chain",
@@ -54,28 +59,39 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          3
+        ]
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_release_quality_chain(std::vector<long long>{4, 2, 5, 3, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_release_quality_chain(std::vector<long long>{4, 2, 5, 3, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_release_quality_chain(std::vector<long long>{1, 2, 2, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_release_quality_chain([]int{4, 2, 5, 3, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_release_quality_chain([]int{4, 2, 5, 3, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_release_quality_chain([]int{1, 2, 2, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_release_quality_chain(new long[]{1L, 2L, 2L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_release_quality_chain(new long[]{4L, 2L, 5L, 3L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_release_quality_chain(new long[]{1L, 2L, 2L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_release_quality_chain(vec![4, 2, 5, 3, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_release_quality_chain(vec![4, 2, 5, 3, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_release_quality_chain(vec![1, 2, 2, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -218,7 +218,7 @@
     "What if there were many teams instead of two?",
     "How would you find only the earliest overlap of at least a requested duration?"
   ],
-  "title": "Availability Overlap Windows",
+  "title": "Find Shared Availability for Two Teams",
   "starter_code": {
     "python": "def find_overlap_windows(primary: list[list[int]], secondary: list[list[int]], min_duration: int) -> list[list[int]]:\n    'find_overlap_windows([[1, 5], [10, 14], [16, 20]], [[2, 6], [8, 11], [13, 18]], 2) returns [[2, 5], [16, 18]].'\n    pass\n"
   },
@@ -231,7 +231,12 @@
     {
       "input": "primary=[[0,4]], secondary=[[4,8]], min_duration=1",
       "output": "[]",
-      "explanation": "Touching endpoints do not overlap under half-open interval semantics."
+      "explanation": "The first team stops being available at time 4, exactly when the second team becomes available."
+    },
+    {
+      "input": "primary=[[1, 3], [5, 7]], secondary=[[0, 10]], min_duration=2",
+      "output": "[[1, 3], [5, 7]]",
+      "explanation": "The second team is free throughout both of the first team's windows. Each shared window meets the minimum length of two."
     }
   ],
   "pattern_tags": [
@@ -258,5 +263,5 @@
       "description": "It is correct but unnecessary when each list is already sorted and internally disjoint."
     }
   ],
-  "description_md": "The lists `primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end. For each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`. Return the retained endpoint pairs in start-time order. If none qualify, return `[]`."
+  "description_md": "`primary` and `secondary` give the teams' available windows in time order. Each pair `[start, end]` includes its start and excludes its end.\n\nFor each pair of windows from different teams, find the time interval common to both. Keep that interval if its duration is at least `min_duration`.\n\nReturn the retained endpoint pairs in start-time order. If none qualify, return `[]`."
 }

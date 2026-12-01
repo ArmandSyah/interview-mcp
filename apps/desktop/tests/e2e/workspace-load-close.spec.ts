@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { launch } from './desktop';
+import { observeWindowsClose } from './windows-close';
 
 type LoadFailureHost = typeof globalThis & {
   workspaceLoadFailure: { dialogs: Electron.MessageBoxOptions[]; spawns: number };
@@ -29,6 +30,7 @@ for (const failure of ['invalid JSON', 'invalid settings']) {
           });
     await writeFile(path, saved);
     const entry = join(data, 'load-error-entry.cjs');
+    const closePath = join(data, 'close-request.json');
     await writeFile(
       entry,
       `
@@ -42,6 +44,15 @@ const spawn = childProcess.spawn;
 childProcess.spawn = (...args) => { state.spawns++; return spawn(...args); };
 electron.dialog.showMessageBox = (_parent, options) => {
   state.dialogs.push(options);
+  ${
+    process.platform === 'win32'
+      ? `
+    setImmediate(() => {
+      fs.writeFileSync(${JSON.stringify(closePath)}, JSON.stringify({ ...state, requestedAt: Date.now() }));
+      _parent.close();
+    });`
+      : ''
+  }
   return new Promise(() => {});
 };
 const original = ${JSON.stringify(resolve('dist/main/index.cjs'))};
@@ -51,18 +62,27 @@ loaded.paths = Module._nodeModulePaths(path.dirname(original));
 loaded._compile(fs.readFileSync(original, 'utf8'), original);
 `,
     );
+    const expectedDialogs = [
+      expect.objectContaining({
+        title: 'Cannot open workspace',
+        message: expect.stringContaining('not been overwritten'),
+      }),
+    ];
+    if (process.platform === 'win32') {
+      const { request, nativeExitMs } = await observeWindowsClose(data, entry, closePath);
+      expect(request.dialogs).toEqual(expectedDialogs);
+      expect(request.spawns).toBe(0);
+      expect(await readFile(path, 'utf8')).toBe(saved);
+      console.log(JSON.stringify({ failure, nativeExitMs }));
+      return;
+    }
     const app = await launch(data, '', entry);
     try {
       await expect
         .poll(() =>
           app.evaluate(() => (globalThis as LoadFailureHost).workspaceLoadFailure.dialogs),
         )
-        .toEqual([
-          expect.objectContaining({
-            title: 'Cannot open workspace',
-            message: expect.stringContaining('not been overwritten'),
-          }),
-        ]);
+        .toEqual(expectedDialogs);
       expect(
         await app.evaluate(() => (globalThis as LoadFailureHost).workspaceLoadFailure.spawns),
       ).toBe(0);

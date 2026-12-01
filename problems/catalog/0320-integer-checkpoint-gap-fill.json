@@ -109,7 +109,7 @@
     "What bounds make the binary search complete?",
     "How would real-valued checkpoint positions change the contract and verification?"
   ],
-  "title": "Integer Checkpoint Gap Fill",
+  "title": "Add Checkpoints to Minimize the Largest Gap",
   "starter_code": {
     "python": "def integer_checkpoint_gap_fill(positions: list[int], max_new: int) -> int:\n    'integer_checkpoint_gap_fill([0, 10], 2) returns 4.'\n    pass\n"
   },
@@ -118,6 +118,11 @@
       "input": "positions=[0,10], max_new=2",
       "output": "4",
       "explanation": "Add checkpoints at 3 and 6 for gaps of 3, 3, and 4. A largest gap of 3 would require three new checkpoints."
+    },
+    {
+      "input": "positions=[-5, 5], max_new=9",
+      "output": "1",
+      "explanation": "Place a checkpoint at each integer between −5 and 5. Nine new checkpoints give ten gaps of length one."
     }
   ],
   "pattern_tags": [
@@ -139,5 +144,5 @@
       "description": "Simulates every insertion and is infeasible when the addition budget is very large."
     }
   ],
-  "description_md": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions. Return the smallest possible largest gap. You may leave additions unused, including when every gap already equals 1."
+  "description_md": "The distinct integers in `positions` locate existing checkpoints. Add at most `max_new` checkpoints at unused integer positions strictly between the original endpoints. Sort all positions and measure each gap as the difference between consecutive positions.\n\nReturn the smallest largest gap. You may leave additions unused, including when every gap already equals 1."
 }

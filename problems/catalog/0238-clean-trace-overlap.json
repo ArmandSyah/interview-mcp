@@ -160,7 +160,7 @@
     "What if there were several reset marker values instead of one?",
     "How would the constraints need to change if both traces could have length 100000?"
   ],
-  "title": "Clean Trace Overlap",
+  "title": "Longest Shared Block Without a Reset Code",
   "starter_code": {
     "python": "def longest_clean_trace_overlap(primary: list[int], replica: list[int], reset_code: int) -> int:\n    'longest_clean_trace_overlap([4, 1, 2, 3, 9], [7, 1, 2, 3, 8], 9) returns 3.'\n    pass\n"
   },
@@ -169,6 +169,11 @@
       "input": "primary=[4, 1, 2, 3, 9], replica=[7, 1, 2, 3, 8], reset_code=9",
       "output": "3",
       "explanation": "The clean block [1, 2, 3] appears contiguously in both traces."
+    },
+    {
+      "input": "primary=[1, 2, 0, 3, 4], replica=[5, 1, 2, 0, 3, 4], reset_code=0",
+      "output": "2",
+      "explanation": "The reset value separates 1, 2 from 3, 4. Neither shared block can continue through it."
     }
   ],
   "pattern_tags": [
@@ -195,5 +200,5 @@
       "description": "Uses the wrong recurrence and permits gaps that the problem forbids."
     }
   ],
-  "description_md": "The lists `primary` and `replica` contain trace codes in order. A clean block is a nonempty sequence of consecutive codes that contains no `reset_code`.\n\nReturn the length of the longest clean block shared by both traces. Its values must match in order. Its starting positions can differ. If there is no shared clean block, return `0`."
+  "description_md": "`primary` and `replica` contain trace codes in order. A clean block is a nonempty sequence of consecutive codes that contains no `reset_code`.\n\nReturn the length of the longest clean block shared by both traces. Its values must match in order. Its starting positions can differ.\n\nIf there is no shared clean block, return `0`."
 }

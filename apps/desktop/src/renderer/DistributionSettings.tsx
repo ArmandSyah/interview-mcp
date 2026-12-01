@@ -3,7 +3,13 @@ import type { Snapshot } from '../shared/types';
 import type { ReleaseChannel, UpdateStatus } from '../shared/updates';
 import { useActions } from './actions';
 
-export function DistributionSettings({ beforeAction }: { beforeAction: () => Promise<void> }) {
+export function DistributionSettings({
+  beforeAction,
+  offline,
+}: {
+  beforeAction: () => Promise<void>;
+  offline: boolean;
+}) {
   const actions = useActions();
   const [info, setInfo] = useState<{
     contentSigningConfigured: boolean;
@@ -20,7 +26,7 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
     let live = true;
     void Promise.all([
       window.interview.distributionInfo(),
-      window.interview.updateInfo(),
+      offline ? null : window.interview.updateInfo(),
       window.interview.snapshot(),
     ])
       .then(([info, update, snapshot]) => {
@@ -37,7 +43,7 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
     return () => {
       live = false;
     };
-  }, []);
+  }, [offline]);
   async function action(operation: () => Promise<unknown>) {
     try {
       await actions.run(async () => {
@@ -88,7 +94,7 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
           >
             Install pack & license
           </button>
-          {info?.checkoutConfigured && (
+          {!offline && info?.checkoutConfigured && (
             <button
               type="button"
               className="secondary small"
@@ -101,7 +107,7 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
         </div>
       </fieldset>
       <fieldset>
-        <legend>Backups & signed releases</legend>
+        <legend>{offline ? 'Backups' : 'Backups & signed releases'}</legend>
         <p className="form-note">
           Export code, conversations, canvas images, checkpoints, and practice records. API
           credentials are excluded. This file is a portable archive; there is no in-app restore UI
@@ -120,61 +126,65 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
         >
           Export practice backup
         </button>
-        <label>
-          Release channel
-          <select
-            value={channel}
-            disabled={busy}
-            onChange={(event) => setChannel(event.target.value as ReleaseChannel)}
-          >
-            <option value="stable">Stable</option>
-            <option value="beta">Beta — prerelease builds</option>
-          </select>
-        </label>
-        <p className="form-note">{updates?.message ?? 'Loading release settings…'}</p>
-        {updates?.notes && (
-          <p className="form-note">
-            {updates.version}: {updates.notes}
-          </p>
+        {!offline && (
+          <>
+            <label>
+              Release channel
+              <select
+                value={channel}
+                disabled={busy}
+                onChange={(event) => setChannel(event.target.value as ReleaseChannel)}
+              >
+                <option value="stable">Stable</option>
+                <option value="beta">Beta — prerelease builds</option>
+              </select>
+            </label>
+            <p className="form-note">{updates?.message ?? 'Loading release settings…'}</p>
+            {updates?.notes && (
+              <p className="form-note">
+                {updates.version}: {updates.notes}
+              </p>
+            )}
+            <div className="distribution-actions">
+              <button
+                type="button"
+                className="secondary small"
+                disabled={busy || !updates || updates.state === 'unconfigured'}
+                onClick={() =>
+                  void action(async () => setUpdates(await window.interview.checkUpdates(channel)))
+                }
+              >
+                Check for signed updates
+              </button>
+              {updates?.state === 'available' && (
+                <button
+                  type="button"
+                  className="secondary small"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(async () => setUpdates(await window.interview.downloadUpdate()))
+                  }
+                >
+                  Download verified installer
+                </button>
+              )}
+              {updates?.state === 'ready' && (
+                <button
+                  type="button"
+                  className="secondary small"
+                  disabled={busy}
+                  onClick={() => void action(() => window.interview.openUpdateInstaller())}
+                >
+                  Back up & open installer
+                </button>
+              )}
+            </div>
+            <p className="form-note">
+              No background checks or automatic installs. App and engine travel together; signatures
+              and checksums are verified before an installer can open.
+            </p>
+          </>
         )}
-        <div className="distribution-actions">
-          <button
-            type="button"
-            className="secondary small"
-            disabled={busy || !updates || updates.state === 'unconfigured'}
-            onClick={() =>
-              void action(async () => setUpdates(await window.interview.checkUpdates(channel)))
-            }
-          >
-            Check for signed updates
-          </button>
-          {updates?.state === 'available' && (
-            <button
-              type="button"
-              className="secondary small"
-              disabled={busy}
-              onClick={() =>
-                void action(async () => setUpdates(await window.interview.downloadUpdate()))
-              }
-            >
-              Download verified installer
-            </button>
-          )}
-          {updates?.state === 'ready' && (
-            <button
-              type="button"
-              className="secondary small"
-              disabled={busy}
-              onClick={() => void action(() => window.interview.openUpdateInstaller())}
-            >
-              Back up & open installer
-            </button>
-          )}
-        </div>
-        <p className="form-note">
-          No background checks or automatic installs. App and engine travel together; signatures and
-          checksums are verified before an installer can open.
-        </p>
       </fieldset>
       <fieldset>
         <legend>Open-source notices</legend>
@@ -192,7 +202,7 @@ export function DistributionSettings({ beforeAction }: { beforeAction: () => Pro
       </fieldset>
       {working && (
         <p className="form-note" role="status">
-          Working… downloads may take a few minutes.
+          {offline ? 'Working…' : 'Working… downloads may take a few minutes.'}
         </p>
       )}
       {message && (

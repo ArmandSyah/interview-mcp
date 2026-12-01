@@ -183,7 +183,7 @@
     "How would you recover the actual windows to remove?",
     "What changes if each window has a different removal cost?"
   ],
-  "title": "Maintenance Window Pruning",
+  "title": "Fewest Maintenance Windows to Remove",
   "starter_code": {
     "python": "def min_removed_maintenance_windows(windows: list[list[int]]) -> int:\n    'min_removed_maintenance_windows([[1, 3], [2, 4], [4, 6]]) returns 1.'\n    pass\n"
   },
@@ -197,6 +197,11 @@
       "input": "windows=[[1,2],[2,3],[3,4]]",
       "output": "0",
       "explanation": "Half-open intervals that touch at endpoints are compatible."
+    },
+    {
+      "input": "windows=[[1, 4], [1, 4], [1, 4]]",
+      "output": "2",
+      "explanation": "All three windows coincide. Only one can remain, so remove two."
     }
   ],
   "pattern_tags": [
@@ -223,5 +228,5 @@
       "description": "Length alone does not capture how a window's end time affects future compatibility."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` gives a maintenance window. The list can have any order. A window includes its start time and excludes its end time. Windows can meet at an endpoint without overlap.\n\nReturn the fewest windows to remove so that no two remaining windows overlap. Each list entry counts as one window, including repeated entries. If there is no overlap, return `0`."
+  "description_md": "A maintenance window is one entry `[start, end]` in `windows`. The list can have any order.\n\nA window includes its start time and excludes its end time. Windows can meet at an endpoint without overlap.\n\nReturn the fewest windows to remove so that no two remaining windows overlap. Each list entry counts as one window, including repeated entries. If there is no overlap, return `0`."
 }

@@ -110,7 +110,7 @@
     "What changes if each session also has a fixed overhead duration?",
     "How would the approach change if events could be reordered?"
   ],
-  "title": "Replay Batch Capacity",
+  "title": "Minimum Capacity for Replay Batches",
   "starter_code": {
     "python": "def minimum_replay_capacity(events: list[int], sessions: int) -> int:\n    'minimum_replay_capacity([6, 3, 8, 2, 4], 2) returns 14.'\n    pass\n"
   },
@@ -119,6 +119,11 @@
       "input": "events=[6, 3, 8, 2, 4], sessions=2",
       "output": "14",
       "explanation": "Split after the second event. The batches total 9 and 14. Every other split gives a larger maximum."
+    },
+    {
+      "input": "events=[1, 2, 3], sessions=5",
+      "output": "3",
+      "explanation": "Each item can have its own batch. The item of size 3 still needs a capacity of at least 3."
     }
   ],
   "pattern_tags": [
@@ -144,5 +149,5 @@
       "description": "Does not reliably find the minimum feasible maximum batch duration."
     }
   ],
-  "description_md": "The list `events` gives event durations in replay order. Split all events into at most `sessions` nonempty batches of consecutive events. Each event belongs to exactly one batch. The capacity must be at least the sum of the durations in every batch. Return the smallest capacity that suffices. If there are no events, return 0."
+  "description_md": "Divide the event durations in `events` into at most `sessions` nonempty batches. Keep events in replay order. Each event must belong to exactly one batch.\n\nA batch needs capacity equal to the sum of its durations. Return the smallest capacity that is enough for every batch. If there are no events, return 0."
 }

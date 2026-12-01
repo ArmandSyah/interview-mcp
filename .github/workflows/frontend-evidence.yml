@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
+      - "!apps/desktop/**/README.md"
+      - "!apps/desktop/README.md"
       - "src/**"
+      - "!src/**/README.md"
+      - "!src/README.md"
       - ".github/workflows/frontend-evidence.yml"
   push:
     branches: [main]
@@ -17,6 +21,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   walkthroughs:

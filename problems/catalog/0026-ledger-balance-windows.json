@@ -111,7 +111,7 @@
     "How would you output one matching window instead of the count?",
     "How would you process the deltas as a stream and emit a running count?"
   ],
-  "title": "Ledger Balance Windows",
+  "title": "Count Consecutive Changes With a Target Sum",
   "starter_code": {
     "python": "def count_balance_windows(deltas: list[int], target: int) -> int:\n    'count_balance_windows([7, -4, 3, 0], 3) returns 3.'\n    pass\n"
   },
@@ -120,6 +120,16 @@
       "input": "deltas=[7, -4, 3, 0], target=3",
       "output": "3",
       "explanation": "The matching runs are [7, -4], [3], and [3, 0]."
+    },
+    {
+      "input": "deltas=[0, 0, 0], target=0",
+      "output": "6",
+      "explanation": "All six nonempty spans sum to zero: three of length one, two of length two, and one of length three."
+    },
+    {
+      "input": "deltas=[-1, 1, -1, 1], target=0",
+      "output": "4",
+      "explanation": "Two neighboring pairs sum to zero starting at −1, and one starts at 1. The full four-entry span also sums to zero."
     }
   ],
   "pattern_tags": [
@@ -146,5 +156,5 @@
       "description": "Negative deltas allow the total to move in either direction, so the usual monotonic invariant fails."
     }
   ],
-  "description_md": "The entries in `deltas` give balance changes in time order. Return the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0."
+  "description_md": "Read `deltas` from left to right. Each value is a change in the balance.\n\nReturn the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0."
 }

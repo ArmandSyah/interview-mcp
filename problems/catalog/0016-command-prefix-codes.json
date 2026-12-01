@@ -151,7 +151,7 @@
     "How would you support adding and removing commands online?",
     "How would you produce the actual prefix strings instead of lengths?"
   ],
-  "title": "Command Prefix Codes",
+  "title": "Shortest Unique Command Prefixes",
   "starter_code": {
     "python": "def shortest_command_prefixes(commands: list[str], queries: list[str]) -> list[int]:\n    \"shortest_command_prefixes(['deploy', 'debug', 'delete', 'status'], ['deploy', 'delete', 'status', 'restart']) returns [3, 3, 1, -1].\"\n    pass\n"
   },
@@ -160,6 +160,11 @@
       "input": "commands=[\"deploy\", \"debug\", \"delete\", \"status\"], queries=[\"deploy\", \"delete\", \"status\", \"restart\"]",
       "output": "[3, 3, 1, -1]",
       "explanation": "The shortest prefixes are dep, del, and s. The query restart does not name a command."
+    },
+    {
+      "input": "commands=[\"checkout\"], queries=[\"checkout\", \"check\"]",
+      "output": "[1, -1]",
+      "explanation": "Only checkout is a command, so c identifies it. The query check is not itself a command name."
     }
   ],
   "pattern_tags": [
@@ -186,5 +191,5 @@
       "description": "Can be made to work for command-only output, but needs extra membership handling and is less direct for repeated query lookup."
     }
   ],
-  "description_md": "The list `commands` contains distinct command names. No name starts with another complete command name. For each exact command name in `queries`, find its shortest nonempty prefix that no other command starts with. Return the prefix lengths in query order. Use -1 for a query that does not equal a command, even if it starts one. An empty query list gives `[]`."
+  "description_md": "The catalog `commands` contains command names. Each name appears once. No command name is a prefix of another.\n\nFor each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it.\n\nReturn -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`."
 }

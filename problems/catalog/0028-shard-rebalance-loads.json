@@ -143,7 +143,7 @@
     "How would the approach change if workers had different maximum capacities?",
     "What if ties should prefer the worker that was least recently assigned?"
   ],
-  "title": "Shard Rebalance Loads",
+  "title": "Assign Jobs to the Least Loaded Worker",
   "starter_code": {
     "python": "def assign_shard_loads(job_loads: list[int], workers: int) -> list[int]:\n    'assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].'\n    pass\n"
   },
@@ -152,6 +152,11 @@
       "input": "job_loads=[5, 2, 4, 7], workers=2",
       "output": "[12, 6]",
       "explanation": "Jobs go to workers 0, 1, 1, and 0, producing final loads [12, 6]."
+    },
+    {
+      "input": "job_loads=[], workers=4",
+      "output": "[0, 0, 0, 0]",
+      "explanation": "There are no jobs to assign. All four workers still appear in the result with load zero."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Does not follow the least-loaded rule and fails skewed job sizes."
     }
   ],
-  "description_md": "The list `job_loads` gives the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load. Assign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0."
+  "description_md": "`job_loads` lists the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load.\n\nAssign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0."
 }

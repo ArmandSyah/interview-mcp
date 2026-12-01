@@ -1,6 +1,6 @@
 {
   "id": "0296-nested-counter-replay",
-  "title": "Nested Counter Replay",
+  "title": "Track a Counter Through Nested Transactions",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -10,7 +10,7 @@
     "commit-rollback",
     "running-aggregate"
   ],
-  "description": "Start with a counter of 0. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter. Other operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits. Adds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends. Return `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum.",
+  "description": "Before any operation, the counter is zero. Read `operations` in order. An `add` at index `i` adds `values[i]` to the visible counter.\n\nOther operations ignore that value. A `begin` opens a transaction and saves the current counter. Transactions can nest.\n\nA `commit` closes the innermost transaction and keeps the current counter. A `rollback` closes it and restores its saved counter, including undoing any nested commits.\n\nAdds outside transactions affect the committed counter directly. Every transaction closes before the sequence ends.\n\nReturn `[final_committed_total, maximum_visible_total]`, including the initial 0 when finding the maximum.",
   "constraints": [
     "0 <= len(operations) = len(values) <= 200000",
     "operations[i] is one of begin, add, commit, or rollback",
@@ -22,6 +22,11 @@
       "input": "operations=['begin','add','begin','add','commit','rollback'], values=[0,5,0,4,0,0]",
       "output": "[0, 9]",
       "explanation": "The nested add raises the visible total to 9. Its commit preserves that value inside the outer transaction, whose rollback later discards it."
+    },
+    {
+      "input": "operations=[\"begin\", \"add\", \"rollback\"], values=[0, 5, 0]",
+      "output": "[0, 5]",
+      "explanation": "The counter reaches 5 before the rollback. Its final value is zero, but its highest observed value stays 5."
     }
   ],
   "entrypoint": "replay_nested_counter",
@@ -70,33 +75,51 @@
         0,
         9
       ]
+    },
+    {
+      "input": [
+        [
+          "begin",
+          "add",
+          "rollback"
+        ],
+        [
+          0,
+          5,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        5
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = replay_nested_counter(std::vector<std::string>{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, std::vector<long long>{0, 5, 0, 4, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = replay_nested_counter(std::vector<std::string>{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, std::vector<long long>{0, 5, 0, 4, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = replay_nested_counter(std::vector<std::string>{\"begin\", \"add\", \"rollback\"}, std::vector<long long>{0, 5, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := replay_nested_counter([]string{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, []int{0, 5, 0, 4, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := replay_nested_counter([]string{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, []int{0, 5, 0, 4, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := replay_nested_counter([]string{\"begin\", \"add\", \"rollback\"}, []int{0, 5, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.replay_nested_counter(new String[]{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, new long[]{0L, 5L, 0L, 4L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.replay_nested_counter(new String[]{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, new long[]{0L, 5L, 0L, 4L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.replay_nested_counter(new String[]{\"begin\", \"add\", \"rollback\"}, new long[]{0L, 5L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.replay_nested_counter(new string[]{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, new long[]{0L, 5L, 0L, 4L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.replay_nested_counter(new string[]{\"begin\", \"add\", \"begin\", \"add\", \"commit\", \"rollback\"}, new long[]{0L, 5L, 0L, 4L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.replay_nested_counter(new string[]{\"begin\", \"add\", \"rollback\"}, new long[]{0L, 5L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = replay_nested_counter(vec![String::from(\"begin\"), String::from(\"add\"), String::from(\"begin\"), String::from(\"add\"), String::from(\"commit\"), String::from(\"rollback\")], vec![0, 5, 0, 4, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = replay_nested_counter(vec![String::from(\"begin\"), String::from(\"add\"), String::from(\"begin\"), String::from(\"add\"), String::from(\"commit\"), String::from(\"rollback\")], vec![0, 5, 0, 4, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = replay_nested_counter(vec![String::from(\"begin\"), String::from(\"add\"), String::from(\"rollback\")], vec![0, 5, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "Separate what is currently visible from what has been permanently committed.",
-    "Store only the net delta owned by each open transaction frame.",
+    "When a transaction opens, which counter value would you need to restore if it rolls back?",
     "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
   ],
   "followups": [

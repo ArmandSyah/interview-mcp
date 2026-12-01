@@ -80,11 +80,11 @@
     "dynamic-programming"
   ],
   "follow_up_questions": [
-    "How would the recurrence change if command types went from 1 through 52?",
+    "How would the count change if pieces could represent any number from 1 through 52?",
     "How would wildcard digits affect the transition count?",
     "How would you stream the input if the token arrived one character at a time?"
   ],
-  "title": "Token Restore Count",
+  "title": "Count Ways to Split Digits into Numbers from 1 to 26",
   "starter_code": {
     "python": "def count_token_restorations(token: str) -> int:\n    \"count_token_restorations('2314') returns 4.\"\n    pass\n"
   },
@@ -93,6 +93,11 @@
       "input": "token='2314'",
       "output": "4",
       "explanation": "The four splits are 2|3|1|4, 23|1|4, 2|3|14, and 23|14."
+    },
+    {
+      "input": "token=\"09\"",
+      "output": "0",
+      "explanation": "A number cannot start with zero, and zero alone is outside the range. No split of 09 works."
     }
   ],
   "pattern_tags": [
@@ -114,5 +119,5 @@
       "description": "Recomputes the number of restorations for the same suffix repeatedly."
     }
   ],
-  "description_md": "The string `token` contains decimal digits. Split the entire string into consecutive pieces. Each piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid. Return the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0."
+  "description_md": "Read `token` as a string of decimal digits. Its positions determine where you can split it. Split the entire string into consecutive pieces.\n\nEach piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid.\n\nReturn the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0."
 }

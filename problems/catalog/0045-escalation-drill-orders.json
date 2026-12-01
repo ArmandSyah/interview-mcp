@@ -132,7 +132,7 @@
   "id": "0045-escalation-drill-orders",
   "fallback_hints": [
     "The only constraint that matters when placing the next step is its relationship with the previous step.",
-    "Normalize blocked pairs so the pair has the same meaning in both orders.",
+    "If a pair forbids step A next to step B, how can you recognize either order?",
     "Use backtracking over unused steps, pruning immediately when the next adjacency would be blocked."
   ],
   "tags": [
@@ -144,7 +144,7 @@
     "How would memoization change the runtime when labels are mapped to bit positions?",
     "What changes if only some steps, rather than all steps, must be included?"
   ],
-  "title": "Escalation Drill Orders",
+  "title": "Count Drill Orders Without Forbidden Neighbors",
   "starter_code": {
     "python": "def count_escalation_drill_orders(steps: list[str], blocked_pairs: list[list[str]]) -> int:\n    \"count_escalation_drill_orders(['a', 'b', 'c'], [['a', 'b']]) returns 2.\"\n    pass\n"
   },
@@ -153,6 +153,11 @@
       "input": "steps=[\"a\",\"b\",\"c\"], blocked_pairs=[[\"a\",\"b\"]]",
       "output": "2",
       "explanation": "Only [\"a\",\"c\",\"b\"] and [\"b\",\"c\",\"a\"] avoid placing a next to b."
+    },
+    {
+      "input": "steps=[\"solo\"], blocked_pairs=[]",
+      "output": "1",
+      "explanation": "There is one order for a single drill. It has no neighboring pair."
     }
   ],
   "pattern_tags": [
@@ -179,5 +184,5 @@
       "description": "A locally allowed next step can block all completions even when another choice would work."
     }
   ],
-  "description_md": "The entries in `steps` name distinct steps in a drill. A drill order uses every step exactly once. Each pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction. Return the number of valid orders. If no order satisfies all restrictions, return 0."
+  "description_md": "The drill consists of the steps named in `steps`. Each name occurs once. A drill order uses every step exactly once.\n\nEach pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction.\n\nReturn the number of valid orders. If no order satisfies all restrictions, return 0."
 }

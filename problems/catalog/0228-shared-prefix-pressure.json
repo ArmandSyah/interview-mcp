@@ -99,7 +99,7 @@
     "How would you support deleting commands from the catalog?",
     "What changes if command names can contain arbitrary Unicode characters?"
   ],
-  "title": "Shared Prefix Pressure",
+  "title": "Sum of Shared Prefix Lengths Across All Pairs",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.count = 0\n\ndef shared_prefix_pressure(commands: list[str]) -> int:\n    \"shared_prefix_pressure(['team', 'tear', 'tenant', 'arc']) returns 7.\"\n    pass\n"
   },
@@ -107,7 +107,12 @@
     {
       "input": "commands=['team', 'tear', 'tenant', 'arc']",
       "output": "7",
-      "explanation": "The shared-prefix lengths are 3, 2, 0, 2, 0, and 0."
+      "explanation": "\"team\" and \"tear\" share \"tea\". Each shares \"te\" with \"tenant\". No other pair shares a first letter. The total is 3 + 2 + 2 = 7."
+    },
+    {
+      "input": "commands=[\"a\", \"a\", \"ab\"]",
+      "output": "3",
+      "explanation": "There are three pairs of positions. Each pair shares a prefix of length one, even the pair containing both copies of a."
     }
   ],
   "pattern_tags": [
@@ -129,5 +134,5 @@
       "description": "It is straightforward but cannot handle a large catalog."
     }
   ],
-  "description_md": "The list `commands` contains command names. The shared prefix length of two names counts the matching characters from the start up to their first difference. If one name starts with the entire other name, use the length of the shorter name.\n\nReturn the sum of shared prefix lengths over all index pairs `i < j`. Duplicate names count at their separate positions. If fewer than two commands exist, return `0`."
+  "description_md": "`commands` contains command names. The shared prefix length of two names counts the matching characters from the start up to their first difference. If one name starts with the entire other name, use the length of the shorter name.\n\nReturn the sum of shared prefix lengths over all index pairs `i < j`. Duplicate names count at their separate positions. If fewer than two commands exist, return `0`."
 }

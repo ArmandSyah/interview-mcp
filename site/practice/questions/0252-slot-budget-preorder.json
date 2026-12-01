@@ -4,7 +4,7 @@
     "caption": "A complete preorder token sequence",
     "alt": "The root svc has two children, auth and api. Each child has two empty positions marked with #."
   },
-  "title": "Slot Budget Preorder",
+  "title": "Validate a Binary Tree in Preorder",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -14,7 +14,7 @@
     "preorder-validation",
     "stack-invariant"
   ],
-  "description": "The list `tokens` describes a binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe exactly one complete tree with no missing or extra tokens. Otherwise, return `False`. A single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes.",
+  "description": "Check whether `tokens` encodes one complete binary tree in preorder. A node label uses one position and requires a left subtree followed by a right subtree. The token `\"#\"` fills one empty position and requires no children.\n\nReturn `True` if the tokens describe one tree and account for every required child position and every input token. Otherwise, return `False`.\n\nA single `\"#\"` describes an empty tree. A list with no tokens describes no tree. Do the check without constructing tree nodes.",
   "constraints": [
     "0 <= len(tokens) <= 100000",
     "Each token is '#', or a non-empty label that is not '#'.",
@@ -26,6 +26,11 @@
       "input": "tokens=['svc', 'auth', '#', '#', 'api', '#', '#']",
       "output": "True",
       "explanation": "The root has two leaf children, and every child position is filled exactly once."
+    },
+    {
+      "input": "tokens=[\"1\", \"#\", \"#\", \"#\"]",
+      "output": "false",
+      "explanation": "The first two empty markers complete the root's child slots. The last marker has no open slot to fill."
     }
   ],
   "entrypoint": "is_valid_slot_preorder",
@@ -60,28 +65,39 @@
         ]
       ],
       "expected": true
+    },
+    {
+      "input": [
+        [
+          "1",
+          "#",
+          "#",
+          "#"
+        ]
+      ],
+      "expected": false
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = is_valid_slot_preorder(std::vector<std::string>{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = is_valid_slot_preorder(std::vector<std::string>{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = is_valid_slot_preorder(std::vector<std::string>{\"1\", \"#\", \"#\", \"#\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := is_valid_slot_preorder([]string{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := is_valid_slot_preorder([]string{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := is_valid_slot_preorder([]string{\"1\", \"#\", \"#\", \"#\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.is_valid_slot_preorder(new String[]{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.is_valid_slot_preorder(new String[]{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.is_valid_slot_preorder(new String[]{\"1\", \"#\", \"#\", \"#\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.is_valid_slot_preorder(new string[]{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.is_valid_slot_preorder(new string[]{\"svc\", \"auth\", \"#\", \"#\", \"api\", \"#\", \"#\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.is_valid_slot_preorder(new string[]{\"1\", \"#\", \"#\", \"#\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = is_valid_slot_preorder(vec![String::from(\"svc\"), String::from(\"auth\"), String::from(\"#\"), String::from(\"#\"), String::from(\"api\"), String::from(\"#\"), String::from(\"#\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+      "\nfn main() {\n    { let result = is_valid_slot_preorder(vec![String::from(\"svc\"), String::from(\"auth\"), String::from(\"#\"), String::from(\"#\"), String::from(\"api\"), String::from(\"#\"), String::from(\"#\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = is_valid_slot_preorder(vec![String::from(\"1\"), String::from(\"#\"), String::from(\"#\"), String::from(\"#\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
     ]
   },
   "hints": [

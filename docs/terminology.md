@@ -19,9 +19,9 @@ Product names, file names, command names, and UI labels keep their specified for
 | content pack | A signed file that contains questions for installation in a local workspace. |
 | content revision | The specified version of a question that a practice record keeps. |
 | curated hint | A hint from the question's stored text, without a model request. |
-| design brief | A system-design question with requirements, constraints, and discussion topics. |
+| system design question | An interview exercise with requirements, constraints, and topics for discussing a system design. |
 | design review | The report from the **Review** button. It identifies discussion coverage. It does not show that a design is correct. |
-| design session | A practice record for one user and one design brief. |
+| design session | A practice record for one user and one system design question. |
 | draft | The user's saved code, or saved diagram and notes, before submission or completion. |
 | evidence | Saved code, notes, or diagram data for a practice operation. Evidence does not show that a solution is correct. |
 | entitlement | A proposed hosted record that gives access to a purchased product. |

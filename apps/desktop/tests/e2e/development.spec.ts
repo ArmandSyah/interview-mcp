@@ -48,11 +48,11 @@ test('development server: coding, local whiteboard fonts, and saved design notes
         external.push(request.url());
     });
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 30_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.getByTestId('design-canvas').locator('.excalidraw')).toBeVisible();

@@ -217,7 +217,7 @@
     "What changes if the goal is the minimum-area rectangle instead of the count?",
     "How would you optimize when one x-column contains most of the points?"
   ],
-  "title": "Aligned Sensor Rectangles",
+  "title": "Count Axis-Aligned Rectangles",
   "starter_code": {
     "python": "def count_aligned_sensor_rectangles(points: list[list[int]]) -> int:\n    'count_aligned_sensor_rectangles([[0, 0], [0, 1], [1, 0], [1, 1]]) returns 1.'\n    pass\n"
   },
@@ -226,6 +226,11 @@
       "input": "points=[[0,0],[0,1],[1,0],[1,1]]",
       "output": "1",
       "explanation": "The four sensors form exactly one rectangle."
+    },
+    {
+      "input": "points=[[0, 0], [1, 1], [2, 2]]",
+      "output": "0",
+      "explanation": "The three points lie on one diagonal. They cannot supply four corners of an axis-aligned rectangle."
     }
   ],
   "pattern_tags": [
@@ -252,5 +257,5 @@
       "description": "Wastes work on x and y combinations that do not exist in the sensor set."
     }
   ],
-  "description_md": "Each entry `[x, y]` in `points` gives a distinct sensor location. Find rectangles with horizontal and vertical sides, positive area, and a sensor at each of the four corners. Return the number of distinct rectangles. Count each set of four corners once. If no four sensors form such a rectangle, return 0."
+  "description_md": "Each `[x, y]` in `points` represents a distinct sensor location. Find rectangles with horizontal and vertical sides, positive area, and a sensor at each of the four corners.\n\nReturn the number of distinct rectangles. Count each set of four corners once. If no four sensors form such a rectangle, return 0."
 }

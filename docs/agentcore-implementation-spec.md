@@ -4,11 +4,11 @@
 
 ## What changes for the candidate
 
-Today, **Discuss failed example** opens the browser coach tab. Workbench can already show expected and actual values. An edit marks the result stale. Desktop has a separate **Discuss failed case** action and a tool loop. The optional hosted browser chat accepts messages and an optional draft. The public site disables hosted coaching. [Browser action](../site/practice/practice.mjs) · [Desktop service](../apps/desktop/src/main/service.ts) · [Existing hosted contract](coaching-agent-options.md)
+Today, **Discuss failed example** opens a local question for the first failed example. Workbench shows the recorded result and saves the candidate’s prediction. An edit marks the result stale. Desktop has a separate **Discuss failed case** action and a tool loop. The optional hosted browser chat accepts messages and an optional draft. The public site disables hosted coaching. [Replay the local graph](coaching-workflows.md#replay-a-local-coaching-turn) · [Browser action](../site/practice/practice.mjs) · [Desktop service](../apps/desktop/src/main/service.ts) · [Existing hosted contract](coaching-agent-options.md)
 
 Add **Ask the hosted coach** inside the browser’s failed-example view when the pilot is available. Show the exact example fields that will leave the device. Send them only after the candidate chooses **Share this example**. Keep code, private test cases, execution logs, and chat history on the device for this pilot. The existing hints and desktop actions remain available independently.
 
-For **Peak Signal Window**, the published example expects `7`. Suppose the candidate’s code returns `3`. The proposed question is “Which adjacent pair did your loop inspect last?” Save the pending question locally. If the candidate answers “−1 and 4,” let them compare that answer with the input and run their draft again. This interaction adds no score and consumes no authored hint. [Public example](../problems/catalog/0002-peak-signal-window.json)
+For **Maximum Sum of Consecutive Readings**, the published example expects `7`. Suppose the candidate’s code returns `3`. The proposed question is “Which adjacent pair did your loop inspect last?” Save the pending question locally. If the candidate answers “−1 and 4,” let them compare that answer with the input and run their draft again. This interaction adds no score and consumes no authored hint. [Public example](../problems/catalog/0002-peak-signal-window.json)
 
 ## Required facts and ownership
 

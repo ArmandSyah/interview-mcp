@@ -218,7 +218,7 @@
     "How would directed links change the graph construction?",
     "How could you also reconstruct one optimal route?"
   ],
-  "title": "Relay Bottleneck Route",
+  "title": "Route with the Lowest Maximum Link Risk",
   "starter_code": {
     "python": "def minimum_relay_bottleneck(n: int, links: list[list[int]], start: int, target: int) -> int:\n    'minimum_relay_bottleneck(5, [[0, 1, 7], [1, 4, 7], [0, 2, 3], [2, 3, 4], [3, 4, 5]], 0, 4) returns 5.'\n    pass\n"
   },
@@ -226,7 +226,12 @@
     {
       "input": "n=5, links=[[0,1,7],[1,4,7],[0,2,3],[2,3,4],[3,4,5]], start=0, target=4",
       "output": "5",
-      "explanation": "The route 0-2-3-4 has largest link risk 5, better than the direct high-risk chain through station 1."
+      "explanation": "Route 0 → 2 → 3 → 4 uses links with risks 3, 4, and 5. Its maximum is 5. Route 0 → 1 → 4 has maximum 7."
+    },
+    {
+      "input": "n=1, links=[], start=0, target=0",
+      "output": "0",
+      "explanation": "The start and destination are the same service. No link contributes any risk."
     }
   ],
   "pattern_tags": [
@@ -249,5 +254,5 @@
       "description": "Explores route choices repeatedly instead of preserving a best bottleneck per station."
     }
   ],
-  "description_md": "Stations have labels from 0 through `n - 1`. Each entry `[u, v, risk]` in `links` gives the risk of a link in both directions. A route's risk equals the largest link risk on that route. Return the smallest possible risk of a route from `start` to `target`. If the endpoints are equal, return 0. If the target is unreachable, return -1."
+  "description_md": "Stations have labels from 0 through `n - 1`. Each `[u, v, risk]` in `links` represents the risk of a link in both directions. A route's risk equals the largest link risk on that route.\n\nReturn the smallest risk of a route from `start` to `target`. If the endpoints are equal, return 0. If the target is unreachable, return -1."
 }

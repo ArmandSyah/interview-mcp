@@ -150,7 +150,7 @@ An HTTPS endpoint smoke test is mandatory before [registry publication](../.gith
 
 ## Design session recovery
 
-A design session contains one attempt at a system-design brief in your local workspace or remote account.
+A design session contains one attempt at a system design question in your local workspace or remote account.
 Its backend record contains the status and completion time.
 The desktop also keeps local notes, a diagram, reviews, and chat for that session.
 A local workspace or remote account can have no design sessions.

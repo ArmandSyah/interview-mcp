@@ -2,13 +2,16 @@
 
 This audit covers the desktop app and its sign-in, download, and payment website.
 It adds paced visual evidence to the existing automated regression suite and fixes confirmed defects.
-Existing test deadlines stay unchanged.
+The visual suite allows eight minutes per test for pointer movement, typing, reading, and encoding.
 
 ## Evidence rules
 
 Each walkthrough uses disposable data. Real services and fixtures must be identified in its captions and manifest.
 Each step states an expected result and checks it before the screenshot.
 The recorder pauses for one second before the action and three seconds after the verified result.
+The arrow follows actual mouse movement and shows a ring on click.
+Before selecting a control, the pointer travels for about one second and pauses over the target.
+Text fields show the demo input one character at a time. The recorder targets eight frames per second.
 GIF timing follows measured capture intervals. Slow screenshots must not shorten playback.
 GIF captions occupy a separate strip below the app image. They cannot cover controls or disappear behind native dialogs.
 PNG screenshots show the app without captions or the pointer marker.
@@ -127,7 +130,7 @@ Both workflows use Playwright to drive the app.
 
 Use a disposable workspace for the reset check.
 
-- [ ] Open System design. Start Link Alias Service. Add a Service shape with its label.
+- [ ] Open System design. Start Design a URL Shortener. Add a Service shape with its label.
 - [ ] Select the shape and label. Open Library and add the selection. Expect one reusable item.
 - [ ] Switch to Coding and back. Expect the item in Personal Library.
 - [ ] Start another design attempt. Insert the item. Move the copy. Check the first attempt still has its original diagram.

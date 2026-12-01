@@ -182,7 +182,7 @@
   "fallback_hints": [
     "The route only needs to remember one extra fact: whether the upgrade is still available.",
     "For each link from an unused-upgrade state, there are two possible transitions.",
-    "Because all costs remain nonnegative, the usual priority-queue shortest-path invariant still applies."
+    "Each move costs zero or more. Process the route with the lowest known total cost first."
   ],
   "tags": [
     "graph",
@@ -194,7 +194,7 @@
     "How would the method change if the upgrade halved a link cost instead of making it zero?",
     "How would you recover the actual route as well as the cost?"
   ],
-  "title": "Relay Upgrade Route",
+  "title": "Cheapest Route With One Free Link",
   "starter_code": {
     "python": "def minimum_relay_upgrade_cost(n: int, links: list[list[int]], start: int, target: int) -> int:\n    'minimum_relay_upgrade_cost(4, [[0, 1, 5], [1, 3, 5], [0, 2, 20], [2, 3, 1]], 0, 3) returns 1.'\n    pass\n"
   },
@@ -203,6 +203,11 @@
       "input": "n=4, links=[[0,1,5],[1,3,5],[0,2,20],[2,3,1]], start=0, target=3",
       "output": "1",
       "explanation": "Waive the cost of 20 from service 0 to service 2. Pay 1 to reach service 3."
+    },
+    {
+      "input": "n=4, links=[[0, 1, 10], [0, 2, 1], [2, 1, 1], [1, 3, 10], [2, 3, 100]], start=0, target=3",
+      "output": "1",
+      "explanation": "Travel from 0 to 2 for 1, then use the free link on the trip from 2 to 3."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "The best route after an upgrade may not be the shortest route before the upgrade."
     }
   ],
-  "description_md": "The `n` relay services have IDs from 0 through `n - 1`. Each entry `[a, b, cost]` in `links` gives the cost to travel from `a` to `b`. On one trip, you may waive the cost of at most one link traversal. Return the lowest total cost from `start` to `target` under this rule. If both IDs are the same, return `0`. If no route exists, return `-1`."
+  "description_md": "The `n` relay services have IDs from 0 through `n - 1`. Each `[a, b, cost]` in `links` represents the cost to travel from `a` to `b`. On one trip, you may waive the cost of at most one link traversal.\n\nReturn the lowest total cost from `start` to `target` under this rule. If both IDs are the same, return `0`. If no route exists, return `-1`."
 }

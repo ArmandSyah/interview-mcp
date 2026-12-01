@@ -1,6 +1,6 @@
 {
   "id": "0006-badge-route",
-  "title": "Badge Route",
+  "title": "Shortest Route With Limited Badges",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -8,7 +8,7 @@
     "bfs",
     "expanded-state"
   ],
-  "description": "Rooms have numbers from 0 through `room_count - 1`. Each entry `[a, b, locked]` in `corridors` connects rooms `a` and `b` in both directions. Each crossing takes one move. A crossing uses one badge if `locked` is 1 and none if it is 0. Start with `badges` badges. Return the fewest moves from `start` to `target` that you can afford.\n\nIf the rooms are the same, return 0. If you cannot reach the target, return -1.",
+  "description": "Find the fewest moves from room `start` to room `target`. Rooms are numbered from 0 through `room_count - 1`. You start with `badges` badges.\n\nEach corridor `[a, b, locked]` connects rooms `a` and `b` in both directions. Crossing takes one move. If `locked` is 1, spend one badge. If it is 0, keep your badges.\n\nReturn 0 if you start in the target room. Return -1 if you cannot reach it with the badges available.",
   "constraints": [
     "1 <= room_count <= 100000",
     "0 <= badges <= 20. Each room index is in the range 0 through room_count - 1."
@@ -18,6 +18,16 @@
       "input": "room_count=4, corridors=[[0,1,0],[1,2,1],[2,3,0]], start=0, target=3, badges=1",
       "output": "3",
       "explanation": "The route 0 → 1 → 2 → 3 takes three moves. Crossing from room 1 to room 2 uses the badge."
+    },
+    {
+      "input": "room_count=3, corridors=[[0, 1, 1], [1, 2, 1]], start=0, target=2, badges=1",
+      "output": "-1",
+      "explanation": "The only route crosses two locked corridors. One badge pays for just one crossing."
+    },
+    {
+      "input": "room_count=1, corridors=[], start=0, target=0, badges=0",
+      "output": "0",
+      "explanation": "You start in the target room. Staying there requires neither a move nor a badge."
     }
   ],
   "entrypoint": "shortest_badge_route",
@@ -80,28 +90,59 @@
         1
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1
+          ]
+        ],
+        0,
+        2,
+        1
+      ],
+      "expected": -1
+    },
+    {
+      "input": [
+        1,
+        [],
+        0,
+        0,
+        0
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_badge_route(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 0}, std::vector<long long>{1, 2, 1}, std::vector<long long>{2, 3, 0}}, 0, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_badge_route(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 0}, std::vector<long long>{1, 2, 1}, std::vector<long long>{2, 3, 0}}, 0, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_badge_route(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 1}, std::vector<long long>{1, 2, 1}}, 0, 2, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_badge_route(1, std::vector<std::vector<long long>>{}, 0, 0, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := shortest_badge_route(4, [][]int{[]int{0, 1, 0}, []int{1, 2, 1}, []int{2, 3, 0}}, 0, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := shortest_badge_route(4, [][]int{[]int{0, 1, 0}, []int{1, 2, 1}, []int{2, 3, 0}}, 0, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_badge_route(3, [][]int{[]int{0, 1, 1}, []int{1, 2, 1}}, 0, 2, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_badge_route(1, [][]int{}, 0, 0, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_badge_route(4L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 0L}}, 0L, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_badge_route(4L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 0L}}, 0L, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_badge_route(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 2L, 1L}}, 0L, 2L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_badge_route(1L, new long[][]{}, 0L, 0L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_badge_route(4L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 0L}}, 0L, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_badge_route(4L, new long[][]{new long[]{0L, 1L, 0L}, new long[]{1L, 2L, 1L}, new long[]{2L, 3L, 0L}}, 0L, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_badge_route(3L, new long[][]{new long[]{0L, 1L, 1L}, new long[]{1L, 2L, 1L}}, 0L, 2L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_badge_route(1L, new long[][]{}, 0L, 0L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = shortest_badge_route(4, vec![vec![0, 1, 0], vec![1, 2, 1], vec![2, 3, 0]], 0, 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = shortest_badge_route(4, vec![vec![0, 1, 0], vec![1, 2, 1], vec![2, 3, 0]], 0, 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_badge_route(3, vec![vec![0, 1, 1], vec![1, 2, 1]], 0, 2, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_badge_route(1, vec![], 0, 0, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

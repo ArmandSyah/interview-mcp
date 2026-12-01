@@ -1,6 +1,6 @@
 {
   "id": "0226-shared-replay-multiplicity",
-  "title": "Shared Replay Multiplicity",
+  "title": "Find Codes That Repeat Enough in Both Lists",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "run-length-scan",
     "sorted-intersection"
   ],
-  "description": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Each entry counts once, including repeated observations of the same code.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`.",
+  "description": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Count occurrences in each list separately. Repeated observations in one list all count toward its own total.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`.",
   "constraints": [
     "0 <= len(primary_codes), len(replica_codes) <= 100000",
     "primary_codes and replica_codes are sorted in nondecreasing order.",
@@ -21,6 +21,11 @@
       "input": "primary_codes=[1, 1, 2, 2, 2, 5], replica_codes=[1, 2, 2, 3, 5, 5], min_repeats=2",
       "output": "[2]",
       "explanation": "Only code 2 reaches the repeat threshold in both sorted streams."
+    },
+    {
+      "input": "primary_codes=[1, 1, 1], replica_codes=[1, 1], min_repeats=2",
+      "output": "[1]",
+      "explanation": "Code 1 reaches the threshold in both lists. Include it once in the output."
     }
   ],
   "entrypoint": "shared_replay_multiplicity",
@@ -73,32 +78,49 @@
       "expected": [
         2
       ]
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        2
+      ],
+      "expected": [
+        1
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shared_replay_multiplicity(std::vector<long long>{1, 1, 2, 2, 2, 5}, std::vector<long long>{1, 2, 2, 3, 5, 5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shared_replay_multiplicity(std::vector<long long>{1, 1, 2, 2, 2, 5}, std::vector<long long>{1, 2, 2, 3, 5, 5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shared_replay_multiplicity(std::vector<long long>{1, 1, 1}, std::vector<long long>{1, 1}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := shared_replay_multiplicity([]int{1, 1, 2, 2, 2, 5}, []int{1, 2, 2, 3, 5, 5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := shared_replay_multiplicity([]int{1, 1, 2, 2, 2, 5}, []int{1, 2, 2, 3, 5, 5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shared_replay_multiplicity([]int{1, 1, 1}, []int{1, 1}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shared_replay_multiplicity(new long[]{1L, 1L, 2L, 2L, 2L, 5L}, new long[]{1L, 2L, 2L, 3L, 5L, 5L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shared_replay_multiplicity(new long[]{1L, 1L, 2L, 2L, 2L, 5L}, new long[]{1L, 2L, 2L, 3L, 5L, 5L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shared_replay_multiplicity(new long[]{1L, 1L, 1L}, new long[]{1L, 1L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shared_replay_multiplicity(new long[]{1L, 1L, 2L, 2L, 2L, 5L}, new long[]{1L, 2L, 2L, 3L, 5L, 5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shared_replay_multiplicity(new long[]{1L, 1L, 2L, 2L, 2L, 5L}, new long[]{1L, 2L, 2L, 3L, 5L, 5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shared_replay_multiplicity(new long[]{1L, 1L, 1L}, new long[]{1L, 1L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = shared_replay_multiplicity(vec![1, 1, 2, 2, 2, 5], vec![1, 2, 2, 3, 5, 5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = shared_replay_multiplicity(vec![1, 1, 2, 2, 2, 5], vec![1, 2, 2, 3, 5, 5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shared_replay_multiplicity(vec![1, 1, 1], vec![1, 1], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "A duplicate-heavy stream should not require checking every repeated code against every repeated code.",
+    "In a sorted list, where do you find all copies of a given code?",
     "Because both streams are sorted, a smaller current code cannot become useful later.",
     "Compare whole equal-code runs and keep the code only when both run lengths meet the threshold."
   ],

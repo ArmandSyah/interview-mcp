@@ -15,6 +15,25 @@ from typing import Any
 _RESULT_DELIMITER = "__INTERVIEW_MCP_RESULT__"
 
 
+def same_json_result(actual: object, expected: object) -> bool:
+    """Compare JSON values while keeping booleans distinct from numbers."""
+    if isinstance(expected, bool) or isinstance(actual, bool):
+        return actual is expected
+    if isinstance(expected, list):
+        return (
+            isinstance(actual, list)
+            and len(actual) == len(expected)
+            and all(same_json_result(a, e) for a, e in zip(actual, expected, strict=True))
+        )
+    if isinstance(expected, dict):
+        return (
+            isinstance(actual, dict)
+            and actual.keys() == expected.keys()
+            and all(same_json_result(actual[key], value) for key, value in expected.items())
+        )
+    return actual == expected
+
+
 def extract_function_name(starter_code: str) -> str:
     """Extract the first top-level function name from starter code."""
     tree = ast.parse(starter_code)

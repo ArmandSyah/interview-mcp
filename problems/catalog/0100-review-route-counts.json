@@ -167,7 +167,7 @@
     "How would you count routes with exactly k turns?",
     "How would you update the count after toggling one blocked cell?"
   ],
-  "title": "Review Route Counts",
+  "title": "Count Paths Through an Obstacle Grid",
   "starter_code": {
     "python": "def count_review_routes(grid: list[list[int]]) -> int:\n    'count_review_routes([[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]) returns 6.'\n    pass\n"
   },
@@ -176,6 +176,11 @@
       "input": "grid=[[0, 0, 1, 0], [0, 0, 0, 0], [1, 0, 0, 0]]",
       "output": "6",
       "explanation": "Four routes enter the last cell from its left neighbor. Two enter it from above."
+    },
+    {
+      "input": "grid=[[0]]",
+      "output": "1",
+      "explanation": "The start and destination are the same open cell. Staying there counts as one path."
     }
   ],
   "pattern_tags": [
@@ -202,5 +207,5 @@
       "description": "Counts paths in an empty grid but does not handle blocked cells directly."
     }
   ],
-  "description_md": "In the rectangular `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down at each step. Count the routes to the bottom-right cell that use only open cells. Return that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route."
+  "description_md": "Travel through the rectangular `grid`. You can enter a cell marked 0. A cell marked 1 is blocked. Start in the top-left cell and move one cell right or down at each step.\n\nCount the routes to the bottom-right cell that use only open cells.\n\nReturn that count modulo 1,000,000,007. If there are no cells or either endpoint is blocked, return `0`. One open cell has one route."
 }

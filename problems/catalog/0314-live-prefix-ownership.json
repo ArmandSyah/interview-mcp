@@ -247,7 +247,7 @@
   ],
   "id": "0314-live-prefix-ownership",
   "fallback_hints": [
-    "The relevant quantity at a prefix is active occurrence multiplicity, not the number of distinct spellings.",
+    "When a word has two active copies, how many occurrences match its full spelling?",
     "Store a count on every visited trie node so additions and removals affect the same path.",
     "During a query, the first path node with one active passage identifies the shortest owned prefix."
   ],
@@ -261,7 +261,7 @@
     "What cleanup policy would reclaim nodes without breaking duplicate removals?",
     "How would case-insensitive ownership change normalization and storage?"
   ],
-  "title": "Live Prefix Ownership",
+  "title": "Shortest Unique Prefix After Word Updates",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.pass_count = 0\n        self.end_count = 0\n\ndef live_prefix_ownership(operations: list[list[str]]) -> list[str]:\n    \"live_prefix_ownership([['add', 'app'], ['add', 'apple'], ['unique', 'app'], ['unique', 'apple'], ['remove', 'app'], ['unique', 'apple']]) returns ['', 'appl', 'a'].\"\n    pass\n"
   },
@@ -270,6 +270,11 @@
       "input": "operations=[[\"add\",\"app\"],[\"add\",\"apple\"],[\"unique\",\"app\"],[\"unique\",\"apple\"],[\"remove\",\"app\"],[\"unique\",\"apple\"]]",
       "output": "[\"\",\"appl\",\"a\"]",
       "explanation": "While both words are active, app has no unique prefix. The prefix appl identifies apple. After removal of app, the prefix a suffices."
+    },
+    {
+      "input": "operations=[[\"add\", \"cat\"], [\"add\", \"cat\"], [\"unique\", \"cat\"], [\"remove\", \"cat\"], [\"unique\", \"cat\"]]",
+      "output": "[\"\", \"c\"]",
+      "explanation": "Two active copies of cat have no unique prefix. After removing one copy, c identifies the remaining word."
     }
   ],
   "pattern_tags": [
@@ -291,5 +296,5 @@
       "description": "Tests every prefix against every active occurrence for each query."
     }
   ],
-  "description_md": "Start with an empty collection of words and process `operations` in order. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence. The pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`."
+  "description_md": "Read `operations` in order. Before the first operation, the word collection is empty. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence.\n\nThe pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`."
 }

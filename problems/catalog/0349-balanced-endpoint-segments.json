@@ -124,7 +124,7 @@
   "id": "0349-balanced-endpoint-segments",
   "fallback_hints": [
     "Write the interior sum with prefix totals and move all left-endpoint terms to one side.",
-    "The equality can be represented as one key contributed by a left endpoint and one key requested by a right endpoint.",
+    "Group left endpoints by their side of the equality. For a given right endpoint, how many left endpoints match?",
     "When processing a right endpoint, add only the left endpoint exactly two positions behind to the accumulated frequency map."
   ],
   "tags": [
@@ -137,7 +137,7 @@
     "Can the scan process an online stream without storing every prefix total?",
     "What integer-width risks arise in a fixed-width language?"
   ],
-  "title": "Balanced Endpoint Segments",
+  "title": "Count Segments Whose Endpoints Sum to the Interior Total",
   "starter_code": {
     "python": "def count_balanced_endpoint_segments(nums: list[int]) -> int:\n    'count_balanced_endpoint_segments([1, 1, 1, 1]) returns 1.'\n    pass\n"
   },
@@ -146,6 +146,11 @@
       "input": "nums=[1,1,1,1]",
       "output": "1",
       "explanation": "Only the full segment qualifies. Its two interior entries sum to 2, as do its endpoints."
+    },
+    {
+      "input": "nums=[0, 0, 0, 0]",
+      "output": "3",
+      "explanation": "Two segments have length three and one has length four. In each, the endpoint sum and the interior sum are both zero."
     }
   ],
   "pattern_tags": [
@@ -166,5 +171,5 @@
       "description": "Uses prefix totals to check every segment but does not aggregate equal algebraic keys."
     }
   ],
-  "description_md": "Choose a consecutive segment of at least three entries from `nums`. Its interior consists of all entries except its first and last. The segment qualifies if the sum of its interior equals the sum of its two endpoints. Return the number of qualifying segments. Count different endpoint positions separately, even when their values repeat. Fewer than three entries give `0`."
+  "description_md": "Pick at least three consecutive entries from `nums` to form a segment. Its interior consists of all entries except its first and last. The segment qualifies if the sum of its interior equals the sum of its two endpoints.\n\nReturn the number of qualifying segments. Count different endpoint positions separately, even when their values repeat. Fewer than three entries give `0`."
 }

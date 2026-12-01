@@ -1,6 +1,6 @@
 {
   "id": "0148-refresh-batch-groups",
-  "title": "Refresh Batch Groups",
+  "title": "Fewest Certificate Refresh Batches",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "sort-and-scan",
     "coverage-grouping"
   ],
-  "description": "Each entry in `days` gives one certificate's refresh day. Assign every certificate to exactly one batch. Within each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch. Return the fewest batches that cover all certificates, or 0 for an empty list.",
+  "description": "Read one refresh day per certificate from `days`. Several certificates can share a day. Assign every certificate to exactly one batch.\n\nWithin each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch.\n\nReturn the fewest batches that cover all certificates, or 0 for an empty list.",
   "constraints": [
     "0 <= len(days) <= 100000",
     "0 <= span <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "days=[1, 2, 4, 8, 9], span=3",
       "output": "2",
       "explanation": "One optimal grouping is [1, 2, 4] and [8, 9]."
+    },
+    {
+      "input": "days=[5, 5, 5], span=0",
+      "output": "1",
+      "explanation": "All three certificates have the same time. They fit in one batch even with a span of zero."
     }
   ],
   "entrypoint": "min_refresh_batches",
@@ -58,28 +63,39 @@
         3
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ],
+        0
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_refresh_batches(std::vector<long long>{1, 2, 4, 8, 9}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_refresh_batches(std::vector<long long>{1, 2, 4, 8, 9}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_refresh_batches(std::vector<long long>{5, 5, 5}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_refresh_batches([]int{1, 2, 4, 8, 9}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_refresh_batches([]int{1, 2, 4, 8, 9}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_refresh_batches([]int{5, 5, 5}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_refresh_batches(new long[]{5L, 5L, 5L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_refresh_batches(new long[]{1L, 2L, 4L, 8L, 9L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_refresh_batches(new long[]{5L, 5L, 5L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_refresh_batches(vec![1, 2, 4, 8, 9], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_refresh_batches(vec![1, 2, 4, 8, 9], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_refresh_batches(vec![5, 5, 5], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

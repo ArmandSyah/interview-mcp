@@ -4,7 +4,7 @@
     "caption": "How a child scope changes the visible value",
     "alt": "The root holds dark. A child holds light. After the child closes, the root still holds dark."
   },
-  "title": "Scoped Setting Replay",
+  "title": "Look Up Settings in Nested Scopes",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -12,7 +12,7 @@
     "simulation",
     "scope-replay"
   ],
-  "description": "Begin with one empty root scope. Process `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope. `[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key. Return one string per get, in operation order.",
+  "description": "Start with one scope, the root. It has no settings yet.\n\nProcess `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope.\n\n`[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key.\n\nReturn one string per get, in operation order.",
   "constraints": [
     "0 <= len(operations) <= 100000",
     "Each operation is exactly one of [\"push\"], [\"pop\"], [\"set\", key, value], or [\"get\", key].",
@@ -24,6 +24,11 @@
       "input": "operations=[['set', 'theme', 'dark'], ['get', 'theme'], ['push'], ['set', 'theme', 'light'], ['get', 'theme'], ['pop'], ['get', 'theme']]",
       "output": "['dark', 'light', 'dark']",
       "explanation": "The first get reads \"dark\" from the root. The child sets \"light\" for its own scope. After the pop, the final get reads \"dark\" again."
+    },
+    {
+      "input": "operations=[[\"set\", \"a\", \"root\"], [\"push\"], [\"set\", \"a\", \"one\"], [\"set\", \"a\", \"two\"], [\"get\", \"a\"], [\"pop\"], [\"get\", \"a\"]]",
+      "output": "[\"two\", \"root\"]",
+      "explanation": "Within the inner scope, the second assignment changes a to two. After the pop, the root value is visible again."
     }
   ],
   "entrypoint": "resolve_scoped_settings",
@@ -83,28 +88,67 @@
         "light",
         "dark"
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            "set",
+            "a",
+            "root"
+          ],
+          [
+            "push"
+          ],
+          [
+            "set",
+            "a",
+            "one"
+          ],
+          [
+            "set",
+            "a",
+            "two"
+          ],
+          [
+            "get",
+            "a"
+          ],
+          [
+            "pop"
+          ],
+          [
+            "get",
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        "two",
+        "root"
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = resolve_scoped_settings(std::vector<std::vector<std::string>>{std::vector<std::string>{\"set\", \"theme\", \"dark\"}, std::vector<std::string>{\"get\", \"theme\"}, std::vector<std::string>{\"push\"}, std::vector<std::string>{\"set\", \"theme\", \"light\"}, std::vector<std::string>{\"get\", \"theme\"}, std::vector<std::string>{\"pop\"}, std::vector<std::string>{\"get\", \"theme\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = resolve_scoped_settings(std::vector<std::vector<std::string>>{std::vector<std::string>{\"set\", \"theme\", \"dark\"}, std::vector<std::string>{\"get\", \"theme\"}, std::vector<std::string>{\"push\"}, std::vector<std::string>{\"set\", \"theme\", \"light\"}, std::vector<std::string>{\"get\", \"theme\"}, std::vector<std::string>{\"pop\"}, std::vector<std::string>{\"get\", \"theme\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = resolve_scoped_settings(std::vector<std::vector<std::string>>{std::vector<std::string>{\"set\", \"a\", \"root\"}, std::vector<std::string>{\"push\"}, std::vector<std::string>{\"set\", \"a\", \"one\"}, std::vector<std::string>{\"set\", \"a\", \"two\"}, std::vector<std::string>{\"get\", \"a\"}, std::vector<std::string>{\"pop\"}, std::vector<std::string>{\"get\", \"a\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := resolve_scoped_settings([][]string{[]string{\"set\", \"theme\", \"dark\"}, []string{\"get\", \"theme\"}, []string{\"push\"}, []string{\"set\", \"theme\", \"light\"}, []string{\"get\", \"theme\"}, []string{\"pop\"}, []string{\"get\", \"theme\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := resolve_scoped_settings([][]string{[]string{\"set\", \"theme\", \"dark\"}, []string{\"get\", \"theme\"}, []string{\"push\"}, []string{\"set\", \"theme\", \"light\"}, []string{\"get\", \"theme\"}, []string{\"pop\"}, []string{\"get\", \"theme\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := resolve_scoped_settings([][]string{[]string{\"set\", \"a\", \"root\"}, []string{\"push\"}, []string{\"set\", \"a\", \"one\"}, []string{\"set\", \"a\", \"two\"}, []string{\"get\", \"a\"}, []string{\"pop\"}, []string{\"get\", \"a\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.resolve_scoped_settings(new String[][]{new String[]{\"set\", \"theme\", \"dark\"}, new String[]{\"get\", \"theme\"}, new String[]{\"push\"}, new String[]{\"set\", \"theme\", \"light\"}, new String[]{\"get\", \"theme\"}, new String[]{\"pop\"}, new String[]{\"get\", \"theme\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.resolve_scoped_settings(new String[][]{new String[]{\"set\", \"theme\", \"dark\"}, new String[]{\"get\", \"theme\"}, new String[]{\"push\"}, new String[]{\"set\", \"theme\", \"light\"}, new String[]{\"get\", \"theme\"}, new String[]{\"pop\"}, new String[]{\"get\", \"theme\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.resolve_scoped_settings(new String[][]{new String[]{\"set\", \"a\", \"root\"}, new String[]{\"push\"}, new String[]{\"set\", \"a\", \"one\"}, new String[]{\"set\", \"a\", \"two\"}, new String[]{\"get\", \"a\"}, new String[]{\"pop\"}, new String[]{\"get\", \"a\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.resolve_scoped_settings(new string[][]{new string[]{\"set\", \"theme\", \"dark\"}, new string[]{\"get\", \"theme\"}, new string[]{\"push\"}, new string[]{\"set\", \"theme\", \"light\"}, new string[]{\"get\", \"theme\"}, new string[]{\"pop\"}, new string[]{\"get\", \"theme\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.resolve_scoped_settings(new string[][]{new string[]{\"set\", \"theme\", \"dark\"}, new string[]{\"get\", \"theme\"}, new string[]{\"push\"}, new string[]{\"set\", \"theme\", \"light\"}, new string[]{\"get\", \"theme\"}, new string[]{\"pop\"}, new string[]{\"get\", \"theme\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.resolve_scoped_settings(new string[][]{new string[]{\"set\", \"a\", \"root\"}, new string[]{\"push\"}, new string[]{\"set\", \"a\", \"one\"}, new string[]{\"set\", \"a\", \"two\"}, new string[]{\"get\", \"a\"}, new string[]{\"pop\"}, new string[]{\"get\", \"a\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = resolve_scoped_settings(vec![vec![String::from(\"set\"), String::from(\"theme\"), String::from(\"dark\")], vec![String::from(\"get\"), String::from(\"theme\")], vec![String::from(\"push\")], vec![String::from(\"set\"), String::from(\"theme\"), String::from(\"light\")], vec![String::from(\"get\"), String::from(\"theme\")], vec![String::from(\"pop\")], vec![String::from(\"get\"), String::from(\"theme\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = resolve_scoped_settings(vec![vec![String::from(\"set\"), String::from(\"theme\"), String::from(\"dark\")], vec![String::from(\"get\"), String::from(\"theme\")], vec![String::from(\"push\")], vec![String::from(\"set\"), String::from(\"theme\"), String::from(\"light\")], vec![String::from(\"get\"), String::from(\"theme\")], vec![String::from(\"pop\")], vec![String::from(\"get\"), String::from(\"theme\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n    { let result = resolve_scoped_settings(vec![vec![String::from(\"set\"), String::from(\"a\"), String::from(\"root\")], vec![String::from(\"push\")], vec![String::from(\"set\"), String::from(\"a\"), String::from(\"one\")], vec![String::from(\"set\"), String::from(\"a\"), String::from(\"two\")], vec![String::from(\"get\"), String::from(\"a\")], vec![String::from(\"pop\")], vec![String::from(\"get\"), String::from(\"a\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [

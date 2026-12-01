@@ -2,14 +2,14 @@
 
 ## Browser demos
 
-The README and the public download page show static previews. Select a preview to open the captioned GIF. Both recordings use the real browser app with an empty profile.
+The repository README links each preview to a captioned GIF. The public gallery has videos you can pause or seek, downloadable GIFs, and text transcripts. Each recording starts with an empty browser profile. [Open the demo gallery](https://armandsyah.github.io/interview-mcp/demos/)
 
 | Recording | Playback time | What to follow |
 | --- | --- | --- |
-| [Find a missed reading](coding-example.gif) | 64 seconds | Search for *Peak Signal Window*. The first draft returns 3 instead of 7. Fix the loop, run the same Python example, then reopen the saved draft. |
-| [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Link Alias Service*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
+| [Find a missed reading](coding-example.gif) | 87 seconds | Two of three Python examples pass. Save a prediction about the failed example, fix the loop, and run all three again. Reopen the question to see the corrected draft. |
+| [Save a design checkpoint](design-checkpoint.gif) | 59 seconds | Open *Design a URL Shortener*. Connect the redirect service to its database. Record a cache tradeoff, save a checkpoint, then reopen it. |
 
-Each recording pauses after an action so you can read the result. The coding script checks the input, expected output, actual output, and restored code. The design script checks the saved components, connection, and note.
+Each recording pauses after an action so you can read the result. The coding script checks the failing input, expected and actual values, saved prediction, three passing examples, and restored code. The design script checks the saved components, connection, and note.
 
 ### Record the browser demos
 
@@ -92,3 +92,26 @@ The recordings show step captions and a pointer. The screenshots show the app wi
 
 The capture script updates public assets only after all capture checks pass.
 Examine each image before you publish it.
+
+## Desktop recordings
+
+The desktop recordings use a temporary workspace. The coding demo uses a scripted coach. The system design demo runs offline. Both videos have playback controls. [Coding demo](agent-workflow.mp4) · [System design demo](offline-design.mp4)
+
+From `apps/desktop`, run `npm run build` and then `npm run demo -- --force` to replace these recordings. The recorder requires Node.js 24 and FFmpeg.
+
+## Watch a desktop test
+
+Set `INTERVIEW_DESKTOP_OBSERVE=1` to show the pointer and pause between Playwright actions.
+For example, run this navigation test from `apps/desktop` on Linux or macOS.
+
+```sh
+INTERVIEW_DESKTOP_OBSERVE=1 npm run test:desktop -- tests/e2e/navigation-stories.spec.ts
+```
+
+## Record the installed catalog
+
+Set `INTERVIEW_DESKTOP_EXECUTABLE` to the executable from the 370-question desktop package.
+Run `npm run demo:catalog` from `apps/desktop`.
+The walkthrough opens a fresh profile, searches by title, and opens the starter and statement.
+It compares the displayed session with the question file from the installed package.
+The MP4, GIF, and capture manifest are in `build/catalog-demo`.

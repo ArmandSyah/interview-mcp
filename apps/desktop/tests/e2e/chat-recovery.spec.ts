@@ -93,7 +93,7 @@ for (const mode of ['welcome', 'coding'] as const) {
       coach.finish(0, ' Welcome answer.');
       await expect(page.getByRole('button', { name: 'Stop coach', exact: true })).toHaveCount(0);
       if (mode === 'coding') {
-        await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+        await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
         await composer.fill('Practice conversation.');
         await send.click();
         await expect.poll(() => coach.requests).toHaveLength(2);

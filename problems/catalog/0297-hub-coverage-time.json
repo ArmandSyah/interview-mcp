@@ -228,7 +228,7 @@
     "Why is one hub flag per component sufficient?",
     "What breaks if links may later deactivate?"
   ],
-  "title": "Hub Coverage Time",
+  "title": "First Time Every Site Has a Path to a Hub",
   "starter_code": {
     "python": "def earliest_full_hub_coverage(n: int, links: list[list[int]], hubs: list[int]) -> int:\n    'earliest_full_hub_coverage(4, [[3, 0, 1], [3, 2, 3], [7, 1, 2]], [0, 3]) returns 3.'\n    pass\n"
   },
@@ -237,6 +237,11 @@
       "input": "n=4, links=[[3,0,1],[3,2,3],[7,1,2]], hubs=[0,3]",
       "output": "3",
       "explanation": "At time 3 the two active components each contain a hub, so all four sites are covered without joining the components together."
+    },
+    {
+      "input": "n=1, links=[], hubs=[0]",
+      "output": "0",
+      "explanation": "The only site is itself a hub. It needs no link, so the condition holds at time zero."
     }
   ],
   "pattern_tags": [
@@ -258,5 +263,5 @@
       "description": "Repeated graph searches ignore the monotone connectivity structure."
     }
   ],
-  "description_md": "The `n` sites have IDs from 0 through `n - 1`. Each entry `[time, u, v]` in `links` permanently joins sites `u` and `v` in both directions at `time`. Links with the same time activate together. A site has coverage if it is a hub in `hubs` or has a path to one through active links. Return the earliest time when every site has coverage. Return `0` if all sites are already hubs, or `-1` if full coverage is impossible."
+  "description_md": "Track connectivity among `n` sites numbered from 0 through `n - 1`. Each entry `[time, u, v]` in `links` permanently joins sites `u` and `v` in both directions at `time`.\n\nLinks with the same time activate together. A site has coverage if it is a hub in `hubs` or has a path to one through active links.\n\nReturn the earliest time when every site has coverage. Return `0` if all sites are already hubs, or `-1` if full coverage is impossible."
 }

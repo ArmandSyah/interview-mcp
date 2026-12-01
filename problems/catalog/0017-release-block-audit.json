@@ -100,7 +100,7 @@
     "How would you report all invalid steps instead of the first one?",
     "How would you stream the log and stop as soon as a failure is known?"
   ],
-  "title": "Release Block Audit",
+  "title": "Find the First Invalid Block Marker",
   "starter_code": {
     "python": "def first_invalid_release_step(steps: list[str]) -> int:\n    \"first_invalid_release_step(['begin:api', 'begin:db', 'end:db', 'end:api']) returns -1.\"\n    pass\n"
   },
@@ -109,6 +109,16 @@
       "input": "steps=[\"begin:api\", \"begin:db\", \"end:api\"]",
       "output": "2",
       "explanation": "The db block is the most recent open block, so ending api at index 2 is invalid."
+    },
+    {
+      "input": "steps=[\"begin:api\"]",
+      "output": "1",
+      "explanation": "The opening marker has no closing marker. The error position is just past the last entry, at index 1."
+    },
+    {
+      "input": "steps=[\"end:api\"]",
+      "output": "0",
+      "explanation": "The first marker tries to close api before any block has opened. Its index is zero."
     }
   ],
   "pattern_tags": [
@@ -134,5 +144,5 @@
       "description": "Eventually validates many logs but repeats scans and still needs careful first-index reporting."
     }
   ],
-  "description_md": "Each entry in `steps` is either `begin:name` or `end:name`. A begin step opens a block with that name. An end step must close the most recent open block and must match its name. Return the zero-based index of the first end step that breaks this rule. If all steps follow the rule but a block remains open, return `len(steps)`. Otherwise, return -1, including for an empty log."
+  "description_md": "Read the markers in `steps` from left to right. A marker `begin:name` opens a block. A marker `end:name` must close the most recently opened block that is still open. Its name must match.\n\nIf an end marker breaks this rule, return its zero-based index. If you reach the end with an open block, return `len(steps)`. If all blocks close correctly, return -1. An empty log also returns -1."
 }

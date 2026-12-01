@@ -102,7 +102,7 @@ def test_updates_are_atomic_and_attempts_remain_pinned(signed, database):
     packs.install(signed(second), license_json)
     assert repo.get_problem("original-test-pair").title == "Updated title"
     assert repo.get_attempt_problem(coding.id).title == SAMPLE_PROBLEM["title"]
-    assert design_repo.get(design.id).brief.title == "Link Alias Service"
+    assert design_repo.get(design.id).brief.title == first["design"][0]["title"]
     assert catalog.get_problem("original-test-aliases").title == "Updated design title"
     with Session(database) as session:
         versions = list(session.scalars(select(ContentPackVersion)))

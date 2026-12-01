@@ -118,9 +118,9 @@
   ],
   "id": "0186-channel-gap-audit",
   "fallback_hints": [
-    "You only need to compare consecutive appearances of the same code.",
-    "Keep the latest index for each code and a separate record of codes that already violated the rule.",
-    "Single-occurrence codes remain compliant unless a later occurrence proves otherwise."
+    "Which two occurrences of a code must you compare when you read it again?",
+    "Keep the last index for each code. Record any code with a gap below the limit.",
+    "A later gap cannot undo an earlier failure. Count each code once."
   ],
   "tags": [
     "array",
@@ -132,7 +132,7 @@
     "What changes if each code has its own required gap?",
     "How would you process the stream in chunks while preserving correctness across chunk boundaries?"
   ],
-  "title": "Channel Gap Audit",
+  "title": "Count Codes That Never Repeat Too Soon",
   "starter_code": {
     "python": "def count_compliant_channels(event_codes: list[int], min_gap: int) -> int:\n    'count_compliant_channels([7, 1, 7, 2, 1, 7], 3) returns 2.'\n    pass\n"
   },
@@ -140,7 +140,12 @@
     {
       "input": "event_codes=[7, 1, 7, 2, 1, 7], min_gap=3",
       "output": "2",
-      "explanation": "Code 7 repeats too soon between indices 0 and 2. Codes 1 and 2 are compliant."
+      "explanation": "Code 7 fails because indices 0 and 2 are only two positions apart. Code 1 has a gap of three. Code 2 occurs once."
+    },
+    {
+      "input": "event_codes=[1, 2, 3, 1, 2, 3], min_gap=3",
+      "output": "3",
+      "explanation": "Each code repeats exactly three positions later. All three codes meet the required gap of three."
     }
   ],
   "pattern_tags": [
@@ -162,5 +167,5 @@
       "description": "Checks many non-consecutive pairs that cannot change the compliance decision."
     }
   ],
-  "description_md": "Each entry in `event_codes` gives a code in stream order. For each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies. Return the number of distinct qualifying codes, or 0 for an empty stream."
+  "description_md": "Read the codes in `event_codes` in the order they arrived.\n\nFor each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies.\n\nReturn the number of distinct qualifying codes, or 0 for an empty stream."
 }

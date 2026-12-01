@@ -151,7 +151,7 @@
     "Can memory be reduced to one row of remainder counts?",
     "What if some cells were blocked and could not be visited?"
   ],
-  "title": "Checksum Route Remainders",
+  "title": "Count Grid Paths with a Given Sum Remainder",
   "starter_code": {
     "python": "def count_checksum_routes(grid: list[list[int]], k: int, target: int) -> int:\n    'count_checksum_routes([[1, 2], [3, 4]], 3, 1) returns 1.'\n    pass\n"
   },
@@ -160,6 +160,11 @@
       "input": "grid=[[1, 2], [3, 4]], k=3, target=1",
       "output": "1",
       "explanation": "Only the right-then-down route has sum 7, whose remainder is 1."
+    },
+    {
+      "input": "grid=[[0, 0], [0, 0]], k=1, target=0",
+      "output": "2",
+      "explanation": "Both paths have sum zero. Dividing by 1 leaves remainder zero along either path."
     }
   ],
   "pattern_tags": [
@@ -182,5 +187,5 @@
       "description": "Builds every path separately and becomes infeasible even on moderate grids."
     }
   ],
-  "description_md": "The rectangular array `grid` gives one checksum value per cell. Start at the top-left cell and move only right or down to the bottom-right cell. Add the values of all visited cells, including both endpoints. Count paths whose sum has remainder `target` after division by `k`. Return the count modulo 1,000,000,007. If the grid has no cells, return 0."
+  "description_md": "Each cell of the rectangular `grid` holds a number to include in the path checksum. Start at the top-left cell and move only right or down to the bottom-right cell.\n\nAdd the values of all visited cells, including both endpoints. Count paths whose sum has remainder `target` after division by `k`.\n\nReturn the count modulo 1,000,000,007. If the grid has no cells, return 0."
 }

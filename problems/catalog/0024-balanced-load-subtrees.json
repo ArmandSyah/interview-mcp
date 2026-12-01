@@ -108,7 +108,7 @@
     "How would an iterative traversal avoid recursion-depth limits?",
     "What changes if balance means absolute difference at most k?"
   ],
-  "title": "Balanced Load Subtrees",
+  "title": "Count Nodes With Equal Subtree Sums",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None) -> None:\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_balanced_load_subtrees(tree: list[int | None]) -> int:\n    'count_balanced_load_subtrees([5, 3, 3, 1, 2, 2, 1]) returns 5.'\n    pass\n"
   },
@@ -117,6 +117,11 @@
       "input": "tree=[5,3,3,1,2,2,1]",
       "output": "5",
       "explanation": "The four leaves are balanced, and the root has equal left and right subtree sums."
+    },
+    {
+      "input": "tree=[1]",
+      "output": "1",
+      "explanation": "The only node has no children. Both of its subtree sums are zero."
     }
   ],
   "pattern_tags": [
@@ -142,5 +147,5 @@
       "description": "Misses deeper load contributions inside each subtree."
     }
   ],
-  "description_md": "The list `tree` describes a binary tree. The root occupies index 0. The children of index `i` occupy indices `2*i+1` and `2*i+2` when present. An entry of `None` or an index beyond the list means that the node is absent. Each present node has an integer load.\n\nFor each present node, compare the total loads of its left and right subtrees. An absent subtree has total load 0. Return the number of nodes with equal totals. Every leaf counts. An empty tree gives 0."
+  "description_md": "`tree` describes a binary tree. The root occupies index 0. The children of index `i` occupy indices `2*i+1` and `2*i+2` when present.\n\nAn entry of `None` or an index beyond the list means that the node is absent. Each present node has an integer load.\n\nFor each present node, compare the total loads of its left and right subtrees. An absent subtree has total load 0.\n\nReturn the number of nodes with equal totals. Every leaf counts. An empty tree gives 0."
 }

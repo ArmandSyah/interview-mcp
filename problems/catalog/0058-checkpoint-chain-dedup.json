@@ -161,7 +161,7 @@
     "How would the approach change if the reachable chain might contain a cycle?",
     "How would you preserve only the last occurrence of each value?"
   ],
-  "title": "Checkpoint Chain Dedup",
+  "title": "Remove Repeated Values From a Linked List",
   "starter_code": {
     "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None):\n        self.val = val\n        self.next = next\n\n\ndef dedupe_checkpoint_chain(values: list[int], next_indices: list[int], head: int) -> list[int]:\n    'dedupe_checkpoint_chain([4, 2, 4, 3, 2], [1, 2, 3, 4, -1], 0) returns [4, 2, 3].'\n    pass\n"
   },
@@ -170,6 +170,11 @@
       "input": "values=[4,2,4,3,2], next_indices=[1,2,3,4,-1], head=0",
       "output": "[4,2,3]",
       "explanation": "The second 4 and second 2 are later duplicates on the reachable chain."
+    },
+    {
+      "input": "values=[99, 5, 6, 5, 7], next_indices=[-1, 2, 3, 4, -1], head=1",
+      "output": "[5, 6, 7]",
+      "explanation": "Start at index 1. The value 99 is unreachable, and the second visit to value 5 adds no new output."
     }
   ],
   "pattern_tags": [
@@ -197,5 +202,5 @@
       "description": "Destroys the required chain order and cannot preserve first occurrence positions."
     }
   ],
-  "description_md": "Node `i` holds `values[i]`. Its next node has index `next_indices[i]`, where `-1` marks the end. The first node has index `head`. Following the links from this index never visits a node twice.\n\nFollow the chain from `head`. Return each value the first time it appears on that chain, in visit order. Ignore nodes outside the chain. If `head` is `-1`, return `[]`."
+  "description_md": "To visit node `i`, read `values[i]` and then follow the link at `next_indices[i]`. Start at `head` and follow these indices until -1. The chain never visits a node twice.\n\nReturn each distinct value once, in the order you first visit it. Ignore nodes outside the chain. If `head` is -1, return `[]`."
 }

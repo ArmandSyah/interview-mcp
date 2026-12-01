@@ -1,6 +1,6 @@
 {
   "id": "0243-snapshot-block-packs",
-  "title": "Snapshot Block Packs",
+  "title": "Fewest Packs for an Exact Block Count",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "unbounded-choice",
     "min-count"
   ],
-  "description": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can use any pack size any number of times. Duplicate sizes give the same choice.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`.",
+  "description": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can take several packs of the same size. Listing a size twice gives you no additional size to choose from.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`.",
   "constraints": [
     "1 <= len(pack_sizes) <= 100",
     "1 <= pack_sizes[i] <= 100000",
@@ -21,6 +21,11 @@
       "input": "pack_sizes=[1, 5, 7], target_blocks=11",
       "output": "3",
       "explanation": "Two packs of size 5 and one pack of size 1 allocate exactly 11 blocks."
+    },
+    {
+      "input": "pack_sizes=[4, 6], target_blocks=5",
+      "output": "-1",
+      "explanation": "Every available pack has even size. A sum of those sizes cannot equal 5."
     }
   ],
   "entrypoint": "min_snapshot_block_packs",
@@ -56,28 +61,38 @@
         11
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          4,
+          6
+        ],
+        5
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_snapshot_block_packs(std::vector<long long>{1, 5, 7}, 11);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_snapshot_block_packs(std::vector<long long>{1, 5, 7}, 11);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_snapshot_block_packs(std::vector<long long>{4, 6}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_snapshot_block_packs([]int{1, 5, 7}, 11)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_snapshot_block_packs([]int{1, 5, 7}, 11)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_snapshot_block_packs([]int{4, 6}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_snapshot_block_packs(new long[]{1L, 5L, 7L}, 11L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_snapshot_block_packs(new long[]{1L, 5L, 7L}, 11L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_snapshot_block_packs(new long[]{4L, 6L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_snapshot_block_packs(new long[]{1L, 5L, 7L}, 11L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_snapshot_block_packs(new long[]{1L, 5L, 7L}, 11L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_snapshot_block_packs(new long[]{4L, 6L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_snapshot_block_packs(vec![1, 5, 7], 11); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_snapshot_block_packs(vec![1, 5, 7], 11); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_snapshot_block_packs(vec![4, 6], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

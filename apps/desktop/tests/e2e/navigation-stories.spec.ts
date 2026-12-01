@@ -8,8 +8,13 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-catalog-ui-')));
   try {
     const page = await app.firstWindow();
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    const lastFilter = await page.getByRole('button', { name: 'hard', exact: true }).boundingBox();
+    const sidebar = await page.locator('.sidebar').boundingBox();
+    if (!lastFilter || !sidebar) throw new Error('Cannot measure the difficulty filters');
+    expect(lastFilter.x + lastFilter.width).toBeLessThanOrEqual(sidebar.x + sidebar.width);
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
     const before = await page.evaluate(() => window.interview.snapshot());
@@ -27,7 +32,7 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
         page.locator('.problem-card'),
         `Search ${JSON.stringify(query)} must match the delivery problem`,
       ).toHaveCount(1);
-      await expect(page.locator('.problem-card')).toContainText('Delivery Hold Clusters');
+      await expect(page.locator('.problem-card')).toContainText('Merge Nearby Delivery Holds');
     }
     await page.getByRole('button', { name: 'hard', exact: true }).click();
     await expect(page.getByRole('button', { name: 'hard', exact: true })).toHaveAttribute(
@@ -44,6 +49,18 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
     await page.getByRole('button', { name: 'easy', exact: true }).click();
     await expect(page.locator('.problem-card')).toHaveCount(0);
     await page.getByRole('button', { name: 'all', exact: true }).click();
+    await expect(page.locator('.problem-card')).toHaveCount(5);
+    await search.fill('  Delivery Hold  ');
+    await expect(page.getByRole('button', { name: /Merge Nearby Delivery Holds/ })).toBeVisible();
+    await page.getByRole('button', { name: 'hard', exact: true }).click();
+    await expect(page.locator('.section-heading .count')).toHaveText('0 of 5');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    await expect(page.getByRole('button', { name: 'all', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await expect(page.locator('.problem-card')).toHaveCount(5);
     const after = await page.evaluate(() => window.interview.snapshot());
     expect(after.activeProblemId).toBe(before.activeProblemId);
@@ -78,14 +95,16 @@ for (const operation of [
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
-      await page.getByRole('button', { name: /Training Mix Segment/ }).click();
+      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+      await page
+        .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
+        .click();
       await expect(page.getByRole('button', { name: 'Open settings' })).toBeEnabled();
       if (operation === 'file') await page.getByRole('button', { name: 'Files explorer' }).click();
       if (operation.startsWith('design')) {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
-          .getByRole('button', { name: /Link Alias Service/ })
+          .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
         await page
@@ -137,7 +156,7 @@ for (const operation of [
                     ? 'System design'
                     : operation === 'design-mode'
                       ? 'Coding'
-                      : /Delivery Hold Clusters/,
+                      : /Merge Nearby Delivery Holds/,
                 exact: operation.endsWith('mode'),
               })
               .click();

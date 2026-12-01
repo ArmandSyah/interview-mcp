@@ -147,7 +147,7 @@
     "How would the problem change if there were three pools instead of two?",
     "How would you process conflict pairs as a stream and stop early when impossible?"
   ],
-  "title": "Service Split Check",
+  "title": "Can Services Use Two Test Pools?",
   "starter_code": {
     "python": "def can_split_services(n: int, conflict_pairs: list[list[int]]) -> bool:\n    'can_split_services(4, [[0, 1], [1, 2], [2, 3]]) returns True.'\n    pass\n"
   },
@@ -161,6 +161,11 @@
       "input": "n=3, conflict_pairs=[[0,1],[1,2],[2,0]]",
       "output": "False",
       "explanation": "The three services form an odd conflict cycle, so two pools are not enough."
+    },
+    {
+      "input": "n=1, conflict_pairs=[[0, 0]]",
+      "output": "false",
+      "explanation": "The only service conflicts with itself. Assigning it to either pool would violate that conflict."
     }
   ],
   "pattern_tags": [
@@ -187,5 +192,5 @@
       "description": "A component can be connected and still contain an odd cycle that blocks a two-way split."
     }
   ],
-  "description_md": "Services have IDs from `0` through `n - 1`. Each entry `[a, b]` in `conflict_pairs` requires services `a` and `b` to use different test pools.\n\nReturn `True` if each service can use exactly one of two pools and satisfy every pair. Otherwise, return `False`. Either pool can be empty. Repeated pairs have the same effect as one pair. A pair that names the same service twice makes the split impossible."
+  "description_md": "Assign services numbered from `0` through `n - 1` to two test pools. Each entry `[a, b]` in `conflict_pairs` requires services `a` and `b` to use different test pools.\n\nReturn `True` if each service can use exactly one of two pools and satisfy every pair. Otherwise, return `False`. Either pool can be empty.\n\nRepeated pairs have the same effect as one pair. A pair that names the same service twice makes the split impossible."
 }

@@ -1,6 +1,6 @@
 {
   "id": "0213-rightward-spill-balancer",
-  "title": "Rightward Spill Balancer",
+  "title": "Fewest Rightward Moves to Fit All Buckets",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,7 +9,7 @@
     "carry-forward",
     "prefix-surplus"
   ],
-  "description": "The list `loads` gives the number of units in each bucket, from left to right. Each bucket can hold at most `capacity` units in the final arrangement. One operation moves one unit to the next bucket on the right.\n\nReturn the fewest operations needed to meet the capacity limit in every bucket. Units cannot move beyond the final bucket. If no arrangement meets the limit, return `-1`. If every bucket already meets the limit, return `0`.",
+  "description": "`loads` lists the number of units in each bucket, from left to right. Each bucket can hold at most `capacity` units in the final arrangement. One operation moves one unit to the next bucket on the right.\n\nReturn the fewest operations needed to meet the capacity limit in every bucket. Units cannot move beyond the final bucket.\n\nIf no arrangement meets the limit, return `-1`. If every bucket already meets the limit, return `0`.",
   "constraints": [
     "0 <= len(loads) <= 100000",
     "0 <= loads[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "loads=[4, 4, 0], capacity=3",
       "output": "3",
       "explanation": "Move 1 unit from bucket 0 to 1, then 2 units from bucket 1 to 2."
+    },
+    {
+      "input": "loads=[10], capacity=5",
+      "output": "-1",
+      "explanation": "The only bucket exceeds capacity by 5. There is no bucket to its right that can take the excess."
     }
   ],
   "entrypoint": "minimum_rightward_spill",
@@ -56,33 +61,42 @@
         3
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          10
+        ],
+        5
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_rightward_spill(std::vector<long long>{4, 4, 0}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_rightward_spill(std::vector<long long>{4, 4, 0}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_rightward_spill(std::vector<long long>{10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_rightward_spill([]int{4, 4, 0}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_rightward_spill([]int{4, 4, 0}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_rightward_spill([]int{10}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_rightward_spill(new long[]{4L, 4L, 0L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_rightward_spill(new long[]{4L, 4L, 0L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_rightward_spill(new long[]{10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_rightward_spill(new long[]{4L, 4L, 0L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_rightward_spill(new long[]{4L, 4L, 0L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_rightward_spill(new long[]{10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_rightward_spill(vec![4, 4, 0], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_rightward_spill(vec![4, 4, 0], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_rightward_spill(vec![10], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "Once a bucket is over capacity, the extra units have only one possible direction.",
-    "Movement cost is paid each time carried overflow crosses an edge.",
+    "If a unit crosses two bucket boundaries, how many moves does it cost?",
     "The only impossible case is leftover overflow after processing the final bucket."
   ],
   "followups": [

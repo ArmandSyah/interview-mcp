@@ -142,7 +142,7 @@
     "Why is each triple counted exactly once?",
     "How would the contribution change for groups of exactly `group_size` elements?"
   ],
-  "title": "Bounded Score Triples",
+  "title": "Count Score Triples Within a Given Spread",
   "starter_code": {
     "python": "def bounded_score_triples(scores: list[int], spread: int) -> int:\n    'bounded_score_triples([1, 2, 2, 3], 1) returns 2.'\n    pass\n"
   },
@@ -151,6 +151,11 @@
       "input": "scores=[1, 2, 2, 3], spread=1",
       "output": "2",
       "explanation": "The valid index triples have values [1,2,2] and [2,2,3]."
+    },
+    {
+      "input": "scores=[1, 2, 3], spread=1",
+      "output": "0",
+      "explanation": "The only triple has spread 3 minus 1, or 2. It exceeds the limit of 1."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "A third-position search still misses the direct combination count."
     }
   ],
-  "description_md": "Each entry in `scores` is an integer score. A triple uses three different positions `i < j < k`. Its spread is the largest selected score minus the smallest.\n\nReturn the number of triples whose spread is at most `spread`. Equal scores at different positions give separate choices. If fewer than three scores exist, return `0`."
+  "description_md": "Each entry in `scores` is an integer score. A triple uses three different positions `i < j < k`. Its spread is the largest selected score minus the smallest.\n\nReturn the number of triples whose spread is at most `spread`. Two positions with the same score can belong to different triples. Count triples by their positions. If fewer than three scores exist, return `0`."
 }

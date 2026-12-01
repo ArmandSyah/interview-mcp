@@ -1,6 +1,6 @@
 {
   "id": "0327-catalog-lexicographic-ranks",
-  "title": "Catalog Lexicographic Ranks",
+  "title": "Find Each Catalog Word’s Alphabetical Rank",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -9,7 +9,7 @@
     "subtree-counts",
     "rank-queries"
   ],
-  "description": "The list `words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order. Compare letters from left to right. A prefix comes before any longer name that begins with it. Return the zero-based ranks in query order, including an answer for each repeated query.",
+  "description": "`words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order.\n\nCompare letters from left to right. A prefix comes before any longer name that begins with it.\n\nReturn the zero-based ranks in query order, including an answer for each repeated query.",
   "constraints": [
     "1 <= len(words) <= 100000",
     "All words are unique non-empty lowercase English strings.",
@@ -23,6 +23,11 @@
       "input": "words=[\"car\",\"cat\",\"dog\",\"do\",\"apple\"], queries=[\"do\",\"apple\",\"dog\",\"cat\"]",
       "output": "[3,0,4,2]",
       "explanation": "The catalog order is apple, car, cat, do, dog."
+    },
+    {
+      "input": "words=[\"z\", \"aa\", \"m\"], queries=[\"z\", \"m\", \"aa\"]",
+      "output": "[2, 1, 0]",
+      "explanation": "In alphabetical order the words are aa, m, z. Their ranks in the original query order are 2, 1, 0."
     }
   ],
   "entrypoint": "catalog_lexicographic_ranks",
@@ -70,28 +75,47 @@
         4,
         2
       ]
+    },
+    {
+      "input": [
+        [
+          "z",
+          "aa",
+          "m"
+        ],
+        [
+          "z",
+          "m",
+          "aa"
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = catalog_lexicographic_ranks(std::vector<std::string>{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, std::vector<std::string>{\"do\", \"apple\", \"dog\", \"cat\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = catalog_lexicographic_ranks(std::vector<std::string>{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, std::vector<std::string>{\"do\", \"apple\", \"dog\", \"cat\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = catalog_lexicographic_ranks(std::vector<std::string>{\"z\", \"aa\", \"m\"}, std::vector<std::string>{\"z\", \"m\", \"aa\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := catalog_lexicographic_ranks([]string{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, []string{\"do\", \"apple\", \"dog\", \"cat\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := catalog_lexicographic_ranks([]string{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, []string{\"do\", \"apple\", \"dog\", \"cat\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := catalog_lexicographic_ranks([]string{\"z\", \"aa\", \"m\"}, []string{\"z\", \"m\", \"aa\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.catalog_lexicographic_ranks(new String[]{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, new String[]{\"do\", \"apple\", \"dog\", \"cat\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.catalog_lexicographic_ranks(new String[]{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, new String[]{\"do\", \"apple\", \"dog\", \"cat\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.catalog_lexicographic_ranks(new String[]{\"z\", \"aa\", \"m\"}, new String[]{\"z\", \"m\", \"aa\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.catalog_lexicographic_ranks(new string[]{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, new string[]{\"do\", \"apple\", \"dog\", \"cat\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.catalog_lexicographic_ranks(new string[]{\"car\", \"cat\", \"dog\", \"do\", \"apple\"}, new string[]{\"do\", \"apple\", \"dog\", \"cat\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.catalog_lexicographic_ranks(new string[]{\"z\", \"aa\", \"m\"}, new string[]{\"z\", \"m\", \"aa\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = catalog_lexicographic_ranks(vec![String::from(\"car\"), String::from(\"cat\"), String::from(\"dog\"), String::from(\"do\"), String::from(\"apple\")], vec![String::from(\"do\"), String::from(\"apple\"), String::from(\"dog\"), String::from(\"cat\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = catalog_lexicographic_ranks(vec![String::from(\"car\"), String::from(\"cat\"), String::from(\"dog\"), String::from(\"do\"), String::from(\"apple\")], vec![String::from(\"do\"), String::from(\"apple\"), String::from(\"dog\"), String::from(\"cat\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = catalog_lexicographic_ranks(vec![String::from(\"z\"), String::from(\"aa\"), String::from(\"m\")], vec![String::from(\"z\"), String::from(\"m\"), String::from(\"aa\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

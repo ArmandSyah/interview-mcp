@@ -50,7 +50,7 @@ try {
   assert.equal(await catalog.count(), 5);
   await catalog.first().focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "Link Alias Service" }).waitFor();
+  await page.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();
   const name = page.getByLabel("Component name");
   for (const label of ["Gateway", "Store"]) {
     await name.fill(label);
@@ -68,7 +68,7 @@ try {
   await notes.fill("Owner-only changes");
   await page.getByText("Use ChatGPT or Claude", { exact: true }).click();
   const excerpt = page.getByLabel("Text to copy");
-  assert.match(await excerpt.inputValue(), /Link Alias Service/);
+  assert.match(await excerpt.inputValue(), /Design a URL Shortener/);
   assert.doesNotMatch(await excerpt.inputValue(), /Owner-only changes/);
   await page.getByLabel("Include my design notes").check();
   assert.match(await excerpt.inputValue(), /Owner-only changes/);
@@ -84,7 +84,7 @@ try {
   await page.getByRole("button", { name: "Open copy of Baseline" }).click();
   assert.equal(await notes.inputValue(), "Owner-only changes");
   await page.getByText("Start again", { exact: true }).click();
-  await page.getByRole("button", { name: "Restart brief" }).click();
+  await page.getByRole("button", { name: "Restart question" }).click();
   assert.equal(await notes.inputValue(), "");
   await page.getByRole("button", { name: "Open copy of Baseline" }).click();
   assert.equal(await notes.inputValue(), "Owner-only changes");
@@ -107,15 +107,15 @@ try {
     ),
     true,
   );
-  await page.getByRole("link", { name: "Design briefs" }).click();
-  const card = page.getByRole("link", { name: /Link Alias Service/ });
+  await page.getByRole("link", { name: "System design questions" }).click();
+  const card = page.getByRole("link", { name: /Design a URL Shortener/ });
   assert.match(await card.innerText(), /Resume design/);
-  await page.getByRole("link", { name: /Following Feed/ }).click();
-  await page.getByRole("heading", { name: "Following Feed" }).waitFor();
+  await page.getByRole("link", { name: /Design a Chronological Feed/ }).click();
+  await page.getByRole("heading", { name: "Design a Chronological Feed" }).waitFor();
   assert.equal(await notes.inputValue(), "");
   assert.deepEqual(errors, []);
   console.log(
-    "Five public briefs, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
+    "Five public system design questions, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
   );
 } finally {
   await browser?.close();

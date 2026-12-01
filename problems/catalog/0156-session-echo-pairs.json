@@ -116,7 +116,7 @@
   "fallback_hints": [
     "The index-distance rule means older events eventually become irrelevant.",
     "Keep counts of eligible previous codes, then look up the complement of the current code.",
-    "Evict from the left before counting pairs that end at the current index."
+    "Remove codes that are more than max_gap positions behind before counting pairs for the current code."
   ],
   "tags": [
     "array",
@@ -128,7 +128,7 @@
     "How would you support online queries after each appended event?",
     "What if the task asked for the closest echo pair instead of the count?"
   ],
-  "title": "Session Echo Pairs",
+  "title": "Count Nearby Event Pairs With a Target Sum",
   "starter_code": {
     "python": "def count_session_echo_pairs(codes: list[int], target: int, max_gap: int) -> int:\n    'count_session_echo_pairs([2, 4, 1, 5, 3], 6, 3) returns 2.'\n    pass\n"
   },
@@ -136,7 +136,12 @@
     {
       "input": "codes=[2, 4, 1, 5, 3], target=6, max_gap=3",
       "output": "2",
-      "explanation": "The echo pairs are values (2, 4) and (1, 5)."
+      "explanation": "The codes at indices 0 and 1 add to 6. The codes at indices 2 and 3 also add to 6."
+    },
+    {
+      "input": "codes=[1, 1, 1], target=2, max_gap=2",
+      "output": "3",
+      "explanation": "Every pair sums to 2 and the farthest positions are two apart. All three pairs qualify."
     }
   ],
   "pattern_tags": [
@@ -158,5 +163,5 @@
       "description": "Simple enumeration works on tiny inputs but ignores the bounded-window structure."
     }
   ],
-  "description_md": "The list `codes` gives event codes in session order. Choose two indices `i < j` such that `j - i <= max_gap`. Return the number of these index pairs for which `codes[i] + codes[j] == target`. Equal values at different indices identify different events. When `max_gap` is zero or no pair qualifies, return 0."
+  "description_md": "`codes` lists event codes in session order. Choose two indices `i < j` such that `j - i <= max_gap`.\n\nReturn the number of these index pairs for which `codes[i] + codes[j] == target`. Equal values at different indices identify different events. When `max_gap` is zero or no pair qualifies, return 0."
 }

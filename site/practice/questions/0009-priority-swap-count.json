@@ -1,6 +1,6 @@
 {
   "id": "0009-priority-swap-count",
-  "title": "Priority Swap Count",
+  "title": "Fewest Swaps to Move High Scores First",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "partition",
     "opposing-pointers"
   ],
-  "description": "The list `scores` gives the priority scores in line order. A score is high if it is at least `threshold`. One swap exchanges the scores at any two positions. Return the fewest swaps that put all high scores before all lower scores. The order within either group can change. If the line already satisfies the rule, return 0.",
+  "description": "`scores` lists the priority scores in line order. A score is high if it is at least `threshold`. One swap exchanges the scores at any two positions.\n\nReturn the fewest swaps that put all high scores before all lower scores. The order within either group can change. If the line already satisfies the rule, return 0.",
   "constraints": [
     "0 <= len(scores) <= 100000",
     "Scores and threshold are integers.",
@@ -19,6 +19,11 @@
       "input": "scores=[2, 9, 1, 8, 3], threshold=5",
       "output": "1",
       "explanation": "Swap the scores 2 and 8. The resulting line [8, 9, 1, 2, 3] starts with both high scores."
+    },
+    {
+      "input": "scores=[1, 2, 3], threshold=5",
+      "output": "0",
+      "explanation": "Every score is below 5. There are no high scores to move."
     }
   ],
   "entrypoint": "priority_swap_count",
@@ -56,28 +61,39 @@
         5
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        5
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = priority_swap_count(std::vector<long long>{2, 9, 1, 8, 3}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = priority_swap_count(std::vector<long long>{2, 9, 1, 8, 3}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = priority_swap_count(std::vector<long long>{1, 2, 3}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := priority_swap_count([]int{2, 9, 1, 8, 3}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := priority_swap_count([]int{2, 9, 1, 8, 3}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := priority_swap_count([]int{1, 2, 3}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.priority_swap_count(new long[]{2L, 9L, 1L, 8L, 3L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.priority_swap_count(new long[]{2L, 9L, 1L, 8L, 3L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.priority_swap_count(new long[]{1L, 2L, 3L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.priority_swap_count(new long[]{2L, 9L, 1L, 8L, 3L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.priority_swap_count(new long[]{2L, 9L, 1L, 8L, 3L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.priority_swap_count(new long[]{1L, 2L, 3L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = priority_swap_count(vec![2, 9, 1, 8, 3], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = priority_swap_count(vec![2, 9, 1, 8, 3], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = priority_swap_count(vec![1, 2, 3], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

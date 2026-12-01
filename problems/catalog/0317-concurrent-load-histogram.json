@@ -185,7 +185,7 @@
   ],
   "id": "0317-concurrent-load-histogram",
   "fallback_hints": [
-    "Coverage multiplicity changes only at an interval boundary.",
+    "At which coordinates can the number of overlapping intervals change?",
     "The active count over the gap before a coordinate is known before that coordinate's events take effect.",
     "Combine all boundary changes at the same coordinate before advancing again."
   ],
@@ -199,7 +199,7 @@
     "How would closed integer intervals change the length calculation?",
     "Can the same sweep report duration covered by at least a requested threshold?"
   ],
-  "title": "Concurrent Load Histogram",
+  "title": "Total Length at Each Interval Overlap Count",
   "starter_code": {
     "python": "def concurrent_load_histogram(intervals: list[list[int]]) -> list[int]:\n    'concurrent_load_histogram([[1, 5], [2, 4], [4, 7]]) returns [3, 3, 0].'\n    pass\n"
   },
@@ -208,6 +208,11 @@
       "input": "intervals=[[1,5],[2,4],[4,7]]",
       "output": "[3,3,0]",
       "explanation": "Exactly one interval is active on [1,2) and [5,7), while exactly two are active on [2,5)."
+    },
+    {
+      "input": "intervals=[[0, 2], [2, 5]]",
+      "output": "[5, 0]",
+      "explanation": "The intervals touch at time 2. The length covered once is 5, and the length covered twice is zero."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "Marks every unit position and is infeasible when endpoint magnitudes are large."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` covers coordinates from `start` up to but excluding `end`. Let `n` be the number of intervals. Return a list of length `n`. At index `k - 1`, give the total length covered by exactly `k` intervals. Count duplicate intervals separately and use zero for overlap counts that never occur. Intervals that only touch share no length."
+  "description_md": "Each interval in `intervals` is a pair `[start, end]`. It covers its start coordinate and stops just before its end coordinate. Let `n` be the number of intervals.\n\nReturn a list of length `n`. At index `k - 1`, give the total length covered by exactly `k` intervals.\n\nCount duplicate intervals separately and use zero for overlap counts that never occur. Intervals that only touch share no length."
 }

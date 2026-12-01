@@ -192,7 +192,7 @@
     "How could nodes store prefix sums over children to remove the alphabet-size factor?",
     "What changes are needed to support insertions between rank queries?"
   ],
-  "title": "Catalog Lexicographic Ranks",
+  "title": "Find Each Catalog Word’s Alphabetical Rank",
   "starter_code": {
     "python": "def catalog_lexicographic_ranks(words: list[str], queries: list[str]) -> list[int]:\n    \"catalog_lexicographic_ranks(['car', 'cat', 'dog', 'do', 'apple'], ['do', 'apple', 'dog', 'cat']) returns [3, 0, 4, 2].\"\n    pass\n"
   },
@@ -201,6 +201,11 @@
       "input": "words=[\"car\",\"cat\",\"dog\",\"do\",\"apple\"], queries=[\"do\",\"apple\",\"dog\",\"cat\"]",
       "output": "[3,0,4,2]",
       "explanation": "The catalog order is apple, car, cat, do, dog."
+    },
+    {
+      "input": "words=[\"z\", \"aa\", \"m\"], queries=[\"z\", \"m\", \"aa\"]",
+      "output": "[2, 1, 0]",
+      "explanation": "In alphabetical order the words are aa, m, z. Their ranks in the original query order are 2, 1, 0."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "Repeats identical catalog ordering work for every requested word."
     }
   ],
-  "description_md": "The list `words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order. Compare letters from left to right. A prefix comes before any longer name that begins with it. Return the zero-based ranks in query order, including an answer for each repeated query."
+  "description_md": "`words` contains distinct catalog names. Every entry in `queries` is a catalog name. Its rank is the number of catalog names that come before it in lexicographic order.\n\nCompare letters from left to right. A prefix comes before any longer name that begins with it.\n\nReturn the zero-based ranks in query order, including an answer for each repeated query."
 }

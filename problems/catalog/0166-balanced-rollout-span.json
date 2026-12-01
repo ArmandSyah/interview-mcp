@@ -128,7 +128,7 @@
     "What if the interviewer asked for the actual span boundaries as well?",
     "How would memory usage behave if labels were arbitrary strings?"
   ],
-  "title": "Balanced Rollout Span",
+  "title": "Longest Run With Equal Counts of Three Stages",
   "starter_code": {
     "python": "def longest_balanced_rollout_span(events: list[int]) -> int:\n    'longest_balanced_rollout_span([0, 0, 1, 2, 1, 2, 0]) returns 6.'\n    pass\n"
   },
@@ -137,6 +137,11 @@
       "input": "events=[0, 0, 1, 2, 1, 2, 0]",
       "output": "6",
       "explanation": "The span [0, 1, 2, 1, 2, 0] has two of each label."
+    },
+    {
+      "input": "events=[0, 0, 0]",
+      "output": "0",
+      "explanation": "There are no entries for stages 1 or 2. Every nonempty run has more zeros than either other stage."
     }
   ],
   "pattern_tags": [
@@ -157,5 +162,5 @@
       "description": "Enumerates all boundaries and recomputes or updates counts for each candidate span."
     }
   ],
-  "description_md": "Each entry in `events` is a rollout stage, numbered 0, 1, or 2. Choose consecutive events with equal numbers of all three stages. Return the largest number of events you can choose. If no nonempty run qualifies, return 0."
+  "description_md": "Read the rollout stages in `events` in order. Each stage has one of three numbers: 0, 1, or 2. Choose consecutive events with equal numbers of all three stages.\n\nReturn the largest number of events you can choose. If no nonempty run qualifies, return 0."
 }

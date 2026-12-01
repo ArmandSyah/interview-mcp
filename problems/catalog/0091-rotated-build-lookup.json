@@ -123,7 +123,7 @@
     "How would you return the insertion position in the original sorted order instead of the rotated index?",
     "How would you find the minimum value in the same rotated list?"
   ],
-  "title": "Rotated Build Lookup",
+  "title": "Find a Build ID in a Rotated Sorted List",
   "starter_code": {
     "python": "def find_rotated_build(build_ids: list[int], target: int) -> int:\n    'find_rotated_build([40, 50, 60, 10, 20, 30], 20) returns 4.'\n    pass\n"
   },
@@ -132,6 +132,11 @@
       "input": "build_ids=[40, 50, 60, 10, 20, 30], target=20",
       "output": "4",
       "explanation": "In the supplied list, build 20 is at index 4."
+    },
+    {
+      "input": "build_ids=[1, 2, 3, 4, 5], target=4",
+      "output": "3",
+      "explanation": "A rotation by zero leaves the list sorted. The value 4 is at index 3."
     }
   ],
   "pattern_tags": [
@@ -158,5 +163,5 @@
       "description": "Destroys the need for binary-search reasoning and uses more work than necessary."
     }
   ],
-  "description_md": "The list `build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part. Return the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`."
+  "description_md": "`build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part.\n\nReturn the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`."
 }

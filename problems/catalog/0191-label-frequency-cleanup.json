@@ -109,7 +109,7 @@
   ],
   "id": "0191-label-frequency-cleanup",
   "fallback_hints": [
-    "Think about the multiset of label frequencies rather than the original label values.",
+    "Count how many times each label occurs. Which counts repeat?",
     "A collision between two positive frequencies can only be fixed by lowering one of them.",
     "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
   ],
@@ -123,7 +123,7 @@
     "Can the sorting step be avoided when the maximum frequency is small?",
     "How would you produce one possible remaining frequency assignment?"
   ],
-  "title": "Label Frequency Cleanup",
+  "title": "Fewest Deletions for Distinct Label Counts",
   "starter_code": {
     "python": "def min_label_frequency_deletions(labels: list[int]) -> int:\n    'min_label_frequency_deletions([1, 1, 2, 2, 3]) returns 2.'\n    pass\n"
   },
@@ -132,6 +132,11 @@
       "input": "labels=[1, 1, 2, 2, 3]",
       "output": "2",
       "explanation": "Delete both entries with label 2. Labels 1 and 3 then occur twice and once. A single deletion would leave two equal positive counts."
+    },
+    {
+      "input": "labels=[7, 7, 8, 8]",
+      "output": "1",
+      "explanation": "Both labels occur twice. Removing one copy of either label leaves distinct counts of 1 and 2."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Enumerates choices that can be replaced by a direct greedy count adjustment."
     }
   ],
-  "description_md": "Each entry in `labels` records one event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels. Return the fewest deletions required. If the counts are already distinct, including for an empty log, return 0."
+  "description_md": "The events appear in `labels`, one label per event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels.\n\nReturn the fewest deletions required. If the counts are already distinct, including for an empty log, return 0."
 }

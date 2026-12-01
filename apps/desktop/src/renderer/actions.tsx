@@ -16,7 +16,7 @@ type Actions = {
    * Do the operation if no action is active. Return false without side effects for a concurrent request.
    * Return true after completion. Propagate errors and release the lock after failure.
    */
-  run: (operation: () => Promise<unknown>) => Promise<boolean>;
+  run: (operation: () => Promise<unknown>, options?: { pauseDrafts: boolean }) => Promise<boolean>;
 };
 const Context = createContext<Actions | null>(null);
 
@@ -25,6 +25,7 @@ export function ActionProvider({ children }: { children: ReactNode }) {
   const active = useRef<Promise<void> | null>(null);
   const closingRef = useRef(false);
   const frozenRef = useRef(false);
+  const switchingRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const beginClose = useCallback(() => {
@@ -40,24 +41,32 @@ export function ActionProvider({ children }: { children: ReactNode }) {
   const freezeDrafts = useCallback(() => {
     frozenRef.current = true;
   }, []);
-  const draftsFrozen = useCallback(() => frozenRef.current, []);
-  const run = useCallback(async (operation: () => Promise<unknown>): Promise<boolean> => {
-    // The ref stops a second event before React can render disabled controls.
-    if (active.current || closingRef.current) return false;
-    let settled!: () => void;
-    active.current = new Promise<void>((resolve) => {
-      settled = resolve;
-    });
-    setBusy(true);
-    try {
-      await operation();
-      return true;
-    } finally {
-      active.current = null;
-      setBusy(false);
-      settled();
-    }
-  }, []);
+  const draftsFrozen = useCallback(() => frozenRef.current || switchingRef.current, []);
+  const run = useCallback(
+    async (
+      operation: () => Promise<unknown>,
+      options?: { pauseDrafts: boolean },
+    ): Promise<boolean> => {
+      // The ref stops a second event before React can render disabled controls.
+      if (active.current || closingRef.current) return false;
+      let settled!: () => void;
+      active.current = new Promise<void>((resolve) => {
+        settled = resolve;
+      });
+      switchingRef.current = options?.pauseDrafts === true;
+      setBusy(true);
+      try {
+        await operation();
+        return true;
+      } finally {
+        switchingRef.current = false;
+        active.current = null;
+        setBusy(false);
+        settled();
+      }
+    },
+    [],
+  );
   return (
     <Context.Provider
       value={{

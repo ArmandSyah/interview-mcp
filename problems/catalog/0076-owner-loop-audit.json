@@ -150,7 +150,7 @@
     "What changes if each service can escalate to multiple next services?",
     "How would you count all reviewable loops instead of only the longest one?"
   ],
-  "title": "Owner Loop Audit",
+  "title": "Longest Service Loop With Different Adjacent Owners",
   "starter_code": {
     "python": "def longest_reviewable_loop(next_service: list[int], owners: list[str]) -> int:\n    \"longest_reviewable_loop([1, 2, 0, 4, 3], ['api', 'db', 'web', 'ml', 'ml']) returns 3.\"\n    pass\n"
   },
@@ -159,6 +159,11 @@
       "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
       "output": "3",
       "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+    },
+    {
+      "input": "next_service=[1, 2, -1], owners=[\"a\", \"b\", \"a\"]",
+      "output": "-1",
+      "explanation": "Following the links reaches an endpoint after service 2. There is no loop."
     }
   ],
   "pattern_tags": [
@@ -170,7 +175,7 @@
     "1 <= len(next_service) == len(owners) <= 200000",
     "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
     "owners[i] is a non-empty lowercase string with length at most 20",
-    "A self-loop is considered not reviewable because the service would be adjacent to itself"
+    "A loop of one service cannot qualify because both ends of its only link have the same owner."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +189,5 @@
       "description": "Ignores the directed functional-graph structure and can report loops that cannot be followed by escalation edges."
     }
   ],
-  "description_md": "Service `i` belongs to team `owners[i]` and sends escalations to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies. Return the largest number of services in a qualifying loop. If none qualifies, return `-1`."
+  "description_md": "For service `i`, `owners[i]` names its team. The service passes an escalation to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies.\n\nReturn the largest number of services in a qualifying loop. If none qualifies, return `-1`."
 }

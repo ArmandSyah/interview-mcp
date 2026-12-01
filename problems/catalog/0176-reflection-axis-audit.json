@@ -152,7 +152,7 @@
     "Could the same invariant work for a horizontal reflection line?",
     "What extra work would be needed to detect any reflection line, not just a vertical one?"
   ],
-  "title": "Reflection Axis Audit",
+  "title": "Do the Points Have a Vertical Line of Symmetry?",
   "starter_code": {
     "python": "def has_reflection_axis(points: list[list[int]]) -> bool:\n    'has_reflection_axis([[1, 2], [3, 2], [2, 4]]) returns True.'\n    pass\n"
   },
@@ -166,6 +166,11 @@
       "input": "points=[[0, 0], [2, 0], [0, 1]]",
       "output": "False",
       "explanation": "The point [0, 1] would need a matching point at [2, 1]."
+    },
+    {
+      "input": "points=[[0, 0], [1, 0], [3, 0]]",
+      "output": "false",
+      "explanation": "The outermost points force a reflection axis at x = 1.5. The point at x = 1 has no partner at x = 2."
     }
   ],
   "pattern_tags": [
@@ -192,5 +197,5 @@
       "description": "Try every possible axis from pairs of points. That becomes quadratic and does not scale to the constraints."
     }
   ],
-  "description_md": "Each pair `[x, y]` in `points` gives a distinct sensor location. Determine whether one vertical line reflects the entire set onto itself. Each point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates. Return `True` if such a line exists, otherwise `False`."
+  "description_md": "Read the sensor locations from `points` as coordinate pairs `[x, y]`. No two sensors share a location. Determine whether one vertical line reflects the entire set onto itself.\n\nEach point off the line needs a point with the same height and the same distance on the other side. A point on the line matches itself. The line can lie between integer coordinates.\n\nReturn `True` if such a line exists, otherwise `False`."
 }

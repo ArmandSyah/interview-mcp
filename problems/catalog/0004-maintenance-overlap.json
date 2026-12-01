@@ -113,7 +113,7 @@
     "How would closed intervals change the overlap check?",
     "How would you find the maximum number of simultaneous windows?"
   ],
-  "title": "Maintenance Overlap",
+  "title": "Do Two Maintenance Windows Overlap?",
   "starter_code": {
     "python": "def has_maintenance_overlap(windows: list[list[int]]) -> bool:\n    'has_maintenance_overlap([[1, 4], [4, 6], [3, 5]]) returns True.'\n    pass\n"
   },
@@ -122,6 +122,16 @@
       "input": "windows=[[1, 4], [4, 6], [3, 5]]",
       "output": "True",
       "explanation": "[1, 4) and [3, 5) overlap."
+    },
+    {
+      "input": "windows=[[1, 2], [2, 3], [3, 4]]",
+      "output": "false",
+      "explanation": "Each window ends exactly when the next one starts. At most one window is active at any time."
+    },
+    {
+      "input": "windows=[[5, 8]]",
+      "output": "false",
+      "explanation": "One window alone cannot overlap another window."
     }
   ],
   "pattern_tags": [
@@ -140,5 +150,5 @@
       "description": "Checks every pair even though sorting makes adjacent checks enough."
     }
   ],
-  "description_md": "Each entry in `windows` gives a maintenance window as `[start, end]`. A window includes its start time and ends just before its end time. Return `True` if any two windows share time. Otherwise, return `False`, including when fewer than two windows exist. Two windows that only touch at an endpoint share no time."
+  "description_md": "Each entry in `windows` is a maintenance window `[start, end]`. A window includes its start time and excludes its end time. One window can start exactly when another ends.\n\nReturn `True` if any two windows are active at the same time. Otherwise, return `False`. A list with fewer than two windows cannot have an overlap."
 }

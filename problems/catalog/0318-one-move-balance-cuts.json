@@ -148,7 +148,7 @@
     "Which update order keeps the frequency maps aligned with the current cut?",
     "How would the problem change if exactly one move were required?"
   ],
-  "title": "One-Move Balance Cuts",
+  "title": "Find Cuts That Balance After at Most One Move",
   "starter_code": {
     "python": "def one_move_balance_cuts(values: list[int]) -> list[int]:\n    'one_move_balance_cuts([4, 1, 2, 7]) returns [1, 2].'\n    pass\n"
   },
@@ -157,6 +157,11 @@
       "input": "values=[4,1,2,7]",
       "output": "[1,2]",
       "explanation": "After index 1, move 2 from the right to the left. After index 2, the side sums are already equal."
+    },
+    {
+      "input": "values=[0, 0, 0]",
+      "output": "[0, 1]",
+      "explanation": "Each side of either cut already sums to zero. No move is needed."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Recomputes or tests many moves even though algebra identifies the only possible value."
     }
   ],
-  "description_md": "Consider each cut between consecutive entries of `values`. The zero-based index of its last left entry identifies the cut. Test each cut independently. You may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero. Return all cut indices where the two sums can be equal, in increasing order."
+  "description_md": "Try each gap between two neighboring entries in `values` as a possible cut. The zero-based index of its last left entry identifies the cut. Test each cut independently.\n\nYou may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero.\n\nReturn all cut indices where the two sums can be equal, in increasing order."
 }

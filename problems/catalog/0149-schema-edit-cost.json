@@ -127,7 +127,7 @@
     "What memory optimization is possible when only the minimum cost is needed?",
     "How would you reconstruct one optimal edit script?"
   ],
-  "title": "Schema Edit Cost",
+  "title": "Minimum Cost to Edit an Ordered Field List",
   "starter_code": {
     "python": "def min_schema_edit_cost(current: list[str], target: list[str]) -> int:\n    \"min_schema_edit_cost(['auth', 'cache', 'db'], ['auth', 'db', 'queue']) returns 2.\"\n    pass\n"
   },
@@ -136,6 +136,11 @@
       "input": "current=[\"auth\", \"cache\", \"db\"], target=[\"auth\", \"db\", \"queue\"]",
       "output": "2",
       "explanation": "Delete cache and insert queue. The fields auth and db stay in order."
+    },
+    {
+      "input": "current=[], target=[\"api\", \"db\"]",
+      "output": "2",
+      "explanation": "Starting from an empty list, insert api and db. Each insertion costs one."
     }
   ],
   "pattern_tags": [
@@ -157,5 +162,5 @@
       "description": "Matches equal field names as soon as possible and can miss a lower-cost later alignment."
     }
   ],
-  "description_md": "Transform the ordered field list `current` into the ordered field list `target`. You may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat. Return the minimum total cost. If either list is empty, the cost is the length of the other list."
+  "description_md": "Edit `current` until its fields appear in exactly the same order as the fields in `target`.\n\nYou may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat.\n\nReturn the minimum total cost. If either list is empty, the cost is the length of the other list."
 }

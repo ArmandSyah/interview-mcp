@@ -25,7 +25,7 @@ async function pasteCode(page: Page, text: string): Promise<void> {
     );
   }, text);
 }
-test('the welcome action opens the matching brief before the editor', async () => {
+test('the welcome action opens the matching question before the editor', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-first-practice-')));
   try {
     const page = await app.firstWindow();
@@ -57,10 +57,10 @@ test('real desktop: browse, edit, hints, save/reopen, and a model-to-MCP tool lo
         process: typeof (window as unknown as { process?: unknown }).process,
       })),
     ).toEqual({ require: 'undefined', process: 'undefined' });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await page.getByRole('button', { name: 'problem.md', exact: true }).click();
-    await expect(page.getByRole('heading', { name: /Delivery Hold Clusters/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Merge Nearby Delivery Holds/ })).toBeVisible();
     await page.getByRole('button', { name: 'solution.py', exact: true }).click();
     const editor = page.locator('.monaco-editor textarea');
     const draft =
@@ -183,9 +183,9 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     });
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible();
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.getByTestId('design-canvas').locator('.excalidraw')).toBeVisible();
@@ -275,7 +275,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible({
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByRole('textbox', { name: 'Failure modes', exact: true })).toHaveValue(
@@ -297,7 +297,7 @@ test('practice queue: coding/design recall, final-close draft save, self-rating,
   try {
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     await expect
       .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions.length)
@@ -355,7 +355,7 @@ test('practice queue: coding/design recall, final-close draft save, self-rating,
     await dialog.getByRole('button', { name: 'Close practice queue', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Link Alias Service/ })
+      .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
       .click();
     await expect(page.locator('.excalidraw')).toBeVisible();
@@ -416,7 +416,7 @@ test('sandbox onboarding stays optional and refuses a remote Docker context', as
     expect((await page.evaluate(() => window.interview.sandboxInfo())).phase).toBe('unsupported');
     await page.getByRole('button', { name: 'Close settings', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 design briefs')).toBeVisible();
+    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
   } finally {
     await app.close();
   }
@@ -431,7 +431,7 @@ test('desktop run/submit against a real local Piston sandbox', async ({}, testIn
   const page = await app.firstWindow();
   try {
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await pasteCode(page, 'def merge_delivery_holds(holds, grace_days): return []');
     await page.getByRole('button', { name: 'Run tests', exact: true }).click();
     await expect

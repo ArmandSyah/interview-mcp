@@ -111,7 +111,7 @@
     "Can you reconstruct one optimal call order for every node?",
     "What changes if calls have child-specific durations?"
   ],
-  "title": "Parallel Tree Broadcast",
+  "title": "Fewest Rounds to Send a Message Through a Tree",
   "starter_code": {
     "python": "def minimum_parallel_broadcast_rounds(parent: list[int]) -> int:\n    'minimum_parallel_broadcast_rounds([-1, 0, 0, 1, 1, 2, 2]) returns 4.'\n    pass\n"
   },
@@ -119,7 +119,12 @@
     {
       "input": "parent=[-1, 0, 0, 1, 1, 2, 2]",
       "output": "4",
-      "explanation": "Each child of the root needs two more rounds for its own two leaves. Informing the root's children in rounds 1 and 2 finishes the two subtrees in rounds 3 and 4."
+      "explanation": "Node 0 calls node 1 in round 1 and node 2 in round 2. Each child then needs two rounds to call its own children. Node 2 finishes in round 4."
+    },
+    {
+      "input": "parent=[-1, 0, 0, 0]",
+      "output": "3",
+      "explanation": "Only the root can tell its three children, and it can tell one child per round. Three rounds are necessary."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Perform a breadth-first traversal and use only depth, which ignores the one-call-per-parent serialization."
     }
   ],
-  "description_md": "The list `parent` describes a tree rooted at node 0. The root has parent -1. Each other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round. Return the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0."
+  "description_md": "`parent` describes a tree rooted at node 0. The root has parent -1.\n\nEach other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round.\n\nReturn the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0."
 }

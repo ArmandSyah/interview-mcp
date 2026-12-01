@@ -61,7 +61,7 @@
     "What state would you track to reject empty groups instead of allowing them?",
     "How would you stream this input if it arrived in chunks?"
   ],
-  "title": "Nested Batch Score",
+  "title": "Score Nested Groups of Numbers",
   "starter_code": {
     "python": "def nested_batch_score(encoded: str) -> int:\n    \"nested_batch_score('2[3[4]5]') returns 34.\"\n    pass\n"
   },
@@ -69,12 +69,17 @@
     {
       "input": "encoded='2[3[4]5]'",
       "output": "34",
-      "explanation": "The inner group contributes 8. The outer group contributes twice 3 + 8 + 5, plus the leading 2."
+      "explanation": "The inner group contributes 2 × 4 = 8. The full score is 2 + 2 × (3 + 8 + 5) = 34."
     },
     {
       "input": "encoded=']1['",
       "output": "-1",
       "explanation": "The first character closes a group that was never opened."
+    },
+    {
+      "input": "encoded=\"10[]\"",
+      "output": "10",
+      "explanation": "The empty group contributes zero. The value 10 outside the group keeps its original weight."
     }
   ],
   "pattern_tags": [
@@ -101,5 +106,5 @@
       "description": "Repeatedly find innermost brackets and replace them. That can become quadratic."
     }
   ],
-  "description_md": "The string `encoded` contains item weights and nested groups. Read each consecutive run of digits as one nonnegative integer. Each pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero. Return the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1."
+  "description_md": "Read `encoded` as a sequence of item weights. Brackets can group items, including groups inside other groups. Read each consecutive run of digits as one nonnegative integer.\n\nEach pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero.\n\nReturn the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1."
 }

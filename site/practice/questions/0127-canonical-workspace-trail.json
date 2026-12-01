@@ -1,6 +1,6 @@
 {
   "id": "0127-canonical-workspace-trail",
-  "title": "Canonical Workspace Trail",
+  "title": "Resolve a Path From Directory Names",
   "difficulty": "Easy",
   "topics": [
     "stack",
@@ -8,7 +8,7 @@
     "stack-simulation",
     "canonicalization"
   ],
-  "description": "Start at the workspace root and read `tokens` in order. A segment name enters that child of the current workspace. The token `\".\"` keeps the current location. The token `\"..\"` returns to the parent, or keeps the current location at the root. Return the list of segment names from the root to the final location. At the root, return `[]`.",
+  "description": "Your starting location is the workspace root. Read the entries in `tokens` in order. A directory name enters that child directory.\n\nThe token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there.\n\nReturn the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`.",
   "constraints": [
     "0 <= len(tokens) <= 100000",
     "Each token is either \".\", \"..\", or a lowercase English segment name of length at least 1.",
@@ -20,6 +20,11 @@
       "input": "tokens=[\"api\",\"..\",\"web\",\".\",\"logs\"]",
       "output": "[\"web\",\"logs\"]",
       "explanation": "The first two tokens enter api and return to the root. The remaining tokens enter web, stay there, and enter logs."
+    },
+    {
+      "input": "tokens=[\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"]",
+      "output": "[\"db\"]",
+      "explanation": "The first parent step leaves the path at the root. Later parent steps remove worker and core, leaving only db."
     }
   ],
   "entrypoint": "canonical_workspace_trail",
@@ -55,34 +60,49 @@
         "web",
         "logs"
       ]
+    },
+    {
+      "input": [
+        [
+          "..",
+          "core",
+          "worker",
+          "..",
+          "..",
+          "db"
+        ]
+      ],
+      "expected": [
+        "db"
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = canonical_workspace_trail(std::vector<std::string>{\"api\", \"..\", \"web\", \".\", \"logs\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = canonical_workspace_trail(std::vector<std::string>{\"api\", \"..\", \"web\", \".\", \"logs\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = canonical_workspace_trail(std::vector<std::string>{\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := canonical_workspace_trail([]string{\"api\", \"..\", \"web\", \".\", \"logs\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := canonical_workspace_trail([]string{\"api\", \"..\", \"web\", \".\", \"logs\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := canonical_workspace_trail([]string{\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.canonical_workspace_trail(new String[]{\"api\", \"..\", \"web\", \".\", \"logs\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.canonical_workspace_trail(new String[]{\"api\", \"..\", \"web\", \".\", \"logs\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.canonical_workspace_trail(new String[]{\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.canonical_workspace_trail(new string[]{\"api\", \"..\", \"web\", \".\", \"logs\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.canonical_workspace_trail(new string[]{\"api\", \"..\", \"web\", \".\", \"logs\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.canonical_workspace_trail(new string[]{\"..\", \"core\", \"worker\", \"..\", \"..\", \"db\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = canonical_workspace_trail(vec![String::from(\"api\"), String::from(\"..\"), String::from(\"web\"), String::from(\".\"), String::from(\"logs\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = canonical_workspace_trail(vec![String::from(\"api\"), String::from(\"..\"), String::from(\"web\"), String::from(\".\"), String::from(\"logs\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n    { let result = canonical_workspace_trail(vec![String::from(\"..\"), String::from(\"core\"), String::from(\"worker\"), String::from(\"..\"), String::from(\"..\"), String::from(\"db\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [
-    "The only token that can remove prior work is the backtrack marker.",
-    "Root has no parent, so extra backtracks should not create special output.",
-    "The maintained structure should always represent the current canonical trail."
+    "Which token can remove a directory name from the path?",
+    "What should happen if you read `\"..\"` when the path is empty?",
+    "Keep the directory names in path order. The last name identifies the current directory when you are below the root."
   ],
   "followups": [
     "How would absolute and relative trails differ?",

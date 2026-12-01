@@ -102,7 +102,7 @@
     "How would you return the segment boundaries and the removed index?",
     "Why is a greedy remove-the-smallest-negative rule insufficient?"
   ],
-  "title": "Smoothed Impact Segment",
+  "title": "Maximum Segment Sum After at Most One Deletion",
   "starter_code": {
     "python": "def max_smoothed_impact(impacts: list[int]) -> int:\n    'max_smoothed_impact([4, -7, 3, 2, -9, 1]) returns 9.'\n    pass\n"
   },
@@ -111,6 +111,11 @@
       "input": "impacts=[4, -7, 3, 2, -9, 1]",
       "output": "9",
       "explanation": "Choose the first four scores and drop −7. The remaining scores sum to 4 + 3 + 2 = 9."
+    },
+    {
+      "input": "impacts=[-1, -1, -1]",
+      "output": "-1",
+      "explanation": "At least one value must remain. Keeping one −1 gives the largest possible sum."
     }
   ],
   "pattern_tags": [
@@ -137,5 +142,5 @@
       "description": "The best segment can change after considering the optional deletion."
     }
   ],
-  "description_md": "The list `impacts` contains impact scores in time order. Choose a nonempty sequence of consecutive scores. You may delete one score from the sequence, provided at least one score remains. Return the largest possible sum of the remaining scores. You may keep every score in your chosen sequence."
+  "description_md": "Start with at least one entry from `impacts`. All the entries you choose must be consecutive. You can keep every entry or delete one entry from the run. At least one entry must remain.\n\nReturn the largest sum you can obtain from the remaining entries."
 }

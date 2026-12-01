@@ -1,6 +1,6 @@
 {
   "id": "0282-overlap-cap-suppressions",
-  "title": "Overlap Cap Suppressions",
+  "title": "Fewest Interval Removals to Limit Overlap",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,7 +10,7 @@
     "latest-finish-removal",
     "dual-heap-sweep"
   ],
-  "description": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Remove whole entries until at every time the number of remaining intervals is at most `capacity`. Windows that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals.",
+  "description": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Choose which intervals to remove. At every instant, at most `capacity` of the remaining intervals may be active. Intervals that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals.",
   "constraints": [
     "0 <= len(intervals) <= 200000",
     "Each interval is [start, end] with -10^9 <= start < end <= 10^9",
@@ -22,7 +22,12 @@
     {
       "input": "intervals=[[1, 4], [2, 5], [3, 6]], capacity=2",
       "output": "1",
-      "explanation": "All three overlap after time 3, so at least one interval must be suppressed."
+      "explanation": "All three intervals cover time 3. Remove [3, 6], and at most two intervals cover any time."
+    },
+    {
+      "input": "intervals=[[1, 2], [2, 3], [3, 4]], capacity=1",
+      "output": "0",
+      "explanation": "Each interval ends where the next begins. The number active at once never exceeds one."
     }
   ],
   "entrypoint": "minimum_overlap_suppressions",
@@ -67,28 +72,48 @@
         2
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        1
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{3, 6}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{3, 6}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_overlap_suppressions([][]int{[]int{1, 4}, []int{2, 5}, []int{3, 6}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_overlap_suppressions([][]int{[]int{1, 4}, []int{2, 5}, []int{3, 6}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_overlap_suppressions([][]int{[]int{1, 2}, []int{2, 3}, []int{3, 4}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{3L, 4L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{3L, 4L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_overlap_suppressions(vec![vec![1, 4], vec![2, 5], vec![3, 6]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_overlap_suppressions(vec![vec![1, 4], vec![2, 5], vec![3, 6]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_overlap_suppressions(vec![vec![1, 2], vec![2, 3], vec![3, 4]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

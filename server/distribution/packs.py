@@ -69,7 +69,7 @@ def install(package_json: str, license_json: str) -> dict[str, object]:
 
         ids = {problem.id for problem in pack.coding} | {problem.id for problem in pack.design}
         if ids.intersection(PROBLEMS):
-            raise ValueError("A content pack cannot replace a built-in design brief.")
+            raise ValueError("A content pack cannot replace a built-in system design question.")
         existing = list(
             session.scalars(
                 select(ContentPackVersion).where(ContentPackVersion.pack_id == pack.pack_id)

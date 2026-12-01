@@ -197,7 +197,7 @@
     "How would behavior change if rules also had priorities independent of prefix length?",
     "How would you compress the trie if prefixes were very long and sparse?"
   ],
-  "title": "Prefix Rule Router",
+  "title": "Apply the Longest Matching Prefix Rule",
   "starter_code": {
     "python": "def route_prefix_rules(rules: list[list[str]], keys: list[str]) -> list[str]:\n    \"route_prefix_rules([['pay', 'block'], ['payroll', 'allow'], ['admin', 'block']], ['pay', 'payment', 'payrolltax', 'admin2', 'ops']) returns ['block', 'block', 'allow', 'block', 'allow'].\"\n    pass\n"
   },
@@ -206,6 +206,11 @@
       "input": "rules=[[\"pay\",\"block\"],[\"payroll\",\"allow\"],[\"admin\",\"block\"]], keys=[\"pay\",\"payment\",\"payrolltax\",\"admin2\",\"ops\"]",
       "output": "[\"block\",\"block\",\"allow\",\"block\",\"allow\"]",
       "explanation": "Both \"pay\" and \"payroll\" match \"payrolltax\". The longer prefix allows it. No rule matches \"ops\", so the default allows it."
+    },
+    {
+      "input": "rules=[], keys=[\"abc\"]",
+      "output": "[\"allow\"]",
+      "explanation": "No rule matches abc because the rule list is empty. The default action is allow."
     }
   ],
   "pattern_tags": [
@@ -233,5 +238,5 @@
       "description": "Can work by checking every key prefix but loses shared traversal and can allocate many substrings."
     }
   ],
-  "description_md": "Each pair `[prefix, decision]` in `rules` associates a unique prefix with `\"allow\"` or `\"block\"`. A prefix matches a key if the key starts with that prefix. An exact match counts.\n\nFor each string in `keys`, use the decision from its longest matching prefix. If no prefix matches, use `\"allow\"`. Return one decision per key in input order. An empty key list gives `[]`."
+  "description_md": "A rule has the form `[prefix, decision]`. Each prefix occurs once in `rules`, and its decision is either `\"allow\"` or `\"block\"`. A prefix matches a key if the key starts with that prefix. An exact match counts.\n\nFor each string in `keys`, use the decision from its longest matching prefix. If no prefix matches, use `\"allow\"`.\n\nReturn one decision per key in input order. An empty key list gives `[]`."
 }

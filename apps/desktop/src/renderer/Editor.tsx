@@ -13,30 +13,67 @@ import 'monaco-editor/languages/definitions/typescript/register.js';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
-const editorThemes: Record<string, string> = {
-  light: 'workbench-light',
-  dark: 'workbench-dark',
+// Monaco's Python grammar groups built-in types with keywords and function names with variables.
+monaco.languages.registerTokensProviderFactory('python', {
+  async create() {
+    const { language } = await import('monaco-editor/languages/definitions/python/python.js');
+    return {
+      ...language,
+      tokenizer: {
+        ...language.tokenizer,
+        root: [
+          [/(def)([ \t]+)([a-zA-Z_]\w*)/, ['keyword', 'white', 'function']],
+          [/\b(bool|bytes|complex|dict|float|frozenset|int|list|set|str|tuple)\b/, 'type'],
+          ...language.tokenizer.root,
+        ],
+      },
+    } satisfies monaco.languages.IMonarchLanguage;
+  },
+});
+
+const baseThemes: Record<string, monaco.editor.BuiltinTheme> = {
+  light: 'vs',
+  dark: 'vs-dark',
   'hc-dark': 'hc-black',
   'hc-light': 'hc-light',
 };
-for (const dark of [false, true]) {
-  monaco.editor.defineTheme(dark ? 'workbench-dark' : 'workbench-light', {
-    base: dark ? 'vs-dark' : 'vs',
-    inherit: true,
-    rules: [],
-    colors: {
-      'editor.background': dark ? '#1f1f1f' : '#ffffff',
-      'editor.foreground': dark ? '#cccccc' : '#3b3b3b',
-      'editorLineNumber.foreground': '#6e7681',
-      'editorLineNumber.activeForeground': dark ? '#cccccc' : '#171184',
-    },
-  });
-}
+const definedThemes = new Set<string>();
 
 function editorAppearance() {
-  const style = getComputedStyle(document.documentElement);
+  const root = document.documentElement;
+  const style = getComputedStyle(root);
+  const theme = currentTheme();
+  const name = `workbench-${theme}-${root.dataset.syntaxPalette ?? 'classic'}`;
+  if (!definedThemes.has(name)) {
+    // CSS minification can shorten hex colors. Monaco's token map requires six digits.
+    const color = (variable: string) =>
+      style
+        .getPropertyValue(variable)
+        .trim()
+        .replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, '#$1$1$2$2$3$3');
+    monaco.editor.defineTheme(name, {
+      base: baseThemes[theme],
+      inherit: true,
+      rules: [
+        { token: 'keyword', foreground: color('--syntax-keyword') },
+        { token: 'keyword.flow', foreground: color('--syntax-keyword') },
+        { token: 'string', foreground: color('--syntax-string') },
+        { token: 'number', foreground: color('--syntax-number') },
+        { token: 'number.hex', foreground: color('--syntax-number') },
+        { token: 'comment', foreground: color('--syntax-comment') },
+        { token: 'function', foreground: color('--syntax-function') },
+        { token: 'type', foreground: color('--syntax-type') },
+      ],
+      colors: {
+        'editor.background': color('--canvas'),
+        'editor.foreground': color('--text'),
+        'editorLineNumber.foreground': color('--secondary'),
+      },
+    });
+    definedThemes.add(name);
+  }
   return {
-    theme: editorThemes[currentTheme()],
+    theme: name,
     fontFamily: style.getPropertyValue('--editor-font').trim(),
     fontSize: Number.parseFloat(style.getPropertyValue('--editor-size')),
     lineHeight: 0,

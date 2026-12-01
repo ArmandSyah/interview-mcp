@@ -121,8 +121,10 @@ def test_http_clients_isolate_attempts_hints_progress_and_revocation(remote_app,
             assert "not found" in description.data
             alice_progress = (await alice.call_tool("get_progress", {})).data
             bob_progress = (await bob.call_tool("get_progress", {})).data
-            assert "Delivery Hold" in alice_progress and "Conveyor Permit" not in alice_progress
-            assert "Conveyor Permit" in bob_progress and "Delivery Hold" not in bob_progress
+            alice_title = "Merge Nearby Delivery Holds"
+            bob_title = "Shortest Conveyor Route With Permits"
+            assert alice_title in alice_progress and bob_title not in alice_progress
+            assert bob_title in bob_progress and alice_title not in bob_progress
             assert bob_start.data.attempt_id != attempt_id
         # A new lifespan/client has no MCP session state but retains user progress.
         rotated_key = create_key("alice")

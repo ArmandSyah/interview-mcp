@@ -1,6 +1,6 @@
 {
   "id": "0195-peak-badge-xor",
-  "title": "Peak Badge XOR",
+  "title": "Largest XOR of Two Badge Codes",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -8,7 +8,7 @@
     "prefix-mask",
     "greedy-bits"
   ],
-  "description": "Each entry in `badges` gives a badge code. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit. Return the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0.",
+  "description": "The badge codes are the values in `badges`, one per entry. Choose codes at two distinct indices. Their bitwise exclusive OR (XOR) has a set bit wherever the two codes differ at that bit.\n\nReturn the largest XOR value among all pairs. Equal codes at different indices may form a pair. If there are fewer than two entries, return 0.",
   "constraints": [
     "0 <= len(badges) <= 100000",
     "0 <= each badge < 2^31",
@@ -20,6 +20,11 @@
       "input": "badges=[6, 18, 11, 4]",
       "output": "25",
       "explanation": "The pair 18 and 11 gives 25. Each other pair has a smaller XOR."
+    },
+    {
+      "input": "badges=[7]",
+      "output": "0",
+      "explanation": "There is only one index. A pair needs two different indices, so the result is zero."
     }
   ],
   "entrypoint": "max_badge_xor",
@@ -51,32 +56,40 @@
         ]
       ],
       "expected": 25
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_badge_xor(std::vector<long long>{6, 18, 11, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_badge_xor(std::vector<long long>{6, 18, 11, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_badge_xor(std::vector<long long>{7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_badge_xor([]int{6, 18, 11, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_badge_xor([]int{6, 18, 11, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_badge_xor([]int{7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_badge_xor(new long[]{7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_badge_xor(new long[]{6L, 18L, 11L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_badge_xor(new long[]{7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_badge_xor(vec![6, 18, 11, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_badge_xor(vec![6, 18, 11, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_badge_xor(vec![7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "A larger high bit always matters more than any combination of lower bits.",
+    "If two possible XOR values first differ at their highest bit, which value is larger?",
     "Consider whether a proposed XOR prefix can be formed by two observed number prefixes.",
     "A set of masked prefixes can answer the feasibility question at each bit level."
   ],

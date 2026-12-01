@@ -1,6 +1,6 @@
 {
   "id": "0276-observation-match-tolerance",
-  "title": "Observation Match Tolerance",
+  "title": "Smallest Tolerance That Matches All Required Timestamps",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -11,7 +11,7 @@
     "ordered-matching",
     "monotonic-feasibility"
   ],
-  "description": "Each value in `expected` or `observed` is a timestamp. Match each required timestamp in `expected` to a different entry in `observed`. Equal timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount. If no timestamps are required, return `0`. If too few observations exist, return `-1`.",
+  "description": "The list `expected` contains the timestamps you need to match. The list `observed` contains the timestamps available for matching. Match each required timestamp in `expected` to a different entry in `observed`.\n\nEqual timestamps in different positions are separate entries. Extra observations can remain unused.\n\nReturn the smallest nonnegative tolerance that allows all matches. Each matched pair must differ by at most that amount.\n\nIf no timestamps are required, return `0`. If too few observations exist, return `-1`.",
   "constraints": [
     "0 <= len(expected) <= 200000",
     "0 <= len(observed) <= 200000",
@@ -24,6 +24,11 @@
       "input": "expected=[4, 10, 15], observed=[1, 6, 9, 17]",
       "output": "2",
       "explanation": "Match 4 with 6, 10 with 9, and 15 with 17. Tolerance 1 cannot match the first checkpoint."
+    },
+    {
+      "input": "expected=[1, 1], observed=[1, 1, 100]",
+      "output": "0",
+      "explanation": "The two required timestamps of 1 can match two different available entries of 1. Both differences are zero."
     }
   ],
   "entrypoint": "minimum_match_tolerance",
@@ -64,33 +69,47 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          100
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_match_tolerance(std::vector<long long>{4, 10, 15}, std::vector<long long>{1, 6, 9, 17});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_match_tolerance(std::vector<long long>{4, 10, 15}, std::vector<long long>{1, 6, 9, 17});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_match_tolerance(std::vector<long long>{1, 1}, std::vector<long long>{1, 1, 100});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_match_tolerance([]int{4, 10, 15}, []int{1, 6, 9, 17})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_match_tolerance([]int{4, 10, 15}, []int{1, 6, 9, 17})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_match_tolerance([]int{1, 1}, []int{1, 1, 100})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_match_tolerance(new long[]{4L, 10L, 15L}, new long[]{1L, 6L, 9L, 17L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_match_tolerance(new long[]{4L, 10L, 15L}, new long[]{1L, 6L, 9L, 17L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_match_tolerance(new long[]{1L, 1L}, new long[]{1L, 1L, 100L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_match_tolerance(new long[]{4L, 10L, 15L}, new long[]{1L, 6L, 9L, 17L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_match_tolerance(new long[]{4L, 10L, 15L}, new long[]{1L, 6L, 9L, 17L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_match_tolerance(new long[]{1L, 1L}, new long[]{1L, 1L, 100L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_match_tolerance(vec![4, 10, 15], vec![1, 6, 9, 17]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_match_tolerance(vec![4, 10, 15], vec![1, 6, 9, 17]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_match_tolerance(vec![1, 1], vec![1, 1, 100]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
     "A larger tolerance can never invalidate a matching that already works.",
-    "After sorting, ask which recorded timestamp is safest to consume for the smallest unmatched requirement.",
+    "For the smallest unmatched required time, which observations are already too early?",
     "Use a linear greedy feasibility scan inside a search for the first feasible tolerance."
   ],
   "followups": [

@@ -11,21 +11,28 @@ try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
   assert.equal(await page.locator(".question-name").count(), 370);
+  assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
+    .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
-  await page.getByRole("link", { name: "Review Mentor Pairs" }).click();
+  await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
   assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
   await page.getByRole("link", { name: "Library", exact: true }).click();
-  await page.getByLabel("Search questions").fill("training mix segment");
+  await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
   const editor = page.getByLabel("Solution code");
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
   await editor.fill(answer);
+  await context.setOffline(true);
   await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("1 of 3 examples passed").waitFor({ timeout: 90000 });
+  await page.getByText("Python is unavailable offline. Reconnect and run the examples again.").waitFor();
+  assert.equal(await editor.inputValue(), answer);
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("1 of 4 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByText(/intermediate value/).waitFor();
   await page.evaluate(() => {
@@ -52,7 +59,7 @@ try {
   await page.reload();
   await editor.waitFor();
   assert.equal(await editor.inputValue(), answer);
-  await page.getByText("1 of 3 examples passed").waitFor();
+  await page.getByText("1 of 4 examples passed").waitFor();
   await editor.fill(answer + "# revised\n");
   await page.getByText(/earlier draft/).waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("javascript");
@@ -60,13 +67,17 @@ try {
     "function merge_delivery_holds(holds, grace_days) { return []; }",
   );
   await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("1 of 3 examples passed").waitFor();
+  await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("typescript");
   await editor.fill(
     "function merge_delivery_holds(holds: number[][], grace_days: number): number[][] { return []; }",
   );
+  await context.setOffline(true);
   await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("1 of 3 examples passed").waitFor();
+  await page.getByText("TypeScript is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("cpp");
   await page.getByRole("button", { name: "Run examples" }).click();
   await page
@@ -83,7 +94,7 @@ try {
     .selectOption("In progress");
   assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();
   assert.equal(
     await editor.evaluate((el) => el === document.activeElement),
@@ -124,11 +135,23 @@ try {
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByText("Which two ranges would you compare first?").waitFor();
   await page.goto(base + "#0002-peak-signal-window/javascript");
-  await page.getByText("Run the example to compare your output with the expected value.").waitFor();
-  const runOne = page.getByRole("button", { name: "Run example", exact: true });
-  for (const [value, result] of [[3, "Example failed"], [7, "Example passed"]]) {
-    await editor.fill(`function peak_signal_window() { return ${value}; }`);
-    await runOne.click();
+  await page.getByText("Run the 3 worked examples to compare your output with the expected values.").waitFor();
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "interview-workbench:practice:v1:0002-peak-signal-window/javascript",
+      JSON.stringify({ code: "// my saved solution", report: [{ passed: true }] }),
+    );
+  });
+  await page.reload();
+  await page.getByText("This question now has different worked examples. Run the examples again.").waitFor();
+  assert.equal(await editor.inputValue(), "// my saved solution");
+  const runExamples = page.getByRole("button", { name: "Run examples", exact: true });
+  for (const [code, result] of [
+    ["function peak_signal_window() { return 7; }", "1 of 3 examples passed"],
+    ["function peak_signal_window(a, k) { return Math.max(...a.slice(k - 1).map((_, i) => a.slice(i, i + k).reduce((x, y) => x + y, 0))); }", "3 of 3 examples passed"],
+  ]) {
+    await editor.fill(code);
+    await runExamples.click();
     await page.getByText(result, { exact: true }).waitFor();
   }
   assert.deepEqual(failures, []);

@@ -103,7 +103,7 @@ const waitForRequest = async () => {
 };
 try {
   await page.goto(base);
-  await page.getByRole("link", { name: "Delivery Hold Clusters" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
   await page.getByLabel("Solution code").fill(privateDraft);
   await click("Practice coach");
   await signIn();

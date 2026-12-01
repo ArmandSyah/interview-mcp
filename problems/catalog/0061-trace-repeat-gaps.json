@@ -107,7 +107,7 @@
     "How would you maintain the total after appending one new ID to a live stream?",
     "How would you find the single ID with the largest contribution?"
   ],
-  "title": "Trace Repeat Gaps",
+  "title": "Sum the Distances Between Equal IDs",
   "starter_code": {
     "python": "def total_repeat_gap(ids: list[int]) -> int:\n    'total_repeat_gap([4, 7, 4, 4, 7]) returns 9.'\n    pass\n"
   },
@@ -116,6 +116,11 @@
       "input": "ids=[4,7,4,4,7]",
       "output": "9",
       "explanation": "ID 4 contributes 2+3+1, and ID 7 contributes 3."
+    },
+    {
+      "input": "ids=[2, 2, 2, 2]",
+      "output": "10",
+      "explanation": "The six pairs have distances 1, 2, 3, 1, 2, and 1. Their sum is 10."
     }
   ],
   "pattern_tags": [
@@ -141,5 +146,5 @@
       "description": "Avoids cross-ID work but can still degrade to quadratic for one heavily repeated ID."
     }
   ],
-  "description_md": "The list `ids` contains trace IDs in time order. Two positions `i < j` with the same ID contribute a gap of `j - i`.\n\nReturn the sum of the gaps for all such pairs. Count every pair, including pairs with another matching ID between them. If no ID repeats, return `0`."
+  "description_md": "`ids` contains trace IDs in time order. Two positions `i < j` with the same ID contribute a gap of `j - i`.\n\nReturn the sum of the gaps for all such pairs. Count every pair, including pairs with another matching ID between them. If no ID repeats, return `0`."
 }

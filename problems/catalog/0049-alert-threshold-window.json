@@ -116,7 +116,7 @@
     "How would you also output the start and end indices of one shortest span?",
     "What if the threshold changed across many independent queries?"
   ],
-  "title": "Alert Threshold Window",
+  "title": "Shortest Run With Enough Total Impact",
   "starter_code": {
     "python": "def shortest_alert_window(events: list[int], threshold: int) -> int:\n    'shortest_alert_window([2, 1, 5, 2, 3, 2], 7) returns 2.'\n    pass\n"
   },
@@ -125,6 +125,11 @@
       "input": "events=[2,1,5,2,3,2], threshold=7",
       "output": "2",
       "explanation": "The span [5,2] reaches total impact 7, and no one-event span reaches the threshold."
+    },
+    {
+      "input": "events=[1, 1, 1], threshold=5",
+      "output": "0",
+      "explanation": "Even the entire run has impact only 3. No shorter run can reach 5."
     }
   ],
   "pattern_tags": [
@@ -152,5 +157,5 @@
       "description": "Can work with nonnegative prefix sums but is more complex than a single linear sweep."
     }
   ],
-  "description_md": "The list `events` contains nonnegative impact scores in arrival order. A window contains one or more consecutive scores. Its total impact is their sum.\n\nReturn the fewest scores in any window whose total impact is at least `threshold`. If no window qualifies, including when `events` is empty, return `0`."
+  "description_md": "`events` contains nonnegative impact scores in arrival order. A window contains one or more consecutive scores. Its total impact is their sum.\n\nReturn the fewest scores in any window whose total impact is at least `threshold`. If no window qualifies, including when `events` is empty, return `0`."
 }

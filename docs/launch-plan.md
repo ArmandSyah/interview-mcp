@@ -20,7 +20,7 @@ Lead the first demonstration with Python or JavaScript, which run on the device.
 | Asset | What to produce |
 | --- | --- |
 | A 45-second recording with captions | Open a public problem, write a first draft, open an authored hint, close the browser tab, then reopen the attempt. Identify the platform and release. |
-| Three screenshots | Show the brief beside the draft, an actual hint, and the reopened draft. Use a public design checkpoint in the design invitation. |
+| Three screenshots | Show the question beside the draft, an actual hint, and the reopened draft. Use a public design checkpoint in the design invitation. |
 | One page per entry path | The browser link opens a playable sample. The desktop page includes a release link, supported systems, installer warnings, and any prerequisites for running code. |
 | One feedback prompt | After a return visit, ask “What did you need to see before you could continue?” Give volunteers an optional way to reply. |
 
@@ -49,7 +49,7 @@ The published desktop preview has a separate release history. Record the build u
 
 ## How to decide whether to expand
 
-Track the path from campaign visit to sample start, first saved attempt, and return. A browser sample starts when the learner opens its brief. For desktop, count a start when the learner opens a brief after installation. Report download clicks separately. GitHub reports release downloads, which can include repeat downloads. [GitHub release asset metrics](https://docs.github.com/en/rest/releases/assets)
+Track the path from campaign visit to sample start, first saved attempt, and return. A browser sample starts when the learner opens the question. For desktop, count a start when the learner opens a question after installation. Report download clicks separately. GitHub reports release downloads, which can include repeat downloads. [GitHub release asset metrics](https://docs.github.com/en/rest/releases/assets)
 
 For the pilot, aim for **at least seven of ten volunteers saving a first attempt**. Aim for **at least half of those participants reopening it on another day within seven days**. Seven activations would require four returns. Report exact counts by platform and exclude staff tests. Use a voluntary check-in for local sessions. Keep learner code, diagrams, and chat text out of the measurement record.
 
@@ -61,7 +61,7 @@ Use these tasks during the pilot. Record where each participant needs help. Thes
 
 | Source pattern | Task for this app | What to record |
 | --- | --- | --- |
-| Airbnb tests keyboard and screen reader access. Its visx toolkit also lets graphs adapt to their container. | Ask a keyboard user to open a design brief and save one checkpoint. Repeat at a narrow width. | Record the first unreachable control or unlabeled action. Check whether the participant can locate the saved checkpoint. [Airbnb accessibility](https://www.airbnb.com/accessibility/) · [Airbnb visx responsive graphs](https://github.com/airbnb/visx/tree/master/packages/visx-responsive) |
+| Airbnb tests keyboard and screen reader access. Its visx toolkit also lets graphs adapt to their container. | Ask a keyboard user to open a system design question and save one checkpoint. Repeat at a narrow width. | Record the first unreachable control or unlabeled action. Check whether the participant can locate the saved checkpoint. [Airbnb accessibility](https://www.airbnb.com/accessibility/) · [Airbnb visx responsive graphs](https://github.com/airbnb/visx/tree/master/packages/visx-responsive) |
 | Apple places status near the item it describes. | Run an example, edit one line, then ask which version the result describes. | Count participants who recognize the earlier result and rerun the edited draft without a prompt. [Apple feedback guidance](https://developer.apple.com/design/human-interface-guidelines/feedback) |
 | Google Material Design distinguishes input errors from service failures. | Show one incorrect answer and one unavailable runner. Ask what the participant would do next in each case. | Record whether the participant edits the answer or retries the service. Check if the draft survives both paths. [Google error patterns](https://m1.material.io/patterns/errors.html) |
 | Google Research maps product goals to observable signals and metrics. | Ask participants to reopen their first draft on another day. | Use the seven-day return measure above. Record whether participants find their previous language and code without help. [Google Research on user experience metrics](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/) |

@@ -96,7 +96,7 @@
     "Can this be solved with binary search on the answer instead of a direct window scan?",
     "What changes if each score has a different cost per increment?"
   ],
-  "title": "Normalization Credit Window",
+  "title": "Make as Many Scores Equal as Possible",
   "starter_code": {
     "python": "def max_normalized_scores(scores: list[int], credits: int) -> int:\n    'max_normalized_scores([6, 3, 8, 6], 4) returns 3.'\n    pass\n"
   },
@@ -110,6 +110,11 @@
       "input": "scores=[2, 7, 11, 15], credits=3",
       "output": "1",
       "explanation": "Every pair differs by at least four points. Three credits cannot make two scores equal."
+    },
+    {
+      "input": "scores=[1, 10, 10, 10], credits=0",
+      "output": "3",
+      "explanation": "With no changes allowed, the three existing copies of 10 already give a group of size three."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Use a heap to repeatedly raise the smallest score. That simulates too many individual credit operations."
     }
   ],
-  "description_md": "Each entry in `scores` gives one starting score. Spending one credit increases one score by one. You may spend at most `credits` credits in total. Return the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
+  "description_md": "The initial scores are the values in `scores`, one per entry. Spending one credit increases one score by one. You may spend at most `credits` credits in total.\n\nReturn the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
 }

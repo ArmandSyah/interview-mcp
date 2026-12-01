@@ -122,7 +122,7 @@
     "What changes if some jumps have their own extra cost?",
     "How would you recover one optimal route with deterministic tie-breaking?"
   ],
-  "title": "Checkpoint Jump Cost",
+  "title": "Minimum Cost to Jump Between Checkpoints",
   "starter_code": {
     "python": "def minimum_checkpoint_cost(costs: list[int], max_jump: int) -> int:\n    'minimum_checkpoint_cost([1, 100, 1, 1, 1], 2) returns 3.'\n    pass\n"
   },
@@ -131,6 +131,11 @@
       "input": "costs=[1, 100, 1, 1, 1], max_jump=2",
       "output": "3",
       "explanation": "One optimal route lands on checkpoints 0, 2, and 4."
+    },
+    {
+      "input": "costs=[1, 2, 3], max_jump=1",
+      "output": "6",
+      "explanation": "A jump can move just one position. The route must pay all three costs, including the first and last."
     }
   ],
   "pattern_tags": [
@@ -152,5 +157,5 @@
       "description": "Uses the correct state but recomputes the best reachable prior checkpoint each time."
     }
   ],
-  "description_md": "The value `costs[i]` is the cost of visiting checkpoint `i`, and it can be negative. Start at index `0`. Each jump moves forward by at least one and at most `max_jump` positions. Finish at the last checkpoint.\n\nReturn the lowest sum of costs along a valid route, including both endpoints. For a single checkpoint, pay its cost once."
+  "description_md": "Pay `costs[i]` when you visit checkpoint `i`. A negative value reduces the total cost. Start at index `0`.\n\nEach jump moves forward by at least one and at most `max_jump` positions. Finish at the last checkpoint.\n\nReturn the lowest sum of costs along a valid route, including both endpoints. For a single checkpoint, pay its cost once."
 }

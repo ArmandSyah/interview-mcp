@@ -21,7 +21,7 @@ test('signed update rejects tampering, retries downloads, and requires confirmat
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page
-      .getByRole('button', { name: /Training Mix Segment/ })
+      .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()
       .click();
     await expect(page.getByTestId('code-editor')).toBeVisible();

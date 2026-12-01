@@ -118,7 +118,7 @@
   ],
   "id": "0207-coverage-root-count",
   "fallback_hints": [
-    "A node's answer depends on everything below it, so reason from leaves upward.",
+    "Which permission letters can a parent collect from its children?",
     "Only labels that appear in the required set matter for qualification.",
     "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
   ],
@@ -133,7 +133,7 @@
     "What changes if updates add or remove labels after preprocessing?",
     "How would you list the qualifying node ids instead of just counting them?"
   ],
-  "title": "Coverage Root Count",
+  "title": "Count Subtrees with All Required Permissions",
   "starter_code": {
     "python": "def count_coverage_roots(parent: list[int], labels: list[str], required: str) -> int:\n    \"count_coverage_roots([-1, 0, 0, 1, 1, 2], ['a', 'b', 'c', 'a', 'd', 'bd'], 'abd') returns 2.\"\n    pass\n"
   },
@@ -142,6 +142,11 @@
       "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
       "output": "2",
       "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+    },
+    {
+      "input": "parent=[-1, 0, 0], labels=[\"x\", \"y\", \"\"], required=\"\"",
+      "output": "3",
+      "explanation": "The required permission set is empty. Every subtree contains all required permissions."
     }
   ],
   "pattern_tags": [
@@ -168,5 +173,5 @@
       "description": "Store complete label multisets per node even though duplicate copies do not affect coverage."
     }
   ],
-  "description_md": "Each index identifies one review area. Its parent is `parent[i]`, or -1 if the area has no parent. Each character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants. Count the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
+  "description_md": "Use the same index for a review area wherever it appears in the input. Its parent is `parent[i]`, or -1 if the area has no parent.\n\nEach character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants.\n\nCount the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
 }

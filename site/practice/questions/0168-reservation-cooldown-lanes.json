@@ -1,6 +1,6 @@
 {
   "id": "0168-reservation-cooldown-lanes",
-  "title": "Reservation Cooldown Lanes",
+  "title": "Fewest Lanes for Reservations With a Cooldown",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,7 +10,7 @@
     "min-heap",
     "cooldown-release"
   ],
-  "description": "Each pair `[start, end]` in `windows` reserves one lane from its start time until its end time. The lane becomes available again at time `end + cooldown`, inclusive. Windows can appear in any order and keep their original times. Return the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
+  "description": "The start and end of each reservation are fixed. Its entry in `windows` is `[start, end]`. Assign each reservation a lane.\n\nAfter a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
   "constraints": [
     "0 <= len(windows) <= 100000",
     "Each window is [start, end] with 0 <= start < end <= 1000000000.",
@@ -22,6 +22,11 @@
       "input": "windows=[[0, 5], [6, 9], [10, 12]], cooldown=1",
       "output": "1",
       "explanation": "Each next reservation starts exactly when the previous lane becomes reusable."
+    },
+    {
+      "input": "windows=[[0, 10], [10, 20]], cooldown=1",
+      "output": "2",
+      "explanation": "The first reservation ends at 10, but its lane needs one more time unit. The reservation starting at 10 needs another lane."
     }
   ],
   "entrypoint": "minimum_cooldown_lanes",
@@ -66,28 +71,44 @@
         1
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        1
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 5}, std::vector<long long>{6, 9}, std::vector<long long>{10, 12}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 5}, std::vector<long long>{6, 9}, std::vector<long long>{10, 12}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 10}, std::vector<long long>{10, 20}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_cooldown_lanes([][]int{[]int{0, 5}, []int{6, 9}, []int{10, 12}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_cooldown_lanes([][]int{[]int{0, 5}, []int{6, 9}, []int{10, 12}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_cooldown_lanes([][]int{[]int{0, 10}, []int{10, 20}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 10L}, new long[]{10L, 20L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 10L}, new long[]{10L, 20L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_cooldown_lanes(vec![vec![0, 5], vec![6, 9], vec![10, 12]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_cooldown_lanes(vec![vec![0, 5], vec![6, 9], vec![10, 12]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_cooldown_lanes(vec![vec![0, 10], vec![10, 20]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

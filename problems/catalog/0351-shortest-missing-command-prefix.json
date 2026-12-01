@@ -100,7 +100,7 @@
   ],
   "id": "0351-shortest-missing-command-prefix",
   "fallback_hints": [
-    "Occupied strings are prefix-closed, so store only prefixes that actually occur.",
+    "If no command starts with a prefix, can any command start with a longer string that begins with that prefix?",
     "The two tie-break rules suggest visiting occupied prefixes one length at a time and in alphabet order.",
     "Build a trie, traverse its nodes in level order, and stop at the first missing outgoing alphabet character."
   ],
@@ -122,12 +122,17 @@
     {
       "input": "catalog=['aa', 'ab', 'ba', 'bb'], alphabet='ab'",
       "output": "'aaa'",
-      "explanation": "Every one- and two-character string is a prefix of a catalog entry. No catalog entry has length three, so `aaa` is the first missing prefix at the next level."
+      "explanation": "The catalog contains every two-letter string over a and b. Both letters also start commands. No command starts with aaa, the first three-letter choice."
     },
     {
       "input": "catalog=['ax', 'ay', 'b'], alphabet='abxy'",
       "output": "'x'",
-      "explanation": "The one-character strings `a` and `b` are occupied, while `x` is the first unoccupied character in alphabet order."
+      "explanation": "The commands start with a or b. The first letter in alphabet order that starts no command is x."
+    },
+    {
+      "input": "catalog=[\"a\", \"aa\", \"aaa\"], alphabet=\"a\"",
+      "output": "\"aaaa\"",
+      "explanation": "Over the one-letter alphabet, a, aa, and aaa already occur as prefixes. The shortest missing prefix is aaaa."
     }
   ],
   "pattern_tags": [
@@ -155,5 +160,5 @@
       "description": "Store every prefix as a separate hash string. This is workable but can copy a quadratic number of characters across long entries."
     }
   ],
-  "description_md": "Each entry in `catalog` is a command name. A prefix consists of the first one or more letters of a name. Find the shortest nonempty string over `alphabet` that is absent from all command prefixes. Among equally short strings, return the first in alphabet order. Repeated commands have the same prefixes. For an empty catalog, return the first letter of `alphabet`."
+  "description_md": "Read the available command names from `catalog`, one name per entry. A prefix consists of the first one or more letters of a name.\n\nFind the shortest nonempty string over `alphabet` that is absent from all command prefixes. Among equally short strings, return the first in alphabet order.\n\nRepeated commands have the same prefixes. For an empty catalog, return the first letter of `alphabet`."
 }

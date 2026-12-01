@@ -183,7 +183,7 @@
     "How would the approach change if the result only needed to say whether any valid policy exists?",
     "What additional bookkeeping would let you reconstruct one valid policy?"
   ],
-  "title": "Policy Bundle Count",
+  "title": "Count Valid Policy Combinations",
   "starter_code": {
     "python": "def count_policy_bundles(groups: list[list[str]], conflicts: list[list[str]]) -> int:\n    \"count_policy_bundles([['mfa', 'sso'], ['us', 'eu'], ['email', 'sms']], [['mfa', 'sms'], ['eu', 'email']]) returns 4.\"\n    pass\n"
   },
@@ -192,6 +192,11 @@
       "input": "groups=[[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], conflicts=[[\"mfa\", \"sms\"], [\"eu\", \"email\"]]",
       "output": "4",
       "explanation": "The four selections are (mfa, us, email), (sso, us, email), (sso, us, sms), and (sso, eu, sms)."
+    },
+    {
+      "input": "groups=[], conflicts=[]",
+      "output": "1",
+      "explanation": "With no groups, choosing nothing is the one valid combination."
     }
   ],
   "pattern_tags": [
@@ -218,5 +223,5 @@
       "description": "Double-counts or undercounts when multiple blocked pairs interact."
     }
   ],
-  "description_md": "Each entry in `groups` lists the options for one policy decision. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy. Return the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0."
+  "description_md": "You are building a policy from a series of decisions. The options for each decision form one list in `groups`. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy.\n\nReturn the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0."
 }

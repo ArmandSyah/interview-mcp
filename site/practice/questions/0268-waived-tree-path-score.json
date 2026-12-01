@@ -1,6 +1,6 @@
 {
   "id": "0268-waived-tree-path-score",
-  "title": "Waived Tree Path Score",
+  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
   "difficulty": "Hard",
   "topics": [
     "trees",
@@ -10,7 +10,7 @@
     "two-state-path",
     "combine-child-arms"
   ],
-  "description": "The binary tree in `level_order` starts with the root. For each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path. Return the largest possible sum of path scores. An empty tree gives `0`.",
+  "description": "The binary tree in `level_order` starts with the root.\n\nFor each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path.\n\nReturn the largest sum of path scores. An empty tree gives `0`.",
   "constraints": [
     "0 <= len(level_order) <= 50000",
     "The first entry is non-None for a nonempty tree.",
@@ -22,7 +22,12 @@
     {
       "input": "level_order=[5, -10, 4, 3, 2, None, 6]",
       "output": "18",
-      "explanation": "The path 3,-10,5,4,6 scores 18 when -10 is waived."
+      "explanation": "Follow 3 → −10 → 5 → 4 → 6. Count −10 as zero. The sum is 3 + 0 + 5 + 4 + 6 = 18."
+    },
+    {
+      "input": "level_order=[-5]",
+      "output": "0",
+      "explanation": "Take the single node as the path and ignore its negative score. The resulting sum is zero."
     }
   ],
   "entrypoint": "max_waived_tree_path_score",
@@ -57,28 +62,36 @@
         ]
       ],
       "expected": 18
+    },
+    {
+      "input": [
+        [
+          -5
+        ]
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_waived_tree_path_score(std::vector<std::optional<long long>>{5, -10, 4, 3, 2, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_waived_tree_path_score(std::vector<std::optional<long long>>{5, -10, 4, 3, 2, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_waived_tree_path_score(std::vector<std::optional<long long>>{-5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := max_waived_tree_path_score([]*int{func() *int { v := 5; return &v }(), func() *int { v := -10; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := max_waived_tree_path_score([]*int{func() *int { v := 5; return &v }(), func() *int { v := -10; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_waived_tree_path_score([]*int{func() *int { v := -5; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_waived_tree_path_score(new Long[]{5L, -10L, 4L, 3L, 2L, null, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_waived_tree_path_score(new Long[]{5L, -10L, 4L, 3L, 2L, null, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_waived_tree_path_score(new Long[]{-5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_waived_tree_path_score(new long?[]{5L, -10L, 4L, 3L, 2L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_waived_tree_path_score(new long?[]{5L, -10L, 4L, 3L, 2L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_waived_tree_path_score(new long?[]{-5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = max_waived_tree_path_score(vec![Some(5), Some(-10), Some(4), Some(3), Some(2), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = max_waived_tree_path_score(vec![Some(5), Some(-10), Some(4), Some(3), Some(2), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_waived_tree_path_score(vec![Some(-5)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -1,6 +1,6 @@
 {
   "id": "0111-label-crosswalk-check",
-  "title": "Label Crosswalk Check",
+  "title": "Do the Label Lists Form a One-to-One Mapping?",
   "difficulty": "Easy",
   "topics": [
     "arrays",
@@ -9,7 +9,7 @@
     "bijective-map",
     "consistency-check"
   ],
-  "description": "Pair the label at each position in `source_labels` with the label at the same position in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once. Return `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping.",
+  "description": "Read the two label lists together. An entry in `source_labels` pairs with the entry at the same index in `target_labels`. A valid mapping assigns each source label exactly one target label and each target label exactly one source label. The same pair may occur more than once.\n\nReturn `True` if the lists have equal length and their pairs form a valid mapping. Otherwise, return `False`. Two empty lists form a valid mapping.",
   "constraints": [
     "0 <= len(source_labels), len(target_labels) <= 100000",
     "Each label is a non-empty lowercase string with length at most 40.",
@@ -26,6 +26,11 @@
       "input": "source_labels = [\"user\", \"order\", \"user\"], target_labels = [\"account\", \"invoice\", \"invoice\"]",
       "output": "false",
       "explanation": "`user` pairs with both `account` and `invoice`, so it lacks a single target."
+    },
+    {
+      "input": "source_labels=[\"a\", \"b\"], target_labels=[\"x\", \"x\"]",
+      "output": "false",
+      "explanation": "Both a and b would map to x. A one-to-one mapping cannot assign the same output to two different labels."
     }
   ],
   "entrypoint": "is_label_crosswalk",
@@ -80,28 +85,41 @@
         ]
       ],
       "expected": false
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "x",
+          "x"
+        ]
+      ],
+      "expected": false
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = is_label_crosswalk(std::vector<std::string>{\"user\", \"order\", \"user\"}, std::vector<std::string>{\"account\", \"invoice\", \"account\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = is_label_crosswalk(std::vector<std::string>{\"user\", \"order\", \"user\"}, std::vector<std::string>{\"account\", \"invoice\", \"invoice\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = is_label_crosswalk(std::vector<std::string>{\"user\", \"order\", \"user\"}, std::vector<std::string>{\"account\", \"invoice\", \"account\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = is_label_crosswalk(std::vector<std::string>{\"user\", \"order\", \"user\"}, std::vector<std::string>{\"account\", \"invoice\", \"invoice\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = is_label_crosswalk(std::vector<std::string>{\"a\", \"b\"}, std::vector<std::string>{\"x\", \"x\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := is_label_crosswalk([]string{\"user\", \"order\", \"user\"}, []string{\"account\", \"invoice\", \"account\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := is_label_crosswalk([]string{\"user\", \"order\", \"user\"}, []string{\"account\", \"invoice\", \"invoice\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := is_label_crosswalk([]string{\"user\", \"order\", \"user\"}, []string{\"account\", \"invoice\", \"account\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := is_label_crosswalk([]string{\"user\", \"order\", \"user\"}, []string{\"account\", \"invoice\", \"invoice\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := is_label_crosswalk([]string{\"a\", \"b\"}, []string{\"x\", \"x\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.is_label_crosswalk(new String[]{\"user\", \"order\", \"user\"}, new String[]{\"account\", \"invoice\", \"account\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.is_label_crosswalk(new String[]{\"user\", \"order\", \"user\"}, new String[]{\"account\", \"invoice\", \"invoice\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.is_label_crosswalk(new String[]{\"user\", \"order\", \"user\"}, new String[]{\"account\", \"invoice\", \"account\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.is_label_crosswalk(new String[]{\"user\", \"order\", \"user\"}, new String[]{\"account\", \"invoice\", \"invoice\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.is_label_crosswalk(new String[]{\"a\", \"b\"}, new String[]{\"x\", \"x\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.is_label_crosswalk(new string[]{\"user\", \"order\", \"user\"}, new string[]{\"account\", \"invoice\", \"account\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.is_label_crosswalk(new string[]{\"user\", \"order\", \"user\"}, new string[]{\"account\", \"invoice\", \"invoice\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.is_label_crosswalk(new string[]{\"user\", \"order\", \"user\"}, new string[]{\"account\", \"invoice\", \"account\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.is_label_crosswalk(new string[]{\"user\", \"order\", \"user\"}, new string[]{\"account\", \"invoice\", \"invoice\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.is_label_crosswalk(new string[]{\"a\", \"b\"}, new string[]{\"x\", \"x\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = is_label_crosswalk(vec![String::from(\"user\"), String::from(\"order\"), String::from(\"user\")], vec![String::from(\"account\"), String::from(\"invoice\"), String::from(\"account\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = is_label_crosswalk(vec![String::from(\"user\"), String::from(\"order\"), String::from(\"user\")], vec![String::from(\"account\"), String::from(\"invoice\"), String::from(\"invoice\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+      "\nfn main() {\n    { let result = is_label_crosswalk(vec![String::from(\"user\"), String::from(\"order\"), String::from(\"user\")], vec![String::from(\"account\"), String::from(\"invoice\"), String::from(\"account\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = is_label_crosswalk(vec![String::from(\"user\"), String::from(\"order\"), String::from(\"user\")], vec![String::from(\"account\"), String::from(\"invoice\"), String::from(\"invoice\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = is_label_crosswalk(vec![String::from(\"a\"), String::from(\"b\")], vec![String::from(\"x\"), String::from(\"x\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
     ]
   },
   "hints": [

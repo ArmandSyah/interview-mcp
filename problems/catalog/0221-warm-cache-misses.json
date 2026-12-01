@@ -117,7 +117,7 @@
   ],
   "id": "0221-warm-cache-misses",
   "fallback_hints": [
-    "If the full future is known, the least valuable cached item is the one needed farthest from now.",
+    "At a miss, you know every future request. Which cached item could you evict for the longest time before you need it again?",
     "Precompute where each access will appear next so cache decisions can compare future positions.",
     "A priority queue can hold next-use priorities, but old priorities must be ignored after an item is touched again."
   ],
@@ -132,7 +132,7 @@
     "How would you report the actual evicted item at each miss?",
     "What changes if cache items have different sizes instead of each taking one slot?"
   ],
-  "title": "Warm Cache Misses",
+  "title": "Fewest Misses in an Initially Empty Cache",
   "starter_code": {
     "python": "def minimum_warm_cache_misses(accesses: list[int], capacity: int) -> int:\n    'minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.'\n    pass\n"
   },
@@ -141,6 +141,11 @@
       "input": "accesses=[1, 2, 1, 3, 1, 2], capacity=2",
       "output": "4",
       "explanation": "The miss on item 3 should evict item 2, whose next use is later than item 1. The final access to 2 is still a miss, for four total misses."
+    },
+    {
+      "input": "accesses=[5, 6, 5], capacity=0",
+      "output": "3",
+      "explanation": "A cache of size zero cannot retain a request. All three requests miss, including the second request for 5."
     }
   ],
   "pattern_tags": [
@@ -162,5 +167,5 @@
       "description": "Fast, but not optimal when future accesses are known and a farthest-next-use decision is possible."
     }
   ],
-  "description_md": "The list `accesses` gives item IDs in request order. The cache starts empty and holds at most `capacity` different IDs. A request for a cached item is a hit. Every other request is a miss.\n\nOn a miss, load the requested item. If the cache is full, evict one cached item before loading it. With zero capacity, every request misses and nothing stays in the cache. Return the fewest possible misses when all future requests are known. An empty list gives `0`."
+  "description_md": "`accesses` lists item IDs in request order. The cache starts empty and holds at most `capacity` different IDs.\n\nA request for a cached item is a hit. Every other request is a miss.\n\nOn a miss, load the requested item. If the cache is full, evict one cached item before loading it. With zero capacity, every request misses and nothing stays in the cache.\n\nReturn the fewest possible misses when all future requests are known. An empty list gives `0`."
 }

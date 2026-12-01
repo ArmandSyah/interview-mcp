@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from tools.browser_catalog import OUTPUT, public_question, source_paths
 
 
@@ -25,3 +27,26 @@ def test_browser_export_matches_the_public_exercises() -> None:
         }
         assert "canonical_solution_md" not in row
         assert "test_cases" not in row
+
+
+@pytest.mark.parametrize(
+    ("arguments", "answer", "reason"),
+    [
+        ("values=[True]", "1", "no matching grading case"),
+        ("values=[1]", "true", "no matching grading case"),
+        ("[1], 99", "1", "too many positional arguments"),
+        ("values=[1], extra=99", "1", "unexpected keyword"),
+        ("values=[1], values=[1]", "1", "repeated or expanded keyword"),
+    ],
+)
+def test_export_rejects_an_example_the_grader_cannot_match(
+    arguments: str, answer: str, reason: str
+) -> None:
+    question = {
+        "id": "count-values",
+        "starter_code": {"python": "def count_values(values: list[int]) -> int:\n    pass"},
+        "examples": [{"input": arguments, "output": answer}],
+        "test_cases": {"python": [{"input": [[1]], "expected": 1}]},
+    }
+    with pytest.raises(ValueError, match=f"count-values example 1: .*{reason}"):
+        public_question(question)

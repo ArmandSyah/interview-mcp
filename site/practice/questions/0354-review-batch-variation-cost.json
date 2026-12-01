@@ -1,6 +1,6 @@
 {
   "id": "0354-review-batch-variation-cost",
-  "title": "Review Batch Variation Cost",
+  "title": "Minimum Cost to Divide Review Scores into Batches",
   "difficulty": "Medium",
   "topics": [
     "1-D Dynamic Programming",
@@ -10,7 +10,7 @@
     "bounded-segment-transition",
     "incremental-range"
   ],
-  "description": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each. Every score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores. Return the smallest possible total cost. For an empty list, return 0.",
+  "description": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each.\n\nEvery score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores.\n\nReturn the smallest total cost. For an empty list, return 0.",
   "constraints": [
     "0 <= len(scores) <= 5000",
     "1 <= max_batch_size <= 200",
@@ -22,12 +22,17 @@
     {
       "input": "scores=[4, 9, 5, 12], max_batch_size=3, batch_overhead=4",
       "output": "13",
-      "explanation": "Batch `[4, 9, 5]` costs 9 and batch `[12]` costs 4. Other valid partitions cost at least 13."
+      "explanation": "The scores in [4, 9, 5] range from 4 to 9, so this batch costs 4 + 5 = 9. The single score [12] costs 4. The total is 13."
     },
     {
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",
       "output": "10",
       "explanation": "Two batches are required by the size cap, and each has zero variation plus overhead 5."
+    },
+    {
+      "input": "scores=[7], max_batch_size=1, batch_overhead=4",
+      "output": "4",
+      "explanation": "A single score has range zero. The only cost is the fixed batch charge of 4."
     }
   ],
   "entrypoint": "minimum_review_batch_variation_cost",
@@ -81,28 +86,38 @@
         5
       ],
       "expected": 10
+    },
+    {
+      "input": [
+        [
+          7
+        ],
+        1,
+        4
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_review_batch_variation_cost(std::vector<long long>{4, 9, 5, 12}, 3, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_review_batch_variation_cost(std::vector<long long>{8, 8, 8}, 2, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_review_batch_variation_cost(std::vector<long long>{4, 9, 5, 12}, 3, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_review_batch_variation_cost(std::vector<long long>{8, 8, 8}, 2, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_review_batch_variation_cost(std::vector<long long>{7}, 1, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_review_batch_variation_cost([]int{4, 9, 5, 12}, 3, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_review_batch_variation_cost([]int{8, 8, 8}, 2, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_review_batch_variation_cost([]int{4, 9, 5, 12}, 3, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_review_batch_variation_cost([]int{8, 8, 8}, 2, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_review_batch_variation_cost([]int{7}, 1, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_review_batch_variation_cost(new long[]{4L, 9L, 5L, 12L}, 3L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_review_batch_variation_cost(new long[]{8L, 8L, 8L}, 2L, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_review_batch_variation_cost(new long[]{4L, 9L, 5L, 12L}, 3L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_review_batch_variation_cost(new long[]{8L, 8L, 8L}, 2L, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_review_batch_variation_cost(new long[]{7L}, 1L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_review_batch_variation_cost(new long[]{4L, 9L, 5L, 12L}, 3L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_review_batch_variation_cost(new long[]{8L, 8L, 8L}, 2L, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_review_batch_variation_cost(new long[]{4L, 9L, 5L, 12L}, 3L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_review_batch_variation_cost(new long[]{8L, 8L, 8L}, 2L, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_review_batch_variation_cost(new long[]{7L}, 1L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_review_batch_variation_cost(vec![4, 9, 5, 12], 3, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_review_batch_variation_cost(vec![8, 8, 8], 2, 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_review_batch_variation_cost(vec![4, 9, 5, 12], 3, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_review_batch_variation_cost(vec![8, 8, 8], 2, 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_review_batch_variation_cost(vec![7], 1, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -124,7 +124,7 @@
     "How would you recover one set of hub coordinates for the optimal radius?",
     "What changes if each hub has a different maximum radius?"
   ],
-  "title": "Patch Coverage Radius",
+  "title": "Minimum Hub Radius to Cover All Services",
   "starter_code": {
     "python": "def minimum_patch_radius(positions: list[int], hubs: int) -> int:\n    'minimum_patch_radius([1, 2, 8, 10, 17], 2) returns 4.'\n    pass\n"
   },
@@ -133,6 +133,11 @@
       "input": "positions=[1, 2, 8, 10, 17], hubs=2",
       "output": "4",
       "explanation": "Radius 4 can cover positions 1, 2, and 8 with one hub, then 10 and 17 with another. Radius 3 cannot cover all services with two hubs."
+    },
+    {
+      "input": "positions=[5], hubs=1",
+      "output": "0",
+      "explanation": "Place the hub directly at position 5. A radius of zero covers the only service."
     }
   ],
   "pattern_tags": [
@@ -160,5 +165,5 @@
       "description": "Dense and sparse coordinate gaps mean equal counts do not imply minimum radius."
     }
   ],
-  "description_md": "Each entry in `positions` gives a service's integer position along a line. Place at most `hubs` hubs at integer positions of your choice. A hub covers all services within `radius` units of its position, including both endpoints. Return the smallest nonnegative integer radius that covers all services. Services at the same position share coverage. If there are no services, return 0."
+  "description_md": "The services lie on a line. The integers in `positions` mark their locations. Place at most `hubs` hubs at integer positions of your choice. A hub covers all services within `radius` units of its position, including both endpoints.\n\nReturn the smallest nonnegative integer radius that covers all services. Services at the same position share coverage. If there are no services, return 0."
 }

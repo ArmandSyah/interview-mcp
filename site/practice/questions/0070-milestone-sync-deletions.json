@@ -1,6 +1,6 @@
 {
   "id": "0070-milestone-sync-deletions",
-  "title": "Milestone Sync Deletions",
+  "title": "Fewest Deletions to Match Two Sequences",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,7 +9,7 @@
     "sequence-alignment",
     "longest-common-subsequence"
   ],
-  "description": "The lists `track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track.",
+  "description": "`track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track.",
   "constraints": [
     "0 <= len(track_a), len(track_b) <= 1000",
     "Milestone labels are non-empty lowercase English strings with length at most 30.",
@@ -21,6 +21,11 @@
       "input": "track_a=[\"auth\", \"cache\", \"db\", \"api\"], track_b=[\"cache\", \"auth\", \"db\", \"api\"]",
       "output": "2",
       "explanation": "Both teams can keep auth, db, api or cache, db, api. That preserves 3 milestones in each track and deletes 2 total milestones."
+    },
+    {
+      "input": "track_a=[\"a\", \"b\"], track_b=[\"c\", \"d\"]",
+      "output": "4",
+      "explanation": "The two sequences share no element. Both must become empty, which uses four deletions."
     }
   ],
   "entrypoint": "min_sync_deletions",
@@ -62,28 +67,41 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_sync_deletions(std::vector<std::string>{\"auth\", \"cache\", \"db\", \"api\"}, std::vector<std::string>{\"cache\", \"auth\", \"db\", \"api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_sync_deletions(std::vector<std::string>{\"auth\", \"cache\", \"db\", \"api\"}, std::vector<std::string>{\"cache\", \"auth\", \"db\", \"api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_sync_deletions(std::vector<std::string>{\"a\", \"b\"}, std::vector<std::string>{\"c\", \"d\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_sync_deletions([]string{\"auth\", \"cache\", \"db\", \"api\"}, []string{\"cache\", \"auth\", \"db\", \"api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_sync_deletions([]string{\"auth\", \"cache\", \"db\", \"api\"}, []string{\"cache\", \"auth\", \"db\", \"api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_sync_deletions([]string{\"a\", \"b\"}, []string{\"c\", \"d\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_sync_deletions(new String[]{\"auth\", \"cache\", \"db\", \"api\"}, new String[]{\"cache\", \"auth\", \"db\", \"api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_sync_deletions(new String[]{\"auth\", \"cache\", \"db\", \"api\"}, new String[]{\"cache\", \"auth\", \"db\", \"api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_sync_deletions(new String[]{\"a\", \"b\"}, new String[]{\"c\", \"d\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_sync_deletions(new string[]{\"auth\", \"cache\", \"db\", \"api\"}, new string[]{\"cache\", \"auth\", \"db\", \"api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_sync_deletions(new string[]{\"auth\", \"cache\", \"db\", \"api\"}, new string[]{\"cache\", \"auth\", \"db\", \"api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_sync_deletions(new string[]{\"a\", \"b\"}, new string[]{\"c\", \"d\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_sync_deletions(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\"), String::from(\"api\")], vec![String::from(\"cache\"), String::from(\"auth\"), String::from(\"db\"), String::from(\"api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_sync_deletions(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\"), String::from(\"api\")], vec![String::from(\"cache\"), String::from(\"auth\"), String::from(\"db\"), String::from(\"api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_sync_deletions(vec![String::from(\"a\"), String::from(\"b\")], vec![String::from(\"c\"), String::from(\"d\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

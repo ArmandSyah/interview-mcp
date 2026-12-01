@@ -181,7 +181,7 @@
     "How would memory usage change if the streams lived on disk?",
     "What if the streams were sorted descending instead?"
   ],
-  "title": "Review Stream Union",
+  "title": "Smallest Distinct IDs From Sorted Lists",
   "starter_code": {
     "python": "def merge_review_streams(streams: list[list[int]], limit: int) -> list[int]:\n    'merge_review_streams([[1, 4, 4, 9], [1, 2, 9], [3, 4, 10]], 5) returns [1, 2, 3, 4, 9].'\n    pass\n"
   },
@@ -190,6 +190,11 @@
       "input": "streams=[[1,4,4,9],[1,2,9],[3,4,10]], limit=5",
       "output": "[1,2,3,4,9]",
       "explanation": "The distinct IDs in order are 1, 2, 3, 4, 9, and 10. The limit excludes the final ID."
+    },
+    {
+      "input": "streams=[[], [2, 2], [1, 3]], limit=10",
+      "output": "[1, 2, 3]",
+      "explanation": "Ignore the empty list and count 2 once. Only three distinct IDs exist, even though the limit is ten."
     }
   ],
   "pattern_tags": [
@@ -211,5 +216,5 @@
       "description": "This ignores existing stream order and cannot stop early after the requested prefix."
     }
   ],
-  "description_md": "Each list in `streams` contains item IDs in nondecreasing order. Combine the IDs from all streams and count each distinct ID once. Return up to `limit` IDs, starting with the smallest and continuing in increasing order. If there are fewer distinct IDs, return all of them. If `limit` is zero or all streams are empty, return `[]`."
+  "description_md": "Read each list in `streams` from smallest item ID to largest. An ID can appear more than once.\n\nFind the smallest distinct IDs across all streams. An ID can appear many times in one or more streams. Include it only once.\n\nReturn up to `limit` IDs in increasing order. If fewer distinct IDs exist, return all of them. If the limit is zero or all streams are empty, return `[]`."
 }

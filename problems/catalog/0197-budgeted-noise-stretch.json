@@ -159,7 +159,7 @@
   ],
   "id": "0197-budgeted-noise-stretch",
   "fallback_hints": [
-    "The nonnegative costs make the window shrink direction predictable after a violation.",
+    "When a run exceeds its cost limit, can adding another event lower its cost?",
     "Track both total cost and label frequencies, and shrink until both constraints are valid.",
     "After repairing the window for a right endpoint, its current length is safe to compare with the best."
   ],
@@ -173,7 +173,7 @@
     "How would you also report the earliest longest stretch?",
     "How would the approach change if max_distinct were replaced by per-label quotas?"
   ],
-  "title": "Budgeted Noise Stretch",
+  "title": "Longest Event Run Within Both Limits",
   "starter_code": {
     "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n"
   },
@@ -182,6 +182,11 @@
       "input": "labels=[\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], costs=[2, 1, 2, 3, 1, 1], max_distinct=2, budget=6",
       "output": "3",
       "explanation": "Both [\"a\", \"b\", \"a\"] and [\"c\", \"b\", \"b\"] satisfy the limits with length 3."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"c\"], costs=[1, 1, 1], max_distinct=0, budget=10",
+      "output": "0",
+      "explanation": "Every nonempty run contains at least one event type. A limit of zero rules them all out."
     }
   ],
   "pattern_tags": [
@@ -204,5 +209,5 @@
       "description": "Scans many overlapping stretches and ignores the monotonic repair property."
     }
   ],
-  "description_md": "At each event index, `labels` gives the label and `costs` gives its noise cost. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`. Return the greatest number of events you can choose. If no nonempty run qualifies, return 0."
+  "description_md": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0."
 }
