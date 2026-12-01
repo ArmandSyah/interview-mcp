@@ -2,7 +2,7 @@ import { ProviderChat } from './ProviderChat';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import { DISCUSS_FAILED_CASE } from '../shared/coach';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -31,10 +31,8 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { CodeEditor } from './Editor';
 import { Markdown } from './Markdown';
 import { SettingsDialog } from './Settings';
-import { DesignWorkbench } from './DesignWorkbench';
 import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
 import { ActionProvider, useActions } from './actions';
@@ -45,6 +43,13 @@ import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
 import { IncompleteTestRunError, parseTestReport } from '../shared/test-report';
 import type { DesignDraft, DesignLibrary } from '../shared/design';
+
+const CodeEditor = lazy(() =>
+  import('./Editor').then(({ CodeEditor }) => ({ default: CodeEditor })),
+);
+const DesignWorkbench = lazy(() =>
+  import('./DesignWorkbench').then(({ DesignWorkbench }) => ({ default: DesignWorkbench })),
+);
 
 function cleanError(error: unknown): string {
   return (error instanceof Error ? error.message : 'Operation failed').replace(
@@ -501,21 +506,23 @@ function Workbench() {
   if (snapshot.mode === 'design')
     return (
       <>
-        <DesignWorkbench
-          snapshot={{ ...snapshot, error: error || snapshot.error }}
-          drafts={designDrafts.current}
-          saveDraft={saveDesignDraft}
-          libraryDrafts={libraryDrafts.current}
-          saveLibrary={saveDesignLibrary}
-          flushWorkspace={flush}
-          saved={designSaveState}
-          message={designMessages[snapshot.workspaceId] ?? ''}
-          setMessage={setDesignMessage}
-          switchMode={() => void action(() => window.interview.setMode('coding'))}
-          openQueue={openQueue}
-          connectionControl={connectionControl}
-          clearError={() => setError('')}
-        />
+        <Suspense fallback={<p role="status">Opening system design…</p>}>
+          <DesignWorkbench
+            snapshot={{ ...snapshot, error: error || snapshot.error }}
+            drafts={designDrafts.current}
+            saveDraft={saveDesignDraft}
+            libraryDrafts={libraryDrafts.current}
+            saveLibrary={saveDesignLibrary}
+            flushWorkspace={flush}
+            saved={designSaveState}
+            message={designMessages[snapshot.workspaceId] ?? ''}
+            setMessage={setDesignMessage}
+            switchMode={() => void action(() => window.interview.setMode('coding'))}
+            openQueue={openQueue}
+            connectionControl={connectionControl}
+            clearError={() => setError('')}
+          />
+        </Suspense>
         {queueDialog}
         {closeErrorDialog}
       </>
@@ -835,14 +842,16 @@ function Workbench() {
               )}
               <div className="editor-area">
                 {tab === 'solution' ? (
-                  <CodeEditor
-                    id={`${snapshot.workspaceId}/${active.problem.id}`}
-                    language={activeLanguage}
-                    code={active.code}
-                    onChange={edit}
-                    onRun={run}
-                    onSave={() => void flush().catch(() => {})}
-                  />
+                  <Suspense fallback={<p role="status">Opening code editor…</p>}>
+                    <CodeEditor
+                      id={`${snapshot.workspaceId}/${active.problem.id}`}
+                      language={activeLanguage}
+                      code={active.code}
+                      onChange={edit}
+                      onRun={run}
+                      onSave={() => void flush().catch(() => {})}
+                    />
+                  </Suspense>
                 ) : (
                   <QuestionDocument session={active} />
                 )}
