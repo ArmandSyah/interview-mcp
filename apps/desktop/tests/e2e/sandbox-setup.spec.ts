@@ -91,7 +91,7 @@ test('an unavailable judge offers setup and preserves the draft without a score'
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await page.getByRole('combobox', { name: 'Solution language' }).selectOption('cpp');
     const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
     await expect(editor).toBeVisible();
