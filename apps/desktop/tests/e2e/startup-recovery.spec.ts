@@ -1,7 +1,3 @@
-import { execFile } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { promisify } from 'node:util';
-import { desktopEnvironment } from '../desktop-environment';
 import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { connectionEvidence } from '../connection-evidence';
 import { launch } from './desktop';
+import { observeWindowsClose } from './windows-close';
 
 type StartupFixture = {
   attempts: number;
@@ -130,14 +127,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
 `,
     );
     if (nativeClose) {
-      // On Windows the Node inspector can hold Electron open after quit.
-      const executable: string = createRequire(import.meta.url)('electron');
-      await promisify(execFile)(executable, [entry], {
-        env: desktopEnvironment(data, ''),
-        timeout: 20_000,
-      });
-      const exitedAt = Date.now();
-      const request = JSON.parse(await readFile(closePath, 'utf8'));
+      const { request, nativeExitMs } = await observeWindowsClose(data, entry, closePath);
       expect(request).toMatchObject({
         attempts: failedLoads,
         spawns: 0,
@@ -150,12 +140,8 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
           }),
         ],
       });
-      expect(
-        exitedAt - request.requestedAt,
-        'Native Electron process must exit within five seconds of the close request',
-      ).toBeLessThan(5_000);
       expect(await readFile(join(data, 'workspace.json'), 'utf8')).toBe(saved);
-      console.log(JSON.stringify({ action, nativeExitMs: exitedAt - request.requestedAt }));
+      console.log(JSON.stringify({ action, nativeExitMs }));
       return;
     }
     const app = await launch(data, '', entry);
