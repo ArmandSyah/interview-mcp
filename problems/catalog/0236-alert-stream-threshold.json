@@ -208,6 +208,11 @@
       "input": "streams=[[[2, 5], [6, -2]], [[1, 3], [6, 4]], [[4, 2]]], target=7",
       "output": "2",
       "explanation": "Pressure is 3 at time 1, then 8 at time 2, so the first threshold time is 2."
+    },
+    {
+      "input": "streams=[[[5, 10]], [[5, -8]]], target=5",
+      "output": "-1",
+      "explanation": "At time 5, the two changes sum to 2. Apply them together, so the pressure never reaches 5."
     }
   ],
   "pattern_tags": [
@@ -235,5 +240,5 @@
       "description": "Cannot compare timestamps across streams accurately and may process events out of order."
     }
   ],
-  "description_md": "Each list in `streams` contains events `[timestamp, delta]` in increasing time order. Each delta changes the current alert pressure. Different streams can contain events at the same time. The pressure starts at zero at time zero.\n\nAt each timestamp, apply all deltas at that time before checking `target`. Return the first time the pressure reaches or exceeds the target. If `target <= 0`, return `0`. If the pressure never reaches the target, return `-1`."
+  "description_md": "Input events arrive in separate lists in `streams`. Each list is sorted by increasing time and stores each event as `[timestamp, delta]`. Each delta changes the current alert pressure.\n\nDifferent streams can contain events at the same time. The pressure starts at zero at time zero.\n\nAt each timestamp, apply all deltas at that time before checking `target`.\n\nReturn the first time the pressure reaches or exceeds the target. If `target <= 0`, return `0`. If the pressure never reaches the target, return `-1`."
 }

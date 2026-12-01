@@ -130,6 +130,11 @@
       "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
       "output": "3",
       "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+    },
+    {
+      "input": "level_order=[4, 4, 4], minimum_average=4",
+      "output": "3",
+      "explanation": "Both leaves and the whole tree have average exactly 4. Equality meets the threshold in all three subtrees."
     }
   ],
   "pattern_tags": [
@@ -151,5 +156,5 @@
       "description": "Repeats descendant work for many ancestors instead of reusing postorder summaries."
     }
   ],
-  "description_md": "The list `level_order` stores a binary tree with root position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`. Missing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`. Return the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`."
+  "description_md": "Read the node loads from `level_order`, starting with the root at position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`.\n\nMissing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`.\n\nReturn the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`."
 }

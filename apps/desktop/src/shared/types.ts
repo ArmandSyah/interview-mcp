@@ -48,6 +48,7 @@ export type PracticeSession = {
   attemptId: string;
   code: string;
   description: string;
+  examplesUpdated?: boolean;
   chat: ChatItem[];
   result: TestRun | null;
   resultStale: boolean;

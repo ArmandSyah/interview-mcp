@@ -122,6 +122,11 @@
       "input": "codes=[4, 5, 4, 6], k=2",
       "output": "4",
       "explanation": "The valid windows are [4, 5], [4, 5, 4], [5, 4], and [4, 6]."
+    },
+    {
+      "input": "codes=[7, 7, 7], k=1",
+      "output": "6",
+      "explanation": "Every nonempty window contains exactly one distinct code. Three positions give six such windows."
     }
   ],
   "pattern_tags": [
@@ -143,5 +148,5 @@
       "description": "It repeats most frequency work and fails at large input sizes."
     }
   ],
-  "description_md": "The list `codes` gives the incident codes in arrival order. Count nonempty runs of consecutive entries that contain exactly `k` distinct codes. Count runs separately if their start or end positions differ. Return the count. If the list is empty or `k` is zero, return `0`."
+  "description_md": "`codes` lists the incident codes in arrival order. Count nonempty runs of consecutive entries that contain exactly `k` distinct codes. Count runs separately if their start or end positions differ.\n\nReturn the count. If the list is empty or `k` is zero, return `0`."
 }

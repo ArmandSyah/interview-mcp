@@ -214,6 +214,11 @@
       "input": "n=6, handoffs=[[0,1],[1,2],[4,2],[2,3],[3,1]], starts=[0,4]",
       "output": "[0,1,1,2,0,-1]",
       "explanation": "Queue 2 is one handoff away from start queue 4, and queue 5 is unreachable."
+    },
+    {
+      "input": "n=3, handoffs=[], starts=[1]",
+      "output": "[-1, 0, -1]",
+      "explanation": "Queue 1 needs zero handoffs from itself. With no links, the other two queues are unreachable."
     }
   ],
   "pattern_tags": [
@@ -240,5 +245,5 @@
       "description": "A depth-first order can visit a node through a longer route before a shorter one is explored."
     }
   ],
-  "description_md": "Queues have IDs from `0` through `n - 1`. Each entry `[a, b]` in `handoffs` lets work move from queue `a` to queue `b` in one step. Work can begin at any queue in `starts`.\n\nReturn a list of length `n`. At index `i`, give the fewest steps from any starting queue to queue `i`. Use `0` for each starting queue and `-1` for each unreachable queue. If there are no starting queues, every queue is unreachable."
+  "description_md": "A handoff can move a request between queues numbered from `0` through `n - 1`. Each entry `[a, b]` in `handoffs` lets work move from queue `a` to queue `b` in one step. Work can begin at any queue in `starts`.\n\nReturn a list of length `n`. At index `i`, give the fewest steps from any starting queue to queue `i`.\n\nUse `0` for each starting queue and `-1` for each unreachable queue. If there are no starting queues, every queue is unreachable."
 }

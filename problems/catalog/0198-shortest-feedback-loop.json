@@ -244,6 +244,11 @@
       "input": "n=5, edges=[[0, 1], [1, 2], [0, 2], [2, 3], [3, 4]]",
       "output": "3",
       "explanation": "Services 0, 1, and 2 form a three-link loop."
+    },
+    {
+      "input": "n=4, edges=[[0, 1], [1, 2], [2, 3]]",
+      "output": "-1",
+      "explanation": "The links form a chain. No simple route returns to its starting node to form a cycle."
     }
   ],
   "pattern_tags": [
@@ -265,5 +270,5 @@
       "description": "Finds that some loop exists but does not reliably identify the shortest one."
     }
   ],
-  "description_md": "The `n` services have labels from 0 through `n - 1`. Each pair in `edges` connects two services in both directions. A loop follows links through at least three distinct services and returns to its start without revisiting another service. Return the fewest links in such a loop. If the network contains no loop, return -1."
+  "description_md": "Look for a cycle among `n` services, numbered from 0 through `n - 1`. Each pair in `edges` connects two services in both directions. A loop follows links through at least three distinct services and returns to its start without revisiting another service.\n\nReturn the fewest links in such a loop. If the network contains no loop, return -1."
 }

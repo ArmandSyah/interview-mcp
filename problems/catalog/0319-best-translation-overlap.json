@@ -278,6 +278,11 @@
       "input": "source=[[0,0],[1,0],[0,1]], target=[[2,3],[3,3],[5,5]]",
       "output": "[2,2,3]",
       "explanation": "Translation (2,3) aligns the first two source points with target points."
+    },
+    {
+      "input": "source=[[0, 0], [1, 0]], target=[[0, 0], [1, 0], [2, 0]]",
+      "output": "[2, 0, 0]",
+      "explanation": "A shift of zero and a shift of one unit to the right both match two points. The smaller shift in x wins."
     }
   ],
   "pattern_tags": [
@@ -299,5 +304,5 @@
       "description": "Builds each candidate translation and independently checks all point memberships."
     }
   ],
-  "description_md": "The lists `source` and `target` each contain distinct points `[x, y]`. Choose one pair of integers `dx, dy` and add it to every source coordinate pair. Count the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
+  "description_md": "Both `source` and `target` contain coordinate pairs `[x, y]`. Neither list repeats a point within itself. Choose one pair of integers `dx, dy` and add it to every source coordinate pair.\n\nCount the translated source points that coincide with target points. Return `[overlap, dx, dy]` for the largest count. For ties, choose the smaller `dx`, then the smaller `dy`."
 }

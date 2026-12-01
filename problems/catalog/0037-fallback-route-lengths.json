@@ -152,6 +152,11 @@
       "input": "routes=[\"/\", \"/api\", \"/api/users\", \"/status\"], requests=[\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"]",
       "output": "[2, 1, 1, 0]",
       "explanation": "The longest matches are /api/users, /api, /status, and /. Their segment counts are 2, 1, 1, and 0."
+    },
+    {
+      "input": "routes=[\"/api\", \"/api/users\"], requests=[\"/api/users/42\", \"/apiary\", \"/\"]",
+      "output": "[2, -1, -1]",
+      "explanation": "The route /api matches a whole path segment. It does not match /apiary."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Fast for strings but accepts matches that cross path-segment boundaries."
     }
   ],
-  "description_md": "The list `routes` contains stored paths. Each slash separates whole path segments. A route matches a request if the request starts with all the route's segments in order. For example, `/api` matches `/api/users` but does not match `/apiary`. The root path `/` has zero segments. It matches every request when present in `routes`.\n\nFor each path in `requests`, return the segment count of its longest matching route. Keep the original request order. Use -1 for a request with no match. Duplicate routes do not change the result."
+  "description_md": "`routes` contains stored paths. Each slash separates whole path segments.\n\nA route matches a request if the request starts with all the route's segments in order. For example, `/api` matches `/api/users` but does not match `/apiary`.\n\nThe root path `/` has zero segments. It matches every request when present in `routes`.\n\nFor each path in `requests`, return the segment count of its longest matching route. Keep the original request order.\n\nUse -1 for a request with no match. Duplicate routes do not change the result."
 }

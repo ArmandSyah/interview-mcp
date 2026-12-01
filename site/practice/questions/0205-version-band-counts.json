@@ -9,7 +9,7 @@
     "range-counting",
     "lower-upper-bound"
   ],
-  "description": "The list `versions` contains version numbers in nondecreasing order. For each pair `[low, high]` in `queries`, count the entries from `low` through `high`, inclusive. Count repeated values separately. Return the counts in query order. Use 0 for a range with no entries.",
+  "description": "`versions` contains version numbers in nondecreasing order. For each pair `[low, high]` in `queries`, count the entries from `low` through `high`, inclusive. Count repeated values separately.\n\nReturn the counts in query order. Use 0 for a range with no entries.",
   "constraints": [
     "0 <= len(versions) <= 100000",
     "versions is sorted in nondecreasing order.",
@@ -22,6 +22,11 @@
       "input": "versions=[1, 2, 2, 4, 7], queries=[[0,2],[3,6],[7,7],[8,9]]",
       "output": "[3, 1, 1, 0]",
       "explanation": "The first band includes 1 and both copies of 2. The second band includes only 4."
+    },
+    {
+      "input": "versions=[5, 5, 5], queries=[[5, 5], [4, 4], [6, 10], [4, 5]]",
+      "output": "[3, 0, 0, 3]",
+      "explanation": "The range from 5 to 5 includes all three copies of 5. A range ending at 4 includes none."
     }
   ],
   "entrypoint": "count_version_band_hits",
@@ -81,28 +86,61 @@
         1,
         0
       ]
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          [
+            5,
+            5
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        0,
+        0,
+        3
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_version_band_hits(std::vector<long long>{1, 2, 2, 4, 7}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{3, 6}, std::vector<long long>{7, 7}, std::vector<long long>{8, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_version_band_hits(std::vector<long long>{1, 2, 2, 4, 7}, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{3, 6}, std::vector<long long>{7, 7}, std::vector<long long>{8, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_version_band_hits(std::vector<long long>{5, 5, 5}, std::vector<std::vector<long long>>{std::vector<long long>{5, 5}, std::vector<long long>{4, 4}, std::vector<long long>{6, 10}, std::vector<long long>{4, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_version_band_hits([]int{1, 2, 2, 4, 7}, [][]int{[]int{0, 2}, []int{3, 6}, []int{7, 7}, []int{8, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_version_band_hits([]int{1, 2, 2, 4, 7}, [][]int{[]int{0, 2}, []int{3, 6}, []int{7, 7}, []int{8, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_version_band_hits([]int{5, 5, 5}, [][]int{[]int{5, 5}, []int{4, 4}, []int{6, 10}, []int{4, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_version_band_hits(new long[]{1L, 2L, 2L, 4L, 7L}, new long[][]{new long[]{0L, 2L}, new long[]{3L, 6L}, new long[]{7L, 7L}, new long[]{8L, 9L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_version_band_hits(new long[]{1L, 2L, 2L, 4L, 7L}, new long[][]{new long[]{0L, 2L}, new long[]{3L, 6L}, new long[]{7L, 7L}, new long[]{8L, 9L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_version_band_hits(new long[]{5L, 5L, 5L}, new long[][]{new long[]{5L, 5L}, new long[]{4L, 4L}, new long[]{6L, 10L}, new long[]{4L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_version_band_hits(new long[]{1L, 2L, 2L, 4L, 7L}, new long[][]{new long[]{0L, 2L}, new long[]{3L, 6L}, new long[]{7L, 7L}, new long[]{8L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_version_band_hits(new long[]{1L, 2L, 2L, 4L, 7L}, new long[][]{new long[]{0L, 2L}, new long[]{3L, 6L}, new long[]{7L, 7L}, new long[]{8L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_version_band_hits(new long[]{5L, 5L, 5L}, new long[][]{new long[]{5L, 5L}, new long[]{4L, 4L}, new long[]{6L, 10L}, new long[]{4L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_version_band_hits(vec![1, 2, 2, 4, 7], vec![vec![0, 2], vec![3, 6], vec![7, 7], vec![8, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_version_band_hits(vec![1, 2, 2, 4, 7], vec![vec![0, 2], vec![3, 6], vec![7, 7], vec![8, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_version_band_hits(vec![5, 5, 5], vec![vec![5, 5], vec![4, 4], vec![6, 10], vec![4, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -278,6 +278,11 @@
       "input": "n=5, links=[[0,1,4],[1,2,3],[2,3,2],[0,4,10]], mirrors=[0], queries=[0,2,3,4]",
       "output": "[0, 7, 9, 10]",
       "explanation": "With service 0 as the only mirror, shortest latencies to services 2, 3, and 4 are 7, 9, and 10."
+    },
+    {
+      "input": "n=3, links=[[0, 1, 0], [1, 2, 5]], mirrors=[1], queries=[0, 2]",
+      "output": "[0, 5]",
+      "explanation": "The link from 0 to the mirror costs zero. From 2 the trip costs 5."
     }
   ],
   "pattern_tags": [
@@ -304,5 +309,5 @@
       "description": "Counts hops rather than total latency."
     }
   ],
-  "description_md": "Services have labels from 0 through `n - 1`. Each entry `[a, b, latency]` in `links` connects services `a` and `b` in both directions. A route's total latency is the sum of its link latencies. The labels in `mirrors` identify services that host mirrors.\n\nFor each label in `queries`, find the smallest total latency from that service to any mirror. Return these values in query order. Use 0 for a service that hosts a mirror. Use -1 when no mirror is reachable, including when `mirrors` is empty."
+  "description_md": "A request can travel between `n` services to reach a mirror. The services are numbered from 0 through `n - 1`. Each entry `[a, b, latency]` in `links` connects services `a` and `b` in both directions.\n\nA route's total latency is the sum of its link latencies. The labels in `mirrors` identify services that host mirrors.\n\nFor each label in `queries`, find the smallest total latency from that service to any mirror.\n\nReturn these values in query order. Use 0 for a service that hosts a mirror. Use -1 when no mirror is reachable, including when `mirrors` is empty."
 }

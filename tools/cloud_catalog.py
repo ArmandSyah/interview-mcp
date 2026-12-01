@@ -20,7 +20,7 @@ from server.sandbox.languages import (
 from server.workspace import build_solution_scaffold_contents, scaffold_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "supabase/migrations/20261201130734_candidate_question_wording.sql"
+OUTPUT = ROOT / "supabase/migrations/20261201144728_clarify_feed_order.sql"
 
 
 def build_seed() -> str:

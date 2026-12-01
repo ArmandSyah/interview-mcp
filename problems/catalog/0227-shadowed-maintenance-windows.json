@@ -173,6 +173,11 @@
       "input": "windows=[[1, 4], [2, 3], [3, 6]]",
       "output": "2",
       "explanation": "[2, 3) is fully covered by [1, 4), while [1, 4) and [3, 6) both remain."
+    },
+    {
+      "input": "windows=[[1, 5], [1, 4], [1, 6]]",
+      "output": "1",
+      "explanation": "All three windows start at 1. The window ending at 6 covers both shorter windows."
     }
   ],
   "pattern_tags": [
@@ -194,5 +199,5 @@
       "description": "Direct containment checks are simple but too slow at the upper constraint."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. Two windows can share one endpoint and still satisfy this rule of containment. An empty list gives `0`."
+  "description_md": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. A shorter window can still be covered if it shares the longer window’s start or end. An empty list gives `0`."
 }

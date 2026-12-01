@@ -9,7 +9,7 @@
     "fixed-length-intervals",
     "take-or-skip"
   ],
-  "description": "Each entry in `values` contributes its signed value when selected. Choose exactly `block_count` blocks, each with exactly `block_length` consecutive entries. Blocks may touch. Each entry can belong to at most one block. Return the largest sum of all selected entries. Choose the required number of blocks even when the best sum is negative.",
+  "description": "When you choose an entry from `values`, add its value to the sum with its original sign.\n\nChoose exactly `block_count` blocks, each with exactly `block_length` consecutive entries. Blocks may touch. Each entry can belong to at most one block.\n\nReturn the largest sum of all selected entries. Choose the required number of blocks even when the best sum is negative.",
   "constraints": [
     "1 <= values.length <= 2000",
     "-10^9 <= values[i] <= 10^9",
@@ -22,6 +22,11 @@
       "input": "values=[5, -1, 4, 2, -2, 3], block_length=2, block_count=2",
       "output": "10",
       "explanation": "Choose indices 0–1 and 2–3. These blocks touch without sharing any entry. Their sums are 4 and 6, for a total of 10."
+    },
+    {
+      "input": "values=[-5, -2, -3], block_length=1, block_count=2",
+      "output": "-5",
+      "explanation": "Exactly two blocks of length one are required. Choose −2 and −3, even though their sum is negative."
     }
   ],
   "entrypoint": "maximum_exact_block_portfolio",
@@ -65,28 +70,40 @@
         2
       ],
       "expected": 10
+    },
+    {
+      "input": [
+        [
+          -5,
+          -2,
+          -3
+        ],
+        1,
+        2
+      ],
+      "expected": -5
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_exact_block_portfolio(std::vector<long long>{5, -1, 4, 2, -2, 3}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_exact_block_portfolio(std::vector<long long>{5, -1, 4, 2, -2, 3}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = maximum_exact_block_portfolio(std::vector<long long>{-5, -2, -3}, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := maximum_exact_block_portfolio([]int{5, -1, 4, 2, -2, 3}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := maximum_exact_block_portfolio([]int{5, -1, 4, 2, -2, 3}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := maximum_exact_block_portfolio([]int{-5, -2, -3}, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_exact_block_portfolio(new long[]{5L, -1L, 4L, 2L, -2L, 3L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_exact_block_portfolio(new long[]{5L, -1L, 4L, 2L, -2L, 3L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.maximum_exact_block_portfolio(new long[]{-5L, -2L, -3L}, 1L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_exact_block_portfolio(new long[]{5L, -1L, 4L, 2L, -2L, 3L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_exact_block_portfolio(new long[]{5L, -1L, 4L, 2L, -2L, 3L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.maximum_exact_block_portfolio(new long[]{-5L, -2L, -3L}, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = maximum_exact_block_portfolio(vec![5, -1, 4, 2, -2, 3], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = maximum_exact_block_portfolio(vec![5, -1, 4, 2, -2, 3], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = maximum_exact_block_portfolio(vec![-5, -2, -3], 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

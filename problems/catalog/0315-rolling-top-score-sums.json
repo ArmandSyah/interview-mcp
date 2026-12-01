@@ -161,6 +161,11 @@
       "input": "values=[1,5,2,4], window_size=3, top_count=2",
       "output": "[7,9]",
       "explanation": "The first window contributes 5+2 and the second contributes 5+4."
+    },
+    {
+      "input": "values=[-3, -1, -2], window_size=2, top_count=1",
+      "output": "[-1, -1]",
+      "explanation": "The largest value in each pair is −1. A negative maximum still contributes to the sum."
     }
   ],
   "pattern_tags": [
@@ -182,5 +187,5 @@
       "description": "Rebuilds the ranking independently after every one-position shift."
     }
   ],
-  "description_md": "For each consecutive window of `window_size` entries in `values`, sum its largest `top_count` entries. Count repeated values once per occurrence. Include negative values if they rank among the chosen entries. Return the sums in order of window start, beginning at index 0."
+  "description_md": "Slide a window of exactly `window_size` entries through `values`. At each position, add the `top_count` largest entries inside it. Count repeated values once per occurrence. Include negative values if they rank among the chosen entries.\n\nReturn the sums in order of window start, beginning at index 0."
 }

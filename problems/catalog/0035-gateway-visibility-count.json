@@ -121,6 +121,11 @@
       "input": "level_order=[6, 6, 4, None, 8, 7, 2]",
       "output": "4",
       "explanation": "Gateways at indices 0, 1, 4, and 5 are visible. The gateway at index 1 ties its parent."
+    },
+    {
+      "input": "level_order=[1, 1, 1]",
+      "output": "3",
+      "explanation": "Each child has the same value as its parent. Equality is allowed, so all three nodes qualify."
     }
   ],
   "pattern_tags": [
@@ -147,5 +152,5 @@
       "description": "A high value in one branch should not hide nodes in another branch."
     }
   ],
-  "description_md": "The list `level_order` stores gateway scores in a binary tree, with the root at index 0. The children of index `i` occupy positions `2*i+1` and `2*i+2` when present. An entry of `None` or a position beyond the list means that the gateway is absent. Ignore entries below an absent gateway.\n\nA gateway is visible if its score is at least every score on the path from the root to that gateway. Return the number of visible gateways. A present root always counts. A missing root gives 0."
+  "description_md": "Gateways form a binary tree. The list `level_order` stores their scores, with the root at index 0. The children of index `i` occupy positions `2*i+1` and `2*i+2` when present.\n\nAn entry of `None` or a position beyond the list means that the gateway is absent. Ignore entries below an absent gateway.\n\nA gateway is visible if its score is at least every score on the path from the root to that gateway.\n\nReturn the number of visible gateways. A present root always counts. A missing root gives 0."
 }

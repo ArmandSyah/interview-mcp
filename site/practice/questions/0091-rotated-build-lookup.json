@@ -9,7 +9,7 @@
     "target-lookup",
     "binary-search-invariant"
   ],
-  "description": "The list `build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part. Return the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`.",
+  "description": "`build_ids` contains distinct integers. It starts in ascending order. A rotation may move a suffix to the front without changing the order within either part.\n\nReturn the zero-based index of `target` in the supplied list. If the list is empty or lacks `target`, return `-1`.",
   "constraints": [
     "0 <= len(build_ids) <= 100000",
     "All values in build_ids are unique integers.",
@@ -21,6 +21,11 @@
       "input": "build_ids=[40, 50, 60, 10, 20, 30], target=20",
       "output": "4",
       "explanation": "In the supplied list, build 20 is at index 4."
+    },
+    {
+      "input": "build_ids=[1, 2, 3, 4, 5], target=4",
+      "output": "3",
+      "explanation": "A rotation by zero leaves the list sorted. The value 4 is at index 3."
     }
   ],
   "entrypoint": "find_rotated_build",
@@ -59,28 +64,41 @@
         20
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        4
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_rotated_build(std::vector<long long>{40, 50, 60, 10, 20, 30}, 20);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_rotated_build(std::vector<long long>{40, 50, 60, 10, 20, 30}, 20);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_rotated_build(std::vector<long long>{1, 2, 3, 4, 5}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := find_rotated_build([]int{40, 50, 60, 10, 20, 30}, 20)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := find_rotated_build([]int{40, 50, 60, 10, 20, 30}, 20)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_rotated_build([]int{1, 2, 3, 4, 5}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.find_rotated_build(new long[]{40L, 50L, 60L, 10L, 20L, 30L}, 20L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.find_rotated_build(new long[]{40L, 50L, 60L, 10L, 20L, 30L}, 20L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.find_rotated_build(new long[]{1L, 2L, 3L, 4L, 5L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_rotated_build(new long[]{40L, 50L, 60L, 10L, 20L, 30L}, 20L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_rotated_build(new long[]{40L, 50L, 60L, 10L, 20L, 30L}, 20L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_rotated_build(new long[]{1L, 2L, 3L, 4L, 5L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = find_rotated_build(vec![40, 50, 60, 10, 20, 30], 20); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = find_rotated_build(vec![40, 50, 60, 10, 20, 30], 20); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_rotated_build(vec![1, 2, 3, 4, 5], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

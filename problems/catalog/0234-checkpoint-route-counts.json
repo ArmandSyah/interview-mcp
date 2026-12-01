@@ -217,6 +217,11 @@
       "input": "n=4, edges=[[0, 1], [0, 2], [1, 3], [2, 3]]",
       "output": "2",
       "explanation": "The two routes are 0 -> 1 -> 3 and 0 -> 2 -> 3."
+    },
+    {
+      "input": "n=4, edges=[[0, 1], [0, 1], [1, 3]]",
+      "output": "1",
+      "explanation": "The duplicate link from 0 to 1 adds no new path. The only path visits 0, 1, and 3."
     }
   ],
   "pattern_tags": [
@@ -238,5 +243,5 @@
       "description": "Materializes every possible sequence even though only the count is needed."
     }
   ],
-  "description_md": "Checkpoints have IDs from `0` through `n - 1`. Each pair `[a, b]` in `edges` allows a handoff from checkpoint `a` to checkpoint `b`. The directed graph has no cycles.\n\nReturn the number of distinct checkpoint sequences from `0` to `n - 1`, modulo `1000000007`. Duplicate copies of an edge describe the same handoff. If both endpoints are checkpoint zero, count one route with no handoffs. If the destination is unreachable, return `0`."
+  "description_md": "Trace paths between checkpoints numbered from `0` through `n - 1`. Each pair `[a, b]` in `edges` allows a handoff from checkpoint `a` to checkpoint `b`. The directed graph has no cycles.\n\nReturn the number of distinct checkpoint sequences from `0` to `n - 1`, modulo `1000000007`. Duplicate copies of an edge describe the same handoff.\n\nIf both endpoints are checkpoint zero, count one route with no handoffs. If the destination is unreachable, return `0`."
 }

@@ -142,6 +142,11 @@
       "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
       "output": "2",
       "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+    },
+    {
+      "input": "parent=[-1, 0, 0], labels=[\"x\", \"y\", \"\"], required=\"\"",
+      "output": "3",
+      "explanation": "The required permission set is empty. Every subtree contains all required permissions."
     }
   ],
   "pattern_tags": [
@@ -168,5 +173,5 @@
       "description": "Store complete label multisets per node even though duplicate copies do not affect coverage."
     }
   ],
-  "description_md": "Each index identifies one review area. Its parent is `parent[i]`, or -1 if the area has no parent. Each character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants. Count the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
+  "description_md": "Use the same index for a review area wherever it appears in the input. Its parent is `parent[i]`, or -1 if the area has no parent.\n\nEach character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants.\n\nCount the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0."
 }

@@ -131,6 +131,11 @@
       "input": "scores=[9, 1, 8, 2, 7], minimum_gap=6",
       "output": "2",
       "explanation": "Pair scores 1 and 8, then 2 and 9. Each gap is at least 6. Five people can form at most two pairs."
+    },
+    {
+      "input": "scores=[1, 1, 1, 1], minimum_gap=1",
+      "output": "0",
+      "explanation": "Every mentor and trainee would have equal scores. No pair meets a required difference of one."
     }
   ],
   "pattern_tags": [
@@ -156,5 +161,5 @@
       "description": "Comparing all pairs takes quadratic time before matching starts. A valid matching may use each person only once across both roles."
     }
   ],
-  "description_md": "Each entry in `scores` represents one person. A pair consists of a trainee and a mentor whose score is at least `minimum_gap` above the trainee’s score. Each person can appear in at most one pair. Return the largest number of pairs you can form. When the gap is zero, two people with the same score can form a pair. When no pair qualifies, return 0."
+  "description_md": "Each entry in `scores` is one person's score. Pair a mentor with a trainee if the mentor's score is at least `minimum_gap` above the trainee's score. Each person can belong to only one pair.\n\nReturn the largest number of pairs you can form. Two people with equal scores can form a pair when `minimum_gap` is zero. If no pair qualifies, return 0."
 }

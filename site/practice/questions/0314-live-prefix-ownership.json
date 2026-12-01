@@ -9,7 +9,7 @@
     "dynamic-multiset",
     "shortest-unique-prefix"
   ],
-  "description": "Start with an empty collection of words and process `operations` in order. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence. The pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`.",
+  "description": "Read `operations` in order. Before the first operation, the word collection is empty. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence.\n\nThe pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`.",
   "constraints": [
     "1 <= len(operations) <= 100000",
     "Each word has length from 1 through 30 and contains only lowercase English letters",
@@ -21,6 +21,11 @@
       "input": "operations=[[\"add\",\"app\"],[\"add\",\"apple\"],[\"unique\",\"app\"],[\"unique\",\"apple\"],[\"remove\",\"app\"],[\"unique\",\"apple\"]]",
       "output": "[\"\",\"appl\",\"a\"]",
       "explanation": "While both words are active, app has no unique prefix. The prefix appl identifies apple. After removal of app, the prefix a suffices."
+    },
+    {
+      "input": "operations=[[\"add\", \"cat\"], [\"add\", \"cat\"], [\"unique\", \"cat\"], [\"remove\", \"cat\"], [\"unique\", \"cat\"]]",
+      "output": "[\"\", \"c\"]",
+      "explanation": "Two active copies of cat have no unique prefix. After removing one copy, c identifies the remaining word."
     }
   ],
   "entrypoint": "live_prefix_ownership",
@@ -76,28 +81,58 @@
         "appl",
         "a"
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            "add",
+            "cat"
+          ],
+          [
+            "add",
+            "cat"
+          ],
+          [
+            "unique",
+            "cat"
+          ],
+          [
+            "remove",
+            "cat"
+          ],
+          [
+            "unique",
+            "cat"
+          ]
+        ]
+      ],
+      "expected": [
+        "",
+        "c"
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = live_prefix_ownership(std::vector<std::vector<std::string>>{std::vector<std::string>{\"add\", \"app\"}, std::vector<std::string>{\"add\", \"apple\"}, std::vector<std::string>{\"unique\", \"app\"}, std::vector<std::string>{\"unique\", \"apple\"}, std::vector<std::string>{\"remove\", \"app\"}, std::vector<std::string>{\"unique\", \"apple\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = live_prefix_ownership(std::vector<std::vector<std::string>>{std::vector<std::string>{\"add\", \"app\"}, std::vector<std::string>{\"add\", \"apple\"}, std::vector<std::string>{\"unique\", \"app\"}, std::vector<std::string>{\"unique\", \"apple\"}, std::vector<std::string>{\"remove\", \"app\"}, std::vector<std::string>{\"unique\", \"apple\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = live_prefix_ownership(std::vector<std::vector<std::string>>{std::vector<std::string>{\"add\", \"cat\"}, std::vector<std::string>{\"add\", \"cat\"}, std::vector<std::string>{\"unique\", \"cat\"}, std::vector<std::string>{\"remove\", \"cat\"}, std::vector<std::string>{\"unique\", \"cat\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := live_prefix_ownership([][]string{[]string{\"add\", \"app\"}, []string{\"add\", \"apple\"}, []string{\"unique\", \"app\"}, []string{\"unique\", \"apple\"}, []string{\"remove\", \"app\"}, []string{\"unique\", \"apple\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := live_prefix_ownership([][]string{[]string{\"add\", \"app\"}, []string{\"add\", \"apple\"}, []string{\"unique\", \"app\"}, []string{\"unique\", \"apple\"}, []string{\"remove\", \"app\"}, []string{\"unique\", \"apple\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := live_prefix_ownership([][]string{[]string{\"add\", \"cat\"}, []string{\"add\", \"cat\"}, []string{\"unique\", \"cat\"}, []string{\"remove\", \"cat\"}, []string{\"unique\", \"cat\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.live_prefix_ownership(new String[][]{new String[]{\"add\", \"app\"}, new String[]{\"add\", \"apple\"}, new String[]{\"unique\", \"app\"}, new String[]{\"unique\", \"apple\"}, new String[]{\"remove\", \"app\"}, new String[]{\"unique\", \"apple\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.live_prefix_ownership(new String[][]{new String[]{\"add\", \"app\"}, new String[]{\"add\", \"apple\"}, new String[]{\"unique\", \"app\"}, new String[]{\"unique\", \"apple\"}, new String[]{\"remove\", \"app\"}, new String[]{\"unique\", \"apple\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.live_prefix_ownership(new String[][]{new String[]{\"add\", \"cat\"}, new String[]{\"add\", \"cat\"}, new String[]{\"unique\", \"cat\"}, new String[]{\"remove\", \"cat\"}, new String[]{\"unique\", \"cat\"}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.live_prefix_ownership(new string[][]{new string[]{\"add\", \"app\"}, new string[]{\"add\", \"apple\"}, new string[]{\"unique\", \"app\"}, new string[]{\"unique\", \"apple\"}, new string[]{\"remove\", \"app\"}, new string[]{\"unique\", \"apple\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.live_prefix_ownership(new string[][]{new string[]{\"add\", \"app\"}, new string[]{\"add\", \"apple\"}, new string[]{\"unique\", \"app\"}, new string[]{\"unique\", \"apple\"}, new string[]{\"remove\", \"app\"}, new string[]{\"unique\", \"apple\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.live_prefix_ownership(new string[][]{new string[]{\"add\", \"cat\"}, new string[]{\"add\", \"cat\"}, new string[]{\"unique\", \"cat\"}, new string[]{\"remove\", \"cat\"}, new string[]{\"unique\", \"cat\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = live_prefix_ownership(vec![vec![String::from(\"add\"), String::from(\"app\")], vec![String::from(\"add\"), String::from(\"apple\")], vec![String::from(\"unique\"), String::from(\"app\")], vec![String::from(\"unique\"), String::from(\"apple\")], vec![String::from(\"remove\"), String::from(\"app\")], vec![String::from(\"unique\"), String::from(\"apple\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = live_prefix_ownership(vec![vec![String::from(\"add\"), String::from(\"app\")], vec![String::from(\"add\"), String::from(\"apple\")], vec![String::from(\"unique\"), String::from(\"app\")], vec![String::from(\"unique\"), String::from(\"apple\")], vec![String::from(\"remove\"), String::from(\"app\")], vec![String::from(\"unique\"), String::from(\"apple\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n    { let result = live_prefix_ownership(vec![vec![String::from(\"add\"), String::from(\"cat\")], vec![String::from(\"add\"), String::from(\"cat\")], vec![String::from(\"unique\"), String::from(\"cat\")], vec![String::from(\"remove\"), String::from(\"cat\")], vec![String::from(\"unique\"), String::from(\"cat\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
     ]
   },
   "hints": [

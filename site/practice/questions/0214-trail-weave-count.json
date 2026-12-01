@@ -9,7 +9,7 @@
     "interleaving",
     "prefix-state"
   ],
-  "description": "The strings `left` and `right` contain two audit trails. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match. If the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence.",
+  "description": "Each character is an event in an audit trail. The two trails are `left` and `right`. Each pick takes the next unused character from one trail and appends it to the output. Use every character exactly once.\n\nReturn the number of pick sequences that produce `target`, modulo `1000000007`. Picking from different trails counts as different choices, even when the characters match.\n\nIf the lengths cannot match or the target is impossible, return `0`. Three empty strings give one empty sequence.",
   "constraints": [
     "0 <= len(left), len(right) <= 1000",
     "0 <= len(target) <= 2000",
@@ -21,6 +21,11 @@
       "input": "left='aa', right='aa', target='aaaa'",
       "output": "6",
       "explanation": "Choose two of the four positions for the characters from left. The characters from right occupy the other two positions. There are six choices."
+    },
+    {
+      "input": "left=\"ab\", right=\"cd\", target=\"adbc\"",
+      "output": "0",
+      "explanation": "The target needs d before c. The source cd requires c first, so no interleaving can produce adbc."
     }
   ],
   "entrypoint": "count_trail_weaves",
@@ -57,28 +62,36 @@
         "aaaa"
       ],
       "expected": 6
+    },
+    {
+      "input": [
+        "ab",
+        "cd",
+        "adbc"
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_trail_weaves(\"aa\", \"aa\", \"aaaa\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_trail_weaves(\"aa\", \"aa\", \"aaaa\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_trail_weaves(\"ab\", \"cd\", \"adbc\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_trail_weaves(\"aa\", \"aa\", \"aaaa\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_trail_weaves(\"aa\", \"aa\", \"aaaa\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_trail_weaves(\"ab\", \"cd\", \"adbc\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_trail_weaves(\"ab\", \"cd\", \"adbc\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_trail_weaves(\"aa\", \"aa\", \"aaaa\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_trail_weaves(\"ab\", \"cd\", \"adbc\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_trail_weaves(String::from(\"aa\"), String::from(\"aa\"), String::from(\"aaaa\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_trail_weaves(String::from(\"aa\"), String::from(\"aa\"), String::from(\"aaaa\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_trail_weaves(String::from(\"ab\"), String::from(\"cd\"), String::from(\"adbc\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

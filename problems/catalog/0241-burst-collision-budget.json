@@ -132,6 +132,16 @@
       "input": "event_ids=[5, 1, 5, 5, 2, 1], max_pairs=2",
       "output": "5",
       "explanation": "The window [1, 5, 5, 2, 1] has one pair of 1s and one pair of 5s."
+    },
+    {
+      "input": "event_ids=[7, 7, 7, 7], max_pairs=3",
+      "output": "3",
+      "explanation": "Three equal values make three matching pairs. Four equal values would make six, above the limit."
+    },
+    {
+      "input": "event_ids=[1, 2, 3], max_pairs=0",
+      "output": "3",
+      "explanation": "Every ID differs, so no two positions match. The entire list meets a limit of zero pairs."
     }
   ],
   "pattern_tags": [
@@ -153,5 +163,5 @@
       "description": "Tries many window boundaries and recomputes duplicate pairs instead of updating the score incrementally."
     }
   ],
-  "description_md": "The list `event_ids` records request IDs in arrival order. A window contains consecutive entries. Two distinct positions in the window form one collision pair if their IDs match. Three equal entries create three pairs.\n\nReturn the greatest window length whose collision count is at most `max_pairs`. Equal IDs can appear together if the pair budget permits it. An empty stream gives `0`."
+  "description_md": "`event_ids` records request IDs in arrival order. A window contains consecutive entries.\n\nTwo distinct positions in the window form one collision pair if their IDs match. Three equal entries create three pairs.\n\nReturn the greatest window length whose collision count is at most `max_pairs`. Equal IDs can appear together if the pair budget permits it. An empty stream gives `0`."
 }

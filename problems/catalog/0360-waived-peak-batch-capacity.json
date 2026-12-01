@@ -127,6 +127,11 @@
       "input": "workloads=[6, 2, 5, 4], max_batches=2",
       "output": "4",
       "explanation": "Use the batches [6, 2] and [5, 4]. Drop 6 and 5 from their totals. The larger remaining total is 4."
+    },
+    {
+      "input": "workloads=[9], max_batches=1",
+      "output": "0",
+      "explanation": "The only batch contains a single load of 9. Dropping that load leaves zero capacity to provide."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Use a quadratic partition dynamic program over prefix endpoints, which is unnecessary because the capacity predicate is monotone."
     }
   ],
-  "description_md": "The list `workloads` gives positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch. Subtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total.\n\nReturn the smallest possible capacity. A batch with one load contributes 0."
+  "description_md": "`workloads` lists positive loads in time order. Divide all loads into at most `max_batches` nonempty, consecutive batches. Each load belongs to exactly one batch.\n\nSubtract one occurrence of the largest load from each batch total. The capacity required for a partition is the largest remaining batch total.\n\nReturn the smallest capacity. A batch with one load contributes 0."
 }

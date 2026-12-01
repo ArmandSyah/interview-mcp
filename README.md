@@ -12,7 +12,7 @@ The public browser app includes 800 worked examples. On Windows, extract the ZIP
 
 **System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-The catalog in this repository contains 370 coding questions and five system design questions. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+The browser catalog contains 370 coding questions with 800 worked examples, plus five system design questions. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 
@@ -22,13 +22,13 @@ Select a picture to open its captioned GIF. Each recording uses the browser app 
 
 [![The Python example expects 7. The draft returns 3.](docs/media/coding-example.png)](docs/media/coding-example.gif)
 
-The draft returns 3. Watch the final two readings add up to 7, then see the corrected loop pass the example. The recording ends by reopening the saved draft. [Watch the coding GIF](docs/media/coding-example.gif) · [Try Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python)
+Two of the three Python examples pass. Open the coach and predict which pair the loop checked last. The final pair adds up to 7. Fix the loop, run all three examples, then reopen the saved draft. [Watch the 87-second coding GIF](docs/media/coding-example.gif) · [Try Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python)
 
 ### Save a design checkpoint
 
 [![Diagram and design notes in the browser design studio.](docs/media/design-checkpoint.png)](docs/media/design-checkpoint.gif)
 
-Watch a design take shape, read the tradeoff, and see what a saved checkpoint keeps. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif) · [Try the URL shortener exercise](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
+Connect the redirect service to its database. Record when a cache could serve an old destination. Save the diagram and note, then open a copy of the checkpoint. [Watch the 59-second design GIF](docs/media/design-checkpoint.gif) · [Try the URL shortener exercise](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases)
 
 ## Browser or desktop?
 

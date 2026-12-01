@@ -4,9 +4,9 @@ A Windows user should install Interview Workbench once. When a newer version is 
 
 ## Start with the current Windows preview
 
-The public preview at `e9f2c5f` ships with an empty release verification key. Its update screen checks only when asked. The existing code can verify a signed release, download an installer, back up practice data, and open the installer. Preview tags such as `desktop-v0.2.0-preview.e9f2c5f` also differ from the version tags the checker accepts. Publishing a new feed alone cannot upgrade that installed copy. [Current preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f) · [Release checker](../apps/desktop/src/main/updates.ts) · [Packaged trust settings](../server/distribution/trust.json)
+The Windows previews at `e9f2c5f` and `3637aac` have an empty release verification key. Both use manual update checks. Their preview tags also differ from the version tags the checker accepts. Users with either preview need to run the first signed installer once. [Offline Python preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.3637aac) · [Earlier preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f) · [Release checker](../apps/desktop/src/main/updates.ts)
 
-Ship one signed installer that existing Windows users run over their current installation. Keep the application ID, install location, user profile, and workspace paths. Prove upgrades from the actual public preview, including a custom install directory. New users start with this installer. Subsequent releases update from inside Workbench.
+Ship one signed installer that existing Windows users run over their current installation. Keep the application ID, install location, user profile, and workspace paths. Test upgrades from each public Windows preview. Include an installation in a custom directory. New users start with this installer. Subsequent releases update from inside Workbench.
 
 ## What the user sees
 

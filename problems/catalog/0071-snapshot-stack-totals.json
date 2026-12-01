@@ -155,6 +155,11 @@
       "input": "operations=[\"push 5\",\"push -2\",\"snapshot\",\"push 7\",\"pop\",\"push 4\",\"restore\",\"pop\"]",
       "output": "[5, 3, 3, 10, 3, 7, 3, 5]",
       "explanation": "The snapshot preserves the stack [5, -2]. Restoring later discards the pushed 4 and returns the total to 3."
+    },
+    {
+      "input": "operations=[\"snapshot\", \"push 8\", \"restore\"]",
+      "output": "[0, 8, 0]",
+      "explanation": "The snapshot saves the empty stack. Restoring it after pushing 8 returns the total to zero."
     }
   ],
   "pattern_tags": [
@@ -181,5 +186,5 @@
       "description": "Cannot recover values that were popped and then overwritten by later pushes."
     }
   ],
-  "description_md": "An empty stack holds integer weights. Process the strings in `operations` in order. `push x` puts weight `x` on top. `pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot. Earlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`."
+  "description_md": "Start with an empty stack. Each value you push is an integer weight.\n\nProcess the strings in `operations` in order. `push x` puts weight `x` on top.\n\n`pop` removes the top weight. Both positive and negative weights count toward the total.\n\n`snapshot` saves the entire current stack. `restore` replaces the current stack with the most recent saved stack and discards that snapshot.\n\nEarlier snapshots remain available. Every pop has a weight to remove, and every restore has a snapshot to use.\n\nReturn the sum of the active weights after each operation, in order. An empty stack has total `0`. An empty operation list gives `[]`."
 }

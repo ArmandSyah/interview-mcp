@@ -159,6 +159,11 @@
       "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
       "output": "3",
       "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+    },
+    {
+      "input": "next_service=[1, 2, -1], owners=[\"a\", \"b\", \"a\"]",
+      "output": "-1",
+      "explanation": "Following the links reaches an endpoint after service 2. There is no loop."
     }
   ],
   "pattern_tags": [
@@ -184,5 +189,5 @@
       "description": "Ignores the directed functional-graph structure and can report loops that cannot be followed by escalation edges."
     }
   ],
-  "description_md": "Service `i` belongs to team `owners[i]` and sends escalations to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies. Return the largest number of services in a qualifying loop. If none qualifies, return `-1`."
+  "description_md": "For service `i`, `owners[i]` names its team. The service passes an escalation to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies.\n\nReturn the largest number of services in a qualifying loop. If none qualifies, return `-1`."
 }

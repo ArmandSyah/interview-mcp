@@ -9,7 +9,7 @@
     "topological-ordering",
     "bitmask-prerequisites"
   ],
-  "description": "Review steps have IDs from `0` through `n - 1`. A full order contains each step exactly once. Each pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once. A prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect.",
+  "description": "Order `n` review steps numbered from `0` through `n - 1`. A full order contains each step exactly once.\n\nEach pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once.\n\nA prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect.",
   "constraints": [
     "1 <= n <= 12",
     "0 <= len(prerequisites), len(blocked_pairs) <= 200",
@@ -21,6 +21,11 @@
       "input": "n=3, prerequisites=[[0, 2], [1, 2]], blocked_pairs=[]",
       "output": "2",
       "explanation": "Steps 0 and 1 can appear in either order, but both must precede step 2."
+    },
+    {
+      "input": "n=2, prerequisites=[[0, 1], [1, 0]], blocked_pairs=[]",
+      "output": "0",
+      "explanation": "Each of the two steps must follow the other. Neither can occupy the first position."
     }
   ],
   "entrypoint": "count_valid_review_orders",
@@ -66,28 +71,45 @@
         []
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        []
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_valid_review_orders(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_valid_review_orders(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_valid_review_orders(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_valid_review_orders(3, [][]int{[]int{0, 2}, []int{1, 2}}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_valid_review_orders(3, [][]int{[]int{0, 2}, []int{1, 2}}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_valid_review_orders(2, [][]int{[]int{0, 1}, []int{1, 0}}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_valid_review_orders(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_valid_review_orders(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_valid_review_orders(3, vec![vec![0, 2], vec![1, 2]], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_valid_review_orders(3, vec![vec![0, 2], vec![1, 2]], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_valid_review_orders(2, vec![vec![0, 1], vec![1, 0]], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

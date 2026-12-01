@@ -57,3 +57,11 @@ npm run test:practice
 ```
 
 The public site uses the `gh-pages` branch. Publish `site/dist/practice/` at `gh-pages:/practice/`. Copy `site/public/appearance.css` and `appearance.js` to the root for the download page. Six worked examples include text alternatives and local SVGs rendered from the PlantUML sources in `problems/figures/`.
+
+After Pages deploys, run this command from the repository root. Use the same build that you published.
+
+```sh
+uv run python -m tools.verify_browser_release
+```
+
+The command downloads every file in the published practice build without an account. It compares each file's SHA-256 checksum with the local copy. A missing or stale file reports its path and causes the command to fail. To check a preview, pass its practice URL as an argument.

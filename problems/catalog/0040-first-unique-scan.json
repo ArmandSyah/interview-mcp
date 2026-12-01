@@ -140,6 +140,11 @@
       "input": "codes=[2,3,2,4,3]",
       "output": "[2, 2, 3, 3, 4]",
       "explanation": "After the third code, 2 is no longer unique, so 3 becomes the first unique code until 3 repeats."
+    },
+    {
+      "input": "codes=[1, 1, 2, 2]",
+      "output": "[1, -1, 2, -1]",
+      "explanation": "A second scan removes the last unique code twice: first code 1, then code 2."
     }
   ],
   "pattern_tags": [
@@ -166,5 +171,5 @@
       "description": "Loses the earliest-order requirement when multiple codes are unique."
     }
   ],
-  "description_md": "The list `codes` contains badge codes in scan order. After each scan, consider all entries from the first through the current scan. Find the earliest entry whose code occurs exactly once among those entries. Return one code per scan, in scan order. Use -1 whenever no code qualifies. An empty list gives `[]`."
+  "description_md": "Read the badge codes in `codes` in scan order. After each scan, find the first code that has appeared exactly once so far.\n\nReturn one code per scan. If every code seen so far has appeared more than once, use -1 for that scan. If there are no scans, return `[]`."
 }

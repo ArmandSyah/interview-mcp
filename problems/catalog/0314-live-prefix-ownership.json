@@ -270,6 +270,11 @@
       "input": "operations=[[\"add\",\"app\"],[\"add\",\"apple\"],[\"unique\",\"app\"],[\"unique\",\"apple\"],[\"remove\",\"app\"],[\"unique\",\"apple\"]]",
       "output": "[\"\",\"appl\",\"a\"]",
       "explanation": "While both words are active, app has no unique prefix. The prefix appl identifies apple. After removal of app, the prefix a suffices."
+    },
+    {
+      "input": "operations=[[\"add\", \"cat\"], [\"add\", \"cat\"], [\"unique\", \"cat\"], [\"remove\", \"cat\"], [\"unique\", \"cat\"]]",
+      "output": "[\"\", \"c\"]",
+      "explanation": "Two active copies of cat have no unique prefix. After removing one copy, c identifies the remaining word."
     }
   ],
   "pattern_tags": [
@@ -291,5 +296,5 @@
       "description": "Tests every prefix against every active occurrence for each query."
     }
   ],
-  "description_md": "Start with an empty collection of words and process `operations` in order. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence. The pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`."
+  "description_md": "Read `operations` in order. Before the first operation, the word collection is empty. The pair `[\"add\", word]` adds one occurrence. The pair `[\"remove\", word]` removes one existing occurrence.\n\nThe pair `[\"unique\", word]` asks for the shortest nonempty prefix of that word that matches exactly one active word occurrence. The word in a query is active.\n\nReturn one string per query, in order. Use the empty string if no prefix qualifies, including when the queried word has multiple active copies. With no queries, return `[]`."
 }

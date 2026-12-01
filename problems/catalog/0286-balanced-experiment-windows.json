@@ -190,6 +190,11 @@
       "input": "outcomes=[1, 0, 1, 0], costs=[2, 3, 1, 2], modulus=4",
       "output": "2",
       "explanation": "Indices 1 through 2 contain one zero and one one, with cost 4. The whole list contains two of each, with cost 8. Both costs are divisible by 4."
+    },
+    {
+      "input": "outcomes=[1, 0], costs=[5, 1], modulus=3",
+      "output": "1",
+      "explanation": "The full window has one event of each type. Its cost is 6, which is divisible by 3."
     }
   ],
   "pattern_tags": [
@@ -212,5 +217,5 @@
       "description": "Maintains window counts and costs for every start index, which is too slow for the input limit."
     }
   ],
-  "description_md": "Experiment event `i` has binary result `outcomes[i]` and processing cost `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once. A total cost of zero is divisible by every allowed modulus. An empty log gives `0`."
+  "description_md": "For event `i`, `outcomes[i]` is either 0 or 1. The cost to process that event is `costs[i]`. A window contains one or more consecutive events. It qualifies if it has equal counts of zeros and ones and its total cost is divisible by `modulus`.\n\nReturn the number of qualifying windows. Count each pair of start and end positions once.\n\nA total cost of zero is divisible by every allowed modulus. An empty log gives `0`."
 }

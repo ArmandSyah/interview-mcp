@@ -226,6 +226,11 @@
       "input": "parent=[-1,0,0], marked=[false,true,true], cut_cost=[0,4,3]",
       "output": "3",
       "explanation": "Cut the edge from 0 to 2 for 3. Cutting the edge from 0 to 1 also separates the marked nodes, but costs 4."
+    },
+    {
+      "input": "parent=[-1, 0, 1], marked=[true, false, true], cut_cost=[0, 5, 1]",
+      "output": "1",
+      "explanation": "Only the first and last nodes are marked. Cutting the less expensive edge separates them for a cost of 1."
     }
   ],
   "pattern_tags": [
@@ -247,5 +252,5 @@
       "description": "Checks global component validity after making independent edge choices without exploiting the tree boundary state."
     }
   ],
-  "description_md": "Node 0 is the root. Each other node `i` connects to `parent[i]` by an edge that costs `cut_cost[i]` to remove. Ignore `cut_cost[0]`. A node `i` is marked when `marked[i]` is true. Return the lowest total cost to leave at most one marked node in each connected group. If the tree has at most one marked node, return `0`."
+  "description_md": "Use node 0 as the root of the tree. Each other node `i` connects to `parent[i]` by an edge that costs `cut_cost[i]` to remove.\n\nIgnore `cut_cost[0]`. A node `i` is marked when `marked[i]` is true.\n\nReturn the lowest total cost to leave at most one marked node in each connected group. If the tree has at most one marked node, return `0`."
 }

@@ -10,7 +10,7 @@
     "exact-budget",
     "blocked-grid"
   ],
-  "description": "In `grid`, 0 marks an open cell and 1 marks a blocked cell. Start in the top-left cell and move one cell right or down per step through open cells. A turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn. Return the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route.",
+  "description": "A path through `grid` may enter cells marked 0. Cells marked 1 are blocked. Start in the top-left cell and move one cell right or down per step through open cells.\n\nA turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn.\n\nReturn the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route.",
   "constraints": [
     "1 <= len(grid), len(grid[0]) <= 70",
     "Every grid row has the same length and each cell is 0 or 1",
@@ -22,6 +22,11 @@
       "input": "grid=[[0,0,0],[0,0,0],[0,0,0]], turns=2",
       "output": "2",
       "explanation": "Two routes change direction twice. One goes right, down, down, right. The other goes down, right, right, down."
+    },
+    {
+      "input": "grid=[[0]], turns=1",
+      "output": "0",
+      "explanation": "A one-cell path makes no moves. It cannot make exactly one turn."
     }
   ],
   "entrypoint": "count_exact_turn_routes",
@@ -69,28 +74,39 @@
         2
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            0
+          ]
+        ],
+        1
+      ],
+      "expected": 0
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_exact_turn_routes(std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 0}, std::vector<long long>{0, 0, 0}, std::vector<long long>{0, 0, 0}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_exact_turn_routes(std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 0}, std::vector<long long>{0, 0, 0}, std::vector<long long>{0, 0, 0}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_exact_turn_routes(std::vector<std::vector<long long>>{std::vector<long long>{0}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_exact_turn_routes([][]int{[]int{0, 0, 0}, []int{0, 0, 0}, []int{0, 0, 0}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_exact_turn_routes([][]int{[]int{0, 0, 0}, []int{0, 0, 0}, []int{0, 0, 0}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_exact_turn_routes([][]int{[]int{0}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_exact_turn_routes(new long[][]{new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_exact_turn_routes(new long[][]{new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_exact_turn_routes(new long[][]{new long[]{0L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_exact_turn_routes(new long[][]{new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_exact_turn_routes(new long[][]{new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}, new long[]{0L, 0L, 0L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_exact_turn_routes(new long[][]{new long[]{0L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_exact_turn_routes(vec![vec![0, 0, 0], vec![0, 0, 0], vec![0, 0, 0]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_exact_turn_routes(vec![vec![0, 0, 0], vec![0, 0, 0], vec![0, 0, 0]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_exact_turn_routes(vec![vec![0]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

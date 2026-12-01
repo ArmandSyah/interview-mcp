@@ -12,7 +12,7 @@
     "sliding-window",
     "frequency-map"
   ],
-  "description": "Each entry in `events` gives the category of one event, in arrival order. Find the longest run of consecutive events in which each category occurs at most `limit` times. Return the number of events in that run. If `events` is empty, return 0.",
+  "description": "Find the longest stretch of consecutive events in which no category occurs more than `limit` times.\n\nThe list `events` gives one category per event, in arrival order. Return the number of events in the longest stretch. If the list is empty, return 0.",
   "constraints": [
     "0 <= len(events) <= 100000",
     "1 <= limit <= 100000",
@@ -23,6 +23,16 @@
       "input": "events=[\"login\", \"view\", \"login\", \"login\", \"buy\"], limit=2",
       "output": "4",
       "explanation": "The last four events contain two logins. The full list contains three, which exceeds the limit."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"a\"], limit=1",
+      "output": "1",
+      "explanation": "Any two consecutive events repeat category a. With a limit of one, a run can contain only one event."
+    },
+    {
+      "input": "events=[\"a\", \"b\", \"c\"], limit=1",
+      "output": "3",
+      "explanation": "All three categories are different. The whole list fits even with a limit of one."
     }
   ],
   "entrypoint": "longest_category_burst",
@@ -60,28 +70,50 @@
         2
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "a"
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        1
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_category_burst(std::vector<std::string>{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_category_burst(std::vector<std::string>{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_category_burst(std::vector<std::string>{\"a\", \"a\", \"a\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_category_burst(std::vector<std::string>{\"a\", \"b\", \"c\"}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_category_burst([]string{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_category_burst([]string{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_category_burst([]string{\"a\", \"a\", \"a\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_category_burst([]string{\"a\", \"b\", \"c\"}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_category_burst(new String[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_category_burst(new String[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_category_burst(new String[]{\"a\", \"a\", \"a\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_category_burst(new String[]{\"a\", \"b\", \"c\"}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_category_burst(new string[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_category_burst(new string[]{\"login\", \"view\", \"login\", \"login\", \"buy\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_category_burst(new string[]{\"a\", \"a\", \"a\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_category_burst(new string[]{\"a\", \"b\", \"c\"}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_category_burst(vec![String::from(\"login\"), String::from(\"view\"), String::from(\"login\"), String::from(\"login\"), String::from(\"buy\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_category_burst(vec![String::from(\"login\"), String::from(\"view\"), String::from(\"login\"), String::from(\"login\"), String::from(\"buy\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_category_burst(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"a\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_category_burst(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"c\")], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

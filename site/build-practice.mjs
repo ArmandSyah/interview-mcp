@@ -19,6 +19,7 @@ for (const file of [
   "practice.mjs",
   "state.mjs",
   "conversation.mjs",
+  "coaching-flow.mjs",
   "provider-chat.mjs",
   "provider-chat.css",
   "catalog.json",

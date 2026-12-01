@@ -117,6 +117,11 @@
       "input": "labels=[\"login\", \"error\", \"login\", \"deploy\", \"error\"]",
       "output": "2",
       "explanation": "After the second event, both \"login\" and \"error\" appear on each side."
+    },
+    {
+      "input": "labels=[\"a\", \"a\"]",
+      "output": "1",
+      "explanation": "Put one a on each side. The two sides then share one distinct label."
     }
   ],
   "pattern_tags": [
@@ -138,5 +143,5 @@
       "description": "Repeatedly scans prefixes and suffixes instead of updating counts incrementally."
     }
   ],
-  "description_md": "The list `labels` gives the event labels in order. Split it between two adjacent events. Leave at least one event on each side. Count the distinct labels that appear on both sides of the split. Return the largest count you can obtain. If there are fewer than two events, return 0."
+  "description_md": "`labels` lists the event labels in order. Split it between two adjacent events. Leave at least one event on each side.\n\nCount the distinct labels that appear on both sides of the split. Return the largest count you can obtain. If there are fewer than two events, return 0."
 }

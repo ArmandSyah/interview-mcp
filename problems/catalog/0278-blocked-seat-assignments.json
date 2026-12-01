@@ -170,6 +170,11 @@
       "input": "available=[[1, 1], [1, 1]], k=2",
       "output": "2",
       "explanation": "The two diagonal pairings are the only selections that use both rows and both columns."
+    },
+    {
+      "input": "available=[], k=0",
+      "output": "1",
+      "explanation": "Selecting zero cells produces one selection: the empty set. An empty board still permits that selection."
     }
   ],
   "pattern_tags": [
@@ -197,5 +202,5 @@
       "description": "It requires expensive deduplication because construction order is irrelevant."
     }
   ],
-  "description_md": "Each cell in the rectangular `available` matrix represents one row-column pairing. A value of one permits the pairing and zero blocks it. Choose exactly `k` permitted cells so that no two share a row or column.\n\nReturn the number of distinct sets of chosen cells. Selection order has no effect. If `k` is zero, count one empty set. If there are too few rows or columns, return `0`."
+  "description_md": "Choosing a cell in the rectangular matrix `available` means choosing its row and its column together. A value of one permits the pairing and zero blocks it. Choose exactly `k` permitted cells so that no two share a row or column.\n\nReturn the number of distinct sets of chosen cells. Selection order has no effect.\n\nIf `k` is zero, count one empty set. If there are too few rows or columns, return `0`."
 }

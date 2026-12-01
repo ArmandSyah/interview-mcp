@@ -129,6 +129,11 @@
       "input": "values=[1, 2, 3, 4, 5, None, 6]",
       "output": "3",
       "explanation": "One best path is 1 -> 2 -> 5."
+    },
+    {
+      "input": "values=[2, 4, 6]",
+      "output": "1",
+      "explanation": "Every value is even. A single node qualifies, but no edge joins values of different parity."
     }
   ],
   "pattern_tags": [
@@ -150,5 +155,5 @@
       "description": "Repeats the same downward work from many ancestors."
     }
   ],
-  "description_md": "The list `values` represents a binary tree with root index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present. A `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value. Return the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0."
+  "description_md": "Read the binary tree from `values`, starting at its root at index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present.\n\nA `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value.\n\nReturn the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0."
 }

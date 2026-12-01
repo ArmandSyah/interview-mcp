@@ -176,6 +176,11 @@
       "input": "commands=[\"deploy\",\"debug\",\"delete\",\"status\"], patterns=[\"de????\",\"?????\",\"status\"]",
       "output": "[2, 1, 1]",
       "explanation": "The first mask matches deploy and delete. The second matches only debug because it has length five. The exact status mask matches status."
+    },
+    {
+      "input": "commands=[\"a\", \"b\", \"ab\"], patterns=[\"?\", \"a\", \"??\", \"b?\"]",
+      "output": "[2, 1, 1, 0]",
+      "explanation": "One question mark matches each one-letter name. Two question marks match only ab."
     }
   ],
   "pattern_tags": [
@@ -201,5 +206,5 @@
       "description": "Creates many strings that are not present in the catalog."
     }
   ],
-  "description_md": "The list `commands` contains unique lowercase command names. Each string in `patterns` contains lowercase letters and may contain `?`. A letter matches itself, and `?` matches exactly one letter. A pattern must match the entire command.\n\nReturn one count per pattern, in input order. Each count gives the number of matching commands. A pattern with no matches has count `0`. An empty pattern list gives `[]`."
+  "description_md": "`commands` contains unique lowercase command names. Each string in `patterns` contains lowercase letters and may contain `?`.\n\nA letter matches itself, and `?` matches exactly one letter. A pattern must match the entire command.\n\nReturn one count per pattern, in input order. Each count gives the number of matching commands.\n\nA pattern with no matches has count `0`. An empty pattern list gives `[]`."
 }

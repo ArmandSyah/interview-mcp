@@ -213,6 +213,11 @@
       "input": "n=5, edges=[[0, 1], [1, 2], [3, 2], [2, 4]], sources=[0, 3]",
       "output": "2",
       "explanation": "Services 2 and 4 are reachable from both starting services."
+    },
+    {
+      "input": "n=4, edges=[[0, 1], [2, 3]], sources=[0, 2]",
+      "output": "0",
+      "explanation": "One starting service reaches only 0 and 1. The other reaches only 2 and 3. No service belongs to both groups."
     }
   ],
   "pattern_tags": [
@@ -235,5 +240,5 @@
       "description": "Correct but heavier than counting per-node reach totals when only the intersection size is needed."
     }
   ],
-  "description_md": "Services have labels from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it. Return the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0."
+  "description_md": "The starting points and destinations are services numbered from 0 through `n - 1`. Each entry `[a, b]` in `edges` allows an incident to spread from service `a` to service `b`. A service can reach itself or any service at the end of a directed path from it.\n\nReturn the number of services reachable from every service in `sources`. Duplicate edges and starting labels do not change the count. If `sources` is empty, return 0."
 }

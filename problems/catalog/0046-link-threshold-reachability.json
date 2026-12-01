@@ -334,6 +334,11 @@
       "input": "n=5, links=[[0,1,7],[1,2,5],[2,3,8],[3,4,3],[0,4,2]], queries=[[0,2,5],[0,3,6],[0,4,3],[1,1,10]]",
       "output": "[True, False, True, True]",
       "explanation": "At threshold 5, services 0 and 2 connect through 1. At threshold 6, the 1-2 link is unavailable, so 0 cannot reach 3. At threshold 3, the chain to 4 is available. A service reaches itself."
+    },
+    {
+      "input": "n=4, links=[[0, 1, 4], [1, 2, 4], [2, 3, 4]], queries=[[0, 3, 4], [0, 3, 5]]",
+      "output": "[true, false]",
+      "explanation": "Every link has reliability 4. The route meets a threshold of 4, but it cannot meet 5."
     }
   ],
   "pattern_tags": [
@@ -363,5 +368,5 @@
       "description": "Attempts to precompute every pair relationship instead of exploiting threshold ordering."
     }
   ],
-  "description_md": "Services have IDs from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`. Return one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`."
+  "description_md": "Check routes through `n` services, numbered from `0` through `n - 1`. Each entry `[a, b, reliability]` in `links` connects services `a` and `b` in both directions. Several links can connect the same two services.\n\nEach entry `[source, target, minimum_reliability]` in `queries` asks whether a path connects those services. Every link on that path must have reliability at least `minimum_reliability`.\n\nReturn one Boolean per query in input order. A service always reaches itself. If there are no queries, return `[]`."
 }

@@ -326,6 +326,11 @@
       "input": "n=6, edges=[[0,2],[1,2],[2,3],[2,4],[3,4],[4,5]], thresholds=[1,1,2,1,2,1], sources=[0,1]",
       "output": "[0,0,1,2,3,4]",
       "explanation": "Nodes 0 and 1 activate at round 0. Node 2 activates at round 1, followed by nodes 3, 4, and 5 in successive rounds."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2], [0, 2]], thresholds=[2, 2, 2], sources=[0]",
+      "output": "[0, -1, -1]",
+      "explanation": "Only node 0 starts active. Each other node needs two active neighbors, so neither can activate first."
     }
   ],
   "pattern_tags": [
@@ -348,5 +353,5 @@
       "description": "Scanning every node and edge each round repeats unchanged quorum checks."
     }
   ],
-  "description_md": "The `n` nodes have IDs from 0 through `n - 1`. Each pair in `edges` joins two nodes in both directions. Nodes in `sources` become active at round 0. In each later round, an inactive node `u` activates if at least `thresholds[u]` neighbors were active before that round. Once active, a node stays active. Return a list in node order giving the first active round, or `-1` if that node never activates."
+  "description_md": "Track activation for `n` nodes numbered from 0 through `n - 1`. Each pair in `edges` joins two nodes in both directions. Nodes in `sources` become active at round 0.\n\nIn each later round, an inactive node `u` activates if at least `thresholds[u]` neighbors were active before that round. Once active, a node stays active.\n\nReturn a list in node order giving the first active round, or `-1` if that node never activates."
 }

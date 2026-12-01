@@ -132,6 +132,11 @@
       "input": "labels=[1, 1, 2, 2, 3]",
       "output": "2",
       "explanation": "Delete both entries with label 2. Labels 1 and 3 then occur twice and once. A single deletion would leave two equal positive counts."
+    },
+    {
+      "input": "labels=[7, 7, 8, 8]",
+      "output": "1",
+      "explanation": "Both labels occur twice. Removing one copy of either label leaves distinct counts of 1 and 2."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Enumerates choices that can be replaced by a direct greedy count adjustment."
     }
   ],
-  "description_md": "Each entry in `labels` records one event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels. Return the fewest deletions required. If the counts are already distinct, including for an empty log, return 0."
+  "description_md": "The events appear in `labels`, one label per event. You may delete events until every remaining label occurs a different number of times. A label with no remaining events places no restriction on the counts of other labels.\n\nReturn the fewest deletions required. If the counts are already distinct, including for an empty log, return 0."
 }

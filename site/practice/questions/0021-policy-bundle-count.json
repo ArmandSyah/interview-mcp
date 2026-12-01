@@ -9,7 +9,7 @@
     "choose-one-per-group",
     "constraint-pruning"
   ],
-  "description": "Each entry in `groups` lists the options for one policy decision. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy. Return the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0.",
+  "description": "You are building a policy from a series of decisions. The options for each decision form one list in `groups`. A policy selects exactly one option per group. Each pair `[a, b]` in `conflicts` forbids selecting both options in the same policy.\n\nReturn the number of selections that satisfy every decision and conflict. With no groups, return 1 for the empty selection. If any group has no options, return 0.",
   "constraints": [
     "0 <= len(groups) <= 12",
     "0 <= len(groups[i]) <= 12",
@@ -22,6 +22,11 @@
       "input": "groups=[[\"mfa\", \"sso\"], [\"us\", \"eu\"], [\"email\", \"sms\"]], conflicts=[[\"mfa\", \"sms\"], [\"eu\", \"email\"]]",
       "output": "4",
       "explanation": "The four selections are (mfa, us, email), (sso, us, email), (sso, us, sms), and (sso, eu, sms)."
+    },
+    {
+      "input": "groups=[], conflicts=[]",
+      "output": "1",
+      "explanation": "With no groups, choosing nothing is the one valid combination."
     }
   ],
   "entrypoint": "count_policy_bundles",
@@ -75,28 +80,35 @@
         ]
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_policy_bundles(std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sso\"}, std::vector<std::string>{\"us\", \"eu\"}, std::vector<std::string>{\"email\", \"sms\"}}, std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sms\"}, std::vector<std::string>{\"eu\", \"email\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_policy_bundles(std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sso\"}, std::vector<std::string>{\"us\", \"eu\"}, std::vector<std::string>{\"email\", \"sms\"}}, std::vector<std::vector<std::string>>{std::vector<std::string>{\"mfa\", \"sms\"}, std::vector<std::string>{\"eu\", \"email\"}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_policy_bundles(std::vector<std::vector<std::string>>{}, std::vector<std::vector<std::string>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_policy_bundles([][]string{[]string{\"mfa\", \"sso\"}, []string{\"us\", \"eu\"}, []string{\"email\", \"sms\"}}, [][]string{[]string{\"mfa\", \"sms\"}, []string{\"eu\", \"email\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_policy_bundles([][]string{[]string{\"mfa\", \"sso\"}, []string{\"us\", \"eu\"}, []string{\"email\", \"sms\"}}, [][]string{[]string{\"mfa\", \"sms\"}, []string{\"eu\", \"email\"}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_policy_bundles([][]string{}, [][]string{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_policy_bundles(new String[][]{new String[]{\"mfa\", \"sso\"}, new String[]{\"us\", \"eu\"}, new String[]{\"email\", \"sms\"}}, new String[][]{new String[]{\"mfa\", \"sms\"}, new String[]{\"eu\", \"email\"}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_policy_bundles(new String[][]{new String[]{\"mfa\", \"sso\"}, new String[]{\"us\", \"eu\"}, new String[]{\"email\", \"sms\"}}, new String[][]{new String[]{\"mfa\", \"sms\"}, new String[]{\"eu\", \"email\"}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_policy_bundles(new String[][]{}, new String[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_policy_bundles(new string[][]{new string[]{\"mfa\", \"sso\"}, new string[]{\"us\", \"eu\"}, new string[]{\"email\", \"sms\"}}, new string[][]{new string[]{\"mfa\", \"sms\"}, new string[]{\"eu\", \"email\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_policy_bundles(new string[][]{new string[]{\"mfa\", \"sso\"}, new string[]{\"us\", \"eu\"}, new string[]{\"email\", \"sms\"}}, new string[][]{new string[]{\"mfa\", \"sms\"}, new string[]{\"eu\", \"email\"}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_policy_bundles(new string[][]{}, new string[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_policy_bundles(vec![vec![String::from(\"mfa\"), String::from(\"sso\")], vec![String::from(\"us\"), String::from(\"eu\")], vec![String::from(\"email\"), String::from(\"sms\")]], vec![vec![String::from(\"mfa\"), String::from(\"sms\")], vec![String::from(\"eu\"), String::from(\"email\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_policy_bundles(vec![vec![String::from(\"mfa\"), String::from(\"sso\")], vec![String::from(\"us\"), String::from(\"eu\")], vec![String::from(\"email\"), String::from(\"sms\")]], vec![vec![String::from(\"mfa\"), String::from(\"sms\")], vec![String::from(\"eu\"), String::from(\"email\")]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_policy_bundles(vec![], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

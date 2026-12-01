@@ -170,6 +170,11 @@
       "input": "levels=[-3, 8, 2, 4, None, -1, 9]",
       "output": "[0, 0, 0, 8, None, 4, 4]",
       "explanation": "The node with value 4 receives the sum -1 + 9 = 8. Each child of the node with value 2 receives the value 4."
+    },
+    {
+      "input": "levels=[1, 2, 3]",
+      "output": "[0, 0, 0]",
+      "explanation": "The two children have the same parent. Neither child has a cousin, and the root has none either."
     }
   ],
   "pattern_tags": [
@@ -191,5 +196,5 @@
       "description": "Repeatedly scans a full level for every node instead of reusing aggregate totals."
     }
   ],
-  "description_md": "The array `levels` stores a binary tree with its root at index `0`. The child positions of index `i` are `2*i + 1` and `2*i + 2`. A value of `None` marks a missing node.\n\nFor each node, sum the original values of other nodes at the same depth that have a different parent. Return those sums at the original indices. Use zero for the root or any node with no such relatives. Preserve all missing positions and the array length."
+  "description_md": "Read the tree from `levels`. Index `0` holds the root. The child positions of index `i` are `2*i + 1` and `2*i + 2`. A value of `None` marks a missing node.\n\nFor each node, sum the original values of other nodes at the same depth that have a different parent.\n\nReturn those sums at the original indices. Use zero for the root or any node with no such relatives. Preserve all missing positions and the array length."
 }

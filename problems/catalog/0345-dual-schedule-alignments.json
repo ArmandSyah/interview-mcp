@@ -144,6 +144,11 @@
       "input": "offset_a=2, period_a=4, offset_b=4, period_b=6, start=0, end=30",
       "output": "2",
       "explanation": "Both schedules fire at times 10 and 22 inside the interval."
+    },
+    {
+      "input": "offset_a=0, period_a=3, offset_b=0, period_b=5, start=0, end=30",
+      "output": "3",
+      "explanation": "Both schedules occur at times 0, 15, and 30. The query includes both endpoints."
     }
   ],
   "pattern_tags": [
@@ -165,5 +170,5 @@
       "description": "Advances through individual firings and becomes infeasible for large intervals."
     }
   ],
-  "description_md": "Schedule A first fires at `offset_a` and repeats every `period_a` units. Schedule B first fires at `offset_b` and repeats every `period_b` units. Return the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`."
+  "description_md": "Schedule A starts at time `offset_a`. After that, it occurs once every `period_a` time units. Schedule B first fires at `offset_b` and repeats every `period_b` units.\n\nReturn the number of integer times from `start` through `end`, inclusive, when both fire. Times before either first occurrence cannot count. If the schedules never coincide in the interval, return `0`."
 }

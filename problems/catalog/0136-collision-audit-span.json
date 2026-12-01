@@ -114,6 +114,11 @@
       "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
       "output": "5",
       "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+    },
+    {
+      "input": "events=[5, 5, 1, 1, 1, 5]",
+      "output": "3",
+      "explanation": "Both 1 and 5 occur three times. The three adjacent copies of 1 give the shortest qualifying span."
     }
   ],
   "pattern_tags": [
@@ -134,5 +139,5 @@
       "description": "Builds frequencies repeatedly instead of using first and last occurrence metadata."
     }
   ],
-  "description_md": "Find the largest number of times any ID occurs in `events`. Return the length of the shortest consecutive run in which some ID occurs that many times. If several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0."
+  "description_md": "Count how often each ID appears in `events`. Keep the highest of those counts as the target. Return the length of the shortest consecutive run in which some ID occurs that many times.\n\nIf several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0."
 }

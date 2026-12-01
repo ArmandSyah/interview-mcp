@@ -141,6 +141,11 @@
       "input": "readings=[1, 3, 2], max_length=2",
       "output": "3",
       "explanation": "Single-element windows contribute zero. The two length-two windows contribute 2 and 1."
+    },
+    {
+      "input": "readings=[2, 2, 2], max_length=3",
+      "output": "0",
+      "explanation": "All values are equal. Every window has range zero, regardless of its length."
     }
   ],
   "pattern_tags": [
@@ -163,5 +168,5 @@
       "description": "Maintaining extrema per start still visits too many windows when the cap is large."
     }
   ],
-  "description_md": "Each entry in `readings` is one measurement. A window contains one or more consecutive measurements. Its volatility is its largest value minus its smallest value.\n\nReturn the sum of the volatilities for windows of length at most `max_length`, modulo `1000000007`. Count each range of indices once. A single measurement has zero volatility. An empty list or a zero length limit gives `0`."
+  "description_md": "Read the measurements from `readings` in their given order. A window contains one or more consecutive measurements. Its volatility is its largest value minus its smallest value.\n\nReturn the sum of the volatilities for windows of length at most `max_length`, modulo `1000000007`. Count each range of indices once. A single measurement has zero volatility.\n\nAn empty list or a zero length limit gives `0`."
 }

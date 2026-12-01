@@ -10,7 +10,7 @@
     "prefix-cover",
     "forbidden-descendants"
   ],
-  "description": "The lists `required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name. Choose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers. Return the smallest number of prefixes needed, or -1 if no choice meets both conditions.",
+  "description": "`required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name.\n\nChoose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers.\n\nReturn the smallest number of prefixes needed, or -1 if no choice meets both conditions.",
   "constraints": [
     "1 <= required.length <= 100000",
     "0 <= forbidden.length <= 100000",
@@ -24,6 +24,11 @@
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
       "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
+    },
+    {
+      "input": "required=[\"a\"], forbidden=[\"ab\"]",
+      "output": "-1",
+      "explanation": "The only nonempty prefix of a is a. It also matches the forbidden name ab, so no valid choice covers a."
     }
   ],
   "entrypoint": "minimum_safe_prefixes",
@@ -62,28 +67,39 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          "ab"
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_safe_prefixes(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<std::string>{\"ape\", \"bar\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_safe_prefixes(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<std::string>{\"ape\", \"bar\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_safe_prefixes(std::vector<std::string>{\"a\"}, std::vector<std::string>{\"ab\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := minimum_safe_prefixes([]string{\"api\", \"app\", \"bat\"}, []string{\"ape\", \"bar\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := minimum_safe_prefixes([]string{\"api\", \"app\", \"bat\"}, []string{\"ape\", \"bar\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_safe_prefixes([]string{\"a\"}, []string{\"ab\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_safe_prefixes(new String[]{\"api\", \"app\", \"bat\"}, new String[]{\"ape\", \"bar\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_safe_prefixes(new String[]{\"api\", \"app\", \"bat\"}, new String[]{\"ape\", \"bar\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_safe_prefixes(new String[]{\"a\"}, new String[]{\"ab\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_safe_prefixes(new string[]{\"api\", \"app\", \"bat\"}, new string[]{\"ape\", \"bar\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_safe_prefixes(new string[]{\"api\", \"app\", \"bat\"}, new string[]{\"ape\", \"bar\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_safe_prefixes(new string[]{\"a\"}, new string[]{\"ab\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = minimum_safe_prefixes(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![String::from(\"ape\"), String::from(\"bar\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = minimum_safe_prefixes(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![String::from(\"ape\"), String::from(\"bar\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_safe_prefixes(vec![String::from(\"a\")], vec![String::from(\"ab\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

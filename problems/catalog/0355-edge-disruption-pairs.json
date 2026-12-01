@@ -224,6 +224,11 @@
       "input": "n=2, edges=[[0, 1], [0, 1]]",
       "output": "[0, 0]",
       "explanation": "After either edge is removed, the other edge still connects vertices 0 and 1."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2]]",
+      "output": "[2, 2]",
+      "explanation": "Removing either link separates one vertex from the other two. Two previously connected pairs become disconnected each time."
     }
   ],
   "pattern_tags": [
@@ -251,5 +256,5 @@
       "description": "Find bridges correctly but run another traversal per bridge to measure component size, repeating work already available in the DFS tree."
     }
   ],
-  "description_md": "The connected network has `n` vertices numbered from 0 through `n - 1`. Each pair in `edges` links its two vertices in both directions. Each entry represents a separate edge, even when two entries have the same endpoints.\n\nFor each edge, remove that edge alone from the original network. Count unordered pairs of distinct vertices that can no longer reach each other. Return one count per edge in input order. A loop from a vertex to itself gives a count of 0. An empty edge list gives `[]`."
+  "description_md": "The network starts connected. It has `n` vertices numbered from 0 through `n - 1`. Each pair in `edges` links its two vertices in both directions. Each entry represents a separate edge, even when two entries have the same endpoints.\n\nFor each edge, remove that edge alone from the original network. Count unordered pairs of distinct vertices that can no longer reach each other.\n\nReturn one count per edge in input order. A loop from a vertex to itself gives a count of 0. An empty edge list gives `[]`."
 }

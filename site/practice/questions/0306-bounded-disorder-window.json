@@ -9,7 +9,7 @@
     "inversion-count",
     "dynamic-frequency"
   ],
-  "description": "A window contains consecutive entries of `values`. An inversion is a pair of positions `i < j` in the window with `values[i] > values[j]`. Equal values do not form an inversion. Return the longest window length with at most `max_inversions` inversions. For an empty list, return `0`.",
+  "description": "Choose a stretch of consecutive entries from `values` to form a window. An inversion is a pair of positions `i < j` in the window with `values[i] > values[j]`. Equal values do not form an inversion.\n\nReturn the longest window length with at most `max_inversions` inversions. For an empty list, return `0`.",
   "constraints": [
     "0 <= len(values) <= 100000",
     "-1000000000 <= values[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "values=[4,1,3,2], max_inversions=3",
       "output": "3",
       "explanation": "The full list has four inversions. The value 4 precedes three smaller values, and 3 precedes 2. Both three-entry windows stay within the limit."
+    },
+    {
+      "input": "values=[3, 2, 1], max_inversions=0",
+      "output": "1",
+      "explanation": "Every pair in this descending list is an inversion. With a limit of zero, only one-entry windows qualify."
     }
   ],
   "entrypoint": "longest_bounded_disorder_window",
@@ -57,28 +62,39 @@
         3
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          3,
+          2,
+          1
+        ],
+        0
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_bounded_disorder_window(std::vector<long long>{4, 1, 3, 2}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_bounded_disorder_window(std::vector<long long>{4, 1, 3, 2}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_bounded_disorder_window(std::vector<long long>{3, 2, 1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_bounded_disorder_window([]int{4, 1, 3, 2}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_bounded_disorder_window([]int{4, 1, 3, 2}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_bounded_disorder_window([]int{3, 2, 1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_bounded_disorder_window(new long[]{4L, 1L, 3L, 2L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_bounded_disorder_window(new long[]{4L, 1L, 3L, 2L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_bounded_disorder_window(new long[]{3L, 2L, 1L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_bounded_disorder_window(new long[]{4L, 1L, 3L, 2L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_bounded_disorder_window(new long[]{4L, 1L, 3L, 2L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_bounded_disorder_window(new long[]{3L, 2L, 1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_bounded_disorder_window(vec![4, 1, 3, 2], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_bounded_disorder_window(vec![4, 1, 3, 2], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_bounded_disorder_window(vec![3, 2, 1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -204,6 +204,11 @@
       "input": "region_a=[0,4], region_b=[2,4], region_c=[4], tolerance=4",
       "output": "4",
       "explanation": "The third value must be 4. Each of the two choices from the first region works with both choices from the second."
+    },
+    {
+      "input": "region_a=[1, 1], region_b=[1], region_c=[1, 1], tolerance=0",
+      "output": "4",
+      "explanation": "All values are equal. The two choices from the first region and two from the third give four triples."
     }
   ],
   "pattern_tags": [
@@ -225,5 +230,5 @@
       "description": "Checks the spread independently for every index choice and ignores sorted order."
     }
   ],
-  "description_md": "The sorted lists `region_a`, `region_b`, and `region_c` give sample values for three regions, one list per region. Choose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`. Return the number of qualifying index triples. Count equal values at different positions as separate choices."
+  "description_md": "Take samples from three sorted lists. The measurements from each region are in its own list: `region_a`, `region_b`, or `region_c`.\n\nChoose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`.\n\nReturn the number of qualifying index triples. Count equal values at different positions as separate choices."
 }

@@ -2,7 +2,7 @@
 
 A candidate asks, “Why did my code return 3?” The coach needs three facts before it can help. Which example ran? What result did the runner record? Has the candidate edited the draft since that run?
 
-Start with **Discuss failed case**. Workbench already reads test evidence for this action. The proposed improvement is to ask the candidate for one prediction, save the question, and resume from the answer. You can test this change on a laptop before choosing a cloud service. [Current coaching options](coaching-agent-options.md)
+In browser practice, **Discuss failed example** asks for one prediction about the failing input. You can close the page and resume the same question later. This action runs locally. [Current coaching options](coaching-agent-options.md)
 
 ## Follow one turn in Workbench today
 
@@ -12,16 +12,34 @@ A **turn** starts when the candidate asks for help. A **tool** is a function the
 | --- | --- |
 | Desktop chat | Workbench captures the coding attempt and draft, or a saved design checkpoint. The model can request tools. Code limits a turn to six model rounds, ten tool calls, and one hint request. Submission requires candidate approval. [Agent loop](../apps/desktop/src/main/agent.ts) · [Tool dispatch](../apps/desktop/src/main/service.ts) |
 | Desktop **Discuss failed case** | Workbench checks whether the last test result still applies to the draft. A separate model call receives that evidence and can ask about an intermediate step. This call has no tools. [Evidence selection](../apps/desktop/src/main/service.ts) · [Failed-case request](../apps/desktop/src/shared/coach.ts) |
-| Browser | Authored hints work without a model. A compatible browser can offer an on-device conversation. The optional hosted coach checks the account, subscription, and daily limits before one model call. The public site has hosted coaching disabled. [Browser conversation](../site/practice/conversation.mjs) · [Hosted request handler](../supabase/functions/coach/handler.ts) |
+| Browser | **Discuss failed example** saves a local prediction for the current run. Authored hints work without a model. A compatible browser can offer an on-device conversation. The optional hosted coach checks the account, subscription, and daily limits before one model call. The public site has hosted coaching disabled. [Browser conversation](../site/practice/conversation.mjs) · [Hosted request handler](../supabase/functions/coach/handler.ts) |
 | Local Strands lab | Strands is a library that runs a model and dispatches its tool requests. This lab reads practice context and can publish one hint. It permits four model calls and four admitted tool calls per turn. [Lab and commands](../experiments/strands-coach/README.md) |
 
 A conversation can refer to several turns. A coding attempt can exist without a conversation. A design checkpoint records the board at one moment. A workflow checkpoint records where the coach should resume. They serve different purposes even when the same turn refers to both.
+
+## Replay a local coaching turn
+
+From the repository root, run this example with Node.js 24.
+
+```sh
+node --test --test-name-pattern="expected 7, returned 3" site/test/coaching-flow.test.mjs
+```
+
+The test reads the published question. It supplies a run that returned `3` for readings `[2, -1, 4, 3]` and a window of size `2`. The expected return is `7`. The graph asks “Which adjacent pair did your loop inspect last?” An answer such as “−1 and 4” leads to a comparison with the input. The coach cannot observe the loop's intermediate values.
+
+**Try it in the browser.** Open **Maximum Sum of Consecutive Readings**. Run the example with a draft that returns `3`. Select **Discuss failed example**, enter a prediction, and close the page. Reopen the same question and language, then select **Discuss failed example** again. Select **Save prediction** to see the next step.
+
+The app captures the attempt, language, question, and draft revision before each run. When the run finishes, `coachingStep` checks that binding and compares the saved input and expected value with the public example. A valid failure selects one question. A saved answer selects a follow-up. A pass selects the existing authored follow-up. A missing or stale result offers a run of the current draft.
+
+An edit creates a new revision, even if the candidate changes the code back. A new completed run replaces the evidence for the previous discussion. Earlier drafts retain their text, hints, chat, and results. They need a fresh run before the coach can use a result with no recorded revision.
+
+The decision function takes ordinary JavaScript data and returns the next step. A future AgentCore adapter can call it with authorized evidence. The browser handles storage and the user interface. The local graph does not call a model, change a grade, or consume an authored hint. [Decision function](../site/practice/coaching-flow.mjs) · [Browser entry point](../site/practice/practice.mjs) · [Browser test](../site/test/coaching-flow-browser.mjs)
 
 ## Draw one coaching turn as a DAG
 
 A **directed acyclic graph** (DAG) contains steps and arrows. An arrow shows a dependency or a choice. Following the arrows never takes you back to an earlier step. The two reads below can run independently. Their results must belong to the same attempt and draft revision.
 
-This diagram describes a proposed change. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
+This diagram includes the proposed sharing check for hosted coaching. Local practice uses the current draft and its public result. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
 
 ```mermaid
 flowchart TD

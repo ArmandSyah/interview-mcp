@@ -146,6 +146,11 @@
       "input": "toggles=[1, 2, 4], bit_width=3, exact_bits=1",
       "output": "3",
       "explanation": "Only the three single-event segments have a one-bit net effect."
+    },
+    {
+      "input": "toggles=[0, 0], bit_width=3, exact_bits=0",
+      "output": "3",
+      "explanation": "Each zero changes no bits. Both single entries and the two-entry segment meet the requested count of zero."
     }
   ],
   "pattern_tags": [
@@ -168,5 +173,5 @@
       "description": "It recomputes or extends XOR values for every left boundary."
     }
   ],
-  "description_md": "Each entry in `toggles` gives a mask of `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately. With `exact_bits == 0`, count segments with no net change. An empty list gives `0`."
+  "description_md": "Read the toggle for each step from `toggles`. Its mask has `bit_width` bits. A one bit toggles the corresponding feature. The net change for a consecutive segment is the bitwise exclusive OR (XOR) of its entries.\n\nReturn the number of nonempty segments with exactly `exact_bits` one bits in the net change. Count different index ranges separately.\n\nWith `exact_bits == 0`, count segments with no net change. An empty list gives `0`."
 }

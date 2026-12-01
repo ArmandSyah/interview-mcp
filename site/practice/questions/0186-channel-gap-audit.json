@@ -10,7 +10,7 @@
     "last-seen-index",
     "stream-scan"
   ],
-  "description": "Each entry in `event_codes` gives a code in stream order. For each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies. Return the number of distinct qualifying codes, or 0 for an empty stream.",
+  "description": "Read the codes in `event_codes` in the order they arrived.\n\nFor each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies.\n\nReturn the number of distinct qualifying codes, or 0 for an empty stream.",
   "constraints": [
     "0 <= len(event_codes) <= 100000",
     "0 <= event_codes[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "event_codes=[7, 1, 7, 2, 1, 7], min_gap=3",
       "output": "2",
       "explanation": "Code 7 fails because indices 0 and 2 are only two positions apart. Code 1 has a gap of three. Code 2 occurs once."
+    },
+    {
+      "input": "event_codes=[1, 2, 3, 1, 2, 3], min_gap=3",
+      "output": "3",
+      "explanation": "Each code repeats exactly three positions later. All three codes meet the required gap of three."
     }
   ],
   "entrypoint": "count_compliant_channels",
@@ -60,28 +65,42 @@
         3
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_compliant_channels(std::vector<long long>{7, 1, 7, 2, 1, 7}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_compliant_channels(std::vector<long long>{7, 1, 7, 2, 1, 7}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_compliant_channels(std::vector<long long>{1, 2, 3, 1, 2, 3}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_compliant_channels([]int{7, 1, 7, 2, 1, 7}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_compliant_channels([]int{7, 1, 7, 2, 1, 7}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_compliant_channels([]int{1, 2, 3, 1, 2, 3}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_compliant_channels(new long[]{7L, 1L, 7L, 2L, 1L, 7L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_compliant_channels(new long[]{7L, 1L, 7L, 2L, 1L, 7L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_compliant_channels(new long[]{1L, 2L, 3L, 1L, 2L, 3L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_compliant_channels(new long[]{7L, 1L, 7L, 2L, 1L, 7L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_compliant_channels(new long[]{7L, 1L, 7L, 2L, 1L, 7L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_compliant_channels(new long[]{1L, 2L, 3L, 1L, 2L, 3L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_compliant_channels(vec![7, 1, 7, 2, 1, 7], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_compliant_channels(vec![7, 1, 7, 2, 1, 7], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_compliant_channels(vec![1, 2, 3, 1, 2, 3], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -195,6 +195,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, shift=2",
       "output": "[40, 50, 10, 20, 30]",
       "explanation": "The last two reachable values move to the front."
+    },
+    {
+      "input": "values=[10, 20, 30], next_indices=[1, 2, -1], head=0, shift=3",
+      "output": "[10, 20, 30]",
+      "explanation": "Three moves rotate a three-node list through a full turn. The original order returns."
     }
   ],
   "pattern_tags": [
@@ -217,5 +222,5 @@
       "description": "Moves one value at a time and fails on very large shifts."
     }
   ],
-  "description_md": "Node `i` has value `values[i]` and points to `next_indices[i]`. Start at `head` and follow the next indices until -1. Ignore unreachable nodes. One right rotation moves the last reachable value to the front. Return the values in chain order after `shift` right rotations. If `head` is -1, return `[]`."
+  "description_md": "For node `i`, read its value from `values[i]` and its successor from `next_indices[i]`. Start at `head` and follow the next indices until -1.\n\nIgnore unreachable nodes. One right rotation moves the last reachable value to the front.\n\nReturn the values in chain order after `shift` right rotations. If `head` is -1, return `[]`."
 }

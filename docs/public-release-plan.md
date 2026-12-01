@@ -1,7 +1,6 @@
 # Public release plan
 
-Status: release proposal with a private preview of Supabase practice.
-Public accounts and checkout are not available.
+The browser workspace and desktop previews are public. Browser practice opens without an account. Public account registration and checkout remain separate release steps. [Practice in your browser](https://armandsyah.github.io/interview-mcp/practice/) · [Desktop downloads](https://armandsyah.github.io/interview-mcp/#downloads)
 The later [subscription comparison](subscription-options.md) evaluates a USD 10 monthly service, signup, and download hosting.
 That proposal preserves existing perpetual pack licenses and free local practice.
 The desktop app is the first release.
@@ -16,12 +15,12 @@ The MCP engine can also supply practice tools to VS Code.
 There is no VS Code whiteboard extension.
 
 Local practice must continue without an account or internet connection after installation.
-Docker and the installed Python runtime in Piston are also necessary for code execution.
+The Windows preview at `3637aac` includes a Python runner. Install it, open a Python question, and select **Run tests**. The Linux and Mac previews at `e9f2c5f` use Docker and Piston for grading. [Windows preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.3637aac) · [Linux and Mac previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f)
 On first launch, the desktop app selects an installed local Ollama model if it supports chat and tool calls.
 Other users can choose a provider in Settings or use built-in hints.
 The user supplies a local model or an API key for the user's account.
 
-Code execution uses local Docker. It does not use a public execution server.
+Desktop languages that use Piston run in the local Docker service.
 A virtual private server (VPS) and a hosted model are not necessary for the first release.
 
 This plan does not change saved attempts, checkpoints, or reflections.
@@ -198,11 +197,10 @@ Do not make port 2000 available to internet clients.
 PyInstaller bundles the Python MCP engine.
 Electron Builder packages that engine with the desktop UI and public examples.
 Node.js, uv, and Python are not necessary to start a packaged app.
-Docker is optional until the user requests code execution.
+Windows users need Docker only for languages that use Piston in the selected build.
 
 The package formats are Linux AppImage, Linux Debian package, Windows installer, and macOS disk image.
-The CI workflow has Linux and Windows jobs. It does not have a macOS job.
-A configured package format does not show that its release tests gave correct results.
+The Desktop workflow runs native jobs on Linux, Windows, Apple silicon Macs, and Intel Macs. Check the native job for the commit listed with each download. [Desktop workflow](../.github/workflows/desktop.yml)
 Local Linux artifacts are unsigned previews.
 
 Before a public release:

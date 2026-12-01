@@ -234,6 +234,11 @@
       "input": "grid=[[1,1,0],[0,1,0],[0,0,0]]",
       "output": "0",
       "explanation": "The only region touches the top edge."
+    },
+    {
+      "input": "grid=[[1]]",
+      "output": "0",
+      "explanation": "The one occupied cell touches the edge. It cannot form an enclosed region."
     }
   ],
   "pattern_tags": [
@@ -261,5 +266,5 @@
       "description": "Revisits the same connected cells many times."
     }
   ],
-  "description_md": "In the rectangular `grid`, 1 marks an open cell and 0 marks a blocked cell. A region consists of all open cells you can reach from one another using horizontal or vertical steps. Count a region only if none of its cells touch the outer edge of the grid. Return the number of such regions. A grid with no cells gives 0."
+  "description_md": "Find regions of open cells in the rectangular `grid`. A 1 means open and a 0 means blocked. A region consists of all open cells you can reach from one another using horizontal or vertical steps.\n\nCount a region only if none of its cells touch the outer edge of the grid.\n\nReturn the number of such regions. A grid with no cells gives 0."
 }

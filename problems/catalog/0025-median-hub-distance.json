@@ -165,6 +165,11 @@
       "input": "points=[[0,0],[2,2],[3,1]]",
       "output": "5",
       "explanation": "A hub at (2,1) gives distances 3, 1, and 1."
+    },
+    {
+      "input": "points=[[5, -2]]",
+      "output": "0",
+      "explanation": "Put the hub at the only point. The distance from that point to the hub is zero."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "Optimizes a different distance model and fails on skewed coordinates."
     }
   ],
-  "description_md": "Each entry `[x, y]` in `points` gives one team's location. Place a hub at any integer coordinates `[h, k]`. The team at `[x, y]` travels a distance of `abs(x - h) + abs(y - k)`. Count each team separately, even when several teams share a location. Return the minimum total distance across all teams. For no teams, return 0."
+  "description_md": "Each `[x, y]` in `points` represents one team's location. Place a hub at any integer coordinates `[h, k]`.\n\nThe team at `[x, y]` travels a distance of `abs(x - h) + abs(y - k)`. Count each team separately, even when several teams share a location.\n\nReturn the minimum total distance across all teams. For no teams, return 0."
 }

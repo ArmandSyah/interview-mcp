@@ -226,6 +226,11 @@
       "input": "bits=[0,1,1,0], flip_costs=[1,2,3,4], window_size=2, target=1",
       "output": "3",
       "explanation": "Flip the first two bits for a cost of 1 + 2 = 3. Each two-bit window in [1, 0, 1, 0] has XOR 1."
+    },
+    {
+      "input": "bits=[0, 1, 0, 1], flip_costs=[5, 5, 5, 5], window_size=2, target=1",
+      "output": "0",
+      "explanation": "Every adjacent pair already has XOR 1. No flip is necessary."
     }
   ],
   "pattern_tags": [
@@ -247,5 +252,5 @@
       "description": "Tries every periodic binary target pattern instead of exploiting the single parity constraint."
     }
   ],
-  "description_md": "The list `bits` holds zeros and ones. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0. Every consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise. Return the lowest total flip cost. Return `0` if all groups already meet the requirement."
+  "description_md": "Read `bits` as a sequence of values that are either 0 or 1. Flipping the bit at index `i` costs `flip_costs[i]` and changes 0 to 1 or 1 to 0.\n\nEvery consecutive group of `window_size` bits must have bitwise exclusive OR (XOR) equal to `target`. The XOR is 1 when the group contains an odd number of ones and 0 otherwise.\n\nReturn the lowest total flip cost. Return `0` if all groups already meet the requirement."
 }

@@ -203,6 +203,11 @@
       "input": "n=4, links=[[0,1,5],[1,3,5],[0,2,20],[2,3,1]], start=0, target=3",
       "output": "1",
       "explanation": "Waive the cost of 20 from service 0 to service 2. Pay 1 to reach service 3."
+    },
+    {
+      "input": "n=4, links=[[0, 1, 10], [0, 2, 1], [2, 1, 1], [1, 3, 10], [2, 3, 100]], start=0, target=3",
+      "output": "1",
+      "explanation": "Travel from 0 to 2 for 1, then use the free link on the trip from 2 to 3."
     }
   ],
   "pattern_tags": [
@@ -229,5 +234,5 @@
       "description": "The best route after an upgrade may not be the shortest route before the upgrade."
     }
   ],
-  "description_md": "The `n` relay services have IDs from 0 through `n - 1`. Each entry `[a, b, cost]` in `links` gives the cost to travel from `a` to `b`. On one trip, you may waive the cost of at most one link traversal. Return the lowest total cost from `start` to `target` under this rule. If both IDs are the same, return `0`. If no route exists, return `-1`."
+  "description_md": "The `n` relay services have IDs from 0 through `n - 1`. Each `[a, b, cost]` in `links` represents the cost to travel from `a` to `b`. On one trip, you may waive the cost of at most one link traversal.\n\nReturn the lowest total cost from `start` to `target` under this rule. If both IDs are the same, return `0`. If no route exists, return `-1`."
 }

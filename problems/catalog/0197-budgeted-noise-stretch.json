@@ -182,6 +182,11 @@
       "input": "labels=[\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], costs=[2, 1, 2, 3, 1, 1], max_distinct=2, budget=6",
       "output": "3",
       "explanation": "Both [\"a\", \"b\", \"a\"] and [\"c\", \"b\", \"b\"] satisfy the limits with length 3."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"c\"], costs=[1, 1, 1], max_distinct=0, budget=10",
+      "output": "0",
+      "explanation": "Every nonempty run contains at least one event type. A limit of zero rules them all out."
     }
   ],
   "pattern_tags": [
@@ -204,5 +209,5 @@
       "description": "Scans many overlapping stretches and ignores the monotonic repair property."
     }
   ],
-  "description_md": "At each event index, `labels` gives the label and `costs` gives its noise cost. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`. Return the greatest number of events you can choose. If no nonempty run qualifies, return 0."
+  "description_md": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0."
 }

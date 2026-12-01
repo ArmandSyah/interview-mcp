@@ -201,6 +201,11 @@
       "input": "checkpoints=[2,4,7], windows=[[1,4],[4,8]]",
       "output": "2",
       "explanation": "The first window covers checkpoints 2 and 4, and the second covers checkpoint 7."
+    },
+    {
+      "input": "checkpoints=[1, 5], windows=[[0, 4]]",
+      "output": "-1",
+      "explanation": "The available window ends at 4. It cannot cover the checkpoint at 5."
     }
   ],
   "pattern_tags": [
@@ -222,5 +227,5 @@
       "description": "Exhaustive selection ignores the leftmost-uncovered checkpoint's greedy exchange structure."
     }
   ],
-  "description_md": "The integers in `checkpoints` are positions that need coverage. Each pair `[start, end]` in `windows` covers every position from `start` through `end`, inclusive. Select windows to cover all distinct checkpoints. Repeated positions need coverage only once, and gaps without checkpoints need none. Return the fewest windows required. Return `0` if there are no checkpoints, or `-1` if some checkpoint cannot be covered."
+  "description_md": "Cover the positions listed in `checkpoints`. Every position is an integer. Each pair `[start, end]` in `windows` covers every position from `start` through `end`, inclusive.\n\nSelect windows to cover all distinct checkpoints. Repeated positions need coverage only once, and gaps without checkpoints need none.\n\nReturn the fewest windows required. Return `0` if there are no checkpoints, or `-1` if some checkpoint cannot be covered."
 }

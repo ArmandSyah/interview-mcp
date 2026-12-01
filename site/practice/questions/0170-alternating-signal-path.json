@@ -10,7 +10,7 @@
     "downward-path",
     "parity-state"
   ],
-  "description": "The list `values` represents a binary tree with root index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present. A `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value. Return the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0.",
+  "description": "Read the binary tree from `values`, starting at its root at index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present.\n\nA `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value.\n\nReturn the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0.",
   "constraints": [
     "0 <= len(values) <= 100000",
     "Each non-missing value is an integer between -1000000000 and 1000000000.",
@@ -22,6 +22,11 @@
       "input": "values=[1, 2, 3, 4, 5, None, 6]",
       "output": "3",
       "explanation": "One best path is 1 -> 2 -> 5."
+    },
+    {
+      "input": "values=[2, 4, 6]",
+      "output": "1",
+      "explanation": "Every value is even. A single node qualifies, but no edge joins values of different parity."
     }
   ],
   "entrypoint": "longest_alternating_signal_path",
@@ -56,28 +61,38 @@
         ]
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          2,
+          4,
+          6
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_alternating_signal_path(std::vector<std::optional<long long>>{1, 2, 3, 4, 5, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_alternating_signal_path(std::vector<std::optional<long long>>{1, 2, 3, 4, 5, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_alternating_signal_path(std::vector<std::optional<long long>>{2, 4, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_alternating_signal_path([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_alternating_signal_path([]*int{func() *int { v := 1; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 5; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_alternating_signal_path([]*int{func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_alternating_signal_path(new Long[]{1L, 2L, 3L, 4L, 5L, null, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_alternating_signal_path(new Long[]{1L, 2L, 3L, 4L, 5L, null, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_alternating_signal_path(new Long[]{2L, 4L, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_alternating_signal_path(new long?[]{1L, 2L, 3L, 4L, 5L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_alternating_signal_path(new long?[]{1L, 2L, 3L, 4L, 5L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_alternating_signal_path(new long?[]{2L, 4L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_alternating_signal_path(vec![Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_alternating_signal_path(vec![Some(1), Some(2), Some(3), Some(4), Some(5), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_alternating_signal_path(vec![Some(2), Some(4), Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

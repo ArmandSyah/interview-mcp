@@ -125,6 +125,11 @@
       "input": "board=['LQF', 'BNR', 'DSK'], word='LQFRKS', max_turns=2",
       "output": "True",
       "explanation": "Start at L. Move right twice to F, down twice to K, and left once to S. The route changes direction twice."
+    },
+    {
+      "input": "board=[\"AAB\"], word=\"AAA\", max_turns=0",
+      "output": "false",
+      "explanation": "The row contains only two A cells. The word needs three, and a cell cannot be reused."
     }
   ],
   "pattern_tags": [
@@ -153,5 +158,5 @@
       "description": "Copy the entire visited grid on every recursive step instead of marking and restoring one cell."
     }
   ],
-  "description_md": "Each string in `board` gives one row of uppercase letters. Start at any cell. Move one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`. The first move uses no turns. A word with one letter needs only a matching cell."
+  "description_md": "Read the letter grid from `board`, one row per string. All letters are uppercase. Start at any cell.\n\nMove one cell up, down, left, or right at each step. Use each cell at most once.\n\nReturn `True` if the cells can spell `word` in order with at most `max_turns` changes of direction. Otherwise return `False`.\n\nThe first move uses no turns. A word with one letter needs only a matching cell."
 }

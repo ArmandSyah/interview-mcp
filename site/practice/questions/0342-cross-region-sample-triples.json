@@ -10,7 +10,7 @@
     "bounded-spread",
     "designated-maximum"
   ],
-  "description": "The sorted lists `region_a`, `region_b`, and `region_c` give sample values for three regions, one list per region. Choose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`. Return the number of qualifying index triples. Count equal values at different positions as separate choices.",
+  "description": "Take samples from three sorted lists. The measurements from each region are in its own list: `region_a`, `region_b`, or `region_c`.\n\nChoose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`.\n\nReturn the number of qualifying index triples. Count equal values at different positions as separate choices.",
   "constraints": [
     "1 <= len(region_a), len(region_b), len(region_c) <= 200000",
     "-1000000000 <= region_a[i], region_b[i], region_c[i] <= 1000000000",
@@ -22,6 +22,11 @@
       "input": "region_a=[0,4], region_b=[2,4], region_c=[4], tolerance=4",
       "output": "4",
       "explanation": "The third value must be 4. Each of the two choices from the first region works with both choices from the second."
+    },
+    {
+      "input": "region_a=[1, 1], region_b=[1], region_c=[1, 1], tolerance=0",
+      "output": "4",
+      "explanation": "All values are equal. The two choices from the first region and two from the third give four triples."
     }
   ],
   "entrypoint": "count_cross_region_triples",
@@ -71,28 +76,45 @@
         4
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        0
+      ],
+      "expected": 4
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cross_region_triples(std::vector<long long>{0, 4}, std::vector<long long>{2, 4}, std::vector<long long>{4}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cross_region_triples(std::vector<long long>{0, 4}, std::vector<long long>{2, 4}, std::vector<long long>{4}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_cross_region_triples(std::vector<long long>{1, 1}, std::vector<long long>{1}, std::vector<long long>{1, 1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_cross_region_triples([]int{0, 4}, []int{2, 4}, []int{4}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_cross_region_triples([]int{0, 4}, []int{2, 4}, []int{4}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_cross_region_triples([]int{1, 1}, []int{1}, []int{1, 1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_cross_region_triples(new long[]{1L, 1L}, new long[]{1L}, new long[]{1L, 1L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cross_region_triples(new long[]{0L, 4L}, new long[]{2L, 4L}, new long[]{4L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_cross_region_triples(new long[]{1L, 1L}, new long[]{1L}, new long[]{1L, 1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_cross_region_triples(vec![0, 4], vec![2, 4], vec![4], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_cross_region_triples(vec![0, 4], vec![2, 4], vec![4], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_cross_region_triples(vec![1, 1], vec![1], vec![1, 1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

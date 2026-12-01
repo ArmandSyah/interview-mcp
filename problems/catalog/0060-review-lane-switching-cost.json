@@ -156,6 +156,11 @@
       "input": "costs=[[5,1,4],[2,9,3],[8,2,6]]",
       "output": "5",
       "explanation": "One optimal assignment uses lane 1, then lane 0, then lane 1 for total cost 1+2+2."
+    },
+    {
+      "input": "costs=[[1], [2]]",
+      "output": "-1",
+      "explanation": "There is only one lane at each stage. Two consecutive stages would have to use the same lane."
     }
   ],
   "pattern_tags": [
@@ -182,5 +187,5 @@
       "description": "Can violate the adjacency rule and miss global trade-offs."
     }
   ],
-  "description_md": "The rows of `costs` represent review stages in order. The columns represent lanes. The value `costs[r][c]` gives the cost of using lane `c` at stage `r`.\n\nChoose one lane for each stage. Consecutive stages must use different lanes. Return the lowest total cost. If there are no stages, return `0`. If the stages have no valid assignment, return `-1`."
+  "description_md": "Work through the review stages in order, one row of `costs` per stage. The columns represent lanes. The value `costs[r][c]` gives the cost of using lane `c` at stage `r`.\n\nChoose one lane for each stage. Consecutive stages must use different lanes.\n\nReturn the lowest total cost. If there are no stages, return `0`. If the stages have no valid assignment, return `-1`."
 }

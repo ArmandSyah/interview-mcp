@@ -200,6 +200,11 @@
       "input": "jobs=[[0,1],[0,0],[1,2],[2,2]], daily_capacity=[1,1,2]",
       "output": "4",
       "explanation": "Use day 0 for job 1 and day 1 for job 0. Jobs 2 and 3 fill both slots on day 2."
+    },
+    {
+      "input": "jobs=[[0, 0], [0, 0], [0, 1]], daily_capacity=[1, 1]",
+      "output": "2",
+      "explanation": "Only one job restricted to day 0 fits there. The flexible job can use day 1, giving two jobs."
     }
   ],
   "pattern_tags": [
@@ -221,5 +226,5 @@
       "description": "Backtracking through day choices becomes infeasible and misses the deadline-greedy structure."
     }
   ],
-  "description_md": "Each entry `[ready_day, deadline_day]` in `jobs` describes one job. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive. Day indices start at zero. Day `d` has `daily_capacity[d]` slots. Return the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`."
+  "description_md": "For each job in `jobs`, `[ready_day, deadline_day]` gives the first and last days you can schedule it. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive.\n\nDay indices start at zero. Day `d` has `daily_capacity[d]` slots.\n\nReturn the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`."
 }

@@ -110,6 +110,11 @@
       "input": "scores=[2, 7, 11, 15], credits=3",
       "output": "1",
       "explanation": "Every pair differs by at least four points. Three credits cannot make two scores equal."
+    },
+    {
+      "input": "scores=[1, 10, 10, 10], credits=0",
+      "output": "3",
+      "explanation": "With no changes allowed, the three existing copies of 10 already give a group of size three."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Use a heap to repeatedly raise the smallest score. That simulates too many individual credit operations."
     }
   ],
-  "description_md": "Each entry in `scores` gives one starting score. Spending one credit increases one score by one. You may spend at most `credits` credits in total. Return the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
+  "description_md": "The initial scores are the values in `scores`, one per entry. Spending one credit increases one score by one. You may spend at most `credits` credits in total.\n\nReturn the largest number of entries that can have the same final score. With no credits, count the most frequent starting score."
 }

@@ -201,6 +201,11 @@
       "input": "n=5, links=[[0,1],[1,0],[2,3],[3,4],[4,2]]",
       "output": "2",
       "explanation": "Queues 0 and 1 form one mutual group. Queues 2, 3, and 4 form another."
+    },
+    {
+      "input": "n=3, links=[[0, 0], [1, 2], [2, 1]]",
+      "output": "2",
+      "explanation": "Queue 0 qualifies through its self-loop. Queues 1 and 2 can reach each other and form the second group."
     }
   ],
   "pattern_tags": [
@@ -227,5 +232,5 @@
       "description": "It ignores link direction and merges queues that cannot reach each other both ways."
     }
   ],
-  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`. Two queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself. Return the number of groups you count.\n\nRepeated links do not change a group."
+  "description_md": "The `n` queues have labels from 0 through `n - 1`. Each link `[a, b]` lets a handoff go from queue `a` to queue `b`.\n\nTwo queues belong to the same group if each can reach the other through one or more handoffs. Count each group with at least two queues. Also count a group with one queue if that queue has a link to itself.\n\nReturn the number of qualifying groups. Repeated links do not change group membership."
 }

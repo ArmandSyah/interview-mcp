@@ -59,8 +59,13 @@ from server.sandbox.languages import (
     signature_from_python,
 )
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
-from server.sandbox.runner import build_wrapper, extract_function_name, parse_result
-from server.tool_models import ScaffoldFile, StartProblemResult
+from server.sandbox.runner import (
+    build_wrapper,
+    extract_function_name,
+    parse_result,
+    same_json_result,
+)
+from server.tool_models import SavedQuestionDisplay, ScaffoldFile, StartProblemResult
 from server.workspace import (
     build_solution_scaffold_contents,
     scaffold_sha256,
@@ -498,10 +503,34 @@ def get_problem_description(attempt_id: str) -> str:
     if problem is None:
         return "Problem for this attempt could not be found."
 
+    return _question_markdown(problem)
+
+
+def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
+    """Read current wording for a compatible built-in question in a local saved attempt."""
+    pinned = repo.get_attempt_problem(attempt_id)
+    if pinned is None or pinned.id not in PUBLIC_PROBLEMS:
+        return None
+    current = repo.get_problem(pinned.id, available_only=True)
+    if (
+        current is None
+        or current.starter_code != pinned.starter_code
+        or not same_json_result(current.test_cases, pinned.test_cases)
+    ):
+        return None
+    return SavedQuestionDisplay(
+        problem_id=pinned.id,
+        title=current.title,
+        description=_question_markdown(current),
+        examples_changed=current.examples != pinned.examples,
+    )
+
+
+def _question_markdown(problem: ProblemRead) -> str:
     examples = "\n\n".join(
-        f"Input: {example.input}\nOutput: {example.output}"
-        + (f"\nExplanation: {example.explanation}" if example.explanation else "")
-        for example in problem.examples
+        f"### Example {index}\n\nInput: `{example.input}`\n\nOutput: `{example.output}`"
+        + (f"\n\n{example.explanation}" if example.explanation else "")
+        for index, example in enumerate(problem.examples, start=1)
     )
     constraints = "\n".join(f"- {item}" for item in problem.constraints)
     return (
@@ -510,25 +539,6 @@ def get_problem_description(attempt_id: str) -> str:
         f"## Examples\n{examples}\n\n"
         f"## Constraints\n{constraints}"
     )
-
-
-def _same_json_result(actual: object, expected: object) -> bool:
-    """Compare JSON values while keeping booleans distinct from numbers."""
-    if isinstance(expected, bool) or isinstance(actual, bool):
-        return actual is expected
-    if isinstance(expected, list):
-        return (
-            isinstance(actual, list)
-            and len(actual) == len(expected)
-            and all(_same_json_result(a, e) for a, e in zip(actual, expected, strict=True))
-        )
-    if isinstance(expected, dict):
-        return (
-            isinstance(actual, dict)
-            and actual.keys() == expected.keys()
-            and all(_same_json_result(actual[key], value) for key, value in expected.items())
-        )
-    return actual == expected
 
 
 def _test_input_as_list(value: object) -> list[object]:
@@ -633,7 +643,7 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         case_results.append(
             TestCaseResult(
                 index=index,
-                passed=_same_json_result(actual, expected) and execution.exit_code == 0,
+                passed=same_json_result(actual, expected) and execution.exit_code == 0,
                 input=test_input,
                 expected=expected,
                 actual=actual,

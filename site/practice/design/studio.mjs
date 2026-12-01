@@ -312,9 +312,9 @@ function workspace() {
     p.time_budget_minutes +
     " minutes</span><h1>" +
     esc(p.title) +
-    "</h1><p>" +
-    esc(p.brief_md) +
-    "</p><h2>Requirements</h2>" +
+    "</h1>" +
+    p.brief_md.split(/\n\s*\n/).map((paragraph) => "<p>" + esc(paragraph) + "</p>").join("") +
+    "<h2>Requirements</h2>" +
     list(p.requirements) +
     "<h2>Constraints</h2>" +
     list(p.constraints) +

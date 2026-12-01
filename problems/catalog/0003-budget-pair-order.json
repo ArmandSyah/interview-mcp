@@ -161,6 +161,11 @@
       "input": "prices=[10], budget=20",
       "output": "[]",
       "explanation": "The list contains only one item. A pair requires two distinct indices."
+    },
+    {
+      "input": "prices=[14, 14], budget=28",
+      "output": "[0, 1]",
+      "explanation": "The two items have the same price but occupy different positions. Together they cost 28."
     }
   ],
   "pattern_tags": [
@@ -179,5 +184,5 @@
       "description": "Directly checks every pair and does not use complement lookup."
     }
   ],
-  "description_md": "Return the zero-based indices of two items whose prices add up to `budget`. For a pair `[i, j]`, require `i < j`. Choose the smallest possible `j`. If several pairs share that `j`, choose the smallest `i`. Return `[]` if no pair qualifies."
+  "description_md": "Find two different items in `prices` whose prices add up to `budget`. Return their zero-based indices as `[i, j]`, with the earlier item first.\n\nChoose the pair whose second item appears earliest. If two pairs have the same second item, choose the earlier first item. Return `[]` if no pair qualifies."
 }

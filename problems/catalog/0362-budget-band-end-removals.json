@@ -135,6 +135,11 @@
       "input": "costs=[4, 2, 1, 7, 3], min_total=6, max_total=8",
       "output": "2",
       "explanation": "Keep [4, 2, 1], whose sum is 7, and remove the final two costs. No valid retained portion is longer."
+    },
+    {
+      "input": "costs=[10, 1, 1, 1, 10], min_total=3, max_total=3",
+      "output": "2",
+      "explanation": "Remove the 10 at each end. The three remaining ones sum to exactly 3."
     }
   ],
   "pattern_tags": [
@@ -161,5 +166,5 @@
       "description": "Use prefix sums with a quadratic endpoint search, which ignores the monotonicity supplied by positive costs."
     }
   ],
-  "description_md": "The positive integers in `costs` occur in time order. You may remove entries from either end, leaving at least one entry. The remaining sum must be at least `min_total` and at most `max_total`. Return the fewest entries you must remove. If the original sum qualifies, return 0. If no nonempty remainder qualifies, return -1."
+  "description_md": "Read `costs` in time order. Every cost is a positive integer. You may remove entries from either end, leaving at least one entry. The remaining sum must be at least `min_total` and at most `max_total`.\n\nReturn the fewest entries you must remove. If the original sum qualifies, return 0. If no nonempty remainder qualifies, return -1."
 }

@@ -120,6 +120,11 @@
       "input": "level_order=[8, 4, 9, None, 6, None, 2]",
       "output": "3",
       "explanation": "Slots 4 and 6 on the lowest level hold nodes. Counting slot 5 between them gives a width of 3."
+    },
+    {
+      "input": "level_order=[1, 2, 3, 4, null, null, 7]",
+      "output": "4",
+      "explanation": "The bottom level extends from 4 to 7. The two missing positions between them still count toward its width."
     }
   ],
   "pattern_tags": [
@@ -145,5 +150,5 @@
       "description": "Fast but incorrect when a level has internal gaps."
     }
   ],
-  "description_md": "The entries in `level_order` represent the slots of a binary tree. Slot 0 holds the root. The children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`."
+  "description_md": "Read `level_order` as the positions of nodes in a binary tree. Some positions can be empty. Slot 0 holds the root.\n\nThe children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`."
 }

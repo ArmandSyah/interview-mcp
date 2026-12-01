@@ -110,6 +110,11 @@
       "input": "scores=[4,5,6], max_consecutive=2",
       "output": "11",
       "explanation": "Choose the last two days for 5 + 6 = 11. Choosing all three would exceed the limit."
+    },
+    {
+      "input": "scores=[-5, -1], max_consecutive=2",
+      "output": "0",
+      "explanation": "Both days have negative scores. Choosing no days gives a total of zero."
     }
   ],
   "pattern_tags": [
@@ -131,5 +136,5 @@
       "description": "Brute force checks the cap after constructing too many plans and does not scale."
     }
   ],
-  "description_md": "Each entry in `scores` gives the score for one day, in time order. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run. Return the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty."
+  "description_md": "Read `scores` in time order, one score per day. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run.\n\nReturn the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty."
 }

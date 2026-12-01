@@ -249,6 +249,11 @@
       "input": "windows=[[1,2],[5,7]], new_window=[2,5]",
       "output": "[[1,7]]",
       "explanation": "The new window touches both existing windows. All three merge into [1, 7]."
+    },
+    {
+      "input": "windows=[[1, 4]], new_window=[5, 6]",
+      "output": "[[1, 4], [5, 6]]",
+      "explanation": "The first window ends at 4 and the new window starts at 5. They share no point."
     }
   ],
   "pattern_tags": [
@@ -275,5 +280,5 @@
       "description": "A new window may bridge many existing windows, especially when touching windows stitch together."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` describes a rollback window that includes its start and excludes its end. The windows are sorted by start. Existing windows have gaps between them. The pair `new_window` describes a window to add.\n\nReturn the sorted list of windows after the addition. Merge overlapping windows and windows that share an endpoint. A new window can connect several existing windows. If the original list is empty, return a list containing only `new_window`."
+  "description_md": "A rollback window `[start, end]` in `windows` starts at `start` and stops just before `end`.\n\nThe windows are sorted by start. Existing windows have gaps between them. The pair `new_window` describes a window to add.\n\nReturn the sorted list of windows after the addition. Merge overlapping windows and windows that share an endpoint. A new window can connect several existing windows.\n\nIf the original list is empty, return a list containing only `new_window`."
 }

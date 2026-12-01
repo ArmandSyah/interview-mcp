@@ -144,6 +144,11 @@
       "input": "events=[\"A\",\"A\",\"B\",\"B\",\"B\",\"A\"], limits={\"A\":2,\"B\":3}",
       "output": "[\"A\"]",
       "explanation": "The first two A codes disappear. The three B codes also disappear, leaving the last A."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"b\", \"b\", \"a\"], limits={\"a\": 3, \"b\": 2}",
+      "output": "[]",
+      "explanation": "First remove both b alerts. The remaining three a alerts become consecutive and also disappear."
     }
   ],
   "pattern_tags": [
@@ -170,5 +175,5 @@
       "description": "Global counts ignore adjacency, which is the core condition."
     }
   ],
-  "description_md": "Start with an empty list. Append the codes from `events` one at a time, in order. After each append, count the consecutive copies of that code at the end of the list. If the count reaches `limits[code]`, remove those copies immediately. The next event may then join earlier copies of its code. Return the remaining codes in order, or `[]` if none remain."
+  "description_md": "Start with an empty list of alerts. Append the codes from `events` one at a time, in order. After each append, count the consecutive copies of that code at the end of the list.\n\nIf the count reaches `limits[code]`, remove those copies immediately. The next event may then join earlier copies of its code. Return the remaining codes in order, or `[]` if none remain."
 }

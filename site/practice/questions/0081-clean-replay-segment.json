@@ -10,7 +10,7 @@
     "frequency-map",
     "duplicate-budget"
   ],
-  "description": "The list `events` contains replay event IDs in order. Choose one contiguous segment. Within that segment, you can delete at most `removals` entries to make all remaining IDs distinct.\n\nReturn the greatest possible length of the chosen segment before deletion. That length includes entries you delete. If `events` is empty, return `0`.",
+  "description": "`events` contains replay event IDs in order. Choose one contiguous segment. Within that segment, you can delete at most `removals` entries to make all remaining IDs distinct.\n\nReturn the largest length of the chosen segment before deletion. That length includes entries you delete. If `events` is empty, return `0`.",
   "constraints": [
     "0 <= len(events) <= 200000",
     "0 <= removals <= len(events)",
@@ -22,6 +22,11 @@
       "input": "events=[5,1,5,2,5,3,5], removals=2",
       "output": "6",
       "explanation": "The segment [1,5,2,5,3,5] has length 6 and can be cleaned by deleting two repeated 5 values."
+    },
+    {
+      "input": "events=[1, 1, 1, 1], removals=2",
+      "output": "3",
+      "explanation": "A length-three segment can keep one 1 and replace two. A fourth copy would need another replacement."
     }
   ],
   "entrypoint": "longest_clean_replay_segment",
@@ -61,28 +66,40 @@
         2
       ],
       "expected": 6
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        2
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_clean_replay_segment(std::vector<long long>{5, 1, 5, 2, 5, 3, 5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_clean_replay_segment(std::vector<long long>{5, 1, 5, 2, 5, 3, 5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_clean_replay_segment(std::vector<long long>{1, 1, 1, 1}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_clean_replay_segment([]int{5, 1, 5, 2, 5, 3, 5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_clean_replay_segment([]int{5, 1, 5, 2, 5, 3, 5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_clean_replay_segment([]int{1, 1, 1, 1}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_clean_replay_segment(new long[]{5L, 1L, 5L, 2L, 5L, 3L, 5L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_clean_replay_segment(new long[]{5L, 1L, 5L, 2L, 5L, 3L, 5L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_clean_replay_segment(new long[]{1L, 1L, 1L, 1L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_clean_replay_segment(new long[]{5L, 1L, 5L, 2L, 5L, 3L, 5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_clean_replay_segment(new long[]{5L, 1L, 5L, 2L, 5L, 3L, 5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_clean_replay_segment(new long[]{1L, 1L, 1L, 1L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_clean_replay_segment(vec![5, 1, 5, 2, 5, 3, 5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_clean_replay_segment(vec![5, 1, 5, 2, 5, 3, 5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_clean_replay_segment(vec![1, 1, 1, 1], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

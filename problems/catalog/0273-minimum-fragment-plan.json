@@ -170,6 +170,11 @@
       "input": "text='auditlog', fragments=['aud', 'au', 'itlog', 'ditlog']",
       "output": "['au', 'ditlog']",
       "explanation": "Both [\"aud\", \"itlog\"] and [\"au\", \"ditlog\"] use two fragments. The shorter prefix \"au\" comes first alphabetically."
+    },
+    {
+      "input": "text=\"abc\", fragments=[\"ab\", \"bc\"]",
+      "output": "[]",
+      "explanation": "Starting with ab leaves c, which is not an available fragment. No complete sequence spells abc."
     }
   ],
   "pattern_tags": [
@@ -194,5 +199,5 @@
       "description": "The same text suffix is solved repeatedly and complete candidate plans proliferate."
     }
   ],
-  "description_md": "Choose strings from `fragments` and concatenate them to form `text`. You may choose the strings in any order. You can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one. If one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists."
+  "description_md": "Spell `text` by joining whole strings from `fragments`. You may choose the strings in any order.\n\nYou can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one.\n\nIf one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists."
 }

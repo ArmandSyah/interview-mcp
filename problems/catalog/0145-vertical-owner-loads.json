@@ -142,6 +142,11 @@
       "input": "level_order=[6, None, 4, 8, 3, 2]",
       "output": "[2, 14, 4, 3]",
       "explanation": "The root is in column 0 with its right child’s left child, 8. The occupied columns from left to right sum to 2, 14, 4, and 3."
+    },
+    {
+      "input": "level_order=[9, null, -4, 5]",
+      "output": "[14, -4]",
+      "explanation": "The node with value 5 lies in the same column as the root. Together they give 14, with −4 in the next column."
     }
   ],
   "pattern_tags": [
@@ -163,5 +168,5 @@
       "description": "Scans the tree separately for each possible column instead of aggregating during one traversal."
     }
   ],
-  "description_md": "The entries in `level_order` describe a binary tree of loads. The first entry is the root. For each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry has no children and consumes no further entries.\n\nThe root is in column 0. Each left child is one column left of its parent, and each right child is one column right. Return the sum of loads in each occupied column, from left to right. If the list is empty or its first entry is `None`, return `[]`."
+  "description_md": "Read the node loads from `level_order`. The entries form a binary tree. The first entry is the root.\n\nFor each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry has no children and consumes no further entries.\n\nThe root is in column 0. Each left child is one column left of its parent, and each right child is one column right.\n\nReturn the sum of loads in each occupied column, from left to right. If the list is empty or its first entry is `None`, return `[]`."
 }

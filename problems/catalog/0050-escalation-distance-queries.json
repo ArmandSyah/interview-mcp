@@ -214,6 +214,11 @@
       "input": "parent=[-1,0,0,1,1,2], queries=[[3,4],[3,5],[2,5],[0,5]]",
       "output": "[2, 4, 1, 2]",
       "explanation": "The paths are 3–1–4, 3–1–0–2–5, 2–5, and 0–2–5. Their lengths count links."
+    },
+    {
+      "input": "parent=[-1], queries=[[0, 0]]",
+      "output": "[0]",
+      "explanation": "The query asks for the distance from team 0 to itself. No link is needed."
     }
   ],
   "pattern_tags": [
@@ -241,5 +246,5 @@
       "description": "Treats the tree like an unprocessed graph and repeats path discovery."
     }
   ],
-  "description_md": "Each index in `parent` identifies a team. Its value identifies that team's direct parent. Exactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction. Return the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`."
+  "description_md": "Use a team's index in `parent` as its ID. Its value identifies that team's direct parent.\n\nExactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction.\n\nReturn the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`."
 }

@@ -154,6 +154,11 @@
       "input": "loads=[7, 1, 6, 2, 4, 4], k=3",
       "output": "True",
       "explanation": "Each bucket needs load 8. Group the loads as [7, 1], [6, 2], and [4, 4]."
+    },
+    {
+      "input": "loads=[5, 4, 1, 2], k=3",
+      "output": "false",
+      "explanation": "The total is 12, so each group would need load 4. The item of size 5 cannot fit any group."
     }
   ],
   "pattern_tags": [
@@ -175,5 +180,5 @@
       "description": "Correct in principle but repeats equivalent states for unlabeled buckets."
     }
   ],
-  "description_md": "Each entry in `loads` gives the positive load of one workload. Assign every workload to exactly one of `k` buckets. Equal loads in separate entries represent separate workloads.\n\nReturn `True` if all buckets can have the same total load. Otherwise, return `False`. Bucket order does not affect the answer."
+  "description_md": "Each entry in `loads` gives the positive load of one workload. Assign every workload to exactly one of `k` buckets. Two workloads can have the same load. Assign both, using each exactly once.\n\nReturn `True` if all buckets can have the same total load. Otherwise, return `False`. Bucket order does not affect the answer."
 }

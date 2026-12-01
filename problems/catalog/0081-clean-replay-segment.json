@@ -121,6 +121,11 @@
       "input": "events=[5,1,5,2,5,3,5], removals=2",
       "output": "6",
       "explanation": "The segment [1,5,2,5,3,5] has length 6 and can be cleaned by deleting two repeated 5 values."
+    },
+    {
+      "input": "events=[1, 1, 1, 1], removals=2",
+      "output": "3",
+      "explanation": "A length-three segment can keep one 1 and replace two. A fourth copy would need another replacement."
     }
   ],
   "pattern_tags": [
@@ -147,5 +152,5 @@
       "description": "That solves a different uniform-label problem and misses the unique-after-deletion requirement."
     }
   ],
-  "description_md": "The list `events` contains replay event IDs in order. Choose one contiguous segment. Within that segment, you can delete at most `removals` entries to make all remaining IDs distinct.\n\nReturn the greatest possible length of the chosen segment before deletion. That length includes entries you delete. If `events` is empty, return `0`."
+  "description_md": "`events` contains replay event IDs in order. Choose one contiguous segment. Within that segment, you can delete at most `removals` entries to make all remaining IDs distinct.\n\nReturn the largest length of the chosen segment before deletion. That length includes entries you delete. If `events` is empty, return `0`."
 }

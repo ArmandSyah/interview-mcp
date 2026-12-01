@@ -8,7 +8,7 @@
     "cycle-detection",
     "fast-slow-pointers"
   ],
-  "description": "Node `i` holds `values[i]` and links to node `next_indices[i]`. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit. If `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain.",
+  "description": "Use `values[i]` for the value at node `i` and `next_indices[i]` for its outgoing link. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit.\n\nIf `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain.",
   "constraints": [
     "0 <= len(values) == len(next_indices) <= 200000",
     "head is -1 or a valid node index.",
@@ -20,6 +20,11 @@
       "input": "values=[10,20,30,40], next_indices=[1,2,3,1], head=0",
       "output": "1",
       "explanation": "The reachable chain follows 0 -> 1 -> 2 -> 3 -> 1, so the cycle entry is node 1."
+    },
+    {
+      "input": "values=[5, 6, 7], next_indices=[1, 2, 2], head=0",
+      "output": "2",
+      "explanation": "Traversal visits indices 0, 1, 2, and then 2 again. The repeated node is at index 2."
     }
   ],
   "entrypoint": "checkpoint_cycle_entry",
@@ -66,28 +71,44 @@
         0
       ],
       "expected": 1
+    },
+    {
+      "input": [
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        0
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = checkpoint_cycle_entry(std::vector<long long>{10, 20, 30, 40}, std::vector<long long>{1, 2, 3, 1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = checkpoint_cycle_entry(std::vector<long long>{10, 20, 30, 40}, std::vector<long long>{1, 2, 3, 1}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = checkpoint_cycle_entry(std::vector<long long>{5, 6, 7}, std::vector<long long>{1, 2, 2}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := checkpoint_cycle_entry([]int{10, 20, 30, 40}, []int{1, 2, 3, 1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := checkpoint_cycle_entry([]int{10, 20, 30, 40}, []int{1, 2, 3, 1}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := checkpoint_cycle_entry([]int{5, 6, 7}, []int{1, 2, 2}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.checkpoint_cycle_entry(new long[]{10L, 20L, 30L, 40L}, new long[]{1L, 2L, 3L, 1L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.checkpoint_cycle_entry(new long[]{10L, 20L, 30L, 40L}, new long[]{1L, 2L, 3L, 1L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.checkpoint_cycle_entry(new long[]{5L, 6L, 7L}, new long[]{1L, 2L, 2L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.checkpoint_cycle_entry(new long[]{10L, 20L, 30L, 40L}, new long[]{1L, 2L, 3L, 1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.checkpoint_cycle_entry(new long[]{10L, 20L, 30L, 40L}, new long[]{1L, 2L, 3L, 1L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.checkpoint_cycle_entry(new long[]{5L, 6L, 7L}, new long[]{1L, 2L, 2L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = checkpoint_cycle_entry(vec![10, 20, 30, 40], vec![1, 2, 3, 1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = checkpoint_cycle_entry(vec![10, 20, 30, 40], vec![1, 2, 3, 1], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = checkpoint_cycle_entry(vec![5, 6, 7], vec![1, 2, 2], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

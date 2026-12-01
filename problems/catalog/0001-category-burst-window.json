@@ -119,6 +119,16 @@
       "input": "events=[\"login\", \"view\", \"login\", \"login\", \"buy\"], limit=2",
       "output": "4",
       "explanation": "The last four events contain two logins. The full list contains three, which exceeds the limit."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"a\"], limit=1",
+      "output": "1",
+      "explanation": "Any two consecutive events repeat category a. With a limit of one, a run can contain only one event."
+    },
+    {
+      "input": "events=[\"a\", \"b\", \"c\"], limit=1",
+      "output": "3",
+      "explanation": "All three categories are different. The whole list fits even with a limit of one."
     }
   ],
   "pattern_tags": [
@@ -138,5 +148,5 @@
       "description": "Checks many overlapping ranges and repeats count work."
     }
   ],
-  "description_md": "Each entry in `events` gives the category of one event, in arrival order. Find the longest run of consecutive events in which each category occurs at most `limit` times. Return the number of events in that run. If `events` is empty, return 0."
+  "description_md": "Find the longest stretch of consecutive events in which no category occurs more than `limit` times.\n\nThe list `events` gives one category per event, in arrival order. Return the number of events in the longest stretch. If the list is empty, return 0."
 }

@@ -153,6 +153,11 @@
       "input": "steps=[\"a\",\"b\",\"c\"], blocked_pairs=[[\"a\",\"b\"]]",
       "output": "2",
       "explanation": "Only [\"a\",\"c\",\"b\"] and [\"b\",\"c\",\"a\"] avoid placing a next to b."
+    },
+    {
+      "input": "steps=[\"solo\"], blocked_pairs=[]",
+      "output": "1",
+      "explanation": "There is one order for a single drill. It has no neighboring pair."
     }
   ],
   "pattern_tags": [
@@ -179,5 +184,5 @@
       "description": "A locally allowed next step can block all completions even when another choice would work."
     }
   ],
-  "description_md": "The entries in `steps` name distinct steps in a drill. A drill order uses every step exactly once. Each pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction. Return the number of valid orders. If no order satisfies all restrictions, return 0."
+  "description_md": "The drill consists of the steps named in `steps`. Each name occurs once. A drill order uses every step exactly once.\n\nEach pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction.\n\nReturn the number of valid orders. If no order satisfies all restrictions, return 0."
 }
