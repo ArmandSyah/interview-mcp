@@ -8,6 +8,7 @@ from pathlib import Path
 import anyio
 import httpx
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from starlette.requests import Request
@@ -587,17 +588,11 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         )
 
         if execution.transport_error:
-            case_results.append(
-                TestCaseResult(
-                    index=index,
-                    passed=False,
-                    input=test_input,
-                    expected=expected,
-                    error=execution.transport_error,
-                    wall_time_ms=execution.wall_time_ms,
-                )
+            raise ToolError(
+                f"Code runner unavailable. Check that Piston is running and has the "
+                f"{attempt.language} runtime installed. No score was saved. "
+                f"Details: {execution.transport_error}"
             )
-            continue
 
         if execution.timed_out:
             case_results.append(

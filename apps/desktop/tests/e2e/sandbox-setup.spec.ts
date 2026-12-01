@@ -1,5 +1,6 @@
 import { expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
+import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
@@ -73,6 +74,48 @@ function expectOwnedCommands(value: SandboxSetupState) {
 
 test.beforeEach(() => {
   test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'The fixture replaces source boundaries.');
+});
+
+test('an unavailable judge offers setup and preserves the draft without a score', async () => {
+  const data = await mkdtemp(join(tmpdir(), 'interview-unavailable-judge-'));
+  // Use an unused loopback port even when CI runs a real Piston service on port 2000.
+  const socket = createServer();
+  await new Promise<void>((resolve) => socket.listen(0, '127.0.0.1', resolve));
+  const { port } = socket.address() as AddressInfo;
+  await new Promise<void>((resolve) => socket.close(() => resolve()));
+  const store = new LocalStore(data);
+  await store.load();
+  store.state.settings.pistonUrl = `http://127.0.0.1:${port}`;
+  await store.persist();
+  const app = await launch(data);
+  try {
+    const page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('combobox', { name: 'Solution language' }).selectOption('cpp');
+    const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
+    await expect(editor).toBeVisible();
+    const draft = await page.evaluate(
+      async () =>
+        (await window.interview.snapshot()).sessions.find((item) => item.language === 'cpp')!.code,
+    );
+    expect(draft).toBeTruthy();
+    await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+    const alert = page.getByRole('alert').filter({ hasText: 'Code runner unavailable.' });
+    await expect(alert).toContainText('No score was saved.');
+    const session = (await page.evaluate(() => window.interview.snapshot())).sessions.find(
+      (item) => item.language === 'cpp',
+    )!;
+    expect(session.code).toBe(draft);
+    expect(session.result).toBeFalsy();
+    expect(session.submitted).toBe(false);
+    await alert.getByRole('button', { name: 'Set up code runner' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
+    await expect(dialog.getByText('Code runner', { exact: true })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Enable local execution' })).toBeVisible();
+  } finally {
+    await app.close();
+  }
 });
 
 test('consent controls setup and the panel shows image and runtime progress', async () => {
