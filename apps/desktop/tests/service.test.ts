@@ -1814,3 +1814,63 @@ it('does not persist sandbox opt-in after failed setup, and closes it even if MC
   await expect(service.close()).rejects.toThrow('Fixture transport failure');
   expect(sandbox.close).toHaveBeenCalledTimes(1);
 });
+
+it('refreshes the saved question on local reconnect and selection without changing the attempt', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.saveCode(problem.id, '# my existing answer');
+    const session = store.workspace(service.snapshot().workspaceId).sessions[0];
+    Object.assign(session, {
+      hintDepth: 2,
+      submitted: true,
+      result: testReport(session.attemptId, problem.id, true),
+    });
+    await store.persist();
+    const original = structuredClone(session);
+    mcp.tools.push({ name: 'get_saved_question_display', inputSchema: { type: 'object' } });
+    const prior = mcp.call.getMockImplementation()!;
+    let fail = false;
+    let description = '# Revised question';
+    mcp.call.mockImplementation(async (name, args) => {
+      if (name !== 'get_saved_question_display') return prior(name, args);
+      expect(args).toEqual({ attempt_id: original.attemptId });
+      if (fail) throw new Error('Temporary catalog read error');
+      return { problem_id: problem.id, title: problem.title, description, examples_changed: true };
+    });
+    await service.reconnect();
+    expect(service.snapshot().sessions[0]).toEqual({
+      ...original,
+      description,
+      examplesUpdated: true,
+    });
+
+    fail = true;
+    await service.activateProblem(problem.id);
+    expect(service.snapshot().connection).toBe('connected');
+    expect(service.snapshot().sessions[0]).toEqual({
+      ...original,
+      description,
+      examplesUpdated: true,
+    });
+
+    expect(service.snapshot().error).toContain('Showing your saved copy');
+    fail = false;
+    description = '# Another correction';
+    await service.startProblem(problem.id);
+    expect(service.snapshot().error).toBeNull();
+    expect(service.snapshot().sessions[0]).toEqual({
+      ...original,
+      description,
+      examplesUpdated: true,
+    });
+    const disk = new LocalStore(store.root);
+    await disk.load();
+    expect(disk.workspace(service.snapshot().workspaceId).sessions[0]).toEqual(
+      service.snapshot().sessions[0],
+    );
+    expect(mcp.call.mock.calls.filter(([name]) => name === 'start_problem')).toHaveLength(1);
+  } finally {
+    await service.close();
+  }
+});

@@ -91,3 +91,32 @@ def test_get_problem_description_uses_attempt_id(
     assert "Return indices" in description
     assert "prices=[4,9,1,8]" in description
     assert "Return any valid pair." in description
+
+
+def test_saved_question_requires_compatible_contract(monkeypatch: pytest.MonkeyPatch) -> None:
+    from copy import deepcopy
+
+    monkeypatch.setattr(main, "PUBLIC_PROBLEMS", {SAMPLE_PROBLEM["id"]})
+    started = main.start_problem(SAMPLE_PROBLEM["id"])
+    original = main.get_problem_description(started.attempt_id)
+    revised = deepcopy(SAMPLE_PROBLEM)
+    revised["description_md"] = "Revised public description."
+    revised["examples"].append({"input": "prices=[], budget=0", "output": "[]", "explanation": ""})
+    repo.upsert_problem(revised)
+    display = main.get_saved_question_display(started.attempt_id)
+    assert display is not None
+    assert display.problem_id == SAMPLE_PROBLEM["id"]
+    assert display.examples_changed
+    assert "### Example 2" in display.description
+    assert "Revised public description." in display.description
+    assert main.get_problem_description(started.attempt_id) == original
+
+    changed_contract = deepcopy(revised)
+    changed_contract["starter_code"] = {"python": "def other(budget): pass"}
+    repo.upsert_problem(changed_contract)
+    assert main.get_saved_question_display(started.attempt_id) is None
+    revised["test_cases"] = {"python": [{"input": [[], 0], "expected": [1]}]}
+    repo.upsert_problem(revised)
+    assert main.get_saved_question_display(started.attempt_id) is None
+    assert main.get_problem_description(started.attempt_id) == original
+    assert main.get_saved_question_display("missing-attempt") is None
