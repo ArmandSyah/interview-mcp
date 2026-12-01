@@ -6,8 +6,10 @@ const id = "0002-peak-signal-window";
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const external = [];
+const hostedSessions = [];
 await context.route("**/*", route => {
   const url = new URL(route.request().url());
+  if (url.pathname.endsWith("/hosted-session.js")) hostedSessions.push(url.pathname);
   if (url.protocol.startsWith("http") && url.origin !== new URL(base).origin) {
     external.push(url.origin);
     return route.abort();
@@ -97,6 +99,7 @@ try {
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();
   assert.deepEqual(external, []);
+  assert.deepEqual(hostedSessions, [], "Public practice must not load the Supabase session client");
   assert.deepEqual(errors, []);
   console.log("Local coaching passed. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
 } finally { await browser.close(); }
