@@ -4,7 +4,8 @@ Open the [public downloads page](https://armandsyah.github.io/interview-mcp/#dow
 
 Installers built from this source include Python, the interview server, 370 coding questions, and five design briefs. The app starts its interview server automatically.
 You can open the installed app without setting up Node.js, uv, or Python.
-You can edit code, ask for a built-in hint, or use the whiteboard before setting up Docker for desktop code tests.
+Open a question, select Python, and click **Run tests**. Local Python grading works offline on the first launch.
+Other languages use Docker and Piston.
 
 ## Download a preview
 
@@ -85,7 +86,7 @@ It also examines default application-data markers after removal.
 Then it reinstalls the app and opens the saved work.
 
 The **Desktop** workflow supplies the UI test results.
-The installer lifecycle test does not run code in Piston.
+The installer test grades an incorrect and a correct Python answer with the bundled runtime. It checks that reinstallation preserves the completed attempt.
 See [implementation status](../IMPLEMENTATION_STATUS.json) for recorded results and open audit work.
 
 For a local package build, use Windows.

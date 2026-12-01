@@ -1162,9 +1162,14 @@ export class WorkbenchService {
         throw new Error('Use hints progressively, one level at a time');
       input.depth = depth;
     }
+    const bundledPython =
+      this.store.state.settings.connection === 'local' &&
+      this.mcp.hasBundledPython &&
+      (session?.language ?? 'python') === 'python';
     const invoke = () => this.mcp.call(name, input, signal);
     const value =
       ['run_tests', 'submit_solution'].includes(name) &&
+      !bundledPython &&
       (this.store.state.settings.connection === 'local' || this.mcp.usesLocalExecution) &&
       this.store.state.settings.managedSandbox
         ? await (this.sandbox

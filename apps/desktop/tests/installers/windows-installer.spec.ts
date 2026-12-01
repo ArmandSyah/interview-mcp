@@ -1,4 +1,4 @@
-import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { expect, test, type ElectronApplication } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
@@ -6,25 +6,9 @@ import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { launch } from '../e2e/desktop';
+import { gradeBundledPython } from '../e2e/bundled-python';
 
 const execute = promisify(execFile);
-
-async function pasteCode(page: Page, text: string) {
-  const editor = page.locator('.monaco-editor textarea');
-  await editor.focus();
-  await page.keyboard.press('Control+a');
-  await editor.evaluate((element, value) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', value);
-    element.dispatchEvent(
-      new ClipboardEvent('paste', {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
-  }, text);
-}
 
 test('the Windows installer preserves practice after removal and reinstallation', async () => {
   expect(process.platform, 'NSIS installation is available only on Windows').toBe('win32');
@@ -92,7 +76,14 @@ test('the Windows installer preserves practice after removal and reinstallation'
     needsCleanup = true;
     await nsis('install');
     expect((await stat(executable)).isFile()).toBe(true);
-    app = await launch(data, '', undefined, 'bundled');
+    const searchPath = process.env.PATH;
+    try {
+      // A fresh install must run with only Windows system programs available.
+      process.env.PATH = join(process.env.SystemRoot!, 'System32');
+      app = await launch(data, '', undefined, 'bundled');
+    } finally {
+      process.env.PATH = searchPath;
+    }
     let page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     const runtime = await app.evaluate(({ app }) => ({
@@ -105,13 +96,8 @@ test('the Windows installer preserves practice after removal and reinstallation'
     expect((await page.evaluate(() => window.interview.snapshot())).settings.provider).toBe(
       'disabled',
     );
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
-    const code = '# Installer retention test.\n';
-    await pasteCode(page, code);
-    await expect
-      .poll(async () => (await page.evaluate(() => window.interview.snapshot())).sessions[0]?.code)
-      .toBe(code);
+    await app.context().setOffline(true);
+    const code = await gradeBundledPython(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Link Alias Service/ })
@@ -160,7 +146,10 @@ test('the Windows installer preserves practice after removal and reinstallation'
     expect(restored.scene.elements).toEqual(savedDraft.scene.elements);
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
-    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]?.code).toBe(code);
+    expect((await page.evaluate(() => window.interview.snapshot())).sessions[0]).toMatchObject({
+      code,
+      submitted: true,
+    });
     await app.close();
     app = undefined;
     await nsis('uninstall');

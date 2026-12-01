@@ -7,7 +7,7 @@ Local practice works without a hosting account, domain, or database server.
 
 Built-in hints work immediately. In a new workspace, the app checks local Ollama for an installed model that can answer questions and call tools.
 Later launches keep your saved provider choice, including **Off**.
-Desktop code tests use the local Piston sandbox. You can read questions, edit code, or use the whiteboard before setting it up.
+In the desktop download, Python tests work offline from the first launch. Other languages use the local Piston sandbox.
 See the [sandbox setup](#enable-code-execution), [app terms](../../docs/terminology.md), and [public release plan](../../docs/public-release-plan.md).
 
 ## Choose and practice a question
@@ -121,8 +121,14 @@ See the [AppImage FUSE guide](https://docs.appimage.org/user-guide/troubleshooti
 
 ## Enable code execution
 
-The app does not execute solution code in the editor or your host Python.
-Tests use Piston in a local Docker container.
+For local practice in the desktop download, open a question, select Python, and click **Run tests**.
+Click **Submit** to complete the attempt when all its tests pass.
+The installer includes CPython 3.12.12 and Wasmtime. Each case runs in a separate WebAssembly process.
+It can read the bundled standard library. It has no access to the network, workspace, host environment, or model.
+Each case has a three-second execution limit, 128 MiB of guest memory, and 64 KiB per output stream.
+The backend compares each return value with its expected value and saves the result.
+
+Other languages, source checkouts, and account-local execution plans use Piston. To run Piston with Docker, follow these steps.
 
 1. Install Docker with Compose.
 2. Start Docker.
@@ -134,7 +140,7 @@ Tests use Piston in a local Docker container.
 Setup downloads the image and Python 3.12.0. Choose a language when you start a coding question.
 The first **Run tests** or **Submit** in that language installs its compiler in the app-owned container.
 Opening questions, editing drafts, and requesting hints do not install compilers.
-Python-only practice downloads only the image and Python.
+Local Python practice in the installed app uses the included runtime, even when you enable Docker.
 Setup and the first run of each additional language require internet access.
 The app uses a digest-pinned image.
 It examines the Docker connection, container platform, and cgroup version.

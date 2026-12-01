@@ -33,7 +33,7 @@ Watch a design take shape, read the tradeoff, and see what a saved checkpoint ke
 | | Browser | Desktop |
 | --- | --- | --- |
 | Get started | Open a question or design brief. Public practice works without an account. | Download the app for Windows x64, Linux x64, Apple silicon, or Intel Mac. |
-| Run code | Python, JavaScript, and TypeScript run on your device. C++, C#, Go, Java, and Rust ask permission to send your draft and example inputs to Wandbox. | Run examples and graded tests with the local Docker sandbox on a supported system. |
+| Run code | Python, JavaScript, and TypeScript run on your device. C++, C#, Go, Java, and Rust ask permission to send your draft and example inputs to Wandbox. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
 | Save practice | This browser profile keeps drafts, example results, design notes, and checkpoints. | The local workspace keeps attempts, drawings, checkpoints, and reflections across restarts. |
 | Get a hint | Use the built-in prompts. You can copy a selected excerpt to your own ChatGPT or Claude chat. | Use curated hints, an installed Ollama model, or your Claude API account. |
 
@@ -63,7 +63,7 @@ npm run install:electron
 npm run dev
 ```
 
-The packaged app includes Python and the interview server. Docker is optional for editing, hints, and design practice. To execute code on desktop, follow the [sandbox setup](apps/desktop/README.md#enable-code-execution). For source and package tests, see the [desktop build guide](apps/desktop/README.md#build-and-check).
+The packaged app includes Python and the interview server. Open a local Python question and click **Run tests**. To run other languages on desktop, follow the [sandbox setup](apps/desktop/README.md#enable-code-execution). For source and package tests, see the [desktop build guide](apps/desktop/README.md#build-and-check).
 
 ## Project guides
 

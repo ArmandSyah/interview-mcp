@@ -6,6 +6,8 @@ const result = spawnSync(
   'uv',
   [
     'run',
+    '--group',
+    'desktop',
     '--with',
     'pyinstaller',
     'pyinstaller',
@@ -19,4 +21,10 @@ const result = spawnSync(
   ],
   { cwd: root, stdio: 'inherit' },
 );
-process.exit(result.status ?? 1);
+if (result.status !== 0) process.exit(result.status ?? 1);
+const runtime = spawnSync(
+  'uv',
+  ['run', '--frozen', '--group', 'desktop', 'python', 'apps/desktop/scripts/prepare_python.py'],
+  { cwd: root, stdio: 'inherit' },
+);
+process.exit(runtime.status ?? 1);

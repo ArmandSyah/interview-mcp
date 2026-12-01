@@ -277,6 +277,10 @@ export function SettingsDialog({
               </p>
             </>
           )}
+          <p>
+            The desktop download includes offline Python tests for local practice. Other languages
+            use Piston.
+          </p>
           <label>
             Local Piston URL
             <input
