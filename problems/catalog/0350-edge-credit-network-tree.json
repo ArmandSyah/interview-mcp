@@ -348,6 +348,11 @@
       "input": "n=3, edges=[[0,1,5,0],[1,2,5,0],[0,2,9,8]]",
       "output": "6",
       "explanation": "Choose edges 0–1 and 0–2. Apply the credit of 8 to edge 0–2. The two edges cost 5 and 1, for a total of 6."
+    },
+    {
+      "input": "n=2, edges=[[0, 1, 5, 1], [0, 1, 7, 7]]",
+      "output": "0",
+      "explanation": "The discount reduces the link costing 7 to zero. It connects the same two vertices as the link costing 5."
     }
   ],
   "pattern_tags": [
@@ -370,5 +375,5 @@
       "description": "Runs a fresh spanning-tree computation after reducing each edge separately."
     }
   ],
-  "description_md": "The `n` vertices have IDs from 0 through `n - 1`. Each entry `[u, v, weight, credit]` in `edges` joins two vertices in both directions. Choose edges that connect all vertices without a cycle. Pay the weight for each chosen edge, except for exactly one whose cost is its own weight minus its credit. Parallel edges are separate choices. Return the lowest total cost across all choices of edges and credit."
+  "description_md": "Connect vertices numbered from 0 through `n - 1`. Each entry `[u, v, weight, credit]` in `edges` joins two vertices in both directions.\n\nChoose edges that connect all vertices without a cycle. Pay the weight for each chosen edge, except for exactly one whose cost is its own weight minus its credit. Parallel edges are separate choices.\n\nReturn the lowest total cost across all choices of edges and credit."
 }

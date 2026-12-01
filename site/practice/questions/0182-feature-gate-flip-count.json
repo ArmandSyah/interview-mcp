@@ -8,7 +8,7 @@
     "bitwise-or",
     "minimum-flips"
   ],
-  "description": "Each index in `primary`, `secondary`, and `target` describes one set of masks. In one operation, change one bit in either input mask at one index. At each index, the bitwise OR of the two input masks must equal the target mask. Return the fewest operations needed across all indices. If all masks already meet the requirement, return 0.",
+  "description": "Read `primary[i]`, `secondary[i]`, and `target[i]` together. These three masks form one set. In one operation, change one bit in either input mask at one index. At each index, the bitwise OR of the two input masks must equal the target mask.\n\nReturn the fewest operations needed across all indices. If all masks already meet the requirement, return 0.",
   "constraints": [
     "0 <= len(primary) == len(secondary) == len(target) <= 100000",
     "0 <= primary[i], secondary[i], target[i] < 2^31",
@@ -20,6 +20,11 @@
       "input": "primary=[12, 8], secondary=[5, 2], target=[9, 10]",
       "output": "2",
       "explanation": "For the first record, clear the bit worth 4 in both masks. The second pair already gives 10."
+    },
+    {
+      "input": "primary=[0], secondary=[0], target=[8]",
+      "output": "1",
+      "explanation": "Set the bit worth 8 in either input. This one change makes their OR equal to 8."
     }
   ],
   "entrypoint": "count_feature_gate_flips",
@@ -65,28 +70,42 @@
         ]
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          0
+        ],
+        [
+          0
+        ],
+        [
+          8
+        ]
+      ],
+      "expected": 1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_feature_gate_flips(std::vector<long long>{12, 8}, std::vector<long long>{5, 2}, std::vector<long long>{9, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_feature_gate_flips(std::vector<long long>{12, 8}, std::vector<long long>{5, 2}, std::vector<long long>{9, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_feature_gate_flips(std::vector<long long>{0}, std::vector<long long>{0}, std::vector<long long>{8});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_feature_gate_flips([]int{12, 8}, []int{5, 2}, []int{9, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_feature_gate_flips([]int{12, 8}, []int{5, 2}, []int{9, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_feature_gate_flips([]int{0}, []int{0}, []int{8})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_feature_gate_flips(new long[]{0L}, new long[]{0L}, new long[]{8L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_feature_gate_flips(new long[]{12L, 8L}, new long[]{5L, 2L}, new long[]{9L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_feature_gate_flips(new long[]{0L}, new long[]{0L}, new long[]{8L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_feature_gate_flips(vec![12, 8], vec![5, 2], vec![9, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_feature_gate_flips(vec![12, 8], vec![5, 2], vec![9, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_feature_gate_flips(vec![0], vec![0], vec![8]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

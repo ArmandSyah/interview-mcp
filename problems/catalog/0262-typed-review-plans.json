@@ -145,6 +145,11 @@
       "input": "pair_counts=[1, 1, 0], max_depth=2",
       "output": "4",
       "explanation": "The four token sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
+    },
+    {
+      "input": "pair_counts=[1, 1, 0], max_depth=1",
+      "output": "2",
+      "explanation": "At depth one, pairs cannot nest. Put the two different pairs side by side in either order."
     }
   ],
   "pattern_tags": [
@@ -167,5 +172,5 @@
       "description": "Generates many duplicate and structurally invalid sequences before checking them."
     }
   ],
-  "description_md": "The three entries of `pair_counts` give the required counts of `()`, `[]`, and `{}` pairs, in that order. Each closing token must match the most recent unmatched opening token. At most `max_depth` pairs can be open at once.\n\nYou cannot open a pair of the same type as the most recently opened unmatched pair. Return the number of distinct token sequences that obey these rules and use all required pairs. Tokens of one type are interchangeable. With no pairs, count one empty sequence."
+  "description_md": "Use `pair_counts[0]` pairs of `()`, `pair_counts[1]` pairs of `[]`, and `pair_counts[2]` pairs of `{}`. Each closing token must match the most recent unmatched opening token. At most `max_depth` pairs can be open at once.\n\nYou cannot open a pair of the same type as the most recently opened unmatched pair.\n\nReturn the number of distinct token sequences that obey these rules and use all required pairs. Tokens of one type are interchangeable. With no pairs, count one empty sequence."
 }

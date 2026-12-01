@@ -121,6 +121,11 @@
       "input": "loads=[5, 4, 3]",
       "output": "3",
       "explanation": "Replace 5 with [1, 2, 2] at a cost of two splits. Replace 4 with [2, 2] at a cost of one. The resulting sizes never decrease."
+    },
+    {
+      "input": "loads=[10, 1]",
+      "output": "9",
+      "explanation": "The final piece has size 1. The 10 must become ten pieces of size 1, which takes nine splits."
     }
   ],
   "pattern_tags": [
@@ -142,5 +147,5 @@
       "description": "Explores many attainable piece sizes even though the suffix bound determines an optimal greedy choice."
     }
   ],
-  "description_md": "Each value in `loads` is a positive batch size. You may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits."
+  "description_md": "Read `loads` in order. Each entry is the positive size of one batch.\n\nYou may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits."
 }

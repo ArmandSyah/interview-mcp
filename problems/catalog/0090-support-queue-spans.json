@@ -156,6 +156,11 @@
       "input": "closed=[30, 20, 25, 25, 40, 35]",
       "output": "[1, 1, 2, 3, 5, 1]",
       "explanation": "Day 4 with count 40 covers all earlier consecutive days because each has count at most 40. Day 5 only covers itself because 40 is greater than 35."
+    },
+    {
+      "input": "closed=[4, 3, 2, 1]",
+      "output": "[1, 1, 1, 1]",
+      "explanation": "Each earlier day has a higher count than the current day. Each span contains only the current day."
     }
   ],
   "pattern_tags": [
@@ -182,5 +187,5 @@
       "description": "A span depends on the nearest greater prior value, not only on the maximum seen so far."
     }
   ],
-  "description_md": "For each day `i`, `closed[i]` gives the number of tickets closed that day. Count consecutive days backward from day `i`, including day `i` itself. Stop before the first day with a larger count. Return one count per day, in day order. Return `[]` if there are no days."
+  "description_md": "Read the daily ticket counts from `closed`. The count at index `i` belongs to day `i`. Count consecutive days backward from day `i`, including day `i` itself. Stop before the first day with a larger count.\n\nReturn one count per day, in day order. Return `[]` if there are no days."
 }

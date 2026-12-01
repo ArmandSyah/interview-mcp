@@ -139,6 +139,11 @@
       "input": "masks=[5,2,8,7], bit_width=4",
       "output": "4",
       "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+    },
+    {
+      "input": "masks=[0, 0, 0], bit_width=2",
+      "output": "3",
+      "explanation": "A mask of zero shares no set bits with any other zero. Three positions give three distinct pairs."
     }
   ],
   "pattern_tags": [
@@ -160,5 +165,5 @@
       "description": "Pairwise bitwise checks ignore the small bounded mask universe and repeat compatibility work for duplicates."
     }
   ],
-  "description_md": "Each entry in `masks` describes one profile using `bit_width` permission bits. A set bit grants that permission. Return the number of index pairs `i < j` whose masks share no set bit. Equal masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`."
+  "description_md": "Read a permission profile as an integer mask in `masks`. Each mask uses `bit_width` bits. A set bit grants that permission.\n\nReturn the number of index pairs `i < j` whose masks share no set bit.\n\nEqual masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`."
 }

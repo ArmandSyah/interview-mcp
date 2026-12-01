@@ -291,6 +291,11 @@
       "input": "coverage=[[5, 8], [1, 3], [3, 5], [10, 12]], queries=[[1, 8], [2, 6], [8, 10], [10, 11]]",
       "output": "[True, True, False, True]",
       "explanation": "The windows [1, 3), [3, 5), and [5, 8) cover the first two queries. The gap from 8 to 10 leaves the third query uncovered."
+    },
+    {
+      "input": "coverage=[[0, 2], [2, 4]], queries=[[0, 4], [1, 3]]",
+      "output": "[true, true]",
+      "explanation": "The intervals meet at 2. Together they cover the whole range from 0 to 4, including the shared endpoint."
     }
   ],
   "pattern_tags": [
@@ -312,5 +317,5 @@
       "description": "Checks every coverage window repeatedly and times out on large calendars."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `coverage` or `queries` includes its start time and excludes its end time. Adjacent coverage windows leave no gap when one starts exactly where another ends.\n\nFor each query, return `True` if the union of the coverage windows contains its entire interval. Return `False` for any query with an uncovered part. Return the Booleans in query order. If there are no queries, return `[]`."
+  "description_md": "Both `coverage` and `queries` store time ranges as `[start, end]`. The start belongs to the range and the end does not. Adjacent coverage windows leave no gap when one starts exactly where another ends.\n\nFor each query, return `True` if the union of the coverage windows contains its entire interval.\n\nReturn `False` for any query with an uncovered part. Return the Booleans in query order. If there are no queries, return `[]`."
 }

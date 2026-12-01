@@ -149,6 +149,11 @@
       "input": "primary=[10, 20, 30], secondary=[12, 25], tolerance=5",
       "output": "3",
       "explanation": "The synchronized pairs are (10,12), (20,25), and (30,25)."
+    },
+    {
+      "input": "primary=[1, 2, 3], secondary=[2, 2], tolerance=0",
+      "output": "2",
+      "explanation": "Only timestamp 2 matches exactly. Its two occurrences in the second list make two distinct pairs."
     }
   ],
   "pattern_tags": [
@@ -175,5 +180,5 @@
       "description": "Works only when tolerance is zero unless expanded carefully."
     }
   ],
-  "description_md": "The lists `primary` and `secondary` give timestamps from two services, each in nondecreasing order. Choose one sample from each list. A pair qualifies if the absolute difference between its timestamps is at most `tolerance`. Return the number of qualifying pairs. Count samples at different positions separately, even if their timestamps match. If either list is empty, return 0."
+  "description_md": "`primary` and `secondary` give timestamps from two services, each in nondecreasing order. Choose one sample from each list. A pair qualifies if the absolute difference between its timestamps is at most `tolerance`.\n\nReturn the number of qualifying pairs. Count samples at different positions separately, even if their timestamps match. If either list is empty, return 0."
 }

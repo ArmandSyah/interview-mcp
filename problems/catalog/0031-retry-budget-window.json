@@ -123,6 +123,11 @@
       "input": "costs=[4, 2, 8, 3, 5], budget=7",
       "output": "3",
       "explanation": "The window [4, 2, 8] has charged cost 6 after waiving 8. No window of length 4 fits within the budget."
+    },
+    {
+      "input": "costs=[9], budget=0",
+      "output": "1",
+      "explanation": "The single retry is free. The run fits even with a budget of zero."
     }
   ],
   "pattern_tags": [
@@ -149,5 +154,5 @@
       "description": "It loses the waived maximum and rejects windows that should fit."
     }
   ],
-  "description_md": "The list `costs` gives one retry cost per minute, in time order. For each nonempty run of consecutive minutes, waive one occurrence of its largest cost. The charge for that run is the sum of its costs minus the waived cost. Return the longest run length with a charge at most `budget`. If `costs` is empty, return 0."
+  "description_md": "Each entry in `costs` is the retry cost for one minute. Choose a nonempty run of consecutive minutes. The most expensive minute in that run is free. If several minutes tie, only one is free.\n\nReturn the largest number of minutes you can choose while paying at most `budget` for the rest. If `costs` is empty, return 0."
 }

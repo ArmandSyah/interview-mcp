@@ -121,6 +121,11 @@
       "input": "events=[0, 1, 1, 0, 1, 1, 0]",
       "output": "4",
       "explanation": "The first four events contain two resolutions and two escalations. Neither span of six events has equal counts."
+    },
+    {
+      "input": "events=[0]",
+      "output": "0",
+      "explanation": "The one-element input has one zero and no ones. No nonempty run has equal counts."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Destroys contiguity, which is the core requirement."
     }
   ],
-  "description_md": "In `events`, 0 represents a resolution and 1 represents an escalation. Return the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input."
+  "description_md": "Read each entry in `events` as one of two event types: 0 for a resolution or 1 for an escalation.\n\nReturn the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input."
 }

@@ -142,6 +142,11 @@
       "input": "track_a=[\"auth\", \"cache\", \"db\", \"api\"], track_b=[\"cache\", \"auth\", \"db\", \"api\"]",
       "output": "2",
       "explanation": "Both teams can keep auth, db, api or cache, db, api. That preserves 3 milestones in each track and deletes 2 total milestones."
+    },
+    {
+      "input": "track_a=[\"a\", \"b\"], track_b=[\"c\", \"d\"]",
+      "output": "4",
+      "explanation": "The two sequences share no element. Both must become empty, which uses four deletions."
     }
   ],
   "pattern_tags": [
@@ -168,5 +173,5 @@
       "description": "Directly enumerating kept sequences is too expensive for length 1000."
     }
   ],
-  "description_md": "The lists `track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track."
+  "description_md": "`track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track."
 }

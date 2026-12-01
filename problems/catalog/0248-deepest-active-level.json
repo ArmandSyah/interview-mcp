@@ -125,6 +125,11 @@
       "input": "level_order=[1, 2, 3, None, 4, 5, None]",
       "output": "9",
       "explanation": "The deepest present nodes are 4 and 5."
+    },
+    {
+      "input": "level_order=[-1, -2, -3, null, -4]",
+      "output": "-4",
+      "explanation": "Only the node with value −4 reaches the deepest level. Its negative value is the sum."
     }
   ],
   "pattern_tags": [
@@ -146,5 +151,5 @@
       "description": "Works but keeps historical levels even though only the latest completed level is needed."
     }
   ],
-  "description_md": "The list `level_order` gives the root first. Then each present parent supplies up to two child entries, left before right, in level order. A value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`."
+  "description_md": "`level_order` lists the root first. Then each present parent supplies up to two child entries, left before right, in level order.\n\nA value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`."
 }

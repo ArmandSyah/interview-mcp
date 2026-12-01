@@ -132,6 +132,11 @@
       "input": "scores=[1,4,2,7,5], low=6, high=8",
       "output": "4",
       "explanation": "The qualifying score pairs are (1, 7), (1, 5), (4, 2), and (2, 5). Their sums are 8, 6, 6, and 7."
+    },
+    {
+      "input": "scores=[0, 0, 0], low=0, high=0",
+      "output": "3",
+      "explanation": "Each pair of distinct positions gives a sum of zero. Three positions give three pairs."
     }
   ],
   "pattern_tags": [
@@ -157,5 +162,5 @@
       "description": "Works only when the numeric range is tiny and handles duplicates awkwardly."
     }
   ],
-  "description_md": "Each item has an integer score in `scores`. Return the number of pairs of indices `i < j` for which `low <= scores[i] + scores[j] <= high`. Count each pair of positions once, even when different positions have equal scores. Fewer than two items give a count of `0`."
+  "description_md": "Use the integer scores in `scores` to choose pairs of items. Each position represents one item.\n\nReturn the number of pairs of indices `i < j` for which `low <= scores[i] + scores[j] <= high`. Count each pair of positions once, even when different positions have equal scores. Fewer than two items give a count of `0`."
 }

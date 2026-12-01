@@ -242,6 +242,11 @@
       "input": "intervals=[[1, 4], [2, 5], [3, 6]], capacity=2",
       "output": "1",
       "explanation": "All three intervals cover time 3. Remove [3, 6], and at most two intervals cover any time."
+    },
+    {
+      "input": "intervals=[[1, 2], [2, 3], [3, 4]], capacity=1",
+      "output": "0",
+      "explanation": "Each interval ends where the next begins. The number active at once never exceeds one."
     }
   ],
   "pattern_tags": [
@@ -269,5 +274,5 @@
       "description": "It finds expirations and the latest end with full scans."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Remove whole intervals until at most `capacity` remaining intervals cover any one time. Intervals that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals."
+  "description_md": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Choose which intervals to remove. At every instant, at most `capacity` of the remaining intervals may be active. Intervals that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals."
 }

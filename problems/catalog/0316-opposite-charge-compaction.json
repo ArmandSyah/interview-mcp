@@ -151,6 +151,11 @@
       "input": "charges=[5,5,-6]",
       "output": "[4]",
       "explanation": "The second 5 and −6 combine to give −1. The remaining 5 and −1 then combine to give 4."
+    },
+    {
+      "input": "charges=[4, -4, 3]",
+      "output": "[3]",
+      "explanation": "The adjacent 4 and −4 sum to zero and disappear. The remaining charge is 3."
     }
   ],
   "pattern_tags": [
@@ -172,5 +177,5 @@
       "description": "Searches from the beginning after each local replacement and repeatedly shifts list elements."
     }
   ],
-  "description_md": "The entries in `charges` are nonzero signed integers in order. Find the leftmost adjacent pair of opposite signs. Replace it with its sum, or delete both entries if their sum is zero. Repeat on the resulting list until no such pair remains. Return the remaining charges in order, including `[]` when all charges cancel."
+  "description_md": "Read `charges` in order. Each entry is either a positive integer or a negative integer.\n\nFind the leftmost adjacent pair of opposite signs. Replace it with its sum, or delete both entries if their sum is zero. Repeat on the resulting list until no such pair remains.\n\nReturn the remaining charges in order, including `[]` when all charges cancel."
 }

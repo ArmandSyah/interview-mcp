@@ -173,6 +173,11 @@
       "input": "scores=[6, 1, 8, 3, 5], keep=3",
       "output": "[1, 3, 5]",
       "explanation": "Keep 1, 3, and 5. After choosing 1, the smaller possible second value is 3."
+    },
+    {
+      "input": "scores=[4, 2, 7], keep=3",
+      "output": "[4, 2, 7]",
+      "explanation": "The requested length equals the full list length. Every score must remain in its original position."
     }
   ],
   "pattern_tags": [
@@ -194,5 +199,5 @@
       "description": "Can find the optimum but is too slow for large feeds."
     }
   ],
-  "description_md": "The list `scores` gives review scores in time order. Choose exactly `keep` entries and preserve their relative order. Compare two choices at the first position where their scores differ. The choice with the lower score there comes first. Return the first possible list under this ordering. If `keep` is zero, return `[]`."
+  "description_md": "`scores` lists review scores in time order.\n\nChoose exactly `keep` entries and preserve their relative order. Compare two choices at the first position where their scores differ. The choice with the lower score there comes first.\n\nReturn the first possible list under this ordering. If `keep` is zero, return `[]`."
 }

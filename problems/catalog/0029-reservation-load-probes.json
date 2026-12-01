@@ -203,6 +203,16 @@
       "input": "reservations=[[1,4],[2,5],[7,9]], probes=[1,3,5,8]",
       "output": "[1, 2, 0, 1]",
       "explanation": "At time 5, the first two reservations have ended, and the last has not started."
+    },
+    {
+      "input": "reservations=[[1, 3], [3, 6]], probes=[3]",
+      "output": "[1]",
+      "explanation": "At time 3, the first reservation has ended and the second has just started. Only the second is active."
+    },
+    {
+      "input": "reservations=[[0, 10]], probes=[-1, 0, 9, 10]",
+      "output": "[0, 1, 1, 0]",
+      "explanation": "The reservation is active at both 0 and 9. It has not started at −1 and has already ended at 10."
     }
   ],
   "pattern_tags": [
@@ -229,5 +239,5 @@
       "description": "Merging loses multiplicity, which is exactly what the count asks for."
     }
   ],
-  "description_md": "Each entry `[start, end]` in `reservations` gives one reservation. It is active at time `t` when `start <= t < end`. For each time in `probes`, count all active reservations. Return one count per probe, in the original probe order. Use 0 when none are active. An empty probe list gives `[]`."
+  "description_md": "Each reservation in `reservations` has a start and an end. It is active at its start and stops being active at its end. In other words, a reservation counts at time `t` if `start <= t < end`.\n\nFor each time in `probes`, return the number of active reservations. Keep the counts in probe order. Use 0 when no reservation is active. If there are no probes, return `[]`."
 }

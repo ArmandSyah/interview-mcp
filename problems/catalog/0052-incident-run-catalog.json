@@ -127,6 +127,11 @@
       "input": "ticket_ids=[7,7,7]",
       "output": "1",
       "explanation": "Duplicates do not extend a consecutive run."
+    },
+    {
+      "input": "ticket_ids=[12, 10, 11, 10, 14]",
+      "output": "3",
+      "explanation": "The duplicate 10 adds no new ID. The longest consecutive sequence is 10, 11, 12."
     }
   ],
   "pattern_tags": [
@@ -152,5 +157,5 @@
       "description": "Repeats the same run measurement from many interior values."
     }
   ],
-  "description_md": "The list `ticket_ids` contains integer ticket IDs in any order. A run consists of consecutive integers that all appear in the list. Their positions can be far apart.\n\nReturn the number of distinct IDs in the longest run. Repeated copies of an ID count once. If the list is empty, return `0`."
+  "description_md": "`ticket_ids` contains integer ticket IDs in any order. A run consists of consecutive integers that all appear in the list. Their positions can be far apart.\n\nReturn the number of distinct IDs in the longest run. Repeated copies of an ID count once. If the list is empty, return `0`."
 }

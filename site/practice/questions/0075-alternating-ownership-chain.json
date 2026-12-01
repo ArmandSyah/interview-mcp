@@ -9,7 +9,7 @@
     "tree-dp",
     "path-combine"
   ],
-  "description": "Node 0 is the root of a tree and has `parent[0] == -1`. Each other node `i` has parent `parent[i]`. The character `owners[i]` gives the owner of node `i`.\n\nChoose a path that follows tree links in either direction. Visit each node at most once. Each pair of neighboring nodes on the path must have different owners. Return the largest number of nodes on such a path. A single node gives a path of length one.",
+  "description": "Start the tree at node 0. Its parent entry is `-1` because the root has no parent. Each other node `i` has parent `parent[i]`. The character `owners[i]` gives the owner of node `i`.\n\nChoose a path that follows tree links in either direction. Visit each node at most once. Each pair of neighboring nodes on the path must have different owners.\n\nReturn the largest number of nodes on such a path. A single node gives a path of length one.",
   "constraints": [
     "1 <= len(parent) == len(owners) <= 200000",
     "parent[0] == -1",
@@ -22,6 +22,11 @@
       "input": "parent=[-1, 0, 0, 2, 2, 4, 4], owners='abbcbaa'",
       "output": "4",
       "explanation": "Nodes 1, 0, 2, and 3 form a chain with owners b, a, b, and c. The equal owners at 2 and 4 prevent a longer chain."
+    },
+    {
+      "input": "parent=[-1, 0, 1, 2], owners=\"aaab\"",
+      "output": "2",
+      "explanation": "Only the last two adjacent nodes have different owners. Their path contains two nodes."
     }
   ],
   "entrypoint": "longest_alternating_ownership",
@@ -61,28 +66,40 @@
         "abbcbaa"
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "aaab"
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_alternating_ownership(std::vector<long long>{-1, 0, 0, 2, 2, 4, 4}, \"abbcbaa\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_alternating_ownership(std::vector<long long>{-1, 0, 0, 2, 2, 4, 4}, \"abbcbaa\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_alternating_ownership(std::vector<long long>{-1, 0, 1, 2}, \"aaab\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := longest_alternating_ownership([]int{-1, 0, 0, 2, 2, 4, 4}, \"abbcbaa\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := longest_alternating_ownership([]int{-1, 0, 0, 2, 2, 4, 4}, \"abbcbaa\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_alternating_ownership([]int{-1, 0, 1, 2}, \"aaab\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_alternating_ownership(new long[]{-1L, 0L, 0L, 2L, 2L, 4L, 4L}, \"abbcbaa\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_alternating_ownership(new long[]{-1L, 0L, 0L, 2L, 2L, 4L, 4L}, \"abbcbaa\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_alternating_ownership(new long[]{-1L, 0L, 1L, 2L}, \"aaab\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_alternating_ownership(new long[]{-1L, 0L, 0L, 2L, 2L, 4L, 4L}, \"abbcbaa\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_alternating_ownership(new long[]{-1L, 0L, 0L, 2L, 2L, 4L, 4L}, \"abbcbaa\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_alternating_ownership(new long[]{-1L, 0L, 1L, 2L}, \"aaab\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = longest_alternating_ownership(vec![-1, 0, 0, 2, 2, 4, 4], String::from(\"abbcbaa\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = longest_alternating_ownership(vec![-1, 0, 0, 2, 2, 4, 4], String::from(\"abbcbaa\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_alternating_ownership(vec![-1, 0, 1, 2], String::from(\"aaab\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

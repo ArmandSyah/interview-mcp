@@ -10,7 +10,7 @@
     "ancestor-jumps",
     "distance-queries"
   ],
-  "description": "Each index in `parent` identifies a team. Its value identifies that team's direct parent. Exactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction. Return the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`.",
+  "description": "Use a team's index in `parent` as its ID. Its value identifies that team's direct parent.\n\nExactly one value is `-1`, which marks the root. The teams form a tree.\n\nFor each pair `[a, b]` in `queries`, count the links on the path between those teams. A path can follow links in either direction.\n\nReturn the counts in query order. A team has distance `0` from itself. If there are no queries, return `[]`.",
   "constraints": [
     "1 <= len(parent) <= 100000",
     "0 <= len(queries) <= 100000",
@@ -23,6 +23,11 @@
       "input": "parent=[-1,0,0,1,1,2], queries=[[3,4],[3,5],[2,5],[0,5]]",
       "output": "[2, 4, 1, 2]",
       "explanation": "The paths are 3–1–4, 3–1–0–2–5, 2–5, and 0–2–5. Their lengths count links."
+    },
+    {
+      "input": "parent=[-1], queries=[[0, 0]]",
+      "output": "[0]",
+      "explanation": "The query asks for the distance from team 0 to itself. No link is needed."
     }
   ],
   "entrypoint": "escalation_distances",
@@ -83,28 +88,44 @@
         1,
         2
       ]
+    },
+    {
+      "input": [
+        [
+          -1
+        ],
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = escalation_distances(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::vector<long long>>{std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{2, 5}, std::vector<long long>{0, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = escalation_distances(std::vector<long long>{-1, 0, 0, 1, 1, 2}, std::vector<std::vector<long long>>{std::vector<long long>{3, 4}, std::vector<long long>{3, 5}, std::vector<long long>{2, 5}, std::vector<long long>{0, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = escalation_distances(std::vector<long long>{-1}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := escalation_distances([]int{-1, 0, 0, 1, 1, 2}, [][]int{[]int{3, 4}, []int{3, 5}, []int{2, 5}, []int{0, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := escalation_distances([]int{-1, 0, 0, 1, 1, 2}, [][]int{[]int{3, 4}, []int{3, 5}, []int{2, 5}, []int{0, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := escalation_distances([]int{-1}, [][]int{[]int{0, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.escalation_distances(new long[]{-1L}, new long[][]{new long[]{0L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.escalation_distances(new long[]{-1L, 0L, 0L, 1L, 1L, 2L}, new long[][]{new long[]{3L, 4L}, new long[]{3L, 5L}, new long[]{2L, 5L}, new long[]{0L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.escalation_distances(new long[]{-1L}, new long[][]{new long[]{0L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = escalation_distances(vec![-1, 0, 0, 1, 1, 2], vec![vec![3, 4], vec![3, 5], vec![2, 5], vec![0, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = escalation_distances(vec![-1, 0, 0, 1, 1, 2], vec![vec![3, 4], vec![3, 5], vec![2, 5], vec![0, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = escalation_distances(vec![-1], vec![vec![0, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

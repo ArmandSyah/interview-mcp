@@ -157,6 +157,11 @@
       "input": "values=[-3,-2,0,1,4], low=-8, high=-2",
       "output": "3",
       "explanation": "The pairs (−3, 1), (−2, 1), and (−2, 4) have products −3, −2, and −8. Both ends of the range count."
+    },
+    {
+      "input": "values=[-3, -2, 0, 1, 4], low=0, high=0",
+      "output": "4",
+      "explanation": "One entry is zero. Pairing it with any of the other four entries gives a product of exactly zero."
     }
   ],
   "pattern_tags": [
@@ -178,5 +183,5 @@
       "description": "Checks every unordered index pair directly and misses the scale target."
     }
   ],
-  "description_md": "Choose two different positions `i < j` in the integer list `values`. Return the number of such pairs with `low <= values[i] * values[j] <= high`. Count each pair of positions separately, even if their values repeat. Negative and zero products qualify whenever they lie within the bounds. Fewer than two positions give `0`."
+  "description_md": "Pick two entries from the integer list `values`. Use their positions `i` and `j` in order, so `i < j`.\n\nReturn the number of such pairs with `low <= values[i] * values[j] <= high`. Count each pair of positions separately, even if their values repeat.\n\nNegative and zero products qualify whenever they lie within the bounds. Fewer than two positions give `0`."
 }

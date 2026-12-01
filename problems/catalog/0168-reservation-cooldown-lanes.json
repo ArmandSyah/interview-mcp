@@ -197,6 +197,11 @@
       "input": "windows=[[0, 5], [6, 9], [10, 12]], cooldown=1",
       "output": "1",
       "explanation": "Each next reservation starts exactly when the previous lane becomes reusable."
+    },
+    {
+      "input": "windows=[[0, 10], [10, 20]], cooldown=1",
+      "output": "2",
+      "explanation": "The first reservation ends at 10, but its lane needs one more time unit. The reservation starting at 10 needs another lane."
     }
   ],
   "pattern_tags": [
@@ -218,5 +223,5 @@
       "description": "Scans all existing lanes for each reservation instead of keeping the earliest release times accessible."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` gives the fixed times for one reservation. Assign each reservation a lane. After a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0."
+  "description_md": "The start and end of each reservation are fixed. Its entry in `windows` is `[start, end]`. Assign each reservation a lane.\n\nAfter a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0."
 }

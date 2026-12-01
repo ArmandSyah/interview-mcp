@@ -10,7 +10,7 @@
     "sorted-arrays",
     "k-best-pairs"
   ],
-  "description": "The sorted lists `loads_a` and `loads_b` give backlog weights. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`. Return the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`.",
+  "description": "The backlog weights come from two sorted lists, `loads_a` and `loads_b`. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`.\n\nReturn the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`.",
   "constraints": [
     "0 <= len(loads_a), len(loads_b) <= 100000",
     "loads_a and loads_b are sorted in nondecreasing order.",
@@ -23,6 +23,11 @@
       "input": "loads_a=[2, 5, 8], loads_b=[1, 4, 9], k=4",
       "output": "[[2, 1], [2, 4], [5, 1], [5, 4]]",
       "explanation": "The first four sums are 3, 6, 6, and 9. At sum 6, the pair that uses index 0 in loads_a comes first."
+    },
+    {
+      "input": "loads_a=[2, 2, 4], loads_b=[0, 3, 5], k=4",
+      "output": "[[2, 0], [2, 0], [4, 0], [2, 3]]",
+      "explanation": "The first list contains two copies of 2. Each pairs with 0, so the value pair [2, 0] appears twice."
     }
   ],
   "entrypoint": "smallest_backlog_pairs",
@@ -84,28 +89,61 @@
           4
         ]
       ]
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          4
+        ],
+        [
+          0,
+          3,
+          5
+        ],
+        4
+      ],
+      "expected": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          3
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = smallest_backlog_pairs(std::vector<long long>{2, 5, 8}, std::vector<long long>{1, 4, 9}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = smallest_backlog_pairs(std::vector<long long>{2, 5, 8}, std::vector<long long>{1, 4, 9}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = smallest_backlog_pairs(std::vector<long long>{2, 2, 4}, std::vector<long long>{0, 3, 5}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := smallest_backlog_pairs([]int{2, 5, 8}, []int{1, 4, 9}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := smallest_backlog_pairs([]int{2, 5, 8}, []int{1, 4, 9}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := smallest_backlog_pairs([]int{2, 2, 4}, []int{0, 3, 5}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.smallest_backlog_pairs(new long[]{2L, 2L, 4L}, new long[]{0L, 3L, 5L}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.smallest_backlog_pairs(new long[]{2L, 5L, 8L}, new long[]{1L, 4L, 9L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.smallest_backlog_pairs(new long[]{2L, 2L, 4L}, new long[]{0L, 3L, 5L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = smallest_backlog_pairs(vec![2, 5, 8], vec![1, 4, 9], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = smallest_backlog_pairs(vec![2, 5, 8], vec![1, 4, 9], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = smallest_backlog_pairs(vec![2, 2, 4], vec![0, 3, 5], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

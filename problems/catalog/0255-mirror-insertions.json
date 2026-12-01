@@ -87,6 +87,11 @@
       "input": "labels='rkpr'",
       "output": "1",
       "explanation": "Inserting p after the first r gives \"rpkpr\", which reads the same in both directions. The original string needs at least one insertion."
+    },
+    {
+      "input": "labels=\"vmmv\"",
+      "output": "0",
+      "explanation": "The string reads the same in both directions already. It needs zero insertions."
     }
   ],
   "pattern_tags": [
@@ -108,5 +113,5 @@
       "description": "Branches on many possible inserted letters and positions instead of using interval subproblems."
     }
   ],
-  "description_md": "You can repair the lowercase string `labels` by inserting lowercase letters at any positions. Existing letters keep their order. A palindrome reads the same forward and backward.\n\nReturn the fewest insertions that make the result a palindrome. An empty string or an existing palindrome needs zero insertions."
+  "description_md": "Make the lowercase string `labels` into a palindrome. You may insert lowercase letters anywhere. Keep every original letter in its original order. A palindrome reads the same forward and backward.\n\nReturn the fewest insertions that make the result a palindrome. An empty string or an existing palindrome needs zero insertions."
 }

@@ -125,6 +125,11 @@
       "input": "events=[0, 1, 0], feature_count=2",
       "output": "4",
       "explanation": "The valid spans are [0] at each occurrence, [1], and [0, 1, 0]. Spans [0, 1] and [1, 0] have two odd-count features."
+    },
+    {
+      "input": "events=[0, 0, 0], feature_count=1",
+      "output": "6",
+      "explanation": "Every span contains only category 0. All six nonempty spans have at most one category with an odd count."
     }
   ],
   "pattern_tags": [
@@ -151,5 +156,5 @@
       "description": "Recomputes the parity state instead of reusing prefix information."
     }
   ],
-  "description_md": "The list `events` records feature IDs in arrival order. The possible IDs range from `0` through `feature_count - 1`. A span contains one or more consecutive events.\n\nCount the occurrences of each feature within a span. Return the number of spans where at most one feature has an odd count. Count different positions separately, even when their events match. An empty list gives `0`."
+  "description_md": "`events` records feature IDs in arrival order. The possible IDs range from `0` through `feature_count - 1`. A span contains one or more consecutive events.\n\nCount the occurrences of each feature within a span.\n\nReturn the number of spans where at most one feature has an odd count. Count different positions separately, even when their events match. An empty list gives `0`."
 }

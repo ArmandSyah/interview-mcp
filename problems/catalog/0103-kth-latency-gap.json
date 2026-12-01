@@ -116,6 +116,11 @@
       "input": "samples=[12, 7, 12, 15], k=4",
       "output": "5",
       "explanation": "The six gaps in order are 0, 3, 3, 5, 5, and 8. The fourth gap is 5."
+    },
+    {
+      "input": "samples=[5, 5, 5, 5], k=6",
+      "output": "0",
+      "explanation": "Four equal samples make six distinct index pairs. Every difference is zero, including the sixth."
     }
   ],
   "pattern_tags": [
@@ -142,5 +147,5 @@
       "description": "The kth gap may come from non-adjacent values, especially for larger k."
     }
   ],
-  "description_md": "Each entry in `samples` is a latency measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero. Keep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`."
+  "description_md": "Use the measurements in `samples` to compare latencies. Each position holds one measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero.\n\nKeep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`."
 }

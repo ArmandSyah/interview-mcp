@@ -251,6 +251,11 @@
       "input": "n=4, handoffs=[[0,1,80],[1,3,90],[0,2,300],[2,3,40],[0,3,500]], source=0, target=3, max_hops=2",
       "output": "170",
       "explanation": "The route 0 → 1 → 3 uses two transfers and costs 80 + 90 = 170. The direct transfer costs 500."
+    },
+    {
+      "input": "n=4, handoffs=[[0, 1, 80], [1, 3, 90], [0, 2, 300], [2, 3, 40], [0, 3, 500]], source=0, target=3, max_hops=1",
+      "output": "500",
+      "explanation": "The cheaper routes need two links. With a limit of one, the only eligible route is the direct link costing 500."
     }
   ],
   "pattern_tags": [
@@ -278,5 +283,5 @@
       "description": "May choose the cheapest route overall even when it exceeds the hop budget."
     }
   ],
-  "description_md": "The `n` teams have IDs from 0 through `n - 1`. Each entry `[a, b, cost]` in `handoffs` offers a one-way transfer from team `a` to team `b`. A route costs the sum of its transfer costs. Return the lowest cost from `source` to `target` using at most `max_hops` transfers. If the teams are the same, return `0`. If no route meets the limit, return `-1`."
+  "description_md": "Plan travel between teams numbered from 0 through `n - 1`. There are `n` teams in total. Each entry `[a, b, cost]` in `handoffs` offers a one-way transfer from team `a` to team `b`. A route costs the sum of its transfer costs.\n\nReturn the lowest cost from `source` to `target` using at most `max_hops` transfers. If the teams are the same, return `0`. If no route meets the limit, return `-1`."
 }

@@ -118,6 +118,11 @@
       "input": "labels=[\"az\", \"ba\", \"yx\", \"mn\"]",
       "output": "3",
       "explanation": "Shifting each letter of \"az\" forward once gives \"ba\". The first three labels are shifts of one another. \"mn\" matches none of them."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"z\", \"ab\"]",
+      "output": "3",
+      "explanation": "Any single letter can shift to any other single letter. The three one-letter labels give three pairs."
     }
   ],
   "pattern_tags": [
@@ -139,5 +144,5 @@
       "description": "Checks compatibility pairwise and repeats the same signature work many times."
     }
   ],
-  "description_md": "Each string in `labels` gives one lowercase event label. Two labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths. Return the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries."
+  "description_md": "The event names in `labels` use lowercase letters. Each entry names one event label.\n\nTwo labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths.\n\nReturn the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries."
 }

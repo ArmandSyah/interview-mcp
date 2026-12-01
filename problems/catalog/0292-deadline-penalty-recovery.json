@@ -145,6 +145,11 @@
       "input": "deadlines=[1, 1, 2], penalties=[5, 2, 4]",
       "output": "2",
       "explanation": "Complete the penalty-5 task on day 1 and the penalty-4 task on day 2. Only penalty 2 remains."
+    },
+    {
+      "input": "deadlines=[2, 2, 2], penalties=[4, 7, 6]",
+      "output": "4",
+      "explanation": "All jobs have the same deadline. Finish the two with penalties 7 and 6, leaving the penalty of 4."
     }
   ],
   "pattern_tags": [
@@ -166,5 +171,5 @@
       "description": "Checks schedulability for every subset and is infeasible beyond tiny inputs."
     }
   ],
-  "description_md": "Each task `i` takes one day. You pay `penalties[i]` if the task finishes after day `deadlines[i]` or you skip it. Days start at 1. You may complete at most one task per day, in any order. Return the lowest total penalty. A deadline of 0 always incurs its penalty, and an empty queue costs `0`."
+  "description_md": "Allow one full day for each task `i`. You pay `penalties[i]` if the task finishes after day `deadlines[i]` or you skip it.\n\nDays start at 1. You may complete at most one task per day, in any order.\n\nReturn the lowest total penalty. A deadline of 0 always incurs its penalty, and an empty queue costs `0`."
 }

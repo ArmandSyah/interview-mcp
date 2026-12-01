@@ -146,6 +146,11 @@
       "input": "scores=[8, 8, 8], max_batch_size=2, batch_overhead=5",
       "output": "10",
       "explanation": "Two batches are required by the size cap, and each has zero variation plus overhead 5."
+    },
+    {
+      "input": "scores=[7], max_batch_size=1, batch_overhead=4",
+      "output": "4",
+      "explanation": "A single score has range zero. The only cost is the fixed batch charge of 4."
     }
   ],
   "pattern_tags": [
@@ -173,5 +178,5 @@
       "description": "Use prefix dynamic programming but rescan every candidate batch to find its range, which can take cubic time."
     }
   ],
-  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each. Every score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores. Return the smallest possible total cost. For an empty list, return 0."
+  "description_md": "Each entry in `scores` gives one review score in time order. Divide all scores into consecutive, nonempty batches of at most `max_batch_size` scores each.\n\nEvery score belongs to exactly one batch. Each batch costs `batch_overhead` plus the difference between its largest and smallest scores.\n\nReturn the smallest total cost. For an empty list, return 0."
 }

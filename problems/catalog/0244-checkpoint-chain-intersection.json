@@ -129,6 +129,11 @@
       "input": "next_indices=[1, 2, 3, -1, 2], head_a=0, head_b=4",
       "output": "2",
       "explanation": "The first chain is 0 -> 1 -> 2 -> 3, and the second is 4 -> 2 -> 3."
+    },
+    {
+      "input": "next_indices=[1, -1], head_a=0, head_b=0",
+      "output": "0",
+      "explanation": "Both heads already point to node 0, so it is their first shared node."
     }
   ],
   "pattern_tags": [
@@ -150,5 +155,5 @@
       "description": "Checks every node of one chain against every node of the other instead of using shared-suffix structure."
     }
   ],
-  "description_md": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Two acyclic chains start at indices `head_a` and `head_b` in this same array.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`."
+  "description_md": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Start one traversal at `head_a` and another at `head_b`. Both use the same array of links, and neither chain loops.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`."
 }

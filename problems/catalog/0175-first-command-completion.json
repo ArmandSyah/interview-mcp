@@ -167,6 +167,11 @@
       "input": "commands=[\"deploy\", \"delete\", \"debug\", \"describe\"], prefixes=[\"de\", \"deb\", \"des\", \"x\"]",
       "output": "[\"debug\", \"debug\", \"describe\", \"\"]",
       "explanation": "Among the commands that begin with \"de\", \"debug\" comes first in alphabetical order."
+    },
+    {
+      "input": "commands=[\"a\", \"aa\", \"aaa\"], prefixes=[\"a\", \"aa\", \"aaa\", \"aaaa\"]",
+      "output": "[\"a\", \"aa\", \"aaa\", \"\"]",
+      "explanation": "An exact command can be its own first match. No command starts with aaaa, so the last result is an empty string."
     }
   ],
   "pattern_tags": [
@@ -188,5 +193,5 @@
       "description": "Simple but too slow when the catalog and query list are both large."
     }
   ],
-  "description_md": "The list `commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix. Return the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
+  "description_md": "`commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix.\n\nReturn the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect."
 }

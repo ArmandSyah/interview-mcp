@@ -165,6 +165,11 @@
       "input": "scores=[[5, 1, 0], [0, 2, 8], [1, 4, 3]]",
       "output": "14",
       "explanation": "Choose columns 0, 2, and 1 for scores 5, 8, and 4. Subtract movements of 2 and 1 to get 14."
+    },
+    {
+      "input": "scores=[[1], [2], [3]]",
+      "output": "6",
+      "explanation": "Only one column exists, so moving between rows costs nothing. The selected scores add to 6."
     }
   ],
   "pattern_tags": [
@@ -190,5 +195,5 @@
       "description": "Ignores movement penalties and can miss the best total."
     }
   ],
-  "description_md": "Choose one column in each row of `scores`, from the first row to the last. Choosing column `c` in row `r` earns `scores[r][c]`. Between consecutive rows, subtract the absolute difference between the two chosen column indices. The first row has no movement cost. Return the largest possible total, even if it is negative."
+  "description_md": "Choose one column in each row of `scores`, from the first row to the last. Choosing column `c` in row `r` earns `scores[r][c]`.\n\nBetween consecutive rows, subtract the absolute difference between the two chosen column indices. The first row has no movement cost.\n\nReturn the largest total, even if it is negative."
 }

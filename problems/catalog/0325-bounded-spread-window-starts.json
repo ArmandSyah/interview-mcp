@@ -162,6 +162,11 @@
       "input": "values=[4,1,3,2,8,6], width=3, limit=3",
       "output": "[0,1]",
       "explanation": "The first two windows have spreads 3 and 2. The remaining width-three windows each have spread 6."
+    },
+    {
+      "input": "values=[5, 1, 9], width=1, limit=0",
+      "output": "[0, 1, 2]",
+      "explanation": "Every one-entry window has spread zero. All three start positions qualify."
     }
   ],
   "pattern_tags": [
@@ -183,5 +188,5 @@
       "description": "Recomputes both extremes from scratch despite adjacent windows sharing all but two positions."
     }
   ],
-  "description_md": "Consider every consecutive window of exactly `width` entries in `values`. Its spread is its largest value minus its smallest value. Return the zero-based start indices of all windows with spread at most `limit`, in increasing order. If none qualifies, return `[]`."
+  "description_md": "Slide a window of exactly `width` entries through `values`, one position at a time. Its spread is its largest value minus its smallest value.\n\nReturn the zero-based start indices of all windows with spread at most `limit`, in increasing order. If none qualifies, return `[]`."
 }

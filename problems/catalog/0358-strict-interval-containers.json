@@ -209,6 +209,11 @@
       "input": "intervals=[[1, 10], [2, 5], [3, 4]]",
       "output": "[0, 1, 2]",
       "explanation": "The middle interval is inside the first, and the last interval is inside both earlier intervals."
+    },
+    {
+      "input": "intervals=[[1, 5], [1, 5], [2, 4]]",
+      "output": "[0, 0, 2]",
+      "explanation": "Neither copy of [1, 5] strictly contains the other. Both strictly contain [2, 4], giving it a count of two."
     }
   ],
   "pattern_tags": [
@@ -235,5 +240,5 @@
       "description": "Use only sorting and a single running maximum end, which detects existence but cannot count all containers."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `intervals` covers positions from `start` up to, but excluding, `end`. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints. Return one count per input interval, in input order. Count the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval."
+  "description_md": "An interval `[start, end]` in `intervals` includes its start position. It stops just before its end position. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints.\n\nReturn one count per input interval, in input order.\n\nCount the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval."
 }

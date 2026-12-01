@@ -200,6 +200,11 @@
       "input": "points=[[0,0],[4,0],[1,1],[3,1],[2,2]]",
       "output": "5",
       "explanation": "Across x = 2, (0, 0) reflects to (4, 0), and (1, 1) reflects to (3, 1). The point (2, 2) reflects to itself. All five count."
+    },
+    {
+      "input": "points=[[0, 0], [1, 0], [2, 0]]",
+      "output": "3",
+      "explanation": "Reflect across x = 1. The outer points exchange places and the middle point maps to itself."
     }
   ],
   "pattern_tags": [
@@ -221,5 +226,5 @@
       "description": "Enumerating pair-defined axes and rescanning the full set repeats the same symmetry contributions."
     }
   ],
-  "description_md": "Each entry `[x, y]` in `points` is a distinct point. Choose a vertical axis at `x = A / 2` for any integer `A`. Count each point whose reflection `[A - x, y]` also occurs in the list. A point on the axis counts once, and a pair of distinct reflections counts twice. Return the largest count for a single axis. Return `0` for no points."
+  "description_md": "The coordinates in `points` are pairs `[x, y]`. No point appears twice.\n\nChoose a vertical axis at `x = A / 2` for any integer `A`. Count each point whose reflection `[A - x, y]` also occurs in the list. A point on the axis counts once, and a pair of distinct reflections counts twice.\n\nReturn the largest count for a single axis. Return `0` for no points."
 }

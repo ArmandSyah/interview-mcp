@@ -108,6 +108,11 @@
       "input": "workloads=[2, 1, 3], capacity=3",
       "output": "2",
       "explanation": "The valid plans are [2] [1] [3] and [2, 1] [3]."
+    },
+    {
+      "input": "workloads=[4], capacity=3",
+      "output": "0",
+      "explanation": "The only task takes 4 units, but a sprint holds at most 3. No valid split can include it."
     }
   ],
   "pattern_tags": [
@@ -133,5 +138,5 @@
       "description": "Use a quadratic DP that tests every possible previous split point for every prefix."
     }
   ],
-  "description_md": "The list `workloads` gives review tasks in fixed order. Divide the entire list into nonempty sprints of consecutive tasks. Each sprint's total workload must be at most `capacity`. Count plans with different cut positions separately. Return the number of valid plans modulo 1,000,000,007. An empty list has one plan with no sprints."
+  "description_md": "`workloads` lists review tasks in fixed order. Divide the entire list into nonempty sprints of consecutive tasks.\n\nEach sprint's total workload must be at most `capacity`. Count plans with different cut positions separately.\n\nReturn the number of valid plans modulo 1,000,000,007. An empty list has one plan with no sprints."
 }

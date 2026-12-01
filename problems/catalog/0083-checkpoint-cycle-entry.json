@@ -145,6 +145,11 @@
       "input": "values=[10,20,30,40], next_indices=[1,2,3,1], head=0",
       "output": "1",
       "explanation": "The reachable chain follows 0 -> 1 -> 2 -> 3 -> 1, so the cycle entry is node 1."
+    },
+    {
+      "input": "values=[5, 6, 7], next_indices=[1, 2, 2], head=0",
+      "output": "2",
+      "explanation": "Traversal visits indices 0, 1, 2, and then 2 again. The repeated node is at index 2."
     }
   ],
   "pattern_tags": [
@@ -170,5 +175,5 @@
       "description": "Repeatedly follows overlapping chains and still needs careful reachable-node handling."
     }
   ],
-  "description_md": "Node `i` holds `values[i]` and links to node `next_indices[i]`. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit. If `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain."
+  "description_md": "Use `values[i]` for the value at node `i` and `next_indices[i]` for its outgoing link. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit.\n\nIf `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain."
 }

@@ -111,6 +111,11 @@
       "input": "costs=[5, 2, 2]",
       "output": "15",
       "explanation": "The three one-entry windows contribute 5, 2, and 2. The other three windows each contribute 2, for a total of 15."
+    },
+    {
+      "input": "costs=[2, 2, 2]",
+      "output": "12",
+      "explanation": "Three entries form six nonempty windows. Every window has minimum 2, so the total is 12."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Sorting loses the contiguous-window boundaries that determine each value contribution."
     }
   ],
-  "description_md": "The list `costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window. Return the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0."
+  "description_md": "`costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window.\n\nReturn the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0."
 }

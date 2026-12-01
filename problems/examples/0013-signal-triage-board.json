@@ -20,7 +20,7 @@
   ],
   "interview_signal": "Candidate can maintain a bounded candidate set and apply tie-breakers before eviction.",
   "expected_time_minutes": 25,
-  "description_md": "Each entry in `signals` is [severity, timestamp, signal_id]. Each ID identifies one signal. Rank signals by decreasing severity. For equal severity, an earlier timestamp ranks first. For equal severity and timestamp, the smaller ID ranks first.\n\nReturn the first `k` IDs in this order. If fewer than `k` signals exist, return all their IDs in ranked order. Return an empty list if `k` is zero or the input is empty.",
+  "description_md": "Each entry in `signals` has the form `[severity, timestamp, signal_id]`. Each signal has a unique ID. Rank the most severe signal first.\n\nIf two signals have the same severity, put the earlier timestamp first. If their timestamps also match, put the smaller ID first.\n\nReturn up to `k` IDs in rank order. If there are fewer than `k` signals, return all their IDs. If the list is empty or `k` is zero, return `[]`.",
   "examples": [
     {
       "input": "signals=[[5,10,8],[7,12,3],[7,9,4]], k=2",
@@ -31,6 +31,11 @@
       "input": "signals=[[-1,5,9],[-3,0,7],[-1,5,2]], k=5",
       "output": "[2, 9, 7]",
       "explanation": "There are only three signals. IDs 2 and 9 share the highest severity and the same timestamp. ID 2 comes first."
+    },
+    {
+      "input": "signals=[[9, 5, 10], [9, 5, 3], [9, 4, 8]], k=2",
+      "output": "[8, 3]",
+      "explanation": "All three signals have severity 9. ID 8 comes first on time, then ID 3 wins the remaining tie."
     }
   ],
   "constraints": [

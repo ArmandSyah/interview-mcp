@@ -272,6 +272,11 @@
       "input": "next_index=[1, 2, 3, 2], heads=[0, 1, 2, -1]",
       "output": "[[2, 2], [1, 2], [0, 2], [0, 0]]",
       "explanation": "Nodes 2 and 3 form a two-node cycle. Heads 0 and 1 have tails of length two and one, respectively."
+    },
+    {
+      "input": "next_index=[-1], heads=[0, -1]",
+      "output": "[[1, 0], [0, 0]]",
+      "explanation": "From node 0, one node precedes the end and there is no cycle. A missing head has both lengths zero."
     }
   ],
   "pattern_tags": [
@@ -295,5 +300,5 @@
       "description": "It repeatedly scans shared tails and cycles."
     }
   ],
-  "description_md": "Node `i` links to index `next_index[i]`, where `-1` ends the chain. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle. For a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`."
+  "description_md": "From node `i`, follow the link at `next_index[i]`. Stop when that link is `-1`. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle.\n\nFor a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`."
 }

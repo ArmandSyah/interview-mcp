@@ -152,6 +152,11 @@
       "input": "first=[1, 10], second=[4, 6]",
       "output": "9",
       "explanation": "The merge [1,4,6,10] preserves both input orders and costs 3 + 2 + 4 = 9."
+    },
+    {
+      "input": "first=[], second=[5, 1, 7]",
+      "output": "10",
+      "explanation": "The first list is empty. The only possible order is 5, 1, 7, with changes of 4 and 6."
     }
   ],
   "pattern_tags": [
@@ -173,5 +178,5 @@
       "description": "Explores many merges that share identical consumed-prefix and last-source states."
     }
   ],
-  "description_md": "Merge `first` and `second` into one score sequence. Use every entry exactly once and preserve the order within each list. Each adjacent pair in the result costs the absolute difference between its scores.\n\nReturn the lowest possible sum of these costs. If one list is empty, use the other list in its existing order. Fewer than two scores give a cost of zero."
+  "description_md": "Merge `first` and `second` into one score sequence. Use every entry exactly once and preserve the order within each list. Each adjacent pair in the result costs the absolute difference between its scores.\n\nReturn the lowest sum of these costs. If one list is empty, use the other list in its existing order. Fewer than two scores give a cost of zero."
 }

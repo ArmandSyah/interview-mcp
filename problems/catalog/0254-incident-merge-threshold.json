@@ -115,6 +115,11 @@
       "input": "loads=[2, 4, 5, 14], threshold=12",
       "output": "2",
       "explanation": "Merge 2 and 4 into 10. Then merge 5 and 10 into 25. The remaining scores are 14 and 25."
+    },
+    {
+      "input": "loads=[1], threshold=2",
+      "output": "-1",
+      "explanation": "The score is below 2 and there is no second score to merge with it."
     }
   ],
   "pattern_tags": [
@@ -136,5 +141,5 @@
       "description": "Finds the two smallest values by sorting after every merge instead of maintaining heap order."
     }
   ],
-  "description_md": "The list `loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`. A merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges."
+  "description_md": "`loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`.\n\nA merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges."
 }

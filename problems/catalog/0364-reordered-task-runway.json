@@ -146,6 +146,11 @@
       "input": "requirements=[5, 8, 4], changes=[3, -6, 2]",
       "output": "4",
       "explanation": "Start with 4. Task 2 raises the balance to 6, then task 0 raises it to 9. Task 1 requires 8, so you can finish it."
+    },
+    {
+      "input": "requirements=[5, 6], changes=[10, -6]",
+      "output": "5",
+      "explanation": "Start with 5 and complete the first task to reach 15. The second task then meets its starting requirement of 6."
     }
   ],
   "pattern_tags": [
@@ -173,5 +178,5 @@
       "description": "Repeatedly choose the currently feasible task with the largest gain, which lacks a global guarantee for the losing suffix."
     }
   ],
-  "description_md": "Task `i` requires a balance of at least `requirements[i]` when it starts. Completing it adds `changes[i]` to the balance. A negative change spends part of the balance. You can complete the tasks in any order. Return the smallest nonnegative initial balance that lets you complete every task exactly once."
+  "description_md": "You can start task `i` only when your current balance reaches or exceeds `requirements[i]`. Completing it adds `changes[i]` to the balance.\n\nA negative change spends part of the balance. You can complete the tasks in any order.\n\nReturn the smallest nonnegative initial balance that lets you complete every task exactly once."
 }

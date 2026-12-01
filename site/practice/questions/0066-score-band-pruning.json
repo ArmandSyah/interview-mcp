@@ -9,7 +9,7 @@
     "sort-and-scan",
     "longest-feasible-window"
   ],
-  "description": "The list `scores` gives one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`.",
+  "description": "`scores` lists one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`.",
   "constraints": [
     "0 <= len(scores) <= 200000",
     "-1000000000 <= scores[i] <= 1000000000",
@@ -21,6 +21,11 @@
       "input": "scores=[8, 1, 5, 3, 6], limit=3",
       "output": "2",
       "explanation": "After sorting, scores 3, 5, and 6 fit within a band of width 3. Keeping 3 items is best, so 2 removals are needed."
+    },
+    {
+      "input": "scores=[10, 1, 2, 2, 3, 20], limit=2",
+      "output": "2",
+      "explanation": "Keep 1, 2, 2, and 3. Their range is 2 after removing 10 and 20."
     }
   ],
   "entrypoint": "min_score_band_removals",
@@ -58,28 +63,42 @@
         3
       ],
       "expected": 2
+    },
+    {
+      "input": [
+        [
+          10,
+          1,
+          2,
+          2,
+          3,
+          20
+        ],
+        2
+      ],
+      "expected": 2
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_score_band_removals(std::vector<long long>{8, 1, 5, 3, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_score_band_removals(std::vector<long long>{8, 1, 5, 3, 6}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_score_band_removals(std::vector<long long>{10, 1, 2, 2, 3, 20}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := min_score_band_removals([]int{8, 1, 5, 3, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := min_score_band_removals([]int{8, 1, 5, 3, 6}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_score_band_removals([]int{10, 1, 2, 2, 3, 20}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_score_band_removals(new long[]{10L, 1L, 2L, 2L, 3L, 20L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_score_band_removals(new long[]{8L, 1L, 5L, 3L, 6L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_score_band_removals(new long[]{10L, 1L, 2L, 2L, 3L, 20L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = min_score_band_removals(vec![8, 1, 5, 3, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = min_score_band_removals(vec![8, 1, 5, 3, 6], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_score_band_removals(vec![10, 1, 2, 2, 3, 20], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

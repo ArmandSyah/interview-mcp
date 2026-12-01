@@ -141,6 +141,11 @@
       "input": "labels=[\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"abc\"]",
       "output": "[3,3,3,2,2,1]",
       "explanation": "The first three labels share one signature, google and gogole share another, and abc is alone."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"a\"]",
+      "output": "[2, 1, 2]",
+      "explanation": "Both occurrences of a count toward each other's total. The only b counts itself once."
     }
   ],
   "pattern_tags": [
@@ -166,5 +171,5 @@
       "description": "Correct and often acceptable, but less direct than fixed letter-count signatures under the stated alphabet."
     }
   ],
-  "description_md": "Two labels are anagrams if they contain the same letters with the same counts, in any order. For each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies. Return the counts in input order. Return `[]` if the list is empty."
+  "description_md": "Two labels are anagrams when you can rearrange the letters of one to get the other. Every letter must occur equally often in both.\n\nFor each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies.\n\nReturn the counts in input order. Return `[]` if the list is empty."
 }

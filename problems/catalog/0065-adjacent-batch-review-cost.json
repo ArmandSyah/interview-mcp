@@ -131,6 +131,11 @@
       "input": "efforts=[6,2,4,7], pair_overhead=1",
       "output": "15",
       "explanation": "Batching tasks (6,2) costs 7 and batching (4,7) costs 8."
+    },
+    {
+      "input": "efforts=[5], pair_overhead=2",
+      "output": "5",
+      "explanation": "There is only one task. It must be reviewed alone at cost 5."
     }
   ],
   "pattern_tags": [
@@ -156,5 +161,5 @@
       "description": "Explores the same prefixes repeatedly instead of caching the prefix optimum."
     }
   ],
-  "description_md": "The list `efforts` gives the cost of reviewing each task alone, in order. You can also review two consecutive tasks together. A pair costs the larger of the two individual costs plus `pair_overhead`. Return the lowest total cost to review every task exactly once. An empty checklist costs 0."
+  "description_md": "`efforts` lists the cost of reviewing each task alone, in order. You can also review two consecutive tasks together. A pair costs the larger of the two individual costs plus `pair_overhead`.\n\nReturn the lowest total cost to review every task exactly once. An empty checklist costs 0."
 }

@@ -128,6 +128,11 @@
       "input": "slots=[1, 2, 3]",
       "output": "4",
       "explanation": "The first three positive slots are present, so the next missing slot is 4."
+    },
+    {
+      "input": "slots=[1, 1]",
+      "output": "2",
+      "explanation": "A second copy of 1 does not fill slot 2. Slot 2 is the first missing slot."
     }
   ],
   "pattern_tags": [
@@ -154,5 +159,5 @@
       "description": "Avoids extra hash storage but does more work and mutates the ordering without using the stronger index invariant."
     }
   ],
-  "description_md": "The list `slots` contains proposed release slot numbers. Values can repeat and can be zero or negative. Valid slot numbers start at one.\n\nReturn the smallest positive integer absent from `slots`. If the list is empty, return `1`. Use constant extra space. You may reorder the input list."
+  "description_md": "`slots` contains proposed release slot numbers. Values can repeat and can be zero or negative. Valid slot numbers start at one.\n\nReturn the smallest positive integer absent from `slots`.\n\nIf the list is empty, return `1`. Use only a constant amount of extra memory. You may reorder the input list."
 }

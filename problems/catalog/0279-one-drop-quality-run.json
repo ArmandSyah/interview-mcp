@@ -144,6 +144,11 @@
       "input": "scores=[1, 2, 10, 3, 4, 5]",
       "output": "5",
       "explanation": "Delete 10 from the full slice to retain [1,2,3,4,5]."
+    },
+    {
+      "input": "scores=[3, 2, 1]",
+      "output": "1",
+      "explanation": "Deleting any one value leaves the others in descending order. The longest strictly increasing run still has length one."
     }
   ],
   "pattern_tags": [
@@ -171,5 +176,5 @@
       "description": "It may skip many elements and does not preserve the repaired contiguous-slice requirement."
     }
   ],
-  "description_md": "Choose a contiguous slice from `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent. If the list is empty, return `0`."
+  "description_md": "Start with one stretch of consecutive entries in `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent.\n\nIf the list is empty, return `0`."
 }

@@ -126,6 +126,11 @@
       "input": "sizes=[1, 2, 3]",
       "output": "6",
       "explanation": "Merge 1 and 2 normally for cost 3, then discount the merge of sizes 3 and 3 to cost 3."
+    },
+    {
+      "input": "sizes=[5]",
+      "output": "0",
+      "explanation": "A single bundle already completes the merge. Its size is never charged as a merge cost."
     }
   ],
   "pattern_tags": [
@@ -147,5 +152,5 @@
       "description": "Simulates every possible sequence of adjacent merges and repeats equivalent interval subproblems."
     }
   ],
-  "description_md": "The entries of `sizes` give bundle sizes around a circle. Merge two neighbors into one bundle with their combined size. The first and last bundles are also neighbors. A merge normally costs the combined size. Once during the process, you may pay only the larger of the two sizes for a merge. Return the lowest total cost to leave one bundle, or `0` if there is already one."
+  "description_md": "The bundles form a circle. Read their sizes from `sizes` in order around that circle. Merge two neighbors into one bundle with their combined size.\n\nThe first and last bundles are also neighbors. A merge normally costs the combined size.\n\nOnce during the process, you may pay only the larger of the two sizes for a merge. Return the lowest total cost to leave one bundle, or `0` if there is already one."
 }

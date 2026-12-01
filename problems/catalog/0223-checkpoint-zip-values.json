@@ -175,6 +175,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0",
       "output": "[10, 50, 20, 40, 30]",
       "explanation": "The reachable order is 10, 20, 30, 40, 50. Alternating from the front and back produces 10, 50, 20, 40, 30."
+    },
+    {
+      "input": "values=[99, 1, 2, 3, 4], next_indices=[-1, 2, 3, 4, -1], head=1",
+      "output": "[1, 4, 2, 3]",
+      "explanation": "The head points to value 1, so the unrelated 99 is ignored. Alternating ends gives 1, 4, 2, 3."
     }
   ],
   "pattern_tags": [
@@ -196,5 +201,5 @@
       "description": "Linear but incorrect whenever head skips index zero or the arrays contain unreachable nodes."
     }
   ],
-  "description_md": "Node `i` holds `values[i]` and links to index `next_indices[i]`. The first node has index `head`. A next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain. Use each node once, even if values repeat. If `head` is `-1`, return `[]`."
+  "description_md": "Look up each node by index. At node `i`, read `values[i]` and follow `next_indices[i]`. The first node has index `head`.\n\nA next index of `-1` ends the chain. The chain reachable from `head` has no cycle.\n\nReturn the values of reachable nodes in alternating order from the two ends. Take the first remaining node, then the last remaining node, until none remain.\n\nUse each node once, even if values repeat. If `head` is `-1`, return `[]`."
 }

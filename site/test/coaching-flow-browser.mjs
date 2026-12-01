@@ -27,8 +27,8 @@ try {
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).waitFor();
   await page.getByLabel("Solution code").fill(incorrect);
-  await page.getByRole("button", { name: "Run example", exact: true }).click();
-  await page.getByText("Example failed", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await page.getByText("0 of 3 examples passed", { exact: true }).waitFor();
   const before = await record(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   const question = "Which adjacent pair did your loop inspect last?";
@@ -53,7 +53,7 @@ try {
   await page.getByLabel("Solution code").fill(correct);
   await page.getByText("Run the current draft to discuss its result.").waitFor();
   await page.getByRole("button", { name: "Run current draft" }).click();
-  await page.getByText("Example passed", { exact: true }).waitFor();
+  await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Practice coach" }).click();
   assert.equal(await page.getByRole("button", { name: "Save prediction" }).count(), 0);
 
@@ -93,7 +93,7 @@ try {
   assert.equal((await record(page)).hints, 1);
 
   await page.getByLabel("Solution code").fill('function peak_signal_window() { throw new Error("cannot read input"); }');
-  await page.getByRole("button", { name: "Run example", exact: true }).click();
+  await page.getByRole("button", { name: "Run examples", exact: true }).click();
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();
   assert.deepEqual(external, []);

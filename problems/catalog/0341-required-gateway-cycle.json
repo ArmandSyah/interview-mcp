@@ -257,6 +257,11 @@
       "input": "node_count=5, edges=[[0,1],[1,2],[2,3],[3,0],[0,4]], gateway=0",
       "output": "4",
       "explanation": "The shortest qualifying cycle is 0-1-2-3-0. Vertex 4 does not create another route back to the gateway."
+    },
+    {
+      "input": "node_count=4, edges=[[0, 1], [1, 2], [2, 3]], gateway=1",
+      "output": "-1",
+      "explanation": "The links form a chain. No route can return to gateway 1 as a cycle."
     }
   ],
   "pattern_tags": [
@@ -278,5 +283,5 @@
       "description": "Runs repeated shortest-path searches instead of sharing exploration across all neighbor sources."
     }
   ],
-  "description_md": "The `node_count` vertices have IDs from 0 through `node_count - 1`. Each pair in `edges` joins two vertices in both directions. Start at `gateway` and return to it along a cycle of at least three edges. Every vertex before the return must be distinct. Return the fewest edges in such a cycle, or `-1` if none includes `gateway`."
+  "description_md": "Look for a cycle among the vertices numbered from 0 through `node_count - 1`. Each pair in `edges` joins two vertices in both directions.\n\nStart at `gateway` and return to it along a cycle of at least three edges. Every vertex before the return must be distinct.\n\nReturn the fewest edges in such a cycle, or `-1` if none includes `gateway`."
 }

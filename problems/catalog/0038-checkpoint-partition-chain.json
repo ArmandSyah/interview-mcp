@@ -178,6 +178,11 @@
       "input": "values=[3,5,2,4,1], next_indices=[1,2,3,4,-1], head=0, pivot=4",
       "output": "[3, 2, 1, 5, 4]",
       "explanation": "The values below 4 keep their chain order, followed by the values at least 4 in their original order."
+    },
+    {
+      "input": "values=[10, 4, 2, 6], next_indices=[-1, 2, 3, 0], head=1, pivot=5",
+      "output": "[4, 2, 6, 10]",
+      "explanation": "Start at node 1 and follow the links. The values already appear as 4, 2, 6, 10, with the two smaller values first."
     }
   ],
   "pattern_tags": [
@@ -204,5 +209,5 @@
       "description": "Linear but reverses one or both partitions unless handled carefully."
     }
   ],
-  "description_md": "Each node at index `i` has value `values[i]` and next index `next_indices[i]`. Start at `head` and follow the next indices until -1. Return a single list of the values you visit. First include the values below `pivot`. Then include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`."
+  "description_md": "Read the value of node `i` from `values[i]`. Use `next_indices[i]` to find the next node. Start at `head` and follow the next indices until -1.\n\nReturn a single list of the values you visit. First include the values below `pivot`.\n\nThen include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`."
 }

@@ -141,6 +141,11 @@
       "input": "level_order=[1, 2, 3, 4, 5, None, 6]",
       "output": "[3, 2, 1]",
       "explanation": "Nodes 4, 5, and 6 are removed first. Then nodes 2 and 3 become leaves. The root is removed last."
+    },
+    {
+      "input": "level_order=[1, null, 2, null, 3]",
+      "output": "[1, 1, 1]",
+      "explanation": "The tree is a chain. Each round removes its current last node, so three rounds each remove one leaf."
     }
   ],
   "pattern_tags": [
@@ -161,5 +166,5 @@
       "description": "It repeatedly searches for leaves instead of deriving each node's wave once."
     }
   ],
-  "description_md": "The list `level_order` describes a service tree. Its first entry gives the root. For each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry represents an absent child and consumes no further entries.\n\nIn each wave, remove every node that has no children at the start of that wave. Return the number of nodes removed in each wave, starting with the first wave. Node values do not affect removal. If the list is empty or begins with `None`, return `[]`."
+  "description_md": "`level_order` describes a service tree. Its first entry gives the root.\n\nFor each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry represents an absent child and consumes no further entries.\n\nIn each wave, remove every node that has no children at the start of that wave.\n\nReturn the number of nodes removed in each wave, starting with the first wave. Node values do not affect removal. If the list is empty or begins with `None`, return `[]`."
 }

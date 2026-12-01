@@ -265,6 +265,11 @@
       "input": "node_count=3, transfers=[[0, 1], [0, 2], [1, 0], [2, 1]]",
       "output": "[0, 1, 0, 2, 1]",
       "explanation": "Both complete trails begin at 0, and taking hub 1 at the first differing position gives the smaller sequence."
+    },
+    {
+      "input": "node_count=2, transfers=[[0, 1], [0, 1], [1, 0]]",
+      "output": "[0, 1, 0, 1]",
+      "explanation": "There are two separate trips from 0 to 1. The return trip from 1 to 0 lets the route use both."
     }
   ],
   "pattern_tags": [
@@ -292,5 +297,5 @@
       "description": "Always takes the smallest destination and commits it immediately, which can stop before all edges are used."
     }
   ],
-  "description_md": "Hubs have IDs from `0` through `node_count - 1`. Each pair `[a, b]` in `transfers` represents one trip from hub `a` to hub `b`. Start at hub `0` and use each listed trip exactly once. Repeated trips and trips back to the same hub each count separately.\n\nReturn the smallest possible sequence of visited hub IDs in lexicographic order. Compare two sequences at their first differing ID, where the smaller ID wins. A valid sequence always exists and includes the initial hub."
+  "description_md": "Hubs have IDs from `0` through `node_count - 1`. Each pair `[a, b]` in `transfers` represents one trip from hub `a` to hub `b`.\n\nStart at hub `0` and use each listed trip exactly once. Repeated trips and trips back to the same hub each count separately.\n\nReturn the smallest sequence of visited hub IDs in lexicographic order. Compare two sequences at their first differing ID, where the smaller ID wins. A valid sequence always exists and includes the initial hub."
 }

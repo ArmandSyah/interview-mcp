@@ -10,7 +10,7 @@
     "subtree-summary",
     "integer-comparison"
   ],
-  "description": "The list `level_order` stores a binary tree with root position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`. Missing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`. Return the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`.",
+  "description": "Read the node loads from `level_order`, starting with the root at position `0`. Node `i` has child positions `2*i + 1` and `2*i + 2`.\n\nMissing positions and entries equal to `None` have no node. Ignore all entries below a missing parent.\n\nFor each reachable node, average the loads of that node and all its descendants. Compare the exact average with `minimum_average`.\n\nReturn the number of nodes whose average meets or exceeds the threshold. An empty tree gives `0`.",
   "constraints": [
     "0 <= len(level_order) <= 100000",
     "Each entry is None or an integer between -1000000 and 1000000.",
@@ -22,6 +22,11 @@
       "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
       "output": "3",
       "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+    },
+    {
+      "input": "level_order=[4, 4, 4], minimum_average=4",
+      "output": "3",
+      "explanation": "Both leaves and the whole tree have average exactly 4. Equality meets the threshold in all three subtrees."
     }
   ],
   "entrypoint": "count_average_load_subtrees",
@@ -61,28 +66,39 @@
         5
       ],
       "expected": 3
+    },
+    {
+      "input": [
+        [
+          4,
+          4,
+          4
+        ],
+        4
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_average_load_subtrees(std::vector<std::optional<long long>>{5, 3, 8, 2, 4, std::nullopt, 10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_average_load_subtrees(std::vector<std::optional<long long>>{5, 3, 8, 2, 4, std::nullopt, 10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_average_load_subtrees(std::vector<std::optional<long long>>{4, 4, 4}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_average_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 10; return &v }()}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_average_load_subtrees([]*int{func() *int { v := 5; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 2; return &v }(), func() *int { v := 4; return &v }(), nil, func() *int { v := 10; return &v }()}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_average_load_subtrees([]*int{func() *int { v := 4; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 4; return &v }()}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_average_load_subtrees(new Long[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_average_load_subtrees(new Long[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_average_load_subtrees(new Long[]{4L, 4L, 4L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_average_load_subtrees(new long?[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_average_load_subtrees(new long?[]{5L, 3L, 8L, 2L, 4L, null, 10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_average_load_subtrees(new long?[]{4L, 4L, 4L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_average_load_subtrees(vec![Some(5), Some(3), Some(8), Some(2), Some(4), None, Some(10)], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_average_load_subtrees(vec![Some(5), Some(3), Some(8), Some(2), Some(4), None, Some(10)], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_average_load_subtrees(vec![Some(4), Some(4), Some(4)], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

@@ -10,7 +10,7 @@
     "unique-contribution",
     "event-sweep"
   ],
-  "description": "Each pair `[start, end]` in `windows` protects the time from `start` up to, but excluding, `end`. Cancel exactly one list entry. The remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage.",
+  "description": "A window protects time beginning at `start` and ending just before `end`. It appears in `windows` as `[start, end]`. Cancel exactly one list entry.\n\nThe remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage.",
   "constraints": [
     "1 <= len(windows) <= 200000",
     "Each window is `[start, end]` with integer endpoints satisfying 0 <= start < end <= 1000000000.",
@@ -23,6 +23,11 @@
       "input": "windows=[[1, 5], [3, 7]]",
       "output": "[4, 0]",
       "explanation": "Either cancellation leaves four protected units, so index 0 wins the tie."
+    },
+    {
+      "input": "windows=[[2, 6], [2, 6]]",
+      "output": "[4, 0]",
+      "explanation": "Either cancellation leaves an identical window of length 4. Choose the smaller original index, 0."
     }
   ],
   "entrypoint": "best_coverage_after_cancellation",
@@ -61,28 +66,46 @@
         4,
         0
       ]
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        4,
+        0
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_coverage_after_cancellation(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{3, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = best_coverage_after_cancellation(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{3, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = best_coverage_after_cancellation(std::vector<std::vector<long long>>{std::vector<long long>{2, 6}, std::vector<long long>{2, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := best_coverage_after_cancellation([][]int{[]int{1, 5}, []int{3, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := best_coverage_after_cancellation([][]int{[]int{1, 5}, []int{3, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := best_coverage_after_cancellation([][]int{[]int{2, 6}, []int{2, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.best_coverage_after_cancellation(new long[][]{new long[]{2L, 6L}, new long[]{2L, 6L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.best_coverage_after_cancellation(new long[][]{new long[]{1L, 5L}, new long[]{3L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.best_coverage_after_cancellation(new long[][]{new long[]{2L, 6L}, new long[]{2L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = best_coverage_after_cancellation(vec![vec![1, 5], vec![3, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = best_coverage_after_cancellation(vec![vec![1, 5], vec![3, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = best_coverage_after_cancellation(vec![vec![2, 6], vec![2, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

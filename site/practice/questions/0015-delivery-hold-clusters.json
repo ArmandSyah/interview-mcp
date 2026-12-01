@@ -13,7 +13,7 @@
     "interval-merge",
     "gap-threshold"
   ],
-  "description": "Each pair `[start_day, end_day]` in `holds` gives the first and last day of a delivery hold. Merge holds that overlap. Also merge two holds if the later start day minus the earlier end day is at most `grace_days`. A hold can connect two other holds into one group.\n\nReturn one pair per group, from its earliest start day to its latest end day. Order the pairs by start day. Return `[]` if there are no holds.",
+  "description": "A delivery hold covers every day from `start_day` through `end_day` in its entry in `holds`. Merge holds whose days overlap.\n\nTwo separate holds also merge if the later start day minus the earlier end day is at most `grace_days`. A third hold can connect two holds that would otherwise stay separate.\n\nReturn one pair per group, ordered by start day. Each pair contains the group's earliest start day and latest end day. If there are no holds, return `[]`.",
   "constraints": [
     "0 <= len(holds) <= 100000",
     "Each hold is [start_day, end_day] with start_day <= end_day.",
@@ -35,6 +35,11 @@
       "input": "holds=[], grace_days=3",
       "output": "[]",
       "explanation": "With no holds, there are no clusters to return."
+    },
+    {
+      "input": "holds=[[1, 4], [4, 8]], grace_days=0",
+      "output": "[[1, 8]]",
+      "explanation": "Both holds include day 4. They form one hold even when the grace period is zero."
     }
   ],
   "entrypoint": "merge_delivery_holds",
@@ -128,28 +133,49 @@
         3
       ],
       "expected": []
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        0
+      ],
+      "expected": [
+        [
+          1,
+          8
+        ]
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{9, 9}, std::vector<long long>{1, 8}, std::vector<long long>{3, 4}, std::vector<long long>{11, 11}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{5, 6}, std::vector<long long>{11, 12}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{9, 9}, std::vector<long long>{1, 8}, std::vector<long long>{3, 4}, std::vector<long long>{11, 11}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = merge_delivery_holds(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{4, 8}}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{9, 9}, []int{1, 8}, []int{3, 4}, []int{11, 11}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 3}, []int{5, 6}, []int{11, 12}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{9, 9}, []int{1, 8}, []int{3, 4}, []int{11, 11}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := merge_delivery_holds([][]int{[]int{1, 4}, []int{4, 8}}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{}, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.merge_delivery_holds(new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}, 0L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 3L}, new long[]{5L, 6L}, new long[]{11L, 12L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{9L, 9L}, new long[]{1L, 8L}, new long[]{3L, 4L}, new long[]{11L, 11L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.merge_delivery_holds(new long[][]{new long[]{1L, 4L}, new long[]{4L, 8L}}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![9, 9], vec![1, 8], vec![3, 4], vec![11, 11]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = merge_delivery_holds(vec![vec![1, 3], vec![5, 6], vec![11, 12]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![9, 9], vec![1, 8], vec![3, 4], vec![11, 11]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = merge_delivery_holds(vec![vec![1, 4], vec![4, 8]], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

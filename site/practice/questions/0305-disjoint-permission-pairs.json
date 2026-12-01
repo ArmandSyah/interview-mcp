@@ -10,7 +10,7 @@
     "complement-mask",
     "unordered-pairs"
   ],
-  "description": "Each entry in `masks` describes one profile using `bit_width` permission bits. A set bit grants that permission. Return the number of index pairs `i < j` whose masks share no set bit. Equal masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`.",
+  "description": "Read a permission profile as an integer mask in `masks`. Each mask uses `bit_width` bits. A set bit grants that permission.\n\nReturn the number of index pairs `i < j` whose masks share no set bit.\n\nEqual masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`.",
   "constraints": [
     "0 <= len(masks) <= 200000",
     "1 <= bit_width <= 20",
@@ -22,6 +22,11 @@
       "input": "masks=[5,2,8,7], bit_width=4",
       "output": "4",
       "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+    },
+    {
+      "input": "masks=[0, 0, 0], bit_width=2",
+      "output": "3",
+      "explanation": "A mask of zero shares no set bits with any other zero. Three positions give three distinct pairs."
     }
   ],
   "entrypoint": "count_disjoint_pairs",
@@ -58,28 +63,39 @@
         4
       ],
       "expected": 4
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        2
+      ],
+      "expected": 3
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_disjoint_pairs(std::vector<long long>{5, 2, 8, 7}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_disjoint_pairs(std::vector<long long>{5, 2, 8, 7}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_disjoint_pairs(std::vector<long long>{0, 0, 0}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := count_disjoint_pairs([]int{5, 2, 8, 7}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := count_disjoint_pairs([]int{5, 2, 8, 7}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_disjoint_pairs([]int{0, 0, 0}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_disjoint_pairs(new long[]{0L, 0L, 0L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_disjoint_pairs(new long[]{5L, 2L, 8L, 7L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_disjoint_pairs(new long[]{0L, 0L, 0L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = count_disjoint_pairs(vec![5, 2, 8, 7], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = count_disjoint_pairs(vec![5, 2, 8, 7], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_disjoint_pairs(vec![0, 0, 0], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [

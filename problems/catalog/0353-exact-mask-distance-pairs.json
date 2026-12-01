@@ -148,6 +148,11 @@
       "input": "masks=[4, 4, 5, 7], width=3, distance=0",
       "output": "1",
       "explanation": "Only the two occurrences of mask 4 form an equal-mask index pair."
+    },
+    {
+      "input": "masks=[0, 7, 0, 7], width=3, distance=3",
+      "output": "4",
+      "explanation": "A 0 differs from a 7 in three bits. Each of the two zeros pairs with each of the two sevens."
     }
   ],
   "pattern_tags": [
@@ -175,5 +180,5 @@
       "description": "Enumerate the entire width-bit universe for every input mask, ignoring that only one Hamming layer is relevant."
     }
   ],
-  "description_md": "Each integer in `masks` stores `width` bits. Count pairs of entries that differ in exactly `distance` bit positions. Return the number of index pairs `(i, j)` with `i < j` that meet this condition. Equal values at different indices form a pair when `distance` is zero. Fewer than two entries give zero pairs."
+  "description_md": "Compare the integers in `masks` as bit patterns of width `width`. Count pairs of entries that differ in exactly `distance` bit positions.\n\nReturn the number of index pairs `(i, j)` with `i < j` that meet this condition. Equal values at different indices form a pair when `distance` is zero. Fewer than two entries give zero pairs."
 }

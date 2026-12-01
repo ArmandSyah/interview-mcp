@@ -200,6 +200,11 @@
       "input": "node_count=5, links=[[0,1],[2,1],[2,3],[4,3]], start=0",
       "output": "[0, 0, 1, 1, 2]",
       "explanation": "To reach service 2, follow the link from 2 to 1 in reverse. To reach service 4, also follow the link from 4 to 3 in reverse."
+    },
+    {
+      "input": "node_count=3, links=[[1, 0], [2, 1]], start=0",
+      "output": "[0, 1, 2]",
+      "explanation": "From 0, reaching 1 requires reversing one link. Reaching 2 also requires reversing the second link."
     }
   ],
   "pattern_tags": [
@@ -227,5 +232,5 @@
       "description": "Correct but heavier than necessary because edge weights are only zero or one."
     }
   ],
-  "description_md": "Services have IDs from `0` through `node_count - 1`. Each entry `[u, v]` in `links` allows a step from `u` to `v` at no cost. A step in the reverse direction costs one reversal.\n\nReturn one count per service, in ID order. For each destination, count the fewest reversals on any route from `start`. Compute each route independently. Use `0` for `start` and `-1` for an unreachable service."
+  "description_md": "The network contains `node_count` services. Their IDs range from `0` through `node_count - 1`. Each entry `[u, v]` in `links` allows a step from `u` to `v` at no cost. A step in the reverse direction costs one reversal.\n\nReturn one count per service, in ID order.\n\nFor each destination, count the fewest reversals on any route from `start`. Compute each route independently. Use `0` for `start` and `-1` for an unreachable service."
 }

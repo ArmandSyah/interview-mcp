@@ -7,8 +7,10 @@ import { loadSession } from "../practice/state.mjs";
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
 const sample = problem.cases[0];
 const row = { input: sample.input, expected: sample.expected, actual: 3, passed: false };
+const otherRows = problem.cases.slice(1).map(({input, expected}) => ({ input, expected, actual: expected, passed: true }));
+const report = [row, ...otherRows];
 const run = { id: "run-one", revision: "revision-one", attemptId: "attempt-one", questionId: problem.id, language: "javascript" };
-const draft = { attemptId: run.attemptId, revision: run.revision, run, report: [row], hints: 0, stale: false };
+const draft = { attemptId: run.attemptId, revision: run.revision, run, report, hints: 0, stale: false };
 const decide = session => coachingStep(problem, "javascript", session);
 
 test("expected 7, returned 3: ask for one prediction, then compare it with the input", () => {
@@ -32,19 +34,19 @@ test("offer a new run for missing, unbound, stale, or changed public results", (
     { ...draft, run: { ...run, questionId: "other-question" } },
     { ...draft, run: { ...run, language: "python" } },
     { ...draft, run: { ...run, attemptId: "other-attempt" } },
-    { ...draft, report: [] }, { ...draft, report: [{ ...row, expected: 8 }] },
-    { ...draft, report: [{ ...row, input: [[4, 3], 2] }] },
+    { ...draft, report: [] }, { ...draft, report: [{ ...row, expected: 8 }, ...otherRows] },
+    { ...draft, report: [{ ...row, input: [[4, 3], 2] }, ...otherRows] },
   ]) assert.deepEqual(decide(session), { kind: "run", reason: "stale" });
 });
 
 test("execution errors ask about an operation and passing examples use the authored follow-up", () => {
-  assert.equal(decide({ ...draft, report: [{ ...row, error: "TypeError" }] }).promptId, "first-failing-operation");
-  assert.deepEqual(decide({ ...draft, report: [{ ...row, actual: 7, passed: true }] }),
+  assert.equal(decide({ ...draft, report: [{ ...row, error: "TypeError" }, ...otherRows] }).promptId, "first-failing-operation");
+  assert.deepEqual(decide({ ...draft, report: [{ ...row, actual: 7, passed: true }, ...otherRows] }),
     { kind: "passed", question: problem.followups[0] });
 });
 
 test("opening an earlier draft preserves its code, chat, hints, and public result", () => {
-  const legacy = { code: "saved draft", hints: 1, question: "unfinished", chat: [{ role: "user", content: "Why?" }], report: [row] };
+  const legacy = { code: "saved draft", hints: 1, question: "unfinished", chat: [{ role: "user", content: "Why?" }], report };
   globalThis.localStorage = { getItem: () => JSON.stringify(legacy) };
   try {
     const loaded = loadSession(problem, "javascript");

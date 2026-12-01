@@ -176,6 +176,11 @@
       "input": "job_count=3, prerequisites=[[0,2],[1,2],[0,2]]",
       "output": "true",
       "explanation": "Jobs 0 and 1 must both finish before job 2 starts. Job 0 only needs to finish once."
+    },
+    {
+      "input": "job_count=2, prerequisites=[[0, 1], [1, 0]]",
+      "output": "false",
+      "explanation": "Job 0 must wait for job 1, and job 1 must wait for job 0. Neither can start."
     }
   ],
   "pattern_tags": [
@@ -194,5 +199,5 @@
       "description": "Repeatedly searches all prerequisites for ready jobs instead of updating indegrees."
     }
   ],
-  "description_md": "A release has `job_count` jobs numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` requires job `before` to finish before job `after` starts. Return `True` if you can finish every job, including when there are no jobs. If a cycle prevents completion, return `False`. Repeating a prerequisite pair adds no further requirement."
+  "description_md": "There are `job_count` jobs, numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` means that the first job must finish before the second job starts. Repeated pairs describe the same requirement.\n\nReturn `True` if every job can finish. This includes a release with no jobs. Return `False` if the jobs depend on each other in a cycle."
 }

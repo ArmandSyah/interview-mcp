@@ -121,6 +121,11 @@
       "input": "board=[\"..\", \"..\"], k=2",
       "output": "2",
       "explanation": "Choose the top-left and bottom-right cells, or choose the top-right and bottom-left cells."
+    },
+    {
+      "input": "board=[\".\"], k=0",
+      "output": "1",
+      "explanation": "Placing zero markers means leaving the board empty. There is exactly one way to do that."
     }
   ],
   "pattern_tags": [
@@ -142,5 +147,5 @@
       "description": "Generates many impossible placements that violate row or column uniqueness."
     }
   ],
-  "description_md": "The strings in `board` give the rows of a rectangular board. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Place exactly `k` markers in available cells with at most one marker per row and per column. Return the number of distinct sets of occupied cells. With zero markers, there is exactly one placement. If no placement is possible, return `0`."
+  "description_md": "Read `board` one row at a time. Each string is one row of the rectangular board. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Place exactly `k` markers in available cells with at most one marker per row and per column.\n\nReturn the number of distinct sets of occupied cells. With zero markers, there is exactly one placement. If no placement is possible, return `0`."
 }

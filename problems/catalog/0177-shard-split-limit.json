@@ -101,6 +101,11 @@
       "input": "workloads=[7, 17], extra_splits=4",
       "output": "5",
       "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+    },
+    {
+      "input": "workloads=[10, 10, 10], extra_splits=3",
+      "output": "5",
+      "explanation": "Split each chunk of 10 into two chunks of 5. Three splits give six equal chunks."
     }
   ],
   "pattern_tags": [
@@ -127,5 +132,5 @@
       "description": "Try every possible limit from one upward. That ignores the monotonic structure."
     }
   ],
-  "description_md": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again. Return the smallest possible size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload."
+  "description_md": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again.\n\nReturn the smallest size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload."
 }

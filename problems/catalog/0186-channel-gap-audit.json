@@ -141,6 +141,11 @@
       "input": "event_codes=[7, 1, 7, 2, 1, 7], min_gap=3",
       "output": "2",
       "explanation": "Code 7 fails because indices 0 and 2 are only two positions apart. Code 1 has a gap of three. Code 2 occurs once."
+    },
+    {
+      "input": "event_codes=[1, 2, 3, 1, 2, 3], min_gap=3",
+      "output": "3",
+      "explanation": "Each code repeats exactly three positions later. All three codes meet the required gap of three."
     }
   ],
   "pattern_tags": [
@@ -162,5 +167,5 @@
       "description": "Checks many non-consecutive pairs that cannot change the compliance decision."
     }
   ],
-  "description_md": "Each entry in `event_codes` gives a code in stream order. For each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies. Return the number of distinct qualifying codes, or 0 for an empty stream."
+  "description_md": "Read the codes in `event_codes` in the order they arrived.\n\nFor each distinct code, check the index difference between every two consecutive occurrences of that code. The code qualifies if every difference is at least `min_gap`. A code that occurs once also qualifies.\n\nReturn the number of distinct qualifying codes, or 0 for an empty stream."
 }

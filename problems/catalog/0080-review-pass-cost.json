@@ -219,6 +219,11 @@
       "input": "days=[2, 3, 8, 10, 12], passes=[[1, 4], [3, 7], [6, 9]]",
       "output": "16",
       "explanation": "Buy a three-day pass on day 2 and a six-day pass on day 8. They cover all five days for a total of 16."
+    },
+    {
+      "input": "days=[10], passes=[[1, 5], [10, 20]]",
+      "output": "5",
+      "explanation": "Only day 10 needs coverage. The one-day pass costs 5 and covers that day."
     }
   ],
   "pattern_tags": [
@@ -244,5 +249,5 @@
       "description": "Can miss a more expensive pass that covers a dense cluster more cheaply overall."
     }
   ],
-  "description_md": "The sorted list `days` contains the days that require review access. Each entry `[duration, cost]` in `passes` gives one purchase option. A pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`."
+  "description_md": "The sorted list `days` contains the days that require review access. Each `[duration, cost]` in `passes` represents one purchase option.\n\nA pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`."
 }

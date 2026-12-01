@@ -198,6 +198,11 @@
       "input": "values=[2,4,5], caps=[8,4,9], rank=2, budget=3",
       "output": "5",
       "explanation": "Raise 2 to 5 for a cost of 3. The sorted values are [4, 5, 5]. To reach rank value 6, both 2 and 5 must reach 6, which costs 5."
+    },
+    {
+      "input": "values=[1], caps=[10], rank=1, budget=9",
+      "output": "10",
+      "explanation": "All nine increments can go to the single entry. They raise it from 1 to its cap of 10."
     }
   ],
   "pattern_tags": [
@@ -219,5 +224,5 @@
       "description": "Explores individual final arrays instead of testing a monotone threshold."
     }
   ],
-  "description_md": "For each index `i`, you may raise `values[i]` to any integer up to `caps[i]`. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1. Return the largest achievable value at position `rank`. You may leave part or all of the budget unused."
+  "description_md": "You may increase the entry at index `i` to any integer from `values[i]` through `caps[i]`, inclusive. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1.\n\nReturn the largest achievable value at position `rank`. You may leave part or all of the budget unused."
 }

@@ -130,6 +130,11 @@
       "input": "labels=[\"a\", \"b\", \"a\", \"a\", \"c\", \"a\"], k=1",
       "output": "4",
       "explanation": "The window [\"a\", \"b\", \"a\", \"a\"] can be made all \"a\" with one relabel."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"c\"], k=0",
+      "output": "1",
+      "explanation": "With no changes, two different letters cannot share a uniform run. Each single letter gives length one."
     }
   ],
   "pattern_tags": [
@@ -151,5 +156,5 @@
       "description": "Recomputes frequencies for many overlapping windows instead of maintaining a sliding count."
     }
   ],
-  "description_md": "The list `labels` gives event labels in log order. Choose consecutive entries and change at most `k` of their labels so all chosen entries have the same label. Return the largest number of entries you can choose. If `labels` is empty, return 0."
+  "description_md": "`labels` lists event labels in log order. Choose consecutive entries and change at most `k` of their labels so all chosen entries have the same label.\n\nReturn the largest number of entries you can choose. If `labels` is empty, return 0."
 }

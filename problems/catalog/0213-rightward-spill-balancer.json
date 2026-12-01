@@ -117,6 +117,11 @@
       "input": "loads=[4, 4, 0], capacity=3",
       "output": "3",
       "explanation": "Move 1 unit from bucket 0 to 1, then 2 units from bucket 1 to 2."
+    },
+    {
+      "input": "loads=[10], capacity=5",
+      "output": "-1",
+      "explanation": "The only bucket exceeds capacity by 5. There is no bucket to its right that can take the excess."
     }
   ],
   "pattern_tags": [
@@ -138,5 +143,5 @@
       "description": "Moves one unit at a time even though aggregate overflow determines the same result."
     }
   ],
-  "description_md": "The list `loads` gives the number of units in each bucket, from left to right. Each bucket can hold at most `capacity` units in the final arrangement. One operation moves one unit to the next bucket on the right.\n\nReturn the fewest operations needed to meet the capacity limit in every bucket. Units cannot move beyond the final bucket. If no arrangement meets the limit, return `-1`. If every bucket already meets the limit, return `0`."
+  "description_md": "`loads` lists the number of units in each bucket, from left to right. Each bucket can hold at most `capacity` units in the final arrangement. One operation moves one unit to the next bucket on the right.\n\nReturn the fewest operations needed to meet the capacity limit in every bucket. Units cannot move beyond the final bucket.\n\nIf no arrangement meets the limit, return `-1`. If every bucket already meets the limit, return `0`."
 }
