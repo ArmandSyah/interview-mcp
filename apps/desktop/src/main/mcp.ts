@@ -47,6 +47,9 @@ export class McpConnection {
   accountIdentity: { userId: string; issuer: string } | null = null;
   private localExecution = false;
   private pistonUrl = '';
+  get hasBundledPython(): boolean {
+    return !!this.backend;
+  }
   get usesLocalExecution(): boolean {
     return this.localExecution;
   }

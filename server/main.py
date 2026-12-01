@@ -1,6 +1,7 @@
 # server/main.py
 import argparse
 import os
+import sys
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -47,6 +48,7 @@ from server.practice.schemas import (
     PracticeSourceRead,
     SelfRating,
 )
+from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
 from server.sandbox.languages import (
     EXTENSIONS,
@@ -564,7 +566,7 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         if attempt.language != "python"
         else None
     )
-    client = _get_piston_client()
+    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
 
     case_results: list[TestCaseResult] = []
     for index, test_case in enumerate(test_cases):
@@ -579,12 +581,16 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
                 test_input=test_input,
             )
         )
-        execution = client.execute(
-            language=attempt.language,
-            version=PYTHON_VERSION
-            if attempt.language == "python"
-            else PISTON_VERSIONS[attempt.language],
-            code=wrapper,
+        execution = (
+            bundled_python.execute(wrapper)
+            if bundled
+            else _get_piston_client().execute(
+                language=attempt.language,
+                version=PYTHON_VERSION
+                if attempt.language == "python"
+                else PISTON_VERSIONS[attempt.language],
+                code=wrapper,
+            )
         )
 
         if execution.transport_error:

@@ -288,6 +288,10 @@ export function SettingsDialog({
           <legend tabIndex={-1} ref={runnerHeading}>
             Code runner
           </legend>
+          <p>
+            The desktop download includes offline Python tests for local practice. Other languages
+            use Piston.
+          </p>
           <label>
             Local Piston URL
             <input
