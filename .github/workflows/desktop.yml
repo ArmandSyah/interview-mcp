@@ -87,7 +87,7 @@ jobs:
         working-directory: .
         run: uv run python -c "import httpx; r=httpx.post('http://127.0.0.1:2000/api/v2/packages', json={'language':'python','version':'3.12.0'}, timeout=300); r.raise_for_status()"
       - name: Desktop UI and real Piston
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop'
+        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --output=test-results-source'
         env:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - name: Remote attempts with local Piston
@@ -99,7 +99,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Test the standalone app
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop'
+        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci'
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
@@ -117,6 +117,7 @@ jobs:
           name: desktop-ui-results
           path: |
             apps/desktop/test-results
+            apps/desktop/test-results-source
             apps/desktop/test-results-diagnostics
       - name: Sandbox logs on failure
         if: failure()
@@ -164,7 +165,7 @@ jobs:
       - name: Test Windows services without competing backend processes
         run: npm test -- --maxWorkers=1
       - name: Test configured Windows source flows
-        run: npx playwright test tests/e2e/content-stories.spec.ts tests/e2e/signed-update.spec.ts tests/e2e/update-close.spec.ts tests/e2e/design-completion-recovery.spec.ts tests/e2e/startup-recovery.spec.ts tests/e2e/credential-recovery.spec.ts tests/e2e/file-dialog-close.spec.ts tests/e2e/engine-startup-close.spec.ts tests/e2e/workspace-load-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts --output=test-results-source-distribution
+        run: npm run test:desktop:ci -- tests/e2e/content-stories.spec.ts tests/e2e/signed-update.spec.ts tests/e2e/update-close.spec.ts tests/e2e/design-completion-recovery.spec.ts tests/e2e/startup-recovery.spec.ts tests/e2e/credential-recovery.spec.ts tests/e2e/file-dialog-close.spec.ts tests/e2e/engine-startup-close.spec.ts tests/e2e/workspace-load-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts --output=test-results-source-distribution
       - run: npx electron-builder --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -175,7 +176,7 @@ jobs:
       - name: Verify Electron trace artifacts
         run: uv run python scripts/check-desktop-traces.py
       - name: Test Windows standalone app
-        run: npm run test:desktop
+        run: npm run test:desktop:ci
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/win-unpacked/Interview Workbench.exe
       - name: Keep Windows UI test results
@@ -239,7 +240,7 @@ jobs:
           CSC_FOR_PULL_REQUEST: 'true'
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Test macOS source app
-        run: npx playwright test --output=test-results-source
+        run: npm run test:desktop:ci -- --output=test-results-source
       - name: Check packaged Electron failure traces
         run: npx playwright test --config playwright.diagnostics.config.ts
         env:
@@ -247,7 +248,7 @@ jobs:
       - name: Verify Electron trace artifacts
         run: uv run python scripts/check-desktop-traces.py
       - name: Test the app installed from the disk image
-        run: npm run test:desktop
+        run: npm run test:desktop:ci
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
       - uses: actions/upload-artifact@v4

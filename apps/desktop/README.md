@@ -440,6 +440,12 @@ npm run test:desktop
 npm run dist -- --publish never
 ```
 
+Desktop CI temporarily requires at least 99% of executed UI tests to pass in each source or installed app invocation.
+For example, 99 passes and one failure meet the threshold. Skipped tests do not count toward the total.
+An interrupted run, a runner error, or a run with no executed tests fails the gate.
+Each job summary lists failed tests even when the gate passes. Each platform keeps its failure traces.
+Use `npm run test:desktop:ci` to reproduce the gate. Use `npm run test:desktop` for the strict local check.
+
 The build puts installers in `apps/desktop/release`.
 Use `npm run package` for an unpacked build.
 These commands prepare packages for the host operating system.

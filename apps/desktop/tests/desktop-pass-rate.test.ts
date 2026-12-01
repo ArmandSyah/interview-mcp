@@ -1,0 +1,53 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { expect, it } from 'vitest';
+
+const require = createRequire(import.meta.url);
+
+it.each([
+  { name: 'exactly 99%', passes: 99, failures: 1, skips: 3, exit: 0 },
+  { name: 'below 99%', passes: 98, failures: 2, skips: 0, exit: 1 },
+  { name: 'small suite with many skips', passes: 98, failures: 1, skips: 100, exit: 1 },
+  { name: 'all skipped', passes: 0, failures: 0, skips: 3, exit: 1 },
+  { name: 'runner teardown error at 99%', passes: 99, failures: 1, skips: 0, exit: 1 },
+])('uses the Playwright exit code for $name', ({ name, passes, failures, skips, exit }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'desktop-pass-rate-'));
+  try {
+    const summary = join(dir, 'summary.md');
+    const config = {
+      workers: 1,
+      reporter: [[resolve('scripts/desktop-pass-rate.ts')]],
+      ...(name.includes('teardown') && { globalTeardown: './teardown.cjs' }),
+    };
+    writeFileSync(join(dir, 'playwright.config.cjs'), 'module.exports = ' + JSON.stringify(config));
+    writeFileSync(
+      join(dir, 'teardown.cjs'),
+      "module.exports = () => { throw Error('teardown failed') }",
+    );
+    writeFileSync(
+      join(dir, 'gate.spec.cjs'),
+      `const { test } = require(${JSON.stringify(require.resolve('@playwright/test'))});
+       for (let i = 0; i < ${passes}; i++) test('success ' + i, () => {});
+       for (let i = 0; i < ${failures}; i++) test('failure ' + i, () => { throw Error('fixture failed'); });
+       for (let i = 0; i < ${skips}; i++) test.skip('skip ' + i, () => {});`,
+    );
+    const run = spawnSync(process.execPath, [require.resolve('@playwright/test/cli'), 'test'], {
+      cwd: dir,
+      env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+    expect(run.error).toBeUndefined();
+    expect(run.status, run.stdout + run.stderr).toBe(exit);
+    const report = readFileSync(summary, 'utf8');
+    expect(report).toContain(`${passes}/${passes + failures} passed`);
+    expect(report).toContain(`${skips} skipped`);
+    if (failures) expect(report).toContain('gate.spec.cjs › failure 0');
+    if (name.includes('teardown')) expect(report).toContain('runner error');
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});
