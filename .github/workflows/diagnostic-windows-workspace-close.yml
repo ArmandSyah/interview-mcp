@@ -1,0 +1,44 @@
+name: Verify Windows exit with a damaged practice file
+on:
+  push:
+    branches: [diagnostics/windows-workspace-close-7d3f]
+permissions:
+  contents: read
+jobs:
+  close:
+    strategy:
+      fail-fast: false
+      matrix:
+        observer: [inspector, native]
+    runs-on: windows-latest
+    timeout-minutes: 16
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run build
+      - if: matrix.observer == 'inspector'
+        run: |
+          node ../../.github/diagnostics/observe-workspace-close.cjs
+          npx playwright test tests/e2e/observed-workspace-close.spec.ts --repeat-each=12 --workers=1 --max-failures=3 --reporter=list
+      - if: matrix.observer == 'native'
+        run: |
+          npx playwright test tests/e2e/workspace-load-close.spec.ts --repeat-each=12 --workers=1 --reporter=list
+          npx playwright test tests/e2e/startup-recovery.spec.ts --grep "permits (window-close|close) and" --repeat-each=6 --workers=1 --reporter=list
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-damaged-workspace-${{ matrix.observer }}
+          path: apps/desktop/test-results
+          if-no-files-found: ignore
