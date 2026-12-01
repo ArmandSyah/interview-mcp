@@ -55,7 +55,12 @@ export async function runLocal(language, entrypoint, code, cases, signal, bigint
         throw new Error("Cannot load " + name + ". Reload and try again.");
       return [name, await response.arrayBuffer()];
     }),
-  );
+  ).catch((error) => {
+    bounded.throwIfAborted();
+    if (navigator.onLine || !(error instanceof TypeError)) throw error;
+    const name = language === "python" ? "Python" : "TypeScript";
+    throw new Error(name + " is unavailable offline. Reconnect and run the examples again.", { cause: error });
+  });
   bounded.throwIfAborted();
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");
