@@ -80,6 +80,15 @@ test('syntax colors follow the selected palette and keep the saved draft', async
     await page.getByLabel('Syntax colors').selectOption('orchid');
     await closeSettings();
     await checkColors();
+    await openSettings();
+    await page.getByLabel('Color theme').selectOption('hc-light');
+    await expect(page.getByLabel('Syntax colors')).toBeDisabled();
+    await closeSettings();
+    await checkColors();
+    await openSettings();
+    await page.getByLabel('Color theme').selectOption('dark');
+    await expect(page.getByLabel('Syntax colors')).toHaveValue('orchid');
+    await closeSettings();
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
