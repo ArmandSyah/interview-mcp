@@ -35,6 +35,8 @@ test('two Windows installers preserve the saved question and refresh its worked 
       architecture: 'x64',
       platform: 'windows',
     });
+    if (run === '46656781487')
+      expect(meta.sha256).toBe('2174cabf505b4041adfdcd43d756904c54d48fb67fdf709e4be6d3f4c8398d1b');
     expect(meta.installer).toBe(basename(meta.installer));
     const executable = join(root, run + '-setup.exe');
     await copyFile(join(directory, meta.installer), executable);
