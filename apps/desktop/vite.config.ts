@@ -98,7 +98,12 @@ export default defineConfig(({ command }) => ({
           : html,
     },
   ],
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    fs: { allow: ['.', '../../site/public/fonts/roboto-latin-wght-normal.woff2'] },
+  },
   optimizeDeps: {
     exclude: ['@excalidraw/excalidraw'],
     // Keep the canvas source available for the offline font transform. Optimize
