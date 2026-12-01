@@ -107,7 +107,8 @@ test('two Windows installers preserve the saved question and refresh its worked 
   try {
     const previous = await install(
       process.env.PREVIOUS_INSTALL!,
-      '3637aacd3967b553ec55f1006189fb055ff6d354',
+      // This PR merge and head 3637aac have the same complete Git tree.
+      '94e3501f2d111142ef5a4dd31682721c28c3e40a',
       '46656781487',
     );
     let window = await open();
@@ -176,7 +177,11 @@ test('two Windows installers preserve the saved question and refresh its worked 
     expect(reopened.examplesUpdated).toBeFalsy();
     expect(reopened.result?.tests_passed).toBe(6);
     const evidence = {
-      previous,
+      previous: {
+        ...previous,
+        pullRequestHead: '3637aacd3967b553ec55f1006189fb055ff6d354',
+        sourceTree: 'a6b5f817103f47b3664f530366fcc01f44a663d2',
+      },
       updated,
       question,
       attemptId: original.attemptId,
