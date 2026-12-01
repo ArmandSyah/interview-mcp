@@ -635,3 +635,15 @@ h1[tabindex="-1"]:focus {
   color: var(--muted);
   font-size: 0.9em;
 }
+
+#prediction-form textarea {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+  padding: 0.6rem;
+  resize: vertical;
+}
+.prediction-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
