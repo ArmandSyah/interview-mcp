@@ -45,3 +45,22 @@ it('stops a long case, bounds guest output, then runs a fresh case', () => {
   const next = run('print(42)');
   expect(JSON.parse(next.stdout)).toEqual(['42\n', '', 0]);
 });
+
+it.skipIf(process.platform !== 'linux')(
+  'grades with a five GiB process address-space limit',
+  () => {
+    const trial = spawnSync(
+      'prlimit',
+      ['--as=5368709120', '--core=0', '--', executable, '--run-python-case'],
+      {
+        env: { ...process.env, TOKIO_WORKER_THREADS: '32' },
+        input: 'print(42)',
+        encoding: 'utf8',
+        timeout: 15_000,
+      },
+    );
+    expect(trial.error).toBeUndefined();
+    expect(trial.status, trial.stderr).toBe(0);
+    expect(JSON.parse(trial.stdout)).toEqual(['42\n', '', 0]);
+  },
+);
