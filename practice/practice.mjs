@@ -66,11 +66,11 @@ function libraryView() {
       rows.length + (rows.length === 1 ? " question" : " questions");
     main.querySelector("#clear").hidden = !Object.values(filters).some(Boolean);
     main.querySelector("#matches").innerHTML = rows.length
-      ? `<table class="catalog"><thead><tr><th>Question</th><th>Difficulty</th><th>Practice status</th></tr></thead><tbody>${rows
+      ? `<table class="catalog" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Practice status</th></tr></thead><tbody role="rowgroup">${rows
           .map((p) => {
             const {status, language} = progress.get(p.id);
             const lang = last[0] === p.id && Object.hasOwn(languages, last[1]) ? last[1] : language;
-            return `<tr><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a><span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
+            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a><span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
           })
           .join("")}</tbody></table>`
       : '<p class="empty">No questions match these filters.</p>';
