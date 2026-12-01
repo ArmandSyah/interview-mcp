@@ -69,3 +69,7 @@ def main(root: Path) -> None:
     code = sys.stdin.buffer.read().decode("utf-8")
     result = run(root, code)
     sys.stdout.buffer.write(json.dumps(result).encode("ascii"))
+    sys.stdout.buffer.flush()
+    # Native WASI threads can still release Python output callbacks. End this one-case
+    # process before CPython finalizes those callbacks.
+    os._exit(0)
