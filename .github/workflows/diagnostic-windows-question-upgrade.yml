@@ -1,0 +1,57 @@
+name: Verify the saved Windows question across two installers
+
+on:
+  push:
+    branches: [diagnostics/windows-question-upgrade-3637-to-07fb]
+    paths:
+      - .github/workflows/diagnostic-windows-question-upgrade.yml
+      - apps/desktop/tests/installers/windows-question-upgrade.spec.ts
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46656781487
+          name: interview-workbench-windows-preview
+          path: ${{ runner.temp }}/previous-install
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46674924767
+          name: interview-workbench-windows-preview
+          path: ${{ runner.temp }}/updated-install
+      - name: Install the test dependencies
+        working-directory: apps/desktop
+        run: npm ci
+      - name: Upgrade a real Windows installation and rerun the saved solution
+        working-directory: apps/desktop
+        run: npx playwright test --config playwright.installer.config.ts windows-question-upgrade.spec.ts --reporter=list
+        env:
+          PREVIOUS_INSTALL: ${{ runner.temp }}/previous-install
+          UPDATED_INSTALL: ${{ runner.temp }}/updated-install
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-question-upgrade-evidence
+          path: |
+            apps/desktop/test-results-installer/**/*.json
+            apps/desktop/test-results-installer/**/*.png
+            apps/desktop/test-results-installer/**/error-context.md
+          if-no-files-found: warn
+          retention-days: 30
