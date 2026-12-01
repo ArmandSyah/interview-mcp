@@ -10,7 +10,7 @@ Practice a coding interview in your browser, or sketch a system design and expla
 
 **System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-The catalog in this repository contains 370 coding questions and five system design questions. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+The browser catalog contains 370 coding questions with 800 worked examples, plus five system design questions. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 
