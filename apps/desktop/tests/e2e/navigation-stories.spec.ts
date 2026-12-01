@@ -51,7 +51,7 @@ test('problem search includes titles, IDs, tags, and patterns and combines with 
     await page.getByRole('button', { name: 'all', exact: true }).click();
     await expect(page.locator('.problem-card')).toHaveCount(5);
     await search.fill('  Delivery Hold  ');
-    await expect(page.getByRole('button', { name: /Delivery Hold Clusters/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Merge Nearby Delivery Holds/ })).toBeVisible();
     await page.getByRole('button', { name: 'hard', exact: true }).click();
     await expect(page.locator('.section-heading .count')).toHaveText('0 of 5');
     await page.getByRole('button', { name: 'Clear filters' }).click();

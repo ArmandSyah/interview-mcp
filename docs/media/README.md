@@ -92,3 +92,26 @@ The recordings show step captions and a pointer. The screenshots show the app wi
 
 The capture script updates public assets only after all capture checks pass.
 Examine each image before you publish it.
+
+## Desktop recordings
+
+The desktop recordings use a temporary workspace. The coding demo uses a scripted coach. The system design demo runs offline. Both videos have playback controls. [Coding demo](agent-workflow.mp4) · [System design demo](offline-design.mp4)
+
+From `apps/desktop`, run `npm run build` and then `npm run demo -- --force` to replace these recordings. The recorder requires Node.js 24 and FFmpeg.
+
+## Watch a desktop test
+
+Set `INTERVIEW_DESKTOP_OBSERVE=1` to show the pointer and pause between Playwright actions.
+For example, run this navigation test from `apps/desktop` on Linux or macOS.
+
+```sh
+INTERVIEW_DESKTOP_OBSERVE=1 npm run test:desktop -- tests/e2e/navigation-stories.spec.ts
+```
+
+## Record the installed catalog
+
+Set `INTERVIEW_DESKTOP_EXECUTABLE` to the executable from the 370-question desktop package.
+Run `npm run demo:catalog` from `apps/desktop`.
+The walkthrough opens a fresh profile, searches by title, and opens the starter and statement.
+It compares the displayed session with the question file from the installed package.
+The MP4, GIF, and capture manifest are in `build/catalog-demo`.

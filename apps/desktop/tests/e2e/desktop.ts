@@ -1,5 +1,7 @@
 import { _electron as electron, test, type ElectronApplication } from '@playwright/test';
 import { resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { installDemoCursor } from '../../scripts/demo-input';
 import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { desktopEnvironment } from '../desktop-environment';
@@ -28,7 +30,12 @@ export async function launch(
   const trace = app.context().tracing;
   try {
     await app.evaluate(captureConnectionEvidence, undefined);
-    await (await app.firstWindow()).waitForLoadState('domcontentloaded');
+    const page = await app.firstWindow();
+    await page.waitForLoadState('domcontentloaded');
+    if (process.env.INTERVIEW_DESKTOP_OBSERVE === '1') {
+      await page.evaluate(installDemoCursor);
+      await page.addLocatorHandler(page.locator('body'), () => delay(700), { noWaitAfter: true });
+    }
     await trace.start({
       name: 'context',
       live: true,

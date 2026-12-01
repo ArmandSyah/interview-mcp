@@ -123,7 +123,7 @@ test('hide and restore the coach while practicing in the minimum window', async 
     const page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Delivery Hold Clusters/ }).click();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const editor = page.getByTestId('code-editor');
     await expect(editor).toBeVisible();
     const initial = await editor.boundingBox();

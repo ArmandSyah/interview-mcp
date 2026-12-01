@@ -1,4 +1,5 @@
-import { glide, demoClick, demoType, installDemoCursor } from './demo-input.ts';
+import { glide, demoClick, demoType } from './demo-input.ts';
+import { recordDemo } from './record-demo.mjs';
 import { _electron as electron, expect } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -12,7 +13,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 // The MCP engine, permission checks, autosave, and reviews are not mocked.
 const root = resolve('../..');
 const destination = resolve(root, 'docs/media');
-const framesPerSecond = 8;
 const force = process.argv.includes('--force');
 if (process.argv.some((argument, index) => index > 1 && argument !== '--force'))
   throw new Error('Usage: npm run demo [-- --force]');
@@ -23,6 +23,8 @@ if (encoder.error || encoder.status !== 0)
 const names = [
   'agent-workflow.gif',
   'offline-design.gif',
+  'agent-workflow.mp4',
+  'offline-design.mp4',
   'coding-workbench.png',
   'design-workbench.png',
   'practice-queue.png',
@@ -107,101 +109,16 @@ const fixture = createServer(async (request, response) => {
 await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve));
 const fixtureUrl = `http://127.0.0.1:${fixture.address().port}`;
 let app;
-let activeRecording;
 const recordings = [];
 
-async function record(page, name, actions) {
-  const directory = join(temporary, name);
-  await mkdir(directory);
-  let running = true;
-  let count = 0;
-  let failure;
-  const steps = [];
+function record(page, name, actions) {
   const note =
     name === 'agent-workflow'
       ? 'Scripted model. Real MCP tools.'
       : 'AI off. Real canvas and checkpoints.';
-  await page.evaluate((note) => {
-    const caption = document.createElement('div');
-    caption.dataset.demoCaption = '';
-    caption.style.cssText =
-      'position:fixed;bottom:42px;left:50%;transform:translateX(-50%);z-index:2147483647;max-width:700px;padding:13px 24px;border:1px solid #bea4ef;border-radius:10px;background:#121419f2;color:#f6f2ff;font:600 19px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 4px 18px #0008';
-    const title = document.createElement('div');
-    title.dataset.demoStep = '';
-    caption.append(title);
-    const detail = document.createElement('div');
-    detail.textContent = note;
-    detail.style.cssText = 'font-size:13px;font-weight:400;color:#bea4ef';
-    caption.append(detail);
-    document.body.append(caption);
-  }, note);
-  await page.evaluate(installDemoCursor);
-
-  const caption = async (text) => {
-    steps.push({ caption: text, start_frame: count });
-    await page.evaluate((text) => {
-      document.querySelector('[data-demo-step]').textContent = text;
-    }, text);
-  };
-  const recording = (async () => {
-    try {
-      while (running) {
-        const started = performance.now();
-        await page.screenshot({
-          path: join(directory, `frame-${String(count++).padStart(4, '0')}.png`),
-        });
-        await delay(Math.max(0, 1000 / framesPerSecond - (performance.now() - started)));
-      }
-    } catch (error) {
-      failure = error;
-    }
-  })();
-  activeRecording = async () => {
-    running = false;
-    await recording;
-  };
-  try {
-    await actions(caption);
-  } finally {
-    await activeRecording();
-    activeRecording = undefined;
-    await page.evaluate(() => {
-      document
-        .querySelector('[data-evidence-cursor]')
-        ?.dispatchEvent(new Event('evidence-cleanup'));
-      document.querySelector('[data-demo-caption]')?.remove();
-    });
-  }
-  if (failure) throw failure;
-  const result = spawnSync(
-    ffmpeg,
-    [
-      '-nostdin',
-      '-hide_banner',
-      '-loglevel',
-      'error',
-      '-y',
-      '-framerate',
-      String(framesPerSecond),
-      '-i',
-      join(directory, 'frame-%04d.png'),
-      '-filter_complex',
-      'scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3',
-      '-loop',
-      '0',
-      join(output, name + '.gif'),
-    ],
-    { encoding: 'utf8', timeout: 90_000 },
+  return recordDemo({ page, name, note, temporary, output, ffmpeg }, actions).then((result) =>
+    recordings.push(result),
   );
-  if (result.error || result.status !== 0)
-    throw new Error(result.stderr || 'GIF conversion failed');
-  recordings.push({
-    file: name + '.gif',
-    frames: count,
-    frames_per_second: framesPerSecond,
-    duration_seconds: Number((count / framesPerSecond).toFixed(1)),
-    steps,
-  });
 }
 
 try {
@@ -451,7 +368,6 @@ try {
     );
   console.log(`Captured verified demo assets in ${destination}`);
 } finally {
-  await activeRecording?.();
   await app?.close();
   await new Promise((resolve) => fixture.close(resolve));
 }
