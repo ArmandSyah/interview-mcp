@@ -72,7 +72,7 @@ The packaged app includes Python and the interview server. Docker is optional fo
 | Candidates and pilot testers | [Practice tasks and feedback](docs/tester-pilot.md) · [Windows installation](docs/windows-install.md) |
 | Website contributors | [Build the site](site/README.md) · [Reproduce the demo recordings](docs/media/README.md) |
 | Question authors | [Question wording and review](docs/content-authoring.md#question-language-review) |
-| Developers | [Coach tool requests](apps/desktop/src/main/agent.ts) · [Desktop permissions and saved state](apps/desktop/src/main/service.ts) · [Interview server](server/main.py) |
+| Developers | [Coaching workflows and agent platforms](docs/coaching-workflows.md) · [Coach tool requests](apps/desktop/src/main/agent.ts) · [Desktop permissions and saved state](apps/desktop/src/main/service.ts) · [Interview server](server/main.py) |
 | Operators | [Hosting options](docs/cloud-hosting-options.md) · [Hosted preview](docs/supabase-hosting.md) · [Public release plan](docs/public-release-plan.md) · [Subscription options](docs/subscription-options.md) |
 
 Public practice is available without a subscription. Billing and hosted coaching require separate deployment. The download page lists the build and signing details for each preview. [Downloads and release notes](https://armandsyah.github.io/interview-mcp/)
