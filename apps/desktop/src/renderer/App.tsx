@@ -1223,6 +1223,12 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
           </span>
         ))}
       </div>
+      {session.examplesUpdated && (
+        <p>
+          The worked examples have changed. Use <strong>Run tests</strong> to check your saved
+          solution against all grading cases.
+        </p>
+      )}
       <Markdown text={session.description} />
       {figure && image && (
         <figure className="question-figure">

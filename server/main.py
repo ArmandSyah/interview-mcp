@@ -60,7 +60,7 @@ from server.sandbox.languages import (
 )
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
 from server.sandbox.runner import build_wrapper, extract_function_name, parse_result
-from server.tool_models import ScaffoldFile, StartProblemResult
+from server.tool_models import SavedQuestionDisplay, ScaffoldFile, StartProblemResult
 from server.workspace import (
     build_solution_scaffold_contents,
     scaffold_sha256,
@@ -498,6 +498,30 @@ def get_problem_description(attempt_id: str) -> str:
     if problem is None:
         return "Problem for this attempt could not be found."
 
+    return _question_markdown(problem)
+
+
+def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
+    """Read current wording for a compatible built-in question in a local saved attempt."""
+    pinned = repo.get_attempt_problem(attempt_id)
+    if pinned is None or pinned.id not in PUBLIC_PROBLEMS:
+        return None
+    current = repo.get_problem(pinned.id, available_only=True)
+    if (
+        current is None
+        or current.starter_code != pinned.starter_code
+        or not _same_json_result(current.test_cases, pinned.test_cases)
+    ):
+        return None
+    return SavedQuestionDisplay(
+        problem_id=pinned.id,
+        title=current.title,
+        description=_question_markdown(current),
+        examples_changed=current.examples != pinned.examples,
+    )
+
+
+def _question_markdown(problem: ProblemRead) -> str:
     examples = "\n\n".join(
         f"### Example {index}\n\nInput: `{example.input}`\n\nOutput: `{example.output}`"
         + (f"\n\n{example.explanation}" if example.explanation else "")

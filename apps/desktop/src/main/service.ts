@@ -290,6 +290,8 @@ export class WorkbenchService {
         : [];
       signal?.throwIfAborted();
       this.connection = 'connected';
+      if (this.store.workspace(this.scope).mode === 'coding')
+        await this.refreshSavedQuestion(signal);
     } catch (error) {
       await this.mcp.close();
       this.connection = 'disconnected';
@@ -659,6 +661,49 @@ export class WorkbenchService {
     }
   }
 
+  /** The caller holds the draft barrier while the cached display is replaced. */
+  private async refreshSavedQuestion(signal?: AbortSignal): Promise<void> {
+    const session = this.active();
+    if (
+      !session ||
+      this.store.state.settings.connection !== 'local' ||
+      !this.mcp.tools.some((tool) => tool.name === 'get_saved_question_display')
+    )
+      return;
+    const unavailable = 'Could not refresh this question. Showing your saved copy.';
+    try {
+      const display = await this.mcp.call<{
+        problem_id: string;
+        title: string;
+        description: string;
+        examples_changed: boolean;
+      } | null>('get_saved_question_display', { attempt_id: session.attemptId }, signal);
+      signal?.throwIfAborted();
+      if (this.error?.startsWith(unavailable)) this.error = null;
+      if (
+        !display ||
+        display.problem_id !== session.problem.id ||
+        (session.description === display.description && session.problem.title === display.title)
+      )
+        return;
+      const changed = {
+        description: display.description,
+        problem: { ...session.problem, title: display.title },
+        examplesUpdated: display.examples_changed,
+      };
+      const next = structuredClone(this.store.state);
+      const saved = next.workspaces[this.scope].sessions.find(
+        (item) => item.attemptId === session.attemptId,
+      )!;
+      Object.assign(saved, changed);
+      await this.store.persist(next);
+      Object.assign(session, changed);
+    } catch (error) {
+      signal?.throwIfAborted();
+      this.error = unavailable + ' ' + this.sanitize(error);
+    }
+  }
+
   async activateProblem(id: string): Promise<void> {
     await this.practiceAction(async () => {
       const workspace = this.store.workspace(this.scope);
@@ -700,6 +745,8 @@ export class WorkbenchService {
       Object.assign(next.workspaces[this.scope], selection);
       await this.store.persist(next);
       Object.assign(this.store.workspace(this.scope), selection);
+      if (selection.activeProblemId || selection.mode === 'coding')
+        await this.refreshSavedQuestion();
     });
   }
 
@@ -1185,6 +1232,7 @@ export class WorkbenchService {
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
       session.resultStale = session.code !== code;
+      if (!session.resultStale) delete session.examplesUpdated;
       if (submission) {
         session.submitted ||= submission.completed;
         if (submission.followup_questions)

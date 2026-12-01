@@ -13,6 +13,7 @@ export const allowedTools = new Set([
   'list_problems',
   'start_problem',
   'get_problem_description',
+  'get_saved_question_display',
   'get_hint',
   'run_tests',
   'submit_solution',
