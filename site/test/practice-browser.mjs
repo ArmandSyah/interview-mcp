@@ -26,6 +26,11 @@ try {
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
   await editor.fill(answer);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("Python is unavailable offline. Reconnect and run the examples again.").waitFor();
+  assert.equal(await editor.inputValue(), answer);
+  await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
   await page.getByText("1 of 4 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
@@ -67,6 +72,10 @@ try {
   await editor.fill(
     "function merge_delivery_holds(holds: number[][], grace_days: number): number[][] { return []; }",
   );
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Run examples" }).click();
+  await page.getByText("TypeScript is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
   await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("cpp");

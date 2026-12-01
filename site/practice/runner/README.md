@@ -10,6 +10,8 @@ JavaScript, TypeScript, and Python execute in a dedicated worker inside a tempor
 
 The build bundles TypeScript and Pyodide at the versions in the site lockfile. TypeScript reports transpilation errors. Python includes the bundled standard library. The parent enforces a four-second limit per case and a 60-second limit for the entire local run, including runtime loading. The browser manages memory. The page checks returned JSON values against the public examples. [Pyodide documentation](https://pyodide.org/en/stable/)
 
+For the first Python or TypeScript run, connect to the internet so the browser can download the language files. Later runs can work offline while the browser keeps those files in its cache. JavaScript uses the worker included with the page.
+
 ## On Wandbox
 
 C++, C#, Go, Java, and Rust require `allowRemote: true`. Each run sends one source file with all public inputs to Wandbox over HTTPS. The generated program calls the entry point once per example in the same process. The client omits credentials and referrer data. It sends `save: false` and skips the permalink API. A canceled request can still finish on the provider. The browser waits up to 95 seconds. Provider availability and limits can change. [Wandbox](https://github.com/melpon/wandbox) · [Wandbox API specification](https://github.com/melpon/wandbox/blob/a35482ab21d74dc48d00dd6e735dfdf94a2fa063/kennel/API.md)
