@@ -126,6 +126,7 @@ The built-in interview server opens the question catalog. Piston runs your code 
 If **Run tests** or **Submit** shows **Code runner unavailable**, select **Set up code runner** to open its settings.
 If Piston stops during a test run, the app keeps the draft and the last complete score.
 Retry the run after setup.
+[Local and hosted Piston options](../../docs/cloud-hosting-options.md#where-to-run-piston)
 
 1. Install Docker with Compose.
 2. Start Docker.
