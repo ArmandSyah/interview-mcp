@@ -76,6 +76,16 @@ export function createHostedSession(config) {
       });
       return () => data.subscription.unsubscribe();
     },
+    ...(config.signupMode === "public" ? {
+      async signUp(email, password) {
+        const { error } = await client.auth.signUp({ email, password });
+        if (error?.code === "email_address_not_authorized" || (error && error.status >= 500))
+          throw new Error("Email confirmation is unavailable for this address. You can sign in with an existing confirmed account.");
+        if (error) throw new Error(error.status === 429
+          ? "Too many account requests. Try again later."
+          : "Could not create the account. Check the email address and password, then try again.");
+      },
+    } : {}),
     async signIn(email, password) {
       const { error } = await client.auth.signInWithPassword({
         email,

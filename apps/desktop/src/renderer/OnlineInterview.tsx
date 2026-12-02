@@ -12,7 +12,11 @@ export function OnlineInterview({
   offline: boolean;
   context: () => InterviewContext | null;
 }) {
-  const [options, setOptions] = useState<{ enabled: boolean; browserSignIn: boolean }>();
+  const [options, setOptions] = useState<{
+    enabled: boolean;
+    publicSignup: boolean;
+    browserSignIn: boolean;
+  }>();
   const current = useRef(context);
   current.current = context;
   useEffect(() => {
@@ -37,6 +41,12 @@ export function OnlineInterview({
           {
             identity: () => window.interview.onlineIdentity(),
             signIn: (email, password) => window.interview.onlineSignIn(email, password),
+            ...(options.publicSignup
+              ? {
+                  signUp: (email: string, password: string) =>
+                    window.interview.onlineSignUp(email, password),
+                }
+              : {}),
             signOut: () => window.interview.onlineSignOut(),
             ...(options.browserSignIn
               ? { browserSignIn: () => window.interview.onlineBrowserSignIn() }

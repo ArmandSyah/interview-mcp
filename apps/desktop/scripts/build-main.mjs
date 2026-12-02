@@ -7,7 +7,11 @@ const config = validateConfig(
 );
 const packagedAccount =
   config.hostedInterview === 'enabled'
-    ? { project: config.supabaseUrl, publicKey: config.publishableKey }
+    ? {
+        project: config.supabaseUrl,
+        publicKey: config.publishableKey,
+        publicSignup: config.signupMode === 'public',
+      }
     : {};
 if (packagedAccount.project && new URL(packagedAccount.project).protocol !== 'https:') {
   throw new Error(
