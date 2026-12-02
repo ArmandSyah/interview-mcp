@@ -2,6 +2,7 @@
 // older saved questions can omit fields that the current public catalog supplies.
 import checks from './interview-checks.json' with { type: 'json' };
 import examples from './stage-examples.json' with { type: 'json' };
+import predictions from './predictions.json' with { type: 'json' };
 
 const originalTraces = {
   'design-link-aliases': ['Visitor', 'Redirect service', 'Open /summer on a new phone'],
@@ -29,7 +30,7 @@ export function guidedStages(question) {
     reviewed ? originalTraces[question.id] : undefined;
   const start = trace ? trace[0] + ' → ' + trace[1] + ': ' + trace[2] : firstGoal;
   const followup = scenarios[1] || scenarios[0] || 'One dependency misses its deadline. What can the caller observe?';
-  return [
+  const stages = [
     stage('scope', 'Scope', 'Who uses this system, what must they accomplish, and what would you leave out?',
       question.brief_md?.split(/\n\s*\n/)[0] || question.title,
       rubric.requirements || 'Which outcome does your design promise?',
@@ -51,4 +52,6 @@ export function guidedStages(question) {
       rubric.failure_modes || 'What can a user observe if the operation fails?',
       reviewed?.consequence || ('Test your proposed guarantee against this case: ' + followup)),
   ];
+  if (reviewed && predictions[question.id]) stages.at(-1).prediction = predictions[question.id];
+  return stages;
 }

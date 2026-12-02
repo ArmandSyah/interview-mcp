@@ -15,5 +15,6 @@ export interface GuidedStage {
   context: string;
   check: string;
   reference: string;
+  prediction?: {statement: string; expected: boolean; explanation: string};
 }
 export function guidedStages(question: GuidedQuestion): GuidedStage[];

@@ -1,0 +1,682 @@
+{
+  "design-link-aliases": {
+    "statement": "A browser can reuse a redirect indefinitely and still guarantee that an owner’s disable takes effect for every visitor within one minute.",
+    "expected": false,
+    "explanation": "Cache entries with at most one minute of remaining validity bound stale redirects. A disconnected cache must stop redirecting when that deadline passes."
+  },
+  "design-request-admission": {
+    "statement": "If two servers share one customer’s strict limit and just one unit remains, both cannot grant the request.",
+    "expected": true,
+    "explanation": "A preallocated regional token budget lets isolated gateways admit only their unused share. Without a valid allocation, a strict global limit requires them to deny or defer requests."
+  },
+  "design-notification-delivery": {
+    "statement": "The provider timed out. The sender can now record that the notification never reached the recipient.",
+    "expected": false,
+    "explanation": "Return a request ID when work is accepted. A provider timeout leaves the delivery outcome uncertain."
+  },
+  "design-following-feed": {
+    "statement": "A timestamp alone breaks a tie between two posts published at the same instant.",
+    "expected": false,
+    "explanation": "A post needs a stable ordering key for equal timestamps. The follow relationship and current visibility determine who can read it."
+  },
+  "design-object-vault": {
+    "statement": "A successful upload can survive a lost confirmation if the client can look up the committed manifest by upload ID.",
+    "expected": true,
+    "explanation": "A client that loses a completion receipt can ask for the result of that upload ID before sending more bytes."
+  },
+  "design-proxy-auctions": {
+    "statement": "When two maxima tie, comparing timestamps from the bidders’ phones always identifies the first accepted bid.",
+    "expected": false,
+    "explanation": "Apply the published tie rule at the authoritative bid sequencer. Replaying accepted bid records then reproduces the winner without relying on client clocks."
+  },
+  "design-retail-returns": {
+    "statement": "Two requests to return the last eligible unit cannot both consume it, even when their request IDs differ.",
+    "expected": true,
+    "explanation": "Claim the remaining eligible quantity atomically on the original order line. An authorization ID ties retries and the eventual refund to the same return."
+  },
+  "design-restaurant-waitlist": {
+    "statement": "Two hosts can confirm one table for different parties because both saw an empty table when they opened the seating chart.",
+    "expected": false,
+    "explanation": "Give one party a time-bounded claim on the table through a conditional update. Refresh the losing host’s view before offering a different table."
+  },
+  "design-podcast-editions": {
+    "statement": "A saved offset of 20 minutes always resumes the same passage after the publisher removes a two-minute introduction.",
+    "expected": false,
+    "explanation": "Store progress with the media edition. Map positions through known edit boundaries or ask the listener to choose when the editions cannot be aligned."
+  },
+  "design-localization-releases": {
+    "statement": "Approving French text for the old placeholder schema does not establish that it works with a changed app schema.",
+    "expected": true,
+    "explanation": "Validate placeholder names and types against a versioned message schema. Serve the last compatible bundle to clients using an older schema."
+  },
+  "design-marketplace-disputes": {
+    "statement": "Replacing an uploaded file after a ruling must still leave the reviewed evidence identifiable.",
+    "expected": true,
+    "explanation": "Attach the reviewed immutable file version to the decision. A later upload becomes separate evidence and leaves the original review reproducible."
+  },
+  "design-baggage-custody": {
+    "statement": "A late scan of a reused tag belongs to its latest journey because it arrived after the new journey began.",
+    "expected": false,
+    "explanation": "Combine the tag with journey identity and the assignment interval. Hold ambiguous scans for reconciliation instead of attributing them by arrival date."
+  },
+  "design-recall-notices": {
+    "statement": "Expanding the affected lot range can require contacting customers who received no notice in the previous revision.",
+    "expected": true,
+    "explanation": "Compare affected purchases with the prior notice revision. Record recipients and delivery attempts per revision to reach newly affected customers and relay material changes."
+  },
+  "design-library-loans": {
+    "statement": "An expired hold can always be honored, even after its only license was lent to another reader.",
+    "expected": false,
+    "explanation": "An offer that expired before acceptance must not consume a license already allocated to the next reader."
+  },
+  "design-loyalty-redemption": {
+    "statement": "Two distinct checkout IDs are sufficient proof that both redemptions can spend the same last ten points.",
+    "expected": false,
+    "explanation": "Commit each redemption against the current ledger balance with a unique operation ID. A losing request can show the updated balance without spending twice."
+  },
+  "design-group-purchases": {
+    "statement": "To charge the group consistently, a service must decide whether a quantity change took effect before or after closure.",
+    "expected": true,
+    "explanation": "Order membership changes and closure at one authoritative decision point. Freeze the qualifying membership revision before charging buyers."
+  },
+  "design-event-admission": {
+    "statement": "Two disconnected gates can each accept every valid ticket and still guarantee the same ticket is used only once.",
+    "expected": false,
+    "explanation": "Assign each ticket to a single offline gate or require shared confirmation. Independent offline gates accepting every ticket cannot guarantee single admission."
+  },
+  "design-moderation-appeals": {
+    "statement": "Reversing one removal does not by itself clear another active restriction on the same post.",
+    "expected": true,
+    "explanation": "Resolve the challenged action by ID and recompute visibility from all active restrictions. Reversing one decision need not restore public access."
+  },
+  "design-digital-gifts": {
+    "statement": "Sending a replacement invitation must create a second redeemable gift.",
+    "expected": false,
+    "explanation": "Give the unclaimed gift one current invitation generation. Atomically consume that generation during redemption and reject a replaced invitation."
+  },
+  "design-course-prerequisites": {
+    "statement": "An admission record can keep the rule revision and transcript evidence used before a later correction.",
+    "expected": true,
+    "explanation": "Pin the rule and evidence used for admission. Evaluate the correction under an explicit review policy and retain the reason for any enrollment change."
+  },
+  "design-tournament-brackets": {
+    "statement": "A retried promotion for the same match result should fill the next empty slot as well as the first.",
+    "expected": false,
+    "explanation": "Identify promotion by its source match and result revision. An identical replay reuses the destination slot. Corrections require an explicit bracket revision."
+  },
+  "design-home-exchanges": {
+    "statement": "Agreeing to last week’s proposed dates does not demonstrate acceptance of revised dates.",
+    "expected": true,
+    "explanation": "Bind each acceptance to the exact exchange revision. The changed dates require both parties to accept the new terms before confirmation."
+  },
+  "design-media-claims": {
+    "statement": "A rights decision made for one territory establishes the same rights for all countries.",
+    "expected": false,
+    "explanation": "A rights lookup must identify territory and effective date. A retrospective correction can change a later lookup."
+  },
+  "design-sports-stat-corrections": {
+    "statement": "Receiving the first version of a goal after its correction is sufficient reason to revert the score.",
+    "expected": false,
+    "explanation": "Apply monotonic revisions per play and fetch a snapshot on a missing dependency. Receiving the older play later must not undo its correction."
+  },
+  "design-community-grants": {
+    "statement": "A voter may replace a ballot without increasing the number of votes counted for that voter.",
+    "expected": true,
+    "explanation": "Serialize accepted replacements for that resident and election. A receipt identifies the accepted ballot version used in the closing snapshot."
+  },
+  "design-container-registry": {
+    "statement": "Remembering how many bytes arrived is sufficient to verify the final layer’s content digest.",
+    "expected": false,
+    "explanation": "Return the durable offset for the upload session. Verify the complete blob digest before making the layer available to manifests."
+  },
+  "design-test-scheduling": {
+    "statement": "Giving an urgent test the highest queue priority immediately makes a busy, nonpreemptible machine available.",
+    "expected": false,
+    "explanation": "Reserve some capacity for short or interactive work, or use a scheduler with bounded preemption. Queue priority alone cannot interrupt an occupied machine."
+  },
+  "design-code-search": {
+    "statement": "Including the indexed commit in a result lets a reader distinguish an old branch snapshot from the current branch head.",
+    "expected": true,
+    "explanation": "Bind the query to an indexed commit and label it. Build the new branch index separately so old and new commit matches cannot mix silently."
+  },
+  "design-change-data-capture": {
+    "statement": "A snapshot with no corresponding log position is enough to guarantee a gap-free handoff to live changes.",
+    "expected": false,
+    "explanation": "Take a consistent snapshot with a known log position. Apply subsequent records from that position and deduplicate on replay."
+  },
+  "design-data-backfills": {
+    "statement": "Keeping readers on the last complete release can prevent a failed partition from leaking a mixed-version result.",
+    "expected": true,
+    "explanation": "Keep readers on the last complete release until the new manifest includes every required partition. Retry only the failed units against pinned inputs."
+  },
+  "design-data-erasure": {
+    "statement": "A retried deletion of a closed account should automatically erase a new account that reused its public name.",
+    "expected": false,
+    "explanation": "Track acknowledgments per destination and disclose the pending owner. Prevent downstream recreation by propagating the deletion identity during replay."
+  },
+  "design-schema-registry": {
+    "statement": "Two independently compatible edits based on the same old schema may need another check before both can publish.",
+    "expected": true,
+    "explanation": "Compare the expected base version at publish time. Validate the losing edit against the winning schema before accepting it as a later revision."
+  },
+  "design-audit-trail": {
+    "statement": "A privileged operator who controls both the log and every reference digest can never conceal a rewritten suffix.",
+    "expected": false,
+    "explanation": "Periodically anchor signed log digests outside the operator’s control. Verify inclusion and continuity against a trusted checkpoint to expose later rewrites."
+  },
+  "design-data-lineage": {
+    "statement": "A missing input record can leave the provenance incomplete even though an output was successfully produced.",
+    "expected": true,
+    "explanation": "Record the output identity immediately and mark the missing input evidence. Reconcile it from trusted execution records when they arrive."
+  },
+  "design-distributed-cron": {
+    "statement": "Identical wall-clock text is always a unique occurrence key when clocks move back in autumn.",
+    "expected": false,
+    "explanation": "Define the schedule’s time-zone policy and map each permitted occurrence to a unique key. Use that key to deduplicate scheduler retries."
+  },
+  "design-analytics-ingest": {
+    "statement": "An accepted row needs an identifiable receipt if a sender should retry only the rejected rows in its batch.",
+    "expected": true,
+    "explanation": "A partial acknowledgment identifies the rows accepted so the sender can retry the rest."
+  },
+  "design-dataset-versions": {
+    "statement": "Switching the manifest before the last required shard arrives still guarantees readers can open every file in the release.",
+    "expected": false,
+    "explanation": "Keep the previous manifest active. Verify all new shards before atomically binding the public version to the new manifest."
+  },
+  "design-offline-maps": {
+    "statement": "Map tiles and their routing index can become inconsistent if a partially downloaded region becomes active.",
+    "expected": true,
+    "explanation": "Stage new tiles with their matching routing index. Switch the active manifest only after validating the complete region and retain its previous version through recovery."
+  },
+  "design-geospatial-alerts": {
+    "statement": "A polygon crossing the date line can always use the ordinary minimum-to-maximum longitude interval without special handling or loss of selectivity.",
+    "expected": false,
+    "explanation": "Split or normalize wrapping bounds before the coarse index lookup. Apply the polygon test to resulting candidates in a consistent coordinate convention."
+  },
+  "design-online-features": {
+    "statement": "A feature missing from the store proves its measured value is zero.",
+    "expected": false,
+    "explanation": "Deduplicate by durable event identity or restore state and offsets together. Apply the original event-time window when rebuilding each feature."
+  },
+  "design-key-rotation": {
+    "statement": "A service can write new records with the new key while still accepting the previous key for eligible older records.",
+    "expected": true,
+    "explanation": "Use an independent enrollment or recovery credential to fetch current trust material. Reenabling the retired key would extend its authority for every former holder."
+  },
+  "design-dns-resolver": {
+    "statement": "An upstream timeout proves that the requested domain does not exist.",
+    "expected": false,
+    "explanation": "A timeout is not evidence that a name does not exist. Define what the client receives if no usable cache entry remains."
+  },
+  "design-certificate-issuance": {
+    "statement": "Knowing that two orders share a domain is sufficient to return either order’s certificate to either caller.",
+    "expected": false,
+    "explanation": "Bind issuance and retrieval to the authorized account, order and key fingerprint. Domain equality alone cannot identify the correct order."
+  },
+  "design-release-signing": {
+    "statement": "Changing the artifact bytes can invalidate the approvals even if the file name and release tag stay the same.",
+    "expected": true,
+    "explanation": "Sign approvals over a concrete artifact digest and policy revision. A changed digest starts a new approval set before the signing service can release it."
+  },
+  "design-privacy-budgets": {
+    "statement": "A retry can generate another independently randomized answer without affecting privacy exposure because the query text is identical.",
+    "expected": false,
+    "explanation": "Persist the release identity, privacy charge and retrievable result together. A retry can return that exact release without drawing fresh noise or spending twice."
+  },
+  "design-database-resharding": {
+    "statement": "A target that has a snapshot may still need subsequent writes before it can safely take ownership.",
+    "expected": true,
+    "explanation": "Resume from the recorded snapshot boundary and apply changes through a verified cutover position. Move write ownership only after the target reaches that position."
+  },
+  "design-resumable-ingest": {
+    "statement": "A client may replace a confirmed part with different bytes under an identical retry without changing the final upload.",
+    "expected": false,
+    "explanation": "Bind the part number to its checksum in the upload session. Reject a conflicting retry or require an explicit versioned replacement before finalization."
+  },
+  "design-log-search": {
+    "statement": "Indexing every new customer-supplied field value for free imposes no per-tenant resource cost.",
+    "expected": false,
+    "explanation": "Cap indexed field cardinality per tenant and preserve bounded raw records separately. High-cardinality queries can use a slower explicitly scoped search."
+  },
+  "design-regional-failover": {
+    "statement": "A returning primary can contain acknowledged writes missing from the new primary, so its writer generation matters.",
+    "expected": true,
+    "explanation": "Keep the returning writer fenced until ownership and log positions agree. Reconcile divergent acknowledged records before serving reads that promise the new primary’s state."
+  },
+  "design-incident-paging": {
+    "statement": "An acknowledgment for last week’s incident can safely silence a new incident that has the same alert title.",
+    "expected": false,
+    "explanation": "A delayed acknowledgment for yesterday’s incident must not stop the current page."
+  },
+  "design-distributed-id": {
+    "statement": "An issuer that loses its counter can reuse a previously issued ID if it also reuses its device namespace.",
+    "expected": true,
+    "explanation": "Combine a unique device namespace with a durable monotonic counter or logical clock. Preserve counter state across restarts and handle a reset as a new namespace."
+  },
+  "design-quota-allocation": {
+    "statement": "An upload can accept unlimited extra bytes after its reservation is full without risking a hard workspace quota.",
+    "expected": false,
+    "explanation": "Meter accepted bytes before durable storage. Reserve additional capacity atomically or stop at the original limit and release unused headroom."
+  },
+  "design-time-travel-ledger": {
+    "statement": "A backdated correction can change an effective balance today while preserving what the system knew yesterday.",
+    "expected": true,
+    "explanation": "Record both effective time and recording time. A stable sequence breaks ties while the query’s knowledge cutoff determines which entries were visible."
+  },
+  "design-distributed-tracing": {
+    "statement": "A missing span proves that the application did not perform that operation.",
+    "expected": false,
+    "explanation": "Missing telemetry can mean sampling, delay or loss. It does not prove that the application skipped an operation."
+  },
+  "design-device-configuration": {
+    "statement": "A rollback can be a new desired-state generation containing an older known-good payload.",
+    "expected": true,
+    "explanation": "Publish rollback as a newer desired-state generation pointing to known-good settings. The device can accept the higher generation despite the older payload."
+  },
+  "design-blob-dedup": {
+    "statement": "Removing one customer’s reference always permits physical deletion of the shared bytes.",
+    "expected": false,
+    "explanation": "Verify both digests, claim one immutable blob and attach each owner’s reference. Reclamation waits until no live references remain."
+  },
+  "design-traffic-replay": {
+    "statement": "A replay may safely send an original production order ID downstream even if the staging create request returned a different ID.",
+    "expected": false,
+    "explanation": "Capture the staging response and map its order ID to the original trace identity. Rewrite dependent requests inside the isolated replay environment."
+  },
+  "design-sql-proxy": {
+    "statement": "A dropped database connection immediately after commit proves that the transaction rolled back.",
+    "expected": false,
+    "explanation": "A durable request ID written in the transaction lets the client look up its outcome. A disconnected session alone cannot establish that the transaction rolled back."
+  },
+  "design-ip-address-pools": {
+    "statement": "Enough free individual addresses always guarantee an aligned contiguous prefix of the requested size.",
+    "expected": false,
+    "explanation": "A single prefix needs a contiguous, aligned address range. Track free ranges and merge compatible neighbors before promising a block."
+  },
+  "design-fenced-leases": {
+    "statement": "A paused former owner may still issue writes unless the protected resource checks the ownership generation.",
+    "expected": true,
+    "explanation": "The controlled resource must install the new generation and reject older commands. Lease ownership in the coordinator alone leaves an execution race."
+  },
+  "design-network-policy-rollout": {
+    "statement": "A proposed routing change validated against yesterday’s configuration is automatically safe to apply after a concurrent edit.",
+    "expected": false,
+    "explanation": "Compare the live configuration version with the validated base before applying the change. Recompute and validate the proposed change when the base differs."
+  },
+  "design-cdn-purge": {
+    "statement": "A delayed fill can republish stale content if the cache accepts a fill from before a completed invalidation.",
+    "expected": true,
+    "explanation": "Restore the invalidation watermark or refresh it from an authority before serving. Drop entries whose generation precedes the relevant purge."
+  },
+  "design-service-discovery": {
+    "statement": "Replaying only new changes repairs a client that missed removals outside the retained change log.",
+    "expected": false,
+    "explanation": "Replace local state with a complete snapshot at a known revision. Subscribe to changes after that revision before publishing the rebuilt directory."
+  },
+  "design-edge-routing": {
+    "statement": "Routing changes can take time to converge, so a region may need local admission limits during overload.",
+    "expected": true,
+    "explanation": "Use local admission limits at the affected region while routing weights converge. Reserve headroom elsewhere and bound retries to avoid amplifying the surge."
+  },
+  "design-tcp-load-balancer": {
+    "statement": "Reassigning an established connection to any healthy backend always preserves its TCP state.",
+    "expected": false,
+    "explanation": "Replicated flow state or a stable selection rule can preserve backend affinity. A connection with lost translation or endpoint state may require reconnecting."
+  },
+  "design-erasure-repair": {
+    "statement": "A returning fragment must match the live stripe generation before it counts toward restored redundancy.",
+    "expected": true,
+    "explanation": "Use the committed stripe generation and repair manifest to identify live fragments. Verify placement before counting the returning copy or deleting the replacement."
+  },
+  "design-volume-snapshots": {
+    "statement": "A snapshot can acknowledge success and immediately reclaim a block that a retained snapshot still references.",
+    "expected": false,
+    "explanation": "Commit the snapshot root and all referenced data before acknowledgment. Defer reclaiming old blocks until no retained root can reach them."
+  },
+  "design-cluster-autoscaling": {
+    "statement": "More nodes of the wrong hardware class will necessarily allow a hardware-constrained job to run.",
+    "expected": false,
+    "explanation": "Check hardware, quota, zone and placement constraints before requesting nodes. Offer another eligible zone or report the unsatisfied constraint."
+  },
+  "design-spot-checkpoints": {
+    "statement": "A newer partial checkpoint can be less useful for recovery than the previous complete compatible checkpoint.",
+    "expected": true,
+    "explanation": "Publish a completion manifest only after all checkpoint parts are durable and verified. Restart from the most recent complete compatible checkpoint."
+  },
+  "design-transit-peering": {
+    "statement": "Approval to peer two private networks automatically authorizes exporting a default route through a third network.",
+    "expected": false,
+    "explanation": "Match proposed exports against the prefixes and network identities that both owners approved. Reject the default route unless the approved agreement explicitly permits it."
+  },
+  "design-volume-attach": {
+    "statement": "Before granting another host write access, the storage target needs to enforce which attachment generation currently owns the volume.",
+    "expected": true,
+    "explanation": "Read the storage authority’s current fence generation. Resume the recorded operation at that generation before allowing a new host to write."
+  },
+  "design-storage-tiering": {
+    "statement": "Restoring an older object by name should overwrite any newer version that was published under the same name.",
+    "expected": false,
+    "explanation": "Bind the restore ticket to an immutable object version. Publish restored bytes for that version and leave the newer name binding intact."
+  },
+  "design-network-bandwidth": {
+    "statement": "Equal bytes per second always impose equal packet-processing costs for tenants sending different packet sizes.",
+    "expected": false,
+    "explanation": "Track per-tenant packet processing as well as bytes. Separate packet or CPU limits prevent equal byte shares from creating unequal processing load."
+  },
+  "design-multi-tenant-egress": {
+    "statement": "A NAT gateway can exhaust available port mappings even while its byte throughput remains below the link limit.",
+    "expected": true,
+    "explanation": "Estimate concurrent translations per external address and destination tuple. Add address capacity or reuse connections before available source ports are exhausted."
+  },
+  "design-time-sync": {
+    "statement": "Half the measured round-trip time gives an exact one-way delay when the forward and return paths are asymmetric.",
+    "expected": false,
+    "explanation": "A midpoint estimate assumes symmetric delay. Record uncertainty, reject unsuitable samples, and avoid promising tighter time order than observations support."
+  },
+  "design-rolling-node-upgrades": {
+    "statement": "A rebooted machine answering health probes proves all partition replicas have regained their required redundancy.",
+    "expected": false,
+    "explanation": "Wait for the correct software revision, healthy replicas and restored redundancy. A responding agent alone does not restore the availability budget."
+  },
+  "design-shuffle-service": {
+    "statement": "Two successful speculative map attempts can double a reducer’s contribution if it accepts both for one partition.",
+    "expected": true,
+    "explanation": "Track partition dependencies and map attempt IDs. Regenerate the missing partition and invalidate dependent work when its consumed generation cannot be reused."
+  },
+  "design-packet-capture": {
+    "statement": "An empty interval in a capture proves that the network carried no traffic during the handoff.",
+    "expected": false,
+    "explanation": "Record host identity and coverage intervals around the handoff. Report uncovered intervals and distinguish overlapping observations before drawing conclusions."
+  },
+  "design-power-capping": {
+    "statement": "A local controller may have to enforce a safe rack limit before a new central allocation arrives.",
+    "expected": true,
+    "explanation": "Local controllers enforce safe limits immediately using a shedding priority. The slower central allocator can redistribute the reduced capacity afterward."
+  },
+  "design-multicast-distribution": {
+    "statement": "Retrying every missing range separately for every subscriber consumes no bandwidth reserved for live traffic.",
+    "expected": false,
+    "explanation": "Aggregate missing ranges and multicast shared repairs within a repair budget. Reserve capacity for current traffic so retransmissions cannot consume the entire link."
+  },
+  "design-matchmaking": {
+    "statement": "All players accepting an offer proves that a game server is available for that match.",
+    "expected": false,
+    "explanation": "Reserve a server before confirming the match, or let a failed reservation dissolve the offer while preserving waiting priority for players who accepted."
+  },
+  "design-cold-chain": {
+    "statement": "A corrected temperature observation can invalidate a previously confirmed continuous excursion.",
+    "expected": true,
+    "explanation": "Recompute the continuous interval from versioned readings and issue a correction tied to the earlier report. Retain both reports and their supporting data."
+  },
+  "design-watch-parties": {
+    "statement": "Applying play and seek commands in local arrival order guarantees the same position on every device.",
+    "expected": false,
+    "explanation": "Serialize commands against the room timeline revision. Share an accepted position and server-time anchor so delayed clients can derive current playback."
+  },
+  "design-airport-gates": {
+    "statement": "A scheduled departure time is sufficient evidence that the previous aircraft has physically cleared the gate.",
+    "expected": false,
+    "explanation": "Conditionally commit the plan against live occupancy and conflicting intervals. Publish its revision so a crew can detect stale instructions before moving an aircraft."
+  },
+  "design-electric-demand": {
+    "statement": "A device agreeing to curtail consumption proves that it delivered the promised reduction.",
+    "expected": false,
+    "explanation": "Track commitments separately from metered use. Compare observed use with the agreed baseline and report uncertainty when telemetry is missing."
+  },
+  "design-instrument-time": {
+    "statement": "An overrun can keep an instrument physically occupied after the next reservation begins.",
+    "expected": true,
+    "explanation": "Keep the instrument occupied until an authoritative stop. Revise the queue using remaining setup time and make the priority start conditional on release."
+  },
+  "design-word-games": {
+    "statement": "Scores from two puzzle revisions are necessarily comparable even if one revision accepts a different set of answers.",
+    "expected": false,
+    "explanation": "Pin each attempt to the puzzle and scoring revision. Recompute compatible attempts from retained evidence or publish separate standings when scores cannot be compared."
+  },
+  "design-irrigation": {
+    "statement": "Having enough daily water volume guarantees a canal can carry two simultaneous high-flow allocations.",
+    "expected": false,
+    "explanation": "Distinguish unused daily volume from current flow capacity. Release shared canal capacity after confirmed closure or an enforceable end to the allocation."
+  },
+  "design-bike-rentals": {
+    "statement": "A lost unlock response proves the bike is still locked and can be offered to another rider.",
+    "expected": false,
+    "explanation": "A durable unlock command ID and observed dock state let the station reconcile the rental. Keep an uncertain bike unavailable until its state is confirmed."
+  },
+  "design-elevator-dispatch": {
+    "statement": "Reassigning a waiting hall call does not transfer responsibility for people already inside a car.",
+    "expected": true,
+    "explanation": "Reassign waiting hall calls after the loss threshold. The original car retains responsibility for onboard passengers through its independent safety controller."
+  },
+  "design-grocery-substitutions": {
+    "statement": "Approval for one substitute at a stated price authorizes any later price for that item.",
+    "expected": false,
+    "explanation": "Bind approval to the item, quantity and agreed price or ceiling. A price above that ceiling requires renewed consent or the fallback choice."
+  },
+  "design-charger-network": {
+    "statement": "Subtracting a reading before meter replacement from a reading after replacement always yields billable energy.",
+    "expected": false,
+    "explanation": "Calculate differences within each uninterrupted meter epoch. Reconcile the missing interval from trustworthy records or flag that portion for review."
+  },
+  "design-classroom-seating": {
+    "statement": "Moving one student can make another assignment invalid if both depend on the same accessible desk.",
+    "expected": true,
+    "explanation": "Fix valid assignments where possible and solve the affected seats against hard accommodation constraints. Publish a revision and notify the students whose seats moved."
+  },
+  "design-appointments": {
+    "statement": "An increase to a cleaning buffer guarantees all existing room bookings still fit.",
+    "expected": false,
+    "explanation": "Recalculate future room availability using the new buffer. Flag existing conflicts for staff and preserve booked visits until an explicit change is agreed."
+  },
+  "design-ferry-standby": {
+    "statement": "Scanning a vehicle’s ticket at the gate proves the vehicle physically boarded the ferry.",
+    "expected": false,
+    "explanation": "Track the scan separately from physical loading. Reassign the space after a departure official confirms its release and checks vehicle capacity."
+  },
+  "design-device-firmware": {
+    "statement": "A successful firmware download is evidence that the device booted the new software and remains healthy.",
+    "expected": false,
+    "explanation": "Compare health during a post-install observation window. A breached threshold pauses new waves while healthy devices retain their last approved release."
+  },
+  "design-electric-metering": {
+    "statement": "Reading differences can be summed across meters after computing consumption separately for each installation interval.",
+    "expected": true,
+    "explanation": "Keep meter identity and installation intervals. Add consumption calculated within each meter’s own interval and reconcile any gap separately."
+  },
+  "design-bike-lane-sensors": {
+    "statement": "A sequence number reused after device replacement always identifies the same measurement as the previous device.",
+    "expected": false,
+    "explanation": "Use device identity, boot epoch and sequence to identify each reading. Deduplicate repeats within one epoch while admitting the new sequence after replacement."
+  },
+  "design-ticket-reservations": {
+    "statement": "A late payment approval guarantees a ticket even if the hold expired and another buyer now owns the seat.",
+    "expected": false,
+    "explanation": "Issue the ticket only if the payment still owns the active hold at commit. Reconcile a late charge against its original payment ID."
+  },
+  "design-webhook-delivery": {
+    "statement": "Isolating a slow subscriber’s retries can preserve delivery capacity for other subscribers.",
+    "expected": true,
+    "explanation": "A per-shop delivery queue with a concurrency limit prevents slow retries from consuming every available worker."
+  },
+  "design-file-sync": {
+    "statement": "A file’s stable identity can survive a rename even if another client still refers to the old path.",
+    "expected": true,
+    "explanation": "A stable file ID survives a path change. Comparing the base content revision can distinguish a move from a conflicting content edit."
+  },
+  "design-chat": {
+    "statement": "Adding delivery workers automatically removes a bottleneck in the sequencer for one busy conversation.",
+    "expected": false,
+    "explanation": "A conversation sequencer can assign a position before fan-out. Parallel delivery can scale independently, but the sequencer must sustain that group’s entire accepted write rate."
+  },
+  "design-autocomplete": {
+    "statement": "Merging half of the old prefix ranking with half of the new ranking guarantees a valid snapshot of either release.",
+    "expected": false,
+    "explanation": "Cache a prefix against an index version. Switching versions lets a region serve a complete old or new top list during refresh."
+  },
+  "design-metrics": {
+    "statement": "Late measurements must always count toward their arrival window even when the contract promises event-time averages.",
+    "expected": false,
+    "explanation": "Place the readings in their event-time window. Recompute its sum and count and mark the resulting revision for clients that cached it."
+  },
+  "design-job-queue": {
+    "statement": "A worker that lost its lease can safely commit just because its result arrived first.",
+    "expected": false,
+    "explanation": "Attach the job’s current lease generation to each write. The destination validates that generation before committing its side effect."
+  },
+  "design-feature-flags": {
+    "statement": "Changing a rollout seed can change an account’s assignment even if the configured percentage stays fixed.",
+    "expected": true,
+    "explanation": "Hash the stable account ID with the rollout identity and seed. Keeping both stable preserves assignment while a threshold controls coverage."
+  },
+  "design-video-transcoding": {
+    "statement": "Two workers producing the same segment must agree on source revision and encoding settings before their results are interchangeable.",
+    "expected": true,
+    "explanation": "Identify the segment by source revision, encoding settings and range. Publish a verified completed artifact under that identity before marking the task done."
+  },
+  "design-ride-dispatch": {
+    "statement": "Fresh location data proves that a driver has not already accepted another offer.",
+    "expected": false,
+    "explanation": "Resolve the offer by its original ID and conditionally claim the driver once. Location updates can change routing without creating another assignment."
+  },
+  "design-build-cache": {
+    "statement": "Identical source files guarantee identical build outputs when callers can change compiler flags.",
+    "expected": false,
+    "explanation": "Include toolchain and relevant flags in the build key. An undeclared input makes the output unsafe to reuse across builds until it is captured."
+  },
+  "design-calendar-availability": {
+    "statement": "A recurring 9 a.m. local meeting keeps the same UTC offset throughout daylight-saving changes in its named zone.",
+    "expected": false,
+    "explanation": "Expand each occurrence in its named local time zone, then convert that occurrence to UTC. Repeating a fixed UTC offset shifts local meetings."
+  },
+  "design-split-payments": {
+    "statement": "An explicit remainder rule can make cent-level allocations reproducible across retries.",
+    "expected": true,
+    "explanation": "Allocate integer minor units with a stable remainder rule and seller ordering. Save the allocation so a replay reproduces every ledger entry."
+  },
+  "design-search-index": {
+    "statement": "An indexing worker may reinsert a deleted document whenever its old job completes after the deletion.",
+    "expected": false,
+    "explanation": "Store the deletion revision and reject older writes. Retain the deletion marker through the allowed replay window."
+  },
+  "design-stream-joins": {
+    "statement": "A late matching event can revise a count for an earlier reporting date.",
+    "expected": true,
+    "explanation": "Choose the reporting date from the business event agreed in the contract. Retain join state long enough to revise that date after late arrivals."
+  },
+  "design-package-registry": {
+    "statement": "Two different archives can both be the immutable result for the same package name and version.",
+    "expected": false,
+    "explanation": "The same version and digest can recover a receipt. A different digest for that version needs a conflict."
+  },
+  "design-collaborative-text": {
+    "statement": "A new snapshot alone always reveals where every unacknowledged edit from an old document should apply.",
+    "expected": false,
+    "explanation": "Restore a current snapshot and retain the identity or mapping required to reconcile pending operations. Surface a conflict when that mapping no longer exists."
+  },
+  "design-backup-restore": {
+    "statement": "A base snapshot plus the last log segment guarantees recovery even when an intermediate segment is missing.",
+    "expected": false,
+    "explanation": "Replay from a verified base only through a continuous sequence. A later independent complete snapshot can establish another valid recovery interval."
+  },
+  "design-transit-arrivals": {
+    "statement": "A delayed position update for the current trip may be valid history without being the latest live location.",
+    "expected": true,
+    "explanation": "Keep the latest accepted position for the current trip using observation time and sequence. A historical correction need not move the live marker backward."
+  },
+  "design-inventory-transfer": {
+    "statement": "Stock marked in transit can simultaneously be counted as available at both warehouses.",
+    "expected": false,
+    "explanation": "A conditional debit at the source commits only available units. In-transit units stay separate until the destination confirms the transfer."
+  },
+  "design-cold-start-recommendations": {
+    "statement": "An undisplayed track at the bottom of a list is evidence that the listener skipped it.",
+    "expected": false,
+    "explanation": "Link each skip to a played or displayed track. Treat undisplayed recommendations as unknown and reserve some eligible exposure for new music."
+  },
+  "design-ad-frequency": {
+    "statement": "A missing playback receipt frees the permit’s slot immediately when the permitted display interval ends.",
+    "expected": false,
+    "explanation": "A missing receipt leaves a possible display anywhere in the permit interval. Hold that slot until a full cap window passes after the last permitted display."
+  },
+  "design-two-sided-discovery": {
+    "statement": "A cached search hit can still be visible after the seller pauses, even though a new invitation must be declined.",
+    "expected": true,
+    "explanation": "Recheck pause state and invitation capacity when admitting the invitation. A cached ranking may remain visible while its delivery action becomes unavailable."
+  },
+  "design-federated-ranking": {
+    "statement": "A search session with a frozen source set may omit a source that only responded after page one.",
+    "expected": true,
+    "explanation": "Freeze participating sources and a bounded merged order for that search session. A refreshed search can include the late source without disrupting earlier pages."
+  },
+  "design-game-rejoin": {
+    "statement": "A command from an old controller should be accepted if it arrives after the replacement device takes over.",
+    "expected": false,
+    "explanation": "Advance the player’s control generation at the match authority. Reject old-generation commands and recover the new client from committed game state."
+  },
+  "design-season-leaderboard": {
+    "statement": "A corrected race timestamp can reverse a tie even when neither runner’s final points change.",
+    "expected": true,
+    "explanation": "Recompute the earliest event time at which the corrected history reached the total. A tied runner can gain rank even when neither score changes."
+  },
+  "design-coupon-campaign": {
+    "statement": "A payment timeout alone proves the campaign reservation is free to spend on another checkout.",
+    "expected": false,
+    "explanation": "Bind the quote to the cart version and reserve its winning discount. A higher payable price requires approval after recalculation and payment reconciliation."
+  },
+  "design-abuse-report-triage": {
+    "statement": "A post with ten times as many reports is necessarily ten times as likely to violate the rules.",
+    "expected": false,
+    "explanation": "Group duplicate allegations and prioritize severity plus independent evidence. Reserve review capacity for low-ranked samples to estimate what the queue misses."
+  },
+  "design-experiment-allocation": {
+    "statement": "Assigning a variant proves the participant actually saw it.",
+    "expected": false,
+    "explanation": "Choose an assignment unit and record actual exposures with timestamps. Flag identity conflicts or mixed exposure under the predeclared analysis rule."
+  },
+  "design-telescope-time": {
+    "statement": "A free slot later in the night always compensates for an interrupted target observation regardless of its remaining visibility.",
+    "expected": false,
+    "explanation": "Model visibility and slew time explicitly. Record the displaced time and distinguish a recoverable booking from a target lost for the night."
+  },
+  "design-fare-capping": {
+    "statement": "A transaction number alone identifies a tap across every reader, including after readers reset their counters.",
+    "expected": false,
+    "explanation": "Scope transaction numbers to reader identity and reset epoch. Deduplicate each tap before recalculating the rider’s cap in service-day order."
+  },
+  "design-research-notebooks": {
+    "statement": "A dependency name and version may be insufficient to reproduce a figure if the actual dependency artifact is unavailable.",
+    "expected": true,
+    "explanation": "Keep the exact dependency artifacts or a retained environment image alongside code, data and parameters. A package name alone cannot restore missing bytes."
+  },
+  "design-field-surveys": {
+    "statement": "Answers collected under renamed or redefined survey categories can always be pooled without a version mapping.",
+    "expected": false,
+    "explanation": "Retain the form version per response. Aggregate only categories with an explicit compatible mapping, and report the change of measurement."
+  },
+  "design-model-promotion": {
+    "statement": "Loading new model weights proves a replica is ready even if it still uses the old incompatible feature transform.",
+    "expected": false,
+    "explanation": "Publish weights, features and transforms as one versioned release. Mark a replica ready only after it loads and validates the entire release."
+  },
+  "design-sensor-calibration": {
+    "statement": "Overlapping calibration formulas can yield different results from the same raw reading.",
+    "expected": true,
+    "explanation": "Apply a documented priority or treat the overlap as unresolved. Keep the raw reading and calibration revision so corrections can be reproduced."
+  },
+  "design-vehicle-map-matching": {
+    "statement": "A gap between two location fixes proves which street the vehicle took when several routes fit the observations.",
+    "expected": false,
+    "explanation": "Represent alternative paths or an uncertain gap using observed fixes and travel constraints. Preserve confidence separately from the displayed best estimate."
+  },
+  "design-annotation-revisions": {
+    "statement": "An exact phrase occurring twice always identifies the intended new annotation target after an edit.",
+    "expected": false,
+    "explanation": "Anchor the comment to text identity, location and surrounding context. Ask for reattachment when several targets remain equally plausible."
+  },
+  "design-live-captions": {
+    "statement": "A snapshot with its revision can let a subscriber recover when it missed updates that are no longer available.",
+    "expected": true,
+    "explanation": "Send the latest segment snapshot and its revision. Apply newer sequenced changes from that point and discard older revisions."
+  }
+}
