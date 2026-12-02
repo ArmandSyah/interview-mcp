@@ -82,10 +82,13 @@ def license_claims():
 def test_signed_pack_is_installed_offline_even_after_update_window(signed):
     # The update window has ended; the licensed release remains usable forever.
     assert datetime.now(UTC).year >= 2026
+    original_ids = {question.id for question in catalog.summaries()}
     result = packs.install(signed(manifest()), signed(license_claims()))
     assert result["coding_count"] == result["design_count"] == 1
     assert repo.get_problem("original-test-pair").title == SAMPLE_PROBLEM["title"]
-    assert len(catalog.summaries()) == 6
+    assert {question.id for question in catalog.summaries()} == original_ids | {
+        "original-test-aliases"
+    }
     assert len(catalog.get_problem("original-test-aliases").revision) == 64
     assert packs.installed()[0]["perpetual"] is True
 

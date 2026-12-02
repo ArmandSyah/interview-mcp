@@ -63,12 +63,10 @@ test('an offline learner predicts a failed case and tests the same case after a 
     expect(after.result?.all_passed).toBe(true);
     expect(after.code).toBe(fix);
     expect(after.submitted).toBe(false);
-    await test
-      .info()
-      .attach('offline-prediction-result', {
-        body: await page.screenshot(),
-        contentType: 'image/png',
-      });
+    await test.info().attach('offline-prediction-result', {
+      body: await page.screenshot(),
+      contentType: 'image/png',
+    });
   } finally {
     await app.close();
     await rm(directory, { recursive: true, force: true });

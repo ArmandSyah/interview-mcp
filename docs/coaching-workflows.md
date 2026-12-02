@@ -44,7 +44,7 @@ Both clients call the same decision function. The browser checks its public exam
 
 A **directed acyclic graph** (DAG) contains steps and arrows. An arrow shows a dependency or a choice. Following the arrows never takes you back to an earlier step. The two reads below can run independently. Their results must belong to the same attempt and draft revision.
 
-This diagram includes the proposed sharing check for hosted coaching. Local practice uses the current draft and its public result. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
+This diagram shows the local coaching decision. The optional hosted flow asks for consent before it sends a public example reference. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
 
 ```mermaid
 flowchart TD
@@ -87,9 +87,9 @@ The following rules belong to the proposed feature. Existing attempts can start 
 
 Use an authored question first. If a model later rephrases it, give the model one attempt and validate its output. Fall back to the authored question on failure. A service retry belongs outside the diagram and needs its own limit. Repeated requests can otherwise spend money or advance hint depth twice. [LangGraph interrupt and replay behavior](https://docs.langchain.com/oss/python/langgraph/interrupts)
 
-## What AWS AgentCore would do
+## How the AWS pilot works
 
-Amazon Bedrock AgentCore provides services for running agents. A **model** produces text or requests a tool. A **framework**, such as Strands, decides how to pass results back to the model. A **runtime** hosts the program. With custom code on AgentCore Runtime, Workbench can implement the graph above. AWS also offers a managed harness that runs a configured Strands loop. [Runtime and harness](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html)
+Amazon Bedrock AgentCore provides services for running agents. A **model** produces text or requests a tool. A **framework**, such as Strands, decides how to pass results back to the model. A **runtime** hosts the program. The Workbench pilot runs one scoped question on AgentCore Runtime. The browser can use it when an operator configures the Edge function and enables hosted examples. [Pilot deployment and smoke test](../services/coach_flow/README.md) AWS also offers a managed harness that runs a configured Strands loop. [Runtime and harness](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html)
 
 | AgentCore capability | How it would apply to one hosted turn |
 | --- | --- |

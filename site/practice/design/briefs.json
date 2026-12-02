@@ -8565,6 +8565,582 @@
     ]
   },
   {
+    "id": "design-cold-start-recommendations",
+    "title": "Design Recommendations for a New Listener",
+    "difficulty": "medium",
+    "tags": [
+      "recommendations",
+      "cold-start",
+      "feedback"
+    ],
+    "brief_md": "A listener opens a music app for the first time. They select two genres but have never played a track. The home screen has room for ten recommendations.\n\nSome tracks came out this morning and have no listeners yet. Decide how new listeners can discover them and how the service learns whether the suggestions helped.",
+    "requirements": [
+      "Return ten eligible tracks when enough exist.",
+      "Honor hidden artists and the listener's region.",
+      "Record which tracks appeared and which the listener played, skipped, or saved."
+    ],
+    "constraints": [
+      "Serve 30,000 home requests per second with a 150-millisecond response budget.",
+      "Ten percent of daily listeners are new. The catalog adds 80,000 tracks per day."
+    ],
+    "scenarios": [
+      "The listener skips the first five tracks without scrolling further. Which tracks did they reject?",
+      "Yesterday's top regional track becomes unavailable halfway through a cached recommendation list. What fills its place?"
+    ],
+    "starter_diagram": {
+      "source": "Listener app",
+      "target": "Recommendation service",
+      "label": "Request first ten tracks"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Describe a useful first page without personal history."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Define what makes an impression count."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Separate track eligibility, candidate generation, and listener feedback."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Budget candidate work and filtering for a ten-track page."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare editorial regional lists with content-based retrieval and exploration."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Handle an empty personalized candidate pool after applying exclusions."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Start with candidates from selected genres, region, and recent releases. Blend familiar tracks with a limited number of less-tested tracks. Check availability and hidden artists immediately before returning results. Refill from a diverse regional list when necessary.",
+      "Log position and track ID when each row appears. A skip after playback differs from an item the listener never saw. Link feedback to the displayed list so ordering and exposure can be considered during evaluation.",
+      "Editorial lists are a practical initial source when history is sparse. Content-based retrieval can expose new tracks sooner. Compare repeat listening, skips, and new-artist exposure across similar starting populations."
+    ],
+    "hints": [
+      "Which signals exist before the first play?",
+      "What can distinguish a skipped track from an unseen track?",
+      "How will a new track ever collect its first evidence?"
+    ]
+  },
+  {
+    "id": "design-ad-frequency",
+    "title": "Design a Cross-Device Ad Frequency Cap",
+    "difficulty": "hard",
+    "tags": [
+      "advertising",
+      "frequency-caps",
+      "delayed-receipts"
+    ],
+    "brief_md": "An advertiser wants a signed-in viewer to see its campaign at most three times in any rolling 24 hours. A phone and a TV may request an ad break at the same time.\n\nA device may receive a video that never plays. Design an admission policy and explain how missing playback receipts affect both the cap and the advertiser's reported reach.",
+    "requirements": [
+      "Enforce a shared campaign limit across signed-in devices.",
+      "Keep a delivered file, a display permit, and a recorded impression distinct.",
+      "State the client behavior required for a strict display cap."
+    ],
+    "constraints": [
+      "Handle 120,000 ad opportunities per second across four regions.",
+      "Connected players honor short permit deadlines and use each permit at most once. Receipts may arrive 20 minutes late or never arrive."
+    ],
+    "scenarios": [
+      "Both devices ask when the viewer has two recent impressions. What can each display?",
+      "A player goes offline before reporting whether it displayed the third ad. When can you safely award another permit?"
+    ],
+    "starter_diagram": {
+      "source": "Ad player",
+      "target": "Admission service",
+      "label": "Request campaign display permit"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Distinguish the strict cap from measured reach."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Define a one-use permit and eligible display interval."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Represent confirmed and possibly used permits in the rolling window."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Estimate lookups for the busiest user and campaign pairs."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare central admission with conservatively divided regional slots."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Trace a delayed receipt without releasing capacity twice."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Serialize admission by viewer and campaign. Reserve one slot before authorizing display and give the permit a bounded display interval. When two devices contend for the final slot, only one can receive it. A trusted player durably consumes its permit before display. It rejects expired and previously consumed permits.",
+      "With a verified display time, hold that slot for the next 24 hours from display. With no receipt, retain it for 24 hours beyond the latest permitted display time. Lease expiry alone does not prove the ad went unseen.",
+      "Regions can reserve disjoint slots at the cost of missed opportunities elsewhere. For reach, count distinct viewers with confirmed displays per campaign and reporting period. Confirmed impressions count displays, including repeated views. The number of distinct viewers with confirmed or potentially used permits bounds possible reach."
+    ],
+    "hints": [
+      "Can an absent receipt prove that an ad never played?",
+      "Which identity and campaign share the limit?",
+      "What time would be safe to use for an uncertain display?"
+    ]
+  },
+  {
+    "id": "design-two-sided-discovery",
+    "title": "Design Discovery for a Freelance Marketplace",
+    "difficulty": "medium",
+    "tags": [
+      "marketplace",
+      "relevance",
+      "capacity"
+    ],
+    "brief_md": "A buyer needs an illustrator available next week. A famous illustrator receives fifty invitations per hour but can reply to only three. Equally qualified new illustrators rarely appear.\n\nDesign the search and invitation flow. A useful result should fit the buyer's job and reach a seller who has a reasonable chance to respond.",
+    "requirements": [
+      "Filter by required skills, schedule, and price range.",
+      "Let sellers pause invitations or state a weekly capacity.",
+      "Measure requests, answers, and accepted invitations separately."
+    ],
+    "constraints": [
+      "Support four million seller profiles and 5,000 searches per second.",
+      "Sellers can update availability at any time. An acknowledged pause must prevent new invitation delivery."
+    ],
+    "scenarios": [
+      "A seller pauses after appearing on a cached results page. What happens when a buyer invites them?",
+      "A newly listed seller has no response history. How can they earn useful exposure without ignoring the buyer's needs?"
+    ],
+    "starter_diagram": {
+      "source": "Buyer",
+      "target": "Seller discovery",
+      "label": "Find an available illustrator"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Define relevance for both sides of the invitation."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Specify the response when the seller has just paused."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Separate current availability from retrieval and ranking history."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Budget a shortlist before applying expensive ranking features."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare diversity-aware ranking with explicit invitation budgets."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Prevent popularity from producing invitations no seller can handle."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Retrieve candidates by skill, range, and dates. Rank the shortlist using relevant work and availability. Adjust exposure for recent invitation load and reserve some eligible positions for sellers with limited history.",
+      "Treat displayed availability as a hint. At delivery, conditionally admit the invitation against the current pause state and remaining budget. Commit the admission and its invitation ID together. Return alternatives when the seller declines new requests.",
+      "Per-seller budgets give predictable limits. Ranking penalties can adapt more smoothly but cannot enforce a promised pause alone. Evaluate reply and acceptance rates by buyer need and seller exposure."
+    ],
+    "hints": [
+      "Which constraints are required before ranking?",
+      "Is a search impression a reservation of seller time?",
+      "How much response data do you have for sellers shown near the bottom?"
+    ]
+  },
+  {
+    "id": "design-federated-ranking",
+    "title": "Design Search Across Several Catalogs",
+    "difficulty": "hard",
+    "tags": [
+      "search",
+      "ranking",
+      "pagination"
+    ],
+    "brief_md": "A museum search page combines art objects, books, and recorded talks. Each catalog has its own search engine and a different scoring scale. One catalog sometimes misses the page deadline.\n\nA visitor searches “blue glass” and opens a second page a minute later. Design how the service combines results and what continuity it promises across pages.",
+    "requirements": [
+      "Return one ranked list with each result's source.",
+      "State which sources contributed to the page.",
+      "Avoid duplicates across pages of the same search under a stated session policy."
+    ],
+    "constraints": [
+      "Search six source catalogs at 6,000 queries per second.",
+      "Return a first page within 250 milliseconds. Keep a search session for five minutes."
+    ],
+    "scenarios": [
+      "Books returns score 90 and the art catalog returns score 0.8. How do you decide which is more relevant?",
+      "Talks misses the first deadline but has the strongest match. Can it enter the current session on page two?"
+    ],
+    "starter_diagram": {
+      "source": "Search page",
+      "target": "Federated search",
+      "label": "Find blue glass across catalogs"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Define the difference between no matches and a missing source."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Describe pagination after a partial first page."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Track source, item identity, and session rank."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Bound fan-out and the number of candidates to rerank."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare rank fusion with a common learned ranking model."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Keep a late source from repeating or silently moving earlier results."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Search sources concurrently under smaller time budgets. Normalize item IDs and merge duplicate editions under a stated rule. Rank with reciprocal rank by source, or rerank a bounded union using comparable features.",
+      "Freeze the contributing sources and an ordered result window for the five-minute session. A signed or opaque cursor identifies the session and offset. Mark a missed source as unavailable and offer a fresh search to include it.",
+      "A learned ranker can improve relevance when cross-catalog labels exist. Rank fusion works without comparable raw scores. Both need a defined result limit and honest pagination when a source is missing."
+    ],
+    "hints": [
+      "Are source scores comparable without calibration?",
+      "Which IDs identify the same item across catalogs?",
+      "What does a continuation token freeze?"
+    ]
+  },
+  {
+    "id": "design-game-rejoin",
+    "title": "Design Reconnection to a Live Team Game",
+    "difficulty": "hard",
+    "tags": [
+      "multiplayer",
+      "reconnection",
+      "state-recovery"
+    ],
+    "brief_md": "A player loses Wi-Fi during a ten-minute team match. They reconnect from a second device while their first device still has unsent moves. Teammates continue to play.\n\nDesign how the player recovers the current match and which device can control their character. A clean reconnect must not replay a move that already changed the score.",
+    "requirements": [
+      "Hold a player's slot for 60 seconds after disconnect.",
+      "Restore the authoritative match state and identify accepted inputs.",
+      "Allow only one controlling connection per player."
+    ],
+    "constraints": [
+      "Run 25,000 matches with ten players each. Each match advances 20 times per second.",
+      "A reconnecting client should obtain a usable game state within two seconds under normal load."
+    ],
+    "scenarios": [
+      "A previously connected device sends an old move after the replacement takes control. Which input can the match accept?",
+      "The player returns after the replay log has expired but before the slot expires. How do they catch up?"
+    ],
+    "starter_diagram": {
+      "source": "Returning player",
+      "target": "Match server",
+      "label": "Resume control of the character"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Describe what the player sees when the slot expires."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Define a resume response and the last accepted input."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Bind player, match, tick, and control generation."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Estimate snapshot and replay size for the two-second target."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare snapshot-plus-deltas with always sending a fresh state."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Prevent stale-device input from changing the recovered match."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "The match authority stores the player slot and a control generation. An authenticated reconnect increments the generation and returns a snapshot tick or a replay start plus the last accepted input position.",
+      "Within a generation, deduplicate input sequence numbers. Reject commands from an older generation. The new client reconciles to committed state and discards stale inputs instead of blindly replaying all buffered movement.",
+      "Send recent deltas after a checkpoint when cheap. Send a fresh snapshot when the log is missing. After slot expiry, apply the published spectator or rejoin policy without reviving the former player slot."
+    ],
+    "hints": [
+      "Who decides whether a move counted?",
+      "What identifies an input within one control session?",
+      "How much history is actually needed when a full snapshot exists?"
+    ]
+  },
+  {
+    "id": "design-season-leaderboard",
+    "title": "Design a Ranked Season Leaderboard",
+    "difficulty": "hard",
+    "tags": [
+      "ranking",
+      "ordered-indexes",
+      "late-results"
+    ],
+    "brief_md": "Runners start at zero when the season opens. They earn points across races in a month-long season. The app shows the top 100 and the five runners immediately above and below any runner. A race organizer can correct a result or its credited event time.\n\nTwo runners tie on points. Use the earliest time at which each reached the current total to break ties. Use runner ID if those times also match.",
+    "requirements": [
+      "Apply each version of a race result once.",
+      "Return an exact rank and its nearby runners under the stated tie rule.",
+      "Publish a final board after the correction window closes."
+    ],
+    "constraints": [
+      "Rank eight million runners. Apply 4,000 result changes per second and serve 30,000 rank reads per second.",
+      "Corrections can arrive for 48 hours after the season ends. Use race event times for tie-breaking and specify ordering for simultaneous results."
+    ],
+    "scenarios": [
+      "A correction changes an old race but leaves the runner's final total unchanged. Could their rank still change?",
+      "A reader opens the top 100 just as a late result changes ranks 99 to 102. What view does that reader get?"
+    ],
+    "starter_diagram": {
+      "source": "Race organizer",
+      "target": "Ranking service",
+      "label": "Correct one runner's result"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Work a tie through a corrected historical result."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Define one consistent result revision for a rank query."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Retain enough ordered scoring history to recompute tie time."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Estimate the cost of exact neighbors and rank per query."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare one ordered index with sharded score ranges and counts."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Prevent a correction from mixing old rank and new neighbors."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Keep one accepted revision per race and runner. Recompute the affected runner's totals in event-time order, breaking simultaneous events by race ID. Record when that historical sequence first reached the final total under the stated rule. If Ada reaches 10 at 08:00 and Bo at 09:00, Ada leads. Correct Ada’s time to 10:00 and Bo leads with the same total.",
+      "Maintain an ordered index keyed by descending points, tie time, and runner ID. Remove the old key and insert the new one atomically. An order-statistic index returns rank and neighboring keys from one snapshot.",
+      "Sharding by score range needs consistent range counts to calculate exact rank. A top-list cache alone cannot answer a middle runner's neighbors. Freeze a board revision at the end of the correction window."
+    ],
+    "hints": [
+      "Which facts define a runner's order beyond their total?",
+      "Why can a top-100 cache not answer an arbitrary runner's rank?",
+      "Which result revisions belong to the frozen season?"
+    ]
+  },
+  {
+    "id": "design-coupon-campaign",
+    "title": "Design Discounts With a Shared Campaign Budget",
+    "difficulty": "hard",
+    "tags": [
+      "promotions",
+      "budgets",
+      "checkout"
+    ],
+    "brief_md": "A shop offers a $10 campaign coupon on eligible subtotals of at least $40. Members can instead take 15% off. They cannot be combined. At checkout, customers expect the better eligible price and want to know how long the quoted price lasts.\n\nThe campaign can fund $100,000 in discounts. A cart can change after a customer obtains a quote. Define when a quote reserves campaign money and when a customer must approve a new price.",
+    "requirements": [
+      "Compare eligible offers under a stated rounding rule.",
+      "Keep committed and reserved campaign discounts within the budget.",
+      "Show the selected offer and require confirmation when the payable price increases."
+    ],
+    "constraints": [
+      "Process 3,000 checkouts per second during a sale.",
+      "A firm quote can last two minutes. Retries from payment and checkout may arrive after expiry."
+    ],
+    "scenarios": [
+      "The cart drops below the coupon's required $40 subtotal during payment. Which amount can settle?",
+      "A payment settles after its coupon reservation expires. Who absorbs the difference under your policy?"
+    ],
+    "starter_diagram": {
+      "source": "Checkout",
+      "target": "Promotion service",
+      "label": "Request a firm discount quote"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Explain the winning offer on a $50 eligible cart."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Define a quote, its expiry, and a changed-cart response."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Tie budget reservations and payment capture to the same quote version."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Estimate how much budget two-minute abandoned quotes can hold."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare firm quotes with indicative prices and checkout-time admission."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Resolve a delayed payment without an unapproved higher charge."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Compute the 15% discount once on the eligible subtotal. Round to the nearest cent, with half a cent rounded up. On $40.03 this gives $6.00. On $50, the $10 coupon beats $7.50. Prefer the member discount on a tie to conserve the campaign budget.",
+      "Pin cart inputs and rule revisions. Reserve campaign funds only if the coupon wins. Before payment, verify cart version and quote expiry. A changed cart requires a fresh quote and approval for a price increase. Retain the reservation while an authorized payment is pending.",
+      "On a timeout, reconcile the payment by its original operation ID. Do not release that money just because the two minutes elapsed. An indicative quote avoids abandoned holds but requires explicit confirmation of any changed checkout price."
+    ],
+    "hints": [
+      "Does choosing a discount in a cart reserve money?",
+      "Which price, quantities, and rules define the quote?",
+      "When may a reservation be released if a payment is already in flight?"
+    ]
+  },
+  {
+    "id": "design-abuse-report-triage",
+    "title": "Design Triage for Community Spam Reports",
+    "difficulty": "medium",
+    "tags": [
+      "moderation",
+      "triage",
+      "feedback"
+    ],
+    "brief_md": "A new spam post receives 200 reports in an hour. A legitimate post receives 2,000 coordinated false reports. Reviewers can inspect only a small fraction of posts immediately.\n\nDesign a queue that helps reviewers find urgent cases. Show what a reporter can learn without revealing another person's report or the private details of a moderation decision.",
+    "requirements": [
+      "Group related reports while preserving each reporter's evidence.",
+      "Prioritize cases using more than the raw report count.",
+      "Return a receipt and a privacy-preserving status for each report."
+    ],
+    "constraints": [
+      "Handle 300,000 reports per day with capacity for 12,000 human case reviews.",
+      "An already-reviewed post may be edited and reported again."
+    ],
+    "scenarios": [
+      "How do coordinated submissions affect queue order without forcing automatic removal?",
+      "A new report contains different evidence after a case was closed. What warrants another review?"
+    ],
+    "starter_diagram": {
+      "source": "Community member",
+      "target": "Triage service",
+      "label": "Report suspected spam"
+    },
+    "rubric": [
+      {
+        "key": "requirements",
+        "title": "Requirements",
+        "prompt": "Define a report's status separately from the content's status."
+      },
+      {
+        "key": "api",
+        "title": "API and contracts",
+        "prompt": "Specify safe retry, grouping, and reporter access."
+      },
+      {
+        "key": "data",
+        "title": "Data and ownership",
+        "prompt": "Record content revision, evidence, outcome, and reviewer history."
+      },
+      {
+        "key": "capacity",
+        "title": "Capacity assumptions",
+        "prompt": "Estimate the reduction in review work from grouping and sampling."
+      },
+      {
+        "key": "tradeoffs",
+        "title": "Decisions and tradeoffs",
+        "prompt": "Compare reviewer priorities with random audits for missed spam."
+      },
+      {
+        "key": "failure_modes",
+        "title": "Failure modes",
+        "prompt": "Handle a new allegation without exposing private reports or treating volume as proof."
+      }
+    ],
+    "time_budget_minutes": 40,
+    "worked_design": [
+      "Issue a receipt per submission and group reports by content revision and allegation. Restrict evidence to authorized reviewers. Rank cases using severity, diverse independent signals, and freshness. Raw volume can increase visibility but cannot establish guilt.",
+      "Reserve review capacity for a random or stratified audit of low-ranked cases. Use completed reviews and these audits to estimate missed spam. Track the selection process because reviewed items alone are a biased sample.",
+      "A changed post or new evidence can reopen a case or create a linked case at a newer revision. Reporters see only their own receipt and a coarse status. An appeal of an existing removal is a separate workflow."
+    ],
+    "hints": [
+      "Which reports describe the same content revision?",
+      "Does an unreviewed report tell you the true outcome?",
+      "What sample would reveal cases your queue never selected?"
+    ]
+  },
+  {
     "id": "design-experiment-allocation",
     "title": "Design an Experiment Assignment Service",
     "difficulty": "medium",

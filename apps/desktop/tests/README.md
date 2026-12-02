@@ -177,7 +177,7 @@ Unit tests include the 60-second deadline and submission of the captured draft a
 
 To check extra compilers in the managed integration test, set `INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES` to comma-separated execution IDs.
 Install the repository's Python development dependencies with `uv sync --frozen --dev --python 3.12` first.
-From `apps/desktop`, this example installs Python and C++ and runs *Longest Lesson Run With a Limit per Category*.
+From `apps/desktop`, this example installs Python and C++ and runs _Longest Lesson Run With a Limit per Category_.
 
 ```bash
 INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX=1 INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES=cpp npm test -- tests/managed-sandbox.integration.test.ts

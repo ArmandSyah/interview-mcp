@@ -12,7 +12,7 @@ The public browser app includes 800 worked examples. On Windows, extract the ZIP
 
 **System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-The browser catalog contains 370 coding questions with 800 worked examples, and a growing system design curriculum. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+This revision contains 370 coding questions with 800 worked examples and 136 system design questions. The public site serves the catalog from its deployed revision. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 
