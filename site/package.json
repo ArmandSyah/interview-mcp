@@ -8,7 +8,8 @@
     "test": "node test/config.test.mjs && node test/build.test.mjs && node --test test/runner.test.mjs test/coaching-flow.test.mjs test/library-progress.test.mjs",
     "test:browser": "node test/browser-qa.mjs && node test/appearance-browser.mjs",
     "build:practice": "node build-practice.mjs",
-    "test:practice": "node test/practice-browser.mjs && node test/syntax-browser.mjs && node test/coaching-flow-browser.mjs && node test/hosted-coach-browser.mjs",
+    "test:practice": "node test/practice-browser.mjs && node test/syntax-browser.mjs && node test/hosted-coach-browser.mjs",
+    "test:coach": "node test/coaching-flow-browser.mjs",
     "test:design": "node practice/design/studio.test.mjs"
   },
   "dependencies": {
