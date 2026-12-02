@@ -22,6 +22,19 @@ The operator needs no administrator assignment, long-lived access keys, or AWS I
 
 ## One-time administrator setup
 
+An account owner can run the [CloudShell setup package](cloudshell-bootstrap.zip) to create the foundation and generate the operator policies. Open CloudShell from the existing administrator's AWS console session. Extract the package, then run the preview with the expected account ID.
+
+```sh
+python3 bootstrap_account.py --account "$ACCOUNT_ID"
+python3 bootstrap_account.py --account "$ACCOUNT_ID" --apply
+```
+
+The preview checks the active account, subnet capacity, route table, internet gateway, existing foundation, and ECS service-linked role. It prints the proposed changes and estimated secret cost. Apply reuses an existing foundation and role. It writes `judge-bootstrap.json` and `judge-release.json` under `$HOME/interview-workbench-judge/` and prints their full paths. In the CloudShell **Actions → Download file** dialog, use the printed path for `judge-bootstrap.json`. Assign that policy to the operator as described below.
+
+If the default VPC is absent, select another public subnet with `--subnet subnet-ID`. If the account has no network, create a default VPC in Oregon. Open **VPC → Your VPCs → Actions → Create default VPC**, then repeat the preview. [AWS default VPC instructions](https://docs.aws.amazon.com/vpc/latest/userguide/work-with-default-vpc.html#create-default-vpc)
+
+### Manual foundation setup
+
 Use an AWS administrator who can manage IAM roles and security groups in the target account. Select one existing public subnet. Verify that its route table sends IPv4 traffic to an attached internet gateway.
 
 Check for the standard ECS service-linked role. If AWS reports `NoSuchEntity`, create it once. This command runs under the administrator's profile.
