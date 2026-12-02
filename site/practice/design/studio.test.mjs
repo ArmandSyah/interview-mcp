@@ -7,6 +7,7 @@ import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const sourceRoot = resolve(root, "../..");
+const servedRoots = [resolve(sourceRoot, "site"), resolve(sourceRoot, "shared/design")];
 const mime = {
   ".html": "text/html",
   ".css": "text/css",
@@ -17,7 +18,7 @@ const server = createServer(async (req, res) => {
   let pathname = new URL(req.url, "http://localhost").pathname;
   if (pathname.endsWith("/")) pathname += "index.html";
   const file = resolve(sourceRoot, "." + pathname);
-  if (!file.startsWith(sourceRoot + sep)) {
+  if (!servedRoots.some(allowed => file.startsWith(allowed + sep))) {
     res.writeHead(403).end();
     return;
   }

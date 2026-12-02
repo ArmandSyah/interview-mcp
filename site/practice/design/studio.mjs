@@ -384,11 +384,12 @@ function graphRevision() {
 }
 function reviewed(stage, index) {
   const check = guideState().checks[stage.key];
-  return !!check && check.answer === guideAnswer(index) &&
+  return !!check && check.revision === brief.revision && check.answer === guideAnswer(index) &&
     (index !== 3 || check.graph === graphRevision());
 }
 function guideFeedback(stage, index) {
   const check = guideState().checks[stage.key];
+  if (check && check.revision !== brief.revision) return '<p class="meta">The question changed. Review your saved answer against this version.</p>';
   return !check ? "" : reviewed(stage, index)
     ? `<section class="guide-feedback" aria-labelledby="feedback-title">
          <h3 id="feedback-title" tabindex="-1">Self-check</h3>
@@ -512,7 +513,9 @@ main.addEventListener("submit", (event) => {
       document.querySelector("#stage-answer").focus();
       return;
     }
-    state.checks[stage.key] = { answer, graph: state.index === 3 ? graphRevision() : null };
+    clearTimeout(timer);
+    notice.textContent = "";
+    state.checks[stage.key] = { answer, revision: brief.revision, graph: state.index === 3 ? graphRevision() : null };
     save();
     drawWorkspace("#feedback-title");
     return;
