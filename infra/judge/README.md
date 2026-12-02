@@ -10,6 +10,17 @@ At the US West (Oregon) rates on December 2, 2026, 730 hours at 0.5 vCPU and 1 G
 
 The idle worker checks the database every half second and sends a heartbeat about every ten seconds. In 730 hours, this can produce up to 5.26 million queue checks and 263,000 heartbeats. These calls use the Supabase Data API.
 
+## Sign in to the dedicated AWS account
+
+For a new account dedicated to Interview Workbench, assign the predefined `AdministratorAccess` permission set temporarily through IAM Identity Center. Restrict the assignment to that account and use a one-hour session. This lets one operator run both installation steps below. Remove the assignment after verification. This permission grants full administrative control within that account.
+
+```sh
+aws configure sso --profile workbench-deploy
+export AWS_PROFILE=workbench-deploy
+export AWS_REGION=us-west-2
+aws sts get-caller-identity
+```
+
 ## One-time administrator setup
 
 Use an AWS administrator who can manage IAM roles and security groups in the target account. Select one existing public subnet. Verify that its route table sends IPv4 traffic to an attached internet gateway.
@@ -38,7 +49,9 @@ aws cloudformation describe-stacks --stack-name interview-workbench-judge-founda
 
 The foundation creates the exact task execution role, an outbound-only security group, a private image repository, an empty judge secret, a log group, and an ECS cluster. It starts no tasks. An empty secret can incur the monthly Secrets Manager charge. The administrator owns the foundation stack. The operator needs its `SecurityGroup` and `SecretArn` outputs. These identifiers contain no secret values.
 
-### Give the operator one permission set
+### Optional access for a separate operator
+
+A temporary administrator in the dedicated account can proceed directly to **Initialize the judge secret**. In a shared account, use the following permission set for the separate deployment operator. You can also use it for later releases after the temporary administrator assignment ends.
 
 Set `SECRET_ARN` to the exact `SecretArn` output. Use the approved subnet ID. Generate one JSON document for each phase.
 
@@ -57,12 +70,9 @@ The release policy permits image upload, task registration, and updates to the n
 
 ### Initialize the judge secret
 
-The operator needs the IAM Identity Center start URL and its region, the target account, and the assigned permission set. Set the deployment region separately. Use the AWS browser sign-in flow.
+Use the verified account and profile from the sign-in step. Set `SECRET_ARN` to the `SecretArn` output from the foundation stack.
 
 ```sh
-aws configure sso --profile workbench-deploy
-export AWS_PROFILE=workbench-deploy
-export AWS_REGION=us-west-2
 aws sts get-caller-identity
 # Use a mode-0600 file outside the checkout. Its values must match the production project.
 aws secretsmanager put-secret-value --secret-id "$SECRET_ARN" \
