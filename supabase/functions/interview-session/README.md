@@ -13,14 +13,15 @@ short-lived receipt prevents a delayed request from recreating deleted work.
 
 ## Finished interview debriefs
 
-A finished interview can have one debrief. In the web or desktop panel, select one to six shared turns.
-The service saves the selection, its evidence, and the bank revision. Creating the debrief consumes one coach request.
-Reopening it uses zero requests. Retrying the same selection returns the saved document.
-A former subscriber can still export it while the interview exists. Deleting the interview or account deletes its debrief.
-The ordinary 30-day interview retention period applies. An exported JSON file stays on the candidate’s device.
+A finished interview can have one debrief. In the web or desktop panel, select one to six shared
+turns. The service saves the selection, its evidence, and the bank revision. Creating the debrief
+consumes one coach request. Reopening it uses zero requests. Retrying the same selection returns the
+saved document. A former subscriber can still export it while the interview exists. Deleting the
+interview or account deletes its debrief. The ordinary 30-day interview retention period applies. An
+exported JSON file stays on the candidate’s device.
 
-For the browser-to-desktop test, set `IWB_E2E_DEBRIEF=1` with a disposable, entitled account.
-The test selects two design answers, checks their exported values, and opens the related bank question.
+For the browser-to-desktop test, set `IWB_E2E_DEBRIEF=1` with a disposable, entitled account. The
+test selects two design answers, checks their exported values, and opens the related bank question.
 
 ## Model reviews
 
