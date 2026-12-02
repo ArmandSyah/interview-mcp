@@ -64,7 +64,7 @@ export const commands = z.discriminatedUnion('action', [
       'delete',
     ]),
   }),
-  z.strictObject({ action: z.literal('readDebrief'), sessionId: identifier }),
+  z.strictObject({ action: z.enum(['readDebrief', 'compareDebrief']), sessionId: identifier }),
   z.strictObject({
     action: z.literal('createDebrief'),
     sessionId: identifier,

@@ -1,7 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { createBillingAuth } from '../billing/store.ts';
 import { interviewHandler } from './handler.ts';
-import { ollamaReviewProvider, reviewProvider, type ReviewStore, runReview } from './review.ts';
+import {
+  compareDecisions,
+  ollamaReviewProvider,
+  reviewProvider,
+  type ReviewStore,
+  runReview,
+} from './review.ts';
 function required(name: string) {
   const value = Deno.env.get(name)?.trim();
   if (!value) throw new Error('Missing interview service configuration');
@@ -53,8 +59,28 @@ function configure() {
   return interviewHandler({
     origins,
     authenticate: createBillingAuth(url, required('SUPABASE_ANON_KEY')),
-    call: (owner, command) =>
-      command.action === 'readDebrief' || command.action === 'createDebrief'
+    call: async (owner, command) => {
+      if (command.action === 'compareDebrief') {
+        if (!provider) return { error: 'comparison_unavailable' };
+        const args = { owner_arg: owner, session_arg: command.sessionId };
+        const compare = (operation: string, extra = {}) =>
+          rpc('iwb_compare_debrief', { ...args, operation, ...extra });
+        const claim = await compare('claim');
+        if (!claim.lease) return claim;
+        let observations;
+        try {
+          observations = await compareDecisions(
+            provider,
+            claim.title,
+            claim.scenario,
+            claim.answers,
+          );
+        } catch {
+          return await compare('release', { lease: claim.lease });
+        }
+        return await compare('complete', { lease: claim.lease, observations });
+      }
+      return command.action === 'readDebrief' || command.action === 'createDebrief'
         ? rpc('iwb_interview_debrief', {
           owner_arg: owner,
           session_arg: command.sessionId,
@@ -67,7 +93,8 @@ function configure() {
           command,
           user_cap: userCap,
           global_cap: globalCap,
-        }),
+        });
+    },
     workerSecret: Deno.env.get('INTERVIEW_REVIEW_WORKER_SECRET'),
     dispatch: (id) => runReview(queue, provider, id),
     background: typeof runtime?.waitUntil === 'function' ? (p) => runtime.waitUntil(p) : undefined,

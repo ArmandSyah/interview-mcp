@@ -27,6 +27,8 @@ select (completed_at at time zone 'UTC')::date as day,provider,count(*) as compl
 from completed group by 1,2 order by 1,2;
 
 select (d.created_at at time zone 'UTC')::date as day,count(*) as earned_debriefs,
-  count(distinct s.owner_id) as candidates
+  count(distinct s.owner_id) as candidates,
+  sum(d.comparison_attempts) as design_comparison_attempts,
+  count(*) filter (where d.document ? 'designComparison') as saved_design_comparisons
 from iwb_private.interview_debriefs d join iwb_private.interview_sessions s on s.id=d.session_id
 group by 1 order by 1;

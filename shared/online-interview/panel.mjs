@@ -711,7 +711,30 @@ export function openInterview(account, getContext, openQuestion) {
       const decisions = document.turns.filter(turn => turn.answer);
       if (document.practiceDecision && decisions.length >= 2 && s.kind === 'design') {
         section.append(el('h4', 'Compare decisions against the same scenario'), el('p', document.practiceDecision));
-        for (const turn of decisions) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+        if (document.designComparison) {
+          for (const item of document.designComparison.observations) {
+            section.append(el('h5', 'Turn ' + item.turn), el('blockquote', item.quote), el('p', item.observation));
+          }
+          section.append(el('small', 'Model observations about the two selected answers.'));
+        } else {
+          const first = decisions[0], last = decisions[decisions.length - 1];
+          for (const turn of [first, last]) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+          if (s.consent.model) {
+            section.append(el('p', 'The coach can compare these two answers against the bank scenario. This uses the review you already earned.'));
+            section.append(button('Share these two answers for comparison', () => perform(async () => {
+              try {
+                const result = await contact('interview-session', {action: 'compareDebrief', sessionId: s.sessionId});
+                if (current()) show(result.debrief);
+              } catch (error) {
+                const message = String(error?.message || error);
+                if (message.includes('comparison_in_progress')) throw new Error('The coach is comparing these answers. Reopen the debrief shortly.');
+                if (message.includes('comparison_exhausted')) throw new Error('The coach could not verify both observations. Your selected evidence is still available to export.');
+                if (message.includes('comparison_unavailable')) throw new Error('The comparison is unavailable. Your debrief is saved. You can try again later.');
+                throw error;
+              }
+            })));
+          }
+        }
       }
       for (const turn of document.turns) {
         section.append(el('h4', 'Turn ' + turn.turn + ' · ' + (stageNames[turn.stage] || turn.stage)));

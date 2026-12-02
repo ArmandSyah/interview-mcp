@@ -1067,6 +1067,64 @@ def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -
     assert debrief(ALICE, None) == results[0]
     assert debrief(BOB, None) == {"error": "session_not_found"}
 
+    def compare(action="claim", owner=ALICE, lease=None, observations=None):
+        token = f"'{lease}'" if lease else "null"
+        data = json.dumps(observations).replace("'", "''")
+        return json.loads(
+            database.sql(
+                f"select public.iwb_compare_debrief('{owner}','{sid}','{action}',{token},'{data}')"
+            )
+        )
+
+    def consent(model):
+        state = session("read", sessionId=sid)
+        return session(
+            "consent",
+            sessionId=sid,
+            expectedRevision=state["revision"],
+            consent={"storage": True, "model": model, "execution": False},
+        )
+
+    assert compare(owner=BOB) == {"error": "session_not_found"}
+    assert compare() == {"error": "consent_required"}
+    consent(True)
+    claimed = compare()
+    assert [a["turn"] for a in claimed["answers"]] == selected
+    assert claimed["scenario"] == review["practiceDecision"]
+    assert compare() == {"error": "comparison_in_progress"}
+    consent(False)
+    consent(True)
+    assert compare("release", lease=claimed["lease"]) == {"error": "comparison_expired"}
+    claimed = compare()
+    observations = [
+        {
+            "turn": selected[0],
+            "quote": "reads the destination",
+            "observation": "Each scan of the popular link needs a database read.",
+        },
+        {
+            "turn": selected[1],
+            "quote": "caches destinations for 30 seconds",
+            "observation": "Repeat scans can reuse the destination for 30 seconds.",
+        },
+    ]
+    assert compare(
+        "complete", lease=claimed["lease"], observations=list(reversed(observations))
+    ) == {"error": "invalid_comparison"}
+    saved = compare("complete", lease=claimed["lease"], observations=observations)
+    assert saved["debrief"]["designComparison"] == {
+        "source": "model",
+        "scenario": review["practiceDecision"],
+        "observations": observations,
+    }
+    assert compare() == debrief(ALICE, None) == saved
+    assert (
+        database.sql(
+            f"select requests from iwb_private.coach_daily_accounts where account_id='{ALICE}'"
+        )
+        == "1"
+    )
+
 
 def test_judge_retry_recovers_original_revision_during_outage(database: Database) -> None:
     args = dict(

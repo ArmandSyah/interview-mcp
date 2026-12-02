@@ -23,6 +23,15 @@ exported JSON file stays on the candidate’s device.
 For the browser-to-desktop test, set `IWB_E2E_DEBRIEF=1` with a disposable, entitled account. The
 test selects two design answers, checks their exported values, and opens the related bank question.
 
+For design, an earned debrief can include a model comparison. The candidate enables model sharing
+and selects the comparison button. The service sends the first and last selected answers and the
+same bank scenario to the configured coach. Each observation quotes its own answer. Reopening the
+comparison or exporting it uses zero additional review units. The service permits up to three
+processing attempts. If the provider is unavailable, the original debrief remains available.
+
+Set `IWB_E2E_COMPARISON=1` together with `IWB_E2E_DEBRIEF=1` to test the complete comparison with an
+entitled test account and a configured model.
+
 ## Model reviews
 
 Set `OPENAI_API_KEY` and `COACH_MODEL` for the existing Responses integration. To select a private

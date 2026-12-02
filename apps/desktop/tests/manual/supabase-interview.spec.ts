@@ -147,8 +147,11 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     await page.goto(new URL('practice/design/#' + design, website).href);
     panel = await openInterview(page);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
+    const compare = process.env.IWB_E2E_COMPARISON === '1';
+    if (compare) await panel.getByLabel(/Allow model/).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
-    const firstDecision = 'Two servers must share one strict admission budget for the customer.';
+    const firstDecision =
+      'During the partition, disconnected servers reject all requests because they cannot read the shared count.';
     await answer(panel, firstDecision);
     await panel.getByRole('button', { name: 'Next stage' }).click();
     await expect(panel.getByText(/Data · active/)).toBeVisible();
@@ -160,7 +163,8 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     await expect(
       native.locator('.online-event').filter({ hasText: firstDecision }).first(),
     ).toBeVisible();
-    const revisedDecision = 'A conditional update consumes the last unit at one authority.';
+    const revisedDecision =
+      'Before a partition the authority grants the zone four permits. Disconnected servers can accept four requests before they must reject the rest.';
     await answer(native, revisedDecision);
     await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
     await expect(
@@ -176,12 +180,28 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
       await expect(
         panel.getByRole('heading', { name: 'Compare decisions against the same scenario' }),
       ).toBeVisible();
+      if (compare) {
+        await panel.getByRole('button', { name: 'Share these two answers for comparison' }).click();
+        await expect(
+          panel.getByText('Model observations about the two selected answers.'),
+        ).toBeVisible({ timeout: 60000 });
+      }
       const download = page.waitForEvent('download');
       await panel.getByRole('button', { name: 'Export debrief' }).click();
       const exported = join(data, 'debrief.json');
       await (await download).saveAs(exported);
       const document = JSON.parse(await readFile(exported, 'utf8'));
       expect(document.questionId).toBe(design);
+      if (compare) {
+        const comparison = document.designComparison;
+        expect(comparison.scenario).toBe(document.practiceDecision);
+        expect(comparison.observations).toHaveLength(2);
+        for (const [index, item] of comparison.observations.entries()) {
+          expect(document.turns[index].turn).toBe(item.turn);
+          expect(document.turns[index].answer).toContain(item.quote);
+          expect(item.observation.length).toBeGreaterThan(0);
+        }
+      }
       expect(document.turns.map((turn: { answer: string }) => turn.answer)).toEqual([
         firstDecision,
         revisedDecision,
