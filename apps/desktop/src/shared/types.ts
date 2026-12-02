@@ -124,7 +124,11 @@ export type AppEvent =
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
 export type DesktopAPI = {
-  onlineConfiguration(): Promise<{ enabled: boolean; publicSignup: boolean; browserSignIn: boolean }>;
+  onlineConfiguration(): Promise<{
+    enabled: boolean;
+    publicSignup: boolean;
+    browserSignIn: boolean;
+  }>;
   onlineIdentity(): Promise<string | null>;
   onlineSignUp(email: string, password: string): Promise<void>;
   onlineSignIn(email: string, password: string): Promise<void>;
