@@ -187,6 +187,37 @@ try {
   await page.reload();
   await page.getByRole("heading", {name:"Interview summary"}).waitFor();
   assert.equal(await page.locator(".guide-recap li").count(),6);
+  await page.evaluate(() => { location.hash = "design-request-admission"; });
+  await page.getByRole("heading", {name:"Design an API Rate Limiter", exact:true}).waitFor();
+  const savedAnswer = "One customer cannot spend another customer's allowance.";
+  await answer.fill(savedAnswer);
+  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("heading", {name:"Self-check"}).waitFor();
+  await page.getByLabel("Interview step", {exact:true}).selectOption("5");
+  await page.getByRole("button", {name:"Agree", exact:true}).click();
+  await page.locator("#prediction-result").waitFor();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("iw.design.v1.design-request-admission")));
+  const rateLimiter = bundled.find(q => q.id === "design-request-admission");
+  assert.match(rateLimiter.revision, /^[a-f0-9]{64}$/);
+  assert.equal(stored.guide.checks.scope.revision, rateLimiter.revision);
+  assert.equal(stored.guide.prediction.revision, rateLimiter.revision);
+  await page.route("**/design/briefs.json", async route => {
+    const response = await route.fetch();
+    const updated = await response.json();
+    const question = updated.find(q => q.id === rateLimiter.id);
+    question.revision = "a".repeat(64);
+    question.constraints = ["Peak demand doubles in the revised question."];
+    await route.fulfill({response, json:updated});
+  });
+  await page.reload();
+  await page.getByRole("heading", {name:"Review", exact:true}).waitFor();
+  assert.equal(await page.locator("#prediction-result").count(), 0);
+  await page.getByLabel("Interview step", {exact:true}).selectOption("0");
+  assert.equal(await answer.inputValue(), savedAnswer);
+  await page.getByText("The question changed. Review your saved answer against this version.").waitFor();
+  assert.equal(await page.getByRole("heading", {name:"Self-check"}).count(), 0);
+  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("heading", {name:"Self-check"}).waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "Guided stages, local self-check, resumed answers, legacy drafts, stale diagram checks, mobile, and the public design catalog, staged follow-ups, worked designs, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
