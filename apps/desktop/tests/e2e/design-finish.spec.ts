@@ -67,7 +67,7 @@ test('finish failure permits retry, rejects duplicate clicks, and preserves the 
     expect(record.status).toBe('completed');
     await page.getByText('Worked design', { exact: true }).click();
     await expect(page.getByText(/Keep one row per event and seat/)).toBeVisible();
-    expect(originalDraft.scene.elements.filter((item) => item.type === 'arrow')).toHaveLength(1);
+    expect(originalDraft.scene.elements.filter((item) => item.type === 'arrow')).toHaveLength(3);
     expect(record.review).toEqual(original.review);
     expect(record.completed_at).toBeTruthy();
     await app.close();

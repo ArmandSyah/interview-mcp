@@ -16,10 +16,14 @@ class Criterion(BaseModel):
     prompt: str
 
 
-class StarterDiagram(BaseModel):
+class DiagramLink(BaseModel):
     source: str
     target: str
     label: str
+
+
+class StarterDiagram(DiagramLink):
+    connections: list[DiagramLink] = Field(default_factory=list, exclude_if=lambda value: not value)
 
 
 class DesignBrief(BaseModel):

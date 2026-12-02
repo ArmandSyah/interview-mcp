@@ -267,39 +267,32 @@ export function DesignWorkbench({
     const canvas = api.current;
     const diagram = session?.brief.starter_diagram;
     if (!canvas || !diagram || canvas.getSceneElements().length || locked) return;
-    const source = crypto.randomUUID();
-    const target = crypto.randomUUID();
+    const links = [diagram, ...(diagram.connections ?? [])];
+    const labels = [...new Set(links.flatMap((link) => [link.source, link.target]))];
     const state = canvas.getAppState();
-    const x = -state.scrollX + 20;
-    const y = -state.scrollY + 60;
-    const elements = convertToExcalidrawElements([
-      {
-        type: 'rectangle',
-        id: source,
-        x,
-        y,
-        width: 150,
-        height: 70,
-        label: { text: diagram.source },
-      },
-      {
-        type: 'rectangle',
-        id: target,
-        x: x + 340,
-        y,
-        width: 150,
-        height: 70,
-        label: { text: diagram.target },
-      },
-      {
-        type: 'arrow',
-        x: x + 150,
-        y: y + 35,
-        start: { id: source },
-        end: { id: target },
-        label: { text: diagram.label },
-      },
-    ]);
+    const nodes = labels.map((text, index) => ({
+      type: 'rectangle' as const,
+      id: crypto.randomUUID(),
+      x: -state.scrollX + 20 + (index % 2) * 340,
+      y: -state.scrollY + 40 + Math.floor(index / 2) * 210,
+      width: 160,
+      height: 74,
+      label: { text },
+    }));
+    const byLabel = new Map(nodes.map((node) => [node.label.text, node]));
+    const arrows = links.map((link) => {
+      const start = byLabel.get(link.source)!;
+      const end = byLabel.get(link.target)!;
+      return {
+        type: 'arrow' as const,
+        x: start.x + 80,
+        y: start.y + 37,
+        start: { id: start.id },
+        end: { id: end.id },
+        label: { text: link.label },
+      };
+    });
+    const elements = convertToExcalidrawElements([...nodes, ...arrows]);
     canvas.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
     canvas.scrollToContent(elements, { fitToContent: true });
   }

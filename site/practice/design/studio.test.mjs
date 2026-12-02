@@ -120,7 +120,7 @@ try {
   await page.getByText("Follow-up 1", {exact:true}).click();
   await page.getByText("Follow-up 2", {exact:true}).click();
   await page.getByRole("button", { name: "Add starter diagram" }).click();
-  await page.getByRole("img", { name: "2 components and 1 connection" }).waitFor();
+  await page.getByRole("img", { name: "4 components and 3 connections" }).waitFor();
   await page.getByLabel("Checkpoint name").fill("Seat hold");
   await page.getByRole("button", { name: "Save checkpoint" }).click();
   await page.getByText("Worked design", { exact: true }).click();

@@ -12,6 +12,7 @@ export const noteSections = [
 ] as const;
 export type NoteKey = (typeof noteSections)[number]['key'];
 export type DesignNotes = Record<NoteKey, string>;
+export type DiagramLink = { source: string; target: string; label: string };
 export type DesignBrief = {
   id: string;
   title: string;
@@ -21,7 +22,7 @@ export type DesignBrief = {
   requirements: string[];
   constraints: string[];
   scenarios: string[];
-  starter_diagram?: { source: string; target: string; label: string };
+  starter_diagram?: DiagramLink & { connections?: DiagramLink[] };
   rubric: { key: NoteKey; title: string; prompt: string }[];
   time_budget_minutes: number;
   revision: string;

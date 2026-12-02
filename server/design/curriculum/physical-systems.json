@@ -41,7 +41,7 @@
     },
     "worked_design": [
       "Issue a short-lived token tied to the rider, bike, lock and rental ID. Store a pending start before returning it. The lock records token consumption and the open sensor event durably.",
-      "On reconnect, upload sequenced events until acknowledged. A repeated open event confirms the same rental. A pending command without an open event expires without charging the rider.",
+      "On reconnect, upload sequenced events until acknowledged. A repeated open event confirms the same rental. An expired token cannot open a lock. If the station is offline, an unreported opening remains possible. Keep the bike unavailable pending reconciliation or a verified return.",
       "Accept a return using the dock latch sensor. Keep a signed receipt with the event time for reconciliation. Block another rental until the station can establish ownership and charge policy.",
       "A station can support offline unlock with preallocated credentials, but it assumes additional theft and duplicate-use risk. Offline returns alone keep the service simpler and protect stranded riders."
     ]
@@ -88,7 +88,7 @@
     },
     "worked_design": [
       "The dispatcher tracks requested trips and recent controller state. Estimate pickup and travel time for each feasible car, include current occupancy, and return the selected car or a waiting status.",
-      "Give each assignment a version. A panel displays only current assignments. If a car stops reporting, withdraw new assignments, reassign waiting passengers and ask its controller for onboard status.",
+      "Give each assignment a version. Expire stale panel assignments after missed updates and ask passengers to check with the operator. A disconnected panel cannot confirm its version is current. If a car stops reporting, withdraw new assignments, reassign waiting passengers and ask its controller for onboard status.",
       "Increase a request's priority as it waits. Reserve some capacity for upper floors during a lobby surge. Measure the longest waits as well as average journey time.",
       "Destination grouping reduces stops at peak load. An age-first policy can help at low traffic or when predictions drift. Certified controllers enforce door, load and motion rules independently."
     ]
@@ -229,8 +229,8 @@
     },
     "worked_design": [
       "Store halls, desks, exam sittings and access requirements. Restrict medical details to authorized staff. Give the allocator only the desk features each student needs.",
-      "Match scarce accessible desks first or solve a constrained matching problem. Validate uniqueness and all mandatory requirements before publishing one immutable plan revision.",
-      "After a closure, keep unaffected assignments where feasible and reassign displaced students. Publish the difference, notify affected people and provide a version check for printed registers.",
+      "Match students against desk capabilities. If a greedy assignment fails, try augmenting paths or a full feasibility solve before reporting that a compatible seat does not exist. Validate uniqueness and all mandatory requirements before publishing one immutable plan revision.",
+      "After a closure, keep unaffected assignments where feasible and reassign displaced students. Publish the difference, notify affected people and withdraw outdated printed registers and confirm receipt of the replacement before admitting students at a disconnected hall.",
       "A full solve can find feasible assignments local changes miss. A local repair saves disruption when spare capacity exists. An infeasible plan must report the unmet need instead of double-booking a desk."
     ]
   },
@@ -278,7 +278,7 @@
       "Generate candidates from indexed resource calendars. Exclude occupied intervals and add travel time between a person's preceding and following appointments. Display local clinic time with its time zone.",
       "At confirmation, lock or serialize the involved resource schedules in a stable order. Recheck neighboring intervals and availability before committing all reservations with one request ID.",
       "For a reschedule, hold the new resources and release the original booking in the same transaction. On failure, retain the old booking and return alternatives.",
-      "A shared interval store simplifies multi-clinic consistency. Independent clinic schedulers require explicit holds, expiry and compensation, especially when a shared technician travels between sites."
+      "A shared interval store simplifies multi-clinic consistency. Independent schedulers can hold each resource until a coordinator records the booking decision. Delay confirmation until all sites can honor it. Release partial holds when preparation fails."
     ]
   },
   {
@@ -348,7 +348,7 @@
     ],
     "scenarios": [
       "A bad version reports success but reboots every hour. How do you detect the problem and stop expansion?",
-      "A device skips four releases with incompatible state migrations. Which update path is safe?"
+      "A trial boot starts migrating settings and loses power. Which boot slot and data version can the device safely use?"
     ],
     "hints": [
       "What local state must survive a sudden power loss?",
@@ -370,7 +370,7 @@
     },
     "worked_design": [
       "Publish a signed manifest with hardware constraints, allowed upgrade edges and image digests. The device verifies the manifest and downloads a compatible image into an inactive slot.",
-      "Verify the digest before changing the boot target. Mark the new slot healthy only after a trial boot and health interval. A bootloader counter can revert repeatedly failing boots.",
+      "Verify the digest before changing the boot target. Commit boot-slot selection atomically. During trial boots, preserve a compatible data snapshot or delay irreversible migrations. Mark the slot healthy only after a health interval. A bootloader counter can revert repeatedly failing boots.",
       "Track reported boot version, restart rate and missing check-ins by rollout cohort. Freeze new offers when health degrades. Retain a compatible recovery image and account for state migration reversibility.",
       "Full images simplify recovery and cost about 80 TB for the fleet before retries. Deltas reduce traffic but need verified base images and a full-image fallback for old devices."
     ]
@@ -464,7 +464,7 @@
     },
     "worked_design": [
       "Give each installation an ID and a direction. Devices attach a measurement interval, sequence and count to a durable local message. Insert or replace that bucket by its stable key and revision.",
-      "Maintain a timeline of authoritative installations per lane. During handoff, assign a cutover boundary and split or flag a bucket that spans it. Do not add both devices across overlapping coverage.",
+      "Maintain a timeline of authoritative installations per lane. During handoff, use a cutover at a bucket boundary. If the handoff splits a bucket without event times, mark it incomplete or label any estimate. Do not add both devices across overlapping coverage.",
       "Aggregate accepted buckets into hourly totals with a coverage indicator. Late arrivals revise the output version. Publish a measured zero only when a valid sample actually reports zero.",
       "Bucketed input is cheaper and preserves privacy. Individual crossings give finer reprocessing flexibility but require more storage and an explicit policy for removing identifying information."
     ]

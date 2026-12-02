@@ -468,10 +468,16 @@ main.addEventListener("click", (event) => {
     return;
   }
   if (button.id === "starter" && brief.starter_diagram && !draft.nodes.length) {
-    const { source, target, label } = brief.starter_diagram;
-    const from = crypto.randomUUID(), to = crypto.randomUUID();
-    draft.nodes.push({ id: from, kind: "Client", name: source }, { id: to, kind: "Service", name: target });
-    draft.edges.push({ id: crypto.randomUUID(), from, to, label });
+    const starter = brief.starter_diagram;
+    const links = [starter, ...(starter.connections ?? [])];
+    const names = [...new Set(links.flatMap(link => [link.source, link.target]))];
+    const ids = new Map(names.map(name => [name, crypto.randomUUID()]));
+    draft.nodes = names.map(name => ({
+      id: ids.get(name), name, kind: name === starter.target ? "Service" : "External system"
+    }));
+    draft.edges = links.map(link => ({
+      id: crypto.randomUUID(), from: ids.get(link.source), to: ids.get(link.target), label: link.label
+    }));
     save();
     refresh("architecture", architecture(), "#component input");
     announce("Starter diagram added.");

@@ -37,7 +37,19 @@
     "starter_diagram": {
       "source": "Buyer",
       "target": "Ticket service",
-      "label": "Hold seat B12"
+      "label": "Hold seat B12",
+      "connections": [
+        {
+          "source": "Second buyer",
+          "target": "Ticket service",
+          "label": "Request seat B12"
+        },
+        {
+          "source": "Payment processor",
+          "target": "Ticket service",
+          "label": "Confirm first charge"
+        }
+      ]
     },
     "worked_design": [
       "Keep one row per event and seat. A transaction can claim an available seat or replace an expired hold. Return the hold ID and an expiry time from the database clock.",
@@ -84,7 +96,19 @@
     "starter_diagram": {
       "source": "Producer",
       "target": "Delivery service",
-      "label": "Publish order event"
+      "label": "Publish order event",
+      "connections": [
+        {
+          "source": "Delivery service",
+          "target": "Shop A",
+          "label": "Deliver shipment"
+        },
+        {
+          "source": "Delivery service",
+          "target": "Shop B",
+          "label": "Deliver shipment"
+        }
+      ]
     },
     "worked_design": [
       "Commit the producer, event ID, body and delivery work before returning acceptance. Make the account, producer and event ID tuple unique. A second event ID creates separate work. Create a stable delivery ID per account, producer event and subscription. Keep the delivery tied to the subscription version.",
@@ -131,7 +155,14 @@
     "starter_diagram": {
       "source": "Laptop",
       "target": "Folder service",
-      "label": "Sync changes since cursor"
+      "label": "Sync changes since cursor",
+      "connections": [
+        {
+          "source": "Office laptop",
+          "target": "Folder service",
+          "label": "Rename the file"
+        }
+      ]
     },
     "worked_design": [
       "Give each file a stable ID. Store immutable content blocks separately from a manifest with path, version and parent version. A rename changes the path, not the ID.",
@@ -178,7 +209,14 @@
     "starter_diagram": {
       "source": "Phone",
       "target": "Chat service",
-      "label": "Send a group message"
+      "label": "Send a group message",
+      "connections": [
+        {
+          "source": "Second phone",
+          "target": "Chat service",
+          "label": "Catch up after disconnect"
+        }
+      ]
     },
     "worked_design": [
       "Partition messages by conversation. Its writer assigns a sequence number and stores the client message ID with the message. A retry returns the original sequence number.",
@@ -225,7 +263,14 @@
     "starter_diagram": {
       "source": "Reader",
       "target": "Suggestion service",
-      "label": "Type a prefix"
+      "label": "Type a prefix",
+      "connections": [
+        {
+          "source": "Catalog editor",
+          "target": "Suggestion service",
+          "label": "Withdraw a phrase"
+        }
+      ]
     },
     "worked_design": [
       "Normalize queries before counting them. Aggregate counts over recent time buckets, then publish a versioned prefix index. Store more than five candidates so blocked items can be replaced.",
@@ -272,7 +317,14 @@
     "starter_diagram": {
       "source": "Application",
       "target": "Metrics service",
-      "label": "Record a labeled sample"
+      "label": "Record a labeled sample",
+      "connections": [
+        {
+          "source": "Dashboard",
+          "target": "Metrics service",
+          "label": "Read the last 24 hours"
+        }
+      ]
     },
     "worked_design": [
       "Partition by tenant and series, then store compressed time blocks. Keep an inverted label index per tenant. Count new series as they appear and enforce per-tenant budgets.",
@@ -460,7 +512,19 @@
     "starter_diagram": {
       "source": "Rider",
       "target": "Dispatch service",
-      "label": "Request a pickup"
+      "label": "Request a pickup",
+      "connections": [
+        {
+          "source": "Driver",
+          "target": "Dispatch service",
+          "label": "Accept an offer"
+        },
+        {
+          "source": "Second rider",
+          "target": "Dispatch service",
+          "label": "Request a pickup"
+        }
+      ]
     },
     "worked_design": [
       "Maintain a location index for candidate search. A matching service reads nearby drivers, filters stale positions and issues short-lived offers with IDs.",
@@ -554,7 +618,14 @@
     "starter_diagram": {
       "source": "Recruiter",
       "target": "Calendar service",
-      "label": "Find a shared slot"
+      "label": "Find a shared slot",
+      "connections": [
+        {
+          "source": "External calendar",
+          "target": "Calendar service",
+          "label": "Report an invitation response"
+        }
+      ]
     },
     "worked_design": [
       "Store recurrence rules in local calendar time and expand occurrences in the requested window. Convert occurrences to instants, merge busy intervals per calendar and intersect free intervals.",
@@ -601,7 +672,14 @@
     "starter_diagram": {
       "source": "Marketplace",
       "target": "Ledger",
-      "label": "Allocate a capture"
+      "label": "Allocate a capture",
+      "connections": [
+        {
+          "source": "Payment processor",
+          "target": "Ledger",
+          "label": "Confirm the capture"
+        }
+      ]
     },
     "worked_design": [
       "Record a capture ID and balanced postings in one transaction. Each posting carries an account, currency and signed integer amount. Assign rounding remainders by a documented stable seller order.",
@@ -789,7 +867,14 @@
     "starter_diagram": {
       "source": "Writer",
       "target": "Document service",
-      "label": "Submit a text edit"
+      "label": "Submit a text edit",
+      "connections": [
+        {
+          "source": "Second writer",
+          "target": "Document service",
+          "label": "Submit concurrent deletion"
+        }
+      ]
     },
     "worked_design": [
       "One design sequences edits per document and transforms a submitted edit from its base revision over intervening operations. Clients render pending edits locally, then reconcile with acknowledged revisions.",
@@ -836,7 +921,14 @@
     "starter_diagram": {
       "source": "Operator",
       "target": "Backup service",
-      "label": "Restore to a timestamp"
+      "label": "Restore to a timestamp",
+      "connections": [
+        {
+          "source": "Primary database",
+          "target": "Backup service",
+          "label": "Send changed data"
+        }
+      ]
     },
     "worked_design": [
       "Create consistent snapshots with a database log position. Stream subsequent logs to independently protected storage. Maintain a manifest of ranges, checksums and encryption key references.",
@@ -930,7 +1022,14 @@
     "starter_diagram": {
       "source": "Receiving scanner",
       "target": "Transfer service",
-      "label": "Record a stock receipt"
+      "label": "Record a stock receipt",
+      "connections": [
+        {
+          "source": "Shipping scanner",
+          "target": "Transfer service",
+          "label": "Record a dispatch"
+        }
+      ]
     },
     "worked_design": [
       "Create a transfer with source, destination, product and quantity. Reserve available units through a conditional balance update. Shipment moves the actual count from reserved to in transit.",
