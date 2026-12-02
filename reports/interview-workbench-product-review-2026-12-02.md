@@ -20,6 +20,8 @@ Chromium verified the published coding and design routes. The local cross-device
 
 **Desktop upgrade.** A Linux test opened the published `fa34425` Debian package and the `40e1e74` candidate package against the same disposable profile. The candidate retained the attempt, grade, revisions, design notes, diagram, and checkpoint. Offline Python passed six cases after the upgrade. A separate browser profile opened the exported design on the same computer. Windows CI also passed its installer and reinstallation checks. [Windows installer check](https://github.com/ArmandSyah/interview-mcp/actions/runs/46905878063)
 
+**Coach comparison.** On the all-negative bank example, the original coach asked which adjacent pair the candidate visited last. The revised prompt tests whether any valid window produced zero. Earlier saved predictions keep their original prompt. A local Supabase review used the same prediction with the installed Ollama model. The facilitator has both outputs for blind review.
+
 Volunteer results, seven-day returns, and paid operating costs are still unknown.
 
 **Moderator materials.** Use these bank links for invitations. Use the pilot guide for the session script, result sheet, and release checks. [Coding task](https://armandsyah.github.io/interview-mcp/previews/friends/practice/?campaign=interview-club#0002-peak-signal-window/python) · [Design task](https://armandsyah.github.io/interview-mcp/previews/friends/practice/design/?campaign=design-group#design-link-aliases) · [Pilot guide](https://github.com/ArmandSyah/interview-mcp/blob/feat/practice-product-review/docs/friends-pilot.md)

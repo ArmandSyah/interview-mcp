@@ -112,3 +112,20 @@ test("preserve an earlier general prediction and choose a specific prompt on a n
     assert.equal(selected.promptId, promptId);
   }
 });
+
+test("the negative bank example asks about valid window sums and preserves an older prediction", () => {
+  const negativeReport = problem.cases.map(({ input, expected }, index) => ({
+    input, expected, actual: index === 1 ? 0 : expected, passed: index !== 1,
+  }));
+  const state = { ...draft, report: negativeReport };
+  const offered = decide(state);
+  assert.equal(offered.index, 1);
+  assert.equal(offered.promptId, "negative-window-sum");
+  const prediction = answerPrediction(startPrediction(offered, run.id), "Zero is outside both valid sums.");
+  const reviewed = decide({ ...state, prediction });
+  assert.equal(reviewed.kind, "review");
+  assert.match(reviewed.followup, /whether any window produced the zero/);
+  const older = decide({ ...state, prediction: { ...prediction, promptId: "last-adjacent-pair" } });
+  assert.equal(older.kind, "review");
+  assert.equal(older.question, "Which adjacent pair did your loop inspect last?");
+});

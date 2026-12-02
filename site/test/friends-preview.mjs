@@ -58,8 +58,9 @@ try {
   await page.getByText("2 of 3 examples passed", {exact:true}).waitFor({timeout:90000});
   await caption("The second worked example expects −6. This draft returns 0.");
   await page.getByRole("button",{name:"Discuss failed example"}).click();
-  await page.locator("#prediction").fill("Zero can beat both negative sums. My draft can return a value outside the valid sums.");
+  await page.getByLabel("Predict the largest sum you can get from exactly 2 consecutive readings.").fill("Zero can beat both negative sums. My draft can return a value outside the valid sums.");
   await page.getByRole("button",{name:"Save prediction"}).click();
+  await page.getByText(/Check whether any window produced the zero in your run/).waitFor();
   await caption("Save a prediction against the failed example.");
   await editor.fill(implementation.replace("max([0] + sums)", "max(sums)"));
   await page.getByRole("button",{name:"Run examples",exact:true}).click();

@@ -210,6 +210,8 @@ export function nextCoachStep<T extends CoachCase>(
     prediction.index === row.index &&
     typeof prediction.text === "string" &&
     (prediction.caseKey === undefined || prediction.caseKey === caseKey(row));
+  const readings = questionId === "0002-peak-signal-window" && Array.isArray(row.input);
+  const values = readValues(row);
   let prompt: Prompt;
   if (row.error) {
     prompt = {
@@ -219,9 +221,19 @@ export function nextCoachStep<T extends CoachCase>(
         "Trace that operation with the example input. Compare the first error with your prediction.",
     };
   } else if (
-    questionId === "0002-peak-signal-window" &&
-    Array.isArray(row.input) &&
-    row.input[1] === 2
+    readings && Number.isInteger(row.input[1]) &&
+    comparableNumber(values.expected) && values.expected < 0 &&
+    (values.actual === 0 || values.actual === 0n) &&
+    !(currentPrediction && prediction.promptId === "last-adjacent-pair")
+  ) {
+    prompt = {
+      promptId: "negative-window-sum",
+      question: `Predict the largest sum you can get from exactly ${row.input[1]} consecutive readings.`,
+      followup:
+        "If every possible sum is negative, return the one closest to zero. Check whether any window produced the zero in your run.",
+    };
+  } else if (
+    readings && row.input[1] === 2
   ) {
     prompt = {
       promptId: "last-adjacent-pair",
@@ -236,7 +248,6 @@ export function nextCoachStep<T extends CoachCase>(
     // Reopening a prediction created by an earlier version must show its original question.
     prompt = generalPrompt;
   } else {
-    const values = readValues(row);
     prompt = resultPrompt(values.expected, values.actual);
   }
   const bound = currentPrediction && prediction.promptId === prompt.promptId;
