@@ -97,29 +97,43 @@ const options = (nodes) =>
       (n) => '<option value="' + esc(n.id) + '">' + esc(n.name) + "</option>",
     )
     .join("");
-function library() {
-  return (
-    '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a question. Draw your architecture and explain your decisions.</p></div></div><div class="briefs">' +
-    briefs
-      .map(
-        (p) =>
-          '<a class="panel brief-card" href="#' +
-          esc(p.id) +
-          '"><p class="meta"><span class="difficulty">' +
-          esc(p.difficulty) +
-          "</span> · " +
-          p.time_budget_minutes +
-          " min</p><h2>" +
-          esc(p.title) +
-          '</h2><p class="topics">' +
-          p.tags.map(esc).join(" · ") +
-          '</p><span class="open">' +
-          (records.has(keyPrefix + p.id) ? "Resume design" : "Open question") +
-          " →</span></a>",
-      )
-      .join("") +
-    "</div></section>"
+let librarySearch = "";
+function matchingQuestions() {
+  const normalize = (value) => value.toLowerCase().trim().replace(/[\s_-]+/g, " ");
+  const query = normalize(librarySearch);
+  return briefs.filter((item) =>
+    normalize([item.title, item.id, ...item.tags].join(" ")).includes(query),
   );
+}
+function cards(questions) {
+  return questions
+    .map(
+      (p) =>
+        '<a class="panel brief-card" href="#' +
+        esc(p.id) +
+        '"><p class="meta"><span class="difficulty">' +
+        esc(p.difficulty) +
+        "</span> · " +
+        p.time_budget_minutes +
+        " min</p><h2>" +
+        esc(p.title) +
+        '</h2><p class="topics">' +
+        p.tags.map(esc).join(" · ") +
+        '</p><span class="open">' +
+        (records.has(keyPrefix + p.id) ? "Resume design" : "Open question") +
+        " →</span></a>",
+    )
+    .join("");
+}
+function library() {
+  const matches = matchingQuestions();
+  return '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a question. Draw your architecture and explain your decisions.</p></div></div>' +
+    '<div class="filters"><label>Search system design questions<input id="design-search" type="search" placeholder="Title or topic" value="' + esc(librarySearch) + '"></label></div>' +
+    '<p id="design-count" role="status">' + matchCount(matches) + '</p><div class="briefs">' + cards(matches) + '</div></section>';
+}
+function matchCount(matches) {
+  if (!matches.length) return "No matching questions.";
+  return librarySearch.trim() ? matches.length + " of " + briefs.length + " questions" : briefs.length + " questions";
 }
 function diagram() {
   const nodes = draft.nodes;
@@ -366,6 +380,12 @@ function route() {
   window.scrollTo(0, 0);
 }
 main.addEventListener("input", (event) => {
+  if (event.target.id === "design-search") {
+    librarySearch = event.target.value;
+    const matches = matchingQuestions();
+    main.querySelector(".briefs").innerHTML = cards(matches);
+    main.querySelector("#design-count").textContent = matchCount(matches);
+  }
   if (event.target.dataset.note) {
     draft.notes[event.target.dataset.note] = event.target.value;
     save();

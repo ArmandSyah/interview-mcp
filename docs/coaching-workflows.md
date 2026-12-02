@@ -147,3 +147,12 @@ A randomized study of Tutor CoPilot found that students with assisted math tutor
 The pilot specification maps this workflow to files, AWS roles, a turn API, and release tests. [AgentCore implementation specification](agentcore-implementation-spec.md)
 
 Platform references checked on 1 December 2026.
+
+
+## Run the coaching checks locally
+
+The manual checks follow a failed case through a saved prediction, a restart or reload, an edit, and a second run. Each check compares the original case with its new result.
+
+- **Website.** Build the site and serve `site/dist` on loopback port 4173. In `site/`, run `npm run test:coach`. Use `PRACTICE_QA_URL` for another practice URL.
+- **Desktop.** Build a package with its Python runtime. Set `INTERVIEW_DESKTOP_EXECUTABLE` to the packaged executable. In `apps/desktop/`, run `npm run test:coach`.
+- **Hosted example.** The manual cloud test uses a local HTTP service and synthetic account data. See the setup and the separate live AWS smoke command in the [hosted coaching guide](../services/coach_flow/README.md).

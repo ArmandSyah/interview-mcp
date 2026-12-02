@@ -24,6 +24,10 @@
   display: grid;
   gap: 6px;
 }
+.design-catalog.in-session {
+  max-height: min(30vh, 260px);
+  overflow-y: auto;
+}
 .design-catalog .problem-card {
   width: 100%;
 }

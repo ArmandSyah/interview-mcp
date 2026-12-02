@@ -1,6 +1,7 @@
 import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
+import { matchesQuestionSearch } from './question-search';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Excalidraw,
@@ -110,6 +111,10 @@ export function DesignWorkbench({
     (item) => item.id === snapshot.activeDesignSessionId,
   );
   const [draft, setDraft] = useState<DesignDraft | null>(null);
+  const [questionSearch, setQuestionSearch] = useState('');
+  const visibleQuestions = snapshot.designProblems.filter((question) =>
+    matchesQuestionSearch(question, questionSearch),
+  );
   const [library, setLibrary] = useState<DesignLibrary>([]);
   const latestLibrary = useRef<DesignLibrary | null>(null);
   const [error, setError] = useState('');
@@ -321,10 +326,25 @@ export function DesignWorkbench({
       <div className="design-layout" inert={draftsFrozen()}>
         <aside className="design-brief">
           <div className="section-heading">
-            SYSTEM DESIGN QUESTIONS <span className="count">{snapshot.designProblems.length}</span>
+            SYSTEM DESIGN QUESTIONS{' '}
+            <span className="count" role="status">
+              {questionSearch.trim()
+                ? `${visibleQuestions.length} of ${snapshot.designProblems.length}`
+                : snapshot.designProblems.length}
+            </span>
           </div>
-          <div className="design-catalog">
-            {snapshot.designProblems.map((problem) => (
+          <label className="search-field">
+            <input
+              type="search"
+              aria-label="Search system design questions"
+              placeholder="Search by title or topic"
+              value={questionSearch}
+              onChange={(event) => setQuestionSearch(event.target.value)}
+            />
+          </label>
+          <div className={session ? 'design-catalog in-session' : 'design-catalog'}>
+            {!visibleQuestions.length && questionSearch.trim() && <p>No matching questions.</p>}
+            {visibleQuestions.map((problem) => (
               <button
                 key={problem.id}
                 className={`problem-card ${session?.problem_id === problem.id ? 'active' : ''}`}

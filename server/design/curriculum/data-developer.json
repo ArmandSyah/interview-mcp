@@ -1046,7 +1046,7 @@
     "requirements": [
       "Collect timestamped log records by tenant.",
       "Search by request ID, service and time range.",
-      "Expire stored records after the tenant's retention period."
+      "Expire records by event time. Exclude a late record if its event time falls outside the tenant's retention period."
     ],
     "constraints": [
       "Receive 2 TB per day before compression.",
@@ -1122,7 +1122,7 @@
       "label": "Place an order"
     },
     "worked_design": [
-      "Replicate a durable order log and continuously measure lag. Fence the old writer through a quorum-backed authority before promoting the replica. Carry a stable operation ID through the charge and order.",
+      "Replicate a durable order log. Confirm a remote durable position within the 30-second loss window or stop accepting new writes before the limit. Fence the old writer through a quorum authority before promotion. Use the same operation ID for the order and charge.",
       "Reconcile the missing interval against client retries and payment records. Surface an uncertain state until resolved. Rejoin the old region as a follower after comparing histories.",
       "Synchronous replication across regions reduces acknowledged loss but adds write latency. Choose it for orders that cannot meet the stated policy through reconciliation."
     ]
@@ -1332,7 +1332,7 @@
     ],
     "constraints": [
       "Receive 1 million spans per second.",
-      "Spans can arrive two minutes late. Keep at most 2% of successful traces after selection."
+      "A traced request lasts at most one minute. Its spans arrive within two minutes of completion. Keep at most 2% of successful traces after selection."
     ],
     "scenarios": [
       "An early span looks successful but a late child reports an error. Can you still show the parent?",
@@ -1357,7 +1357,7 @@
       "label": "Report a completed span"
     },
     "worked_design": [
-      "Write incoming spans to a short-lived buffer keyed by trace ID and span ID. Decide retention after the lateness window. Promote traces with observed errors and sample other traces within budget.",
+      "Buffer spans by trace ID and span ID. Allow up to three minutes from the first span for a one-minute request and two minutes of delivery delay. Promote observed error traces. Sample successful traces only after the window closes.",
       "Track missing parents and late arrivals explicitly. Use local elapsed times for durations and dependency edges for sequence. Label uncertain cross-host ordering.",
       "Head sampling is cheap but cannot guarantee retention of rare errors discovered later. A tail decision needs enough buffer and a stated overload policy."
     ]
