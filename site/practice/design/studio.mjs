@@ -412,6 +412,22 @@ function syncGuideFeedback() {
   if (current && !badge) outline.insertAdjacentHTML("beforeend", " <small>Checked</small>");
   if (!current) badge?.remove();
 }
+function predictionControls(stage) {
+  const test = stage.prediction;
+  if (!test) return "";
+  const response = guideState().prediction;
+  const choice = response?.statement === test.statement && response.revision === brief.revision
+    ? response.choice : undefined;
+  const verdict = choice === test.expected ? "That follows from this scenario." : "Reconsider this prediction.";
+  return `<fieldset class="guide-prediction"><legend>Test your prediction</legend>
+    <p>${esc(test.statement)}</p>
+    <div class="actions">
+      <button type="button" class="btn" data-prediction="agree" aria-pressed="${choice === true}">Agree</button>
+      <button type="button" class="btn" data-prediction="disagree" aria-pressed="${choice === false}">Disagree</button>
+    </div>
+    ${choice === undefined ? "" : `<div id="prediction-result" tabindex="-1"><strong>${verdict}</strong><p>${esc(test.explanation)}</p></div>`}
+  </fieldset>`;
+}
 function renderGuide() {
   const stages = guidedStages(brief);
   const state = guideState();
@@ -442,6 +458,7 @@ function renderGuide() {
         <span class="meta" id="storage-note">${storageFailed ? "Draft held in this tab" : "Saved in this browser"}</span></div>
     </form>
     <div id="stage-feedback">${guideFeedback(stage, index)}</div>
+    ${predictionControls(stage)}
     <div class="guide-page">${previous}${next}</div>
   </section>`;
   const paragraphs = brief.brief_md.split(/\n\s*\n/);
@@ -581,6 +598,19 @@ main.addEventListener("click", (event) => {
     state.finished = false;
     save();
     drawWorkspace("#stage-title");
+    return;
+  }
+  if (button.hasAttribute("data-prediction")) {
+    const state = guideState();
+    const stage = guidedStages(brief)[state.index];
+    if (!stage.prediction) return;
+    state.prediction = {
+      choice: button.dataset.prediction === "agree",
+      statement: stage.prediction.statement,
+      revision: brief.revision,
+    };
+    save();
+    drawWorkspace("#prediction-result");
     return;
   }
   if (button.id === "finish-guide") {

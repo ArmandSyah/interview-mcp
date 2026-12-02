@@ -275,3 +275,9 @@
   .guide-header { align-items: start; }
 }
 .guide-feedback p, .guide-context { white-space: pre-line; }
+.guide-prediction { margin: 1.2rem 0 0; border: 1px solid var(--line); border-radius: 6px; padding: .8rem 1rem; }
+.guide-prediction legend { font-weight: 600; padding: 0 .3rem; }
+.guide-prediction > p { margin-top: 0; }
+.guide-prediction [aria-pressed="true"] { border-color: var(--link); color: var(--link); }
+#prediction-result { margin-top: .85rem; }
+#prediction-result p { margin: .35rem 0 0; }

@@ -12,6 +12,7 @@ const browser = await chromium.launch();
 const failures = [];
 let tested = 0;
 let checkedStages = 0;
+let predictions = 0;
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
@@ -41,6 +42,19 @@ try {
         const panel = page.locator(".guide-feedback");
         await panel.getByRole("heading", {name:"Self-check"}).waitFor();
         assert.deepEqual(await panel.locator("p").allTextContents(), [stage.check, stage.reference], q.id + " " + title);
+        if (stage.key === "review") {
+          assert.equal(typeof stage.prediction?.expected, "boolean", q.id + " needs a review prediction");
+          const field = page.getByRole("group", {name:"Test your prediction"});
+          await field.getByText(stage.prediction.statement, {exact:true}).waitFor();
+          for (const choice of [!stage.prediction.expected, stage.prediction.expected]) {
+            await field.getByRole("button", {name:choice ? "Agree" : "Disagree", exact:true}).click();
+            const result = field.locator("#prediction-result");
+            await result.getByText(choice === stage.prediction.expected ? "That follows from this scenario." : "Reconsider this prediction.", {exact:true}).waitFor();
+            assert.equal(await result.locator("p").textContent(), stage.prediction.explanation);
+            assert.equal(await page.getByLabel("Your answer").inputValue(), "I would trace " + q.title + " through " + title + ".");
+          }
+          predictions++;
+        }
         checkedStages++;
         await page.getByRole("button", {name:i === 5 ? "Finish interview" : "Next step"}).click();
       }
@@ -72,7 +86,7 @@ try {
     }
   }
   assert.deepEqual(failures, []);
-  console.log(`Opened ${questions.length} questions and checked ${checkedStages} guided steps. Verified both follow-ups, starter insertion, checkpoint and worked answer for ${tested}.`);
+  console.log(`Opened ${questions.length} questions and checked ${checkedStages} guided steps. Tested both prediction outcomes for ${predictions} questions. Verified both follow-ups, starter insertion, checkpoint and worked answer for ${tested}.`);
 } finally {
   await browser.close();
 }
