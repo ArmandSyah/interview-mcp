@@ -69,7 +69,7 @@
 .studio .grow {
   flex: 1 1 10rem;
 }
-.studio input,
+.studio input:where(:not([type="checkbox"], [type="radio"])),
 .studio select,
 .studio textarea {
   min-width: 0;

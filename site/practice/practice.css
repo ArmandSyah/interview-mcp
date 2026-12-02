@@ -198,14 +198,14 @@ progress {
   flex: 1;
   min-width: 190px;
 }
-input,
+input:where(:not([type="checkbox"], [type="radio"])),
 select,
 textarea {
   background: var(--control);
   border: 1px solid var(--outline);
   border-radius: 5px;
 }
-input,
+input:where(:not([type="checkbox"], [type="radio"])),
 select {
   min-height: 42px;
   padding: 0.45rem 0.7rem;

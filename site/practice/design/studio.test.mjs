@@ -103,7 +103,25 @@ try {
   const excerpt = page.getByLabel("Text to copy");
   assert.match(await excerpt.inputValue(), /Design a URL Shortener/);
   assert.doesNotMatch(await excerpt.inputValue(), /Owner-only changes/);
-  await page.getByLabel("Include my design notes").check();
+  const draftBox = page.getByRole("checkbox", { name: "Include my design notes" });
+  const draftLabel = page.locator("label.provider-draft");
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 840 });
+    const box = await draftBox.boundingBox();
+    const text = await draftLabel.locator("span").boundingBox();
+    const row = await draftLabel.boundingBox();
+    assert.ok(box.width >= 12 && box.width <= 20 && box.width === box.height, JSON.stringify(box));
+    assert.ok(Math.abs(box.x - row.x) < 2, JSON.stringify({ box, row }));
+    const gap = text.x - box.x - box.width;
+    assert.ok(gap >= 4 && gap <= 12, JSON.stringify({ box, text }));
+  }
+  await draftLabel.locator("span").click();
+  assert.equal(await draftBox.isChecked(), true);
+  await draftBox.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await draftBox.isChecked(), false);
+  await page.keyboard.press("Space");
+  await page.setViewportSize({ width: 1280, height: 840 });
   assert.match(await excerpt.inputValue(), /Owner-only changes/);
   await page.getByText("Use ChatGPT or Claude", { exact: true }).click();
   const hint = page.getByRole("button", { name: /Next prompt/ });
