@@ -295,6 +295,7 @@ void app.whenReady().then(async () => {
   const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/);
   handler('online-configuration', onlineInterview.configuration);
   handler('online-identity', onlineInterview.identity);
+  handler('online-sign-up', onlineInterview.signUp);
   handler('online-sign-in', onlineInterview.signIn);
   handler('online-sign-out', onlineInterview.signOut);
   handler('online-browser-sign-in', onlineInterview.browserSignIn);

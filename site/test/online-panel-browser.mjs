@@ -219,6 +219,26 @@ try {
     await page.getByRole("button", { name: "Share code and run" }).count(),
     0,
   );
+  await click("Close");
+  await page.evaluate(async () => {
+    const { openInterview } = await import("./panel.mjs");
+    window.registration = [];
+    const account = {
+      identity: async () => null,
+      signIn: async () => {},
+      signUp: async (email, password) => window.registration.push([email, password.length]),
+    };
+    openInterview(account, () => null);
+  });
+  await click("Create account");
+  assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "new-password");
+  await page.getByLabel("Email", {exact:true}).fill("candidate@example.invalid");
+  await page.getByLabel("Password", {exact:true}).fill("test-password-only");
+  await click("Create account");
+  await page.getByText(/After you confirm your address, sign in here/).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.registration), [["candidate@example.invalid", 18]]);
+  assert.equal(await page.getByLabel("Password").inputValue(), "");
+  assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   assert.deepEqual(errors, []);
   console.log(
     "Shared online interview controls passed standalone grading, capabilities, conflicting edits, and account changes.",

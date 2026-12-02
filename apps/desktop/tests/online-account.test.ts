@@ -86,3 +86,33 @@ it.each([false, true])(
     }
   },
 );
+
+it('only permits signup when enabled and sends credentials to the configured project', async () => {
+  vi.stubEnv('INTERVIEW_SUPABASE_URL', projects);
+  vi.stubEnv('INTERVIEW_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+  const root = await mkdtemp(join(tmpdir(), 'online-signup-'));
+  const vault = { available: () => false, encrypt: (v: string) => v, decrypt: (v: string) => v };
+  try {
+    const signup = vi.fn(async (url: RequestInfo | URL, init: RequestInit) => {
+      expect(new URL(String(url)).href).toBe(projects + '/auth/v1/signup');
+      const submitted = JSON.parse(String(init.body));
+      expect(submitted.code_challenge_method).toBe('s256');
+      expect(submitted.email).toBe('candidate@example.invalid');
+      return Response.json({ id: alice, email: submitted.email, identities: [] });
+    });
+    vi.stubGlobal('fetch', signup);
+    const credentials = { email: 'candidate@example.invalid', password: 'test-password-only' };
+    vi.stubEnv('INTERVIEW_SUPABASE_PUBLIC_SIGNUP', 'false');
+    await expect(createOnlineInterviews(root, vault, vi.fn()).signUp(credentials)).rejects.toThrow(
+      'closed',
+    );
+    expect(signup).not.toHaveBeenCalled();
+    vi.stubEnv('INTERVIEW_SUPABASE_PUBLIC_SIGNUP', 'true');
+    const account = createOnlineInterviews(root, vault, vi.fn());
+    await account.signUp(credentials);
+    expect(signup).toHaveBeenCalledOnce();
+    expect(await account.identity()).toBeNull();
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

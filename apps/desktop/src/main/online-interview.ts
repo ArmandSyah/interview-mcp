@@ -6,7 +6,11 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { validateConfig } from '../../../../site/src/config.js';
 
-declare const __PACKAGED_INTERVIEW_ACCOUNT__: { project?: string; publicKey?: string };
+declare const __PACKAGED_INTERVIEW_ACCOUNT__: {
+  project?: string;
+  publicKey?: string;
+  publicSignup?: boolean;
+};
 type Vault = { available(): boolean; encrypt(s: string): string; decrypt(s: string): string };
 const credentials = z
   .object({ email: z.string().email().max(320), password: z.string().min(1).max(1024) })
@@ -48,6 +52,11 @@ export function createOnlineInterviews(
     }
   }
   const configured = Boolean(origin);
+  const publicSignup =
+    configured &&
+    (override
+      ? process.env.INTERVIEW_SUPABASE_PUBLIC_SIGNUP === 'true'
+      : packaged.publicSignup === true);
   const memory = new Map<string, string>();
   function client() {
     if (auth) return auth;
@@ -158,6 +167,7 @@ export function createOnlineInterviews(
     configuration() {
       return {
         enabled: configured,
+        publicSignup,
         browserSignIn: oauthProvider === 'github' || oauthProvider === 'google',
       };
     },
@@ -165,6 +175,21 @@ export function createOnlineInterviews(
       const { data, error } = await client().getSession();
       if (error) throw new Error('Sign in again.');
       return data.session?.user.id ?? null;
+    },
+    async signUp(value: unknown) {
+      if (!publicSignup) throw new Error('Account creation is closed.');
+      const { error } = await client().signUp(credentials.parse(value));
+      if (error?.code === 'email_address_not_authorized' || (error?.status ?? 0) >= 500) {
+        throw new Error(
+          'Email confirmation is unavailable for this address. You can sign in with an existing confirmed account.',
+        );
+      }
+      if (error)
+        throw new Error(
+          error.status === 429
+            ? 'Too many account requests. Try again later.'
+            : 'Could not create the account. Check the email address and password, then try again.',
+        );
     },
     async signIn(value: unknown) {
       const login = credentials.parse(value);
