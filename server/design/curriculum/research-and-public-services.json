@@ -42,7 +42,7 @@
     },
     "worked_design": [
       "Use independent stable buckets for enrollment and treatment. Increasing the enrollment range admits more buyers while existing treatment decisions stay fixed. Cache a versioned policy close to checkout.",
-      "Emit an exposure only after the variant displays. Include experiment, version, unit and event ID. Choose a documented sign-in policy and analyze crossovers explicitly.",
+      "For an account-randomized trial, enroll only signed-in buyers. Mark prior anonymous exposure as a crossover and define its analysis before launch. Record actual displays with an event ID. Retry a lost receipt without counting a second exposure.",
       "Stored assignments can preserve complicated enrollment exceptions. Deterministic assignment avoids a hot read store if all callers share the same identity and policy version."
     ]
   },
@@ -89,7 +89,7 @@
     },
     "worked_design": [
       "Precompute feasible intervals for each target and instrument. Select observations subject to slew time and allocation policy. Publish a versioned plan with a short committed horizon. Record actual exposure time independently.",
-      "On bad weather, retain completed work and replan remaining opportunities. Give isolated sites a bounded local plan and reconcile their actual execution before rescheduling the same request.",
+      "Keep actual exposures, including partial ones for scientific review. Give an isolated site authority over committed requests until lease expiry. Confirm handoff or wait for expiry before assigning one elsewhere. Reconcile what the site actually observed.",
       "A rolling greedy scheduler reacts quickly to weather. A longer-horizon optimizer can improve total scientific value when reliable forecasts and extra compute justify it."
     ]
   },
@@ -114,7 +114,7 @@
     ],
     "scenarios": [
       "Two readers assign the same local sequence number. How do records stay distinct?",
-      "A late tap crosses the daily cap after a payment has settled. How does the commuter receive the difference?"
+      "The cap is $6. A $5 charge has settled. A late $3 fare arrives. What adjustment is due if the reader already charged $3? What if it did not?"
     ],
     "hints": [
       "Use the defined travel day rather than upload time.",
@@ -136,7 +136,7 @@
     },
     "worked_design": [
       "Identify each tap by reader and sequence generation. Assign a travel day using the event time and local rules. Recompute the affected card-day and record the difference as a new adjustment. Preserve the taps behind each charge.",
-      "Apply settlement with stable payment operation IDs. A late journey can produce a credit even after a previous charge settles. Show the original and adjustment together.",
+      "Settle only the difference. With $5 settled and an uncharged $3 fare, collect $1 to reach the $6 cap. If both full fares settled, credit $2. Use stable operation IDs and show each adjustment.",
       "On-card counters can improve offline feedback. They need reconciliation for lost cards, out-of-order travel and the final account balance."
     ]
   },
@@ -221,7 +221,7 @@
       "What represents an absent field versus an unanswered one?",
       "How many forms must one offline tablet retain?",
       "When can a central migration be safely applied?",
-      "Can resubmission count a household twice?"
+      "Can retrying one captured response count the same form twice?"
     ],
     "starter_diagram": {
       "source": "Field tablet",
@@ -277,7 +277,7 @@
     },
     "worked_design": [
       "Create an immutable bundle manifest with weights, transforms and feature contracts. Attach evaluation results to its digest. Load each candidate alongside the last healthy bundle. Change routing only after readiness checks cover all components.",
-      "Count real requests by served bundle. Delay promotion until the observation window and lateness allowance close. Use a newer routing revision to restore the complete previous bundle.",
+      "Count real requests by served bundle. Wait for the trial window and late metrics before promotion. During rollback measure ready replicas serving the entire previous bundle. Report any replica still on another version after two minutes.",
       "Shadow traffic reveals prediction differences without controlling user outcomes. A randomized canary can measure downstream effects but needs stronger rollback and cohort bookkeeping."
     ]
   },
@@ -294,7 +294,7 @@
     "requirements": [
       "Preserve the recorded sensor value.",
       "Apply an approved calibration for its effective interval.",
-      "Allow a report to pin a calibration revision."
+      "Let a published report pin both its calibration revision and its input snapshot."
     ],
     "constraints": [
       "Ingest 200,000 readings per second.",
@@ -324,7 +324,7 @@
     },
     "worked_design": [
       "Store raw values with serial number, units and measurement time. Publish a calibration revision containing validated nonconflicting intervals and precedence rules. Resolve readings against the revision requested by each query.",
-      "Rebuild only affected materialized partitions. Late samples use the pinned revision for old reports and the latest approved revision for new reports. Mark uncovered readings explicitly.",
+      "Pin the input snapshot or ingestion watermark as well as the calibration revision when publishing a report. A new query may include a late sample that the original report never saw. Mark samples without valid calibration explicitly.",
       "Query-time conversion provides immediate corrections without rewriting history. Materialized corrected series reduce repeated query cost but need reliable invalidation."
     ]
   },
@@ -371,7 +371,7 @@
     },
     "worked_design": [
       "Index road segments spatially, then rank feasible paths using uncertainty, connectivity and travel time. Maintain a short per-van history for live estimates. Publish confidence and position revision alongside the estimate.",
-      "Reprocess late points in order. Finish the trip with a pinned map and full trajectory. Mark unsupported gaps rather than inventing a precise path.",
+      "Reprocess late points in order and publish a revision for each changed interval. Pin the input trajectory, matching algorithm and road map for the final route. Mark unsupported gaps rather than inventing a precise path.",
       "Nearest-road matching is fast and suitable for isolated roads. Sequence-based matching improves ambiguous urban routes but uses more state and may revise results."
     ]
   },
@@ -465,7 +465,7 @@
     },
     "worked_design": [
       "Assign segment IDs and increasing revisions per language track. Broadcast time-stamped deltas through regional fan-out. Keep current segment state and a brief replay log so new viewers can load a snapshot and resume.",
-      "Reject stale revisions. Tie each translation to its source revision and mark it outdated after correction. Build the transcript from the latest accepted final versions.",
+      "Reject stale revisions. Once final, a segment accepts only an explicit authorized correction naming its current revision. A provisional update cannot replace it. Mark translations of superseded revisions stale and rebuild the final transcript.",
       "Frequent full snapshots simplify clients and loss recovery. Deltas reduce bandwidth during rapid partial updates and require revision-aware clients."
     ]
   }
