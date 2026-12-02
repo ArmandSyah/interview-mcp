@@ -17,6 +17,27 @@ asks about features the candidate explicitly adds or leaves out of scope. Other 
 usual stage follow-up. Guided interviews show feedback immediately. Mock interviews show it in the
 finish summary. Earlier answers and feedback keep their original text.
 
+## Finished interview debriefs
+
+A finished interview can have one debrief. In the web or desktop panel, select one to six shared
+turns. The service saves the selection, its evidence, and the bank revision. Creating the debrief
+consumes one coach request. Reopening it uses zero requests. Retrying the same selection returns the
+saved document. A former subscriber can still export it while the interview exists. Deleting the
+interview or account deletes its debrief. The ordinary 30-day interview retention period applies. An
+exported JSON file stays on the candidate’s device.
+
+For the browser-to-desktop test, set `IWB_E2E_DEBRIEF=1` with a disposable, entitled account. The
+test selects two design answers, checks their exported values, and opens the related bank question.
+
+For design, an earned debrief can include a model comparison. The candidate enables model sharing
+and selects the comparison button. The service sends the first and last selected answers and the
+same bank scenario to the configured coach. Each observation quotes its own answer. Reopening the
+comparison or exporting it uses zero additional review units. The service permits up to three
+processing attempts. If the provider is unavailable, the original debrief remains available.
+
+Set `IWB_E2E_COMPARISON=1` together with `IWB_E2E_DEBRIEF=1` to test the complete comparison with an
+entitled test account and a configured model.
+
 ## Model reviews
 
 Set `OPENAI_API_KEY` and `COACH_MODEL` for the existing Responses integration. To select a private

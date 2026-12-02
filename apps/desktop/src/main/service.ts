@@ -17,6 +17,8 @@ import type {
 import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
 import {
   answerPrediction,
+  savePredictionRecord,
+  savePredictionOutcome,
   startPrediction,
   coachGuidance,
 } from '../../../../shared/coaching/harness';
@@ -1198,8 +1200,18 @@ export class WorkbenchService {
           (item) => item.attemptId === session.attemptId,
         )!;
         target.prediction = prediction;
+        if (prediction.answered && step.kind === 'predict') {
+          savePredictionRecord(
+            (target.predictionHistory ??= []),
+            prediction,
+            runId,
+            target.testedRevision,
+            step.row,
+          );
+        }
         await this.store.persist(next);
         session.prediction = prediction;
+        session.predictionHistory = target.predictionHistory;
       }),
     );
   }
@@ -1307,6 +1319,18 @@ export class WorkbenchService {
         name === 'submit_solution'
           ? parseSubmission(value, session.attemptId, session.problem.id)
           : null;
+      if (session.prediction?.answered) {
+        const original = session.result?.tests.find(
+          (row) => row.index === session.prediction?.index,
+        );
+        savePredictionRecord(
+          (session.predictionHistory ??= []),
+          session.prediction,
+          session.runId,
+          session.testedRevision,
+          original,
+        );
+      }
       session.result = submission
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
@@ -1314,6 +1338,18 @@ export class WorkbenchService {
       session.runId = randomUUID();
       session.resultStale = session.code !== code || session.draftRevision !== draftRevision;
       if (!session.resultStale) delete session.examplesUpdated;
+      const step = desktopCoachStep(session);
+      if (step.kind !== 'run' && step.comparison && session.prediction && session.testedRevision) {
+        const row = session.result.tests.find((row) => row.index === session.prediction?.index);
+        if (row)
+          savePredictionOutcome(
+            (session.predictionHistory ??= []),
+            session.prediction,
+            session.runId,
+            session.testedRevision,
+            row,
+          );
+      }
       if (submission) {
         session.submitted ||= submission.completed;
         if (submission.followup_questions)

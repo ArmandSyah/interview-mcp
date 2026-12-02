@@ -41,7 +41,7 @@ export async function renderHostedExample(
     unsubscribe?.();
   };
   const account = await import("./hosted-coach.js")
-    .then((m) => m.hostedAccount)
+    .then((m) => m.hostedAccount("exampleEnabled"))
     .catch(() => null);
   if (
     mounted.signal.aborted ||

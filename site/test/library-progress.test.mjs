@@ -41,3 +41,20 @@ test('an unavailable storage area still reports drafts saved in this tab', () =>
     assert.deepEqual(catalogProgress(catalog).get('second'), {language:'typescript', status:'Examples passed'});
   } finally { delete globalThis.localStorage; }
 });
+
+test('the complete catalog is discoverable through familiar topics and raw tag aliases', async () => {
+  const { questionIndex, searchTerm } = await import('../practice/topics.mjs');
+  const { default: catalog } = await import('../practice/catalog.json', { with: {type: 'json'} });
+  const labels = new Set();
+  for (const question of catalog) {
+    const indexed = questionIndex(question);
+    assert.ok(indexed.labels.size, question.id + ' must be reachable through a filter');
+    for (const label of indexed.labels) labels.add(label);
+    for (const tag of question.topics) assert.ok(indexed.searchText.includes(searchTerm(tag)), question.id + ' ' + tag);
+    if (question.topics.some(tag => ['1d dp','1d dynamic programming','1 d dynamic programming'].includes(searchTerm(tag)))) {
+      assert.ok(indexed.labels.has('1D dynamic programming'), question.id);
+      assert.ok(indexed.searchText.includes('one dimensional dynamic programming'), question.id);
+    }
+  }
+  assert.ok(labels.size < 30);
+});

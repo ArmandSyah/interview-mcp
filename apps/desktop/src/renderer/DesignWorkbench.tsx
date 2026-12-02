@@ -81,6 +81,7 @@ const palette = [
   'Object storage',
 ] as const;
 type Props = {
+  openBankQuestion?: (kind: 'coding' | 'design', id: string) => void;
   snapshot: Snapshot;
   drafts: DraftWriter<DesignDraft>;
   saveDraft: (id: string, draft: DesignDraft) => void;
@@ -121,6 +122,7 @@ function sceneData(
 
 export function DesignWorkbench({
   snapshot,
+  openBankQuestion,
   drafts,
   saveDraft,
   libraryDrafts,
@@ -386,6 +388,7 @@ export function DesignWorkbench({
             System design
           </button>
           <OnlineInterview
+            openQuestion={openBankQuestion}
             offline={offline}
             context={() =>
               session

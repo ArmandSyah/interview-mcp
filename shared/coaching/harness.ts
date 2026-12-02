@@ -210,6 +210,8 @@ export function nextCoachStep<T extends CoachCase>(
     prediction.index === row.index &&
     typeof prediction.text === "string" &&
     (prediction.caseKey === undefined || prediction.caseKey === caseKey(row));
+  const readings = questionId === "0002-peak-signal-window" && Array.isArray(row.input);
+  const values = readValues(row);
   let prompt: Prompt;
   if (row.error) {
     prompt = {
@@ -219,9 +221,19 @@ export function nextCoachStep<T extends CoachCase>(
         "Trace that operation with the example input. Compare the first error with your prediction.",
     };
   } else if (
-    questionId === "0002-peak-signal-window" &&
-    Array.isArray(row.input) &&
-    row.input[1] === 2
+    readings && Number.isInteger(row.input[1]) &&
+    comparableNumber(values.expected) && values.expected < 0 &&
+    (values.actual === 0 || values.actual === 0n) &&
+    !(currentPrediction && prediction.promptId === "last-adjacent-pair")
+  ) {
+    prompt = {
+      promptId: "negative-window-sum",
+      question: `Predict the largest sum you can get from exactly ${row.input[1]} consecutive readings.`,
+      followup:
+        "If every possible sum is negative, return the one closest to zero. Check whether any window produced the zero in your run.",
+    };
+  } else if (
+    readings && row.input[1] === 2
   ) {
     prompt = {
       promptId: "last-adjacent-pair",
@@ -236,7 +248,6 @@ export function nextCoachStep<T extends CoachCase>(
     // Reopening a prediction created by an earlier version must show its original question.
     prompt = generalPrompt;
   } else {
-    const values = readValues(row);
     prompt = resultPrompt(values.expected, values.actual);
   }
   const bound = currentPrediction && prediction.promptId === prompt.promptId;
@@ -294,4 +305,46 @@ export function coachGuidance(step: CoachStep<CoachCase>): string {
     case "review":
       return `For case ${step.index + 1}, the learner saved a prediction. ${step.followup}`;
   }
+}
+
+export type PredictionRecord = {
+  runId: string; revision: string; index: number; text: string;
+  input: string; expected: string; original: string;
+  outcomes: Array<{runId: string; revision: string; passed: boolean; actual: string}>;
+};
+export function savePredictionRecord(history: PredictionRecord[], prediction: Prediction | undefined,
+  runId: string | undefined, revision: string | undefined, row: CoachCase | undefined): void {
+  if (!prediction?.answered || !row || !runId || !revision || prediction.runId !== runId ||
+      history.some(item => item.runId === runId) || prediction.index !== row.index) return;
+  history.push({runId, revision, index: row.index, text: prediction.text, outcomes: [],
+    input: row.inputText ?? JSON.stringify(row.input), expected: row.expectedText ?? JSON.stringify(row.expected),
+    original: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
+}
+export function savePredictionOutcome(history: PredictionRecord[], prediction: Prediction, runId: string,
+  revision: string, row: CoachCase): void {
+  const item = history.find(item => item.runId === prediction.runId);
+  if (!item || item.index !== row.index || item.outcomes.some(outcome => outcome.runId === runId)) return;
+  item.outcomes.push({runId, revision, passed: row.passed,
+    actual: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
+}
+
+// Prefer questions that share the most distinct bank tags. Break ties by question ID.
+export function relatedQuestion<T extends { id: string }>(
+  problem: T,
+  catalog: T[],
+  tags: (p: T) => string[],
+): T | undefined {
+  const originalTags = new Set(tags(problem));
+  let best: T | undefined;
+  let bestCount = 0;
+  for (const candidate of catalog) {
+    if (candidate.id === problem.id) continue;
+    const commonTags = new Set(tags(candidate).filter(tag => originalTags.has(tag)));
+    if (commonTags.size > bestCount ||
+        (best && commonTags.size === bestCount && candidate.id < best.id)) {
+      best = candidate;
+      bestCount = commonTags.size;
+    }
+  }
+  return best;
 }

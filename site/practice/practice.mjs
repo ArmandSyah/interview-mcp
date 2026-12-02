@@ -1,10 +1,12 @@
+import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
-import { coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
+import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
   languages,
   lastSession,
+  lastPractice, rememberPractice,
   remember,
   loadSession,
   saveSession,
@@ -40,31 +42,36 @@ const focusTitle = () =>
   main.querySelector("h1")?.focus({ preventScroll: true });
 
 function libraryView() {
-  const topics = [...new Set(catalog.flatMap((p) => p.topics))].sort();
+  const index = new Map(catalog.map(problem => [problem.id, questionIndex(problem)]));
+  const topics = [...new Set([...index.values()].flatMap(item => [...item.labels]))].sort();
   const progress = catalogProgress(catalog);
   const passed = [...progress.values()].filter(p => p.status === "Examples passed").length;
   const last = lastSession().split("/");
+  const previous = lastPractice();
+  const lastProblem = catalog.find(p => p.id === last[0]);
+  const isDesign = previous?.kind === "design" && /^design-[a-z0-9-]+$/.test(previous.id);
+  const starter = catalog.find(p => p.id === "0002-peak-signal-window");
+  const resumeLocal = isDesign || (lastProblem && Object.hasOwn(languages, last[1]));
+  const entry = resumeLocal
+    ? `<a class="btn" href="${isDesign ? "./design/#" + encodeURIComponent(previous.id) : routeFor(lastProblem.id, last[1])}">Resume ${esc(isDesign ? previous.title : lastProblem.title)}</a>
+      <span class="storage">${esc(isDesign ? previous.action : languages[last[1]][0] + " · " + (previous?.id === lastProblem.id ? previous.action : "Continue draft"))} · ${esc(currentStorageMessage())}</span>`
+    : `${starter ? `<a class="btn" href="${routeFor(starter.id, "python")}">Try ${esc(starter.title)}</a>` : ""}
+      <a class="btn" href="./design/#design-link-aliases">Try Design a URL Shortener</a>`;
   main.innerHTML = `<div class="library"><div class="library-head">
     <div><h1 tabindex="-1">Question library</h1><p>Choose a question, write your solution, and run the examples.</p></div>
     <div class="meter">Examples passed on ${passed} of ${catalog.length} questions<progress value="${passed}" max="${catalog.length}" aria-label="Questions with passing examples"></progress></div></div>
+    <div class="practice-entry">${entry}</div>
     <div class="filters"><label>Search questions<input id="search" type="search" placeholder="Title, topic, or question ID" value="${esc(filters.search)}"></label>
     <label><span id="topic-label">Topic</span><select id="topic" aria-labelledby="topic-label">${option("", "All topics")}${topics.map((t) => option(t, displayText(t), filters.topic)).join("")}</select></label>
     <label><span id="status-label">Practice status</span><select id="status" aria-labelledby="status-label">${option("", "Any status")}${["Not started", "In progress", "Examples passed"].map((t) => option(t, t, filters.status)).join("")}</select></label></div>
     <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
     <div class="table-wrap" id="matches"></div></div>`;
   const update = () => {
-    const term = displayText(filters.search.trim().toLowerCase()).replace(
-      /\s+/g,
-      " ",
-    );
-    const rows = catalog.filter(
-      (p) =>
-        (!filters.topic || p.topics.includes(filters.topic)) &&
-        (!filters.status || progress.get(p.id).status === filters.status) &&
-        displayText(
-          [p.id, p.title, ...p.topics].join(" ").toLowerCase(),
-        ).includes(term),
-    );
+    const term = searchTerm(filters.search);
+    const rows = catalog.filter(p =>
+      (!filters.topic || index.get(p.id).labels.has(filters.topic)) &&
+      (!filters.status || progress.get(p.id).status === filters.status) &&
+      index.get(p.id).searchText.includes(term));
     main.querySelector("#count").textContent =
       rows.length + (rows.length === 1 ? " question" : " questions");
     main.querySelector("#clear").hidden = !Object.values(filters).some(Boolean);
@@ -103,6 +110,9 @@ function currentStorageMessage() {
 }
 function persist() {
   saveSession(active.id, language, draft);
+  const action = draft.stale ? "Run edited draft" : draft.prediction && !draft.prediction.answered
+    ? "Finish prediction" : draft.report ? "Review example results" : "Continue draft";
+  rememberPractice({kind: "coding", id: active.id, title: active.title, language, action});
   const status = main.querySelector("#storage");
   if (status) status.textContent = currentStorageMessage();
 }
@@ -196,6 +206,20 @@ function comparisonPanel(step) {
     <p>Your prediction: ${esc(text)}</p></section>`;
 }
 
+function recordPrediction() {
+  const prediction = draft.prediction;
+  const row = draft.report?.[prediction?.index];
+  if (row) savePredictionRecord(draft.history, prediction, draft.run?.id, draft.run?.revision, {...row, index: prediction.index});
+}
+function historyPanel() {
+  if (!draft.history.length) return "";
+  const items = draft.history.map(item => `<li><strong>Example ${item.index + 1}</strong>
+    <p>Input <code>${esc(item.input)}</code> · Expected <code>${esc(item.expected)}</code></p>
+    <p>Original run <code>${esc(item.runId.slice(0, 8))}</code> returned <code>${esc(item.original)}</code></p>
+    <p>Prediction: ${esc(item.text)}</p>
+    ${item.outcomes.map(outcome => `<p>Rerun <code>${esc(outcome.runId.slice(0, 8))}</code> · ${outcome.passed ? "Passed" : "Failed"} · <code>${esc(outcome.actual)}</code></p>`).join("")}</li>`);
+  return `<details class="prediction-history"><summary>Prediction history (${items.length})</summary><ol>${items.join("")}</ol></details>`;
+}
 function predictionPanel(step) {
   if (step.kind === "passed") return `<p>${esc(step.question)}</p>`;
   if (step.kind === "run") {
@@ -260,6 +284,7 @@ function feedback() {
         event.preventDefault();
         if (!prediction.value.trim()) return prediction.focus();
         draft.prediction = answerPrediction(draft.prediction, prediction.value);
+        recordPrediction();
         persist();
         feedback();
         area.querySelector("#coach-run")?.focus();
@@ -272,6 +297,7 @@ function feedback() {
       const next = area.querySelector("#hint");
       if (next) next.focus();
     });
+    area.insertAdjacentHTML("beforeend", historyPanel());
     const current = draft;
     const hostedArea = document.createElement("div");
     area.append(hostedArea);
@@ -334,6 +360,11 @@ function feedback() {
     )
     .join("")}
   ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
+  area.insertAdjacentHTML("beforeend", historyPanel());
+  if (step.comparison) {
+    const related = relatedQuestion(active, catalog, p => p.topics);
+    if (related) area.insertAdjacentHTML("beforeend", `<p>Related question · <a href="${routeFor(related.id, language)}">${esc(related.title)}</a></p>`);
+  }
   area.querySelector("#discuss")?.addEventListener("click", () => {
     openPrediction(step);
   });
@@ -382,9 +413,15 @@ async function execute(allowRemote) {
       throw new Error(
         "The runner returned an incomplete report. Run the examples again.",
       );
+    recordPrediction();
     draft.report = result;
     draft.run = run;
     draft.stale = draft.revision !== run.revision;
+    const comparison = coachingStep(active, language, draft).comparison;
+    if (comparison) {
+      savePredictionOutcome(draft.history, draft.prediction, run.id, run.revision,
+        {...result[comparison.index], index: comparison.index});
+    }
     persist();
   } catch (e) {
     if (request === controller)

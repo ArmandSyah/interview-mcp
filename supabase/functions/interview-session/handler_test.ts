@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert';
 import { interviewHandler } from './handler.ts';
-import { type ReviewJob, runReview } from './review.ts';
+import { compareDecisions, type ReviewJob, runReview } from './review.ts';
 const uid = '8d6630ef-be30-43e7-84e8-ef0629dd6692';
 const post = (body: unknown, url = 'http://localhost/interview-session') =>
   new Request(url, {
@@ -97,6 +97,34 @@ Deno.test('a committed review returns its receipt when background work is unavai
   });
   assertEquals((await handle(recover)).status, 200);
   assertEquals(claimed, [uid, undefined]);
+});
+
+Deno.test('a design comparison cites each original answer against the same bank scenario', async () => {
+  const scenario =
+    'Servers in one availability zone lose access to the shared count. How many requests can they accept?';
+  const answers = [{ turn: 2, answer: 'If isolated, admit zero.' }, {
+    turn: 4,
+    answer: 'Spend four reserved permits.',
+  }];
+  const responses = await compareDecisions(
+    (input) => {
+      assertEquals(input.criterion, scenario);
+      return Promise.resolve(
+        JSON.stringify({
+          quote: input.answer.includes('zero') ? 'Admit zero.' : 'four reserved permits',
+          observation: 'The answer gives an explicit limit.',
+          question: scenario,
+        }),
+      );
+    },
+    'Design an API Rate Limiter',
+    scenario,
+    answers,
+  );
+  assertEquals(responses.map(({ turn, quote }) => [turn, quote]), [[2, 'admit zero.'], [
+    4,
+    'four reserved permits',
+  ]]);
 });
 
 Deno.test('only server checks from the owner and pinned question reach the answer transaction', async () => {

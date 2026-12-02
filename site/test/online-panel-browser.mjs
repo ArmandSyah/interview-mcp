@@ -322,7 +322,7 @@ async function verifyDesignQuestions(page, click) {
           () => ({ kind: "design", questionId: question.id, title: question.title }),
         );
       }, designQuestion);
-      await click("Resume " + designQuestion.id);
+      await click("Resume " + designQuestion.title);
       const next = page.getByRole("button", { name: "Next stage", exact: true });
       await next.waitFor();
       const oldPrompt = page.getByText(designQuestion.brief_md.split("\n\n")[0], { exact: true });
@@ -380,7 +380,7 @@ async function verifyDesignQuestions(page, click) {
       );
       await click("Finish interview");
       await click("All interviews");
-      await click("Resume " + designQuestion.id);
+      await click("Resume " + designQuestion.title);
       await page.getByText("Data · finished · Revision 2", { exact: true }).waitFor();
       assert.equal(await page.getByLabel("Your answer").count(), 0);
       await click("Close");

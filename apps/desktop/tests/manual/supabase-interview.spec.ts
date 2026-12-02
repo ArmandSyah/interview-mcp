@@ -6,7 +6,7 @@ import {
   type Page,
   type Locator,
 } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { desktopEnvironment } from '../desktop-environment';
@@ -115,7 +115,7 @@ test.describe('Online interviews across devices', () => {
     );
     panel = await openInterview(page);
     await panel
-      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
       .first()
       .click();
     // The lobby also has a run selector. Wait for the requested interview to open.
@@ -145,7 +145,7 @@ test.describe('Online interviews across devices', () => {
     const native = await openInterview(second);
     await signIn(native);
     await native
-      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
       .first()
       .click();
     await expect(
@@ -172,11 +172,13 @@ test.describe('Online interviews across devices', () => {
     page,
     website,
     desktop,
-  }) => {
+  }, testInfo) => {
     await page.goto(new URL('practice/design/#' + design, website).href);
     const panel = await openInterview(page);
     await signIn(panel);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
+    const compare = process.env.IWB_E2E_COMPARISON === '1';
+    if (compare) await panel.getByLabel(/Allow model/).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
 
     const proposal = 'Allow 60 requests per account per minute. Both regions share that limit.';
@@ -193,18 +195,20 @@ test.describe('Online interviews across devices', () => {
     await expect(panel.getByText(/Which service owns the current record/)).toBeInViewport({
       ratio: 1,
     });
-    const original = 'Each gateway reads a shared counter before admitting a request.';
+    const original =
+      'During the partition, disconnected servers reject all requests because they cannot read the shared count.';
     await answer(panel, original);
 
     const native = await openInterview(await desktop.firstWindow());
     await signIn(native);
     await native
-      .getByRole('button', { name: 'Resume ' + design, exact: true })
+      .getByRole('button', { name: 'Resume Design an API Rate Limiter', exact: true })
       .first()
       .click();
     await expect(native.getByText(original, { exact: true })).toHaveCount(1);
     await expect(native.getByText(proposal, { exact: true })).toHaveCount(1);
-    const revision = 'One atomic update lets only one gateway consume the last request.';
+    const revision =
+      'Before a partition the authority grants the zone four permits. Disconnected servers can accept four requests before they must reject the rest.';
     await answer(native, revision);
     await native.getByRole('button', { name: 'Finish interview' }).click();
     await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
@@ -215,5 +219,42 @@ test.describe('Online interviews across devices', () => {
       revision,
     );
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
+    if (process.env.IWB_E2E_DEBRIEF === '1') {
+      await panel.getByRole('button', { name: 'Open interview debrief' }).click();
+      await panel.getByRole('checkbox', { name: new RegExp(original) }).check();
+      await panel.getByRole('checkbox', { name: new RegExp(revision) }).check();
+      await panel.getByRole('button', { name: 'Create debrief' }).click();
+      await expect(
+        panel.getByRole('heading', { name: 'Compare decisions against the same scenario' }),
+      ).toBeVisible();
+      if (compare) {
+        await panel.getByRole('button', { name: 'Share these two answers for comparison' }).click();
+        await expect(
+          panel.getByText('Model observations about the two selected answers.'),
+        ).toBeVisible({ timeout: 60000 });
+      }
+      const download = page.waitForEvent('download');
+      await panel.getByRole('button', { name: 'Export debrief' }).click();
+      const exported = testInfo.outputPath('debrief.json');
+      await (await download).saveAs(exported);
+      const document = JSON.parse(await readFile(exported, 'utf8'));
+      expect(document.questionId).toBe(design);
+      if (compare) {
+        const comparison = document.designComparison;
+        expect(comparison.scenario).toBe(document.practiceDecision);
+        expect(comparison.observations).toHaveLength(2);
+        for (const [index, item] of comparison.observations.entries()) {
+          expect(document.turns[index].turn).toBe(item.turn);
+          expect(document.turns[index].answer).toContain(item.quote);
+          expect(item.observation.length).toBeGreaterThan(0);
+        }
+      }
+      expect(document.turns.map((turn: { answer: string }) => turn.answer)).toEqual([
+        original,
+        revision,
+      ]);
+      await panel.getByRole('button', { name: 'Practice ' + document.related.title }).click();
+      await expect(page).toHaveURL(new RegExp('#' + document.related.id + '$'));
+    }
   });
 });

@@ -8,9 +8,13 @@ export function enableOnlineInterview(base, getContext) {
         import(new URL("hosted-coach.js", base).href),
         import(new URL("online-panel.mjs", base).href),
       ]);
-      const account = await hostedAccount;
+      const account = await hostedAccount("interviewEnabled");
       if (!account?.interviewEnabled) throw new Error();
-      openInterview(account, getContext);
+      openInterview(account, getContext, (kind, id) => {
+        const destination = new URL(kind === "design" ? "design/" : "./", base);
+        destination.hash = encodeURIComponent(id) + (kind === "coding" ? "/" + (getContext()?.language || "python") : "");
+        location.assign(destination);
+      });
     } catch {
       window.alert("Online interviews are unavailable. Reload the page to try again.");
     } finally {

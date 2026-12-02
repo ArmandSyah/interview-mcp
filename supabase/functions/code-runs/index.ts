@@ -109,7 +109,6 @@ Deno.serve(async (req) => {
     if (action === 'read' || action === 'cancel') {
       args = { runId: string(body.runId, uuid) };
     } else if (action === 'create') {
-      if (!available) return reply(503, { error: 'execution_unavailable' });
       if (body.language !== 'python') return reply(422, { error: 'unsupported_language' });
       if (!modes.includes(body.mode) || body.consent !== true || typeof body.source !== 'string') {
         throw new HttpError(400, 'invalid_request');
@@ -131,13 +130,19 @@ Deno.serve(async (req) => {
       }
       if (body.questionRevision != null) args.questionRevision = string(body.questionRevision, sha);
       const fingerprint = await digest(JSON.stringify(args));
-      args = { ...args, fingerprint, ciphertext: await encrypt(body.source, requestId) };
+      args = {
+        ...args,
+        fingerprint,
+        workerAvailable: available,
+        ciphertext: available ? await encrypt(body.source, requestId) : null,
+      };
     } else throw new HttpError(400, 'unknown_action');
     const { data, error } = await db.rpc('iwb_code_run', { action, candidate: user.userId, args });
     if (error || !data) throw new Error('database_unavailable');
     if (data.error) {
       const status: Record<string, number> = {
         capacity: 429,
+        execution_unavailable: 503,
         not_found: 404,
         revision_conflict: 409,
         request_conflict: 409,

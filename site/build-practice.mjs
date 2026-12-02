@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
 const source = fileURLToPath(new URL("./practice/", import.meta.url));
-const output = resolve("dist/practice");
+const pilot = process.argv.includes("--pilot");
+const output = resolve(pilot ? "dist-pilot/practice" : "dist/practice");
 await mkdir(output, { recursive: true });
-const config = validateConfig(JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
+const config = validateConfig(pilot ? {paymentMode: "sandbox"} : JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
 const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled" || config.hostedInterview === "enabled"
   ? {project:config.supabaseUrl, publicKey:config.publishableKey, signupMode:config.signupMode, interviewEnabled:config.hostedInterview === "enabled", chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
 await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
@@ -28,6 +29,8 @@ for (const file of [
   "practice.css",
   "practice.mjs",
   "state.mjs",
+  "topics.mjs",
+  "resume-entry.mjs",
   "conversation.mjs",
   "hosted-example.mjs",
   "provider-chat.mjs",
@@ -82,3 +85,20 @@ const result = spawnSync(
   { stdio: "inherit" },
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
+
+if (pilot) {
+  for (const file of ["index.html", "design/index.html"]) {
+    const target = join(output, file);
+    const html = await readFile(target, "utf8");
+    await writeFile(target, html.replace('<html lang="en">', '<html lang="en" data-friends-pilot>')
+      .replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'"><meta name="robots" content="noindex">`)
+      .replace(">Desktop app</a>", ">Pilot home</a>"));
+  }
+  for (const file of ["appearance.js", "appearance.css", "fonts", "styles.css"]) {
+    await cp(join("public", file), join(output, "..", file), {recursive: true});
+  }
+  await cp("../docs/media/friends-pilot", join(output, "..", "demos"), {recursive: true});
+  const home = await readFile("pilot.html", "utf8");
+  const sample = await readFile("sample-debrief.html", "utf8");
+  await writeFile(join(output, "..", "index.html"), home.replace("<!-- sample-debrief -->", sample.trim()));
+}

@@ -999,3 +999,173 @@ def test_hosted_example_receipts_replay_cancel_and_expire(database: Database):
     assert rpc("finish", key=third, decision="boundary-check")["state"] == "failed"
     database.sql(f"update iwb_private.coach_turns set expires_at=now() where turn_id='{third}'")
     assert rpc("read", key=third) == {"state": "missing"}
+
+
+def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -> None:
+    def session(action, **fields):
+        payload = json.dumps({"action": action, "commandId": str(uuid4()), **fields})
+        return json.loads(
+            database.sql(f"select public.iwb_interview_session('{ALICE}','{payload}')")
+        )
+
+    def debrief(owner, selected):
+        seqs = "null::int[]" if selected is None else "array[" + ",".join(map(str, selected)) + "]"
+        return json.loads(
+            database.sql(f"select public.iwb_interview_debrief('{owner}','{sid}',{seqs},20,1000)")
+        )
+
+    start = session(
+        "start",
+        kind="design",
+        mode="mock",
+        questionId="design-link-aliases",
+        consent={"storage": True, "model": False, "execution": False},
+    )
+    sid = start["sessionId"]
+    first = session(
+        "answer",
+        sessionId=sid,
+        expectedRevision=start["revision"],
+        answer="The redirect service reads the destination from the database.",
+    )
+    revised = session(
+        "revise",
+        sessionId=sid,
+        expectedRevision=first["revision"],
+        answer="The redirect service caches destinations for 30 seconds.",
+    )
+    selected = [first["revision"], revised["revision"]]
+    assert debrief(ALICE, selected) == {"error": "finish_required"}
+    session("finish", sessionId=sid, expectedRevision=revised["revision"])
+    assert debrief(BOB, selected) == {"error": "session_not_found"}
+    assert debrief(ALICE, [1]) == {"error": "invalid_evidence"}
+    assert debrief(ALICE, selected) == {"error": "subscription_required"}
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: debrief(ALICE, selected), range(2)))
+    assert results[0] == results[1]
+    review = results[0]["debrief"]
+    assert [turn["turn"] for turn in review["turns"]] == selected
+    assert (
+        review["turns"][1]["answer"] == "The redirect service caches destinations for 30 seconds."
+    )
+    assert (
+        review["related"]["kind"] == "design" and review["related"]["id"] != "design-link-aliases"
+    )
+    assert review["practiceDecision"] and review["questionRevision"]
+    assert debrief(ALICE, selected[:1]) == {"error": "debrief_selection_changed"}
+    assert (
+        database.sql(
+            f"select requests from iwb_private.coach_daily_accounts where account_id='{ALICE}'"
+        )
+        == "1"
+    )
+    database.call(
+        "apply_event", mode="live", **event(status="canceled", occurred_at="2030-02-01T00:00:00Z")
+    )
+    assert debrief(ALICE, None) == results[0]
+    assert debrief(BOB, None) == {"error": "session_not_found"}
+
+    def compare(action="claim", owner=ALICE, lease=None, observations=None):
+        token = f"'{lease}'" if lease else "null"
+        data = json.dumps(observations).replace("'", "''")
+        return json.loads(
+            database.sql(
+                f"select public.iwb_compare_debrief('{owner}','{sid}','{action}',{token},'{data}')"
+            )
+        )
+
+    def consent(model):
+        state = session("read", sessionId=sid)
+        return session(
+            "consent",
+            sessionId=sid,
+            expectedRevision=state["revision"],
+            consent={"storage": True, "model": model, "execution": False},
+        )
+
+    assert compare(owner=BOB) == {"error": "session_not_found"}
+    assert compare() == {"error": "consent_required"}
+    consent(True)
+    claimed = compare()
+    assert [a["turn"] for a in claimed["answers"]] == selected
+    assert claimed["scenario"] == review["practiceDecision"]
+    assert compare() == {"error": "comparison_in_progress"}
+    consent(False)
+    consent(True)
+    assert compare("release", lease=claimed["lease"]) == {"error": "comparison_expired"}
+    claimed = compare()
+    observations = [
+        {
+            "turn": selected[0],
+            "quote": "reads the destination",
+            "observation": "Each scan of the popular link needs a database read.",
+        },
+        {
+            "turn": selected[1],
+            "quote": "caches destinations for 30 seconds",
+            "observation": "Repeat scans can reuse the destination for 30 seconds.",
+        },
+    ]
+    assert compare(
+        "complete", lease=claimed["lease"], observations=list(reversed(observations))
+    ) == {"error": "invalid_comparison"}
+    saved = compare("complete", lease=claimed["lease"], observations=observations)
+    assert saved["debrief"]["designComparison"] == {
+        "source": "model",
+        "scenario": review["practiceDecision"],
+        "observations": observations,
+    }
+    assert compare() == debrief(ALICE, None) == saved
+    assert (
+        database.sql(
+            f"select requests from iwb_private.coach_daily_accounts where account_id='{ALICE}'"
+        )
+        == "1"
+    )
+
+
+def test_judge_retry_recovers_original_revision_during_outage(database: Database) -> None:
+    args = dict(
+        requestId=str(uuid4()),
+        problemId="0002-peak-signal-window",
+        language="python",
+        mode="tests",
+        draftRevision="draft-1",
+        sourceDigest="a" * 64,
+        fingerprint="b" * 64,
+        ciphertext="synthetic",
+    )
+
+    def run(action, payload, owner=ALICE):
+        return json.loads(
+            database.sql(
+                f"select public.iwb_code_run('{action}','{owner}','{json.dumps(payload)}')"
+            )
+        )
+
+    first = run("create", args)
+    assert first["allowance"] == "reserved" and first["status"] == "queued"
+    unavailable = dict(args, workerAvailable=False, ciphertext=None)
+    assert run("create", unavailable) == first
+    assert run("read", {"runId": first["runId"]}, BOB) == {"error": "not_found"}
+    assert run("create", dict(unavailable, fingerprint="c" * 64)) == {"error": "request_conflict"}
+    assert run("create", dict(unavailable, requestId=str(uuid4()))) == {
+        "error": "execution_unavailable"
+    }
+    database.sql(
+        "update iwb_private.code_runs set created_at=now()-interval '2 hours' "
+        f"where id='{first['runId']}'"
+    )
+    final = run("read", {"runId": first["runId"]})
+    assert (
+        final["status"] == "unavailable"
+        and final["allowance"] == "released"
+        and "report" not in final
+    )
+    assert run("create", unavailable) == final
+    assert (
+        database.sql(f"select count(*) from iwb_private.code_runs where owner_id='{ALICE}'") == "1"
+    )
+    database.sql((ROOT / "docs/design-and-coaching/pilot-metrics.sql").read_text())

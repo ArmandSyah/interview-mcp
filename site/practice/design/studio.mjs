@@ -1,3 +1,4 @@
+import { rememberPractice } from "../state.mjs";
 import { mountProviderChat } from "../provider-chat.mjs";
 import { designRequirementFeedback, guidedStages } from "../../../shared/design/guided.mjs";
 const main = document.querySelector("#main");
@@ -10,7 +11,7 @@ const esc = (value) =>
         c
       ],
   );
-const keyPrefix = "iw.design.v1.";
+const keyPrefix = document.documentElement.hasAttribute("data-friends-pilot") ? "iw.friends.design.v1." : "iw.design.v1.";
 const kinds = [
   "Client",
   "Service",
@@ -63,7 +64,13 @@ function write(key, value) {
     announce("The browser could not save this change.");
   }
 }
+function rememberDesign() {
+  const stage = guidedStages(brief)[draft.guide?.index ?? 0];
+  const action = draft.workspace === "studio" ? "Open studio" : draft.guide?.finished ? "Review interview" : stage?.title || "Continue design";
+  rememberPractice({kind: "design", id: brief.id, title: brief.title, action});
+}
 function save() {
+  rememberDesign();
   write(keyPrefix + brief.id, draft);
 }
 function history() {
@@ -493,6 +500,7 @@ function route() {
   brief = briefs.find((p) => p.id === location.hash.slice(1));
   if (brief) {
     draft = structuredClone(records.get(keyPrefix + brief.id) || fresh());
+    rememberDesign();
     drawWorkspace();
   } else {
     main.innerHTML = library();

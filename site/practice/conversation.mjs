@@ -61,7 +61,7 @@ export function renderConversation(
   stop.onclick = () => pending?.abort();
   let hosted;
   const hostedAccount = import("./hosted-coach.js")
-    .then(module => module.hostedAccount)
+    .then(module => module.hostedAccount("chatEnabled"))
     .catch(() => null);
   Promise.all([(availability ??= support()), hostedAccount]).then(
     ([state, account]) => {
