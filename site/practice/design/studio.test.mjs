@@ -78,6 +78,9 @@ try {
   assert.equal(await answer.inputValue(), "The publisher owns the link and may disable it.");
   await page.setViewportSize({width:390, height:844});
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByLabel("Interview step", {exact:true}).selectOption("2");
+  await page.getByRole("heading", {name:"Interfaces", exact:true}).waitFor();
+  await page.getByLabel("Interview step", {exact:true}).selectOption("0");
   await page.setViewportSize({width:1280, height:840});
   await page.getByRole("button", { name: "Open studio", exact: true }).click();
   assert.equal(await page.getByLabel("Requirements notes").inputValue(), "The publisher owns the link and may disable it.");

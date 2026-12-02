@@ -466,11 +466,14 @@ function renderGuide() {
     <p class="trail"><a href="#library">System design questions</a> / ${esc(brief.title)}</p>
     <header class="guide-header"><div><span class="time">${esc(brief.difficulty)} · ${brief.time_budget_minutes} minutes</span>
     <h1>${esc(brief.title)}</h1></div><button id="freeform-view" class="btn">Open studio</button></header>
-    <div class="guide-layout"><aside class="panel guide-outline"><nav aria-label="Interview steps">
+    <div class="guide-layout"><aside class="panel guide-outline">
+    <label class="guide-mobile-step">Interview step<select id="guide-step">
+    ${stages.map((step, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${i + 1}. ${esc(step.title)}</option>`).join("")}
+    </select></label><nav aria-label="Interview steps">
     ${stages.map((step, i) => `<button data-step="${i}" ${i === index && !complete ? 'aria-current="step"' : ''}><span>${i + 1}.</span> ${esc(step.title)}${reviewed(step, i) ? ' <small>Checked</small>' : ''}</button>`).join("")}
     </nav></aside><div class="studio">
-    <section class="panel guide-situation"><p>${esc(paragraphs[0])}</p><details><summary>Question details</summary>
-    ${paragraphs.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}
+    <section class="panel guide-situation">${index === 0 && !complete ? `<p>${esc(paragraphs[0])}</p>` : ""}<details><summary>Question details</summary>
+    ${paragraphs.slice(index === 0 && !complete ? 1 : 0).map(p => `<p>${esc(p)}</p>`).join("")}
     <h3>Requirements</h3>${list(brief.requirements)}<h3>Constraints</h3>${list(brief.constraints)}</details></section>
     ${complete ? recap : question}
     <div id="provider-chat"></div></div></div></section>`;
@@ -511,6 +514,16 @@ main.addEventListener("input", (event) => {
       syncGuideFeedback();
     }
   }
+});
+function selectGuideStep(index) {
+  const state = guideState();
+  state.index = index;
+  state.finished = false;
+  save();
+  drawWorkspace("#stage-title");
+}
+main.addEventListener("change", (event) => {
+  if (event.target.id === "guide-step") selectGuideStep(Number(event.target.value));
 });
 function refresh(id, html, focus) {
   document.getElementById(id).innerHTML = html;
@@ -593,11 +606,7 @@ main.addEventListener("click", (event) => {
     return;
   }
   if (button.hasAttribute("data-step")) {
-    const state = guideState();
-    state.index = Number(button.dataset.step);
-    state.finished = false;
-    save();
-    drawWorkspace("#stage-title");
+    selectGuideStep(Number(button.dataset.step));
     return;
   }
   if (button.hasAttribute("data-prediction")) {
