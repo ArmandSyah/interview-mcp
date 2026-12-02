@@ -32,6 +32,7 @@ for (const file of [
   "hosted-example.mjs",
   "provider-chat.mjs",
   "provider-chat.css",
+  "choice.css",
   "catalog.json",
 ]) {
   await cp(join(source, file), join(output, file));

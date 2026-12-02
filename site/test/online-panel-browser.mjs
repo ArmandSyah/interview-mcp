@@ -24,6 +24,13 @@ try {
     ),
   );
   await page.goto("https://client.test/");
+  for (const stylesheet of [
+    "../practice/practice.css",
+    "../practice/choice.css",
+    "../../shared/online-interview/panel.css",
+  ]) {
+    await page.addStyleTag({content: await readFile(new URL(stylesheet, import.meta.url), "utf8")});
+  }
   await page.evaluate(async () => {
     const { openInterview } = await import("./panel.mjs");
     const context = {
@@ -138,6 +145,15 @@ try {
   });
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
+  const storage = page.getByRole("checkbox", {name: /Store my shared answers/});
+  await storage.waitFor();
+  const target = await storage.evaluate(el => el.closest("label").getBoundingClientRect().height);
+  assert.ok(target >= 48, "Account consent target height was " + target);
+  assert.equal(await storage.isChecked(), false);
+  await storage.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await storage.isChecked(), true);
+  await page.keyboard.press("Space");
   await click("Share code and run");
   await page.getByText("1 of 1 tests passed.").waitFor();
   const sent = await page.evaluate(() => window.sent);

@@ -28,9 +28,15 @@ test('a provider chat copies only the reviewed excerpt and opens a fixed URL', a
       const control = el.getBoundingClientRect();
       const label = el.closest('label')!;
       const text = label.querySelector('span')!.getBoundingClientRect();
-      return { width: control.width, height: control.height, gap: text.left - control.right };
+      return {
+        width: control.width,
+        height: control.height,
+        gap: text.left - control.right,
+        targetHeight: label.getBoundingClientRect().height,
+      };
     });
-    expect(geometry).toEqual({ width: 16, height: 16, gap: 8 });
+    expect(geometry).toMatchObject({ width: 16, height: 16, gap: 8 });
+    expect(geometry.targetHeight).toBeGreaterThanOrEqual(48);
     await page.getByText('Include my current code', { exact: true }).click();
     await expect(box).toBeChecked();
     await box.focus();

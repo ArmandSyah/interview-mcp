@@ -21,7 +21,7 @@ function check(label, on = false) {
   input.type = 'checkbox';
   input.checked = on;
   const node = el('label');
-  node.className = 'online-check';
+  node.className = 'online-check iw-choice';
   node.append(input, document.createTextNode(label));
   return { input, node };
 }

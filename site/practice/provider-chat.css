@@ -1,3 +1,5 @@
+@import url("./choice.css");
+
 .provider-chat {
   margin: 0.75rem 0;
   border-block-start: 1px solid var(--separator);
@@ -19,22 +21,6 @@
 .provider-chat-body label {
   display: grid;
   gap: 0.3rem;
-}
-.provider-chat-body .provider-draft {
-  display: inline-flex;
-  justify-self: start;
-  align-items: center;
-  min-height: 1.5rem;
-  cursor: pointer;
-  gap: 0.5rem;
-}
-.provider-draft input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-  margin: 0;
-  padding: 0;
-  accent-color: var(--link);
 }
 .provider-chat-body textarea {
   width: 100%;
