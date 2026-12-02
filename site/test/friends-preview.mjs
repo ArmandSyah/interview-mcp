@@ -64,6 +64,7 @@ try {
   await editor.fill(implementation.replace("max([0] + sums)", "max(sums)"));
   await page.getByRole("button",{name:"Run examples",exact:true}).click();
   await page.getByText("3 of 3 examples passed", {exact:true}).waitFor();
+  await page.getByRole("link", {name: "Longest Event Run With a Limit per Category", exact: true}).waitFor();
   await page.locator(".prediction-history summary").click();
   assert.match(await page.locator(".prediction-history").innerText(), /Rerun.*Passed.*-6/);
   await caption("The rerun returns −6. Both results and the prediction stay in the local history.");

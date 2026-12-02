@@ -18,6 +18,8 @@ These campaign links open the isolated friends preview. The preview uses separat
 5. Invite them to return on another day within seven days. Ask them to find their prior work, revise it, and open a related bank question.
 6. With volunteers who use a keyboard or screen reader, use their usual setup. Record the first control they cannot reach or identify.
 
+**Next-day coding task.** Open [Longest Event Run With a Limit per Category](https://armandsyah.github.io/interview-mcp/previews/friends/practice/#0001-category-burst-window/python). Use the second worked example. Ask the candidate to predict the return before running it. The bank call is `longest_category_burst(["a", "a", "a"], 1)`. It returns `1` because a second consecutive event would exceed the category limit. Record whether the candidate explained that boundary unaided.
+
 Ask permission for one optional check-in. Give each volunteer an anonymous code. Record one row per person using the fields below. Leave unobserved outcomes blank. A saved attempt requires an edit. A meaningful return requires a new edit, run, or design revision on a later day. Exclude staff. Report coding and design separately.
 
 | Volunteer code | Channel | Build and platform | Found in 60 seconds | Saved attempt date | Return date | Return action | First help needed | Independent follow-up |
