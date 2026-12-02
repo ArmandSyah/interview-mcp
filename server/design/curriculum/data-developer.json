@@ -1032,5 +1032,475 @@
       "Use a conditional state transition for completion and expiry. Repeated completions return the original published ID. Keep abandoned segments private until cleanup commits.",
       "A sequential append protocol uses little metadata and suits a single weak connection. Independent parts can resume out of order and use several good links."
     ]
+  },
+  {
+    "id": "design-log-search",
+    "title": "Design a Log Search Service",
+    "difficulty": "hard",
+    "tags": [
+      "observability",
+      "search",
+      "retention"
+    ],
+    "brief_md": "An on-call engineer has a request ID and a rough time of failure. Let the engineer find related logs across services without scanning the entire fleet.\n\nA slow host sends yesterday's logs today. Explain where the records appear and which searches include them.",
+    "requirements": [
+      "Collect timestamped log records by tenant.",
+      "Search by request ID, service and time range.",
+      "Expire stored records after the tenant's retention period."
+    ],
+    "constraints": [
+      "Receive 2 TB per day before compression.",
+      "Return the first matching page within three seconds for a one-hour search on indexed fields."
+    ],
+    "scenarios": [
+      "A team logs a unique value in every field. What prevents runaway index growth?",
+      "A tenant reduces retention from 30 days to three. Which old results can still appear?"
+    ],
+    "hints": [
+      "Separate event time from ingestion time.",
+      "Choose specific fields to index.",
+      "Include tenant identity in every lookup."
+    ],
+    "rubric": [
+      "Which fields have a query latency target?",
+      "How does a cursor handle late arrivals?",
+      "What maps an index hit to stored lines?",
+      "How much can one query scan?",
+      "What belongs in cheap archived storage?",
+      "Can a deleted entry survive through an old index?"
+    ],
+    "starter_diagram": {
+      "source": "On-call engineer",
+      "target": "Log search service",
+      "label": "Find a request by ID"
+    },
+    "worked_design": [
+      "Write compressed time blocks and build tenant-scoped indexes for declared fields. Store both event and arrival times. Point index entries to block offsets. Pin pagination to a search snapshot.",
+      "Enforce the retention cutoff at read time while old blocks and index entries await removal. Bound unindexed scans and report any partial result.",
+      "A column store can serve common field filters without a separate text index. Index only the queries that need the latency guarantee."
+    ]
+  },
+  {
+    "id": "design-regional-failover",
+    "title": "Design Regional Failover for an Order Service",
+    "difficulty": "hard",
+    "tags": [
+      "disaster-recovery",
+      "replication",
+      "ownership"
+    ],
+    "brief_md": "A retailer loses contact with its primary region. A second region has a replica. The last successful purchase may not have reached it.\n\nTrace a purchase during this interval. Decide who is allowed to accept new orders and how a customer checks an earlier charge.",
+    "requirements": [
+      "Restore order intake in a second region.",
+      "Detect and reconcile missing or uncertain orders.",
+      "Prevent two regions from claiming the same order ID."
+    ],
+    "constraints": [
+      "Handle 4,000 writes per second at the normal peak.",
+      "Resume writes within five minutes. Up to 30 seconds of accepted order records may be missing after a regional loss."
+    ],
+    "scenarios": [
+      "The old region comes back while the replacement is active. What can it serve?",
+      "The payment provider reports a charge for a missing order. What should the customer see?"
+    ],
+    "hints": [
+      "Separate failure detection from authority to write.",
+      "Keep a stable client operation ID.",
+      "Identify an independent source for reconciliation."
+    ],
+    "rubric": [
+      "What loss and recovery targets does the user observe?",
+      "How does a client retry an ambiguous order?",
+      "Who grants the active writer generation?",
+      "How large is a 30-second reconciliation gap?",
+      "When is synchronous cross-region replication warranted?",
+      "Can the old region accept a stale write?"
+    ],
+    "starter_diagram": {
+      "source": "Customer",
+      "target": "Order service",
+      "label": "Place an order"
+    },
+    "worked_design": [
+      "Replicate a durable order log and continuously measure lag. Fence the old writer through a quorum-backed authority before promoting the replica. Carry a stable operation ID through the charge and order.",
+      "Reconcile the missing interval against client retries and payment records. Surface an uncertain state until resolved. Rejoin the old region as a follower after comparing histories.",
+      "Synchronous replication across regions reduces acknowledged loss but adds write latency. Choose it for orders that cannot meet the stated policy through reconciliation."
+    ]
+  },
+  {
+    "id": "design-incident-paging",
+    "title": "Design an On-Call Paging Service",
+    "difficulty": "medium",
+    "tags": [
+      "notifications",
+      "time",
+      "operations"
+    ],
+    "brief_md": "A monitor detects an outage at 01:58. The on-call shift changes at 02:00. Show who gets called and who can acknowledge the incident.\n\nTwo monitors report the same outage. A delayed acknowledgment arrives after escalation. Define the incident state callers should see.",
+    "requirements": [
+      "Group repeated alerts for an open incident.",
+      "Route pages through a time-zone-aware roster.",
+      "Escalate when nobody acknowledges in time."
+    ],
+    "constraints": [
+      "Support 8,000 teams and 20,000 incoming alerts per minute.",
+      "Escalate an unacknowledged page after five minutes."
+    ],
+    "scenarios": [
+      "A responder swaps shifts after the incident opens. Which schedule does escalation use?",
+      "A phone provider times out after accepting a page. Which deliveries can repeat?"
+    ],
+    "hints": [
+      "Choose an incident correlation key.",
+      "Record a roster version when assigning a responder.",
+      "Distinguish delivered from acknowledged."
+    ],
+    "rubric": [
+      "When do two alerts describe the same incident?",
+      "Can an old acknowledgment stop a new incident?",
+      "Which event starts the escalation timer?",
+      "How many timers fire during a broad incident?",
+      "When should an acknowledgment transfer across shifts?",
+      "Can a timed-out provider hide an unacknowledged incident?"
+    ],
+    "starter_diagram": {
+      "source": "Monitor",
+      "target": "Paging service",
+      "label": "Open an incident"
+    },
+    "worked_design": [
+      "Store incidents by team and correlation key. Pin an escalation policy or roster version according to the team's handoff rule. Create durable timer events tied to the incident generation.",
+      "Acknowledge with a conditional state transition. Ignore obsolete timers. Retry an uncertain delivery with its delivery ID and show delivery separately from human acknowledgment.",
+      "Evaluate schedules at each escalation if the latest shift should own the work. Save the resolved person and policy for audit and avoid reassigning a delivered page silently."
+    ]
+  },
+  {
+    "id": "design-distributed-id",
+    "title": "Design Sortable IDs for Offline Devices",
+    "difficulty": "medium",
+    "tags": [
+      "identifiers",
+      "ordering",
+      "offline"
+    ],
+    "brief_md": "A technician records inspections on a tablet without a network connection. The tablet must assign each inspection an ID before it can upload.\n\nTwo tablets return with clocks several hours apart. The supervisor wants a stable list and a way to identify duplicate uploads.",
+    "requirements": [
+      "Generate IDs without contacting a central service.",
+      "Deduplicate retries of the same local record.",
+      "Specify which ordering the server can guarantee."
+    ],
+    "constraints": [
+      "Issue up to 300 IDs per second on one device.",
+      "Support two million devices that can remain offline for 30 days."
+    ],
+    "scenarios": [
+      "A tablet clock moves backward during a shift. Which ID comes next?",
+      "A device backup is restored onto two tablets. How do you avoid assigning the same IDs?"
+    ],
+    "hints": [
+      "Separate uniqueness from clock accuracy.",
+      "Distinguish a device installation from its user account.",
+      "Estimate collision risk for any random part."
+    ],
+    "rubric": [
+      "Which ordering must remain stable?",
+      "What is the response to the same ID with different content?",
+      "Which state must survive a restart?",
+      "How many IDs fit in one clock tick?",
+      "When are random IDs simpler?",
+      "What happens if two devices restore the same counter?"
+    ],
+    "starter_diagram": {
+      "source": "Field tablet",
+      "target": "Inspection service",
+      "label": "Upload a locally identified record"
+    },
+    "worked_design": [
+      "Give each new record a random ID with sufficient entropy. Retain it across retries. Sort accepted records by a stable server key and show device-reported time separately. Detect conflicting content for one ID.",
+      "If offline ordering matters, include a local sequence and installation epoch. Rotate the installation identity after a clone and preserve IDs on existing records.",
+      "A timestamp-prefixed ID improves storage locality. Keep a monotonic suffix for clock rollback and do not treat lexical order as proof of real-world event order."
+    ]
+  },
+  {
+    "id": "design-quota-allocation",
+    "title": "Design Storage Quotas for Shared Workspaces",
+    "difficulty": "hard",
+    "tags": [
+      "quotas",
+      "consistency",
+      "storage"
+    ],
+    "brief_md": "A team has one terabyte of shared storage. Two members start large uploads when little space remains. Explain what each uploader is promised.\n\nAn upload stalls for a day while another member deletes old files. Decide when the stalled upload's space becomes available again.",
+    "requirements": [
+      "Reserve space before accepting bytes.",
+      "Return unused reservations after cancellation or expiry.",
+      "Show committed and reserved usage to workspace members."
+    ],
+    "constraints": [
+      "Support 100,000 workspaces.",
+      "Limit any workspace to 5,000 pending uploads. Objects range from 1 KB to 20 GB."
+    ],
+    "scenarios": [
+      "A client promises 50 MB and sends 60 MB. Where should the extra bytes stop?",
+      "Completion races with expiration. Which transition can increase visible usage?"
+    ],
+    "hints": [
+      "Define what quota measures.",
+      "Track reservations independently of object bytes.",
+      "Choose one transaction for final charging."
+    ],
+    "rubric": [
+      "Which bytes count against the limit?",
+      "Can a caller retry a completion without a second charge?",
+      "What protects the workspace counter?",
+      "How much state comes from abandoned uploads?",
+      "When would local quota grants help?",
+      "Could deletion and completion cause a negative or inflated counter?"
+    ],
+    "starter_diagram": {
+      "source": "Uploader",
+      "target": "Quota service",
+      "label": "Reserve bytes for an upload"
+    },
+    "worked_design": [
+      "Use a conditional reservation against committed plus reserved bytes. Enforce the promised maximum at the upload endpoint. On completion, move the actual length to committed usage and release the remainder atomically.",
+      "Give each reservation a generation and expiry. A conditional completion loses if expiry committed first. Reclaim inaccessible temporary objects separately from the quota decision.",
+      "Distribute bounded quota grants to upload regions to reduce latency. Unused grants can strand space and need an explicit return protocol."
+    ]
+  },
+  {
+    "id": "design-time-travel-ledger",
+    "title": "Design Historical Account Balance Queries",
+    "difficulty": "hard",
+    "tags": [
+      "temporal-data",
+      "accounting",
+      "queries"
+    ],
+    "brief_md": "A finance team asks for an account's balance at Friday close. On Monday it posts a correction that takes effect on Thursday.\n\nSupport two questions. What did the team report on Friday? What is the Friday balance after Monday's correction?",
+    "requirements": [
+      "Record transfers and corrections without rewriting the original entry.",
+      "Distinguish effective time from the time a change was recorded.",
+      "Explain the entries that make up a returned balance."
+    ],
+    "constraints": [
+      "Accept 10,000 ledger entries per second.",
+      "Answer a one-account point-in-time query over seven years of history within two seconds."
+    ],
+    "scenarios": [
+      "Two transfers arrive with the same effective timestamp. How are results ordered?",
+      "A correction predates six monthly snapshots. Which snapshots can a query reuse?"
+    ],
+    "hints": [
+      "Name both time coordinates in the request.",
+      "Use stable entries for each side of a transfer.",
+      "Treat a cached balance as a result with a cutoff."
+    ],
+    "rubric": [
+      "Which historical question does each endpoint answer?",
+      "Can a client repeat one transfer safely?",
+      "How are corrections linked to their originals?",
+      "How often should the service take snapshots?",
+      "When does replay beat updating older aggregates?",
+      "Can a partially applied transfer appear in a balance?"
+    ],
+    "starter_diagram": {
+      "source": "Finance analyst",
+      "target": "Ledger service",
+      "label": "Read a balance at two cutoffs"
+    },
+    "worked_design": [
+      "Append balanced postings in one transaction. Store effective time and commit order. Query both the effective-date boundary and the known-at boundary. Preserve correction links and stable IDs for retries.",
+      "Build snapshots with both cutoffs. Replay later qualifying entries. Invalidate or recompute derived views affected by backdated corrections while retaining historical reports.",
+      "A temporal SQL database can implement the two axes directly. An append-only stream with explicit projections makes reconstruction easier at the cost of query maintenance."
+    ]
+  },
+  {
+    "id": "design-distributed-tracing",
+    "title": "Design a Distributed Trace Collector",
+    "difficulty": "hard",
+    "tags": [
+      "observability",
+      "sampling",
+      "graphs"
+    ],
+    "brief_md": "A request passes through 15 services. The support team wants to see where its three seconds went, even if spans arrive out of order.\n\nOnly a small fraction of requests fail. Preserve useful failed traces without storing every successful request forever.",
+    "requirements": [
+      "Ingest linked spans by trace ID.",
+      "Show partial traces and missing spans.",
+      "Retain every observed error trace within the stated load."
+    ],
+    "constraints": [
+      "Receive 1 million spans per second.",
+      "Spans can arrive two minutes late. Keep at most 2% of successful traces after selection."
+    ],
+    "scenarios": [
+      "An early span looks successful but a late child reports an error. Can you still show the parent?",
+      "A service clock is five seconds ahead. How should the timeline represent durations?"
+    ],
+    "hints": [
+      "Route related spans to the same sampling decision.",
+      "Separate local duration from global wall time.",
+      "Estimate the buffer needed for late errors."
+    ],
+    "rubric": [
+      "When does an observed trace qualify as failed?",
+      "What can a caller infer from a missing span?",
+      "What identifies duplicate spans and parent relationships?",
+      "How much temporary storage does the wait window need?",
+      "When is head sampling acceptable?",
+      "What is recoverable when the collector exceeds its buffer?"
+    ],
+    "starter_diagram": {
+      "source": "Application service",
+      "target": "Trace collector",
+      "label": "Report a completed span"
+    },
+    "worked_design": [
+      "Write incoming spans to a short-lived buffer keyed by trace ID and span ID. Decide retention after the lateness window. Promote traces with observed errors and sample other traces within budget.",
+      "Track missing parents and late arrivals explicitly. Use local elapsed times for durations and dependency edges for sequence. Label uncertain cross-host ordering.",
+      "Head sampling is cheap but cannot guarantee retention of rare errors discovered later. A tail decision needs enough buffer and a stated overload policy."
+    ]
+  },
+  {
+    "id": "design-device-configuration",
+    "title": "Design Configuration Rollouts for an Offline Fleet",
+    "difficulty": "medium",
+    "tags": [
+      "devices",
+      "rollouts",
+      "offline"
+    ],
+    "brief_md": "A retailer changes the configuration of 80,000 checkout terminals. Some stores lose their network for a week. A new configuration causes a crash on one hardware model.\n\nExplain how each terminal selects a compatible version and how operators stop further installations.",
+    "requirements": [
+      "Target devices by model and rollout group.",
+      "Keep a last-known-good configuration locally.",
+      "Report the version the device actually applied."
+    ],
+    "constraints": [
+      "Devices check for updates every 15 minutes while connected.",
+      "Begin with 1% of eligible devices. Keep two local versions."
+    ],
+    "scenarios": [
+      "A device reconnects after a rollback. It has cached the withdrawn version. What does it apply?",
+      "A terminal crashes before sending its success report. How is it recovered?"
+    ],
+    "hints": [
+      "Distinguish a desired version from an applied one.",
+      "Version the rollout decision as well as the payload.",
+      "Choose a local signal of a healthy start."
+    ],
+    "rubric": [
+      "What can a rollout stop promise to offline devices?",
+      "What does a success acknowledgment mean?",
+      "Which manifest binds model compatibility to a version?",
+      "How many downloads occur in the first wave?",
+      "When is an operator rollback better than local fallback?",
+      "What stops a stale cached decision after reconnect?"
+    ],
+    "starter_diagram": {
+      "source": "Terminal",
+      "target": "Fleet service",
+      "label": "Fetch configuration for this device"
+    },
+    "worked_design": [
+      "Publish versioned, authenticated manifests with hardware constraints and stable rollout groups. Stage a candidate locally. Keep the previous version until a health check confirms startup. Send an applied-version receipt.",
+      "Use a higher rollout generation to withdraw a bad version. On reconnect, read current policy before applying cached changes. Offline devices can revert locally when startup fails.",
+      "Per-store staging can reduce bandwidth and speed local recovery. It also requires checking that a store cache cannot override newer rollout policy."
+    ]
+  },
+  {
+    "id": "design-blob-dedup",
+    "title": "Design Tenant-Safe Duplicate File Detection",
+    "difficulty": "medium",
+    "tags": [
+      "storage",
+      "privacy",
+      "hashing"
+    ],
+    "brief_md": "A team uploads the same large video from two laptops. The service should save storage while keeping each user's file name and sharing settings independent.\n\nA user from another team guesses the contents of a private video. Explain which signals the upload interface may reveal.",
+    "requirements": [
+      "Detect identical content within a tenant.",
+      "Keep names, permissions and deletions independent.",
+      "Prevent upload responses from revealing another tenant's files."
+    ],
+    "constraints": [
+      "Accept 30 TB of new uploads each day.",
+      "About 35% of bytes repeat within a tenant. Limit objects to 8 GB."
+    ],
+    "scenarios": [
+      "Two uploads finish at the same time with the same digest. What is saved?",
+      "A legal hold protects one file reference. Can another owner delete their copy?"
+    ],
+    "hints": [
+      "Separate file metadata from content storage.",
+      "Choose the identity and scope of a deduplication key.",
+      "Check reachability before removing shared data."
+    ],
+    "rubric": [
+      "What is an identical file for this service?",
+      "Can an uploader skip sending bytes based on a guessed hash?",
+      "Which records own permissions and retention?",
+      "How much physical storage could deduplication save?",
+      "When would chunk-based matching justify extra metadata?",
+      "What prevents collection of a protected object?"
+    ],
+    "starter_diagram": {
+      "source": "Team member",
+      "target": "File service",
+      "label": "Upload a file"
+    },
+    "worked_design": [
+      "Receive bytes into a private upload and verify the full digest and size. Use a tenant-scoped unique content key. Attach independent file metadata after an atomic reference claim. Authorize all access through that metadata.",
+      "Retain objects with active file or hold references. Fence garbage collection against new references. Keep success responses independent of uploads by other tenants.",
+      "Chunk-level deduplication helps when revisions share most bytes. Whole-file matching costs fewer index entries and makes deletion easier to reason about."
+    ]
+  },
+  {
+    "id": "design-traffic-replay",
+    "title": "Design a Traffic Replay Service for Capacity Tests",
+    "difficulty": "medium",
+    "tags": [
+      "load-testing",
+      "privacy",
+      "scheduling"
+    ],
+    "brief_md": "A service team wants to replay a busy hour against a staging system before a release. Some recorded requests contain customer data or instructions that send emails.\n\nDesign a replay that keeps useful arrival patterns and has a clear boundary around side effects.",
+    "requirements": [
+      "Capture permitted request shapes and relative arrival times.",
+      "Map dependent operations to synthetic staging identities.",
+      "Stop a run if a configured rate or destination limit is exceeded."
+    ],
+    "constraints": [
+      "Replay up to 20,000 requests per second.",
+      "Retain sanitized captures for seven days. Allow runs from one-half to twice the recorded speed."
+    ],
+    "scenarios": [
+      "A response creates a new order ID used by the next request. How does replay find the staging ID?",
+      "One target slows down and queues grow. Which original traffic property do you preserve?"
+    ],
+    "hints": [
+      "Separate open-loop arrivals from response-paced actors.",
+      "Mark fields that carry identity or secrets.",
+      "Make destinations part of the approved run definition."
+    ],
+    "rubric": [
+      "Which production properties must the capture preserve?",
+      "What does a stopped run do with queued requests?",
+      "How are request dependencies represented?",
+      "How much pacing error can the generator tolerate?",
+      "When is synthetic traffic preferable?",
+      "Can replay invoke a real external side effect?"
+    ],
+    "starter_diagram": {
+      "source": "Release engineer",
+      "target": "Replay coordinator",
+      "label": "Start an approved staging replay"
+    },
+    "worked_design": [
+      "Capture allowlisted fields and timing metadata. Replace sensitive values with synthetic equivalents. Resolve resource IDs from staging responses for dependent requests. Run generators inside a staging boundary with approved destinations and fake side-effect services.",
+      "Limit in-flight work and record drops, lateness and overload. Report deviations from the requested arrival pattern instead of calling an underloaded run successful.",
+      "Synthetic workloads avoid collecting customer data and are easier to repeat. Recorded shapes reveal correlations and bursts a synthetic model can miss."
+    ]
   }
 ]
