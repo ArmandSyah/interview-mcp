@@ -66,6 +66,14 @@ jobs:
               assert case["actual"] == returned and case["status"] == verdict, report
           print("The image graded a wrong answer and a corrected answer.")
           PY
+      - name: Export the tested image for deployment
+        run: docker save "$IMAGE" | gzip -1 > "$RUNNER_TEMP/iw-python-judge.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-judge-linux-amd64
+          path: ${{ runner.temp }}/iw-python-judge.tar.gz
+          retention-days: 2
+          compression-level: 0
       - uses: docker/login-action@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
