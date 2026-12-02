@@ -21,7 +21,7 @@ C++, C#, Go, Java, and Rust require `allowRemote: true`. Each run sends one sour
 Run these commands from the site directory. Supply a URL that serves the built practice page and its adjacent `runner/` directory. The live Wandbox check sends a public exercise and an intentionally incomplete test draft. Append language IDs to check individual compilers.
 
 ```sh
-node practice/runner/index.test.mjs
-node practice/runner/browser.test.mjs http://localhost:8000/practice/
-node practice/runner/wandbox.test.mjs http://localhost:8000/practice/
+node test/runner.test.mjs
+node test/runner-browser.mjs http://localhost:8000/practice/
+node test/wandbox-live.mjs http://localhost:8000/practice/
 ```

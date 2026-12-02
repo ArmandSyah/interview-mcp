@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composeProgram, runnerCapability, runSamples } from "./index.mjs";
+import { composeProgram, runnerCapability, runSamples } from "../practice/runner/index.mjs";
 
 const marker = "__INTERVIEW_MCP_RESULT__";
 const cases = [
