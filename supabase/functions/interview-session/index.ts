@@ -54,12 +54,20 @@ function configure() {
     origins,
     authenticate: createBillingAuth(url, required('SUPABASE_ANON_KEY')),
     call: (owner, command) =>
-      rpc('iwb_interview_session', {
-        owner_arg: owner,
-        command,
-        user_cap: userCap,
-        global_cap: globalCap,
-      }),
+      command.action === 'readDebrief' || command.action === 'createDebrief'
+        ? rpc('iwb_interview_debrief', {
+          owner_arg: owner,
+          session_arg: command.sessionId,
+          selected: command.action === 'createDebrief' ? command.turns : null,
+          user_cap: userCap,
+          global_cap: globalCap,
+        })
+        : rpc('iwb_interview_session', {
+          owner_arg: owner,
+          command,
+          user_cap: userCap,
+          global_cap: globalCap,
+        }),
     workerSecret: Deno.env.get('INTERVIEW_REVIEW_WORKER_SECRET'),
     dispatch: (id) => runReview(queue, provider, id),
     background: typeof runtime?.waitUntil === 'function' ? (p) => runtime.waitUntil(p) : undefined,

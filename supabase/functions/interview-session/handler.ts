@@ -23,6 +23,8 @@ const statuses: Record<string, number> = {
   stale_revision: 409,
   stale_stage: 409,
   session_closed: 409,
+  finish_required: 409,
+  debrief_selection_changed: 409,
   run_not_ready: 409,
   run_already_attached: 409,
   at_final_stage: 409,

@@ -62,7 +62,7 @@ function text(value) {
   return typeof value === 'string' ? value : '';
 }
 
-export function openInterview(account, getContext) {
+export function openInterview(account, getContext, openQuestion) {
   const existing = document.querySelector('dialog.online-interview[open]');
   if (existing) {
     existing.focus();
@@ -337,14 +337,14 @@ export function openInterview(account, getContext) {
     const section = el('section');
     section.dataset.savedInterviews = '';
     section.append(
-      el('h3', 'Saved interviews'),
+      el('h3', 'Saved in this account'),
       button('Refresh interviews', () => perform(() => list())),
     );
     for (const s of sessions) {
       const row = el('div');
       row.className = 'online-session';
       row.append(
-        button('Resume ' + s.questionId, () =>
+        button('Resume ' + (s.title || s.questionId), () =>
           perform(async () => {
             const target = owner,
               data = await contact('interview-session', {
@@ -556,6 +556,10 @@ export function openInterview(account, getContext) {
   function showResult(section, s, local) {
     if (run) {
       section.append(el('p', 'Run status: ' + run.status));
+      const allowance = { used: 'This run used one grading allowance. Reopening it uses none.',
+        reserved: 'One grading allowance is reserved while this run is pending.',
+        released: 'This run used no grading allowance.' };
+      if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
       if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
         const digest = run.sourceDigest;
         const revision = el('p', 'Tested draft ' + digest.slice(0, 12));
@@ -698,6 +702,67 @@ export function openInterview(account, getContext) {
     );
     body.append(details);
   }
+  function debriefControls(s) {
+    const section = el('section');
+    section.append(el('h3', 'Interview debrief'));
+    const current = () => dialog.open && snap?.sessionId === s.sessionId && section.isConnected;
+    function show(document) {
+      section.replaceChildren(el('h3', 'Interview debrief'));
+      const decisions = document.turns.filter(turn => turn.answer);
+      if (document.practiceDecision && decisions.length >= 2 && s.kind === 'design') {
+        section.append(el('h4', 'Compare decisions against the same scenario'), el('p', document.practiceDecision));
+        for (const turn of decisions) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+      }
+      for (const turn of document.turns) {
+        section.append(el('h4', 'Turn ' + turn.turn + ' · ' + (stageNames[turn.stage] || turn.stage)));
+        if (turn.answer) section.append(el('blockquote', turn.answer));
+        if (turn.diagram) section.append(el('p', [...turn.diagram.nodes, ...turn.diagram.connections].join(' · ')));
+        if (turn.run) {
+          section.append(el('p', turn.run.source === 'judge-verified' ? 'Verified judge run' : 'Candidate-reported run'));
+          for (const [key, label] of [['input','Input'],['expected','Expected'],['actual','Returned'],['outcome','Result']])
+            if (Object.hasOwn(turn.run, key)) section.append(el('p', label + ' · ' + display(turn.run[key])));
+        }
+        if (turn.observation) section.append(el('p', turn.observation));
+        if (turn.feedbackSource === 'model') section.append(el('small', 'Model feedback from turn ' + turn.feedbackTurn));
+        if (turn.question) section.append(el('p', turn.question));
+      }
+      if (document.practiceDecision) section.append(el('h4', 'Decision to practice'), el('p', document.practiceDecision));
+      if (document.related && openQuestion) section.append(button('Practice ' + document.related.title, () => {
+        dialog.close();
+        openQuestion(document.related.kind, document.related.id);
+      }));
+      section.append(button('Export debrief', () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], {type: 'application/json'}));
+        const a = el('a');
+        a.href = url;
+        a.download = s.questionId + '-debrief.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }));
+    }
+    section.append(button('Open interview debrief', () => perform(async () => {
+      const result = await contact('interview-session', {action: 'readDebrief', sessionId: s.sessionId});
+      if (!current()) return;
+      if (result.debrief) { show(result.debrief); return; }
+      section.replaceChildren(el('h3', 'Choose evidence for your debrief'),
+        el('p', 'Select up to six shared turns. One debrief uses one review allowance. You can reopen and export it after cancellation. Interviews expire after 30 days of inactivity. Export a copy to keep it longer.'));
+      const turns = (s.events || []).filter(e => ['answer', 'revise', 'shareRun', 'attachRun'].includes(e.action));
+      const choices = turns.map(e => {
+        const description = e.answer || e.evidence?.outcome || e.action;
+        const choice = check('Turn ' + e.seq + ' · ' + (stageNames[e.stage] || e.stage) + ' · ' + description);
+        section.append(choice.node);
+        return {seq: e.seq, input: choice.input};
+      });
+      if (!choices.length) { section.append(el('p', 'This interview contains no shared answers or runs to review.')); return; }
+      section.append(button('Create debrief', () => perform(async () => {
+        const turns = choices.filter(c => c.input.checked).map(c => c.seq);
+        if (!turns.length || turns.length > 6) throw new Error('Select one to six turns.');
+        const result = await contact('interview-session', {action: 'createDebrief', sessionId: s.sessionId, turns});
+        if (current()) show(result.debrief);
+      })));
+    })));
+    return section;
+  }
   function interview() {
     const s = snap;
     body.append(
@@ -712,6 +777,7 @@ export function openInterview(account, getContext) {
       el('h3', s.title || s.questionId),
       el('p', (stageNames[s.stage] || s.stage) + ' · ' + s.status + ' · Revision ' + s.revision),
     );
+    if (s.status === 'finished') body.append(debriefControls(s));
     if (s.status === 'active') {
       body.append(el('p', s.prompt || 'Describe your reasoning.'));
       const input = el('textarea');

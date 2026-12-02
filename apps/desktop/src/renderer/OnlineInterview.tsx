@@ -7,9 +7,11 @@ import '../../../../shared/online-interview/panel.css';
 
 export function OnlineInterview({
   offline,
+  openQuestion,
   context,
 }: {
   offline: boolean;
+  openQuestion?: (kind: 'coding' | 'design', id: string) => void;
   context: () => InterviewContext | null;
 }) {
   const [options, setOptions] = useState<{
@@ -55,6 +57,7 @@ export function OnlineInterview({
               window.interview.onlineRequest(endpoint, owner, payload),
           },
           () => current.current(),
+          openQuestion,
         )
       }
     >

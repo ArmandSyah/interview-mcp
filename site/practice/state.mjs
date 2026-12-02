@@ -1,3 +1,4 @@
+const pilot = globalThis.document?.documentElement.hasAttribute("data-friends-pilot");
 const languages = {
   python: ["Python", "py"],
   cpp: ["C++", "cpp"],
@@ -8,9 +9,10 @@ const languages = {
   javascript: ["JavaScript", "js"],
   typescript: ["TypeScript", "ts"],
 };
+if (pilot) for (const id of ["cpp", "go", "java", "csharp", "rust"]) delete languages[id];
 export { languages };
 
-const prefix = "interview-workbench:practice:v1:";
+const prefix = pilot ? "iw.friends.practice.v1:" : "interview-workbench:practice:v1:";
 const memory = new Map();
 export let durable = true;
 
@@ -33,6 +35,13 @@ function write(key, value) {
   }
 }
 
+export function rememberPractice(entry) {
+  write("resume", JSON.stringify(entry));
+}
+export function lastPractice() {
+  try { return JSON.parse(read("resume")); } catch { return null; }
+}
+
 export function lastSession() {
   return read("last") || "";
 }
@@ -51,6 +60,7 @@ export function loadSession(problem, language) {
           revision: found.revision || crypto.randomUUID(),
           run: found.run ?? null,
           hostedTurns: Array.isArray(found.hostedTurns) ? found.hostedTurns : [],
+          history: Array.isArray(found.history) ? found.history : [],
           prediction: typeof found.prediction?.text === "string" ? found.prediction : null,
           code: found.code,
           hints: Math.max(
@@ -82,6 +92,7 @@ export function loadSession(problem, language) {
     revision: crypto.randomUUID(),
     run: null,
     prediction: null,
+    history: [],
     code: problem.starters[language],
     hints: 0,
     chat: [],

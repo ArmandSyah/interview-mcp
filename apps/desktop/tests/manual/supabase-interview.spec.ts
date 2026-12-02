@@ -1,5 +1,5 @@
 import { _electron as electron, expect, test, type Page, type Locator } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { desktopEnvironment } from '../desktop-environment';
@@ -92,7 +92,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     );
     panel = await openInterview(page);
     await panel
-      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
       .first()
       .click();
     // The lobby also has a run selector. Wait for the requested interview to open.
@@ -122,7 +122,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     const native = await openInterview(second);
     await signIn(native);
     await native
-      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .getByRole('button', { name: 'Resume Maximum Sum of Consecutive Readings', exact: true })
       .first()
       .click();
     await expect(
@@ -154,7 +154,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     await expect(panel.getByText(/Data · active/)).toBeVisible();
     await native.getByRole('button', { name: 'All interviews' }).click();
     await native
-      .getByRole('button', { name: 'Resume ' + design, exact: true })
+      .getByRole('button', { name: 'Resume Design an API Rate Limiter', exact: true })
       .first()
       .click();
     await expect(
@@ -168,6 +168,27 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     ).toBeVisible();
     await panel.getByRole('button', { name: 'Finish interview' }).click();
     await expect(panel.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+    if (process.env.IWB_E2E_DEBRIEF === '1') {
+      await panel.getByRole('button', { name: 'Open interview debrief' }).click();
+      await panel.getByRole('checkbox', { name: new RegExp(firstDecision) }).check();
+      await panel.getByRole('checkbox', { name: new RegExp(revisedDecision) }).check();
+      await panel.getByRole('button', { name: 'Create debrief' }).click();
+      await expect(
+        panel.getByRole('heading', { name: 'Compare decisions against the same scenario' }),
+      ).toBeVisible();
+      const download = page.waitForEvent('download');
+      await panel.getByRole('button', { name: 'Export debrief' }).click();
+      const exported = join(data, 'debrief.json');
+      await (await download).saveAs(exported);
+      const document = JSON.parse(await readFile(exported, 'utf8'));
+      expect(document.questionId).toBe(design);
+      expect(document.turns.map((turn: { answer: string }) => turn.answer)).toEqual([
+        firstDecision,
+        revisedDecision,
+      ]);
+      await panel.getByRole('button', { name: 'Practice ' + document.related.title }).click();
+      await expect(page).toHaveURL(new RegExp('#' + document.related.id + '$'));
+    }
   } finally {
     await desktop.close();
     await rm(data, { recursive: true, force: true });

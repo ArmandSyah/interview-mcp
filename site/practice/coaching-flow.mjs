@@ -1,6 +1,6 @@
 import { exactJSONString, parseExactJSON } from "./runner/exact-json.mjs";
 import { nextCoachStep } from "../../shared/coaching/harness.ts";
-export { coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
+export { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
 
 // Only the browser can verify a report against its current public question and draft.
 export function coachingStep(problem, language, session) {

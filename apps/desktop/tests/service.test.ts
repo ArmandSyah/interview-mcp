@@ -2017,6 +2017,13 @@ it('saves a prediction locally, rejects stale answers and compares the same case
       kind: 'passed',
       comparison: { index: 0, text: 'The count starts at zero.', passed: true },
     });
+    expect(session().predictionHistory).toMatchObject([
+      {
+        runId,
+        text: 'The count starts at zero.',
+        outcomes: [{ runId: session().runId, passed: true }],
+      },
+    ]);
     await expect(service.recordPrediction(runId)).rejects.toThrow('test run changed');
     expect(session().hintDepth).toBe(0);
     expect(session().submitted).toBe(false);

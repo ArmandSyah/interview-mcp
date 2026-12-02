@@ -1,5 +1,5 @@
 // Appearance preferences are local to this browser profile or desktop installation.
-const key = 'interview-workbench:appearance:v1';
+const key = document.documentElement.hasAttribute('data-friends-pilot') ? 'iw.friends.appearance.v1' : 'interview-workbench:appearance:v1';
 const themes = new Map([
   ['system', 'Follow system'],
   ['dark', 'Dark Modern'],

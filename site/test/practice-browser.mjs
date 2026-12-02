@@ -21,7 +21,7 @@ try {
   await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
   const editor = page.getByLabel("Solution code");
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
@@ -94,7 +94,7 @@ try {
     .selectOption("In progress");
   assert.equal(await page.locator(".question-name").count(), 2);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
+  await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();
   assert.equal(
     await editor.evaluate((el) => el === document.activeElement),

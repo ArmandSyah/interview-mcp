@@ -295,3 +295,37 @@ export function coachGuidance(step: CoachStep<CoachCase>): string {
       return `For case ${step.index + 1}, the learner saved a prediction. ${step.followup}`;
   }
 }
+
+export type PredictionRecord = {
+  runId: string; revision: string; index: number; text: string;
+  input: string; expected: string; original: string;
+  outcomes: Array<{runId: string; revision: string; passed: boolean; actual: string}>;
+};
+export function savePredictionRecord(history: PredictionRecord[], prediction: Prediction | undefined,
+  runId: string | undefined, revision: string | undefined, row: CoachCase | undefined): void {
+  if (!prediction?.answered || !row || !runId || !revision || prediction.runId !== runId ||
+      history.some(item => item.runId === runId) || prediction.index !== row.index) return;
+  history.push({runId, revision, index: row.index, text: prediction.text, outcomes: [],
+    input: row.inputText ?? JSON.stringify(row.input), expected: row.expectedText ?? JSON.stringify(row.expected),
+    original: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
+}
+export function savePredictionOutcome(history: PredictionRecord[], prediction: Prediction, runId: string,
+  revision: string, row: CoachCase): void {
+  const item = history.find(item => item.runId === prediction.runId);
+  if (!item || item.index !== row.index || item.outcomes.some(outcome => outcome.runId === runId)) return;
+  item.outcomes.push({runId, revision, passed: row.passed,
+    actual: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
+}
+
+// Weight uncommon shared tags more heavily so a specific technique outranks a broad subject.
+export function relatedQuestion<T extends {id: string}>(problem: T, catalog: T[], tags: (p: T) => string[]): T | undefined {
+  const candidates = catalog.filter(p => p.id !== problem.id);
+  const weights = new Map(tags(problem).map(tag => [tag, 1 / (1 + candidates.filter(p => tags(p).includes(tag)).length)]));
+  let best: T | undefined;
+  let highest = 0;
+  for (const p of candidates) {
+    const score = tags(p).reduce((sum, tag) => sum + (weights.get(tag) ?? 0), 0);
+    if (score > highest) { best = p; highest = score; }
+  }
+  return best;
+}

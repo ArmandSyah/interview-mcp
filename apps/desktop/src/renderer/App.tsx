@@ -500,6 +500,16 @@ function Workbench() {
       setShowQuestion(true);
       setTab(view);
     });
+  const openBankQuestion = (kind: 'coding' | 'design', id: string) =>
+    void action(async () => {
+      if (snapshot.mode !== kind) await window.interview.setMode(kind);
+      if (kind === 'design') await window.interview.startDesign(id);
+      else {
+        await window.interview.startProblem(id);
+        setShowQuestion(true);
+        setTab('problem');
+      }
+    });
   const completed = snapshot.sessions.filter((session) => session.submitted).length;
   const currentError = error || snapshot.error;
   const needsLocalRunner =
@@ -525,6 +535,7 @@ function Workbench() {
       <>
         <Suspense fallback={<p role="status">Opening system design…</p>}>
           <DesignWorkbench
+            openBankQuestion={openBankQuestion}
             snapshot={{ ...snapshot, error: error || snapshot.error }}
             drafts={designDrafts.current}
             saveDraft={saveDesignDraft}
@@ -569,6 +580,7 @@ function Workbench() {
             System design
           </button>
           <OnlineInterview
+            openQuestion={openBankQuestion}
             offline={offline}
             context={() =>
               active
@@ -1066,6 +1078,8 @@ function Workbench() {
                 session={active}
                 busy={busy}
                 record={recordPrediction}
+                catalog={snapshot.problems}
+                openRelated={(id) => void openCodingProblem(id, 'problem')}
               />
             )}
 

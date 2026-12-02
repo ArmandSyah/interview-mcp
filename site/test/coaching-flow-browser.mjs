@@ -64,6 +64,10 @@ try {
   assert.match(await compared.innerText(), /−1 and 4/);
   const rerun = await record(page);
   assert.equal(rerun.report[0].actual, 7);
+  assert.equal(rerun.history[0].runId, before.run.id);
+  assert.equal(rerun.history[0].original, "3");
+  assert.equal(rerun.history[0].outcomes[0].actual, "7");
+  assert.equal(rerun.history[0].outcomes[0].runId, rerun.run.id);
   assert.equal(rerun.attemptId, before.attemptId);
   assert.equal(await page.getByLabel("Solution code").inputValue(), correct);
   if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });

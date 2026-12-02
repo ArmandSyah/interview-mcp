@@ -1,4 +1,4 @@
-import type { Prediction } from '../../../../shared/coaching/harness';
+import type { Prediction, PredictionRecord } from '../../../../shared/coaching/harness';
 import type { Language } from './languages';
 export type Problem = {
   languages?: Language[];
@@ -57,6 +57,7 @@ export type PracticeSession = {
   testedRevision?: string;
   runId?: string;
   prediction?: Prediction;
+  predictionHistory?: PredictionRecord[];
   submitted: boolean;
   hintDepth: number;
   updatedAt: number;
@@ -124,7 +125,11 @@ export type AppEvent =
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
 export type DesktopAPI = {
-  onlineConfiguration(): Promise<{ enabled: boolean; publicSignup: boolean; browserSignIn: boolean }>;
+  onlineConfiguration(): Promise<{
+    enabled: boolean;
+    publicSignup: boolean;
+    browserSignIn: boolean;
+  }>;
   onlineIdentity(): Promise<string | null>;
   onlineSignUp(email: string, password: string): Promise<void>;
   onlineSignIn(email: string, password: string): Promise<void>;

@@ -64,6 +64,12 @@ export const commands = z.discriminatedUnion('action', [
       'delete',
     ]),
   }),
+  z.strictObject({ action: z.literal('readDebrief'), sessionId: identifier }),
+  z.strictObject({
+    action: z.literal('createDebrief'),
+    sessionId: identifier,
+    turns: z.array(z.number().int().positive()).min(1).max(6),
+  }),
   z.strictObject({ ...mutate, action: z.literal('revisit'), stage }),
   z.strictObject({ ...mutate, action: z.literal('consent'), consent }),
   z.strictObject({ ...mutate, action: z.literal('attachRun'), runId: identifier }),

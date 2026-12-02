@@ -1,20 +1,50 @@
 import { useState } from 'react';
-import { predictionLimit } from '../../../../shared/coaching/harness';
+import { relatedQuestion, predictionLimit } from '../../../../shared/coaching/harness';
 import { desktopCoachStep } from '../shared/coach';
-import type { PracticeSession } from '../shared/types';
+import type { PracticeSession, Problem } from '../shared/types';
 
 export function CasePrediction({
   session,
   busy,
   record,
+  catalog,
+  openRelated,
 }: {
   session: PracticeSession;
   busy: boolean;
+  catalog: Problem[];
+  openRelated: (id: string) => void;
   record: (runId: string, answer?: string) => void;
 }) {
   const [text, setText] = useState('');
   const step = desktopCoachStep(session);
-  if (step.kind === 'run' || !session.runId) return null;
+  const history = session.predictionHistory?.length ? (
+    <details>
+      <summary>Prediction history ({session.predictionHistory.length})</summary>
+      {session.predictionHistory.map((item) => (
+        <article key={item.runId}>
+          <strong>Case {item.index + 1}</strong>
+          <p>
+            Input {item.input} · Expected {item.expected}
+          </p>
+          <p>
+            Original run {item.runId.slice(0, 8)} returned {item.original}
+          </p>
+          <p>Prediction: {item.text}</p>
+          {item.outcomes.map((result) => (
+            <p key={result.runId}>
+              Rerun {result.runId.slice(0, 8)} · {result.passed ? 'Passed' : 'Failed'} ·{' '}
+              {result.actual}
+            </p>
+          ))}
+        </article>
+      ))}
+    </details>
+  ) : null;
+  if (step.kind === 'run' || !session.runId) return history;
+  const related =
+    step.comparison &&
+    relatedQuestion(session.problem, catalog, (p) => [...p.tags, ...p.pattern_tags]);
   const runId = session.runId;
   return (
     <section className="case-prediction" aria-label="Trace a test case">
@@ -63,6 +93,12 @@ export function CasePrediction({
           <p>{step.followup}</p>
           <p>Run tests after your edit to check this case again.</p>
         </div>
+      )}
+      {history}
+      {related && (
+        <button className="secondary small" disabled={busy} onClick={() => openRelated(related.id)}>
+          Practice {related.title}
+        </button>
       )}
     </section>
   );

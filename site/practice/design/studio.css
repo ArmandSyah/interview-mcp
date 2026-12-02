@@ -288,3 +288,13 @@
   .guide-mobile-step { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .25rem .4rem; color: var(--muted); }
   .guide-mobile-step select { flex: 1; max-width: 14rem; min-width: 0; }
 }
+
+@media (max-width: 700px) {
+  .guide .trail { margin-block: .25rem; }
+  .guide-header { margin-block: .4rem .7rem; }
+  .guide-layout, .guide .studio { gap: .5rem; }
+  .guide .guide-card, .guide .guide-situation { padding: .8rem; }
+  .guide-card .meta:first-child { margin-top: 0; }
+  .guide-card .guide-prompt { margin-block: .5rem; }
+  .studio .guide-answer { margin-top: .65rem; }
+}
