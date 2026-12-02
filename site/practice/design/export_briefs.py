@@ -41,7 +41,7 @@ def export_diagram(question_id: str) -> str:
     def label(text: str) -> str:
         return re.sub(r"[^\w ./,:()?-]", " ", text)
 
-    lines = ["@startuml", "left to right direction"]
+    lines = ["@startuml", "!pragma layout smetana", "left to right direction"]
     lines.extend(f'component "{label(name)}" as {alias}' for name, alias in aliases.items())
     lines.extend(
         f"{aliases[link.source]} --> {aliases[link.target]} : {label(link.label)}" for link in links
