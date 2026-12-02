@@ -7,6 +7,7 @@ on:
     paths: &judge_paths
       - '.github/workflows/judge-image.yml'
       - 'services/code_judge/**'
+      - 'infra/judge/**'
       - 'server/sandbox/runner.py'
       - 'server/sandbox/wasi_worker.py'
       - 'apps/desktop/scripts/prepare_python.py'
@@ -47,7 +48,7 @@ jobs:
       - name: Verify the isolated guest in the release image
         run: |
           docker run --rm -i --read-only --network none --cap-drop=ALL \
-            --security-opt no-new-privileges --pids-limit=128 --cpus=1 --memory=768m \
+            --security-opt no-new-privileges --pids-limit=128 --cpus=0.5 --memory=1g \
             "$IMAGE" /app/.venv/bin/python - <<'PY'
           from pathlib import Path
           from services.code_judge.worker import grade
