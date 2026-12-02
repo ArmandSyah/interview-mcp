@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { codingReminder, openPracticeQueue } from './practice-queue-fixture';
 
 test('queue date and practice filters preserve reminders at the exact due time', async () => {

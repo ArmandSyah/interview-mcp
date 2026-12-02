@@ -945,3 +945,57 @@ def test_original_dispatcher_is_private_after_recovery_migration(database, role)
         f"set role {role}; select iwb_private.billing_initial('customer', '{{}}');",
         success=False,
     )
+
+
+def test_hosted_example_receipts_replay_cancel_and_expire(database: Database):
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    turn, revision = uuid4(), uuid4()
+
+    def rpc(action, owner=ALICE, fingerprint="a" * 64, key=turn, decision=None):
+        args = f"'{action}','{owner}','{key}','{fingerprint}','{revision}',1,10"
+        if decision:
+            args += f",'{decision}'"
+        return json.loads(
+            database.sql(f"set role service_role; select public.iwb_coach_turn({args})")
+        )
+
+    for role in ("anon", "authenticated"):
+        assert "permission denied" in database.sql(
+            f"set role {role}; select public.iwb_coach_turn('read','{ALICE}','{turn}')",
+            success=False,
+        )
+        assert "permission denied" in database.sql(
+            f"set role {role}; select * from iwb_private.coach_turns", success=False
+        )
+    assert rpc("start") == {"state": "inactive"}
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        states = [r["state"] for r in pool.map(lambda _: rpc("start"), range(6))]
+    assert sorted(states) == ["dispatch"] + ["running"] * 5
+    assert rpc("read", owner=BOB) == rpc("cancel", owner=BOB) == {"state": "missing"}
+    assert rpc("start", fingerprint="b" * 64) == {"state": "conflict"}
+    assert rpc("start", key=uuid4()) == {"state": "quota"}
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "1"
+    canceled = rpc("cancel")
+    assert canceled == {"state": "canceled", "turnId": str(turn), "draftRevision": str(revision)}
+    assert rpc("finish", decision="boundary-check") == rpc("start") == canceled
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    second = uuid4()
+    assert rpc("start", key=second) == {"state": "dispatch"}
+    ready = rpc("finish", key=second, decision="intermediate-value")
+    assert ready == {
+        "state": "ready",
+        "turnId": str(second),
+        "draftRevision": str(revision),
+        "promptId": "intermediate-value",
+        "promptVersion": 1,
+    }
+    assert rpc("cancel", key=second) == ready
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    third = uuid4()
+    assert rpc("start", key=third) == {"state": "dispatch"}
+    database.sql(f"update iwb_private.coach_turns set deadline=now() where turn_id='{third}'")
+    assert rpc("finish", key=third, decision="boundary-check")["state"] == "failed"
+    database.sql(f"update iwb_private.coach_turns set expires_at=now() where turn_id='{third}'")
+    assert rpc("read", key=third) == {"state": "missing"}

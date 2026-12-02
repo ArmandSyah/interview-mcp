@@ -102,7 +102,13 @@ export default defineConfig(({ command }) => ({
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
-    fs: { allow: ['.', '../../site/public/fonts/roboto-latin-wght-normal.woff2'] },
+    fs: {
+      allow: [
+        '.',
+        '../../shared/coaching/harness.ts',
+        '../../site/public/fonts/roboto-latin-wght-normal.woff2',
+      ],
+    },
   },
   optimizeDeps: {
     exclude: ['@excalidraw/excalidraw'],

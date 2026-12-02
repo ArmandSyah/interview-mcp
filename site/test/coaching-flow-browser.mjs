@@ -59,6 +59,15 @@ try {
   await page.getByRole("button", { name: "Practice coach" }).click();
   assert.equal(await page.getByRole("button", { name: "Save prediction" }).count(), 0);
 
+  const compared = page.getByRole("region", { name: "Prediction result" });
+  await compared.getByText("Example 1 now passes.", { exact: true }).waitFor();
+  assert.match(await compared.innerText(), /−1 and 4/);
+  const rerun = await record(page);
+  assert.equal(rerun.report[0].actual, 7);
+  assert.equal(rerun.attemptId, before.attemptId);
+  assert.equal(await page.getByLabel("Solution code").inputValue(), correct);
+  if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
+
   // Start the real worker. Edit twice before its result can reach the page.
   await page.getByLabel("Solution code").fill(incorrect);
   await page.evaluate(() => {

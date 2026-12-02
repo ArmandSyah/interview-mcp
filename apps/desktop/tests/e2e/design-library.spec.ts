@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function openDesign(page: Page) {
@@ -51,7 +51,7 @@ test('Personal Library retains a saved component through mode changes and restar
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await page.locator('.default-sidebar-trigger').click();
@@ -141,7 +141,7 @@ test('native close waits for the latest library edit while an older save is pend
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await page.locator('.default-sidebar-trigger').click();

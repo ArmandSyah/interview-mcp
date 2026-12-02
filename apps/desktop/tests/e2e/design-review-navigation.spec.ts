@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 
 async function evidence(page: Page) {
   return page.evaluate(async () => {
@@ -46,7 +46,7 @@ for (const transition of ['mode change', 'restart'] as const) {
         await app.close();
         app = await launch(data);
         page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+        await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
           timeout: 20_000,
         });
       }

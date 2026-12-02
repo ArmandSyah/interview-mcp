@@ -1,4 +1,5 @@
-import { coachingStep } from "./coaching-flow.mjs";
+import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
+import { coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
@@ -180,12 +181,19 @@ function practiceView() {
 
 function openPrediction(step) {
   if (step.kind === "offer") {
-    draft.prediction = { runId: draft.run.id, index: step.index, promptId: step.promptId, text: "", answered: false };
+    draft.prediction = startPrediction(step, draft.run.id);
     persist();
   }
   tab = "coach";
   feedback();
   (main.querySelector("#prediction") ?? main.querySelector("#coach-tab")).focus();
+}
+
+function comparisonPanel(step) {
+  if (!step.comparison) return "";
+  const { index, text, passed } = step.comparison;
+  return `<section aria-label="Prediction result"><strong>Example ${index + 1} ${passed ? "now passes" : "still fails"}.</strong>
+    <p>Your prediction: ${esc(text)}</p></section>`;
 }
 
 function predictionPanel(step) {
@@ -206,10 +214,11 @@ function predictionPanel(step) {
     <p><strong>Your prediction</strong></p><p class="prediction-text">${esc(draft.prediction.text)}</p><p>${esc(step.followup)}</p>
     <button class="btn" id="coach-run">Run current draft</button>`;
   return evidence + `<form id="prediction-form"><label for="prediction">${esc(step.question)}</label>
-    <textarea id="prediction" rows="2" required></textarea><button class="btn" type="submit">Save prediction</button></form>`;
+    <textarea id="prediction" rows="2" maxlength="${predictionLimit}" required></textarea><button class="btn" type="submit">Save prediction</button></form>`;
 }
 
 function feedback() {
+  stopHostedExample();
   const area = main.querySelector("#feedback");
   if (!area) return;
   main
@@ -224,7 +233,7 @@ function feedback() {
     : runLabel;
   if (tab === "coach") {
     const step = coachingStep(active, language, draft);
-    area.innerHTML = `${predictionPanel(step)}
+    area.innerHTML = `${comparisonPanel(step)}${predictionPanel(step)}
       ${
         draft.hints
           ? `<ol class="coach-list">${active.hints
@@ -250,7 +259,7 @@ function feedback() {
       area.querySelector("#prediction-form").onsubmit = event => {
         event.preventDefault();
         if (!prediction.value.trim()) return prediction.focus();
-        draft.prediction.answered = true;
+        draft.prediction = answerPrediction(draft.prediction, prediction.value);
         persist();
         feedback();
         area.querySelector("#coach-run")?.focus();
@@ -264,6 +273,11 @@ function feedback() {
       if (next) next.focus();
     });
     const current = draft;
+    const hostedArea = document.createElement("div");
+    area.append(hostedArea);
+    renderHostedExample(hostedArea, { problem: active, language, session: current, step,
+      save: () => { if (draft === current) persist(); },
+    });
     renderConversation(area, {
       problem: active,
       language,
@@ -308,6 +322,7 @@ function feedback() {
     ? (pass ? "Example passed" : "Example failed")
     : `${pass} of ${draft.report.length} examples passed`;
   area.innerHTML = `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
+  ${comparisonPanel(step)}
   ${step.kind === "run" ? `<p class="notice">${draft.stale ? "These results belong to an earlier draft. Run the examples again." : "Run the current draft to discuss this saved result."}</p>` : ""}
   ${draft.report
     .map(
@@ -391,6 +406,7 @@ async function navigate() {
   detachSyntax?.();
   detachSyntax = undefined;
   stopCoach();
+  stopHostedExample();
   request?.abort();
   request = null;
   runError = "";
@@ -446,4 +462,15 @@ try {
   main.innerHTML =
     '<div class="library"><h1>Questions could not load</h1><button class="btn" id="retry">Try again</button></div>';
   main.querySelector("#retry").onclick = () => location.reload();
+}
+
+const onlineBase = new URL('./', import.meta.url);
+if (document.querySelector('#online-interview:not([hidden])')) {
+  void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
+  onlineBase, () => active && draft ? { kind:'coding', questionId:active.id, title:active.title, language,
+    code:draft.code,
+    localResult: !draft.stale && draft.run?.revision===draft.revision && draft.report?.length ? {
+      caseIndex:0,actual:(draft.report[0].error || draft.report[0].actualText || print(draft.report[0].actual)).slice(0,2048),
+      outcome:draft.report[0].error?'execution_error':draft.report[0].passed?'passed':'wrong_answer'
+    } : undefined } : null)).catch(() => {});
 }

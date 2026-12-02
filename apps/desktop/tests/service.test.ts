@@ -9,7 +9,7 @@ import type { McpConnection } from '../src/main/mcp';
 import type { Model } from '../src/main/providers';
 import type { ManagedSandbox } from '../src/main/sandbox';
 import type { AppEvent, Approval, Problem, TestRun } from '../src/shared/types';
-import { DISCUSS_FAILED_CASE } from '../src/shared/coach';
+import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../src/shared/coach';
 import { testReport } from './test-report-fixture';
 import { reviewJSON } from './grading-fixture';
 
@@ -1985,4 +1985,42 @@ it('keeps the active connection when it cannot save the offline choice', async (
   });
   expect(mcp.connect).toHaveBeenCalledTimes(1);
   await service.close();
+});
+
+it('saves a prediction locally, rejects stale answers and compares the same case after another run', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(false);
+    const session = () => service.snapshot().sessions[0];
+    const runId = session().runId!;
+    expect(desktopCoachStep(session()).kind).toBe('offer');
+    mcp.call.mockClear();
+    await service.recordPrediction(runId);
+    await expect(service.recordPrediction(runId, '   ')).rejects.toThrow('prediction');
+    await service.recordPrediction(runId, 'The count starts at zero.');
+    expect(mcp.call).not.toHaveBeenCalled();
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    const saved = reopened.workspace(reopened.scope()).sessions[0];
+    expect(desktopCoachStep(saved).kind).toBe('review');
+    expect(saved.prediction?.text).toBe('The count starts at zero.');
+
+    await service.saveCode(problem.id, '# edited draft');
+    expect(desktopCoachStep(session())).toEqual({ kind: 'run', reason: 'stale' });
+    await expect(service.recordPrediction(runId, 'old answer')).rejects.toThrow(
+      'current failed case',
+    );
+    mcp.call.mockResolvedValueOnce(testReport('owned-attempt', problem.id, true));
+    await service.runTests(false);
+    expect(desktopCoachStep(session())).toMatchObject({
+      kind: 'passed',
+      comparison: { index: 0, text: 'The count starts at zero.', passed: true },
+    });
+    await expect(service.recordPrediction(runId)).rejects.toThrow('test run changed');
+    expect(session().hintDepth).toBe(0);
+    expect(session().submitted).toBe(false);
+  } finally {
+    await service.close();
+  }
 });

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 import { reviewJSON } from '../grading-fixture';
 import { gateIpc } from './ipc-gate';

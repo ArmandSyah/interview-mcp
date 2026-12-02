@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { pasteAccountDraft } from './account-fixture';
 
@@ -214,7 +214,7 @@ for (const mode of ['coding', 'design'] as const) {
           page.getByText(
             mode === 'coding'
               ? 'MCP connected · 5 problems'
-              : 'MCP connected · 5 system design questions',
+              : /^MCP connected · \d+ system design questions$/,
           ),
         ).toBeVisible({ timeout: 20_000 });
         const restored = await page.evaluate(() => window.interview.snapshot());

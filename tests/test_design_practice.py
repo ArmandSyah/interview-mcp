@@ -42,13 +42,20 @@ def make_checkpoint(session_id: str, **changes):
 
 def test_original_catalog_is_complete_and_fingerprinted():
     summaries = catalog.summaries()
-    assert len(summaries) == 5
-    assert len({item.id for item in summaries}) == 5
+    ids = [item.id for item in summaries]
+    assert len(set(ids)) == len(ids) >= 25
+    assert "design-ticket-reservations" in ids
+    assert "design-webhook-delivery" in ids
     for summary in summaries:
         problem = catalog.get_problem(summary.id)
         assert len(problem.hints) == 3
         assert len(problem.rubric) == 6
-        assert len(problem.scenarios) == 3
+        if problem.starter_diagram:
+            assert len(problem.scenarios) == 2
+            assert len(problem.worked_design) >= 3
+            assert all(prompt.prompt.strip() for prompt in problem.rubric)
+        else:
+            assert len(problem.scenarios) == 3
         assert len(problem.revision) == 64
         assert "hints" not in catalog.brief(problem).model_dump()
 
@@ -239,3 +246,17 @@ def test_bad_checkpoint_payloads_are_rejected(changes):
     session = repo.start("design-link-aliases")
     with pytest.raises(ValueError):
         make_checkpoint(session.id, **changes)
+
+
+def test_worked_design_requires_a_finished_attempt_and_uses_the_saved_revision(monkeypatch):
+    session = repo.start("design-ticket-reservations")
+    assert not session.worked_design
+    assert "worked_design" not in session.brief.model_dump()
+    original = catalog.get_problem(session.problem_id)
+    updated = original.model_copy(update={"worked_design": ["This is a later revision."]})
+    monkeypatch.setitem(catalog.PROBLEMS, session.problem_id, updated)
+    saved = make_checkpoint(session.id)
+    repo.evaluate(session.id, saved.id)
+    completed = repo.finish(session.id, saved.id)
+    assert completed.worked_design == original.worked_design
+    assert repo.get(session.id).worked_design == original.worked_design

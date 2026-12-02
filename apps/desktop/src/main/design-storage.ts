@@ -8,6 +8,7 @@ import {
   MAX_DIAGRAM_SUMMARY_BYTES,
   canonicalDesignJSON,
   emptyDesignDraft,
+  guidedKeys,
   type DesignDraft,
   type DesignLibrary,
   type DesignScene,
@@ -44,6 +45,16 @@ export const draftSchema = z
         failure_modes: z.string().max(5000),
       })
       .strict(),
+    guided: z
+      .object({
+        stage: z.enum(guidedKeys),
+        compared: z.array(z.enum(guidedKeys)).max(guidedKeys.length),
+        prediction: z.boolean().optional(),
+        path: z.string().max(5000),
+        review: z.string().max(5000),
+      })
+      .strict()
+      .optional(),
     practiceMode: z.enum(['guided', 'mock']),
     elapsedSeconds: z.number().int().min(0).max(10_000_000),
   })
@@ -193,7 +204,16 @@ export function designDigest(draft: DesignDraft): string {
       return [id, { ...metadata, sha256: sha256(imageBytes(file)) }];
     }),
   );
-  return sha256(canonicalDesignJSON({ elements: draft.scene.elements, files, notes: draft.notes }));
+  return sha256(
+    canonicalDesignJSON({
+      elements: draft.scene.elements,
+      files,
+      notes: draft.notes,
+      ...(draft.guided?.path && { path: draft.guided.path }),
+      ...(draft.guided?.review && { review: draft.guided.review }),
+      ...(draft.guided?.prediction !== undefined && { prediction: draft.guided.prediction }),
+    }),
+  );
 }
 
 export class DesignStore {

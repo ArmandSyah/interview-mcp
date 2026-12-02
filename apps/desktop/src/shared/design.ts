@@ -12,6 +12,7 @@ export const noteSections = [
 ] as const;
 export type NoteKey = (typeof noteSections)[number]['key'];
 export type DesignNotes = Record<NoteKey, string>;
+export type DiagramLink = { source: string; target: string; label: string };
 export type DesignBrief = {
   id: string;
   title: string;
@@ -21,6 +22,7 @@ export type DesignBrief = {
   requirements: string[];
   constraints: string[];
   scenarios: string[];
+  starter_diagram?: DiagramLink & { connections?: DiagramLink[] };
   rubric: { key: NoteKey; title: string; prompt: string }[];
   time_budget_minutes: number;
   revision: string;
@@ -84,7 +86,22 @@ export type DesignLibrary = {
   created: number;
   elements: Record<string, unknown>[];
 }[];
+export const guidedKeys = ['scope', 'data', 'interfaces', 'path', 'capacity', 'review'] as const;
+export type GuidedKey = (typeof guidedKeys)[number];
+export const guidedNoteKeys = {
+  scope: 'requirements',
+  data: 'data',
+  interfaces: 'api',
+  capacity: 'capacity',
+} as const;
 export type DesignDraft = {
+  guided?: {
+    stage: GuidedKey;
+    compared: GuidedKey[];
+    prediction?: boolean;
+    path: string;
+    review: string;
+  };
   version: 1;
   scene: DesignScene;
   notes: DesignNotes;
@@ -95,6 +112,7 @@ export type DesignSession = {
   id: string;
   problem_id: string;
   brief: DesignBrief;
+  worked_design?: string[];
   status: 'in_progress' | 'completed';
   started_at: string;
   completed_at: string | null;
@@ -135,6 +153,9 @@ export function designEvidenceChanged(before: DesignDraft, after: DesignDraft): 
   // Match the digest's evidence boundary. Timer, mode, and viewport still save,
   // but do not invalidate a review. Shared references avoid work on timer ticks.
   return (
+    (before.guided?.path ?? '') !== (after.guided?.path ?? '') ||
+    (before.guided?.review ?? '') !== (after.guided?.review ?? '') ||
+    before.guided?.prediction !== after.guided?.prediction ||
     (before.notes !== after.notes &&
       canonicalDesignJSON(before.notes) !== canonicalDesignJSON(after.notes)) ||
     (before.scene.elements !== after.scene.elements &&

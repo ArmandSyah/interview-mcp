@@ -2,7 +2,7 @@
 
 Keep the private curriculum, drafts, review records, and source notes in your private authoring repository.
 Do not put these files in this runtime checkout.
-Installers contain the 370 public coding questions and five system design questions. The website uses the same coding questions, worked examples, and hints.
+Installers contain the 370 public coding questions and the system design curriculum. The website uses the same coding questions, worked examples, and hints.
 
 These tools validate a file that you select.
 They do not examine private repositories or copy drafts into installers.
@@ -311,3 +311,17 @@ uv run mypy server tools
 These commands do tests of the command-line interface (CLI), review hashes, prerequisites, and starter code validation.
 Tests also include invalid JSON, private file creation, interrupted writes, and signed pack installation.
 Approval records in these tests are fixtures, not production approvals.
+
+
+## System design questions
+
+Write original questions in `server/design/curriculum/*.json`. Give each question a stable ID, a scale estimate, two follow-ups, three hints and six rubric prompts. The rubric prompts cover requirements, API, data, capacity, trade-offs and failure modes, in that order.
+
+For each starter diagram, name the source, target and connection. Add `connections` when another actor changes the outcome. The website and desktop app turn these connections into editable components. Describe the normal flow, a concrete failure and a viable alternative in the worked design.
+
+Regenerate the browser catalog after an edit. To open the ticket reservation diagram in PlantUML, export the same connections from the repository root.
+
+```sh
+python site/practice/design/export_briefs.py
+python site/practice/design/export_briefs.py --plantuml design-ticket-reservations > ticket-reservations.puml
+```

@@ -1,0 +1,83 @@
+# Hosted code execution for Interview Workbench
+
+**Decision.** Let both apps submit an online run through a Supabase Edge Function. Let a disposable sandbox execute the candidate’s program. Store the authoritative result in Postgres. The coach can reference an authorized result after the candidate enables online coaching. A candidate can grade a submission without enabling the coach.
+
+The initial implementation runs hosted Python through Supabase and a separate Wasmtime worker. The following design records the alternatives and release criteria. See the [worker installation and verification guide](../../services/code_judge/README.md).
+
+## What the platform supports
+
+Supabase describes Edge Functions as deployed application code. The platform can reuse one V8 isolate for requests to a function. Its hosted limits include 256 MB of memory and a two-second CPU budget per worker. Executing candidate programs within the privileged request handler would give them the wrong trust boundary. Use the handler for authorization, bounded dispatch, status reads, and cancellation. [Edge architecture](https://supabase.com/docs/guides/functions/architecture) · [Hosted limits](https://supabase.com/docs/guides/functions/limits)
+
+The Supabase Compute page describes future agent sandboxes. Its October 27 private-alpha announcement excludes agent sandboxes, limits the service to evaluation, and says services receive the project’s secrets. I found no later public launch of per-job sandboxes as of December 2, 2026. A production plan needs an executor available today. Reconsider first-party Compute when documented per-run isolation, credential exclusion, network controls, and termination pass the same acceptance tests. [Compute overview](https://supabase.com/compute) · [Private-alpha availability](https://supabase.com/blog/supabase-compute-private-alpha)
+
+**Proposed executor.** Evaluate E2B using a pinned template per language. E2B documents a separate microVM for each sandbox, a finite lifetime, explicit destruction, and private ingress. Its default allows outbound internet. Set the deny policy at creation. Keep the provider key in the trusted dispatcher. Qualify its region, data terms, limits and costs before releasing the feature. The control-plane contract also supports a dedicated operator-managed VM service if needed. [Sandbox isolation and lifecycle](https://e2b.dev/resources/run-ai-generated-code-safely) · [Egress controls](https://docs.e2b.dev/network/internet-access)
+
+## Existing exercise contracts
+
+A source inventory counted 370 questions, 800 public worked examples and 3,004 full grading cases on the baseline. Full grading uses the cases pinned to the attempt’s question revision. The checked-in repository contains these cases. Do not promise that they are secret. A future private case bank would require separate sourcing, storage and disclosure rules.
+
+| Client and mode | Behavior to preserve | Proposed online action |
+| --- | --- | --- |
+| Browser | Python, JavaScript and TypeScript execute public examples on-device once their runtime assets are available. Five other languages currently use Wandbox with consent. | Offer hosted grading in every qualified language. Disclose the destination before sending source. If replacing the Wandbox path, update its distinct consent and destination text. |
+| Desktop offline | The installed Python judge runs full tests without Docker, sign-in or a model. Other languages remain editable. | Offer local execution capabilities offline. Restoring connectivity alone starts no upload and creates no hosted score. |
+| Desktop online | Configured local Piston supports installed compatible runtimes. Remote practice accepts locally reported runs with a code fingerprint. | Use the same hosted API and capability manifest as the website. Label each result with its actual execution location. |
+| Coach | A local trace can already use a reported failed public example. | Read one authorized server record per result. A client report keeps its original verification label. User-selected excerpts and predictions have independent sharing controls. |
+
+The local API preserves `run_tests`, `submit_solution`, `record_local_execution`, and existing saved scores. A successful online submission records a separate server-verified result. A verified run has one owner, one attempt, one immutable source revision, and one test plan. An attempt can have zero or more runs. A coaching session is optional. A run can finish after the candidate leaves the page. [Local grader](https://github.com/ArmandSyah/interview-mcp/blob/9ec0571/server/main.py) · [Browser runners](https://github.com/ArmandSyah/interview-mcp/blob/9ec0571/site/practice/runner/README.md) · [Cloud report semantics](https://github.com/ArmandSyah/interview-mcp/blob/9ec0571/docs/supabase-hosting.md)
+
+## One run from start to finish
+
+1. The client shows the execution provider, source to send, retention and whether the coach can use the result. Selecting **Run online** authorizes that execution. **Submit for grading** additionally authorizes an attempt completion on a passing full run.
+2. The `code-runs` Edge Function verifies the user and resolves their owned online attempt. If practice began locally, the client first requests an account-owned attempt for the same pinned question revision. Offer explicit linking if the user wants to continue a local attempt online.
+3. One database transaction checks the request key, account limits and available capacity. It stores the immutable payload in private encrypted storage, inserts the run and enqueues its ID. Use private Postgres byte storage in the first implementation so payload and queue submission can commit together. Destroy the short-lived payload on termination.
+4. A trusted worker leases the queue item with a generation and finite deadline. It resolves the language, template digest, entry point, case set and limits from the server manifest. A queue item contains only opaque IDs. An immediate worker wake reduces latency. A scheduled recovery worker handles a missed wake after the transaction commits. [Supabase Queues](https://supabase.com/docs/guides/queues)
+5. The dispatcher creates a sandbox for a bounded unit of work. Give each case a fresh sandbox for the initial hosted implementation, including compilation where required. Reuse immutable runtime templates. The job's cost model must include case count and compilation. A future compile cache needs its own isolation and parity tests.
+6. The guest receives the source, fixed language driver, and one case input. The trusted comparator keeps the expected return outside the guest. It verifies the bounded typed output, process outcome and elapsed limits. Exit code or text from the guest cannot itself award a passing grade. Reuse the language drivers and exact JSON comparison contract. [Drivers](https://github.com/ArmandSyah/interview-mcp/blob/9ec0571/server/sandbox/languages.py) · [Comparator](https://github.com/ArmandSyah/interview-mcp/blob/9ec0571/server/sandbox/runner.py)
+7. The worker publishes incremental case counts and bounded details for public examples. It destroys the guest on success, error, cancellation, and timeout. A provider-enforced lifetime covers worker loss. A reconciliation job expires leases, accounts for orphan guests, and redrives recoverable jobs.
+8. The result transaction compares lease generation, stores the terminal report and inserts one durable `execution_finished` event. Only a valid, explicitly submitted, all-passing full run can complete the tested attempt revision. The job does not receive authority to rewrite newer draft text.
+9. Both clients may subscribe to owner-scoped progress notifications. On reconnect they read status from the API. Only the selected and consented coaching session can follow the result reference. The coach distinguishes a stale run, code error, wrong result, and infrastructure fault.
+
+A bounded dispatcher invocation must finish well within Edge limits. Use leased, independently repeatable case dispatches. When a provider operation offers asynchronous handles, persist the handle and poll in a later invocation. Resolve ambiguous create responses via provider lookup or a finite expiry before creating a replacement. A provider without the required lookup or deadline semantics must pass a demonstrated bounded fallback. Do not rely on an in-memory promise after the HTTP response.
+
+## Client contract
+
+The proposed endpoint accepts only app actions. Runtime images, shell commands, destinations, expected answers, rubric verdicts and account IDs come from trusted configuration.
+
+| Operation | Input | Return and effect |
+| --- | --- | --- |
+| Create | Auth token, client request UUID, owned attempt ID, question and draft revisions, language, source bytes, and mode `examples`, `tests`, or `submit`. Limit source to 100,000 UTF-8 bytes to match the local grader. | Return HTTP 202 with a run ID and status. Derive a source digest server-side. An identical retry returns the same run, quota reservation and status. Reusing the key with a different payload returns 409. |
+| Read | Auth token and run ID. | Return workload status, evidence origin, revisions, completed case count and the terminal report when available. Unknown and unauthorized IDs receive the same 404 response. |
+| Cancel | Auth token and run ID. | Return the current state. Queued work can become canceled immediately. Running work becomes cancel-requested until cleanup. The first terminal transaction wins a race with completion. Repeating cancel is safe. |
+| Capabilities | Client version and deployment configuration. | Return qualified languages, template or driver version, supported run modes and availability. Both clients disable unavailable modes and offer applicable local actions. |
+
+Use `queued`, `running`, `cancel_requested`, `finished`, `canceled`, and `unavailable` for job status. Track grade separately. A candidate exception, compile error, test timeout or memory limit is a candidate outcome when the isolated runtime confirms it. A provider timeout, unavailable image, or lost worker produces a retryable service error. Record no failing score for an infrastructure failure. Return 401 for an expired session, 409 for an unavailable pinned revision, 413 for an oversized payload and 429 for admission limits. Supply a retry delay when known. A private record lookup must not reveal another account's existence.
+
+**Example.** A Python answer for `0002-peak-signal-window` returns 3 on `([2, -1, 4, 3], 2)`. Its expected return is 7. The candidate runs public examples online. The result identifies the tested draft, the call, both values, and the public case ID. The draft remains open. An authorized coach can ask which adjacent pair the loop inspected last. A rerun that returns 7 creates a separate run. If the candidate edited the draft again, display the result against the older tested revision.
+
+## Isolation and operations
+
+- Start with immutable, reviewed templates. Preinstall a fixed compiler and standard library. Candidates cannot select an image, command line, URL, dependency installer, runtime flags, or mounting policy. Record the template digest and driver version on the grade.
+- Deny outbound connections, private network access, metadata access and public ingress before inserting source. Give the guest no Supabase URL credential, model credential, provider key, account token, grader credential, or persistent cross-user directory. Provider management credentials stay outside the guest.
+- Set hard VM lifetime, per-process wall time, RAM, vCPU, concurrent processes, temporary disk, source bytes and output size. Enforce controls outside candidate code. Check that the selected provider or supervisor actually enforces each limit. Give compilation and execution separate limits. Treat guest stdout and compiler diagnostics as plain text.
+- Use an account limit, a global concurrency limit and a worker cost budget. Reserve expected case work when accepting a run. One logical run consumes one user reservation. Infrastructure retries can still incur real provider costs. Record them against an operator budget.
+- Proposed retention is deletion of source at terminal cleanup and within one hour after interrupted dispatch. Expose this as an enforceable retention policy, including provider disks, snapshots and backup windows. Choose storage with compatible backup retention before advertising a deletion deadline. Keep verdict, digest and selected public evidence per account policy. Raw debug logs must exclude drafts, tokens, hidden inputs, full stdout and model prompts.
+- Track queue age, lease expiries, sandbox creation latency, execution duration by language, cleanup failures and cost per completed run. Stop intake on budget exhaustion. Drain or cancel existing leases and retain status reads during rollback.
+- Supabase account authorization and queue service permissions use different roles. Browser and desktop can access only their own jobs through authenticated functions. Keep grading functions and queue writes unavailable to anon and authenticated roles. Guest outputs and coach text cannot invoke privileged transitions. [Function authentication](https://supabase.com/docs/guides/functions/auth) · [Securing the Data API](https://supabase.com/docs/guides/api/securing-your-api)
+
+## Integration and release checks
+
+Add `supabase/functions/code-runs/`, a service-only dispatcher, private queue tables, case results and a transaction for result promotion. Share request and result schemas between the desktop main process and the website. Keep source-bearing upload and tokens outside the Electron renderer. Extend the existing browser capability selector and desktop service to show the selected execution destination. Keep the local report writer separate from the verified result writer.
+
+Qualify Python, JavaScript, TypeScript, C++, C#, Go, Java and Rust independently. Compare driver signatures, integer widths, nested values, imports and compiler behavior against the pinned catalog. Run compatibility across the full release inventory. All eight languages over 3,004 cases would cover 24,032 case-language pairs before negative fixtures. Record exactly which pairs executed and which were unsupported. The 800 public examples are a separate parity check. These are proposed qualification targets, not test results.
+
+| Gate | Evidence needed before release |
+| --- | --- |
+| Isolation | Independent review of sandbox configuration. Benign fixtures demonstrate no network access, empty credential environment, no cross-run files, private ingress, bounded resources and destruction after interruption. |
+| Result integrity | Compare trusted reference and deliberately incorrect implementations. Cover exact large integers, booleans versus numbers, nulls, nested arrays, malformed returns, excessive output and compile errors. Distinguish evidence reported by the client from evidence observed by the server. |
+| Recovery and cost | Stop a worker after leasing, after VM creation and after completion. Reconcile each case. Two clients retrying the same run produce one terminal record and one user reservation. A late lease holder cannot overwrite a newer result. Verify physical cleanup through provider status. |
+| Ownership | Cross-account reads, cancels, subscriptions and result references are denied. A local grade cannot be promoted by the client. Signing out clears account-scoped UI and blocks new requests. |
+| Product behavior | Run the same incorrect solution from the browser and packaged desktop. Compare the call and values. Close before completion, reopen, edit the draft, then submit a corrected revision. Check one completion and one matching coaching event. |
+| Offline and consent | Disconnect before opening the packaged desktop app. Python still grades locally. Switching online, reopening an attempt and turning on the coach do not queue private source uploads. |
+| Proportionate release | Run deterministic contract tests locally and in normal unit checks. Run live provider and coaching end-to-end qualification manually in staging. Record cold and warm feedback latency, resource-limit rates and cost per language before setting rollout thresholds. |
+
+Deployment requires an authorized staging Supabase project, an approved sandbox-provider account, a provider key installed through the secret store, and explicit spending limits. Public exposure depends on the release evidence above. Current reference documents establish feasibility. They do not establish workload security, runtime parity, regional data handling or operating cost for Interview Workbench.

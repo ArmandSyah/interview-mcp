@@ -20,9 +20,15 @@
   background: var(--panel);
 }
 .design-catalog {
+  max-height: 34vh;
+  overflow: auto;
   padding: 10px;
   display: grid;
   gap: 6px;
+}
+.design-catalog.in-session {
+  max-height: min(30vh, 260px);
+  overflow-y: auto;
 }
 .design-catalog .problem-card {
   width: 100%;
@@ -1003,18 +1009,6 @@ svg {
   gap: 5px;
   align-items: center;
 }
-.case-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  color: #bec7d4;
-  font-size: 12px;
-  cursor: pointer;
-}
-.case-filter input {
-  accent-color: var(--accent);
-}
 .completed-badge {
   color: var(--positive);
   border: 1px solid var(--outline);
@@ -1023,6 +1017,21 @@ svg {
 }
 .stale-badge {
   color: var(--caution);
+}
+.case-prediction {
+  margin: 8px 12px;
+}
+.case-prediction form {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.case-prediction textarea {
+  width: min(100%, 48ch);
+}
+.case-prediction p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
 }
 .test-cases {
   display: flex;
@@ -1495,7 +1504,7 @@ svg {
   color: var(--heading);
   padding: 0 0 16px;
 }
-.settings-modal label {
+.settings-modal label:where(:not(.iw-choice)) {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1503,7 +1512,7 @@ svg {
   font-size: 13px;
   margin-bottom: 14px;
 }
-.settings-modal input,
+.settings-modal input:where(:not([type='checkbox'])),
 .settings-modal select {
   padding: 10px 11px;
   font-size: 12px;
@@ -1528,16 +1537,6 @@ svg {
   padding: 10px;
   border-radius: 4px;
   color: var(--caution);
-}
-.settings-modal label.checkbox {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--text);
-}
-.settings-modal .checkbox input {
-  width: auto;
 }
 .settings-modal footer {
   display: flex;
@@ -1738,4 +1737,82 @@ svg {
   margin-top: 0.4rem;
   color: var(--muted);
   font-size: 0.9em;
+}
+
+.design-guided-layout.guided-focus {
+  grid-template-columns: clamp(200px, 23vw, 310px) minmax(0, 1fr);
+}
+.guided-focus .design-notes-panel {
+  display: none;
+}
+.design-guided-layout .design-brief > details:first-child > summary {
+  padding: 14px 18px;
+  cursor: pointer;
+}
+.design-guided-layout .design-canvas-column {
+  overflow-y: auto;
+}
+.guided-design {
+  width: min(100%, 780px);
+  margin-inline: auto;
+  padding: 20px clamp(16px, 3vw, 40px);
+  line-height: 1.55;
+}
+.guided-design nav,
+.guided-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guided-design nav button[aria-current='step'] {
+  color: var(--link);
+  border-color: var(--link);
+}
+.guided-design h1 {
+  font-size: 1.55rem;
+  margin: 0;
+}
+.guided-design label {
+  display: grid;
+  gap: 8px;
+}
+.guided-design textarea {
+  min-height: 6rem;
+  resize: vertical;
+  width: 100%;
+  padding: 10px;
+  line-height: 1.5;
+}
+.guided-actions {
+  margin-top: 12px;
+}
+.guided-feedback {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-inline-start: 2px solid var(--link);
+  background: var(--panel);
+}
+.guided-feedback h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.design-guided-layout .design-canvas:not([hidden]) {
+  flex: 1 0 460px;
+}
+
+.guided-design p {
+  white-space: pre-line;
+}
+
+.guided-prediction {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+}
+.guided-prediction legend {
+  font-weight: 600;
+}
+.guided-prediction button[aria-pressed='true'] {
+  border-color: var(--link);
+  color: var(--link);
 }

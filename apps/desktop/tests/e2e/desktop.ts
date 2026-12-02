@@ -89,3 +89,12 @@ export async function launch(
   };
   return app;
 }
+
+/** Run canvas, checkpoint and recovery scenarios in the full workspace layout. */
+export async function launchFullDesignWorkspace(...args: Parameters<typeof launch>) {
+  const app = await launch(...args);
+  const page = await app.firstWindow();
+  const full = page.getByRole('button', { name: 'Full workspace', exact: true });
+  await page.addLocatorHandler(full, () => full.click(), { times: 1 });
+  return app;
+}

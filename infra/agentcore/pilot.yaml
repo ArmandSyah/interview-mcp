@@ -1,0 +1,101 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Opt-in failed-example coaching pilot. An empty image digest creates only the registry and machine identity.
+Parameters:
+  ImageDigest:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(sha256:[a-f0-9]{64})?$'
+  RuntimeExecutionRoleArn:
+    Type: String
+    Description: Existing AgentCore role approved for this pilot.
+  BedrockModelId:
+    Type: String
+    Default: ''
+    Description: Optional in-region Bedrock model ID permitted by the execution role.
+Conditions:
+  HasImage: !Not [!Equals [!Ref ImageDigest, '']]
+Resources:
+  Images:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RepositoryName: interview-workbench/coach-pilot
+      ImageTagMutability: IMMUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+  Pool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+  Domain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub 'iwb-coach-${AWS::AccountId}-${AWS::Region}'
+      UserPoolId: !Ref Pool
+  Scope:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      Identifier: workbench
+      Name: Interview Workbench
+      UserPoolId: !Ref Pool
+      Scopes:
+        - ScopeName: coach.invoke
+          ScopeDescription: Select an authored question for one failed public example.
+  Machine:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: Scope
+    Properties:
+      UserPoolId: !Ref Pool
+      GenerateSecret: true
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [client_credentials]
+      AllowedOAuthScopes: [workbench/coach.invoke]
+      AccessTokenValidity: 5
+      TokenValidityUnits: {AccessToken: minutes}
+  Runtime:
+    Type: AWS::BedrockAgentCore::Runtime
+    Condition: HasImage
+    Properties:
+      AgentRuntimeName: WorkbenchCoach
+      RoleArn: !Ref RuntimeExecutionRoleArn
+      ProtocolConfiguration: HTTP
+      AgentRuntimeArtifact:
+        ContainerConfiguration:
+          ContainerUri: !Sub '${Images.RepositoryUri}@${ImageDigest}'
+      NetworkConfiguration:
+        NetworkMode: PUBLIC
+      EnvironmentVariables:
+        COACH_BEDROCK_MODEL_ID: !Ref BedrockModelId
+      AuthorizerConfiguration:
+        CustomJWTAuthorizer:
+          DiscoveryUrl: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Pool}/.well-known/openid-configuration'
+          AllowedClients: [!Ref Machine]
+          AllowedScopes: [workbench/coach.invoke]
+          CustomClaims:
+            - InboundTokenClaimName: token_use
+              InboundTokenClaimValueType: STRING
+              AuthorizingClaimMatchValue:
+                ClaimMatchOperator: EQUALS
+                ClaimMatchValue: {MatchValueString: access}
+  PilotLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: HasImage
+    Properties:
+      LogGroupName: !Sub '/aws/bedrock-agentcore/runtimes/${Runtime.AgentRuntimeId}-pilot'
+      RetentionInDays: 7
+  Pilot:
+    Type: AWS::BedrockAgentCore::RuntimeEndpoint
+    Condition: HasImage
+    DependsOn: PilotLogs
+    Properties:
+      Name: pilot
+      AgentRuntimeId: !GetAtt Runtime.AgentRuntimeId
+      AgentRuntimeVersion: !GetAtt Runtime.AgentRuntimeVersion
+Outputs:
+  ImageRepository: {Value: !GetAtt Images.RepositoryUri}
+  MachineClientId: {Value: !Ref Machine}
+  MachinePoolId: {Value: !Ref Pool}
+  MachineOrigin: {Value: !Sub 'https://${Domain}.auth.${AWS::Region}.amazoncognito.com'}
+  CoachRuntimeArn: {Condition: HasImage, Value: !GetAtt Runtime.AgentRuntimeArn}

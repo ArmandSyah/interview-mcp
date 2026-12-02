@@ -47,6 +47,7 @@ def _read(row: DesignSession) -> DesignSessionRead:
         id=row.id,
         problem_id=row.problem_id,
         brief=catalog.brief(problem),
+        worked_design=problem.worked_design if row.status == "completed" else [],
         status=cast("Literal['in_progress', 'completed']", row.status),
         started_at=_timestamp(row.started_at),
         completed_at=_timestamp(row.completed_at) if row.completed_at else None,

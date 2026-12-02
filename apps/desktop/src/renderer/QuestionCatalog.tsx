@@ -1,6 +1,7 @@
+import { matchesQuestionSearch } from './question-search';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import type { Problem, Snapshot } from '../shared/types';
+import type { Snapshot } from '../shared/types';
 import { Modal } from './Modal';
 import './question-catalog.css';
 
@@ -11,18 +12,6 @@ type Props = {
   onClose: () => void;
   onSelect: (id: string) => void;
 };
-
-function searchText(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[\s_-]+/g, ' ');
-}
-
-export function matchesQuestionSearch(problem: Problem, query: string) {
-  const fields = [problem.title, ...problem.tags, ...problem.pattern_tags, problem.id];
-  return searchText(fields.join(' ')).includes(searchText(query));
-}
 
 function topicLabel(value: string) {
   return value.replace(/[-_]/g, ' ');

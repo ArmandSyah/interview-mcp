@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import type { DesignScene } from '../../src/shared/design';
 
 test('native design: local image paste, checkpoint restore, all export formats and a read-only checkpoint coach', async () => {
@@ -285,7 +285,7 @@ test('native design: local image paste, checkpoint restore, all export formats a
     await app.close();
     app = await launch(directory);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     const reopened = await page.evaluate(async () => {

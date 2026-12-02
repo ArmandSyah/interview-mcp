@@ -1,8 +1,10 @@
 export function validateConfig(input) {
-  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode', 'hostedCoach'];
+  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode', 'hostedCoach', 'hostedExample', 'hostedInterview'];
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some((key) => !fields.includes(key)) || Object.values(input).some((value) => typeof value !== 'string')) throw new Error('Only public website settings are permitted.');
   if (input.hostedCoach !== undefined && !['enabled', 'disabled'].includes(input.hostedCoach)) throw new Error('Invalid hosted coach setting.');
-  if (input.hostedCoach === 'enabled' && (!input.supabaseUrl || !input.publishableKey)) throw new Error('Hosted coaching requires a configured account service.');
+  if (input.hostedExample !== undefined && !['enabled', 'disabled'].includes(input.hostedExample)) throw new Error('Invalid hosted example setting.');
+  if (input.hostedInterview !== undefined && !['enabled','disabled'].includes(input.hostedInterview)) throw new Error('Invalid online interview setting.');
+  if ((input.hostedInterview === 'enabled' || input.hostedCoach === 'enabled' || input.hostedExample === 'enabled') && (!input.supabaseUrl || !input.publishableKey)) throw new Error('Hosted coaching requires a configured account service.');
   const signupMode = input.signupMode ?? 'private';
   if (!['private', 'public'].includes(signupMode)) throw new Error('Signup mode must be private or public.');
   if (input.paymentMode !== 'sandbox') throw new Error('Only sandbox payments are enabled in this preview.');
@@ -12,7 +14,9 @@ export function validateConfig(input) {
     return { ...input, signupMode, accountsReady: false, billingReady: false };
   }
   const project = new URL(input.supabaseUrl);
-  if (project.protocol !== 'https:' || project.port || !project.hostname.endsWith('.supabase.co') || project.pathname !== '/' || project.username || project.password || project.search || project.hash) throw new Error('Use the Supabase project HTTPS origin.');
+  const loopback = input.hostedInterview === 'enabled' && project.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(project.hostname);
+  if (loopback && typeof location !== 'undefined' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw new Error('Local interviews require a local website.');
+  if ((!loopback && (project.protocol !== 'https:' || project.port || !project.hostname.endsWith('.supabase.co'))) || project.pathname !== '/' || project.username || project.password || project.search || project.hash) throw new Error('Use the Supabase project HTTPS origin.');
   if (!input.publishableKey || /^(sb_secret_|service_role)/.test(input.publishableKey)) throw new Error('Use a public Supabase key.');
   if (input.publishableKey.startsWith('eyJ')) {
     let payload;

@@ -6,7 +6,7 @@ import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/pro
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
-import { launch } from '../e2e/desktop';
+import { launchFullDesignWorkspace as launch } from '../e2e/desktop';
 import { expectBundledCatalog, gradeBundledPython } from '../e2e/bundled-python';
 import { pasteAccountDraft } from '../e2e/account-fixture';
 

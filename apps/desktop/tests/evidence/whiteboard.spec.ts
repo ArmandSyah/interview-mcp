@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from '../e2e/desktop';
+import { launchFullDesignWorkspace as launch } from '../e2e/desktop';
 import { recordJourney } from './recorder';
 
 async function savedScene(page: Page) {
@@ -291,7 +291,7 @@ test('whiteboard pointer tools, labels, undo, zoom, clear, and restart', async (
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await recordJourney(

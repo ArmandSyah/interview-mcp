@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 from server.design.schemas import Criterion, DesignBrief, DesignProblem, DesignSummary
 
@@ -374,7 +375,7 @@ _CASES: list[dict[str, object]] = [
 
 
 def _build(raw: dict[str, object]) -> DesignProblem:
-    problem = DesignProblem.model_validate({**raw, "rubric": RUBRIC})
+    problem = DesignProblem.model_validate({"rubric": RUBRIC, **raw})
     serialized = json.dumps(
         problem.model_dump(exclude={"revision"}), sort_keys=True, separators=(",", ":")
     )
@@ -382,7 +383,23 @@ def _build(raw: dict[str, object]) -> DesignProblem:
     return problem
 
 
-PROBLEMS = {problem.id: problem for problem in map(_build, _CASES)}
+def _load_catalog() -> dict[str, DesignProblem]:
+    problems = {problem.id: problem for problem in map(_build, _CASES)}
+    folder = Path(__file__).with_name("curriculum")
+    for source in sorted(folder.glob("*.json")):
+        for record in json.loads(source.read_text(encoding="utf-8")):
+            record["rubric"] = [
+                {**criterion.model_dump(), "prompt": prompt}
+                for criterion, prompt in zip(RUBRIC, record["rubric"], strict=True)
+            ]
+            problem = _build(record)
+            if problem.id in problems:
+                raise ValueError(f"Duplicate system design question {problem.id} in {source.name}")
+            problems[problem.id] = problem
+    return problems
+
+
+PROBLEMS = _load_catalog()
 
 
 def get_problem(problem_id: str) -> DesignProblem:
@@ -395,7 +412,7 @@ def get_problem(problem_id: str) -> DesignProblem:
 
 
 def brief(problem: DesignProblem) -> DesignBrief:
-    return DesignBrief.model_validate(problem.model_dump(exclude={"hints"}))
+    return DesignBrief.model_validate(problem.model_dump(exclude={"hints", "worked_design"}))
 
 
 def summaries() -> list[DesignSummary]:

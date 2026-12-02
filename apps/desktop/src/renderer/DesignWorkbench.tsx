@@ -1,6 +1,7 @@
 import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
+import { matchesQuestionSearch } from './question-search';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Excalidraw,
@@ -20,6 +21,7 @@ import type {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import { Settings2, Sparkles, Send, Square, X } from 'lucide-react';
 import { Markdown } from './Markdown';
+import { GuidedDesign } from './GuidedDesign';
 import { SettingsDialog } from './Settings';
 import type { DraftWriter } from './draft-writer';
 import { useActions } from './actions';
@@ -30,13 +32,44 @@ import { ChatMessage } from './App';
 import {
   MAX_DIAGRAM_LABEL_CHARACTERS,
   designEvidenceChanged,
+  guidedNoteKeys,
   noteSections,
+  type GuidedKey,
   type DesignCheckpoint,
   type DesignDraft,
   type DesignLibrary,
   type DesignScene,
 } from '../shared/design';
+import { OnlineInterview } from './OnlineInterview';
 import type { Snapshot } from '../shared/types';
+
+function onlineDiagram(elements: DesignScene['elements']) {
+  const active = elements.filter((e) => !e.isDeleted);
+  const labels = new Map(
+    active
+      .filter((e) => e.type === 'text')
+      .map((e) => [e.containerId || e.id, String(e.text || '')]),
+  );
+  const connections = active
+    .filter((e) => e.type === 'arrow')
+    .map((e) => {
+      const start = (e.startBinding as { elementId?: string } | undefined)?.elementId;
+      const end = (e.endBinding as { elementId?: string } | undefined)?.elementId;
+      return [labels.get(start), labels.get(e.id), labels.get(end)].filter(Boolean).join(' → ');
+    })
+    .filter(Boolean);
+  return {
+    nodes: [
+      ...new Set(
+        active
+          .filter((e) => e.type !== 'arrow' && !e.containerId)
+          .map((e) => labels.get(e.id))
+          .filter((v): v is string => !!v),
+      ),
+    ],
+    connections,
+  };
+}
 
 const palette = [
   'Client',
@@ -110,6 +143,14 @@ export function DesignWorkbench({
     (item) => item.id === snapshot.activeDesignSessionId,
   );
   const [draft, setDraft] = useState<DesignDraft | null>(null);
+  const [fullWorkspace, setFullWorkspace] = useState(
+    () => localStorage.getItem('design-workspace-view') === 'full',
+  );
+  const [readOnlyStage, setReadOnlyStage] = useState<GuidedKey>();
+  const [questionSearch, setQuestionSearch] = useState('');
+  const visibleQuestions = snapshot.designProblems.filter((question) =>
+    matchesQuestionSearch(question, questionSearch),
+  );
   const [library, setLibrary] = useState<DesignLibrary>([]);
   const latestLibrary = useRef<DesignLibrary | null>(null);
   const [error, setError] = useState('');
@@ -149,6 +190,7 @@ export function DesignWorkbench({
     latestLibrary.current = null;
     api.current = null;
     setDraft(null);
+    setReadOnlyStage(undefined);
     setRunning(false);
     setHistory(null);
     setDirty(false);
@@ -258,6 +300,39 @@ export function DesignWorkbench({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     });
   }
+  function insertStarter() {
+    const canvas = api.current;
+    const diagram = session?.brief.starter_diagram;
+    if (!canvas || !diagram || canvas.getSceneElements().length || locked) return;
+    const links = [diagram, ...(diagram.connections ?? [])];
+    const labels = [...new Set(links.flatMap((link) => [link.source, link.target]))];
+    const state = canvas.getAppState();
+    const nodes = labels.map((text, index) => ({
+      type: 'rectangle' as const,
+      id: crypto.randomUUID(),
+      x: -state.scrollX + 20 + (index % 2) * 340,
+      y: -state.scrollY + 40 + Math.floor(index / 2) * 210,
+      width: 160,
+      height: 74,
+      label: { text },
+    }));
+    const byLabel = new Map(nodes.map((node) => [node.label.text, node]));
+    const arrows = links.map((link) => {
+      const start = byLabel.get(link.source)!;
+      const end = byLabel.get(link.target)!;
+      return {
+        type: 'arrow' as const,
+        x: start.x + 80,
+        y: start.y + 37,
+        start: { id: start.id },
+        end: { id: end.id },
+        label: { text: link.label },
+      };
+    });
+    const elements = convertToExcalidrawElements([...nodes, ...arrows]);
+    canvas.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    canvas.scrollToContent(elements, { fitToContent: true });
+  }
   async function exportDesign(format: 'excalidraw' | 'workspace' | 'png') {
     if (format !== 'png') {
       await window.interview.exportDesign(format);
@@ -276,6 +351,9 @@ export function DesignWorkbench({
   const finished = session?.status === 'completed';
   const locked = finished || !snapshot.designSessionVerified;
   const ready = !!session && !!draft;
+  const guidedView = ready && draft.practiceMode === 'guided' && !fullWorkspace;
+  const showCanvas =
+    !guidedView || ((locked ? readOnlyStage : undefined) ?? draft.guided?.stage) === 'path';
   const shortenedLabels = draft?.scene.elements.some(
     (element) =>
       !element.isDeleted &&
@@ -307,6 +385,23 @@ export function DesignWorkbench({
           <button className="primary small" aria-pressed="true">
             System design
           </button>
+          <OnlineInterview
+            offline={offline}
+            context={() =>
+              session
+                ? {
+                    kind: 'design',
+                    questionId: session.problem_id,
+                    title: session.brief.title,
+                    questionRevision: session.brief.revision,
+                    answerStage: draft?.guided?.stage ?? 'scope',
+                    answer:
+                      document.querySelector<HTMLTextAreaElement>('.guided-design textarea')?.value,
+                    diagram: draft ? onlineDiagram(draft.scene.elements) : undefined,
+                  }
+                : null
+            }
+          />
           {connectionControl}
         </div>
         <button
@@ -318,26 +413,47 @@ export function DesignWorkbench({
           <Settings2 size={18} />
         </button>
       </header>
-      <div className="design-layout" inert={draftsFrozen()}>
+      <div
+        className={`design-layout${guidedView ? ' design-guided-layout' : ''}${guidedView && tab === 'notes' ? ' guided-focus' : ''}`}
+        inert={draftsFrozen()}
+      >
         <aside className="design-brief">
-          <div className="section-heading">
-            SYSTEM DESIGN QUESTIONS <span className="count">{snapshot.designProblems.length}</span>
-          </div>
-          <div className="design-catalog">
-            {snapshot.designProblems.map((problem) => (
-              <button
-                key={problem.id}
-                className={`problem-card ${session?.problem_id === problem.id ? 'active' : ''}`}
-                disabled={busy}
-                onClick={() => void action(() => window.interview.startDesign(problem.id))}
-              >
-                <span className="problem-title">{problem.title}</span>
-                <span className={`difficulty ${problem.difficulty}`}>
-                  {problem.difficulty} · {problem.time_budget_minutes} min
-                </span>
-              </button>
-            ))}
-          </div>
+          <details open={!guidedView} key={guidedView ? 'guided-library' : 'full-library'}>
+            <summary hidden={!guidedView}>Browse questions</summary>
+            <div className="section-heading">
+              SYSTEM DESIGN QUESTIONS{' '}
+              <span className="count" role="status">
+                {questionSearch.trim()
+                  ? `${visibleQuestions.length} of ${snapshot.designProblems.length}`
+                  : snapshot.designProblems.length}
+              </span>
+            </div>
+            <label className="search-field">
+              <input
+                type="search"
+                aria-label="Search system design questions"
+                placeholder="Search by title or topic"
+                value={questionSearch}
+                onChange={(event) => setQuestionSearch(event.target.value)}
+              />
+            </label>
+            <div className={session ? 'design-catalog in-session' : 'design-catalog'}>
+              {!visibleQuestions.length && questionSearch.trim() && <p>No matching questions.</p>}
+              {visibleQuestions.map((problem) => (
+                <button
+                  key={problem.id}
+                  className={`problem-card ${session?.problem_id === problem.id ? 'active' : ''}`}
+                  disabled={busy}
+                  onClick={() => void action(() => window.interview.startDesign(problem.id))}
+                >
+                  <span className="problem-title">{problem.title}</span>
+                  <span className={`difficulty ${problem.difficulty}`}>
+                    {problem.difficulty} · {problem.time_budget_minutes} min
+                  </span>
+                </button>
+              ))}
+            </div>
+          </details>
           {!session && (
             <p className="empty-small">
               Choose a question to draw a diagram and explain your design. You can work offline.
@@ -346,27 +462,52 @@ export function DesignWorkbench({
           {session && (
             <div className="design-requirements">
               <h2>{session.brief.title}</h2>
-              <Markdown text={session.brief.brief_md} />
-              <h3>Requirements</h3>
-              <ul>
-                {session.brief.requirements.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-              <h3>Constraints</h3>
-              <ul>
-                {session.brief.constraints.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-              <details>
-                <summary>Changed requirements & failure scenarios</summary>
+              <details
+                open={!guidedView}
+                key={guidedView ? 'guided-requirements' : 'full-requirements'}
+              >
+                <summary hidden={!guidedView}>Question and constraints</summary>
+                <Markdown text={session.brief.brief_md} />
+                <h3>Requirements</h3>
                 <ul>
-                  {session.brief.scenarios.map((text) => (
+                  {session.brief.requirements.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+                <h3>Constraints</h3>
+                <ul>
+                  {session.brief.constraints.map((text) => (
                     <li key={text}>{text}</li>
                   ))}
                 </ul>
               </details>
+              {session.brief.starter_diagram ? (
+                <details key={session.id}>
+                  <summary>Follow-up 1</summary>
+                  <p>{session.brief.scenarios[0]}</p>
+                  <details>
+                    <summary>Follow-up 2</summary>
+                    <p>{session.brief.scenarios[1]}</p>
+                  </details>
+                </details>
+              ) : (
+                <details>
+                  <summary>Changed requirements & failure scenarios</summary>
+                  <ul>
+                    {session.brief.scenarios.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {finished && !!session.worked_design?.length && (
+                <details key={session.id + '-answer'}>
+                  <summary>Worked design</summary>
+                  {session.worked_design.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </details>
+              )}
               <p className="tiny muted">
                 Question revision {session.brief.revision.slice(0, 10)} · pinned to this attempt
               </p>
@@ -400,7 +541,7 @@ export function DesignWorkbench({
         </aside>
         <main className="design-canvas-column">
           <div className="design-toolbar">
-            <span>Offline canvas</span>
+            <span>{guidedView ? 'Guided interview' : 'Design workspace'}</span>
             {ready && (
               <>
                 <select
@@ -417,6 +558,28 @@ export function DesignWorkbench({
                   <option value="guided">Guided</option>
                   <option value="mock">Mock</option>
                 </select>
+                {draft.practiceMode === 'guided' && (
+                  <button
+                    className="secondary small"
+                    onClick={() => {
+                      localStorage.setItem(
+                        'design-workspace-view',
+                        fullWorkspace ? 'guided' : 'full',
+                      );
+                      setFullWorkspace(!fullWorkspace);
+                    }}
+                  >
+                    {fullWorkspace ? 'Guided steps' : 'Full workspace'}
+                  </button>
+                )}
+                {guidedView && (
+                  <button
+                    className="secondary small"
+                    onClick={() => setTab(tab === 'coach' ? 'notes' : 'coach')}
+                  >
+                    {tab === 'coach' ? 'Hide coach' : offline ? 'Show hints' : 'Show coach'}
+                  </button>
+                )}
                 <button
                   className="secondary small"
                   disabled={locked || actions.closing}
@@ -459,8 +622,31 @@ export function DesignWorkbench({
               </>
             )}
           </div>
-          {ready && (
+          {guidedView && (
+            <GuidedDesign
+              key={session.id}
+              brief={session.brief}
+              draft={draft}
+              locked={locked || busy}
+              readOnlyStage={readOnlyStage}
+              onReadOnlyStage={setReadOnlyStage}
+              onChange={change}
+              onReview={() =>
+                void action(async () => {
+                  await window.interview.reviewDesign();
+                  setTab('review');
+                })
+              }
+            />
+          )}
+          {ready && showCanvas && (
             <div className="design-palette" aria-label="Architecture components">
+              {session.brief.starter_diagram &&
+                !draft.scene.elements.some((item) => !item.isDeleted) && (
+                  <button className="secondary small" disabled={locked} onClick={insertStarter}>
+                    Add starter diagram
+                  </button>
+                )}
               {palette.map((kind) => (
                 <button
                   className="secondary small"
@@ -473,7 +659,7 @@ export function DesignWorkbench({
               ))}
             </div>
           )}
-          <div className="design-canvas" data-testid="design-canvas">
+          <div className="design-canvas" data-testid="design-canvas" hidden={!showCanvas}>
             {ready ? (
               <Excalidraw
                 key={session.id}
@@ -496,8 +682,18 @@ export function DesignWorkbench({
                 onChange={(elements, state, files) => {
                   if (locked || !latest.current) return;
                   const scene = sceneData(elements, state, files, latest.current.scene);
-                  if (JSON.stringify(scene) !== JSON.stringify(latest.current.scene))
-                    change({ ...latest.current, scene });
+                  if (JSON.stringify(scene) === JSON.stringify(latest.current.scene)) return;
+                  const update = { ...latest.current, scene };
+                  if (
+                    update.guided?.compared.includes('path') &&
+                    designEvidenceChanged(latest.current, update)
+                  ) {
+                    update.guided = {
+                      ...update.guided,
+                      compared: update.guided.compared.filter((key) => key !== 'path'),
+                    };
+                  }
+                  change(update);
                 }}
                 viewModeEnabled={locked}
                 theme={canvasTheme}
@@ -540,7 +736,7 @@ export function DesignWorkbench({
               </button>
             ))}
           </div>
-          {tab === 'notes' && (
+          {tab === 'notes' && !guidedView && (
             <div className="design-notes">
               {ready ? (
                 noteSections.map(({ key, title }) => (
@@ -552,9 +748,24 @@ export function DesignWorkbench({
                       maxLength={5000}
                       disabled={locked}
                       placeholder={session.brief.rubric.find((item) => item.key === key)?.prompt}
-                      onChange={(event) =>
-                        change({ ...draft, notes: { ...draft.notes, [key]: event.target.value } })
-                      }
+                      onChange={(event) => {
+                        const guided = draft.guided;
+                        change({
+                          ...draft,
+                          notes: { ...draft.notes, [key]: event.target.value },
+                          ...(guided && {
+                            guided: {
+                              ...guided,
+                              compared: guided.compared.filter(
+                                (stage) =>
+                                  !Object.entries(guidedNoteKeys).some(
+                                    ([step, note]) => stage === step && note === key,
+                                  ),
+                              ),
+                            },
+                          }),
+                        });
+                      }}
                     />
                   </label>
                 ))

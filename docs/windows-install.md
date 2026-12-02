@@ -2,7 +2,7 @@
 
 Open the [public downloads page](https://armandsyah.github.io/interview-mcp/#downloads) and select **Download for Windows**. The Windows x64 preview comes as a ZIP file. Public downloads work without GitHub sign-in.
 
-Installers built from this source include Python, the interview server, 370 coding questions, and five system design questions. The app starts its interview server automatically.
+Installers built from this source include Python, the interview server, 370 coding questions, and the system design curriculum. The app starts its interview server automatically.
 You can open the installed app without setting up Node.js, uv, or Python.
 Open a question, select Python, and click **Run tests**. Local Python grading works offline on the first launch.
 Other languages use Docker and Piston.

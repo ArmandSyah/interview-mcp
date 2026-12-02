@@ -34,7 +34,7 @@ try {
   await page.getByRole("button", { name: "Run examples" }).click();
   await page.getByText("1 of 4 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
-  await page.getByText(/intermediate value/).waitFor();
+  await page.getByLabel("Which part of the input should produce the first returned value?").waitFor();
   await page.evaluate(() => {
     globalThis.handoffCopies = [];
     Object.defineProperty(navigator, "clipboard", {configurable:true,

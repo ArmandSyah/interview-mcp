@@ -10,6 +10,8 @@ from pathlib import Path
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 
+from server.design.catalog import PROBLEMS as DESIGN_PROBLEMS
+
 
 def test_vscode_launch_returns_catalog_and_keeps_solution_files(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[1]
@@ -52,7 +54,9 @@ def test_vscode_launch_returns_catalog_and_keeps_solution_files(tmp_path: Path) 
             )
             assert hint.data.used_fallback
             assert len(hint.data.hint) > 10
-            assert len((await client.call_tool("list_design_problems", {})).data) == 5
+            assert len((await client.call_tool("list_design_problems", {})).data) == len(
+                DESIGN_PROBLEMS
+            )
 
     asyncio.run(scenario())
     assert (sentinel.read_bytes() if sentinel.exists() else None) == original

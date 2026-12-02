@@ -2,7 +2,7 @@
 
 A candidate asks, “Why did my code return 3?” The coach needs three facts before it can help. Which example ran? What result did the runner record? Has the candidate edited the draft since that run?
 
-In browser practice, **Discuss failed example** asks for one prediction about the failing input. You can close the page and resume the same question later. This action runs locally. [Current coaching options](coaching-agent-options.md)
+Both apps can guide a failed test locally. The coach asks for a prediction about one case and saves it with that run. After the next run, it checks how that same case performed. [Current coaching options](coaching-agent-options.md)
 
 ## Follow one turn in Workbench today
 
@@ -11,6 +11,7 @@ A **turn** starts when the candidate asks for help. A **tool** is a function the
 | Entry point | What happens during a turn |
 | --- | --- |
 | Desktop chat | Workbench captures the coding attempt and draft, or a saved design checkpoint. The model can request tools. Code limits a turn to six model rounds, ten tool calls, and one hint request. Submission requires candidate approval. [Agent loop](../apps/desktop/src/main/agent.ts) · [Tool dispatch](../apps/desktop/src/main/service.ts) |
+| Desktop **Trace failed case** | The coach panel shows one question about the failed case. Save your answer and run the tests after you edit the code. The panel reports whether that case now passes. This works offline. |
 | Desktop **Discuss failed case** | Workbench checks whether the last test result still applies to the draft. A separate model call receives that evidence and can ask about an intermediate step. This call has no tools. [Evidence selection](../apps/desktop/src/main/service.ts) · [Failed-case request](../apps/desktop/src/shared/coach.ts) |
 | Browser | **Discuss failed example** saves a local prediction for the current run. Authored hints work without a model. A compatible browser can offer an on-device conversation. The optional hosted coach checks the account, subscription, and daily limits before one model call. The public site has hosted coaching disabled. [Browser conversation](../site/practice/conversation.mjs) · [Hosted request handler](../supabase/functions/coach/handler.ts) |
 | Local Strands lab | Strands is a library that runs a model and dispatches its tool requests. This lab reads practice context and can publish one hint. It permits four model calls and four admitted tool calls per turn. [Lab and commands](../experiments/strands-coach/README.md) |
@@ -33,13 +34,17 @@ The app captures the attempt, language, question, and draft revision before each
 
 An edit creates a new revision, even if the candidate changes the code back. A new completed run replaces the evidence for the previous discussion. Earlier drafts retain their text, hints, chat, and results. They need a fresh run before the coach can use a result with no recorded revision.
 
-The decision function takes ordinary JavaScript data and returns the next step. A future AgentCore adapter can call it with authorized evidence. The browser handles storage and the user interface. The local graph does not call a model, change a grade, or consume an authored hint. [Decision function](../site/practice/coaching-flow.mjs) · [Browser entry point](../site/practice/practice.mjs) · [Browser test](../site/test/coaching-flow-browser.mjs)
+**Try it on desktop.** Run the tests and select **Trace failed case**. In the coach panel, enter a prediction and select **Save prediction**. Edit the draft, then run the tests. The coach compares the case index, input, and expected output before it reports the new result. A changed case starts a new trace. Opening a different attempt shows that attempt’s predictions.
+
+For a wrong boolean result, the coach asks which condition supports the expected answer. For an array, it can identify a length difference or the first unequal entry. For numbers, it distinguishes a one-unit difference from a larger discrepancy. When the result lacks comparable values, it asks which intermediate value to check.
+
+Both clients call the same decision function. The browser checks its public example list. Desktop checks the grader’s report against the saved attempt and tested revision. Both clients keep the latest saved prediction in the attempt. Optional model conversations can use the current coaching step. [Shared decision function](../shared/coaching/harness.ts) · [Browser adapter](../site/practice/coaching-flow.mjs) · [Desktop adapter](../apps/desktop/src/shared/coach.ts)
 
 ## Draw one coaching turn as a DAG
 
 A **directed acyclic graph** (DAG) contains steps and arrows. An arrow shows a dependency or a choice. Following the arrows never takes you back to an earlier step. The two reads below can run independently. Their results must belong to the same attempt and draft revision.
 
-This diagram includes the proposed sharing check for hosted coaching. Local practice uses the current draft and its public result. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
+This diagram shows the local coaching decision. The optional hosted flow asks for consent before it sends a public example reference. A draft revision identifies the saved code the runner used. The candidate can edit the draft at any time.
 
 ```mermaid
 flowchart TD
@@ -82,9 +87,9 @@ The following rules belong to the proposed feature. Existing attempts can start 
 
 Use an authored question first. If a model later rephrases it, give the model one attempt and validate its output. Fall back to the authored question on failure. A service retry belongs outside the diagram and needs its own limit. Repeated requests can otherwise spend money or advance hint depth twice. [LangGraph interrupt and replay behavior](https://docs.langchain.com/oss/python/langgraph/interrupts)
 
-## What AWS AgentCore would do
+## How the AWS pilot works
 
-Amazon Bedrock AgentCore provides services for running agents. A **model** produces text or requests a tool. A **framework**, such as Strands, decides how to pass results back to the model. A **runtime** hosts the program. With custom code on AgentCore Runtime, Workbench can implement the graph above. AWS also offers a managed harness that runs a configured Strands loop. [Runtime and harness](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html)
+Amazon Bedrock AgentCore provides services for running agents. A **model** produces text or requests a tool. A **framework**, such as Strands, decides how to pass results back to the model. A **runtime** hosts the program. The Workbench pilot runs one scoped question on AgentCore Runtime. The browser can use it when an operator configures the Edge function and enables hosted examples. [Pilot deployment and smoke test](../services/coach_flow/README.md) AWS also offers a managed harness that runs a configured Strands loop. [Runtime and harness](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html)
 
 | AgentCore capability | How it would apply to one hosted turn |
 | --- | --- |
@@ -144,3 +149,12 @@ A randomized study of Tutor CoPilot found that students with assisted math tutor
 The pilot specification maps this workflow to files, AWS roles, a turn API, and release tests. [AgentCore implementation specification](agentcore-implementation-spec.md)
 
 Platform references checked on 1 December 2026.
+
+
+## Run the coaching checks locally
+
+The manual checks follow a failed case through a saved prediction, a restart or reload, an edit, and a second run. Each check compares the original case with its new result.
+
+- **Website.** Build the site and serve `site/dist` on loopback port 4173. In `site/`, run `npm run test:coach`. Use `PRACTICE_QA_URL` for another practice URL.
+- **Desktop.** Build a package with its Python runtime. Set `INTERVIEW_DESKTOP_EXECUTABLE` to the packaged executable. In `apps/desktop/`, run `npm run test:coach`.
+- **Hosted example.** The manual cloud test uses a local HTTP service and synthetic account data. See the setup and the separate live AWS smoke command in the [hosted coaching guide](../services/coach_flow/README.md).

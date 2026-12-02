@@ -21,7 +21,7 @@ def test_load_problem_files_recurses_into_examples(
                 "id": "0001-example",
                 "title": "Example",
                 "difficulty": "easy",
-                "description_md": "Compare the mentor’s score.",
+                "description_md": "Compare the mentor\u2019s score.",
                 "canonical_solution_md": "Example solution.",
                 "tags": ["array"],
                 "pattern_tags": ["scan"],
@@ -44,7 +44,7 @@ def test_load_problem_files_recurses_into_examples(
     loaded = seed.load_problem_files()
 
     assert [problem["id"] for problem in loaded] == ["0001-example"]
-    assert loaded[0]["description_md"] == "Compare the mentor’s score."
+    assert loaded[0]["description_md"] == "Compare the mentor\u2019s score."
     assert "pattern_spec" not in loaded[0]
 
 

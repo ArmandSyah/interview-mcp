@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { coachingStep } from "../practice/coaching-flow.mjs";
+import { coachingStep, startPrediction, answerPrediction } from "../practice/coaching-flow.mjs";
 import { loadSession } from "../practice/state.mjs";
 
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
@@ -55,4 +55,60 @@ test("opening an earlier draft preserves its code, chat, hints, and public resul
     assert.equal(loaded.stale, false);
     assert.deepEqual(decide(loaded), { kind: "run", reason: "stale" });
   } finally { delete globalThis.localStorage; }
+});
+
+test("compare the predicted example on a later run even when another example now fails first", () => {
+  const original = { ...draft, report: report.map((r, index) => ({ ...r, passed: index !== 1 })) };
+  const step = decide(original);
+  const pending = startPrediction(step, run.id);
+  assert.throws(() => answerPrediction(pending, " "), /prediction/);
+  const prediction = answerPrediction(pending, "The window starts at zero.");
+  const next = { ...draft, prediction, run: { ...run, id: "rerun", revision: "edited" }, revision: "edited" };
+  const compared = decide(next);
+  assert.equal(compared.index, 0);
+  assert.deepEqual(compared.comparison, { index: 1, text: prediction.text, passed: true });
+  assert.equal(decide({ ...next, stale: true }).comparison, undefined);
+  const different = { ...next, prediction: { ...prediction, caseKey: "replaced example" } };
+  assert.equal(decide(different).comparison, undefined);
+});
+
+test("use exact browser result types when choosing where to trace an array", () => {
+  const wide = 9007199254740993n;
+  const p = { id: "wide-array", cases: [{ input: [], expected: [wide, 2] }], followups: [] };
+  const session = {
+    ...draft, run: {...run, questionId: p.id},
+    report: [{input: [], expected: [String(wide), 2], expectedText: "[9007199254740993,2]",
+      actual: [String(wide), 3], actualText: "[9007199254740993,3]", passed: false}],
+  };
+  const decide = () => coachingStep(p, "javascript", session);
+  assert.match(decide().question, /index 1 /);
+  session.report[0].actualText = '["9007199254740993",3]';
+  assert.match(decide().question, /index 0 /, "A string containing digits differs from an exact integer.");
+  session.report[0].actualText = '[9007199254740992,3]';
+  assert.match(decide().question, /index 0 /, "Do not round away a one-unit difference.");
+  session.report[0].actualText = 'invalid';
+  assert.equal(decide().promptId, "intermediate-value");
+  assert.equal(session.report[0].expectedText, "[9007199254740993,2]");
+});
+
+test("preserve an earlier general prediction and choose a specific prompt on a new run", () => {
+  const p = { id: "boolean-case", cases: [{input: [], expected: true}], followups: [] };
+  const session = {
+    ...draft, run: {...run, questionId: p.id},
+    report: [{input: [], expected: true, actual: false, passed: false}],
+    prediction: {runId: run.id, index: 0, promptId: "intermediate-value", text: "The flag is set", answered: true},
+  };
+  const step = coachingStep(p, "javascript", session);
+  assert.equal(step.kind, "review");
+  assert.equal(step.promptId, "intermediate-value");
+  for (const [expected, actual, promptId] of [
+    [true, false, "boolean-condition"], [[], [1], "empty-array"], [[1], [], "empty-array"],
+    [[1,2,3], [1], "array-length"], [6, 5, "one-unit-difference"], [-10, -3, "numeric-result"],
+    [false, 0, "intermediate-value"], [[{a:1}], [{a:2}], "intermediate-value"],
+  ]) {
+    const selected = coachingStep({...p, cases:[{input:[], expected}]}, "javascript", {
+      ...session, run:{...session.run, id:"next"}, report:[{input:[], expected, actual, passed:false}],
+    });
+    assert.equal(selected.promptId, promptId);
+  }
 });

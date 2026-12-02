@@ -1,7 +1,8 @@
+import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
-import { DISCUSS_FAILED_CASE } from '../shared/coach';
+import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowDownToLine,
@@ -32,12 +33,14 @@ import {
   X,
 } from 'lucide-react';
 import { Markdown } from './Markdown';
+import { OnlineInterview } from './OnlineInterview';
 import { SettingsDialog } from './Settings';
 import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
 import { ActionProvider, useActions } from './actions';
 import { Modal } from './Modal';
-import { matchesQuestionSearch, QuestionCatalog } from './QuestionCatalog';
+import { matchesQuestionSearch } from './question-search';
+import { QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
 import type { Approval, ChatItem, PracticeSession, Snapshot } from '../shared/types';
@@ -367,6 +370,14 @@ function Workbench() {
       void flush().catch(() => {});
     }, 400);
   }
+  async function recordPrediction(runId: string, answer?: string) {
+    const saved = await action(() => window.interview.recordPrediction(runId, answer));
+    if (saved && answer === undefined) {
+      setCoachVisible(true);
+      requestAnimationFrame(() => document.getElementById('case-prediction')?.focus());
+    }
+  }
+
   async function send(event?: React.FormEvent, suggestion?: string) {
     event?.preventDefault();
     const text = suggestion ?? message;
@@ -557,6 +568,20 @@ function Workbench() {
           >
             System design
           </button>
+          <OnlineInterview
+            offline={offline}
+            context={() =>
+              active
+                ? {
+                    kind: 'coding',
+                    questionId: active.problem.id,
+                    title: active.problem.title,
+                    language: active.language || 'python',
+                    code: drafts.current.get(sessionKey(active)) ?? active.code,
+                  }
+                : null
+            }
+          />
           {connectionControl}
         </div>
         <button
@@ -963,6 +988,7 @@ function Workbench() {
                   key={active?.attemptId}
                   session={active}
                   busy={busy}
+                  traceFailure={recordPrediction}
                   discussFailure={
                     connected &&
                     !offline &&
@@ -1034,6 +1060,15 @@ function Workbench() {
             </span>
           </div>
           <div className="chat-history">
+            {active && (
+              <CasePrediction
+                key={active.attemptId + (active.runId ?? '')}
+                session={active}
+                busy={busy}
+                record={recordPrediction}
+              />
+            )}
+
             {offline && (
               <div className="coach-welcome">
                 <h3>Offline practice</h3>
@@ -1363,10 +1398,12 @@ function TestResults({
   session,
   busy,
   discussFailure,
+  traceFailure,
 }: {
   session?: PracticeSession;
   busy: boolean;
   discussFailure?: () => void;
+  traceFailure: (runId: string) => void;
 }) {
   const [onlyFailed, setOnlyFailed] = useState(false);
   const result = savedTestReport(session);
@@ -1398,6 +1435,15 @@ function TestResults({
           {result.all_passed ? <Check size={14} /> : <X size={14} />}
           {result.tests_passed} of {result.tests_total} tests passed
         </span>
+        {session?.runId && desktopCoachStep(session).kind === 'offer' && (
+          <button
+            className="secondary small"
+            disabled={busy}
+            onClick={() => traceFailure(session.runId!)}
+          >
+            Trace failed case
+          </button>
+        )}
         {discussFailure &&
           session?.resultStale === false &&
           result.tests_passed < result.tests_total && (
@@ -1411,7 +1457,7 @@ function TestResults({
             </button>
           )}
         {mixed && (
-          <label className="case-filter">
+          <label className="iw-choice">
             <input
               type="checkbox"
               checked={onlyFailed}

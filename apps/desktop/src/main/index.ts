@@ -20,6 +20,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chmod, mkdir, open, readFile, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { createOnlineInterviews } from './online-interview';
 import { LocalStore } from './storage';
 import { McpConnection } from './mcp';
 import { WorkbenchService, reflectionDraftSchema } from './service';
@@ -217,7 +218,15 @@ void app.whenReady().then(async () => {
     undefined,
     sandbox,
   );
+  const onlineInterview = createOnlineInterviews(store.root, vault, (url) =>
+    shell.openExternal(url),
+  );
   const onlineChannels = new Set([
+    'online-identity',
+    'online-sign-in',
+    'online-sign-out',
+    'online-browser-sign-in',
+    'online-request',
     'update-check',
     'update-download',
     'update-install',
@@ -284,6 +293,12 @@ void app.whenReady().then(async () => {
     });
   }
   const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/);
+  handler('online-configuration', onlineInterview.configuration);
+  handler('online-identity', onlineInterview.identity);
+  handler('online-sign-in', onlineInterview.signIn);
+  handler('online-sign-out', onlineInterview.signOut);
+  handler('online-browser-sign-in', onlineInterview.browserSignIn);
+  handler('online-request', onlineInterview.request);
   handler('snapshot', () => {
     if (closeRequested) window?.webContents.send('workbench:event', { type: 'flush-before-close' });
     return service.snapshot();
@@ -536,6 +551,12 @@ void app.whenReady().then(async () => {
   handler('activate', (value) => service.activateProblem(sessionId.parse(value)));
   handler('save', (value, code) =>
     service.saveCode(sessionId.parse(value), z.string().max(100_000).parse(code)),
+  );
+  handler('record-prediction', (runId, answer) =>
+    service.recordPrediction(
+      z.string().uuid().parse(runId),
+      z.string().max(2000).optional().parse(answer),
+    ),
   );
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));
   handler('hint', () => service.hint());

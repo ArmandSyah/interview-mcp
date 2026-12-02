@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import type { Snapshot } from '../../src/shared/types';
 import deliveryHolds from '../../../../problems/examples/0015-delivery-hold-clusters.json' with { type: 'json' };
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 
 async function pasteCode(page: Page, text: string): Promise<void> {
   const editor = page.locator('.monaco-editor textarea');
@@ -183,7 +183,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     });
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
@@ -275,7 +275,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByRole('textbox', { name: 'Failure modes', exact: true })).toHaveValue(
@@ -416,7 +416,7 @@ test('sandbox onboarding stays optional and refuses a remote Docker context', as
     expect((await page.evaluate(() => window.interview.sandboxInfo())).phase).toBe('unsupported');
     await page.getByRole('button', { name: 'Close settings', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible();
   } finally {
     await app.close();
   }

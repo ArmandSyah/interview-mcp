@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { pasteAccountDraft } from './account-fixture';
 
@@ -135,7 +135,7 @@ for (const mode of ['coding', 'design'] as const) {
         page = await app.firstWindow();
         page.on('pageerror', (error) => errors.push(error.message));
         await expect(
-          page.getByText(/MCP connected · 5 (problems|system design questions)/),
+          page.getByText(/MCP connected · (5 problems|\d+ system design questions)/),
         ).toBeVisible({
           timeout: 20_000,
         });

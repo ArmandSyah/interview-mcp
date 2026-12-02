@@ -9,6 +9,7 @@ a = Analysis(
     datas=[
         (str(root / "problems/examples"), "problems/examples"),
         (str(root / "problems/catalog"), "problems/catalog"),
+        (str(root / "server/design/curriculum/*.json"), "server/design/curriculum"),
         (str(root / "server/hints/*.txt"), "server/hints"),
         (str(root / "server/distribution/trust.json"), "server/distribution"),
     ],

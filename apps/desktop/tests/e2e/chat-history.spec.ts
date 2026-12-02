@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import type { ChatItem, Snapshot } from '../../src/shared/types';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 import { gateIpc } from './ipc-gate';
 
@@ -49,7 +49,9 @@ for (const mode of ['coding', 'design'] as const) {
       page = await app.firstWindow();
       await expect(
         page.getByText(
-          `MCP connected · 5 ${mode === 'coding' ? 'problems' : 'system design questions'}`,
+          mode === 'coding'
+            ? 'MCP connected · 5 problems'
+            : /^MCP connected · \d+ system design questions$/,
         ),
       ).toBeVisible({ timeout: 20_000 });
       if (mode === 'design') await page.getByRole('button', { name: 'coach', exact: true }).click();
@@ -118,7 +120,9 @@ for (const mode of ['coding', 'design'] as const) {
       page = await app.firstWindow();
       await expect(
         page.getByText(
-          `MCP connected · 5 ${mode === 'coding' ? 'problems' : 'system design questions'}`,
+          mode === 'coding'
+            ? 'MCP connected · 5 problems'
+            : /^MCP connected · \d+ system design questions$/,
         ),
       ).toBeVisible({ timeout: 20_000 });
       expect(conversation(await page.evaluate(() => window.interview.snapshot()), mode)).toEqual(
