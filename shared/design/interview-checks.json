@@ -1,0 +1,682 @@
+{
+  "design-abuse-report-triage": {
+    "decision": "A coordinated group files thousands of reports on one legitimate post. How will reviewers still find lower-volume urgent cases?",
+    "consequence": "Group duplicate allegations and prioritize severity plus independent evidence. Reserve review capacity for low-ranked samples to estimate what the queue misses.",
+    "scenario": "How do coordinated submissions affect queue order without forcing automatic removal?"
+  },
+  "design-ad-frequency": {
+    "decision": "A television receives the last display permit and loses its connection before sending a receipt. When can a phone display another ad?",
+    "consequence": "A missing receipt leaves a possible display anywhere in the permit interval. Hold that slot until a full cap window passes after the last permitted display.",
+    "scenario": "A player goes offline before reporting whether it displayed the third ad. When can you safely award another permit?"
+  },
+  "design-airport-gates": {
+    "decision": "Two planners assign different arriving flights to the same occupied gate. Which assignment reaches ground staff?",
+    "consequence": "Conditionally commit the plan against live occupancy and conflicting intervals. Publish its revision so a crew can detect stale instructions before moving an aircraft.",
+    "scenario": "Two planners choose the same standby gate during a storm. How does each planner learn the result?"
+  },
+  "design-analytics-ingest": {
+    "decision": "A device timestamps a click one day in the future. Which window should report it?",
+    "consequence": "Record ingestion time alongside event time. Quarantine or apply a stated skew policy before placing the event in a finalized business window.",
+    "scenario": "A phone clock is a day ahead. Where does its event go?"
+  },
+  "design-annotation-revisions": {
+    "decision": "An edited article contains two copies of the quoted sentence. Where should its old discussion appear?",
+    "consequence": "Anchor the comment to text identity, location and surrounding context. Ask for reattachment when several targets remain equally plausible.",
+    "scenario": "Two identical paragraphs contain the same sentence. Which one receives the old comment?"
+  },
+  "design-appointments": {
+    "decision": "Cleaning time increases after patients have booked adjacent visits. Which visits can the scheduler still offer?",
+    "consequence": "Recalculate future room availability using the new buffer. Flag existing conflicts for staff and preserve booked visits until an explicit change is agreed.",
+    "scenario": "A clinic increases its cleaning interval after a busy day. How do future suggestions change?"
+  },
+  "design-audit-trail": {
+    "decision": "A privileged operator disputes an earlier event. Which evidence can an independent reviewer verify?",
+    "consequence": "Periodically anchor signed log digests outside the operator’s control. Verify inclusion and continuity against a trusted checkpoint to expose later rewrites.",
+    "scenario": "An administrator tries to remove their own event. What can an independent auditor verify?"
+  },
+  "design-autocomplete": {
+    "decision": "A trending prefix briefly receives half the traffic. How will a cache serve it while suggestions change?",
+    "consequence": "Cache a prefix against an index version. Switching versions lets a region serve a complete old or new top list during refresh.",
+    "scenario": "One short prefix receives half of all traffic. What can each region cache?"
+  },
+  "design-backup-restore": {
+    "decision": "A restore target lies beyond a missing journal segment. Which recovery time can the operator honestly promise?",
+    "consequence": "Replay from a verified base only through a continuous sequence. A later independent complete snapshot can establish another valid recovery interval.",
+    "scenario": "One log segment between two snapshots is missing. Which recovery points remain possible?"
+  },
+  "design-baggage-custody": {
+    "decision": "A delayed scan arrives after its printed tag number has been reassigned. Which bag gets the scan?",
+    "consequence": "Combine the tag with journey identity and the assignment interval. Hold ambiguous scans for reconciliation instead of attributing them by arrival date.",
+    "scenario": "The same printed tag number is reused next month. Which trip receives the late scan?"
+  },
+  "design-bike-lane-sensors": {
+    "decision": "A counter resends three hours of readings after a battery change. How can you accept genuine new counts?",
+    "consequence": "Use device identity, boot epoch and sequence to identify each reading. Deduplicate repeats within one epoch while admitting the new sequence after replacement.",
+    "scenario": "A sensor repeatedly reconnects and sends its last three hours again. How do you recognize duplicates?"
+  },
+  "design-bike-rentals": {
+    "decision": "The dock restarts after opening a lock. How can the operator tell whether another customer may rent that bike?",
+    "consequence": "A durable unlock command ID and observed dock state let the station reconcile the rental. Keep an uncertain bike unavailable until its state is confirmed.",
+    "scenario": "The lock opens, but the station restarts before it sends confirmation. Which evidence survives?"
+  },
+  "design-blob-dedup": {
+    "decision": "Two writers finish uploading identical content at the same time. Which records should remain after cleanup?",
+    "consequence": "Verify both digests, claim one immutable blob and attach each owner’s reference. Reclamation waits until no live references remain.",
+    "scenario": "Two uploads finish at the same time with the same digest. What is saved?"
+  },
+  "design-build-cache": {
+    "decision": "Two builds use identical source but different compiler flags. What should the cache consider before sharing a binary?",
+    "consequence": "Include toolchain and relevant flags in the build key. An undeclared input makes the output unsafe to reuse across builds until it is captured.",
+    "scenario": "A build script reads an undeclared environment variable. What determines whether the output is safe to share?"
+  },
+  "design-calendar-availability": {
+    "decision": "A recurring 9 a.m. appointment spans a daylight-saving change. Which times should another region see?",
+    "consequence": "Expand each occurrence in its named local time zone, then convert that occurrence to UTC. Repeating a fixed UTC offset shifts local meetings.",
+    "scenario": "A meeting repeats at 9 a.m. local time across a clock change. How do you derive intervals?"
+  },
+  "design-cdn-purge": {
+    "decision": "A cache reboots from yesterday’s image after today’s purge. How can it decide whether to serve an old object?",
+    "consequence": "Restore the invalidation watermark or refresh it from an authority before serving. Drop entries whose generation precedes the relevant purge.",
+    "scenario": "A cache restarts from a snapshot made before the purge. When can it serve traffic?"
+  },
+  "design-certificate-issuance": {
+    "decision": "Two callers request certificates for one name using different public keys. Which certificate can each collect?",
+    "consequence": "Bind issuance and retrieval to the authorized account, order and key fingerprint. Domain equality alone cannot identify the correct order.",
+    "scenario": "Two clients submit requests with different keys for the same domain. What can each retrieve?"
+  },
+  "design-change-data-capture": {
+    "decision": "A subscriber requests changes older than the retained log. How will it resume without omitting writes?",
+    "consequence": "Take a consistent snapshot with a known log position. Apply subsequent records from that position and deduplicate on replay.",
+    "scenario": "A reader falls three days behind. How does it recover?"
+  },
+  "design-charger-network": {
+    "decision": "A charger reboots halfway through a paid session and its meter resets. How much energy can the invoice support?",
+    "consequence": "Calculate differences within each uninterrupted meter epoch. Reconcile the missing interval from trustworthy records or flag that portion for review.",
+    "scenario": "A charger reboots and its reported cumulative meter drops to zero. How do you determine the bill?"
+  },
+  "design-chat": {
+    "decision": "One group reaches a thousand messages each second. How will readers agree on order as the service adds workers?",
+    "consequence": "A conversation sequencer can assign a position before fan-out. Parallel delivery can scale independently, but the sequencer must sustain that group’s entire accepted write rate.",
+    "scenario": "The largest group sends 1,000 messages per second. Where does ordering limit throughput?"
+  },
+  "design-classroom-seating": {
+    "decision": "A student needs an accessible seat after rooms were published. How will you choose which assignments to change?",
+    "consequence": "Fix valid assignments where possible and solve the affected seats against hard accommodation constraints. Publish a revision and notify the students whose seats moved.",
+    "scenario": "A student's accommodation changes after publication. Which other seats must change?"
+  },
+  "design-cluster-autoscaling": {
+    "decision": "A queued job requests a GPU in a zone whose allocation is exhausted. What change can actually start it?",
+    "consequence": "Check hardware, quota, zone and placement constraints before requesting nodes. Offer another eligible zone or report the unsatisfied constraint.",
+    "scenario": "A workload needs a GPU in a zone with no remaining quota. Which action can help?"
+  },
+  "design-code-search": {
+    "decision": "A branch is force-pushed while a user pages through search results. Which commit do the matches describe?",
+    "consequence": "Bind the query to an indexed commit and label it. Build the new branch index separately so old and new commit matches cannot mix silently.",
+    "scenario": "A team force-pushes a branch. Which matches still belong to that branch?"
+  },
+  "design-cold-chain": {
+    "decision": "A corrected low reading splits a shipment’s documented warm interval. How should the recipient learn that its duration changed?",
+    "consequence": "Recompute the continuous interval from versioned readings and issue a correction tied to the earlier report. Retain both reports and their supporting data.",
+    "scenario": "A delayed correction replaces a high reading with a low reading inside a previously confirmed 12-minute excursion. What changes in a report already sent?"
+  },
+  "design-cold-start-recommendations": {
+    "decision": "A listener skips three tracks but never sees the next seven recommendations. What feedback should ranking record?",
+    "consequence": "Link each skip to a played or displayed track. Treat undisplayed recommendations as unknown and reserve some eligible exposure for new music.",
+    "scenario": "The listener skips the first five tracks without scrolling further. Which tracks did they reject?"
+  },
+  "design-collaborative-text": {
+    "decision": "A device rejoins after the editor compacted its change log. How will it recover its unsent edits?",
+    "consequence": "Restore a current snapshot and retain the identity or mapping required to reconcile pending operations. Surface a conflict when that mapping no longer exists.",
+    "scenario": "A client reconnects with operations based on yesterday's document. What state must remain available?"
+  },
+  "design-community-grants": {
+    "decision": "A resident changes their ballot from two devices. Which choices enter the count?",
+    "consequence": "Serialize accepted replacements for that resident and election. A receipt identifies the accepted ballot version used in the closing snapshot.",
+    "scenario": "Two devices submit different replacements for one resident. Which receipt describes their current ballot?"
+  },
+  "design-container-registry": {
+    "decision": "A large layer upload stops after two gigabytes. Which bytes can the client safely skip?",
+    "consequence": "Return the durable offset for the upload session. Verify the complete blob digest before making the layer available to manifests.",
+    "scenario": "A build loses its connection halfway through a 4 GB layer. How does it resume?"
+  },
+  "design-coupon-campaign": {
+    "decision": "A cart falls below the coupon minimum while its payment authorization is outstanding. What may the customer be charged?",
+    "consequence": "Bind the quote to the cart version and reserve its winning discount. A higher payable price requires approval after recalculation and payment reconciliation.",
+    "scenario": "The cart drops below the coupon's required $40 subtotal during payment. Which amount can settle?"
+  },
+  "design-course-prerequisites": {
+    "decision": "A grade correction arrives after a student enrolls in the next course. Who decides whether enrollment stands?",
+    "consequence": "Pin the rule and evidence used for admission. Evaluate the correction under an explicit review policy and retain the reason for any enrollment change.",
+    "scenario": "A transcript correction removes a passing grade after enrollment. What does the student see?"
+  },
+  "design-data-backfills": {
+    "decision": "A replacement dataset finishes all but seven partitions. What can a reader query at that moment?",
+    "consequence": "Keep readers on the last complete release until the new manifest includes every required partition. Retry only the failed units against pinned inputs.",
+    "scenario": "Seven partitions fail after the other workers finish. What can users read?"
+  },
+  "design-data-erasure": {
+    "decision": "One storage owner cannot confirm deletion before the deadline. What may the service tell the requester?",
+    "consequence": "Track acknowledgments per destination and disclose the pending owner. Prevent downstream recreation by propagating the deletion identity during replay.",
+    "scenario": "A storage owner is unavailable for four days. What status does the user see?"
+  },
+  "design-data-lineage": {
+    "decision": "A dataset appears before its job reports the input versions. What should its lineage diagram say?",
+    "consequence": "Record the output identity immediately and mark the missing input evidence. Reconcile it from trusted execution records when they arrive.",
+    "scenario": "A job publishes output but fails to report its inputs. How do you show that gap?"
+  },
+  "design-database-resharding": {
+    "decision": "A partition copy restarts after writes continued on the old shard. How will the new shard catch up?",
+    "consequence": "Resume from the recorded snapshot boundary and apply changes through a verified cutover position. Move write ownership only after the target reaches that position.",
+    "scenario": "A copy worker restarts after six hours. Where does it resume?"
+  },
+  "design-dataset-versions": {
+    "decision": "A publisher stops after uploading nine of ten shards. Which version should the dataset URL resolve to?",
+    "consequence": "Keep the previous manifest active. Verify all new shards before atomically binding the public version to the new manifest.",
+    "scenario": "A publisher crashes before the final shard arrives. Can a reader open that revision?"
+  },
+  "design-device-configuration": {
+    "decision": "A device returns after a rollback with the faulty configuration cached. What sequence should it apply?",
+    "consequence": "Publish rollback as a newer desired-state generation pointing to known-good settings. The device can accept the higher generation despite the older payload.",
+    "scenario": "A device reconnects after a rollback. It has cached the withdrawn version. What does it apply?"
+  },
+  "design-device-firmware": {
+    "decision": "A rollout reports successful installation, then restart rates climb. Which devices receive the next wave?",
+    "consequence": "Compare health during a post-install observation window. A breached threshold pauses new waves while healthy devices retain their last approved release.",
+    "scenario": "A bad version reports success but reboots every hour. How do you detect the problem and stop expansion?"
+  },
+  "design-digital-gifts": {
+    "decision": "The sender corrects an email address after issuing a gift link. What happens if both recipients click?",
+    "consequence": "Give the unclaimed gift one current invitation generation. Atomically consume that generation during redemption and reject a replaced invitation.",
+    "scenario": "The buyer changes the address after the first email arrives. Which link can still be used?"
+  },
+  "design-distributed-cron": {
+    "decision": "An hour repeats during the autumn clock change. Which execution key distinguishes the two possible scheduled runs?",
+    "consequence": "Define the schedule’s time-zone policy and map each permitted occurrence to a unique key. Use that key to deduplicate scheduler retries.",
+    "scenario": "A local clock hour occurs twice during a time change. How many reports run?"
+  },
+  "design-distributed-id": {
+    "decision": "A tablet’s clock moves backward while it creates records offline. What keeps the next ID unique?",
+    "consequence": "Combine a unique device namespace with a durable monotonic counter or logical clock. Preserve counter state across restarts and handle a reset as a new namespace.",
+    "scenario": "A tablet clock moves backward during a shift. Which ID comes next?"
+  },
+  "design-distributed-tracing": {
+    "decision": "A child span reports failure after the parent appeared healthy. Which evidence remains available for diagnosis?",
+    "consequence": "Buffer candidate traces through a defined decision interval or retain a sampled parent summary. Publish the late arrival policy and mark missing spans explicitly.",
+    "scenario": "An early span looks successful but a late child reports an error. Can you still show the parent?"
+  },
+  "design-dns-resolver": {
+    "decision": "A widely used DNS entry expires on every resolver at once. How can the origin absorb the refresh?",
+    "consequence": "Coalesce concurrent refreshes by key and distribute refresh timing within allowed bounds. Serve stale data only under an explicit policy with a deadline.",
+    "scenario": "A popular record expires across the fleet at once. What keeps refreshes bounded?"
+  },
+  "design-edge-routing": {
+    "decision": "Routers still send yesterday’s load share to a region that just lost capacity. Where should overload be stopped?",
+    "consequence": "Use local admission limits at the affected region while routing weights converge. Reserve headroom elsewhere and bound retries to avoid amplifying the surge.",
+    "scenario": "A region withdraws 40% of its capacity while every router still sees the old report. What absorbs the burst?"
+  },
+  "design-electric-demand": {
+    "decision": "A neighborhood disconnects after promising a reduction. How much reduction can the operator count as delivered?",
+    "consequence": "Track commitments separately from metered use. Compare observed use with the agreed baseline and report uncertainty when telemetry is missing.",
+    "scenario": "Half of one neighborhood disconnects after accepting. How do you avoid treating the old commitment as verified performance?"
+  },
+  "design-electric-metering": {
+    "decision": "The old meter ends at 9,800 units and its replacement starts at 5. Which readings belong in the period total?",
+    "consequence": "Keep meter identity and installation intervals. Add consumption calculated within each meter’s own interval and reconcile any gap separately.",
+    "scenario": "A meter replacement resets the cumulative value to zero. How do you calculate a valid interval?"
+  },
+  "design-elevator-dispatch": {
+    "decision": "A car carrying passengers loses contact. Which requests can another car serve?",
+    "consequence": "Reassign waiting hall calls after the loss threshold. The original car retains responsibility for onboard passengers through its independent safety controller.",
+    "scenario": "A car stops reporting its position during the morning rush. Which assignments can be moved?"
+  },
+  "design-erasure-repair": {
+    "decision": "An old storage rack rejoins after its fragment was rebuilt elsewhere. Which copy counts toward durability?",
+    "consequence": "Use the committed stripe generation and repair manifest to identify live fragments. Verify placement before counting the returning copy or deleting the replacement.",
+    "scenario": "A rack returns after a replacement was written in another rack. Which fragment becomes authoritative?"
+  },
+  "design-event-admission": {
+    "decision": "Two disconnected entrances scan copies of one ticket. What admission guarantee can the venue offer?",
+    "consequence": "Assign each ticket to a single offline gate or require shared confirmation. Independent offline gates accepting every ticket cannot guarantee single admission.",
+    "scenario": "Two screenshots of one ticket arrive at isolated gates. Which gate can admit the guest under your policy?"
+  },
+  "design-experiment-allocation": {
+    "decision": "A visitor sees control while anonymous and then signs in to an account assigned treatment. Which exposure enters the analysis?",
+    "consequence": "Choose an assignment unit and record actual exposures with timestamps. Flag identity conflicts or mixed exposure under the predeclared analysis rule.",
+    "scenario": "A visitor signs in after seeing the control screen anonymously. Which unit is in the analysis?"
+  },
+  "design-fare-capping": {
+    "decision": "Two readers both send transaction number 17. Which journeys should affect the rider’s daily cap?",
+    "consequence": "Scope transaction numbers to reader identity and reset epoch. Deduplicate each tap before recalculating the rider’s cap in service-day order.",
+    "scenario": "Two readers assign the same local sequence number. How do records stay distinct?"
+  },
+  "design-feature-flags": {
+    "decision": "Two devices sign into the same account halfway through a rollout. How will they get the same variant?",
+    "consequence": "Hash the stable account ID with the rollout identity and seed. Keeping both stable preserves assignment while a threshold controls coverage.",
+    "scenario": "A customer signs in on another device. What keeps their assignment stable?"
+  },
+  "design-federated-ranking": {
+    "decision": "A strong result arrives from a slow catalog after page one has been delivered. What should a page-two cursor promise?",
+    "consequence": "Freeze participating sources and a bounded merged order for that search session. A refreshed search can include the late source without disrupting earlier pages.",
+    "scenario": "Talks misses the first deadline but has the strongest match. Can it enter the current session on page two?"
+  },
+  "design-fenced-leases": {
+    "decision": "An old controller still has a command in flight when its successor acquires a lease. When can the successor act?",
+    "consequence": "The controlled resource must install the new generation and reject older commands. Lease ownership in the coordinator alone leaves an execution race.",
+    "scenario": "The new owner obtains generation 42 while an old command for generation 41 is in flight. When may the new owner begin?"
+  },
+  "design-ferry-standby": {
+    "decision": "A car clears the ticket scanner but never boards. When does a standby car get that space?",
+    "consequence": "Track the scan separately from physical loading. Reassign the space after a departure official confirms its release and checks vehicle capacity.",
+    "scenario": "A scanned car breaks down before it reaches the vessel. When can its space go back to the queue?"
+  },
+  "design-field-surveys": {
+    "decision": "A form changes from one choice to several. How would you compare this month’s answers to last month’s?",
+    "consequence": "Retain the form version per response. Aggregate only categories with an explicit compatible mapping, and report the change of measurement.",
+    "scenario": "A single-choice question becomes multi-choice. Can older answers still be aggregated?"
+  },
+  "design-file-sync": {
+    "decision": "A laptop edits an offline copy while another device moves the file. Where will the edit appear?",
+    "consequence": "A stable file ID survives a path change. Comparing the base content revision can distinguish a move from a conflicting content edit.",
+    "scenario": "A rename and an edit reach the service in reverse order. How do you find the right file?"
+  },
+  "design-following-feed": {
+    "decision": "A reader unfollows a publisher between page requests. How does that decision interact with the saved feed cursor?",
+    "consequence": "Pin membership for snapshot pagination, or recheck current membership on each page. State when the unfollow takes effect and use a stable post cursor under either policy.",
+    "scenario": "A reader unfollows an account between two page requests. What appears on the second page?"
+  },
+  "design-game-rejoin": {
+    "decision": "A laptop takes control of a player while their phone still has buffered moves. Which inputs count toward the score?",
+    "consequence": "Advance the player’s control generation at the match authority. Reject old-generation commands and recover the new client from committed game state.",
+    "scenario": "A previously connected device sends an old move after the replacement takes control. Which input can the match accept?"
+  },
+  "design-geospatial-alerts": {
+    "decision": "An alert region straddles longitude 180°. How will the lookup handle a point just across the date line?",
+    "consequence": "Split or normalize wrapping bounds before the coarse index lookup. Apply the polygon test to resulting candidates in a consistent coordinate convention.",
+    "scenario": "A polygon crosses the international date line. How do you keep locations near the boundary?"
+  },
+  "design-grocery-substitutions": {
+    "decision": "A shopper accepts a replacement at one price and the shelf price rises. Which price may checkout charge?",
+    "consequence": "Bind approval to the item, quantity and agreed price or ceiling. A price above that ceiling requires renewed consent or the fallback choice.",
+    "scenario": "A product price changes after approval but before checkout. What must be approved again?"
+  },
+  "design-group-purchases": {
+    "decision": "A cancellation arrives as the deal closes at its minimum group size. Which buyers qualify?",
+    "consequence": "Order membership changes and closure at one authoritative decision point. Freeze the qualifying membership revision before charging buyers.",
+    "scenario": "A cancellation and the closing operation reach different servers at noon. Which count is final?"
+  },
+  "design-home-exchanges": {
+    "decision": "One host accepts a week in July before the other host shortens the stay. Which agreement is binding?",
+    "consequence": "Bind each acceptance to the exact exchange revision. The changed dates require both parties to accept the new terms before confirmation.",
+    "scenario": "Ada accepts before Ben changes the dates. Which earlier acceptances still count?"
+  },
+  "design-incident-paging": {
+    "decision": "Escalation starts before an on-call handover and retries after it. Which responder should get the message?",
+    "consequence": "Resolve and record the applicable schedule revision under the escalation policy. A retry of the same notification targets its recorded recipient.",
+    "scenario": "A responder swaps shifts after the incident opens. Which schedule does escalation use?"
+  },
+  "design-instrument-time": {
+    "decision": "A noninterruptible observation overruns as a priority experiment arrives. What start time can the scheduler promise?",
+    "consequence": "Keep the instrument occupied until an authoritative stop. Revise the queue using remaining setup time and make the priority start conditional on release.",
+    "scenario": "A high-priority request arrives while a noninterruptible experiment is running. What can the service promise?"
+  },
+  "design-inventory-transfer": {
+    "decision": "Two warehouses request the final ten units from the same source. Where is stock reserved?",
+    "consequence": "A conditional debit at the source commits only available units. In-transit units stay separate until the destination confirms the transfer.",
+    "scenario": "Two teams reserve the last ten units for different transfers. Which reservations succeed?"
+  },
+  "design-ip-address-pools": {
+    "decision": "An allocator lists 256 free addresses scattered across small gaps. Which request can it fulfill?",
+    "consequence": "A single prefix needs a contiguous, aligned address range. Track free ranges and merge compatible neighbors before promising a block.",
+    "scenario": "The allocator has 256 free addresses in separate gaps. Can it grant a single 256-address block?"
+  },
+  "design-irrigation": {
+    "decision": "A farm reports it used less water while an offline valve may still be open. When is that capacity available downstream?",
+    "consequence": "Distinguish unused daily volume from current flow capacity. Release shared canal capacity after confirmed closure or an enforceable end to the allocation.",
+    "scenario": "A farm uses less water than reserved. When can the district offer unused capacity to another farm?"
+  },
+  "design-job-queue": {
+    "decision": "A paused worker finishes after another worker took its job. How will the destination decide whose write to accept?",
+    "consequence": "Attach the job’s current lease generation to each write. The destination validates that generation before committing its side effect.",
+    "scenario": "A worker pauses beyond its lease, then resumes. Which writes can that worker still perform?"
+  },
+  "design-key-rotation": {
+    "decision": "A consumer returns with a retired key after missing the overlap period. How should it regain access?",
+    "consequence": "Use an independent enrollment or recovery credential to fetch current trust material. Reenabling the retired key would extend its authority for every former holder.",
+    "scenario": "One service is offline throughout the overlap. How does it reconnect?"
+  },
+  "design-library-loans": {
+    "decision": "An offline reader reports a return while their old device can still open the book. When can the copy be lent again?",
+    "consequence": "Wait for a verifiable surrender of the usable license or its enforceable expiry. Reassigning earlier can create two active loans for one copy.",
+    "scenario": "An offline reader claims an early return from another device. When can the next reader borrow that copy?"
+  },
+  "design-link-aliases": {
+    "decision": "A scan reaches an edge cache 45 seconds after a publisher disables a link. How will you enforce a one-minute cutoff?",
+    "consequence": "Cache entries with at most one minute of remaining validity bound stale redirects. A disconnected cache must stop redirecting when that deadline passes.",
+    "scenario": "The team must disable a malicious link within one minute. What happens to cached redirects?"
+  },
+  "design-live-captions": {
+    "decision": "A viewer returns after missing a correction to a caption. What should replace their stale line?",
+    "consequence": "Send the latest segment snapshot and its revision. Apply newer sequenced changes from that point and discard older revisions.",
+    "scenario": "A viewer reconnects after missing a correction. What state restores the screen?"
+  },
+  "design-localization-releases": {
+    "decision": "A translation places a plural count where the new app expects a timestamp. How can release catch the mismatch?",
+    "consequence": "Validate placeholder names and types against a versioned message schema. Serve the last compatible bundle to clients using an older schema.",
+    "scenario": "An app sends a count but a translation expects a date in that position. What prevents a broken screen?"
+  },
+  "design-log-search": {
+    "decision": "A service emits a unique ID under a new field name for every request. Which data belongs in the search index?",
+    "consequence": "Cap indexed field cardinality per tenant and preserve bounded raw records separately. High-cardinality queries can use a slower explicitly scoped search.",
+    "scenario": "A team logs a unique value in every field. What prevents runaway index growth?"
+  },
+  "design-loyalty-redemption": {
+    "decision": "A shopper redeems points on a phone and at a till at the same moment. Which balance is authoritative?",
+    "consequence": "Commit each redemption against the current ledger balance with a unique operation ID. A losing request can show the updated balance without spending twice.",
+    "scenario": "Two terminals both try to spend the full balance. Which receipt can each show?"
+  },
+  "design-marketplace-disputes": {
+    "decision": "A seller edits evidence while a reviewer writes a decision. Which document should the appeal panel receive?",
+    "consequence": "Attach the reviewed immutable file version to the decision. A later upload becomes separate evidence and leaves the original review reproducible.",
+    "scenario": "A reviewer opens a file that its uploader later replaces. Which version belongs to the decision?"
+  },
+  "design-matchmaking": {
+    "decision": "All players accept just after the last available match server is claimed. What happens to their queue positions?",
+    "consequence": "Reserve a server before confirming the match, or let a failed reservation dissolve the offer while preserving waiting priority for players who accepted.",
+    "scenario": "A region runs out of servers after all players accept. Which promises can the service still keep?"
+  },
+  "design-media-claims": {
+    "decision": "A rights holder grants permission retroactively after a partner received a restriction report. Which record changes?",
+    "consequence": "Reevaluate decisions for the covered territory and effective interval. Publish an identified correction while preserving the earlier report for reconciliation.",
+    "scenario": "A label grants access retroactively after reports have gone to partners. Which results change?"
+  },
+  "design-metrics": {
+    "decision": "A sensor sends yesterday’s samples after a dashboard already displayed yesterday’s mean. Which value should change?",
+    "consequence": "Place the readings in their event-time window. Recompute its sum and count and mark the resulting revision for clients that cached it.",
+    "scenario": "Which results change when delayed samples arrive after a dashboard query?"
+  },
+  "design-model-promotion": {
+    "decision": "A replica loads the new model but fails to load its feature definitions. When can it accept traffic?",
+    "consequence": "Publish weights, features and transforms as one versioned release. Mark a replica ready only after it loads and validates the entire release.",
+    "scenario": "One replica loads the new weights but cannot load the feature definition. Can it serve?"
+  },
+  "design-moderation-appeals": {
+    "decision": "An appeal reverses one removal while another restriction remains active. What should readers see?",
+    "consequence": "Resolve the challenged action by ID and recompute visibility from all active restrictions. Reversing one decision need not restore public access.",
+    "scenario": "A reviewer approves reinstatement after a second independent removal. Which revision, if any, becomes visible?"
+  },
+  "design-multi-tenant-egress": {
+    "decision": "Many tenants open connections through one gateway to the same partner port. Which resource can run out first?",
+    "consequence": "Estimate concurrent translations per external address and destination tuple. Add address capacity or reuse connections before available source ports are exhausted.",
+    "scenario": "A single partner receives most connections. How do source port limits affect capacity?"
+  },
+  "design-multicast-distribution": {
+    "decision": "Thousands of receivers miss the same packets. How can repair proceed while live data continues?",
+    "consequence": "Aggregate missing ranges and multicast shared repairs within a repair budget. Reserve capacity for current traffic so retransmissions cannot consume the entire link.",
+    "scenario": "An outage causes 4,000 clients to request the same missing range at once. How does recovery avoid overwhelming live delivery?"
+  },
+  "design-network-bandwidth": {
+    "decision": "A tenant sends tiny packets that exhaust CPU while using little bandwidth. Which limits would protect other tenants?",
+    "consequence": "Track per-tenant packet processing as well as bytes. Separate packet or CPU limits prevent equal byte shares from creating unequal processing load.",
+    "scenario": "A tenant sends millions of tiny packets. Should fairness count packets, bytes or CPU time?"
+  },
+  "design-network-policy-rollout": {
+    "decision": "An operator edits a switch between a successful dry run and deployment. What must the rollout check?",
+    "consequence": "Compare the live configuration version with the validated base before applying the change. Recompute and validate the proposed change when the base differs.",
+    "scenario": "A device changes after validation and before deployment. Which checks must run again?"
+  },
+  "design-notification-delivery": {
+    "decision": "A mail provider accepts a notification, but the delivery worker loses the response. What does a retry send?",
+    "consequence": "A stable delivery ID lets a provider with deduplication return the earlier acceptance. Without that feature, record the uncertain delivery and state the duplicate risk.",
+    "scenario": "A worker stops after the provider accepts a message but before the worker records success. What happens next?"
+  },
+  "design-object-vault": {
+    "decision": "An upload sends all its chunks, then the client loses the completion response. What can a reader open?",
+    "consequence": "Publish one manifest after verifying all chunks. An upload ID lets the client recover the committed object version after a lost reply.",
+    "scenario": "A client finishes sending the bytes but times out before confirmation. What happens when it retries?"
+  },
+  "design-offline-maps": {
+    "decision": "A phone runs out of power halfway through a map update. Which roads can the navigation engine use on restart?",
+    "consequence": "Stage new tiles with their matching routing index. Switch the active manifest only after validating the complete region and retain its previous version through recovery.",
+    "scenario": "The battery dies after half the new tiles arrive. Which map opens?"
+  },
+  "design-online-features": {
+    "decision": "A recovery job replays yesterday’s purchases into a rolling total. How can the total remain stable?",
+    "consequence": "Deduplicate by durable event identity or restore state and offsets together. Apply the original event-time window when rebuilding each feature.",
+    "scenario": "A stream restore replays an hour of transactions. How do totals avoid growth?"
+  },
+  "design-package-registry": {
+    "decision": "Two archives race to publish the same version. What bytes will later package installations receive?",
+    "consequence": "Verify each archive and claim the version in a conditional write. Every install resolves the winning digest until an explicit policy changes availability.",
+    "scenario": "Two publishers submit different files for the same version. Which one becomes visible?"
+  },
+  "design-packet-capture": {
+    "decision": "A workload migrates halfway through a capture window. How should an investigator interpret missing packets?",
+    "consequence": "Record host identity and coverage intervals around the handoff. Report uncovered intervals and distinguish overlapping observations before drawing conclusions.",
+    "scenario": "A workload moves to another host halfway through capture. What gap or duplicate can the operator see?"
+  },
+  "design-podcast-editions": {
+    "decision": "A producer cuts an intro after a listener saves progress at minute ten. Where should playback resume?",
+    "consequence": "Store progress with the media edition. Map positions through known edit boundaries or ask the listener to choose when the editions cannot be aligned.",
+    "scenario": "A phone reports old-edition progress after a tablet plays the corrected episode. Which position wins?"
+  },
+  "design-power-capping": {
+    "decision": "Available power suddenly falls below the total allocation. Which component must react before the next allocation update?",
+    "consequence": "Local controllers enforce safe limits immediately using a shedding priority. The slower central allocator can redistribute the reduced capacity afterward.",
+    "scenario": "A feed fails and available capacity falls by one third. Which load must shed first?"
+  },
+  "design-privacy-budgets": {
+    "decision": "An analyst loses the reply after the system releases a noisy statistic. How should a retry affect privacy cost?",
+    "consequence": "Persist the release identity, privacy charge and retrievable result together. A retry can return that exact release without drawing fresh noise or spending twice.",
+    "scenario": "A worker calculates a result and crashes before delivery. Can its reservation expire?"
+  },
+  "design-proxy-auctions": {
+    "decision": "Two maximum bids have the same value. Which bidder wins when their requests reach different servers?",
+    "consequence": "Apply the published tie rule at the authoritative bid sequencer. Replaying accepted bid records then reproduces the winner without relying on client clocks.",
+    "scenario": "Two buyers each bid $50 just before close. What proves who won?"
+  },
+  "design-quota-allocation": {
+    "decision": "An upload exceeds its byte reservation midstream. Where can the service enforce the tenant’s cap?",
+    "consequence": "Meter accepted bytes before durable storage. Reserve additional capacity atomically or stop at the original limit and release unused headroom.",
+    "scenario": "A client promises 50 MB and sends 60 MB. Where should the extra bytes stop?"
+  },
+  "design-recall-notices": {
+    "decision": "A recall expands to include an earlier lot after some customers were already notified. Who receives another message?",
+    "consequence": "Compare affected purchases with the prior notice revision. Record recipients and delivery attempts per revision to reach newly affected customers and relay material changes.",
+    "scenario": "A notice expands to an earlier lot after initial email delivery. Who needs a new notice?"
+  },
+  "design-regional-failover": {
+    "decision": "The old primary returns with writes missing from the replacement. When can it accept traffic again?",
+    "consequence": "Keep the returning writer fenced until ownership and log positions agree. Reconcile divergent acknowledged records before serving reads that promise the new primary’s state.",
+    "scenario": "The old region comes back while the replacement is active. What can it serve?"
+  },
+  "design-release-signing": {
+    "decision": "A binary changes after one of two reviewers approves it. Which earlier approval still applies?",
+    "consequence": "Sign approvals over a concrete artifact digest and policy revision. A changed digest starts a new approval set before the signing service can release it.",
+    "scenario": "A build is replaced after one approval. Which approvals apply?"
+  },
+  "design-request-admission": {
+    "decision": "One zone loses the shared counter while requests keep arriving. Which requests can its gateways admit?",
+    "consequence": "A preallocated regional token budget lets isolated gateways admit only their unused share. Without a valid allocation, a strict global limit requires them to deny or defer requests.",
+    "scenario": "Servers in one availability zone lose access to the shared count. How many requests can they accept?"
+  },
+  "design-research-notebooks": {
+    "decision": "A scientist reruns a published notebook after a package disappears. Which stored artifacts make reproduction possible?",
+    "consequence": "Keep the exact dependency artifacts or a retained environment image alongside code, data and parameters. A package name alone cannot restore missing bytes.",
+    "scenario": "A dependency's registry removes the original package. Which runs still work?"
+  },
+  "design-restaurant-waitlist": {
+    "decision": "Two hosts offer the last four-seat table. How does a guest know the offer is still valid?",
+    "consequence": "Give one party a time-bounded claim on the table through a conditional update. Refresh the losing host’s view before offering a different table.",
+    "scenario": "Two hosts offer the same table from different tablets. What does the losing host see?"
+  },
+  "design-resumable-ingest": {
+    "decision": "An upload repeats part seven with different bytes. Which version may finalization use?",
+    "consequence": "Bind the part number to its checksum in the upload session. Reject a conflicting retry or require an explicit versioned replacement before finalization.",
+    "scenario": "The same segment number arrives with different bytes. What response should it receive?"
+  },
+  "design-retail-returns": {
+    "decision": "A clerk and a mail portal both approve a return of the same unit. What makes one label valid?",
+    "consequence": "Claim the remaining eligible quantity atomically on the original order line. An authorization ID ties retries and the eventual refund to the same return.",
+    "scenario": "Store staff and the mail portal request a return for the last eligible shirt. Which authorization succeeds?"
+  },
+  "design-ride-dispatch": {
+    "decision": "A driver accepts an offer after crossing a dispatch boundary. Which dispatcher may assign the ride?",
+    "consequence": "Resolve the offer by its original ID and conditionally claim the driver once. Location updates can change routing without creating another assignment.",
+    "scenario": "A driver crosses a city partition while an offer is pending. How does the service route the acceptance?"
+  },
+  "design-rolling-node-upgrades": {
+    "decision": "A reboot times out and the host later announces that it is alive. When can the next host go offline?",
+    "consequence": "Wait for the correct software revision, healthy replicas and restored redundancy. A responding agent alone does not restore the availability budget.",
+    "scenario": "A host times out during reboot but later rejoins. When can its replicas count as healthy?"
+  },
+  "design-schema-registry": {
+    "decision": "Two teams based incompatible edits on the same schema version. How can publication avoid losing a change?",
+    "consequence": "Compare the expected base version at publish time. Validate the losing edit against the winning schema before accepting it as a later revision.",
+    "scenario": "Two teams submit different changes against version 7. Which versions can publish?"
+  },
+  "design-search-index": {
+    "decision": "An index worker receives an old edit immediately after a document deletion. What prevents a stale search result?",
+    "consequence": "Store the deletion revision and reject older writes. Retain the deletion marker through the allowed replay window.",
+    "scenario": "An old update arrives after a deletion. How do you prevent the document from reappearing?"
+  },
+  "design-season-leaderboard": {
+    "decision": "A correction moves a runner’s scoring event later without changing their points. When could another runner pass them?",
+    "consequence": "Recompute the earliest event time at which the corrected history reached the total. A tied runner can gain rank even when neither score changes.",
+    "scenario": "A correction changes an old race but leaves the runner's final total unchanged. Could their rank still change?"
+  },
+  "design-sensor-calibration": {
+    "decision": "Two certificates cover the same instrument and sample time. Which corrected value should a dashboard use?",
+    "consequence": "Apply a documented priority or treat the overlap as unresolved. Keep the raw reading and calibration revision so corrections can be reproduced.",
+    "scenario": "Two calibrations overlap for the same serial number. Which one is valid?"
+  },
+  "design-service-discovery": {
+    "decision": "A watcher resumes from a revision the directory has already discarded. How can it avoid missing a service removal?",
+    "consequence": "Replace local state with a complete snapshot at a known revision. Subscribe to changes after that revision before publishing the rebuilt directory.",
+    "scenario": "A reconnecting watcher missed events after the directory compacted its log. What should it fetch?"
+  },
+  "design-shuffle-service": {
+    "decision": "A completed mapper loses its output after some reducers have read it. How much of the job must repeat?",
+    "consequence": "Track partition dependencies and map attempt IDs. Regenerate the missing partition and invalidate dependent work when its consumed generation cannot be reused.",
+    "scenario": "A map output disappears after some reducers consumed it. Which tasks must run again?"
+  },
+  "design-split-payments": {
+    "decision": "Three sellers share a payout with a leftover cent. Who gets that cent if settlement retries tomorrow?",
+    "consequence": "Allocate integer minor units with a stable remainder rule and seller ordering. Save the allocation so a replay reproduces every ledger entry.",
+    "scenario": "Three sellers split an amount that cannot divide evenly. What rule makes the result repeatable?"
+  },
+  "design-sports-stat-corrections": {
+    "decision": "A scoring correction arrives before the original play on a fan’s phone. How can the display recover?",
+    "consequence": "Apply monotonic revisions per play and fetch a snapshot on a missing dependency. Receiving the older play later must not undo its correction.",
+    "scenario": "A client receives the correction before the original goal. What should it display?"
+  },
+  "design-spot-checkpoints": {
+    "decision": "An instance stops halfway through writing its next checkpoint. Where does a replacement resume?",
+    "consequence": "Publish a completion manifest only after all checkpoint parts are durable and verified. Restart from the most recent complete compatible checkpoint.",
+    "scenario": "The warning comes just after a checkpoint starts. Which checkpoint can a replacement trust?"
+  },
+  "design-sql-proxy": {
+    "decision": "A client loses its connection after sending COMMIT. When is it safe to repeat the purchase?",
+    "consequence": "A durable request ID written in the transaction lets the client look up its outcome. A disconnected session alone cannot establish that the transaction rolled back.",
+    "scenario": "The primary fails during COMMIT. What can the client learn about the transaction?"
+  },
+  "design-storage-tiering": {
+    "decision": "An archived object finishes restoring after its name was overwritten. Which bytes did the reader request?",
+    "consequence": "Bind the restore ticket to an immutable object version. Publish restored bytes for that version and leave the newer name binding intact.",
+    "scenario": "A newer object replaces the archived one before retrieval finishes. Which bytes may a request return?"
+  },
+  "design-stream-joins": {
+    "decision": "A shipment reaches the pipeline after midnight for an order placed yesterday. Which report receives the correction?",
+    "consequence": "Choose the reporting date from the business event agreed in the contract. Retain join state long enough to revise that date after late arrivals.",
+    "scenario": "A shipment arrives 15 hours after its order. Which daily count changes?"
+  },
+  "design-tcp-load-balancer": {
+    "decision": "A routing process restarts during a long download. How does the next packet reach the same backend?",
+    "consequence": "Replicated flow state or a stable selection rule can preserve backend affinity. A connection with lost translation or endpoint state may require reconnecting.",
+    "scenario": "A load balancer restarts and loses its flow table. Which connections can recover?"
+  },
+  "design-telescope-time": {
+    "decision": "An urgent observation overlaps another target’s last visibility window. What can a revised schedule recover?",
+    "consequence": "Model visibility and slew time explicitly. Record the displaced time and distinguish a recoverable booking from a target lost for the night.",
+    "scenario": "An urgent observation displaces a scheduled target whose window is closing. Who loses time?"
+  },
+  "design-test-scheduling": {
+    "decision": "A release fills every executor with long tests just before a small change arrives. How will the small check get a turn?",
+    "consequence": "Reserve some capacity for short or interactive work, or use a scheduler with bounded preemption. Queue priority alone cannot interrupt an occupied machine.",
+    "scenario": "One release fills the queue with two-hour jobs. How does a new check start?"
+  },
+  "design-ticket-reservations": {
+    "decision": "An expired seat hold and a successful payment name the same seat. Which record determines whether to issue a ticket?",
+    "consequence": "Issue the ticket only if the payment still owns the active hold at commit. Reconcile a late charge against its original payment ID.",
+    "scenario": "A slow payment completes after another buyer holds the seat. What happens to the money and both orders?"
+  },
+  "design-time-sync": {
+    "decision": "Outbound packets take five milliseconds and replies take fifty. How much confidence should a client place in the clock estimate?",
+    "consequence": "A midpoint estimate assumes symmetric delay. Record uncertainty, reject unsuitable samples, and avoid promising tighter time order than observations support.",
+    "scenario": "The forward and return paths have different delays. How does that affect the estimate?"
+  },
+  "design-time-travel-ledger": {
+    "decision": "Two entries share an effective time but one arrived after a report closed. Which balance should each query return?",
+    "consequence": "Record both effective time and recording time. A stable sequence breaks ties while the query’s knowledge cutoff determines which entries were visible.",
+    "scenario": "Two transfers arrive with the same effective timestamp. How are results ordered?"
+  },
+  "design-tournament-brackets": {
+    "decision": "An official retries a winning result after the next match already exists. How will the bracket stay consistent?",
+    "consequence": "Identify promotion by its source match and result revision. An identical replay reuses the destination slot. Corrections require an explicit bracket revision.",
+    "scenario": "A referee submits the same result twice. How do you avoid creating another next-round match?"
+  },
+  "design-traffic-replay": {
+    "decision": "A replay creates a different order ID from production. What should the replayed checkout request reference?",
+    "consequence": "Capture the staging response and map its order ID to the original trace identity. Rewrite dependent requests inside the isolated replay environment.",
+    "scenario": "A response creates a new order ID used by the next request. How does replay find the staging ID?"
+  },
+  "design-transit-arrivals": {
+    "decision": "A bus sends a ten-minute-old fix after its current location reached the next stop. How should the rider display change?",
+    "consequence": "Keep the latest accepted position for the current trip using observation time and sequence. A historical correction need not move the live marker backward.",
+    "scenario": "A delayed position arrives after the bus passed a stop. How do you avoid moving it backwards?"
+  },
+  "design-transit-peering": {
+    "decision": "A customer advertises a default route it never owned. Which policy stops that route reaching a peer?",
+    "consequence": "Filter accepted prefixes and customer origin at ingress. Apply separate export rules so a newly learned route cannot accidentally turn the network into transit.",
+    "scenario": "One customer adds a default route to its export list. How do you prevent accidental transit?"
+  },
+  "design-two-sided-discovery": {
+    "decision": "A buyer picks an illustrator from a cached result just after they pause invitations. Which step must check availability?",
+    "consequence": "Recheck pause state and invitation capacity when admitting the invitation. A cached ranking may remain visible while its delivery action becomes unavailable.",
+    "scenario": "A seller pauses after appearing on a cached results page. What happens when a buyer invites them?"
+  },
+  "design-vehicle-map-matching": {
+    "decision": "A van disappears inside a tunnel and returns on a parallel road. What route can the map actually claim?",
+    "consequence": "Represent alternative paths or an uncertain gap using observed fixes and travel constraints. Preserve confidence separately from the displayed best estimate.",
+    "scenario": "A van enters a tunnel and exits on a different road. How is the gap represented?"
+  },
+  "design-video-transcoding": {
+    "decision": "A segment finishes rendering before its worker crashes. How will the replacement decide whether to render it again?",
+    "consequence": "Identify the segment by source revision, encoding settings and range. Publish a verified completed artifact under that identity before marking the task done.",
+    "scenario": "A worker finishes a segment and loses its reply. What can another worker safely reuse?"
+  },
+  "design-volume-attach": {
+    "decision": "The controller crashes after revoking the old writer but before saving the new attachment. What should its successor check?",
+    "consequence": "Read the storage authority’s current fence generation. Resume the recorded operation at that generation before allowing a new host to write.",
+    "scenario": "The storage service fences the old host, but the controller crashes before updating the attachment record. What should retry do?"
+  },
+  "design-volume-snapshots": {
+    "decision": "A host loses power after a snapshot acknowledgment. What metadata must survive on restart?",
+    "consequence": "Commit the snapshot root and all referenced data before acknowledgment. Defer reclaiming old blocks until no retained root can reach them.",
+    "scenario": "A power loss follows acknowledgment of a snapshot but precedes cleanup of old metadata. What must restart recover?"
+  },
+  "design-watch-parties": {
+    "decision": "One host presses play while another seeks ahead. How will every viewer choose a playback position?",
+    "consequence": "Serialize commands against the room timeline revision. Share an accepted position and server-time anchor so delayed clients can derive current playback.",
+    "scenario": "Two authorized hosts issue play and seek within one round trip. Which timeline do clients follow?"
+  },
+  "design-webhook-delivery": {
+    "decision": "A shop endpoint takes a minute to acknowledge every shipment. How will the next shop receive its event promptly?",
+    "consequence": "A per-shop delivery queue with a concurrency limit prevents slow retries from consuming every available worker.",
+    "scenario": "One receiver times out for every event. How do other shops keep receiving shipments?"
+  },
+  "design-word-games": {
+    "decision": "The official word list changes after some players submit. Which leaderboard comparisons remain fair?",
+    "consequence": "Pin each attempt to the puzzle and scoring revision. Recompute compatible attempts from retained evidence or publish separate standings when scores cannot be compared.",
+    "scenario": "A correction changes the valid answer after some players already finished. Which results can still be compared?"
+  }
+}
