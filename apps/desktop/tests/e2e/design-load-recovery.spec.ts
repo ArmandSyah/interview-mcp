@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function openDesign(page: Page) {

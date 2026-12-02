@@ -205,6 +205,7 @@ try {
     await demoClick(page.getByRole('button', { name: 'System design', exact: true }));
     await delay(1200);
     await demoClick(page.getByRole('button', { name: /Design a URL Shortener/ }).first());
+    await demoClick(page.getByRole('button', { name: 'Full workspace', exact: true }));
     await expect(page.locator('.excalidraw')).toBeVisible();
     await delay(1800);
     await caption('2. Add components to the canvas');

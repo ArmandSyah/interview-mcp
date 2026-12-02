@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import type { DesignScene } from '../../src/shared/design';
 
 test('native design: local image paste, checkpoint restore, all export formats and a read-only checkpoint coach', async () => {
