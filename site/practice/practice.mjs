@@ -463,3 +463,12 @@ try {
     '<div class="library"><h1>Questions could not load</h1><button class="btn" id="retry">Try again</button></div>';
   main.querySelector("#retry").onclick = () => location.reload();
 }
+
+const onlineBase = new URL('./', import.meta.url);
+void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
+  onlineBase, () => active && draft ? { kind:'coding', questionId:active.id, title:active.title, language,
+    code:draft.code,
+    localResult: !draft.stale && draft.run?.revision===draft.revision && draft.report?.length ? {
+      caseIndex:0,actual:(draft.report[0].error || draft.report[0].actualText || print(draft.report[0].actual)).slice(0,2048),
+      outcome:draft.report[0].error?'execution_error':draft.report[0].passed?'passed':'wrong_answer'
+    } : undefined } : null)).catch(() => {});

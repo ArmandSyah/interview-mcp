@@ -5,6 +5,7 @@ export function createHostedSession(config) {
   const { supabaseUrl, publishableKey } = validateConfig({
     paymentMode: "sandbox",
     hostedCoach: "enabled",
+    hostedInterview: config.interviewEnabled ? "enabled" : "disabled",
     supabaseUrl: config.project,
     publishableKey: config.publicKey,
   });
@@ -49,18 +50,29 @@ export function createHostedSession(config) {
       return Response.json({ state: "missing" });
     if (result.status === 502 && action === "coach-turn")
       return Response.json({ state: "failed" });
+    if (!result.ok && ["interview-session", "code-runs"].includes(action)) {
+      const body = await result.json().catch(() => ({}));
+      const err = new Error("Online service ("+result.status+"): "+String(body.error || "Request failed.").slice(0,180));
+      err.status=result.status; throw err;
+    }
     if (!result.ok)
       throw new Error("Hosted coaching is unavailable. Try again later.");
     return result;
   }
   return {
+    interviewEnabled: config.interviewEnabled === true,
+    async identity() { return (await client.auth.getSession()).data.session?.user.id ?? null; },
+    async request(endpoint,userId,payload,signal) {
+      if (!config.interviewEnabled || !["interview-session","code-runs"].includes(endpoint)) throw new Error("Online interviews are disabled.");
+      return (await post(endpoint,userId,payload,signal,610000)).json();
+    },
     observeIdentity(listener) {
       let previous;
       const { data } = client.auth.onAuthStateChange((_event, session) => {
         const current = session?.user?.id ?? null;
         if (current === previous) return;
         previous = current;
-        listener(current);
+        queueMicrotask(() => listener(current));
       });
       return () => data.subscription.unsubscribe();
     },

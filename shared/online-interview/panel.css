@@ -1,0 +1,72 @@
+#online-interview[hidden] {
+  display: none;
+}
+dialog.online-interview {
+  color: var(--text, CanvasText);
+  background: var(--panel, Canvas);
+  border: 1px solid var(--border, GrayText);
+  border-radius: 8px;
+  width: min(42rem, 92vw);
+  max-height: 86vh;
+  padding: 1.3rem;
+  overflow: auto;
+  text-align: left;
+}
+dialog.online-interview::backdrop {
+  background: rgb(0 0 0/0.65);
+}
+.online-interview header,
+.online-session {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+}
+.online-interview form,
+.online-interview section,
+.online-interview article,
+.online-interview details {
+  margin: 0.8rem 0;
+}
+.online-interview button {
+  margin: 0.2rem 0.4rem 0.2rem 0;
+}
+.online-interview h2,
+.online-interview h3 {
+  margin: 0.6rem 0;
+}
+.online-interview label {
+  display: block;
+  margin: 0.6rem 0;
+}
+.online-interview label:not(.online-check) > input,
+.online-interview textarea,
+.online-interview select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45rem;
+}
+.online-interview label.online-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.online-interview input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+.online-interview pre,
+.online-event p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.online-event {
+  border-left: 2px solid var(--border, GrayText);
+  padding-left: 0.8rem;
+}
+.online-interview [role="status"]:not(:empty) {
+  padding: 0.65rem;
+  border: 1px solid var(--border, GrayText);
+  border-radius: 4px;
+}

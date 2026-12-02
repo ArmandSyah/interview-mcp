@@ -707,3 +707,9 @@ try {
   main.innerHTML =
     '<p class="loading">Could not load the system design questions. Reload the page to try again.</p>';
 }
+
+const onlineBase = new URL('../', import.meta.url);
+void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
+  onlineBase, () => brief && draft && location.hash === '#'+brief.id ? { kind:'design', questionId:brief.id, questionRevision:brief.revision, title:brief.title,
+    answerStage:guidedStages(brief)[guideState().index]?.key,answer:document.querySelector('#stage-answer')?.value, diagram:{nodes:draft.nodes.map(n=>n.name),
+    connections:draft.edges.map(e=>[draft.nodes.find(n=>n.id===e.from)?.name,e.label,draft.nodes.find(n=>n.id===e.to)?.name].filter(Boolean).join(' → '))} } : null)).catch(() => {});

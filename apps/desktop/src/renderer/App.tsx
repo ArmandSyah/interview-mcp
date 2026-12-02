@@ -33,6 +33,7 @@ import {
   X,
 } from 'lucide-react';
 import { Markdown } from './Markdown';
+import { OnlineInterview } from './OnlineInterview';
 import { SettingsDialog } from './Settings';
 import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
@@ -567,6 +568,20 @@ function Workbench() {
           >
             System design
           </button>
+          <OnlineInterview
+            offline={offline}
+            context={() =>
+              active
+                ? {
+                    kind: 'coding',
+                    questionId: active.problem.id,
+                    title: active.problem.title,
+                    language: active.language || 'python',
+                    code: drafts.current.get(sessionKey(active)) ?? active.code,
+                  }
+                : null
+            }
+          />
           {connectionControl}
         </div>
         <button

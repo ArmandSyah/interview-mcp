@@ -1,8 +1,24 @@
 import { build } from 'esbuild';
+import { readFile } from 'node:fs/promises';
+import { validateConfig } from '../../../site/src/config.js';
+
+const config = validateConfig(
+  JSON.parse(await readFile(new URL('../../../site/public/config.json', import.meta.url), 'utf8')),
+);
+const packagedAccount =
+  config.hostedInterview === 'enabled'
+    ? { project: config.supabaseUrl, publicKey: config.publishableKey }
+    : {};
+if (packagedAccount.project && new URL(packagedAccount.project).protocol !== 'https:') {
+  throw new Error(
+    'Packaged interviews require a hosted HTTPS project. Use launch variables for local development.',
+  );
+}
 
 await build({
   entryPoints: ['src/main/index.ts', 'src/main/preload.ts'],
   bundle: true,
+  define: { __PACKAGED_INTERVIEW_ACCOUNT__: JSON.stringify(packagedAccount) },
   platform: 'node',
   target: 'node24',
   format: 'cjs',
