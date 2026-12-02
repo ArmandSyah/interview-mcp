@@ -4,6 +4,8 @@ import type { AppEvent, DesktopAPI, SettingsUpdate } from '../shared/types';
 const api: DesktopAPI = {
   onlineConfiguration: () => ipcRenderer.invoke('workbench:online-configuration'),
   onlineIdentity: () => ipcRenderer.invoke('workbench:online-identity'),
+  onlineSignUp: (email, password) =>
+    ipcRenderer.invoke('workbench:online-sign-up', { email, password }),
   onlineSignIn: (email, password) =>
     ipcRenderer.invoke('workbench:online-sign-in', { email, password }),
   onlineSignOut: () => ipcRenderer.invoke('workbench:online-sign-out'),

@@ -85,7 +85,7 @@ element('account-form').addEventListener('submit', async (event) => {
   const create = signingUp;
   message('auth-message', create ? 'Creating your account…' : 'Signing in…');
   try {
-    const result = create ? await client.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } }) : await client.auth.signInWithPassword({ email, password });
+    const result = create ? await client.auth.signUp({ email, password, options: { emailRedirectTo: new URL('./', location.href).href } }) : await client.auth.signInWithPassword({ email, password });
     if (result.error) throw new Error(create ? 'Account creation failed. Public signup requires configured Supabase email delivery.' : 'Sign-in failed. Check your email, password, and email confirmation.');
     element('password').value = '';
     message('auth-message', create && !result.data.session ? 'Check your email to confirm the account. Then sign in.' : 'Signed in.');

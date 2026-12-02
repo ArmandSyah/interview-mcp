@@ -247,15 +247,33 @@ export function openInterview(account, getContext) {
     const submit = el('button', 'Sign in');
     submit.type = 'submit';
     submit.className = 'btn primary';
+    let creating = false;
+    const toggle = button('Create account', () => {
+      setMode(!creating);
+      email.focus();
+    });
+    function setMode(create) {
+      creating = create;
+      pass.value = '';
+      pass.autocomplete = create ? 'new-password' : 'current-password';
+      submit.textContent = create ? 'Create account' : 'Sign in';
+      toggle.textContent = create ? 'Back to sign in' : 'Create account';
+      message('');
+    }
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const address = email.value.trim(),
         password = pass.value;
       pass.value = '';
       perform(async () => {
-        await account.signIn(address, password);
+        if (creating) await account.signUp(address, password);
+        else await account.signIn(address, password);
         const id = await account.identity();
         if (id && owner !== id) await identity(id);
+        if (creating && !id && dialog.open) {
+          setMode(false);
+          message('Check your email for a confirmation link. After you confirm your address, sign in here.');
+        }
       });
     });
     form.append(field('Email', email), field('Password', pass), submit);
@@ -266,6 +284,7 @@ export function openInterview(account, getContext) {
       ),
       form,
     );
+    if (account.signUp) body.append(toggle);
     if (account.browserSignIn)
       body.append(
         button('Sign in with browser', () =>
