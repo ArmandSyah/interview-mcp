@@ -65,7 +65,9 @@ try {
       }
       await page.getByRole("link", { name: "System design questions", exact: true }).click();
     } catch (error) {
-      failures.push(`${q.id}: ${error.message}`);
+      const message = `${q.id}: ${error.message}`;
+      console.error(message);
+      failures.push(message);
       await page.goto(new URL("#library", base).href);
     }
   }
