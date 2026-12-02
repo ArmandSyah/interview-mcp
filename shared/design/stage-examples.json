@@ -24,7 +24,7 @@
     "interfaces": "Repeating a bid ID with the same terms returns the first receipt, even if bidding has since closed."
   },
   "design-retail-returns": {
-    "data": "A return consumes some of the units on an original order line. Refunding two requests must not consume the same unit twice.",
+    "data": "Track authorized quantity per order line, physical receipt, inspection and refund. One authorization can remain open while a different shirt from that line gets refunded.",
     "interfaces": "After a response is lost, the client can look up the authorization for the same return request."
   },
   "design-restaurant-waitlist": {
@@ -48,11 +48,11 @@
     "interfaces": "Replaying a scan can confirm its previous receipt without inventing another physical handoff."
   },
   "design-recall-notices": {
-    "data": "Version the affected lot or serial range and the facts used to classify each unit.",
-    "interfaces": "Looking up one serial number should identify the applicable recall revision and distinguish unknown from unaffected."
+    "data": "A receipt can contain two kettles of one model from different lots. Keep the available lot evidence for each item.",
+    "interfaces": "A receipt lookup can report one confirmed match and one item that needs a lot check. Identify the notice revision used for each answer."
   },
   "design-library-loans": {
-    "data": "A digital loan occupies a license until the return or expiry takes effect under the branch policy.",
+    "data": "Track the ten licenses for this title. State when each loan or outstanding hold releases a license to the next eligible reader.",
     "interfaces": "An offer that expired before acceptance must not consume a license already allocated to the next reader."
   },
   "design-loyalty-redemption": {
@@ -61,7 +61,7 @@
   },
   "design-group-purchases": {
     "data": "Record the quantity fixed for each buyer when the group closes, separately from that buyer’s payment state.",
-    "interfaces": "An edit must identify the open group revision. A late retry cannot modify an order that already closed."
+    "interfaces": "Confirm which quantity change or cancellation was accepted before noon. A retry after closing returns the earlier decision if it was already recorded."
   },
   "design-event-admission": {
     "data": "An offline scanner needs a durable record of tickets it consumed. Disjoint admission rights can bound duplicate entries.",
@@ -85,7 +85,7 @@
   },
   "design-home-exchanges": {
     "data": "Track participants and overlapping stay intervals for each accepted exchange.",
-    "interfaces": "All parties must accept the same proposal revision before any conflicting dates become unavailable."
+    "interfaces": "Confirm the exchange only after all households accept the same dates and terms. A temporary hold can expire while a household considers the proposal."
   },
   "design-media-claims": {
     "data": "Store a claim’s effective dates separately from when it was submitted or corrected.",
@@ -117,7 +117,7 @@
   },
   "design-data-backfills": {
     "data": "An explicit publication record can pick one fully validated output version while another version is being built.",
-    "interfaces": "Name a partition and input revision in the request so a retry cannot replace output from different inputs."
+    "interfaces": "A backfill request names the date range and input revision. A worker retry identifies the original run and partition to recover the correct output."
   },
   "design-data-erasure": {
     "data": "Tie a deletion request to the account generation. A later account using the same identifier is a different subject.",
@@ -144,7 +144,7 @@
     "interfaces": "A partial acknowledgment identifies the rows accepted so the sender can retry the rest."
   },
   "design-dataset-versions": {
-    "data": "A published manifest names immutable input versions, including files retained only by that manifest.",
+    "data": "A published manifest identifies the exact shard versions in a training dataset. If required data must be removed, record which revisions became unavailable.",
     "interfaces": "A reader opening a published revision must see a consistent manifest even while a later revision uploads."
   },
   "design-offline-maps": {
@@ -153,14 +153,14 @@
   },
   "design-geospatial-alerts": {
     "data": "Preserve the location observation time and the alert boundary version used to classify a recipient.",
-    "interfaces": "An agency cancellation identifies the alert revision so that a delayed update cannot reactivate it."
+    "interfaces": "A cancellation names the warning and its revision. A delayed older update cannot reactivate that warning after the cancellation takes effect."
   },
   "design-online-features": {
     "data": "Pair each entity key with a feature definition and observation time. A value can be present but too old to use.",
     "interfaces": "Distinguish a missing feature from a measured zero, and identify the version used to serve the request."
   },
   "design-key-rotation": {
-    "data": "Track the version used for new writes separately from versions still accepted for reads or verification.",
+    "data": "Record which database credential versions each service can use. Track cached authentication and open connections separately from newly authenticated sessions.",
     "interfaces": "A repeated rotation request should report the same target version and progress."
   },
   "design-dns-resolver": {
@@ -192,7 +192,7 @@
     "interfaces": "A cursor should state whether late events enter an existing search or require a fresh search."
   },
   "design-regional-failover": {
-    "data": "A durable generation identifies the active writer. The acknowledged write position determines possible data loss.",
+    "data": "Track which acknowledged orders have reached durable storage in the second region. Bound the unreplicated interval before accepting writes that would break the loss promise.",
     "interfaces": "An ambiguous order retry needs its original operation ID and a policy for receipts missing in the new region."
   },
   "design-incident-paging": {
@@ -220,7 +220,7 @@
     "interfaces": "An acknowledgment should say whether the device merely downloaded the change or successfully applied it."
   },
   "design-blob-dedup": {
-    "data": "Shared content bytes can have multiple owner references with independent access and retention.",
+    "data": "Within one tenant, matching files can reference shared bytes. Track each name, permission and deletion independently.",
     "interfaces": "Knowing a file checksum alone should not grant access to another tenant’s bytes."
   },
   "design-traffic-replay": {
@@ -228,15 +228,15 @@
     "interfaces": "When a run stops, outstanding requests need a stated disposition before a new run can claim completion."
   },
   "design-sql-proxy": {
-    "data": "A bounded connection pool needs a queue limit and deadline. Each leased connection has one tenant context.",
-    "interfaces": "Before reuse, clear transaction and session state or discard the connection."
+    "data": "Pin a transaction to one backend connection. A temporary table can require that connection to remain assigned to its client after commit.",
+    "interfaces": "If the primary disappears during COMMIT, report an uncertain outcome. A client can use a durable operation ID to establish whether its write committed."
   },
   "design-ip-address-pools": {
-    "data": "One allocation record binds a prefix to a request and tenant. Overlapping live allocations must be excluded.",
+    "data": "Store each aligned prefix with its routing domain and current owner. Check for overlap inside that domain before committing the allocation.",
     "interfaces": "A timed-out allocation retry should recover the recorded prefix or failure for the same request."
   },
   "design-fenced-leases": {
-    "data": "Persist a monotonically increasing ownership generation. The protected resource rejects writes from older owners.",
+    "data": "Record a generation for each instrument. Before its new owner starts, the controller must install that generation and stop accepting commands from earlier owners.",
     "interfaces": "After a lost renewal response the caller must establish its current authority before acting."
   },
   "design-network-policy-rollout": {
@@ -253,7 +253,7 @@
   },
   "design-edge-routing": {
     "data": "Assign nonoverlapping regional capacity budgets to routers if simultaneous routing decisions must respect a hard limit.",
-    "interfaces": "When measurements age, define which conservative limit or fallback region the router can use."
+    "interfaces": "When capacity measurements age, select among the customer’s permitted regions. If none can admit the request, report the overload under the agreed policy."
   },
   "design-tcp-load-balancer": {
     "data": "A flow mapping ties both traffic directions to one backend for the lifetime of the connection.",
@@ -268,7 +268,7 @@
     "interfaces": "A clone read first resolves its own changed block or the appropriate immutable ancestor."
   },
   "design-cluster-autoscaling": {
-    "data": "Reserve destination capacity before draining workloads that may need to move at the same time.",
+    "data": "Track workloads that can safely stop separately from those that need replacement capacity. Check placement and disruption limits before draining a machine.",
     "interfaces": "A launch request needs a stable provider operation ID so a timeout does not create duplicate capacity."
   },
   "design-spot-checkpoints": {
@@ -276,7 +276,7 @@
     "interfaces": "Restoring a checkpoint requires matching compatible input and program versions."
   },
   "design-transit-peering": {
-    "data": "Keep routing intent and authorized neighbor relationships explicit to prevent unintended transit.",
+    "data": "Record both network owners’ approvals against network identities and a connection revision. Recreating a network under its former name cannot restore an old approval.",
     "interfaces": "Overlapping private address ranges need an isolation or translation policy before exposing a route."
   },
   "design-volume-attach": {
@@ -313,7 +313,7 @@
   },
   "design-power-capping": {
     "data": "Track enforceable device allocations apart from recent meter observations.",
-    "interfaces": "If telemetry stops, keep applying the last safe limit or a defined conservative limit."
+    "interfaces": "If telemetry stops, a rack applies a local cap that remains safe for the available feed capacity. Define how it learns or bounds a sudden loss of capacity."
   },
   "design-multicast-distribution": {
     "data": "A snapshot marks a publisher generation and position. Only compatible later updates advance that state.",
@@ -336,7 +336,7 @@
     "interfaces": "An update based on a stale assignment must report the conflict before the crew moves the aircraft."
   },
   "design-electric-demand": {
-    "data": "An instruction and its baseline version must identify the same device and interval for later settlement.",
+    "data": "Tie each accepted reduction to its device, program and interval. Pin the baseline for that interval so the operator can distinguish committed power from estimated savings.",
     "interfaces": "An offline device should know when its curtailment instruction expires without waiting for another network message."
   },
   "design-instrument-time": {
@@ -389,19 +389,19 @@
   },
   "design-bike-lane-sensors": {
     "data": "Use the location assignment effective when a sensor observed the interval, even after the device moves.",
-    "interfaces": "Each replayed message includes sensor identity, interval and units so duplicate uploads do not double traffic."
+    "interfaces": "A sensor can retry the same boot epoch and sequence number after reconnect. An acknowledgment names that batch so a retransmission cannot count it twice."
   },
   "design-ticket-reservations": {
     "data": "A seat has one active owner or hold at a given time. Final sale must verify hold ownership.",
     "interfaces": "The same hold request returns the same seat, expiry and receipt, subject to the stated lifetime."
   },
   "design-webhook-delivery": {
-    "data": "Store a delivery attempt per subscriber and event. One subscriber’s failure should not change another subscriber’s receipt.",
+    "data": "Store one logical delivery per subscriber and event, with a history of its individual attempts. One shop’s timeout leaves other shops’ acknowledgments intact.",
     "interfaces": "Receivers can authenticate the message and deduplicate repeated deliveries with the same event ID."
   },
   "design-file-sync": {
     "data": "A file needs a stable identity across renames. A path alone cannot distinguish two concurrent edits.",
-    "interfaces": "An upload specifies its base version. A conflicting edit should produce an explicit conflict or merge outcome."
+    "interfaces": "An upload identifies its base version. If two offline edits conflict, retain both texts and let the user choose how to resolve them."
   },
   "design-chat": {
     "data": "A message ID can identify a client retry while a conversation position defines delivery order.",
@@ -485,7 +485,7 @@
   },
   "design-federated-ranking": {
     "data": "Keep source identity, canonical result identity and the ordering for the search session.",
-    "interfaces": "An offset or cursor refers to the frozen result window. State whether a late source can participate."
+    "interfaces": "If the first page freezes an ordered result window, its cursor refers to that window. A live search needs a different rule to prevent duplicates across pages."
   },
   "design-game-rejoin": {
     "data": "Persist current controller generation and accepted input position for the match player.",

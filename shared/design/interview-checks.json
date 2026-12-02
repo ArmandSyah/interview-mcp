@@ -575,7 +575,7 @@
     "scenario": "The warning comes just after a checkpoint starts. Which checkpoint can a replacement trust?"
   },
   "design-sql-proxy": {
-    "decision": "A client loses its connection after sending COMMIT. When is it safe to repeat the purchase?",
+    "decision": "The payroll app loses its connection during COMMIT. How can it determine whether a salary update reached the database?",
     "consequence": "A durable request ID written in the transaction lets the client look up its outcome. A disconnected session alone cannot establish that the transaction rolled back.",
     "scenario": "The primary fails during COMMIT. What can the client learn about the transaction?"
   },
@@ -636,7 +636,7 @@
   },
   "design-transit-peering": {
     "decision": "A customer advertises a default route it never owned. Which policy stops that route reaching a peer?",
-    "consequence": "Filter accepted prefixes and customer origin at ingress. Apply separate export rules so a newly learned route cannot accidentally turn the network into transit.",
+    "consequence": "Match proposed exports against the prefixes and network identities that both owners approved. Reject the default route unless the approved agreement explicitly permits it.",
     "scenario": "One customer adds a default route to its export list. How do you prevent accidental transit?"
   },
   "design-two-sided-discovery": {
