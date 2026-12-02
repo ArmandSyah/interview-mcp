@@ -1,0 +1,1036 @@
+[
+  {
+    "id": "design-container-registry",
+    "title": "Design a Container Image Registry",
+    "difficulty": "medium",
+    "tags": [
+      "content-addressing",
+      "storage",
+      "developer-tools"
+    ],
+    "brief_md": "A build server pushes an image in layers. An operator deploys the image by tag. Show what the operator can pull while the build server uploads the last layer.\n\nTwo teams share a base layer. One team deletes its image during the other team's deployment. Explain when it is safe to delete the shared bytes.",
+    "requirements": [
+      "Push and pull layers by digest.",
+      "Publish a tag only when its manifest is usable.",
+      "Allow each team to delete its own images."
+    ],
+    "constraints": [
+      "Serve 8,000 layer reads per second at peak.",
+      "Keep newly unreferenced layers for at least 24 hours."
+    ],
+    "scenarios": [
+      "A build loses its connection halfway through a 4 GB layer. How does it resume?",
+      "A cleanup job starts before another team finishes publishing a manifest. What protects that image?"
+    ],
+    "hints": [
+      "Separate a name from the bytes it identifies.",
+      "Choose the point at which a tag becomes visible.",
+      "List every reference a cleanup job must honor."
+    ],
+    "rubric": [
+      "What can a successful pull return during a push?",
+      "How does a retry identify the same upload?",
+      "Which references keep a layer alive?",
+      "What network traffic does a popular base layer cause?",
+      "When is copying layers per team worth the cost?",
+      "Can cleanup remove a layer promised by a successful push?"
+    ],
+    "starter_diagram": {
+      "source": "Build server",
+      "target": "Registry",
+      "label": "Publish image manifest"
+    },
+    "worked_design": [
+      "Upload layers to temporary objects and verify each digest. Publish the manifest and tag together after all layers exist. A pull resolves the tag once and keeps that digest throughout the download.",
+      "Keep active uploads and retained manifests as collection roots. Delete an unreachable layer only after the grace period and a second reference check.",
+      "Separate stores per team simplify deletion and access control. They cost extra space when many teams use the same base image."
+    ]
+  },
+  {
+    "id": "design-test-scheduling",
+    "title": "Design a Test Scheduler for a Build Farm",
+    "difficulty": "medium",
+    "tags": [
+      "scheduling",
+      "fairness",
+      "developer-tools"
+    ],
+    "brief_md": "Developers submit test suites to a shared build farm. A small change needs a one-minute check. A release needs 6,000 tests. Explain which work starts next.\n\nA machine disconnects after it finishes a test. The developer also cancels the suite. Decide which result the build page shows.",
+    "requirements": [
+      "Queue suites and report individual results.",
+      "Reserve capacity for interactive work.",
+      "Let the developer cancel a suite."
+    ],
+    "constraints": [
+      "Use 400 workers. Each runs one test at a time.",
+      "Start 95% of interactive checks within 20 seconds under the stated normal load of 5 arrivals per minute."
+    ],
+    "scenarios": [
+      "One release fills the queue with two-hour jobs. How does a new check start?",
+      "A worker returns after its lease expires. How do you handle two different results?"
+    ],
+    "hints": [
+      "Distinguish a suite from one execution.",
+      "Account for work already running.",
+      "Give each assignment an identity."
+    ],
+    "rubric": [
+      "Which work can miss its target under overload?",
+      "What does an accepted cancellation promise?",
+      "Which result can close a test?",
+      "How much capacity must remain free for short tests?",
+      "What does preemption cost compared with reserved slots?",
+      "How do two workers finish the same test safely?"
+    ],
+    "starter_diagram": {
+      "source": "Developer",
+      "target": "Scheduler",
+      "label": "Submit a test suite"
+    },
+    "worked_design": [
+      "Keep a queue per class and dispatch from both. Reserve short-job slots and lend only slots that can return in time. Record a lease generation for each assignment.",
+      "Treat cancel as a terminal suite transition. Accept results only for the current generation of an active test. Keep late results as diagnostics.",
+      "Separate worker pools offer predictable waits. A shared pool with preemption can use idle machines better if interrupted jobs can resume cheaply."
+    ]
+  },
+  {
+    "id": "design-code-search",
+    "title": "Design Code Search Across Private Repositories",
+    "difficulty": "hard",
+    "tags": [
+      "search",
+      "authorization",
+      "indexing"
+    ],
+    "brief_md": "An engineer searches for a method name across repositories they can read. Return the file and matching lines at a named revision.\n\nAn administrator removes access while an index update is still running. Explain what the engineer can see on the next search and when they open an old result.",
+    "requirements": [
+      "Find exact identifiers and text fragments.",
+      "Link a match to the indexed revision.",
+      "Enforce current repository access on search and retrieval."
+    ],
+    "constraints": [
+      "Index 500 million lines in 40,000 repositories.",
+      "Make a pushed revision searchable within five minutes under normal load."
+    ],
+    "scenarios": [
+      "A team force-pushes a branch. Which matches still belong to that branch?",
+      "A common identifier matches two million files. How do you bound the query?"
+    ],
+    "hints": [
+      "Decide what an indexed document names.",
+      "Check access before showing paths or snippets.",
+      "Limit candidate files before reading complete blobs."
+    ],
+    "rubric": [
+      "Which text and revisions can callers search?",
+      "How does a result name an immutable file?",
+      "Who owns repository membership and branch heads?",
+      "What limits work for a frequent term?",
+      "When would per-repository indexes help?",
+      "Can revoked users read a snippet from cache?"
+    ],
+    "starter_diagram": {
+      "source": "Engineer",
+      "target": "Search service",
+      "label": "Search accessible code"
+    },
+    "worked_design": [
+      "Index immutable blobs and maintain a branch-to-revision map. Intersect candidate matches with allowed repositories and current branch membership. Check the original content before returning lines.",
+      "Read access decisions from the authority or a versioned cache that meets the revocation contract. Recheck when opening a result. Invalidate cached responses across membership changes.",
+      "Per-repository indexes simplify deletion and access checks. A shared index can serve wide searches faster if access filtering precedes snippets and counts."
+    ]
+  },
+  {
+    "id": "design-change-data-capture",
+    "title": "Design a Database Change Feed",
+    "difficulty": "hard",
+    "tags": [
+      "databases",
+      "replication",
+      "ordering"
+    ],
+    "brief_md": "A billing database must send committed changes to analytics. A transaction edits an invoice and its line items. Explain what a consumer can observe before and after commit.\n\nA consumer needs a copy of existing rows before it reads new changes. Show how a write during that copy reaches the consumer.",
+    "requirements": [
+      "Publish committed changes and deletions.",
+      "Preserve transaction boundaries within one database.",
+      "Let consumers resume from a recorded position."
+    ],
+    "constraints": [
+      "Capture 12,000 row changes per second at peak.",
+      "Retain the change feed for 48 hours."
+    ],
+    "scenarios": [
+      "A reader falls three days behind. How does it recover?",
+      "A publisher restarts after sending a transaction but before saving its position. What can repeat?"
+    ],
+    "hints": [
+      "Identify a repeatable snapshot and a log position.",
+      "Do not confuse event time with commit order.",
+      "Decide where to remember the last applied transaction."
+    ],
+    "rubric": [
+      "What ordering can consumers rely on?",
+      "What does a resume token identify?",
+      "How are deleted rows represented?",
+      "How many bytes must 48 hours of logs hold?",
+      "When could periodic snapshots suffice?",
+      "Can a restart skip or duplicate a committed change?"
+    ],
+    "starter_diagram": {
+      "source": "Analytics reader",
+      "target": "Change feed",
+      "label": "Resume from commit position"
+    },
+    "worked_design": [
+      "Take a consistent snapshot tied to a durable log position. Deliver snapshot rows and replay later committed transactions. Use the primary key and transaction position to apply duplicates safely.",
+      "Save the consumer position in the same transaction as its effects when possible. Require a new snapshot after retention expires.",
+      "An application outbox can publish business events instead of row edits. It needs changes to every relevant writer and a plan for historical rows."
+    ]
+  },
+  {
+    "id": "design-data-backfills",
+    "title": "Design a Data Backfill Service",
+    "difficulty": "hard",
+    "tags": [
+      "batch-processing",
+      "versioning",
+      "analytics"
+    ],
+    "brief_md": "An analyst changes the definition of daily revenue. Recompute a year of partitions while the current pipeline still publishes today's numbers.\n\nA dashboard reads several days at once. Explain how it can read one version of the definition during the transition.",
+    "requirements": [
+      "Select a date range and input version.",
+      "Track progress and allow retries of failed partitions.",
+      "Publish a consistent set of replacement results."
+    ],
+    "constraints": [
+      "Rebuild 365 partitions of 100 GB each.",
+      "Leave at least 60% of normal compute capacity for the live pipeline."
+    ],
+    "scenarios": [
+      "Seven partitions fail after the other workers finish. What can users read?",
+      "Late invoices arrive during the rebuild. Which input version includes them?"
+    ],
+    "hints": [
+      "Record the chosen inputs before work starts.",
+      "Keep temporary output separate from visible results.",
+      "Make publication a small operation."
+    ],
+    "rubric": [
+      "Which changes count toward the rebuilt total?",
+      "How does a retry name the same partition?",
+      "Which record selects the visible version?",
+      "How long will the scan take at the allowed bandwidth?",
+      "When can partitions publish independently?",
+      "What happens after a crash during publication?"
+    ],
+    "starter_diagram": {
+      "source": "Analyst",
+      "target": "Backfill service",
+      "label": "Recompute a date range"
+    },
+    "worked_design": [
+      "Record a manifest with the input cutoff, transform version and partition list. Write outputs under a new version and verify row counts and totals. Move the dashboard's version pointer once all required partitions pass.",
+      "Retry only incomplete partitions. Apply late data to a defined subsequent revision. Retain the previous manifest for rollback.",
+      "Independent partition updates reduce delay when days are unrelated. Version the complete view when a query must use a single revenue definition."
+    ]
+  },
+  {
+    "id": "design-data-erasure",
+    "title": "Design a Customer Data Deletion Service",
+    "difficulty": "hard",
+    "tags": [
+      "privacy",
+      "workflows",
+      "retention"
+    ],
+    "brief_md": "A user asks a company to delete their data. Their profile, search entries and analytics records live in different systems. Show what the user receives and how the company tracks completion.\n\nAn old backup is restored after the company has confirmed deletion. Explain how the restored data stays unavailable.",
+    "requirements": [
+      "Authenticate the deletion request.",
+      "Track each storage owner's result.",
+      "Prevent restoration from exposing previously deleted records."
+    ],
+    "constraints": [
+      "Handle 30,000 requests per day across 12 storage systems.",
+      "Finish live-store deletions within 30 days. Offline backups expire after 90 days."
+    ],
+    "scenarios": [
+      "A storage owner is unavailable for four days. What status does the user see?",
+      "A user creates a new account with the old email address. Which records does the request cover?"
+    ],
+    "hints": [
+      "Use an account generation independent of an email address.",
+      "Keep evidence of completion small.",
+      "Include restore procedures in the deletion contract."
+    ],
+    "rubric": [
+      "Which records and backup copies does completion cover?",
+      "Can a retry create a second deletion scope?",
+      "How is an account generation identified?",
+      "How large can the pending queue become during an outage?",
+      "When is per-user encryption practical?",
+      "What stops restored records from becoming visible?"
+    ],
+    "starter_diagram": {
+      "source": "Account owner",
+      "target": "Deletion service",
+      "label": "Request account deletion"
+    },
+    "worked_design": [
+      "Create a durable request keyed to the account generation. Block new writes for that generation. Record per-store acknowledgments and retry outstanding deletes until all live stores confirm.",
+      "Restore backups into isolation. Apply retained deletion markers before re-enabling reads. Retain markers long enough to cover every eligible backup and document backup expiry separately.",
+      "Per-account encryption keys can accelerate erasure where all copies use them. Indexes, derived records and keys held outside that boundary still need explicit handling."
+    ]
+  },
+  {
+    "id": "design-schema-registry",
+    "title": "Design an Event Schema Registry",
+    "difficulty": "medium",
+    "tags": [
+      "schemas",
+      "compatibility",
+      "developer-tools"
+    ],
+    "brief_md": "Several teams publish events to a shared topic. An older consumer must continue to read new events after a producer release.\n\nA producer wants to rename a required field. Decide what the registry checks, and show how both teams can complete the change.",
+    "requirements": [
+      "Register immutable schema versions.",
+      "Check compatibility against the topic's declared policy.",
+      "Allow a consumer to fetch the schema used for one event."
+    ],
+    "constraints": [
+      "Manage 20,000 event types and 200 new versions per day.",
+      "Consumers must continue decoding known schemas during a ten-minute registry outage."
+    ],
+    "scenarios": [
+      "Two teams submit different changes against version 7. Which versions can publish?",
+      "A producer reuses a field name with a different unit. What can automated checks detect?"
+    ],
+    "hints": [
+      "Separate a schema ID from a mutable latest pointer.",
+      "Choose the set of readers covered by compatibility.",
+      "Consider defaults and semantic changes."
+    ],
+    "rubric": [
+      "Which older readers are supported?",
+      "What does a successful registration reserve?",
+      "Can an ID change its definition?",
+      "What can a consumer cache indefinitely?",
+      "When should a breaking change create another topic?",
+      "How do concurrent registrations preserve compatibility?"
+    ],
+    "starter_diagram": {
+      "source": "Producer",
+      "target": "Schema registry",
+      "label": "Register a schema version"
+    },
+    "worked_design": [
+      "Validate a candidate against the configured reader history. Advance the topic version with a compare-and-set. Store the immutable schema by ID and include that ID in each event.",
+      "For a rename, add an optional replacement, migrate writers and readers, then retire the original under a new compatibility boundary. Cached immutable schemas let existing records decode during an outage.",
+      "A new topic with a new contract isolates breaking changes. It costs extra migration work but also allows changes in meaning that a type checker cannot establish."
+    ]
+  },
+  {
+    "id": "design-audit-trail",
+    "title": "Design an Audit Trail for Administrative Changes",
+    "difficulty": "hard",
+    "tags": [
+      "audit",
+      "integrity",
+      "access-control"
+    ],
+    "brief_md": "An administrator changes a customer's permissions. An auditor needs to see who authorized it, the old and new settings, and when the change took effect.\n\nThe permissions database succeeds, but the audit store is unavailable. Decide whether the change can complete and explain the evidence that remains.",
+    "requirements": [
+      "Associate each permission change with its actor and request.",
+      "Expose an access-controlled history for a customer.",
+      "Make later edits to recorded events detectable."
+    ],
+    "constraints": [
+      "Record 3,000 changes per second at peak.",
+      "Retain events for one year and return one customer's last 50 changes in two seconds."
+    ],
+    "scenarios": [
+      "An administrator tries to remove their own event. What can an independent auditor verify?",
+      "A relay sends the same record twice after a restart. What does the history show?"
+    ],
+    "hints": [
+      "Find the boundary of the permission transaction.",
+      "Keep a stable change ID.",
+      "Put verification material outside the writer's authority."
+    ],
+    "rubric": [
+      "What evidence must accompany a permission change?",
+      "When does a successful request return?",
+      "Which fields bind an event to the state transition?",
+      "How much indexed history is needed per customer?",
+      "What does independent verification cost?",
+      "Can a missing event be distinguished from an empty period?"
+    ],
+    "starter_diagram": {
+      "source": "Administrator",
+      "target": "Permissions service",
+      "label": "Change a customer permission"
+    },
+    "worked_design": [
+      "Write the permission change and an outbox record in one transaction. Relay the outbox to append-only storage. Index copies by customer and change ID. Deduplicate relay retries using that ID.",
+      "Sign periodic sequence checkpoints and store them under separate authority. An auditor verifies continuity and compares the index against those checkpoints.",
+      "Making the audit log the source of truth also gives a single commit point. It shifts complexity to permission reads and reconstruction after a failure."
+    ]
+  },
+  {
+    "id": "design-data-lineage",
+    "title": "Design a Data Lineage Catalog",
+    "difficulty": "medium",
+    "tags": [
+      "metadata",
+      "graphs",
+      "analytics"
+    ],
+    "brief_md": "A dashboard owner asks which source tables produced yesterday's revenue figure. A nightly job has already run again. Show the inputs and code that produced the earlier result.\n\nA source column will change next week. Help its owner find downstream datasets that may need work and explain how complete that answer is.",
+    "requirements": [
+      "Record versioned inputs and outputs for each job run.",
+      "Trace a published result back to its sources.",
+      "Find downstream users of a changed dataset."
+    ],
+    "constraints": [
+      "Collect two million job runs per day.",
+      "Keep detailed run history for 90 days."
+    ],
+    "scenarios": [
+      "A job publishes output but fails to report its inputs. How do you show that gap?",
+      "A workflow loops through intermediate tables with the same names. How does a trace stop?"
+    ],
+    "hints": [
+      "Separate dataset names from dataset versions.",
+      "Give every run a distinct identity.",
+      "Make unknown dependencies visible."
+    ],
+    "rubric": [
+      "Which questions need actual run history?",
+      "How can an emitter retry without duplicating a run?",
+      "What is the direction of a dependency edge?",
+      "How do you bound a deep impact query?",
+      "When is table-level tracking sufficient?",
+      "Can a missing report lead to a false claim of completeness?"
+    ],
+    "starter_diagram": {
+      "source": "Dashboard owner",
+      "target": "Lineage catalog",
+      "label": "Trace a published dataset"
+    },
+    "worked_design": [
+      "Record a job run with immutable input and output version IDs plus the transform version. Build forward and reverse indexes. Traverse from the published output with a visited set and query limits.",
+      "Report missing producers and partial results explicitly. Reconcile observed publishes with run reports and attach late reports to their original IDs.",
+      "Declared dependencies are cheaper to collect and can help before a release. Actual run events describe conditional reads and support historical reconstruction."
+    ]
+  },
+  {
+    "id": "design-distributed-cron",
+    "title": "Design a Distributed Job Scheduler",
+    "difficulty": "hard",
+    "tags": [
+      "time",
+      "scheduling",
+      "delivery"
+    ],
+    "brief_md": "A customer schedules a report for 09:00 in their local time zone. The scheduler has several replicas. Describe how one occurrence becomes a job.\n\nA replica pauses after handing off the job. Its replacement starts before the first replica recovers. Decide what duplicate execution means to the customer.",
+    "requirements": [
+      "Create, pause and change recurring schedules.",
+      "Specify what happens to missed occurrences.",
+      "Track the outcome of each scheduled occurrence."
+    ],
+    "constraints": [
+      "Store five million schedules.",
+      "During normal operation dispatch 99% of due jobs within 30 seconds."
+    ],
+    "scenarios": [
+      "A local clock hour occurs twice during a time change. How many reports run?",
+      "The service is down for two hours. How do you prevent catch-up work from delaying current jobs?"
+    ],
+    "hints": [
+      "Define occurrence identity before choosing a lock.",
+      "Separate scheduling from execution.",
+      "Keep the customer's time zone with the rule."
+    ],
+    "rubric": [
+      "What does a local-time schedule promise?",
+      "What does pausing do to already dispatched work?",
+      "Which fields identify one occurrence?",
+      "How large is a top-of-hour burst?",
+      "When is skipping missed work appropriate?",
+      "How can an executor make a repeated dispatch harmless?"
+    ],
+    "starter_diagram": {
+      "source": "Customer",
+      "target": "Job scheduler",
+      "label": "Schedule a recurring report"
+    },
+    "worked_design": [
+      "Store the local rule, time zone and explicit overlap policy. Compute the next UTC instant. Insert a unique occurrence and enqueue work transactionally before advancing the schedule.",
+      "A replacement can retry the same occurrence. Pass its ID to an idempotent executor. Bound catch-up per customer and reserve workers for current work.",
+      "A sharded timer wheel lowers scan cost at high volume. An indexed due-time table is simpler when a measured scan meets the dispatch target."
+    ]
+  },
+  {
+    "id": "design-analytics-ingest",
+    "title": "Design an Analytics Event Collector",
+    "difficulty": "medium",
+    "tags": [
+      "ingestion",
+      "mobile",
+      "analytics"
+    ],
+    "brief_md": "A phone records a checkout event in a tunnel. Later it sends the event twice. A product manager wants an hourly count of completed checkouts.\n\nDescribe what the collection endpoint promises and when an analyst can consider an hourly total final.",
+    "requirements": [
+      "Accept events in batches.",
+      "Report recent totals by event time.",
+      "Avoid counting a retried event twice within the retry window."
+    ],
+    "constraints": [
+      "Accept 80,000 events per second at peak.",
+      "Phones may retry for seven days. Show preliminary totals within two minutes of receipt."
+    ],
+    "scenarios": [
+      "A phone clock is a day ahead. Where does its event go?",
+      "A customer sends ten times its usual traffic. Which other customers are affected?"
+    ],
+    "hints": [
+      "Separate arrival time from event time.",
+      "Use an identifier that survives a retry.",
+      "Give each customer a measurable share of capacity."
+    ],
+    "rubric": [
+      "Which totals can still change?",
+      "How does a caller identify accepted records in a partial batch?",
+      "How long must duplicate IDs remain available?",
+      "How many IDs arrive during the retry window?",
+      "When would exact counts justify the added storage?",
+      "What happens if a worker crashes after updating a count?"
+    ],
+    "starter_diagram": {
+      "source": "Phone",
+      "target": "Event collector",
+      "label": "Upload an event batch"
+    },
+    "worked_design": [
+      "Persist accepted events with tenant ID, event ID and both timestamps. Acknowledge durable records. Deduplicate against the tenant and event ID for the retry window. Advance provisional totals as events arrive.",
+      "Validate extreme clock skew and document late corrections. Replay from a durable position and atomically apply event IDs with counter updates.",
+      "A nightly distinct-count query over stored events gives slower but simpler exact results. Use it to reconcile the live estimate when freshness matters more than immediate finality."
+    ]
+  },
+  {
+    "id": "design-dataset-versions",
+    "title": "Design Versioned Datasets for Model Training",
+    "difficulty": "medium",
+    "tags": [
+      "storage",
+      "versioning",
+      "reproducibility"
+    ],
+    "brief_md": "A researcher trains a model on a dataset called current. Next week another researcher must repeat the run with exactly the same input bytes.\n\nTeams also need to remove records they no longer have permission to use. Explain the limit this places on reproducibility.",
+    "requirements": [
+      "Publish and name a dataset revision.",
+      "Allow users to pin the exact training inputs.",
+      "Record when a revision becomes unavailable."
+    ],
+    "constraints": [
+      "Manage 50 TB in 200 daily revisions.",
+      "Most revisions replace less than 1% of the data."
+    ],
+    "scenarios": [
+      "A publisher crashes before the final shard arrives. Can a reader open that revision?",
+      "A deletion affects one object shared by 30 old revisions. What should repeat runs report?"
+    ],
+    "hints": [
+      "Give a name to an immutable manifest.",
+      "Distinguish integrity from permission to read.",
+      "Count physical bytes as well as logical dataset size."
+    ],
+    "rubric": [
+      "When is a run reproducible?",
+      "What does publishing a revision promise?",
+      "How does a manifest identify each input?",
+      "What is the storage cost of full copies?",
+      "When is copying preferable to shared chunks?",
+      "Can a deleted object silently change a pinned run?"
+    ],
+    "starter_diagram": {
+      "source": "Researcher",
+      "target": "Dataset catalog",
+      "label": "Pin training inputs"
+    },
+    "worked_design": [
+      "Store immutable data shards by digest. Validate a manifest before publishing its revision ID. Resolve a friendly name once at run start and record that ID with the training run.",
+      "Check access when opening each shard. If required data is removed, mark affected revisions unavailable and report the reason. Never substitute another revision silently.",
+      "Physical snapshots simplify isolation and disposal. Shared shards save substantial storage when most daily data is identical."
+    ]
+  },
+  {
+    "id": "design-offline-maps",
+    "title": "Design Offline Map Downloads",
+    "difficulty": "medium",
+    "tags": [
+      "mobile",
+      "distribution",
+      "versioning"
+    ],
+    "brief_md": "A cyclist downloads a city map before a trip. The app must still show streets without a signal. A bridge closes while the cyclist has a weak connection.\n\nExplain how the app updates a region without leaving the cyclist with a partly updated map.",
+    "requirements": [
+      "Download a region for offline use.",
+      "Apply a region update within a storage budget.",
+      "Show which map revision the app can use."
+    ],
+    "constraints": [
+      "A region contains 200 MB of tiles. Devices allow 270 MB for that region.",
+      "A typical weekly update changes 5% of its tiles."
+    ],
+    "scenarios": [
+      "The battery dies after half the new tiles arrive. Which map opens?",
+      "A route crosses a boundary between two regions with different revisions. What does the app promise?"
+    ],
+    "hints": [
+      "Keep publication separate from download progress.",
+      "Account for temporary and retained bytes.",
+      "Agree on a boundary policy for routes."
+    ],
+    "rubric": [
+      "Which offline actions must work?",
+      "Can an interrupted download resume by tile?",
+      "Which manifest selects the visible tiles?",
+      "Will a large update fit before old tiles are removed?",
+      "When would a full region download cost less?",
+      "What does a checksum failure change on screen?"
+    ],
+    "starter_diagram": {
+      "source": "Cyclist's app",
+      "target": "Map distribution service",
+      "label": "Download a city revision"
+    },
+    "worked_design": [
+      "Publish a signed region manifest that names immutable tile digests. Fetch missing tiles, verify them and switch the active manifest atomically. Keep old tiles until the switch commits.",
+      "On restart, resume missing downloads or keep the previous complete map. Check available space before an update. Warn when crossing inconsistent route data.",
+      "Full region archives suit small maps or major changes. Per-tile updates save bandwidth for narrow changes but require reference tracking."
+    ]
+  },
+  {
+    "id": "design-geospatial-alerts",
+    "title": "Design Location-Based Weather Alerts",
+    "difficulty": "hard",
+    "tags": [
+      "geospatial",
+      "fan-out",
+      "mobile"
+    ],
+    "brief_md": "A weather agency issues a flood alert for an irregular polygon. A commuter has subscribed to alerts near their home and workplace.\n\nFind subscriptions inside the warning area and explain how the commuter hears about a revised or canceled warning.",
+    "requirements": [
+      "Accept a versioned warning polygon.",
+      "Match registered locations to that polygon.",
+      "Send one notification per person and warning version."
+    ],
+    "constraints": [
+      "Store 60 million locations.",
+      "Queue notifications within 90 seconds for an alert covering up to two million locations."
+    ],
+    "scenarios": [
+      "A polygon crosses the international date line. How do you keep locations near the boundary?",
+      "An evacuation zone shrinks before every initial message is sent. How do you prioritize corrections?"
+    ],
+    "hints": [
+      "Use a cheap candidate search before an exact geometry check.",
+      "Distinguish a location from a recipient.",
+      "Consider slow delivery after supersession."
+    ],
+    "rubric": [
+      "Which points count as inside the boundary?",
+      "How does an agency cancel one version?",
+      "Which records connect points and recipients?",
+      "What dispatch rate meets the 90-second target?",
+      "When is searching by district adequate?",
+      "What prevents an old warning from replacing an update?"
+    ],
+    "starter_diagram": {
+      "source": "Weather agency",
+      "target": "Alert service",
+      "label": "Publish warning area"
+    },
+    "worked_design": [
+      "Index locations in geographic cells. Cover the polygon with cells, then test points against the exact polygon using a documented boundary rule. Deduplicate matches by warning version and recipient.",
+      "Persist the latest agency version. Check supersession before sending and make cancellations explicit. Keep delivery acknowledgments separate from the queue deadline.",
+      "Precomputed districts make fan-out cheaper when official warnings follow district borders. Arbitrary polygons need exact testing near boundaries."
+    ]
+  },
+  {
+    "id": "design-online-features",
+    "title": "Design an Online Feature Store",
+    "difficulty": "hard",
+    "tags": [
+      "stream-processing",
+      "lookups",
+      "machine-learning"
+    ],
+    "brief_md": "A payment service asks for a customer's transaction count over the previous hour. A model trainer wants the count that was available when each historical payment was scored.\n\nShow how a late transaction affects the next live score and a training run that repeats an earlier decision.",
+    "requirements": [
+      "Serve current feature values by customer.",
+      "Reconstruct values available at a past decision time.",
+      "Version the calculation used by a model."
+    ],
+    "constraints": [
+      "Serve 40,000 lookups per second with a 15 millisecond service budget.",
+      "Input events can arrive 20 minutes late."
+    ],
+    "scenarios": [
+      "A stream restore replays an hour of transactions. How do totals avoid growth?",
+      "A new definition counts refunds differently. How do two model versions serve together?"
+    ],
+    "hints": [
+      "Track event time and availability time.",
+      "Name the transformation version.",
+      "Separate serving latency from update lag."
+    ],
+    "rubric": [
+      "What does a historical lookup mean?",
+      "What does a missing feature return?",
+      "What keys identify a value and its definition?",
+      "How much hot state does one hour require?",
+      "When is a batch refresh accurate enough?",
+      "Can training accidentally include events that arrived later?"
+    ],
+    "starter_diagram": {
+      "source": "Payment service",
+      "target": "Feature store",
+      "label": "Read an hourly count"
+    },
+    "worked_design": [
+      "Maintain time buckets from a deduplicated event stream. Serve a versioned materialized value and its freshness. Keep append-only feature history with the time a value became available.",
+      "Use point-in-time joins for training. Replay into a new namespace during definition changes. Switch each model to the new feature version after backfill.",
+      "Scheduled batch snapshots are simpler when minutes of lag are acceptable. Streaming updates reduce lag but require explicit replay and late-data policies."
+    ]
+  },
+  {
+    "id": "design-key-rotation",
+    "title": "Design Credential Rotation for Internal Services",
+    "difficulty": "hard",
+    "tags": [
+      "identity",
+      "operations",
+      "availability"
+    ],
+    "brief_md": "A database accepts credentials from 600 services. The operator rotates a credential while some clients still maintain connections with the old one.\n\nDesign the rollout so a routine rotation avoids downtime. Explain how the procedure changes when an old credential must stop working immediately.",
+    "requirements": [
+      "Issue a new credential version.",
+      "Show which services have adopted it.",
+      "Retire the old version under a stated deadline."
+    ],
+    "constraints": [
+      "Manage 50,000 service credentials.",
+      "For a routine change, allow 30 minutes of overlap. For an emergency, stop new old-key sessions within 60 seconds."
+    ],
+    "scenarios": [
+      "One service is offline throughout the overlap. How does it reconnect?",
+      "The database has cached authentication decisions. How can the operator verify revocation?"
+    ],
+    "hints": [
+      "Model accepted versions at the verifier.",
+      "Distinguish new authentication from existing sessions.",
+      "Avoid putting credential values in telemetry."
+    ],
+    "rubric": [
+      "Which sessions does the deadline cover?",
+      "What can an operator safely retry?",
+      "Who owns the active and accepted versions?",
+      "How many clients refresh during a large rotation?",
+      "When would short-lived credentials reduce coordination?",
+      "How does a disconnected client regain access?"
+    ],
+    "starter_diagram": {
+      "source": "Operator",
+      "target": "Credential service",
+      "label": "Rotate a service credential"
+    },
+    "worked_design": [
+      "Issue a second credential, install it at the database and publish its version through the authenticated distribution channel. Track version-only adoption. Drain the old version after the overlap.",
+      "For an emergency, revoke first and coordinate verifier cache expiry against the deadline. State whether existing connections must close. Have returning clients obtain a current version through their identity.",
+      "Short-lived credentials reduce overlap tracking. They increase dependency on the issuer and need a concrete plan for an issuer outage."
+    ]
+  },
+  {
+    "id": "design-dns-resolver",
+    "title": "Design a Recursive DNS Resolver",
+    "difficulty": "hard",
+    "tags": [
+      "networking",
+      "caching",
+      "latency"
+    ],
+    "brief_md": "A campus operates a recursive DNS resolver. Many devices request the same course website at the start of class. Trace one lookup from a cold cache.\n\nThe website changes its address while an upstream name server is unavailable. Explain which answer the resolver can give and for how long.",
+    "requirements": [
+      "Resolve address queries through DNS delegation.",
+      "Cache successful answers and authoritative negative answers.",
+      "Bound the work one lookup can trigger."
+    ],
+    "constraints": [
+      "Serve 200,000 queries per second at peak.",
+      "The normal cached-response target is 10 milliseconds for the 99th percentile."
+    ],
+    "scenarios": [
+      "A popular record expires across the fleet at once. What keeps refreshes bounded?",
+      "A zone contains a circular alias. How do you end the lookup and report the failure?"
+    ],
+    "hints": [
+      "Identify which authority supplies each lifetime.",
+      "Combine concurrent refreshes for the same key.",
+      "Budget both recursion depth and elapsed time."
+    ],
+    "rubric": [
+      "Which queries and failures are in scope?",
+      "What does the resolver return after a timeout?",
+      "How do name, class and record type identify a cache entry?",
+      "What hit rate relieves the upstream limit?",
+      "When can serving stale data be acceptable?",
+      "Can an alias cycle consume workers indefinitely?"
+    ],
+    "starter_diagram": {
+      "source": "Campus device",
+      "target": "Recursive resolver",
+      "label": "Look up an address"
+    },
+    "worked_design": [
+      "Keep positive and negative caches with their applicable expiry rules. On a miss, follow delegations under a deadline and depth limit. Combine concurrent misses for the same question.",
+      "Expire entries or use an explicit, bounded stale-answer policy during upstream failure. Detect cycles and distinguish temporary server failure from an authoritative missing name.",
+      "Shared caches reduce duplicate upstream work. Per-node caches keep the fast path local and need coordination or jitter to avoid synchronized refreshes."
+    ]
+  },
+  {
+    "id": "design-certificate-issuance",
+    "title": "Design a Certificate Issuance Service",
+    "difficulty": "hard",
+    "tags": [
+      "identity",
+      "workflows",
+      "retries"
+    ],
+    "brief_md": "An administrator wants a TLS certificate for a new domain. The service must confirm domain control before it issues the certificate.\n\nA signing request completes but the response is lost. Explain how the administrator obtains the right result after a retry.",
+    "requirements": [
+      "Verify a time-limited proof of domain control.",
+      "Accept a certificate request tied to its public key.",
+      "Let a client renew and retrieve the result of an earlier order."
+    ],
+    "constraints": [
+      "Process 500,000 orders each day.",
+      "Domain validation may take up to 30 minutes. Keep status readable while the signer is offline."
+    ],
+    "scenarios": [
+      "Two clients submit requests with different keys for the same domain. What can each retrieve?",
+      "Validation expires while an order is queued. Can the signer proceed?"
+    ],
+    "hints": [
+      "Separate domain ownership from possession of the signing key.",
+      "Record the authorized names and expiry.",
+      "Give the signing operation a recoverable identity."
+    ],
+    "rubric": [
+      "Which proof permits issuance for which names?",
+      "What can polling an order reveal?",
+      "Which fields bind authorization to the order?",
+      "How deep can the signing queue grow?",
+      "When should a client create a fresh order?",
+      "Can a timed-out request issue a different certificate?"
+    ],
+    "starter_diagram": {
+      "source": "Administrator",
+      "target": "Issuance service",
+      "label": "Create a certificate order"
+    },
+    "worked_design": [
+      "Create an account-bound order with the requested names and public key. Store verified challenges with expiry. Require valid authorization when granting the signing operation. Persist the certificate under its order.",
+      "A retry checks the original signing operation and retrieves the same completed result. Refuse expired validation and offer revalidation before continuing.",
+      "An integrated signer simplifies consistency. A separate signer limits key access and needs a durable request identity and recovery protocol."
+    ]
+  },
+  {
+    "id": "design-release-signing",
+    "title": "Design a Software Release Signing Service",
+    "difficulty": "hard",
+    "tags": [
+      "release-engineering",
+      "integrity",
+      "authorization"
+    ],
+    "brief_md": "A release manager approves a desktop installer. The build system can produce a newer file with the same filename before signing finishes.\n\nDefine what the reviewer approves and how a client verifies the exact bytes it downloads.",
+    "requirements": [
+      "Bind approval to a specific artifact.",
+      "Record required approvers and the release channel.",
+      "Distribute verifiable signed release metadata."
+    ],
+    "constraints": [
+      "Process 2,000 release candidates per day.",
+      "Require two independent approvals for production releases."
+    ],
+    "scenarios": [
+      "A build is replaced after one approval. Which approvals apply?",
+      "A signing key is retired while some clients are offline. How do they learn which metadata to trust?"
+    ],
+    "hints": [
+      "Use artifact identity that survives a rename.",
+      "Separate signing authority from build permissions.",
+      "Track metadata versions as well as artifact versions."
+    ],
+    "rubric": [
+      "Which files can a client accept?",
+      "How is an approval tied to a digest and channel?",
+      "Which identities can satisfy the two approvals?",
+      "How often do clients refresh trust metadata?",
+      "What is the tradeoff between online and offline keys?",
+      "How does an old client detect rollback when it reconnects?"
+    ],
+    "starter_diagram": {
+      "source": "Release manager",
+      "target": "Signing service",
+      "label": "Approve an installer digest"
+    },
+    "worked_design": [
+      "Store candidates by digest. Collect independent approvals for the same digest, release version and channel. A restricted signer checks the policy and signs a manifest with expiry and sequence information.",
+      "A changed digest starts a new approval record. Rotate signing trust with versioned metadata authorized by a separate trust root. Clients check the artifact digest and metadata before installing.",
+      "Offline release keys reduce exposure but delay frequent releases. Delegated short-lived signing keys allow automation within narrower channel and time limits."
+    ]
+  },
+  {
+    "id": "design-privacy-budgets",
+    "title": "Design a Privacy Budget Ledger",
+    "difficulty": "hard",
+    "tags": [
+      "consistency",
+      "analytics",
+      "quotas"
+    ],
+    "brief_md": "Analysts request aggregate statistics from a dataset. A trusted calculation service assigns a privacy cost to each query. Your ledger enforces a fixed spending limit per dataset and accounting period.\n\nTwo analysts submit queries that each fit the remaining allowance, but the pair does not. Decide when a result may leave the service.",
+    "requirements": [
+      "Reserve a supplied cost before exposing a result.",
+      "Return the same outcome when a caller retries one request.",
+      "Expose available and committed allowance to the dataset owner."
+    ],
+    "constraints": [
+      "Accept 600 query requests per second across 5,000 datasets.",
+      "Represent costs in integer units. One dataset can receive 40% of requests at peak."
+    ],
+    "scenarios": [
+      "A worker calculates a result and crashes before delivery. Can its reservation expire?",
+      "A query reads two datasets with separate budgets. What if only one can pay?"
+    ],
+    "hints": [
+      "Keep the calculation policy distinct from the ledger.",
+      "Choose a boundary for revealing results.",
+      "A refund is safe only under a stated condition."
+    ],
+    "rubric": [
+      "What does the budget protect across retries?",
+      "What does a successful reservation promise?",
+      "Which records prevent double spending?",
+      "How many writes hit the hottest dataset?",
+      "When would allocating smaller sub-budgets help?",
+      "Can a caller receive a result after its charge is refunded?"
+    ],
+    "starter_diagram": {
+      "source": "Calculation service",
+      "target": "Budget ledger",
+      "label": "Reserve query cost"
+    },
+    "worked_design": [
+      "Use a conditional transaction to reserve the supplied units and save the request identity. Store a generated result privately. Commit the charge and make it retrievable before allowing disclosure.",
+      "Return the original result on retry. Release a reservation only when the service can establish no result was or can be disclosed. Acquire multiple dataset budgets transactionally or with ordered reservations and a safe abort.",
+      "Sub-budgets reduce contention but can strand unused units. A single serialized ledger per dataset keeps the invariant simple at lower throughput."
+    ]
+  },
+  {
+    "id": "design-database-resharding",
+    "title": "Design an Online Database Resharding Service",
+    "difficulty": "hard",
+    "tags": [
+      "databases",
+      "migration",
+      "consistency"
+    ],
+    "brief_md": "A growing database shard no longer fits on its server. Move half its customer keys to another shard while the application keeps serving requests.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
+    "requirements": [
+      "Copy selected key ranges online.",
+      "Handle writes during the copy.",
+      "Switch ownership without losing an acknowledged write."
+    ],
+    "constraints": [
+      "Move a 2 TB range while the source handles 15,000 writes per second.",
+      "Limit write pauses for the moving range to two seconds."
+    ],
+    "scenarios": [
+      "A copy worker restarts after six hours. Where does it resume?",
+      "The destination fails just after ownership changes. Is it safe to route writes back?"
+    ],
+    "hints": [
+      "Tie the copy to a log position.",
+      "Version the owner map.",
+      "Separate rollback before cutover from recovery after cutover."
+    ],
+    "rubric": [
+      "Which read guarantees apply during migration?",
+      "How does a stale router learn the new owner?",
+      "What prevents two writers from owning one range?",
+      "Can the replay rate catch up with live writes?",
+      "When is a maintenance window better?",
+      "Which acknowledged writes exist only at the destination?"
+    ],
+    "starter_diagram": {
+      "source": "Routing service",
+      "target": "Shard owner",
+      "label": "Write a customer record"
+    },
+    "worked_design": [
+      "Take a snapshot and record its log position. Copy in resumable chunks and replay later writes. Compare counts and checksums. Fence the old owner and switch the route generation after the destination catches up.",
+      "Reject or forward stale-generation requests exactly as the routing contract specifies. After accepting new writes at the destination, restore from its history or synchronize changes back before rollback.",
+      "Dual writes can shorten cutover but require reconciliation for partial failures. A brief write fence simplifies the ownership transition when the latency budget permits."
+    ]
+  },
+  {
+    "id": "design-resumable-ingest",
+    "title": "Design Resumable Uploads for Field Recordings",
+    "difficulty": "medium",
+    "tags": [
+      "uploads",
+      "mobile",
+      "storage"
+    ],
+    "brief_md": "A field researcher uploads a long recording over an unreliable satellite link. The app restarts without knowing whether the last segment reached the server.\n\nDesign a protocol that resumes the upload and lets another researcher read only a complete recording.",
+    "requirements": [
+      "Create a private upload session.",
+      "Retry segments without corrupting the recording.",
+      "Publish only after validating length and integrity."
+    ],
+    "constraints": [
+      "Accept recordings up to 80 GB.",
+      "Connections average 2 megabits per second while available. Keep incomplete sessions for ten days after their last accepted segment."
+    ],
+    "scenarios": [
+      "The same segment number arrives with different bytes. What response should it receive?",
+      "A cleanup job and a completion request act on the same session. Which one succeeds?"
+    ],
+    "hints": [
+      "Name an upload separately from its published file.",
+      "Choose how to identify accepted byte ranges.",
+      "Estimate how much work a failed segment repeats."
+    ],
+    "rubric": [
+      "When does an upload become readable?",
+      "How does a client discover missing segments?",
+      "Which record fixes the final order and length?",
+      "How does segment size affect retries and metadata?",
+      "When would sequential offsets simplify the protocol?",
+      "What prevents cleanup from deleting a newly published recording?"
+    ],
+    "starter_diagram": {
+      "source": "Research app",
+      "target": "Upload service",
+      "label": "Resume a recording"
+    },
+    "worked_design": [
+      "Allocate a private session and record expected size. Accept segments keyed by session, position and digest. Return an accepted-range list or an offset. Verify the final manifest before atomically publishing a file reference.",
+      "Use a conditional state transition for completion and expiry. Repeated completions return the original published ID. Keep abandoned segments private until cleanup commits.",
+      "A sequential append protocol uses little metadata and suits a single weak connection. Independent parts can resume out of order and use several good links."
+    ]
+  }
+]
