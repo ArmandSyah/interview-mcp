@@ -41,8 +41,8 @@
       "label": "Publish image manifest"
     },
     "worked_design": [
-      "Upload layers to temporary objects and verify each digest. Publish the manifest and tag together after all layers exist. A pull resolves the tag once and keeps that digest throughout the download.",
-      "Keep active uploads and retained manifests as collection roots. Delete an unreachable layer only after the grace period and a second reference check.",
+      "Upload a layer to a private session. Return its token and confirmed byte offset after each part. Verify the final digest. Publish a tag and manifest only after claiming references to all layers.",
+      "Keep upload leases and retained manifests as collection roots. After the grace period, claim an unreachable layer for deletion with a conditional generation change. Publishing a reference must win that same race or re-upload the layer.",
       "Separate stores per team simplify deletion and access control. They cost extra space when many teams use the same base image."
     ]
   },
@@ -182,7 +182,7 @@
       "label": "Resume from commit position"
     },
     "worked_design": [
-      "Take a consistent snapshot tied to a durable log position. Deliver snapshot rows and replay later committed transactions. Use the primary key and transaction position to apply duplicates safely.",
+      "Take a consistent snapshot tied to a log position. Deliver snapshot rows and replay later committed transactions. Apply a whole transaction and its position atomically. If replay is row-based, include the row ordinal within the transaction.",
       "Save the consumer position in the same transaction as its effects when possible. Require a new snapshot after retention expires.",
       "An application outbox can publish business events instead of row edits. It needs changes to every relevant writer and a plan for historical rows."
     ]
@@ -607,7 +607,7 @@
     "worked_design": [
       "Publish a signed region manifest that names immutable tile digests. Fetch missing tiles, verify them and switch the active manifest atomically. Keep old tiles until the switch commits.",
       "On restart, resume missing downloads or keep the previous complete map. Check available space before an update. Warn when crossing inconsistent route data.",
-      "Full region archives suit small maps or major changes. Per-tile updates save bandwidth for narrow changes but require reference tracking."
+      "Whole-region archives simplify verification but two 200 MB copies cannot fit in 270 MB. Apply small updates through shared tiles. If the complete replacement cannot fit safely, keep the old map and offer an explicit replacement with temporary loss of offline access."
     ]
   },
   {
@@ -623,7 +623,7 @@
     "requirements": [
       "Accept a versioned warning polygon.",
       "Match registered locations to that polygon.",
-      "Send one notification per person and warning version."
+      "Queue one logical notification per person and warning version. Describe how recipients recognize repeated deliveries."
     ],
     "constraints": [
       "Store 60 million locations.",
@@ -653,7 +653,7 @@
     },
     "worked_design": [
       "Index locations in geographic cells. Cover the polygon with cells, then test points against the exact polygon using a documented boundary rule. Deduplicate matches by warning version and recipient.",
-      "Persist the latest agency version. Check supersession before sending and make cancellations explicit. Keep delivery acknowledgments separate from the queue deadline.",
+      "Write one outbox entry per recipient and version. Retry with the same delivery ID. Have the device suppress duplicates if the provider cannot. Check for supersession before dispatch and process corrections by version on receipt.",
       "Precomputed districts make fan-out cheaper when official warnings follow district borders. Arbitrary polygons need exact testing near boundaries."
     ]
   },
@@ -699,7 +699,7 @@
       "label": "Read an hourly count"
     },
     "worked_design": [
-      "Maintain time buckets from a deduplicated event stream. Serve a versioned materialized value and its freshness. Keep append-only feature history with the time a value became available.",
+      "Deduplicate input IDs and update buckets by event time. A late event corrects its historical bucket and the current sum only if it still belongs in the live window. Store when each corrected value became available.",
       "Use point-in-time joins for training. Replay into a new namespace during definition changes. Switch each model to the new feature version after backfill.",
       "Scheduled batch snapshots are simpler when minutes of lag are acceptable. Streaming updates reduce lag but require explicit replay and late-data policies."
     ]
@@ -981,7 +981,7 @@
       "label": "Write a customer record"
     },
     "worked_design": [
-      "Take a snapshot and record its log position. Copy in resumable chunks and replay later writes. Compare counts and checksums. Fence the old owner and switch the route generation after the destination catches up.",
+      "Take a snapshot and record its log position. Copy in resumable chunks. Replay changes and verify the copy. Fence old writes, record the final source position, then catch up to that position before advancing the route generation.",
       "Reject or forward stale-generation requests exactly as the routing contract specifies. After accepting new writes at the destination, restore from its history or synchronize changes back before rollback.",
       "Dual writes can shorten cutover but require reconciliation for partial failures. A brief write fence simplifies the ownership transition when the latency budget permits."
     ]
