@@ -8,6 +8,8 @@ The stack uses an existing VPC and existing public subnets. Each subnet must hav
 
 At the US West (Oregon) rates on December 2, 2026, 730 hours at 0.5 vCPU and 1 GiB cost $18.02. One public IPv4 address adds $3.65. One Secrets Manager secret adds $0.40. The fixed estimate is **$22.07 per month**. ECR charges $0.10 per GB-month. Logs, network transfer, secret requests, tax, and Supabase charges depend on usage. [Fargate](https://aws.amazon.com/fargate/pricing/) · [Public IPv4](https://aws.amazon.com/vpc/pricing/) · [Secrets Manager](https://aws.amazon.com/secrets-manager/pricing/) · [ECR](https://aws.amazon.com/ecr/pricing/)
 
+The idle worker checks the database every half second and sends a heartbeat about every ten seconds. In 730 hours, this can produce up to 5.26 million queue checks and 263,000 heartbeats. These calls use the Supabase Data API.
+
 ## Bootstrap once
 
 1. Sign in with the operator's AWS SSO profile. Confirm the account and region before creating resources.

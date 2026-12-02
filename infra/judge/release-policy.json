@@ -12,7 +12,7 @@
       "Effect": "Allow",
       "Action": [
         "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart",
-        "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:DescribeImages"
+        "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage", "ecr:DescribeImages"
       ],
       "Resource": "arn:aws:ecr:REGION:ACCOUNT:repository/interview-workbench-judge"
     },
