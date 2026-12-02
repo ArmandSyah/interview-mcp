@@ -37,7 +37,7 @@ Use a disposable confirmed candidate account. Build both apps and serve the webs
 | Variable | Value |
 | --- | --- |
 | `IWB_E2E_EMAIL`, `IWB_E2E_PASSWORD` | Candidate login for this test |
-| `IWB_E2E_SITE_URL` | Origin of the built website |
+| `IWB_E2E_SITE_URL` | Base URL of the built website. Include its deployment path, for example `https://armandsyah.github.io/interview-mcp/`. |
 | `INTERVIEW_SUPABASE_URL`, `INTERVIEW_SUPABASE_PUBLISHABLE_KEY` | Optional desktop override for local tests. Omit both to test the public settings in the download. |
 | `INTERVIEW_DESKTOP_EXECUTABLE` | Desktop executable to verify. Omit to test the local Electron build. |
 
