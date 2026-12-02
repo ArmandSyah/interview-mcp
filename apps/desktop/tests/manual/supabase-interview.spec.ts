@@ -37,6 +37,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
   page,
 }) => {
   const website = new URL(setting('IWB_E2E_SITE_URL'));
+  if (!website.pathname.endsWith('/')) website.pathname += '/';
   const data = await mkdtemp(join(tmpdir(), 'interview-online-'));
   const executable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
   const desktop = await electron.launch({
@@ -56,7 +57,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     },
   });
   try {
-    await page.goto(new URL('/practice/#' + coding + '/python', website).href);
+    await page.goto(new URL('practice/#' + coding + '/python', website).href);
     const editor = page.getByLabel('Solution code', { exact: true });
     await editor.fill('def peak_signal_window(signals, size):\n    return 3\n');
     let panel = await openInterview(page);
@@ -143,7 +144,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
       panel.locator('.online-event').filter({ hasText: transfer }).first(),
     ).toBeVisible();
 
-    await page.goto(new URL('/practice/design/#' + design, website).href);
+    await page.goto(new URL('practice/design/#' + design, website).href);
     panel = await openInterview(page);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
