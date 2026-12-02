@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { desktopEnvironment } from '../desktop-environment';
 import { pasteAccountDraft } from './account-fixture';
 import { gateIpc } from './ipc-gate';

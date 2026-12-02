@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { pasteAccountDraft } from './account-fixture';
 

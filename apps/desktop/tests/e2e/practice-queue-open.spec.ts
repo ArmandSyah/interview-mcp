@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { codingReminder, openPracticeQueue, repeatedClick } from './practice-queue-fixture';
 import { pasteAccountDraft } from './account-fixture';
 import { gateIpc } from './ipc-gate';

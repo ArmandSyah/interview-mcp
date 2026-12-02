@@ -268,8 +268,13 @@ A catalog update does not replace the problem text of a saved attempt.
 ## System-design practice
 
 Select **System design**. Open a system design question.
-Use Excalidraw or the component palette to draw your design.
-Enter your design notes in the six sections.
+Work through Scope, Data, Interfaces, Request path, Capacity and failures, and Review.
+Write an answer and select **Compare answer** to see a question-specific reference.
+Use the Request path step to draw or describe the operation.
+In Review, select **Agree** or **Disagree** to check a prediction and read its explanation.
+The app saves your answers and current step with the attempt.
+Select **Full workspace** to open the canvas and all six original note sections.
+Select **Guided steps** to return to the interview.
 
 The app bundles fonts and canvas assets.
 It disables remote embeds and external canvas links.

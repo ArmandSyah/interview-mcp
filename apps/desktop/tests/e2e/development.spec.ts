@@ -3,7 +3,7 @@ import { createServer } from 'vite';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 
 test('development server: coding, local whiteboard fonts, and saved design notes', async () => {
   test.skip(!!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Development uses the source app');

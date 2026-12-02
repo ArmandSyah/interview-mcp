@@ -15,6 +15,7 @@
     "build": "npm run typecheck && vite build && node scripts/build-notices.mjs && node scripts/build-main.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:online": "playwright test --config playwright.online.config.ts",
     "test:coach": "playwright test --config playwright.coach.config.ts",
     "test:desktop": "playwright test",
     "test:desktop:ci": "playwright test --reporter=dot,./scripts/desktop-pass-rate.ts",
@@ -32,6 +33,7 @@
   "dependencies": {
     "@excalidraw/excalidraw": "0.18.1",
     "@modelcontextprotocol/client": "^2.3.0",
+    "@supabase/auth-js": "2.118.0",
     "lucide-react": "^0.577.0",
     "monaco-editor": "^0.57.0",
     "react": "^19.2.0",

@@ -9,8 +9,8 @@ const source = fileURLToPath(new URL("./practice/", import.meta.url));
 const output = resolve("dist/practice");
 await mkdir(output, { recursive: true });
 const config = validateConfig(JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
-const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled"
-  ? {project:config.supabaseUrl, publicKey:config.publishableKey, chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
+const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled" || config.hostedInterview === "enabled"
+  ? {project:config.supabaseUrl, publicKey:config.publishableKey, interviewEnabled:config.hostedInterview === "enabled", chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
 await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
 await cp(new URL("./src/hosted-coach.js", import.meta.url), join(output, "hosted-coach.js"));
 await build({entryPoints:[fileURLToPath(new URL("./src/hosted-session.js", import.meta.url))],
@@ -32,6 +32,7 @@ for (const file of [
   "hosted-example.mjs",
   "provider-chat.mjs",
   "provider-chat.css",
+  "choice.css",
   "catalog.json",
 ]) {
   await cp(join(source, file), join(output, file));
@@ -44,9 +45,21 @@ await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures
   filter: path => !path.endsWith(".puml") && !path.endsWith(".json"),
 });
 await mkdir(join(output, "design"), { recursive: true });
-for (const file of ["index.html", "studio.mjs", "studio.css", "briefs.json"]) {
+for (const file of ["index.html", "studio.css", "briefs.json"]) {
   await cp(join(source, "design", file), join(output, "design", file));
 }
+await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),
+  bundle: true, platform: "browser", format: "esm", target: "es2022"});
+await cp(join(source, "online-entry.mjs"), join(output, "online-entry.mjs"));
+await cp(new URL("../shared/online-interview/panel.mjs",import.meta.url), join(output,"online-panel.mjs"));
+if (config.hostedInterview === "enabled") {
+  for (const file of ["index.html", "design/index.html"]) {
+    const target = join(output, file);
+    const html = await readFile(target, "utf8");
+    await writeFile(target, html.replace('id="online-interview" hidden', 'id="online-interview"'));
+  }
+}
+await cp(new URL("../shared/online-interview/panel.css",import.meta.url), join(output,"online-interview.css"));
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });
 for (const file of ["index.mjs", "local.mjs", "local-worker.mjs", "exact-json.mjs"]) {

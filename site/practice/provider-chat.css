@@ -1,3 +1,5 @@
+@import url("./choice.css");
+
 .provider-chat {
   margin: 0.75rem 0;
   border-block-start: 1px solid var(--separator);
@@ -19,14 +21,6 @@
 .provider-chat-body label {
   display: grid;
   gap: 0.3rem;
-}
-.provider-chat-body .provider-draft {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.provider-draft input {
-  width: auto;
 }
 .provider-chat-body textarea {
   width: 100%;

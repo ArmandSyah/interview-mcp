@@ -18,9 +18,13 @@ from uuid import uuid4
 import pytest
 
 from server.design.catalog import PROBLEMS as DESIGN_PROBLEMS
-from server.sandbox.languages import EXTENSIONS, program_parts, signature_from_python
+from server.sandbox.languages import (
+    EXTENSIONS,
+    program_parts,
+    signature_from_python,
+)
 from tools import cloud_catalog
-from tools.cloud_catalog import OUTPUT, build_seed
+from tools.cloud_catalog import GRADING_OUTPUT, OUTPUT, build_seed
 
 ROOT = Path(__file__).resolve().parents[1]
 ALICE = "11111111-1111-4111-8111-111111111111"
@@ -31,6 +35,7 @@ DIGEST = "a" * 64
 
 
 def test_cloud_seed_matches_public_sources() -> None:
+    assert GRADING_OUTPUT.read_text(encoding="utf-8") == build_seed(grading=True)
     assert OUTPUT.read_text(encoding="utf-8") == build_seed(), (
         "python -m tools.cloud_catalog --check: expected public catalog parity, actual stale SQL"
     )
@@ -191,7 +196,10 @@ def checkpoint_arguments(session_id: str, **changes: object) -> dict[str, object
 
 def test_catalog_and_attempt_contract(database: Database) -> None:
     catalog = database.call("list_problems", {})
-    assert len(catalog) == 5 and all("fallback_hints" not in item for item in catalog)
+    assert {item["id"] for item in catalog} == {
+        path.stem for path in (ROOT / "site/practice/questions").glob("*.json")
+    }
+    assert all("fallback_hints" not in item for item in catalog)
     assert database.call("list_problems", {"tag": "nonexistent"}) == []
     assert set(database.call("get_problem_catalog", {})) == {"difficulties", "tags", "pattern_tags"}
     started = database.call("start_problem", {"problem_id": CODING})
@@ -217,8 +225,10 @@ def test_catalog_and_attempt_contract(database: Database) -> None:
 
 def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
     catalog = database.call("list_problems", {})
+    hosted_multilingual = {p.stem for p in (ROOT / "problems/examples").glob("*.json")}
     for item in catalog:
-        assert item["languages"] == list(EXTENSIONS)
+        expected = list(EXTENSIONS) if item["id"] in hosted_multilingual else ["python"]
+        assert item["languages"] == expected, item["id"]
     source = json.loads((ROOT / f"problems/examples/{CODING}.json").read_text())
     signature = signature_from_python(source["starter_code"]["python"])
     for language, extension in EXTENSIONS.items():
@@ -608,3 +618,117 @@ def test_conflicting_concurrent_checkpoint_writes_do_not_replace_evidence(
         {"session_id": session["id"], "checkpoint_id": arguments["checkpoint_id"]},
     )
     assert saved in results
+
+
+def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
+    expected = DIGEST
+    args = {
+        "requestId": str(uuid4()),
+        "problemId": "0002-peak-signal-window",
+        "language": "python",
+        "mode": "tests",
+        "draftRevision": "v1",
+        "fingerprint": DIGEST,
+        "sourceDigest": expected,
+        "ciphertext": "sealed",
+    }
+    run = json.loads(
+        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+    )
+    assert "runId" in run, run
+    run_id = run["runId"]
+
+    def work(action, **fields):
+        return json.loads(
+            database.sql(f"select public.iwb_judge_work('{action}', '{json.dumps(fields)}');")
+        )
+
+    first = work("claim")
+    assert first["runId"] == run_id
+    database.sql(
+        "update iwb_private.code_runs set lease_until=now()-interval '1 second' "
+        f"where id='{run_id}'"
+    )
+    second = work("claim")
+    assert second["runId"] == run_id and second["lease"] != first["lease"]
+    assert work("fail", runId=run_id, lease=first["lease"]) == {"status": "expired"}
+    count = len(second["cases"])
+    report = {
+        "total": count,
+        "passed": count,
+        "allPassed": True,
+        "origin": "judge-verified",
+        "runtimeDigest": DIGEST,
+        "driverDigest": DIGEST,
+        "sourceDigest": "incorrect",
+    }
+    final = work("finish", runId=run_id, lease=second["lease"], report=report)
+    assert final["report"]["sourceDigest"] == expected
+    assert final["report"]["questionRevision"] == run["questionRevision"]
+    assert final["report"]["draftRevision"] == run["draftRevision"]
+    assert work("fail", runId=run_id, lease=second["lease"]) == {"status": "expired"}
+    assert (
+        database.sql(f"select ciphertext is null from iwb_private.code_runs where id='{run_id}'")
+        == "t"
+    )
+    for signature in (
+        "public.iwb_code_run(text,uuid,jsonb)",
+        "public.iwb_judge_work(text,jsonb)",
+        "public.iwb_judge_health(boolean)",
+        "public.iwb_latest_code_run(uuid,text,uuid)",
+    ):
+        assert (
+            database.sql(f"select has_function_privilege('authenticated','{signature}','execute')")
+            == "f"
+        )
+
+
+def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database) -> None:
+    row = database.sql(
+        f"""insert into iwb_private.interview_sessions
+            (owner_id,kind,question_id,question_revision,mode,stage,consent)
+            select '{ALICE}',kind,problem_id,revision,'guided','implementation',
+                '{{"execution":true}}'::jsonb
+            from public.iwb_content where kind='coding' and available
+              and problem_id='0002-peak-signal-window'
+            returning id"""
+    )
+    args = {
+        "requestId": str(uuid4()),
+        "sessionId": row,
+        "problemId": "0002-peak-signal-window",
+        "language": "python",
+        "mode": "submit",
+        "draftRevision": "draft",
+        "sourceDigest": DIGEST,
+        "fingerprint": DIGEST,
+        "ciphertext": "encrypted",
+    }
+    run = json.loads(
+        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+    )
+    assert "runId" in run, run
+    job = json.loads(database.sql("select public.iwb_judge_work('claim','{}');"))
+    assert job["runId"] == run["runId"]
+    database.sql(
+        f"update iwb_private.interview_sessions set consent='{{\"execution\":false}}' "
+        f"where id='{row}'"
+    )
+    progress = {"runId": run["runId"], "lease": job["lease"], "completed": 1}
+    assert json.loads(
+        database.sql(f"select public.iwb_judge_work('progress','{json.dumps(progress)}')")
+    ) == {"status": "canceled"}
+    database.sql(f"delete from iwb_private.interview_sessions where id='{row}'")
+    assert (
+        database.sql(f"select count(*) from iwb_private.code_runs where id='{run['runId']}'") == "0"
+    )
+
+
+def test_judge_availability_requires_a_recent_worker(database: Database) -> None:
+    assert database.sql("select public.iwb_judge_health(false)") == "f"
+    assert database.sql("select public.iwb_judge_health(true)") == "t"
+    assert database.sql("select public.iwb_judge_health(false)") == "t"
+    database.sql(
+        "update iwb_private.judge_runtime_health set last_seen=now()-interval '61 seconds'"
+    )
+    assert database.sql("select public.iwb_judge_health(false)") == "f"

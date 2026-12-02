@@ -33,6 +33,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: git diff --exit-code -- practice/choice.css
       - run: npx playwright install --with-deps chromium
       - name: Verify account and sandbox checkout flows
         run: |

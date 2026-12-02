@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 
 test('problem search includes titles, IDs, tags, and patterns and combines with difficulty', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-catalog-ui-')));

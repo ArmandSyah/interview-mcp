@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createServer, type Server } from 'node:http';
 import type { Snapshot } from '../../src/shared/types';
 import deliveryHolds from '../../../../problems/examples/0015-delivery-hold-clusters.json' with { type: 'json' };
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 
 async function pasteCode(page: Page, text: string): Promise<void> {
   const editor = page.locator('.monaco-editor textarea');

@@ -1,0 +1,174 @@
+import { _electron as electron, expect, test, type Page, type Locator } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { desktopEnvironment } from '../desktop-environment';
+
+function setting(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error('Missing test configuration: ' + name);
+  return value;
+}
+
+async function openInterview(page: Page) {
+  await page.getByRole('button', { name: 'Online interview', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Online interview' });
+}
+
+async function signIn(panel: Locator) {
+  await panel.getByLabel('Email', { exact: true }).fill(setting('IWB_E2E_EMAIL'));
+  await panel.getByLabel('Password', { exact: true }).fill(setting('IWB_E2E_PASSWORD'));
+  await panel.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Refresh interviews' })).toBeVisible();
+}
+
+async function answer(panel: Locator, value: string) {
+  const input = panel.getByRole('textbox', { name: 'Your answer', exact: true });
+  await input.fill(value);
+  await expect(input).toHaveValue(value);
+  await panel.getByRole('button', { name: 'Share answer', exact: true }).click();
+  await expect(panel.locator('.online-event').filter({ hasText: value }).first()).toBeVisible();
+}
+
+const coding = '0002-peak-signal-window';
+const design = 'design-request-admission';
+
+test('a candidate grades two drafts and resumes coding and design interviews across devices', async ({
+  page,
+}) => {
+  const website = new URL(setting('IWB_E2E_SITE_URL'));
+  const data = await mkdtemp(join(tmpdir(), 'interview-online-'));
+  const executable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
+  const desktop = await electron.launch({
+    ...(executable ? { executablePath: executable } : {}),
+    args: [
+      ...(executable ? [] : [resolve('.')]),
+      ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []),
+    ],
+    env: {
+      ...desktopEnvironment(data, '', process.env, 'bundled'),
+      ...(process.env.INTERVIEW_SUPABASE_URL || process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY
+        ? {
+            INTERVIEW_SUPABASE_URL: setting('INTERVIEW_SUPABASE_URL'),
+            INTERVIEW_SUPABASE_PUBLISHABLE_KEY: setting('INTERVIEW_SUPABASE_PUBLISHABLE_KEY'),
+          }
+        : {}),
+    },
+  });
+  try {
+    await page.goto(new URL('/practice/#' + coding + '/python', website).href);
+    const editor = page.getByLabel('Solution code', { exact: true });
+    await editor.fill('def peak_signal_window(signals, size):\n    return 3\n');
+    let panel = await openInterview(page);
+    await signIn(panel);
+    const standalone = panel.locator('[data-online-run]');
+    await standalone.getByRole('button', { name: 'Share code and run' }).click();
+    await expect(standalone.getByText(/Expected 7.*Returned 3/).first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(
+      standalone.getByRole('button', { name: 'Share verified result with coach' }),
+    ).toHaveCount(0);
+    await panel.getByLabel('Store my shared answers', { exact: false }).check();
+    await panel.getByLabel('Allow code execution').check();
+    await panel.getByRole('button', { name: 'Start online interview' }).click();
+    const prediction = 'I predict that my loop skipped the last adjacent pair.';
+    await answer(panel, prediction);
+    await panel.getByRole('button', { name: 'Share code and run' }).click();
+    await expect(panel.getByText(/Expected 7.*Returned 3/).first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await panel.getByRole('button', { name: 'Share verified result with coach' }).click();
+    await expect(
+      panel
+        .locator('.online-event')
+        .filter({ has: page.getByRole('heading', { name: 'Verified judge result' }) })
+        .first(),
+    ).toBeVisible();
+    await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    await editor.fill(
+      'def peak_signal_window(signals, size):\n    total = best = sum(signals[:size])\n    for i in range(size, len(signals)):\n        total += signals[i] - signals[i-size]\n        best = max(total, best)\n    return best\n',
+    );
+    panel = await openInterview(page);
+    await panel
+      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .first()
+      .click();
+    // The lobby also has a run selector. Wait for the requested interview to open.
+    await expect(
+      panel.locator('.online-event').filter({ hasText: prediction }).first(),
+    ).toBeVisible();
+    await panel.getByLabel('Run mode').selectOption('submit');
+    await expect(panel.getByLabel('Run mode')).toHaveValue('submit');
+    const submission = page.waitForRequest(
+      (request) =>
+        request.url().endsWith('/functions/v1/code-runs') &&
+        request.method() === 'POST' &&
+        request.postDataJSON()?.action === 'create',
+    );
+    await panel.getByRole('button', { name: 'Share code and run' }).click();
+    expect((await submission).postDataJSON().mode).toBe('submit');
+    await expect(panel.locator('[data-online-run]').getByText('6 of 6 tests passed.')).toBeVisible({
+      timeout: 60_000,
+    });
+    await panel.getByRole('button', { name: 'Share verified result with coach' }).click();
+    await expect(
+      panel
+        .locator('.online-event')
+        .filter({ has: page.getByRole('heading', { name: 'Verified judge result' }) }),
+    ).toHaveCount(2);
+    const second = await desktop.firstWindow();
+    const native = await openInterview(second);
+    await signIn(native);
+    await native
+      .getByRole('button', { name: 'Resume ' + coding, exact: true })
+      .first()
+      .click();
+    await expect(
+      native.locator('.online-event').filter({ hasText: prediction }).first(),
+    ).toBeVisible();
+    await expect(
+      native
+        .locator('.online-event')
+        .filter({ has: second.getByRole('heading', { name: 'Verified judge result' }) }),
+    ).toHaveCount(2);
+    await expect(native.locator('.online-event').getByText('6 of 6 tests passed.')).toBeVisible();
+    const transfer = 'I would test a negative-only window and a window with one reading.';
+    await answer(native, transfer);
+    await native.getByRole('button', { name: 'Finish interview' }).click();
+    await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+    await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
+    await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
+    await expect(
+      panel.locator('.online-event').filter({ hasText: transfer }).first(),
+    ).toBeVisible();
+
+    await page.goto(new URL('/practice/design/#' + design, website).href);
+    panel = await openInterview(page);
+    await panel.getByLabel('Store my shared answers', { exact: false }).check();
+    await panel.getByRole('button', { name: 'Start online interview' }).click();
+    const firstDecision = 'Two servers must share one strict admission budget for the customer.';
+    await answer(panel, firstDecision);
+    await panel.getByRole('button', { name: 'Next stage' }).click();
+    await expect(panel.getByText(/Data · active/)).toBeVisible();
+    await native.getByRole('button', { name: 'All interviews' }).click();
+    await native
+      .getByRole('button', { name: 'Resume ' + design, exact: true })
+      .first()
+      .click();
+    await expect(
+      native.locator('.online-event').filter({ hasText: firstDecision }).first(),
+    ).toBeVisible();
+    const revisedDecision = 'A conditional update consumes the last unit at one authority.';
+    await answer(native, revisedDecision);
+    await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
+    await expect(
+      panel.locator('.online-event').filter({ hasText: revisedDecision }).first(),
+    ).toBeVisible();
+    await panel.getByRole('button', { name: 'Finish interview' }).click();
+    await expect(panel.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+  } finally {
+    await desktop.close();
+    await rm(data, { recursive: true, force: true });
+  }
+});

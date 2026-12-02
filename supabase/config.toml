@@ -24,3 +24,14 @@ import_map = "./deno.json"
 verify_jwt = false
 entrypoint = "./functions/coach-turn/index.ts"
 import_map = "./deno.json"
+
+[functions.code-runs]
+verify_jwt = false
+entrypoint = "./functions/code-runs/index.ts"
+import_map = "./deno.json"
+
+[functions.interview-session]
+# The handler verifies the user with Auth and separates worker authorization.
+verify_jwt = false
+entrypoint = "./functions/interview-session/index.ts"
+import_map = "./deno.json"

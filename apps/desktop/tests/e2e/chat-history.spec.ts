@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import type { ChatItem, Snapshot } from '../../src/shared/types';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { controlledCoach, openCoach } from './chat-fixture';
 import { gateIpc } from './ipc-gate';
 

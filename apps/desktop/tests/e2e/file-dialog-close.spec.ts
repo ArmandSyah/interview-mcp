@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { connectionEvidence } from '../connection-evidence';
-import { launch } from './desktop';
+import { launchFullDesignWorkspace as launch } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import { contentFixture } from './content-fixture';
 

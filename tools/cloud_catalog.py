@@ -23,13 +23,17 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "supabase/migrations/20261202090100_design_curriculum.sql"
 
 
-def build_seed() -> str:
+GRADING_OUTPUT = ROOT / "supabase/migrations/20261202124141_online_grading_catalog.sql"
+
+
+def build_seed(*, grading: bool = False) -> str:
     """Return SQL for the public catalog, with the same revisions and scaffolds as Python."""
     rows: list[
         tuple[str, str, str, dict[str, object], dict[str, str] | None, list[dict[str, object]]]
     ] = []
     epoch = datetime(2026, 1, 1, tzinfo=UTC)
-    for path in sorted((ROOT / "problems/examples").glob("*.json")):
+    folder = "catalog" if grading else "examples"
+    for path in sorted((ROOT / "problems" / folder).glob("*.json")):
         source = json.loads(path.read_text(encoding="utf-8"))
         problem = ProblemRead.model_validate({**source, "created_at": epoch, "updated_at": epoch})
         snapshot, revision = snapshot_problem(problem)
@@ -59,7 +63,7 @@ def build_seed() -> str:
             "sha256": scaffold_sha256(python_contents),
         }
         artifacts: list[dict[str, object]] = []
-        if problem.id in PUBLIC_PROBLEMS:
+        if not grading and problem.id in PUBLIC_PROBLEMS:
             signature = signature_from_python(python_starter)
             fixtures = problem.test_cases["python"]
             inputs: list[list[object]] = []
@@ -93,7 +97,7 @@ def build_seed() -> str:
                     }
                 )
         rows.append(("coding", problem.id, revision, snapshot, scaffold, artifacts))
-    for design_problem in sorted(PROBLEMS.values(), key=lambda value: value.id):
+    for design_problem in sorted([] if grading else PROBLEMS.values(), key=lambda value: value.id):
         rows.append(
             (
                 "design",
@@ -127,16 +131,33 @@ def build_seed() -> str:
             "on conflict (kind, problem_id, revision) do update set available=true, "
             "language_artifacts=excluded.language_artifacts;"
         )
+    if grading:
+        from tools.browser_catalog import public_question
+
+        statements[0] = "-- Generated with python -m tools.cloud_catalog --grading."
+        epoch_fields = {"created_at": epoch, "updated_at": epoch}
+        for folder in ("examples", "catalog"):
+            for path in sorted((ROOT / "problems" / folder).glob("*.json")):
+                source = json.loads(path.read_text(encoding="utf-8"))
+                problem = ProblemRead.model_validate({**source, **epoch_fields})
+                _, revision = snapshot_problem(problem)
+                examples = public_question(source)["cases"]
+                statements.append(
+                    "insert into iwb_private.judge_examples(problem_id, revision, cases) values "
+                    f"('{problem.id}', '{revision}', {literal(examples)}) "
+                    "on conflict (problem_id, revision) do nothing;"
+                )
     return "\n".join(statements) + "\n"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--grading", action="store_true")
+    parser.add_argument("--output", type=Path)
     arguments = parser.parse_args()
-    output = arguments.output
-    seed = build_seed()
+    output = arguments.output or (GRADING_OUTPUT if arguments.grading else OUTPUT)
+    seed = build_seed(grading=arguments.grading)
     if arguments.check:
         if not output.exists() or output.read_text(encoding="utf-8") != seed:
             raise SystemExit("Cloud catalog differs from the public examples. Rebuild the seed.")

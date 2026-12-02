@@ -86,7 +86,22 @@ export type DesignLibrary = {
   created: number;
   elements: Record<string, unknown>[];
 }[];
+export const guidedKeys = ['scope', 'data', 'interfaces', 'path', 'capacity', 'review'] as const;
+export type GuidedKey = (typeof guidedKeys)[number];
+export const guidedNoteKeys = {
+  scope: 'requirements',
+  data: 'data',
+  interfaces: 'api',
+  capacity: 'capacity',
+} as const;
 export type DesignDraft = {
+  guided?: {
+    stage: GuidedKey;
+    compared: GuidedKey[];
+    prediction?: boolean;
+    path: string;
+    review: string;
+  };
   version: 1;
   scene: DesignScene;
   notes: DesignNotes;
@@ -138,6 +153,9 @@ export function designEvidenceChanged(before: DesignDraft, after: DesignDraft): 
   // Match the digest's evidence boundary. Timer, mode, and viewport still save,
   // but do not invalidate a review. Shared references avoid work on timer ticks.
   return (
+    (before.guided?.path ?? '') !== (after.guided?.path ?? '') ||
+    (before.guided?.review ?? '') !== (after.guided?.review ?? '') ||
+    before.guided?.prediction !== after.guided?.prediction ||
     (before.notes !== after.notes &&
       canonicalDesignJSON(before.notes) !== canonicalDesignJSON(after.notes)) ||
     (before.scene.elements !== after.scene.elements &&

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from '../e2e/desktop';
+import { launchFullDesignWorkspace as launch } from '../e2e/desktop';
 import { recordJourney } from './recorder';
 
 test('coding navigation, a saved draft, and a real curated hint', async () => {

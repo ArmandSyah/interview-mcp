@@ -1,0 +1,100 @@
+import { assertEquals } from '@std/assert';
+import { interviewHandler } from './handler.ts';
+import { type ReviewJob, runReview } from './review.ts';
+const uid = '8d6630ef-be30-43e7-84e8-ef0629dd6692';
+const post = (body: unknown, url = 'http://localhost/interview-session') =>
+  new Request(url, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer candidate' },
+    body: JSON.stringify(body),
+  });
+Deno.test('identity comes from Auth; a caller cannot submit an owner or a trusted verdict', async () => {
+  let admissions = 0;
+  const handler = interviewHandler({
+    origins: [],
+    authenticate: () => Promise.resolve({ userId: uid, email: 'test@example.test' }),
+    call: (owner) => {
+      admissions++;
+      assertEquals(owner, uid);
+      return Promise.resolve({ revision: 1 });
+    },
+    dispatch: () => Promise.resolve(false),
+  });
+  const create = {
+    action: 'start',
+    commandId: uid,
+    questionId: 'design-request-admission',
+    kind: 'design',
+    mode: 'guided',
+    consent: { storage: true, model: false, execution: false },
+  };
+  assertEquals((await handler(post({ ...create, ownerId: uid }))).status, 400);
+  assertEquals((await handler(post({ ...create, verified: true }))).status, 400);
+  assertEquals((await handler(post(create))).status, 200);
+  assertEquals(admissions, 1);
+  assertEquals((await handler(post({}, 'http://localhost/interview-session/drain'))).status, 403);
+});
+Deno.test('model observations require a quote from the current answer; fallback survives invalid output', async () => {
+  const job: ReviewJob = {
+    jobId: uid,
+    token: uid,
+    attempt: 1,
+    answerSeq: 2,
+    title: 'Rate limiter',
+    stage: 'data',
+    criterion: 'Who owns the quota?',
+    answer: 'One shared counter.',
+  };
+  const result: boolean[] = [];
+  const store = {
+    claim: () => Promise.resolve(job),
+    settle: (ok: boolean) => {
+      result.push(ok);
+      return Promise.resolve();
+    },
+  };
+  for (const quote of ['Different answer', 'shared counter']) {
+    await runReview(
+      store,
+      () =>
+        Promise.resolve(
+          JSON.stringify({
+            quote,
+            observation: 'The count is shared.',
+            question: 'How are writes ordered?',
+          }),
+        ),
+    );
+  }
+  await runReview(store, undefined);
+  assertEquals(result, [false, true, false]);
+});
+
+Deno.test('a committed review returns its receipt when background work is unavailable', async () => {
+  const receipt = { revision: 3, events: [{ seq: 3, reviewId: uid }] };
+  const claimed: Array<string | undefined> = [];
+  const handle = interviewHandler({
+    origins: [],
+    workerSecret: 'worker-test-only',
+    authenticate: () => Promise.resolve({ userId: uid, email: 'test@example.test' }),
+    call: () => Promise.resolve(receipt),
+    dispatch: (id) => {
+      claimed.push(id);
+      return Promise.resolve(true);
+    },
+    background: () => {
+      throw new Error('waitUntil unavailable on main service');
+    },
+  });
+  const response = await handle(
+    post({ action: 'requestReview', sessionId: uid, commandId: uid, expectedRevision: 2 }),
+  );
+  assertEquals(response.status, 200);
+  assertEquals(await response.json(), receipt);
+  const recover = new Request('http://localhost/interview-session/drain', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer worker-test-only' },
+  });
+  assertEquals((await handle(recover)).status, 200);
+  assertEquals(claimed, [uid, undefined]);
+});
