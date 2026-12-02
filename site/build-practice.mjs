@@ -50,7 +50,15 @@ for (const file of ["index.html", "studio.css", "briefs.json"]) {
 }
 await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),
   bundle: true, platform: "browser", format: "esm", target: "es2022"});
-await build({entryPoints:[join(source,"online-entry.mjs")],outfile:join(output,"online-entry.mjs"),format:"esm",platform:"browser",bundle:true,target:"es2022"});
+await cp(join(source, "online-entry.mjs"), join(output, "online-entry.mjs"));
+await cp(new URL("../shared/online-interview/panel.mjs",import.meta.url), join(output,"online-panel.mjs"));
+if (config.hostedInterview === "enabled") {
+  for (const file of ["index.html", "design/index.html"]) {
+    const target = join(output, file);
+    const html = await readFile(target, "utf8");
+    await writeFile(target, html.replace('id="online-interview" hidden', 'id="online-interview"'));
+  }
+}
 await cp(new URL("../shared/online-interview/panel.css",import.meta.url), join(output,"online-interview.css"));
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });

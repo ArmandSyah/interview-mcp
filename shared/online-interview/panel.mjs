@@ -168,6 +168,12 @@ export function openInterview(account, getContext) {
     refreshRun();
     startPolling();
   }
+  function recoverRun() {
+    const version = pollVersion;
+    void restoreRun().catch((error) => {
+      if (dialog.open && version === pollVersion) message(error.message);
+    });
+  }
   async function list(offset = 0) {
     const id = owner;
     const result = await contact('interview-session', {
@@ -177,7 +183,7 @@ export function openInterview(account, getContext) {
     if (id !== owner || !dialog.open) return;
     pageOffset = offset;
     sessions = result.sessions || [];
-    render();
+    body.querySelector('[data-saved-interviews]')?.replaceWith(savedInterviews());
   }
   async function mutate(action, extra = {}, isStart = false) {
     const target = owner,
@@ -214,7 +220,9 @@ export function openInterview(account, getContext) {
     pending = null;
     if (action === 'delete') {
       choose(null);
-      await Promise.all([list(), restoreRun()]);
+      render();
+      recoverRun();
+      await list();
       return;
     }
     if (isStart) choose(data);
@@ -304,7 +312,12 @@ export function openInterview(account, getContext) {
       );
       if (c.kind === 'coding') body.append(runControls());
     } else body.append(el('p', 'Open a coding or system design question to start an interview.'));
-    body.append(
+    body.append(savedInterviews());
+  }
+  function savedInterviews() {
+    const section = el('section');
+    section.dataset.savedInterviews = '';
+    section.append(
       el('h3', 'Saved interviews'),
       button('Refresh interviews', () => perform(() => list())),
     );
@@ -322,17 +335,18 @@ export function openInterview(account, getContext) {
             if (target !== owner) return;
             choose(data);
             render();
-            await restoreRun();
+            recoverRun();
           }),
         ),
         el('span', (stageNames[s.stage] || s.stage) + ' · ' + s.status),
       );
-      body.append(row);
+      section.append(row);
     }
-    if (!sessions.length) body.append(el('p', 'No interviews on this page.'));
-    if (pageOffset) body.append(button('First page', () => perform(() => list())));
+    if (!sessions.length) section.append(el('p', 'No interviews on this page.'));
+    if (pageOffset) section.append(button('First page', () => perform(() => list())));
     if (sessions.length)
-      body.append(button('More interviews', () => perform(() => list(pageOffset + sessions.length))));
+      section.append(button('More interviews', () => perform(() => list(pageOffset + sessions.length))));
+    return section;
   }
   function eventList() {
     const section = el('section');
@@ -395,6 +409,12 @@ export function openInterview(account, getContext) {
         for (const decision of e.summary.decisions || []) {
           const label = stageNames[decision.stage] || decision.stage;
           if (decision.quote) row.append(el('p', label + ' · ' + decision.quote));
+        }
+        for (const feedback of e.summary.deferredFeedback || []) {
+          const label = feedback.source === 'model' ? 'model feedback' : 'authored feedback';
+          row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label));
+          if (feedback.quote) row.append(el('blockquote', feedback.quote));
+          row.append(el('p', feedback.observation), el('p', feedback.question));
         }
         if (e.summary.nextQuestion) row.append(el('p', e.summary.nextQuestion));
       }
@@ -665,7 +685,9 @@ export function openInterview(account, getContext) {
       button('All interviews', () =>
         perform(async () => {
           choose(null);
-          await Promise.all([list(), restoreRun()]);
+          render();
+          recoverRun();
+          await list();
         }),
       ),
       el('h3', s.title || s.questionId),
@@ -721,6 +743,7 @@ export function openInterview(account, getContext) {
       body.append(
         button('Share answer', () =>
           perform(async () => {
+            draft = input.value;
             if (!draft.trim()) throw new Error('Enter an answer to share.');
             await mutate(
               s.events?.some((e) => ['answer', 'revise'].includes(e.action) && e.stage === s.stage)

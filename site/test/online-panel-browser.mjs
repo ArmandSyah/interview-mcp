@@ -178,10 +178,14 @@ try {
   // Resume controls are available while a previous judge request completes.
   const resume = click("Resume 0002-peak-signal-window");
   await page.waitForFunction(() => typeof window.finishRestore === "function");
-  await page.getByLabel("Run mode").evaluate((select) => {
-    select.value = "submit";
-    select.dispatchEvent(new Event("change"));
-  });
+  await page
+    .getByLabel("Your answer")
+    .fill("A boundary case while the judge loads");
+  assert.equal(
+    await page.getByLabel("Your answer").inputValue(),
+    "A boundary case while the judge loads",
+  );
+  await page.getByLabel("Run mode").selectOption("submit");
   await page.evaluate(() => window.finishRestore());
   await resume;
   assert.equal(await page.getByLabel("Run mode").inputValue(), "submit");
