@@ -122,6 +122,7 @@ export function openInterview(account, getContext) {
   async function perform(fn) {
     if (!allowAction()) return;
     const original = epoch;
+    const previous = snap;
     working = true;
     body.inert = true;
     message('Working…');
@@ -134,6 +135,15 @@ export function openInterview(account, getContext) {
       if (original === epoch) {
         working = false;
         body.inert = false;
+        // The dialog keeps its transcript scroll position when its contents change.
+        if (
+          dialog.open &&
+          snap?.kind === 'design' &&
+          snap.status === 'active' &&
+          (previous?.sessionId !== snap.sessionId || previous?.stage !== snap.stage)
+        ) {
+          body.querySelector('#online-stage-prompt')?.focus();
+        }
       }
     }
   }
@@ -713,8 +723,12 @@ export function openInterview(account, getContext) {
       el('p', (stageNames[s.stage] || s.stage) + ' · ' + s.status + ' · Revision ' + s.revision),
     );
     if (s.status === 'active') {
-      body.append(el('p', s.prompt || 'Describe your reasoning.'));
+      const prompt = el('p', s.prompt || 'Describe your reasoning.');
+      prompt.id = 'online-stage-prompt';
+      prompt.tabIndex = -1;
+      body.append(prompt);
       const input = el('textarea');
+      input.setAttribute('aria-describedby', prompt.id);
       input.value = draft;
       input.maxLength = 5000;
       input.rows = 4;
