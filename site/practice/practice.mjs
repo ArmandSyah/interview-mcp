@@ -1,3 +1,4 @@
+import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
 import { coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
@@ -217,6 +218,7 @@ function predictionPanel(step) {
 }
 
 function feedback() {
+  stopHostedExample();
   const area = main.querySelector("#feedback");
   if (!area) return;
   main
@@ -271,6 +273,11 @@ function feedback() {
       if (next) next.focus();
     });
     const current = draft;
+    const hostedArea = document.createElement("div");
+    area.append(hostedArea);
+    renderHostedExample(hostedArea, { problem: active, language, session: current, step,
+      save: () => { if (draft === current) persist(); },
+    });
     renderConversation(area, {
       problem: active,
       language,
@@ -399,6 +406,7 @@ async function navigate() {
   detachSyntax?.();
   detachSyntax = undefined;
   stopCoach();
+  stopHostedExample();
   request?.abort();
   request = null;
   runError = "";
