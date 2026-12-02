@@ -87,6 +87,244 @@ function mountProviderChat(container, getContext, actions = {}) {
   return () => details.remove();
 }
 
+// ../supabase/functions/_shared/design-requirements.mjs
+var units = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+var tens = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+var cardinals = Object.fromEntries([
+  ...units.map((word, index) => [word, index]),
+  ...tens.map((word, index) => [word, (index + 2) * 10])
+]);
+var written = `(?:(?:${tens.join("|")})(?:[- ](?:${units.slice(1, 10).join("|")}))?|${units.join("|")})`;
+var number = String.raw`(?:\d+(?:,\d{3})*(?:\.\d+)?|${written})(?:\s+(?:thousand|million|billion))?`;
+var perTime = String.raw`(?:\/\s*|\s+(?:per|a|each|every)\s+)(seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|h|days?|d)\b`;
+var rates = new RegExp(
+  String.raw`\b(${number})\s+(?:API\s+)?((?:(?!(?:per|for|a|each|every)\b)[a-z]+\s+){0,2}[a-z]+)(?:\s+(?:per|for each|for every)\s+(?:account|customer|user|tenant))?${perTime}`,
+  "gi"
+);
+var shortRates = new RegExp(
+  String.raw`\b(${number})\s*(rps|rpm|qps|reqs?\s*\/\s*(?:s|sec|min))\b`,
+  "gi"
+);
+var counts = new RegExp(
+  String.raw`\b(${number})\s+(?:(?:API|active|new|concurrent|enrolled|supported|cached|edge|daily)\s+)?([a-z]+s)\b`,
+  "gi"
+);
+var sizes = new RegExp(String.raw`\b(${number})\s*(KB|MB|GB|TB)\b`, "gi");
+var seconds = {
+  s: 1,
+  sec: 1,
+  second: 1,
+  min: 60,
+  minute: 60,
+  h: 3600,
+  hr: 3600,
+  hour: 3600,
+  d: 86400,
+  day: 86400
+};
+var scales = { thousand: 1e3, million: 1e6, billion: 1e9 };
+var stopNouns = /* @__PURE__ */ new Set([
+  "seconds",
+  "minutes",
+  "hours",
+  "days",
+  "milliseconds",
+  "times",
+  "requests"
+]);
+function numeric(text) {
+  const parts = text.toLowerCase().replaceAll(",", "").split(/[-\s]+/);
+  const scale = Object.hasOwn(scales, parts.at(-1)) ? scales[parts.pop()] : 1;
+  return parts.reduce((sum, part) => sum + (cardinals[part] ?? Number(part)), 0) * scale;
+}
+function measures(sentence) {
+  const result = [];
+  for (const [phrase, value, subject, unit] of sentence.matchAll(rates)) {
+    result.push({
+      key: "rate " + subject.toLowerCase().replace(/s$/, ""),
+      phrase,
+      value: numeric(value) / seconds[unit.toLowerCase().replace(/s$/, "") || "s"]
+    });
+  }
+  for (const [phrase, value, unit] of sentence.matchAll(shortRates)) {
+    result.push({
+      key: unit.toLowerCase() === "qps" ? "rate query" : "rate request",
+      phrase,
+      value: numeric(value) / (/rpm|min/i.test(unit) ? 60 : 1)
+    });
+  }
+  if (/\b(quota|limit|allow|cap)\b/i.test(sentence)) {
+    const bare = new RegExp(String.raw`\b(${number})\s*\/\s*(s|sec|min|h)\b`, "gi");
+    for (const [phrase, value, unit] of sentence.matchAll(bare)) {
+      result.push({
+        key: "rate request",
+        phrase,
+        value: numeric(value) / seconds[unit.toLowerCase()]
+      });
+    }
+  }
+  for (const match of sentence.matchAll(counts)) {
+    const [phrase, value, noun] = match;
+    if (stopNouns.has(noun.toLowerCase()) || result.some((item) => item.phrase.startsWith(phrase))) continue;
+    const following = sentence.slice(match.index + phrase.length).match(/^\s+and\s+(.+)/i);
+    const nextRate = following && [...following[1].matchAll(rates)][0];
+    if (nextRate?.index === 0) {
+      const unit = nextRate[3].toLowerCase().replace(/s$/, "") || "s";
+      result.push({
+        key: "rate " + noun.toLowerCase().replace(/s$/, ""),
+        phrase: phrase + " per " + unit,
+        value: numeric(value) / seconds[unit]
+      });
+    } else {
+      result.push({ key: "count " + noun.toLowerCase(), phrase, value: numeric(value) });
+    }
+  }
+  for (const match of sentence.matchAll(sizes)) {
+    const [phrase, value, unit] = match;
+    const prefix = sentence.slice(0, match.index).split(/[,;]|\band\b/i).at(-1);
+    const role = /\b(maximum|max|largest|up to|size limit)\b/i.test(prefix) ? "maximum" : /\b(average|mean)\b/i.test(prefix) ? "average" : void 0;
+    if (role) {
+      result.push({
+        key: role + " size",
+        phrase,
+        value: numeric(value) * 1e3 ** ["kb", "mb", "gb", "tb"].indexOf(unit.toLowerCase())
+      });
+    }
+  }
+  return result;
+}
+var split = (text) => (text || "").split(/(?<!e\.g\.)(?<=[.!?])\s+|\n+/i).filter(Boolean);
+var ignore = new Set(
+  "the and for that this with when each from must should service system design which your will support allow scope requirement expect would".split(" ")
+);
+function terms(s) {
+  return new Set(
+    (s.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !ignore.has(w)).map(
+      (w) => w.replace(/(?:ing|ed|s)$/, "")
+    )
+  );
+}
+function fitsBound(prefix, expected, proposed) {
+  if (/(?:\b(?:up to|at most|no more than|within|maximum of)|<=|≤)$/i.test(prefix)) {
+    return proposed <= expected;
+  }
+  if (/(?:\b(?:under|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
+  if (/(?:\b(?:at least|no fewer than|minimum of)|>=|≥)$/i.test(prefix)) {
+    return proposed >= expected;
+  }
+  if (/(?:\b(?:over|more than|greater than)|>)$/i.test(prefix)) return proposed > expected;
+  return false;
+}
+function satisfiesBound(fact, value) {
+  const index = fact.statement.toLowerCase().indexOf(fact.phrase.toLowerCase());
+  if (index < 0) return false;
+  const prefix = fact.statement.slice(0, index).trimEnd();
+  return fitsBound(prefix, fact.value, value);
+}
+var quantities = new RegExp(String.raw`\b${number}\b`, "gi");
+function numberedSentence(sentence) {
+  const numbers = [...sentence.matchAll(quantities)];
+  const wording = sentence.toLowerCase().replace(quantities, "#").replace(/^(?:i|we) (?:would |will |plan to |assume (?:that )?|propose (?:that )?)?/, "").replace(/[.!?]+$/, "").replace(/\s+/g, " ").trim();
+  return { sentence, wording, numbers };
+}
+function changedRestatement(sentence, statements) {
+  const offered = numberedSentence(sentence);
+  if (!offered.numbers.length) return null;
+  const matches = statements.filter((fact2) => fact2.wording === offered.wording);
+  if (matches.length !== 1) return null;
+  const fact = matches[0];
+  const changes = fact.numbers.flatMap(
+    ([value], index2) => numeric(value) !== numeric(offered.numbers[index2][0]) ? [index2] : []
+  );
+  if (changes.length !== 1) return null;
+  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index][0];
+  if (fitsBound(
+    fact.sentence.slice(0, original.index).trimEnd(),
+    numeric(original[0]),
+    numeric(proposed)
+  )) return null;
+  return {
+    observation: fact.sentence,
+    question: "You used " + proposed + " where the question specifies " + original[0] + ". How would your design meet the stated requirement?"
+  };
+}
+function designRequirementFeedback(question, answer) {
+  if (!question || !answer?.trim()) return null;
+  const statements = [
+    ...split((question.brief_md || "").split(/\n\s*\n/)[0]),
+    ...(question.requirements || []).flatMap(split),
+    ...(question.constraints || []).flatMap(split)
+  ];
+  const expected = statements.flatMap(
+    (statement) => measures(statement).map((item) => ({ ...item, statement }))
+  );
+  const numbered = [...new Set(statements)].map(numberedSentence);
+  for (const original of split(answer)) {
+    const sentence = original.replace(/^(?:instead of|rather than) [^,]+,\s*/i, "").split(/\s+(?:instead of|rather than)\s+|,\s*not\s+/i)[0];
+    if (/\b(?:for example|suppose|testing|load test)\b|\be\.g\./i.test(sentence)) continue;
+    const restatement = changedRestatement(sentence, numbered);
+    if (restatement) return restatement;
+    if (/\b(?:instead of|rather than|not|never|if)\b/i.test(sentence)) continue;
+    const localScope = sentence.match(
+      /\b(?:per|on each|for each) (?:shard|worker|server|replica|node|partition|region)\b/i
+    );
+    for (const offer of measures(sentence)) {
+      const matches = expected.filter((item) => item.key === offer.key);
+      if (localScope) {
+        const shared = matches.find(
+          (fact2) => fact2.key.startsWith("rate ") && /\b(?:across all|collectively|in total|combined)\b/i.test(fact2.statement)
+        );
+        if (shared && offer.value >= shared.value && !/\b(?:share[ds]?|globally|aggregate|combined|across all)\b/i.test(sentence)) {
+          return {
+            observation: shared.statement,
+            question: "You used " + offer.phrase + " " + localScope[0] + ". How will you enforce the shared limit across the whole service?"
+          };
+        }
+        continue;
+      }
+      if (!matches.length || matches.some(
+        (item) => Math.abs(item.value - offer.value) < 1e-9 || satisfiesBound(item, offer.value)
+      )) continue;
+      if (!matches.every((item) => item.value === matches[0].value)) continue;
+      const fact = matches[0];
+      return {
+        observation: fact.statement,
+        question: "You used " + offer.phrase + ". How would your design work with " + fact.phrase + "?"
+      };
+    }
+  }
+  for (const statement of statements) {
+    const excluded = statement.match(/^(.+?) (?:is|are) (?:outside|out of) (?:the )?scope\b/i);
+    if (!excluded) continue;
+    const features = terms(excluded[1]);
+    for (const sentence of split(answer)) {
+      if (/\b(?:not|no|avoid|exclude|defer|outside|out of|without)\b/i.test(sentence)) continue;
+      if (!/\b(?:add|use|rank|include|show|build|support|implement)\b/i.test(sentence)) continue;
+      if ([...terms(sentence)].some((term) => features.has(term))) {
+        return {
+          observation: statement,
+          question: "Would this feature change the scope? How would you meet the original requirement?"
+        };
+      }
+    }
+  }
+  for (const sentence of split(answer)) {
+    if (!/\b(?:out of scope|outside (?:our |the )?scope|will not support|won't support|leave out|defer|ignore|omit)\b/i.test(sentence)) continue;
+    const candidate = terms(sentence);
+    const ranked = (question.requirements || []).map((requirement) => ({
+      requirement,
+      shared: [...terms(requirement)].filter((term) => candidate.has(term)).length
+    })).sort((a, b) => b.shared - a.shared);
+    if (ranked[0]?.shared >= 2 && ranked[0].shared > (ranked[1]?.shared ?? 0)) {
+      return {
+        observation: ranked[0].requirement,
+        question: "Which part would you still support, and which part would you ask the interviewer to change?"
+      };
+    }
+  }
+  return null;
+}
+
 // ../shared/design/interview-checks.json
 var interview_checks_default = {
   "design-abuse-report-triage": {
@@ -2383,9 +2621,10 @@ function reviewed(stage2, index) {
 function guideFeedback(stage2, index) {
   const check = guideState().checks[stage2.key];
   if (check && check.revision !== brief.revision) return '<p class="meta">The question changed. Review your saved answer against this version.</p>';
+  const feedback = check && reviewed(stage2, index) ? designRequirementFeedback(brief, check.answer) : null;
   return !check ? "" : reviewed(stage2, index) ? `<section class="guide-feedback" aria-labelledby="feedback-title">
          <h3 id="feedback-title" tabindex="-1">Self-check</h3>
-         <p>${esc(stage2.check)}</p><p>${esc(stage2.reference)}</p>
+         <p>${esc(feedback?.observation ?? stage2.check)}</p><p>${esc(feedback?.question ?? stage2.reference)}</p>
          <button class="linkbtn" id="revise-answer">Revise answer</button>
        </section>` : '<p class="meta">Your answer changed. Check this version when you are ready.</p>';
 }
