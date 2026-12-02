@@ -1,0 +1,546 @@
+{
+  "design-link-aliases": {
+    "data": "The alias record binds a destination and enabled state to an owner. An atomic uniqueness check can prevent two publishers claiming /summer.",
+    "interfaces": "A redirect includes the destination. A disable response should say when cached visitors will stop reaching it."
+  },
+  "design-request-admission": {
+    "data": "One authority can spend the last unit for a customer. Regional budgets also work if their combined allowances stay within the limit.",
+    "interfaces": "When two servers request the last unit, at most one can return an admission under a strict quota."
+  },
+  "design-notification-delivery": {
+    "data": "Keep one delivery record per notification, recipient and channel. Store provider acceptance separately from confirmed delivery.",
+    "interfaces": "Return a request ID when work is accepted. A provider timeout leaves the delivery outcome uncertain."
+  },
+  "design-following-feed": {
+    "data": "A post needs a stable ordering key for equal timestamps. The follow relationship and current visibility determine who can read it.",
+    "interfaces": "A cursor names a position in the chosen order. Explain how an unfollow or deletion affects the next page."
+  },
+  "design-object-vault": {
+    "data": "An upload manifest can name verified parts. A completed object version points only to a complete set of bytes.",
+    "interfaces": "A client that loses a completion receipt can ask for the result of that upload ID before sending more bytes."
+  },
+  "design-proxy-auctions": {
+    "data": "Keep the highest accepted maximum for each buyer and the acceptance order that breaks ties.",
+    "interfaces": "Repeating a bid ID with the same terms returns the first receipt, even if bidding has since closed."
+  },
+  "design-retail-returns": {
+    "data": "A return consumes some of the units on an original order line. Refunding two requests must not consume the same unit twice.",
+    "interfaces": "After a response is lost, the client can look up the authorization for the same return request."
+  },
+  "design-restaurant-waitlist": {
+    "data": "Track party size and which active offer holds a usable table until expiry.",
+    "interfaces": "Two parties accepting the same table need a single decision. An expired offer cannot confirm the table."
+  },
+  "design-podcast-editions": {
+    "data": "A playback position belongs to a specific edition. New audio can invalidate a time offset saved against an older edition.",
+    "interfaces": "An explicit restart can move progress backward. A delayed save from an old playback session should not undo it."
+  },
+  "design-localization-releases": {
+    "data": "Store expected placeholders with the message revision. Approval of old text does not authorize changed placeholders.",
+    "interfaces": "A locale lookup should select a compatible approved release for the requesting app version."
+  },
+  "design-marketplace-disputes": {
+    "data": "Pin evidence revisions to the case so later changes cannot silently change the basis of a decision.",
+    "interfaces": "A timely response gets a durable receipt. A retry can recover that receipt after the deadline."
+  },
+  "design-baggage-custody": {
+    "data": "A scan records bag, journey, place and event time. Keep corrections linked to the original scan.",
+    "interfaces": "Replaying a scan can confirm its previous receipt without inventing another physical handoff."
+  },
+  "design-recall-notices": {
+    "data": "Version the affected lot or serial range and the facts used to classify each unit.",
+    "interfaces": "Looking up one serial number should identify the applicable recall revision and distinguish unknown from unaffected."
+  },
+  "design-library-loans": {
+    "data": "A digital loan occupies a license until the return or expiry takes effect under the branch policy.",
+    "interfaces": "An offer that expired before acceptance must not consume a license already allocated to the next reader."
+  },
+  "design-loyalty-redemption": {
+    "data": "Track which unexpired credits each redemption consumes so a reversal can account for the same units.",
+    "interfaces": "Repeating the checkout ID and amount should recover the original decision. A different amount needs conflict handling."
+  },
+  "design-group-purchases": {
+    "data": "Record the quantity fixed for each buyer when the group closes, separately from that buyer’s payment state.",
+    "interfaces": "An edit must identify the open group revision. A late retry cannot modify an order that already closed."
+  },
+  "design-event-admission": {
+    "data": "An offline scanner needs a durable record of tickets it consumed. Disjoint admission rights can bound duplicate entries.",
+    "interfaces": "A repeated scan at one gate must report the earlier use even after the scanner restarts."
+  },
+  "design-moderation-appeals": {
+    "data": "Keep the content revision and evidence that the reviewer saw, with separate rights for authors and reporters.",
+    "interfaces": "The author can retrieve their appeal decision without seeing another person’s private report."
+  },
+  "design-digital-gifts": {
+    "data": "The purchased gift has one redemption state even if the delivery address and message change.",
+    "interfaces": "A resend can issue a new delivery link while preserving one redeemable gift."
+  },
+  "design-course-prerequisites": {
+    "data": "An enrollment decision can store the rule revision, transcript facts and any approved exception.",
+    "interfaces": "If a bundle requires two courses together, the response must describe one outcome for the entire bundle."
+  },
+  "design-tournament-brackets": {
+    "data": "Each downstream slot identifies its source match and the accepted result revision.",
+    "interfaces": "A score correction names the prior result. A stale correction must not overwrite a newer ruling silently."
+  },
+  "design-home-exchanges": {
+    "data": "Track participants and overlapping stay intervals for each accepted exchange.",
+    "interfaces": "All parties must accept the same proposal revision before any conflicting dates become unavailable."
+  },
+  "design-media-claims": {
+    "data": "Store a claim’s effective dates separately from when it was submitted or corrected.",
+    "interfaces": "A rights lookup must identify territory and effective date. A retrospective correction can change a later lookup."
+  },
+  "design-sports-stat-corrections": {
+    "data": "Store the goal’s revision and contribution so the old contribution can be removed from each affected total.",
+    "interfaces": "Replaying the same correction should produce one revised score."
+  },
+  "design-community-grants": {
+    "data": "A restricted eligibility record can authorize a ballot without exposing the voter in the public tally.",
+    "interfaces": "Define which ballot revision counts at close. A retried receipt must not grant a second vote."
+  },
+  "design-container-registry": {
+    "data": "Manifests and pending uploads can keep a content layer live. Cleanup must account for concurrent publication.",
+    "interfaces": "A client can resume a named upload and verify the final digest before attaching a tag."
+  },
+  "design-test-scheduling": {
+    "data": "A test result belongs to a specific job attempt. A late worker must not replace a decision from a newer attempt.",
+    "interfaces": "Cancellation can stop new claims immediately. State how an already-running test learns it should stop."
+  },
+  "design-code-search": {
+    "data": "An indexed hit should identify repository, commit, path and location. Access is evaluated for the current caller.",
+    "interfaces": "A hit that disappeared from the branch can still name the indexed commit, subject to current permissions."
+  },
+  "design-change-data-capture": {
+    "data": "A deletion needs a key and log position even when the row no longer exists.",
+    "interfaces": "A resume token should identify a committed position. State what happens when that position has expired."
+  },
+  "design-data-backfills": {
+    "data": "An explicit publication record can pick one fully validated output version while another version is being built.",
+    "interfaces": "Name a partition and input revision in the request so a retry cannot replace output from different inputs."
+  },
+  "design-data-erasure": {
+    "data": "Tie a deletion request to the account generation. A later account using the same identifier is a different subject.",
+    "interfaces": "A retry continues the original scope and reports outstanding work. It must not erase the new account."
+  },
+  "design-schema-registry": {
+    "data": "An immutable schema ID should continue to resolve to the exact definition used to encode old records.",
+    "interfaces": "Registration returns the accepted definition ID and reports an incompatibility without replacing the old definition."
+  },
+  "design-audit-trail": {
+    "data": "A transaction ID and stable event ID bind the audit record to the business change.",
+    "interfaces": "Define whether success means both the change and its audit evidence are durably committed."
+  },
+  "design-data-lineage": {
+    "data": "An edge can identify an actual input version used to produce a particular output version.",
+    "interfaces": "An emitter retry should update or return the same run without adding another dependency for identical evidence."
+  },
+  "design-distributed-cron": {
+    "data": "A schedule revision and intended firing time identify an occurrence across scheduler restarts.",
+    "interfaces": "Pausing a schedule can block future dispatch. State whether a worker already holding an occurrence may finish."
+  },
+  "design-analytics-ingest": {
+    "data": "Retain accepted event IDs for the promised retry window and state the behavior after expiry.",
+    "interfaces": "A partial acknowledgment identifies the rows accepted so the sender can retry the rest."
+  },
+  "design-dataset-versions": {
+    "data": "A published manifest names immutable input versions, including files retained only by that manifest.",
+    "interfaces": "A reader opening a published revision must see a consistent manifest even while a later revision uploads."
+  },
+  "design-offline-maps": {
+    "data": "Use a manifest generation to select one compatible set of tiles. Partially downloaded files stay outside the active set.",
+    "interfaces": "Resume a missing tile by its expected digest. Switch the visible map when every required tile is verified."
+  },
+  "design-geospatial-alerts": {
+    "data": "Preserve the location observation time and the alert boundary version used to classify a recipient.",
+    "interfaces": "An agency cancellation identifies the alert revision so that a delayed update cannot reactivate it."
+  },
+  "design-online-features": {
+    "data": "Pair each entity key with a feature definition and observation time. A value can be present but too old to use.",
+    "interfaces": "Distinguish a missing feature from a measured zero, and identify the version used to serve the request."
+  },
+  "design-key-rotation": {
+    "data": "Track the version used for new writes separately from versions still accepted for reads or verification.",
+    "interfaces": "A repeated rotation request should report the same target version and progress."
+  },
+  "design-dns-resolver": {
+    "data": "Key cached responses by name, type and class, with expiry for both positive and negative results.",
+    "interfaces": "A timeout is not evidence that a name does not exist. Define what the client receives if no usable cache entry remains."
+  },
+  "design-certificate-issuance": {
+    "data": "An order binds a domain, public key and time-limited validation evidence.",
+    "interfaces": "Polling a retried order can return its existing certificate or pending status without issuing another certificate."
+  },
+  "design-release-signing": {
+    "data": "Bind each approval to the exact digest, release channel and approver identity.",
+    "interfaces": "Changing the artifact digest invalidates its old approvals even if the file name stays the same."
+  },
+  "design-privacy-budgets": {
+    "data": "Record each reservation against a specific budget and operation. Concurrent work cannot spend the same remaining amount.",
+    "interfaces": "A successful reservation consumes available budget once. State when a canceled operation can release it."
+  },
+  "design-database-resharding": {
+    "data": "A range has one writable owner at a given generation. Migration progress is separate from write authority.",
+    "interfaces": "An old router gets a newer ownership generation or a retry response instead of a second valid writer."
+  },
+  "design-resumable-ingest": {
+    "data": "A final manifest fixes segment order, lengths and checksums.",
+    "interfaces": "The client can request the verified segment set and upload only what is missing."
+  },
+  "design-log-search": {
+    "data": "An index hit needs a stable segment ID and offset so it resolves to the original event.",
+    "interfaces": "A cursor should state whether late events enter an existing search or require a fresh search."
+  },
+  "design-regional-failover": {
+    "data": "A durable generation identifies the active writer. The acknowledged write position determines possible data loss.",
+    "interfaces": "An ambiguous order retry needs its original operation ID and a policy for receipts missing in the new region."
+  },
+  "design-incident-paging": {
+    "data": "Record the incident generation, escalation deadline and acknowledgments against that generation.",
+    "interfaces": "A delayed acknowledgment for yesterday’s incident must not stop the current page."
+  },
+  "design-distributed-id": {
+    "data": "Persist the state that prevents ID reuse when an issuer restarts or its clock moves backward.",
+    "interfaces": "Reusing an ID with different content is a conflict. It must not silently replace the original event."
+  },
+  "design-quota-allocation": {
+    "data": "Track outstanding grants separately from completed consumption for each workspace.",
+    "interfaces": "Completing the same grant twice should return the first result without charging its units again."
+  },
+  "design-time-travel-ledger": {
+    "data": "Keep effective time and recording time. A correcting entry links to the original instead of destroying its history.",
+    "interfaces": "An identical transfer retry can recover its receipt while a changed amount needs another decision."
+  },
+  "design-distributed-tracing": {
+    "data": "Trace and span IDs identify duplicates. Parent IDs can refer to spans that have not arrived.",
+    "interfaces": "Missing telemetry can mean sampling, delay or loss. It does not prove that the application skipped an operation."
+  },
+  "design-device-configuration": {
+    "data": "A manifest ties a configuration revision to compatible devices. Track desired and observed versions separately.",
+    "interfaces": "An acknowledgment should say whether the device merely downloaded the change or successfully applied it."
+  },
+  "design-blob-dedup": {
+    "data": "Shared content bytes can have multiple owner references with independent access and retention.",
+    "interfaces": "Knowing a file checksum alone should not grant access to another tenant’s bytes."
+  },
+  "design-traffic-replay": {
+    "data": "Record which request depends on an earlier result so replay can preserve required ordering.",
+    "interfaces": "When a run stops, outstanding requests need a stated disposition before a new run can claim completion."
+  },
+  "design-sql-proxy": {
+    "data": "A bounded connection pool needs a queue limit and deadline. Each leased connection has one tenant context.",
+    "interfaces": "Before reuse, clear transaction and session state or discard the connection."
+  },
+  "design-ip-address-pools": {
+    "data": "One allocation record binds a prefix to a request and tenant. Overlapping live allocations must be excluded.",
+    "interfaces": "A timed-out allocation retry should recover the recorded prefix or failure for the same request."
+  },
+  "design-fenced-leases": {
+    "data": "Persist a monotonically increasing ownership generation. The protected resource rejects writes from older owners.",
+    "interfaces": "After a lost renewal response the caller must establish its current authority before acting."
+  },
+  "design-network-policy-rollout": {
+    "data": "A validation result names the policy and routing snapshot on which the check ran.",
+    "interfaces": "An unsupported rule produces an unknown or unsupported result, even when other checks passed."
+  },
+  "design-cdn-purge": {
+    "data": "A generation attached to a cache fill can show that the fill started before an invalidation.",
+    "interfaces": "For a disconnected site, state when it must stop serving an old generation to uphold the purge deadline."
+  },
+  "design-service-discovery": {
+    "data": "An endpoint registration has a lease generation. A stale removal must not erase a later registration.",
+    "interfaces": "A client removing an endpoint names the generation it observed and can detect a newer one."
+  },
+  "design-edge-routing": {
+    "data": "Assign nonoverlapping regional capacity budgets to routers if simultaneous routing decisions must respect a hard limit.",
+    "interfaces": "When measurements age, define which conservative limit or fallback region the router can use."
+  },
+  "design-tcp-load-balancer": {
+    "data": "A flow mapping ties both traffic directions to one backend for the lifetime of the connection.",
+    "interfaces": "A reply must traverse a path that preserves the connection identity visible to the client."
+  },
+  "design-erasure-repair": {
+    "data": "Track fragment identity, generation, checksum and failure domain before placing a replacement.",
+    "interfaces": "A reconstruction can use only verified source fragments for the same object generation."
+  },
+  "design-volume-snapshots": {
+    "data": "A published block pointer must reference durable bytes. Snapshots retain their block mappings when a clone writes.",
+    "interfaces": "A clone read first resolves its own changed block or the appropriate immutable ancestor."
+  },
+  "design-cluster-autoscaling": {
+    "data": "Reserve destination capacity before draining workloads that may need to move at the same time.",
+    "interfaces": "A launch request needs a stable provider operation ID so a timeout does not create duplicate capacity."
+  },
+  "design-spot-checkpoints": {
+    "data": "An attempt can publish a result only while it owns the accepted task revision.",
+    "interfaces": "Restoring a checkpoint requires matching compatible input and program versions."
+  },
+  "design-transit-peering": {
+    "data": "Keep routing intent and authorized neighbor relationships explicit to prevent unintended transit.",
+    "interfaces": "Overlapping private address ranges need an isolation or translation policy before exposing a route."
+  },
+  "design-volume-attach": {
+    "data": "Persist the attachment generation and enforce it at the storage target, including after a controller restart.",
+    "interfaces": "Forced detach should state the treatment of in-flight or unflushed writes before a new writer starts."
+  },
+  "design-storage-tiering": {
+    "data": "Track the content generation and prior migration operation when copying an object between tiers.",
+    "interfaces": "A delayed callback must match the same generation before it can publish the new location."
+  },
+  "design-network-bandwidth": {
+    "data": "A scheduler can lend unused bandwidth while retaining ownership of guaranteed shares.",
+    "interfaces": "If guarantees exceed capacity, admission must reject or explicitly renegotiate them."
+  },
+  "design-multi-tenant-egress": {
+    "data": "Bind translated connection state to tenant identity and a lifetime sufficient to reject stale packets.",
+    "interfaces": "Reusing a port too early can misdeliver delayed traffic. State how the old mapping expires."
+  },
+  "design-time-sync": {
+    "data": "Represent uncertainty as well as a time estimate. A bad source should not silently narrow the uncertainty bound.",
+    "interfaces": "Between observations, report a growing bound that accounts for worst-case clock drift."
+  },
+  "design-rolling-node-upgrades": {
+    "data": "A drain admission tracks every partition whose redundancy will decrease on that host.",
+    "interfaces": "Recheck concurrent drains before approval. Individually safe requests may be unsafe together."
+  },
+  "design-shuffle-service": {
+    "data": "Track which map attempt produced each committed partition and which outputs need recomputation after loss.",
+    "interfaces": "A reducer selects one accepted attempt so duplicate speculative outputs do not double a contribution."
+  },
+  "design-packet-capture": {
+    "data": "Capture admission must bind an authorized tenant to its current traffic and a bounded retention policy.",
+    "interfaces": "A gap in a capture can mean a dropped sample at the collector. It does not prove the packet never traversed the network."
+  },
+  "design-power-capping": {
+    "data": "Track enforceable device allocations apart from recent meter observations.",
+    "interfaces": "If telemetry stops, keep applying the last safe limit or a defined conservative limit."
+  },
+  "design-multicast-distribution": {
+    "data": "A snapshot marks a publisher generation and position. Only compatible later updates advance that state.",
+    "interfaces": "A changed publisher generation tells a client when its old sequence cannot safely resume."
+  },
+  "design-matchmaking": {
+    "data": "A roster offer binds the party members and slots it reserved. A later party edit must not silently change that roster.",
+    "interfaces": "Accept and withdraw identify the same offer revision. The result should identify which transition won."
+  },
+  "design-cold-chain": {
+    "data": "Use effective times for sensor assignment so a delayed measurement is associated with the right shipment.",
+    "interfaces": "A receipt identifies the measurement and sensor. Replaying it should not extend a temperature excursion."
+  },
+  "design-watch-parties": {
+    "data": "An authoritative timeline can store media version, playback position, server-time anchor and generation.",
+    "interfaces": "A seek command needs an accepted order so a delayed play command cannot undo a newer seek."
+  },
+  "design-airport-gates": {
+    "data": "Distinguish planned gate reservations from observed physical occupancy.",
+    "interfaces": "An update based on a stale assignment must report the conflict before the crew moves the aircraft."
+  },
+  "design-electric-demand": {
+    "data": "An instruction and its baseline version must identify the same device and interval for later settlement.",
+    "interfaces": "An offline device should know when its curtailment instruction expires without waiting for another network message."
+  },
+  "design-instrument-time": {
+    "data": "Keep instrument occupancy separate from booked time. A noninterruptible run can exceed its reservation.",
+    "interfaces": "A repeated start event must not consume a second booking or double the quota charge."
+  },
+  "design-word-games": {
+    "data": "Separate puzzle revision and unranked practice from official attempt timing and scores.",
+    "interfaces": "The same submission ID must return the official result already recorded for that attempt."
+  },
+  "design-irrigation": {
+    "data": "Reserve flow capacity across every shared canal segment as well as the farm’s volume allowance.",
+    "interfaces": "An allocation specifies rate, duration and cutoff. A disconnected gate needs enough information to close locally."
+  },
+  "design-bike-rentals": {
+    "data": "Physical lock state, rental ownership and billing can disagree temporarily. Record evidence for each.",
+    "interfaces": "Retry the same unlock request by its operation ID and reconcile the bike’s actual lock response."
+  },
+  "design-elevator-dispatch": {
+    "data": "The local car controller owns safe motion. A dispatch assignment can change without proving a passenger was served.",
+    "interfaces": "A hall request is served only when the defined arrival and door conditions hold."
+  },
+  "design-grocery-substitutions": {
+    "data": "Keep the ordered item, proposed substitute and charged item distinct.",
+    "interfaces": "Approval applies to a specific substitute, quantity and price. A different proposal needs fresh consent."
+  },
+  "design-charger-network": {
+    "data": "Link meter evidence to a specific charging session and tariff revision. Authorization alone does not prove consumption.",
+    "interfaces": "A receipt can identify meter interval and price version so a driver can reconcile the charge."
+  },
+  "design-classroom-seating": {
+    "data": "Distinguish a desk’s capabilities from private student needs. Share only the information required to seat the student.",
+    "interfaces": "Publish a seat assignment revision so a student and the hall register can identify stale instructions."
+  },
+  "design-appointments": {
+    "data": "A booking may occupy several resources over one interval. Reserve all required resources together.",
+    "interfaces": "A retry can recover the confirmation for the same appointment without placing another hold."
+  },
+  "design-ferry-standby": {
+    "data": "Record standby order, temporary capacity holds and actual boarding separately.",
+    "interfaces": "When boarding status is uncertain, the gate needs an explicit reconciliation policy before giving away that space."
+  },
+  "design-device-firmware": {
+    "data": "A device has a desired version and a measured boot state. Download success is weaker evidence than healthy operation.",
+    "interfaces": "The device can verify the artifact digest, version and hardware compatibility before installation."
+  },
+  "design-electric-metering": {
+    "data": "Meter epochs distinguish resets from consumption. Bind each reading interval to its tariff and correction history.",
+    "interfaces": "An adjusted bill should identify the earlier version, corrected readings and resulting difference."
+  },
+  "design-bike-lane-sensors": {
+    "data": "Use the location assignment effective when a sensor observed the interval, even after the device moves.",
+    "interfaces": "Each replayed message includes sensor identity, interval and units so duplicate uploads do not double traffic."
+  },
+  "design-ticket-reservations": {
+    "data": "A seat has one active owner or hold at a given time. Final sale must verify hold ownership.",
+    "interfaces": "The same hold request returns the same seat, expiry and receipt, subject to the stated lifetime."
+  },
+  "design-webhook-delivery": {
+    "data": "Store a delivery attempt per subscriber and event. One subscriber’s failure should not change another subscriber’s receipt.",
+    "interfaces": "Receivers can authenticate the message and deduplicate repeated deliveries with the same event ID."
+  },
+  "design-file-sync": {
+    "data": "A file needs a stable identity across renames. A path alone cannot distinguish two concurrent edits.",
+    "interfaces": "An upload specifies its base version. A conflicting edit should produce an explicit conflict or merge outcome."
+  },
+  "design-chat": {
+    "data": "A message ID can identify a client retry while a conversation position defines delivery order.",
+    "interfaces": "If a send times out, the same message ID should recover the accepted position without posting another copy."
+  },
+  "design-autocomplete": {
+    "data": "Separate suggestion counts from the current policy that excludes blocked phrases.",
+    "interfaces": "Normalize the prefix consistently and permit an empty list when no allowed suggestion remains."
+  },
+  "design-metrics": {
+    "data": "Raw samples and rollups need units, time buckets, grouping keys and retention periods.",
+    "interfaces": "Define query boundaries and aggregation so neighboring time windows do not double-count the boundary sample."
+  },
+  "design-job-queue": {
+    "data": "Each claim has an attempt identity. Late work cannot commit after a replacement attempt takes ownership.",
+    "interfaces": "An accepted cancellation before claim prevents a start. After claim, describe what acknowledgment means."
+  },
+  "design-feature-flags": {
+    "data": "A rule set has a published revision and rollback target. A client's evaluations should identify the rules in use.",
+    "interfaces": "Return the evaluated value with its revision so a stale client can explain a different result."
+  },
+  "design-video-transcoding": {
+    "data": "Bind each output segment and final manifest to a source revision and encoding profile.",
+    "interfaces": "Upload completion can start processing. Playback readiness requires a published playable output."
+  },
+  "design-ride-dispatch": {
+    "data": "A nearby-driver index suggests candidates. A separate authoritative assignment prevents double booking.",
+    "interfaces": "An acceptance after offer expiry needs a definite result before either party treats the ride as assigned."
+  },
+  "design-build-cache": {
+    "data": "The action key describes inputs and execution settings. The output digest identifies verified bytes.",
+    "interfaces": "A cache hit must resolve the requested action to a complete verified artifact before the build uses it."
+  },
+  "design-calendar-availability": {
+    "data": "Free intervals depend on the underlying event revisions and all required participants or resources.",
+    "interfaces": "A suggested slot can become stale. Confirm current availability before returning a booking."
+  },
+  "design-split-payments": {
+    "data": "A ledger can record the full captured amount, allocations and rounding remainder under one operation.",
+    "interfaces": "Identical retries reuse an allocation receipt. Different split terms with the same key are a conflict."
+  },
+  "design-search-index": {
+    "data": "Keep document versions and deletion markers so a late indexing task cannot restore an obsolete document.",
+    "interfaces": "Filter hits by current access. Return fewer results or fetch more candidates if every top hit is private."
+  },
+  "design-stream-joins": {
+    "data": "Track accepted versions for both inputs so a correction can retract an old contribution.",
+    "interfaces": "An updated aggregate should identify the window and revision it replaces."
+  },
+  "design-package-registry": {
+    "data": "Publishing an immutable name and version should atomically bind a verified digest.",
+    "interfaces": "The same version and digest can recover a receipt. A different digest for that version needs a conflict."
+  },
+  "design-collaborative-text": {
+    "data": "An older edit needs stable operation identity and enough document history to interpret its original position.",
+    "interfaces": "A reconnect response identifies accepted edits so the client can avoid duplicating previously applied operations."
+  },
+  "design-backup-restore": {
+    "data": "A usable restore point needs a consistent snapshot and the required contiguous log range.",
+    "interfaces": "A restore can report validation progress before declaring a recovered database ready for use."
+  },
+  "design-transit-arrivals": {
+    "data": "Bind a vehicle observation to a dated trip and stop sequence. A route number alone can be ambiguous.",
+    "interfaces": "Publish the trip, stop and observation age with the estimate so a client can distinguish stale predictions."
+  },
+  "design-inventory-transfer": {
+    "data": "Source and destination entries refer to one transfer with separate shipped and received quantities.",
+    "interfaces": "A repeated scan should confirm its previous effect. Reusing its ID for another item needs a conflict."
+  },
+  "design-cold-start-recommendations": {
+    "data": "Track eligible candidates, actual impressions and later feedback separately. A hidden row is not an observed rejection.",
+    "interfaces": "Record an impression when the particular track is shown, with its list position and request identity."
+  },
+  "design-ad-frequency": {
+    "data": "A slot with an unconfirmed display must remain reserved for the entire uncertainty window.",
+    "interfaces": "Bind each single-use permit to a viewer, campaign and latest allowed display time."
+  },
+  "design-two-sided-discovery": {
+    "data": "A cached search result is evidence of earlier availability. The seller’s current pause and budget govern admission.",
+    "interfaces": "If the seller has paused, the invitation cannot consume capacity and the buyer can be offered alternatives."
+  },
+  "design-federated-ranking": {
+    "data": "Keep source identity, canonical result identity and the ordering for the search session.",
+    "interfaces": "An offset or cursor refers to the frozen result window. State whether a late source can participate."
+  },
+  "design-game-rejoin": {
+    "data": "Persist current controller generation and accepted input position for the match player.",
+    "interfaces": "A reconnect returns the generation, accepted input position and a snapshot or replay range."
+  },
+  "design-season-leaderboard": {
+    "data": "Keep versioned race history so corrected event times can change tie order even if total points stay the same.",
+    "interfaces": "A page of ranks and neighbors should describe one board revision across all affected positions."
+  },
+  "design-coupon-campaign": {
+    "data": "Bind cart and pricing revisions to the quote. Track authorized payments against their campaign reservations.",
+    "interfaces": "A changed cart may need a fresh quote. Confirm any increased payable price before settling it."
+  },
+  "design-abuse-report-triage": {
+    "data": "Keep each reporter’s evidence distinct even when many reports share a content revision and allegation.",
+    "interfaces": "A receipt belongs to one reporter and exposes only their permitted status."
+  },
+  "design-experiment-allocation": {
+    "data": "Bind the assignment to an experiment revision and randomization unit. Record exposure separately.",
+    "interfaces": "Return the assigned variant and revision to the renderer. A successful assignment alone does not establish exposure."
+  },
+  "design-telescope-time": {
+    "data": "A scheduled slot and actual exposure are separate records. Weather can invalidate an approved plan.",
+    "interfaces": "Define what observation or instrument evidence marks an exposure as accepted."
+  },
+  "design-fare-capping": {
+    "data": "Calculate against the fare rules effective for the trip and carry forward corrected journey history.",
+    "interfaces": "Identify each uploaded tap so replaying an offline batch cannot charge a passenger twice."
+  },
+  "design-research-notebooks": {
+    "data": "A figure can reference the exact notebook, dependencies, data snapshot and run that produced it.",
+    "interfaces": "A rerun request should identify pinned inputs so a reader can distinguish replication from running new data."
+  },
+  "design-field-surveys": {
+    "data": "Distinguish an absent field from an unanswered question in the form schema used for that observation.",
+    "interfaces": "A durable receipt for a specific revision lets the tablet retire its local upload safely."
+  },
+  "design-model-promotion": {
+    "data": "An evaluated bundle includes model, preprocessing and test evidence. Promotion should name that immutable bundle.",
+    "interfaces": "A replica acknowledgment identifies which complete bundle is actually serving requests."
+  },
+  "design-sensor-calibration": {
+    "data": "A calibration revision associates a formula, units, effective period and affected sensor with raw measurements.",
+    "interfaces": "A historical query should specify the calibration view needed to reproduce the earlier result."
+  },
+  "design-vehicle-map-matching": {
+    "data": "Link inferred road positions to input observations and the exact map and inference revision.",
+    "interfaces": "A corrected route should identify the earlier result it supersedes."
+  },
+  "design-annotation-revisions": {
+    "data": "An anchor can retain the quoted text and source revision when its original passage disappears.",
+    "interfaces": "Moving an annotation should identify the old anchor and the proposed target for explicit confirmation."
+  },
+  "design-live-captions": {
+    "data": "Keep a source caption revision with each translation so a late translation cannot replace a newer correction.",
+    "interfaces": "A subscriber can replay from a known sequence or receive a fresh snapshot after a gap."
+  }
+}
