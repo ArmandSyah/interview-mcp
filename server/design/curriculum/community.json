@@ -41,7 +41,7 @@
       "label": "Raise private maximum"
     },
     "worked_design": [
-      "One auction writer sequences bids. Use its commit time for the deadline. Store the buyer's highest accepted maximum and receipt. A duplicate returns the saved receipt even after close.",
+      "One auction writer sequences bids. Use its commit time for the deadline. Store the buyer's highest accepted maximum and receipt. An identical retry returns its saved receipt even after close. Reject a request ID reused with a different maximum.",
       "Rank distinct buyers by maximum, then acceptance order for that maximum. With two $40 maxima, the earlier one wins at $40. Publish only the provisional price and final result.",
       "A transactional table can serialize updates per auction instead. Both designs need one authoritative close and must resist a backlog pushing valid-looking client timestamps past it."
     ]
@@ -323,7 +323,7 @@
       "label": "Record handoff at transfer belt"
     },
     "worked_design": [
-      "Keep immutable observations keyed by journey and scanner event ID. Bind the printed tag to an issuance interval. A device sequence orders that scanner's events even when its wall clock is wrong.",
+      "Keep immutable observations keyed by journey and scanner event ID. Capture a journey token with each scan. If a reused tag lacks that token, attach the scan only when other evidence identifies one journey. Hold ambiguous scans for staff review. A device sequence orders that scanner's events even when its wall clock is wrong.",
       "Compute passenger status from the itinerary, handoff sequence, and trusted checkpoints. A delayed origin scan enriches history. It does not establish that the bag returned there. Display uncertainty for physically inconsistent events.",
       "Staff corrections link the source event to the corrected journey. Rebuild the affected views. A central ordered handoff log is simpler for staffed transfers but cannot order independent offline observations by arrival alone."
     ]
@@ -370,7 +370,7 @@
       "label": "Check kettle lot"
     },
     "worked_design": [
-      "Publish a notice version with explicit model and lot predicates. Match unit-level lot records where available. A receipt with no lot produces an uncertain result and instructions to check the printed identifier.",
+      "Publish a notice version with explicit model and lot predicates. Match unit-level lot records where available. For a receipt with one confirmed kettle and one unknown lot, list the confirmed unit separately. Ask the buyer to check the other kettle’s printed lot.",
       "Index model and lot to limit re-evaluation. Diff old and new coverage, then queue a versioned notice for affected recipients. Record delivery progress separately from lookup availability.",
       "A broad email campaign can reach buyers whose lots were never recorded. It must identify uncertainty. Public lookup should accept a model and lot without exposing private purchase history."
     ]
@@ -417,7 +417,7 @@
       "label": "Request the next copy"
     },
     "worked_design": [
-      "Use a title-level transaction to allocate a seat and, at expiry, offer it to one waiting reader. An offer consumes that seat until accepted or expired. Give the offer a stable ID.",
+      "Use a title-level transaction to allocate a seat and, at expiry, offer it to one waiting reader. Deny a renewal when an eligible hold is pending. An offer consumes that seat until accepted or expired. Give the offer a stable ID.",
       "A signed license contains a latest reading time. Under a trusted-client clock assumption, the device can enforce ordinary expiry offline. Do not immediately reassign an early return while another authorized device could still read.",
       "Reassignment can wait for every device to confirm revocation or for the old license to expire. Online-only verification releases seats earlier but cannot meet offline reading on its own."
     ]
