@@ -708,12 +708,22 @@ export function openInterview(account, getContext, openQuestion) {
     const current = () => dialog.open && snap?.sessionId === s.sessionId && section.isConnected;
     function show(document) {
       section.replaceChildren(el('h3', 'Interview debrief'));
+      const decisions = document.turns.filter(turn => turn.answer);
+      if (document.practiceDecision && decisions.length >= 2 && s.kind === 'design') {
+        section.append(el('h4', 'Compare decisions against the same scenario'), el('p', document.practiceDecision));
+        for (const turn of decisions) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+      }
       for (const turn of document.turns) {
         section.append(el('h4', 'Turn ' + turn.turn + ' · ' + (stageNames[turn.stage] || turn.stage)));
         if (turn.answer) section.append(el('blockquote', turn.answer));
         if (turn.diagram) section.append(el('p', [...turn.diagram.nodes, ...turn.diagram.connections].join(' · ')));
-        if (turn.run) section.append(el('p', display(turn.run)));
+        if (turn.run) {
+          section.append(el('p', turn.run.source === 'judge-verified' ? 'Verified judge run' : 'Candidate-reported run'));
+          for (const [key, label] of [['input','Input'],['expected','Expected'],['actual','Returned'],['outcome','Result']])
+            if (Object.hasOwn(turn.run, key)) section.append(el('p', label + ' · ' + display(turn.run[key])));
+        }
         if (turn.observation) section.append(el('p', turn.observation));
+        if (turn.feedbackSource === 'model') section.append(el('small', 'Model feedback from turn ' + turn.feedbackTurn));
         if (turn.question) section.append(el('p', turn.question));
       }
       if (document.practiceDecision) section.append(el('h4', 'Decision to practice'), el('p', document.practiceDecision));
@@ -735,7 +745,7 @@ export function openInterview(account, getContext, openQuestion) {
       if (!current()) return;
       if (result.debrief) { show(result.debrief); return; }
       section.replaceChildren(el('h3', 'Choose evidence for your debrief'),
-        el('p', 'Select up to six shared turns. One debrief uses one review allowance. You can reopen and export it later.'));
+        el('p', 'Select up to six shared turns. One debrief uses one review allowance. You can reopen and export it after cancellation. Interviews expire after 30 days of inactivity. Export a copy to keep it longer.'));
       const turns = (s.events || []).filter(e => ['answer', 'revise', 'shareRun', 'attachRun'].includes(e.action));
       const choices = turns.map(e => {
         const description = e.answer || e.evidence?.outcome || e.action;

@@ -223,15 +223,15 @@ function savePredictionOutcome(history, prediction, runId, revision, row) {
   });
 }
 function relatedQuestion(problem, catalog, tags) {
-  const candidates = catalog.filter((p) => p.id !== problem.id);
-  const weights = new Map(tags(problem).map((tag) => [tag, 1 / (1 + candidates.filter((p) => tags(p).includes(tag)).length)]));
+  const originalTags = new Set(tags(problem));
   let best;
-  let highest = 0;
-  for (const p of candidates) {
-    const score = tags(p).reduce((sum, tag) => sum + (weights.get(tag) ?? 0), 0);
-    if (score > highest) {
-      best = p;
-      highest = score;
+  let bestCount = 0;
+  for (const candidate of catalog) {
+    if (candidate.id === problem.id) continue;
+    const commonTags = new Set(tags(candidate).filter((tag) => originalTags.has(tag)));
+    if (commonTags.size > bestCount || best && commonTags.size === bestCount && candidate.id < best.id) {
+      best = candidate;
+      bestCount = commonTags.size;
     }
   }
   return best;
