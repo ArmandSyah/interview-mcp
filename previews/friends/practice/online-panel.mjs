@@ -122,6 +122,7 @@ export function openInterview(account, getContext, openQuestion) {
   async function perform(fn) {
     if (!allowAction()) return;
     const original = epoch;
+    const previous = snap;
     working = true;
     body.inert = true;
     message('Working…');
@@ -134,6 +135,15 @@ export function openInterview(account, getContext, openQuestion) {
       if (original === epoch) {
         working = false;
         body.inert = false;
+        // The dialog keeps its transcript scroll position when its contents change.
+        if (
+          dialog.open &&
+          snap?.kind === 'design' &&
+          snap.status === 'active' &&
+          (previous?.sessionId !== snap.sessionId || previous?.stage !== snap.stage)
+        ) {
+          body.querySelector('#online-stage-prompt')?.focus();
+        }
       }
     }
   }
@@ -371,14 +381,22 @@ export function openInterview(account, getContext, openQuestion) {
     const section = el('section');
     section.append(el('h3', 'Interview history'));
     const records = snap.events || [];
+    const answers = new Map(records.filter(e => e.answer).map(e => [e.seq, e.answer]));
+    const showModelQuote = feedback => feedback?.source === 'model' && feedback.quote &&
+      feedback.quote.trim() !== answers.get(feedback.evidenceSeq)?.trim();
     for (const e of records) {
       const row = el('article');
       row.className = 'online-event';
       row.append(el('strong', [stageNames[e.stage] || e.stage, e.action].filter(Boolean).join(' · ')));
       if (e.state) row.append(el('p', 'Review status: ' + e.state));
-      if (e.feedback?.source === 'model') row.append(el('p', 'Model review'));
       if (e.answer) row.append(el('p', e.answer));
-      for (const val of [e.feedback?.quote, e.feedback?.observation, e.feedback?.question])
+      if (e.feedback?.observation || e.feedback?.question)
+        row.append(el('h4', e.feedback.source === 'model' ? 'Model review' : 'Coach feedback'));
+      // The authored quote is the first 200 characters of the answer already on screen.
+      // A separate model review can cite a specific excerpt from an earlier turn.
+      if (showModelQuote(e.feedback) && !e.answer?.includes(e.feedback.quote))
+        row.append(el('blockquote', e.feedback.quote));
+      for (const val of [e.feedback?.observation, e.feedback?.question])
         if (text(val)) row.append(el('p', val));
       if (e.evidence) {
         const v = e.evidence;
@@ -432,7 +450,7 @@ export function openInterview(account, getContext, openQuestion) {
         for (const feedback of e.summary.deferredFeedback || []) {
           const label = feedback.source === 'model' ? 'model feedback' : 'authored feedback';
           row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label));
-          if (feedback.quote) row.append(el('blockquote', feedback.quote));
+          if (showModelQuote(feedback)) row.append(el('blockquote', feedback.quote));
           row.append(el('p', feedback.observation), el('p', feedback.question));
         }
         if (e.summary.nextQuestion) row.append(el('p', e.summary.nextQuestion));
@@ -711,7 +729,30 @@ export function openInterview(account, getContext, openQuestion) {
       const decisions = document.turns.filter(turn => turn.answer);
       if (document.practiceDecision && decisions.length >= 2 && s.kind === 'design') {
         section.append(el('h4', 'Compare decisions against the same scenario'), el('p', document.practiceDecision));
-        for (const turn of decisions) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+        if (document.designComparison) {
+          for (const item of document.designComparison.observations) {
+            section.append(el('h5', 'Turn ' + item.turn), el('blockquote', item.quote), el('p', item.observation));
+          }
+          section.append(el('small', 'Model observations about the two selected answers.'));
+        } else {
+          const first = decisions[0], last = decisions[decisions.length - 1];
+          for (const turn of [first, last]) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
+          if (s.consent.model) {
+            section.append(el('p', 'The coach can compare these two answers against the bank scenario. This uses the review you already earned.'));
+            section.append(button('Share these two answers for comparison', () => perform(async () => {
+              try {
+                const result = await contact('interview-session', {action: 'compareDebrief', sessionId: s.sessionId});
+                if (current()) show(result.debrief);
+              } catch (error) {
+                const message = String(error?.message || error);
+                if (message.includes('comparison_in_progress')) throw new Error('The coach is comparing these answers. Reopen the debrief shortly.');
+                if (message.includes('comparison_exhausted')) throw new Error('The coach could not verify both observations. Your selected evidence is still available to export.');
+                if (message.includes('comparison_unavailable')) throw new Error('The comparison is unavailable. Your debrief is saved. You can try again later.');
+                throw error;
+              }
+            })));
+          }
+        }
       }
       for (const turn of document.turns) {
         section.append(el('h4', 'Turn ' + turn.turn + ' · ' + (stageNames[turn.stage] || turn.stage)));
@@ -779,8 +820,12 @@ export function openInterview(account, getContext, openQuestion) {
     );
     if (s.status === 'finished') body.append(debriefControls(s));
     if (s.status === 'active') {
-      body.append(el('p', s.prompt || 'Describe your reasoning.'));
+      const prompt = el('p', s.prompt || 'Describe your reasoning.');
+      prompt.id = 'online-stage-prompt';
+      prompt.tabIndex = -1;
+      body.append(prompt);
       const input = el('textarea');
+      input.setAttribute('aria-describedby', prompt.id);
       input.value = draft;
       input.maxLength = 5000;
       input.rows = 4;
