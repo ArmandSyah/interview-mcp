@@ -29,6 +29,7 @@ PUBLIC_FIELDS = {
     "worked_design",
 }
 
+
 def export_diagram(question_id: str) -> str:
     diagram = PROBLEMS[question_id].starter_diagram
     if diagram is None:
