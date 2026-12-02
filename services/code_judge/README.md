@@ -19,7 +19,9 @@ Set these values in the indicated trusted services. Use a secret store for crede
 | `SUPABASE_SERVICE_ROLE_KEY` | Edge and worker | Server credential for Postgres RPC calls. |
 | `SUPABASE_ANON_KEY` | Edge | Public project key for user token validation. |
 
-Build from the repository root. Build one image for each host architecture.
+The Python judge image workflow builds and tests the Linux x86-64 release. It publishes successful builds from `main` to `ghcr.io/armandsyah/interview-mcp-judge`. Choose the published digest from the workflow summary when deploying.
+
+For other architectures or local verification, build from the repository root.
 
 ```sh
 docker build -t interview-judge:local -f services/code_judge/Dockerfile .
