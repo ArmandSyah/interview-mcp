@@ -1,3 +1,4 @@
+import { designRequirementFeedback } from '../_shared/design-requirements.mjs';
 import { HttpError, readBody } from '../_shared/body.ts';
 import type { Authenticate } from '../billing/contracts.ts';
 import { commands, type InterviewCommand } from './contract.ts';
@@ -9,7 +10,20 @@ type Reply = {
 type Dependencies = {
   origins: string[];
   authenticate: Authenticate;
-  call: (owner: string, command: InterviewCommand) => Promise<Reply>;
+  designContext?: (owner: string, session: string) => Promise<
+    {
+      revision: string;
+      brief_md: string;
+      requirements: string[];
+      constraints: string[];
+    } | null
+  >;
+  call: (
+    owner: string,
+    command: InterviewCommand & {
+      _requirementCheck?: { revision: string; observation: string; question: string };
+    },
+  ) => Promise<Reply>;
   dispatch: (id?: string) => Promise<boolean>;
   workerSecret?: string;
   background?: (promise: Promise<unknown>) => void;
@@ -79,7 +93,17 @@ export function interviewHandler(deps: Dependencies) {
       }
       const parsed = commands.safeParse(raw);
       if (!parsed.success) return reply(400, { error: 'invalid_request' });
-      const data = await deps.call(identity.userId, parsed.data);
+      const command = parsed.data;
+      let check;
+      if (deps.designContext && (command.action === 'answer' || command.action === 'revise')) {
+        const context = await deps.designContext(identity.userId, command.sessionId);
+        const feedback = context && designRequirementFeedback(context, command.answer);
+        if (feedback && context) check = { revision: context.revision, ...feedback };
+      }
+      const data = await deps.call(
+        identity.userId,
+        check ? { ...command, _requirementCheck: check } : command,
+      );
       if (data.error) return reply(statuses[data.error] ?? 400, data);
       if (parsed.data.action === 'requestReview') {
         const job = data.events?.find((e) => e.seq === data.revision)?.reviewId;

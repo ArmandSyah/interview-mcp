@@ -1,4 +1,11 @@
-import { _electron as electron, expect, test, type Page, type Locator } from '@playwright/test';
+import {
+  _electron as electron,
+  expect,
+  test as base,
+  type ElectronApplication,
+  type Page,
+  type Locator,
+} from '@playwright/test';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -33,30 +40,46 @@ async function answer(panel: Locator, value: string) {
 const coding = '0002-peak-signal-window';
 const design = 'design-request-admission';
 
-test('a candidate grades two drafts and resumes coding and design interviews across devices', async ({
-  page,
-}) => {
-  const website = new URL(setting('IWB_E2E_SITE_URL'));
-  if (!website.pathname.endsWith('/')) website.pathname += '/';
-  const data = await mkdtemp(join(tmpdir(), 'interview-online-'));
-  const executable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
-  const desktop = await electron.launch({
-    ...(executable ? { executablePath: executable } : {}),
-    args: [
-      ...(executable ? [] : [resolve('.')]),
-      ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []),
-    ],
-    env: {
-      ...desktopEnvironment(data, '', process.env, 'bundled'),
-      ...(process.env.INTERVIEW_SUPABASE_URL || process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY
-        ? {
-            INTERVIEW_SUPABASE_URL: setting('INTERVIEW_SUPABASE_URL'),
-            INTERVIEW_SUPABASE_PUBLISHABLE_KEY: setting('INTERVIEW_SUPABASE_PUBLISHABLE_KEY'),
-          }
-        : {}),
-    },
-  });
-  try {
+const test = base.extend<{ desktop: ElectronApplication; website: URL }>({
+  website: async ({}, use) => {
+    const website = new URL(setting('IWB_E2E_SITE_URL'));
+    if (!website.pathname.endsWith('/')) website.pathname += '/';
+    await use(website);
+  },
+  desktop: async ({}, use) => {
+    const data = await mkdtemp(join(tmpdir(), 'interview-online-'));
+    const executable = process.env.INTERVIEW_DESKTOP_EXECUTABLE;
+    const desktop = await electron.launch({
+      ...(executable ? { executablePath: executable } : {}),
+      args: [
+        ...(executable ? [] : [resolve('.')]),
+        ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : []),
+      ],
+      env: {
+        ...desktopEnvironment(data, '', process.env, 'bundled'),
+        ...(process.env.INTERVIEW_SUPABASE_URL || process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY
+          ? {
+              INTERVIEW_SUPABASE_URL: setting('INTERVIEW_SUPABASE_URL'),
+              INTERVIEW_SUPABASE_PUBLISHABLE_KEY: setting('INTERVIEW_SUPABASE_PUBLISHABLE_KEY'),
+            }
+          : {}),
+      },
+    });
+    try {
+      await use(desktop);
+    } finally {
+      await desktop.close();
+      await rm(data, { recursive: true, force: true });
+    }
+  },
+});
+
+test.describe('Online interviews across devices', () => {
+  test('a candidate grades two drafts and resumes a coding interview', async ({
+    page,
+    website,
+    desktop,
+  }) => {
     await page.goto(new URL('practice/#' + coding + '/python', website).href);
     const editor = page.getByLabel('Solution code', { exact: true });
     await editor.fill('def peak_signal_window(signals, size):\n    return 3\n');
@@ -143,39 +166,63 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
     await expect(
       panel.locator('.online-event').filter({ hasText: transfer }).first(),
     ).toBeVisible();
+  });
 
+  test('the coach flags a changed quota and the desktop saves a design revision', async ({
+    page,
+    website,
+    desktop,
+  }, testInfo) => {
     await page.goto(new URL('practice/design/#' + design, website).href);
-    panel = await openInterview(page);
+    const panel = await openInterview(page);
+    await signIn(panel);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     const compare = process.env.IWB_E2E_COMPARISON === '1';
     if (compare) await panel.getByLabel(/Allow model/).check();
     await panel.getByRole('button', { name: 'Start online interview' }).click();
-    const firstDecision =
-      'During the partition, disconnected servers reject all requests because they cannot read the shared count.';
-    await answer(panel, firstDecision);
+
+    const proposal = 'Allow 60 requests per account per minute. Both regions share that limit.';
+    await answer(panel, proposal);
+    const event = panel
+      .locator('.online-event')
+      .filter({ has: page.getByText(proposal, { exact: true }) });
+    await expect(event.getByText(proposal, { exact: true })).toHaveCount(1);
+    await expect(event.getByRole('heading', { name: 'Coach feedback' })).toBeVisible();
+    await expect(event).toContainText(/100 requests per second/i);
+
     await panel.getByRole('button', { name: 'Next stage' }).click();
     await expect(panel.getByText(/Data · active/)).toBeVisible();
-    await native.getByRole('button', { name: 'All interviews' }).click();
+    await expect(panel.getByText(/Which service owns the current record/)).toBeInViewport({
+      ratio: 1,
+    });
+    const original =
+      'During the partition, disconnected servers reject all requests because they cannot read the shared count.';
+    await answer(panel, original);
+
+    const native = await openInterview(await desktop.firstWindow());
+    await signIn(native);
     await native
       .getByRole('button', { name: 'Resume Design an API Rate Limiter', exact: true })
       .first()
       .click();
-    await expect(
-      native.locator('.online-event').filter({ hasText: firstDecision }).first(),
-    ).toBeVisible();
-    const revisedDecision =
+    await expect(native.getByText(original, { exact: true })).toHaveCount(1);
+    await expect(native.getByText(proposal, { exact: true })).toHaveCount(1);
+    const revision =
       'Before a partition the authority grants the zone four permits. Disconnected servers can accept four requests before they must reject the rest.';
-    await answer(native, revisedDecision);
+    await answer(native, revision);
+    await native.getByRole('button', { name: 'Finish interview' }).click();
+    await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+
     await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
-    await expect(
-      panel.locator('.online-event').filter({ hasText: revisedDecision }).first(),
-    ).toBeVisible();
-    await panel.getByRole('button', { name: 'Finish interview' }).click();
     await expect(panel.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
+    await expect(panel.locator('.online-event').filter({ hasText: 'Data · revise' })).toContainText(
+      revision,
+    );
+    await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
     if (process.env.IWB_E2E_DEBRIEF === '1') {
       await panel.getByRole('button', { name: 'Open interview debrief' }).click();
-      await panel.getByRole('checkbox', { name: new RegExp(firstDecision) }).check();
-      await panel.getByRole('checkbox', { name: new RegExp(revisedDecision) }).check();
+      await panel.getByRole('checkbox', { name: new RegExp(original) }).check();
+      await panel.getByRole('checkbox', { name: new RegExp(revision) }).check();
       await panel.getByRole('button', { name: 'Create debrief' }).click();
       await expect(
         panel.getByRole('heading', { name: 'Compare decisions against the same scenario' }),
@@ -188,7 +235,7 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
       }
       const download = page.waitForEvent('download');
       await panel.getByRole('button', { name: 'Export debrief' }).click();
-      const exported = join(data, 'debrief.json');
+      const exported = testInfo.outputPath('debrief.json');
       await (await download).saveAs(exported);
       const document = JSON.parse(await readFile(exported, 'utf8'));
       expect(document.questionId).toBe(design);
@@ -203,14 +250,11 @@ test('a candidate grades two drafts and resumes coding and design interviews acr
         }
       }
       expect(document.turns.map((turn: { answer: string }) => turn.answer)).toEqual([
-        firstDecision,
-        revisedDecision,
+        original,
+        revision,
       ]);
       await panel.getByRole('button', { name: 'Practice ' + document.related.title }).click();
       await expect(page).toHaveURL(new RegExp('#' + document.related.id + '$'));
     }
-  } finally {
-    await desktop.close();
-    await rm(data, { recursive: true, force: true });
-  }
+  });
 });

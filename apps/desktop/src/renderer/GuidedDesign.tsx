@@ -1,4 +1,4 @@
-import { guidedStages } from '../../../../shared/design/guided.mjs';
+import { designRequirementFeedback, guidedStages } from '../../../../shared/design/guided.mjs';
 import {
   guidedNoteKeys,
   type DesignBrief,
@@ -38,6 +38,7 @@ export function GuidedDesign({
   const separate = key === 'path' || key === 'review';
   const answer = separate ? progress[key] : draft.notes[guidedNoteKeys[key]];
   const compared = progress.compared.includes(key);
+  const feedback = compared ? designRequirementFeedback(brief, answer) : null;
   const move = (key: GuidedKey) => {
     if (locked) onReadOnlyStage?.(key);
     else onChange({ ...draft, guided: { ...progress, stage: key } });
@@ -136,8 +137,8 @@ export function GuidedDesign({
         {compared && (
           <section className="guided-feedback">
             <h2>Compare your reasoning</h2>
-            <p>{stage.check}</p>
-            <p>{stage.reference}</p>
+            <p>{feedback?.observation ?? stage.check}</p>
+            <p>{feedback?.question ?? stage.reference}</p>
           </section>
         )}
       </div>

@@ -59,6 +59,8 @@ function configure() {
   return interviewHandler({
     origins,
     authenticate: createBillingAuth(url, required('SUPABASE_ANON_KEY')),
+    designContext: (owner, session) =>
+      rpc('iwb_interview_design_context', { owner_arg: owner, session_arg: session }),
     call: async (owner, command) => {
       if (command.action === 'compareDebrief') {
         if (!provider) return { error: 'comparison_unavailable' };

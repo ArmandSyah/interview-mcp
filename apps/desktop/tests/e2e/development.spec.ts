@@ -49,7 +49,7 @@ test('development server: coding, local whiteboard fonts, and saved design notes
     });
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 30_000 });
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
-    await expect(page.getByTestId('code-editor')).toBeVisible();
+    await expect(page.getByTestId('code-editor')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })

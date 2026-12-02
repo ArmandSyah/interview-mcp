@@ -18,7 +18,8 @@ const server = createServer(async (req, res) => {
   let pathname = new URL(req.url, "http://localhost").pathname;
   if (pathname.endsWith("/")) pathname += "index.html";
   const file = resolve(sourceRoot, "." + pathname);
-  if (!servedRoots.some(allowed => file.startsWith(allowed + sep))) {
+  const requirementCheck = resolve(sourceRoot, "supabase/functions/_shared/design-requirements.mjs");
+  if (file !== requirementCheck && !servedRoots.some(allowed => file.startsWith(allowed + sep))) {
     res.writeHead(403).end();
     return;
   }
@@ -51,6 +52,13 @@ try {
   const catalog = page.locator(".brief-card");
   const bundled = JSON.parse(await readFile(resolve(root, "design/briefs.json"), "utf8"));
   assert.deepEqual(await catalog.locator("h2").allTextContents(), bundled.map(p => p.title));
+  await catalog.filter({hasText:"Design an API Rate Limiter"}).click();
+  const quotaAnswer = page.getByRole("textbox", {name:/Your answer/});
+  await quotaAnswer.fill("Allow 60 requests per account per minute. Both regions share that limit.");
+  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.locator(".guide-feedback").getByText(/100 requests per second across all servers/).waitFor();
+  assert.equal(await quotaAnswer.inputValue(), "Allow 60 requests per account per minute. Both regions share that limit.");
+  await page.getByRole("link", {name:"System design questions"}).click();
   await catalog.first().focus();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();

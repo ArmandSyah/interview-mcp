@@ -125,6 +125,7 @@ for (const kind of ['solution', 'design', 'backup'] as const) {
           .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
+        await page.getByRole('button', { name: 'Full workspace', exact: true }).click();
         await page
           .getByLabel('Requirements', { exact: true })
           .fill('Preserve design export notes.');

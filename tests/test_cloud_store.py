@@ -178,6 +178,10 @@ def database():
         assert stopped.returncode == 0, stopped.stderr
 
 
+def test_online_interview_session_contract(database: Database) -> None:
+    database.sql((ROOT / "supabase/tests/interview-session.sql").read_text(encoding="utf-8"))
+
+
 def checkpoint_arguments(session_id: str, **changes: object) -> dict[str, object]:
     return {
         "session_id": session_id,

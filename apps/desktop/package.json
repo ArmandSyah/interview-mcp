@@ -23,6 +23,7 @@
     "verify:evidence": "node scripts/verify-visual-evidence.mjs",
     "demo:catalog": "node scripts/capture-catalog.mjs",
     "demo": "node scripts/capture-demo.mjs",
+    "record:linux": "bash scripts/record-linux-session.sh",
     "start": "electron .",
     "backend": "node scripts/build-backend.mjs",
     "package": "npm run backend && npm run build && electron-builder --dir",

@@ -79,3 +79,23 @@ it('preserves old notes and their digest when only navigation changes', () => {
   expect(designDigest(changed)).not.toEqual(designDigest(oldDraft));
   expect(guidedStages(catalog[0]).map((s) => s.key)).toEqual(guidedKeys);
 });
+
+it('keeps a saved quota answer and compares it with the pinned limit offline', () => {
+  const brief = catalog.find((item) => item.id === 'design-request-admission')!;
+  const draft = emptyDesignDraft();
+  draft.notes.requirements =
+    'Allow 60 requests per account per minute. Both regions share that limit.';
+  draft.guided = { stage: 'scope', compared: ['scope'], path: '', review: '' };
+  const html = renderToStaticMarkup(
+    <GuidedDesign
+      brief={brief}
+      draft={draft}
+      locked={false}
+      onChange={() => {}}
+      onReview={() => {}}
+    />,
+  );
+  expect(html).toContain(draft.notes.requirements);
+  expect(html).toContain('100 requests per second across all servers');
+  expect(html).toContain('How would your design work with');
+});
