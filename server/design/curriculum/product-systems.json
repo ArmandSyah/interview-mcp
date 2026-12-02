@@ -1,0 +1,942 @@
+[
+  {
+    "id": "design-ticket-reservations",
+    "title": "Design a Ticket Reservation Service",
+    "difficulty": "hard",
+    "tags": [
+      "transactions",
+      "contention",
+      "expiry"
+    ],
+    "brief_md": "Two people choose the last seat for a concert. Design a service that can hold the seat for one buyer while they pay.\n\nA seat hold lasts five minutes. The payment processor may confirm a charge after that time. Show what both buyers see.",
+    "requirements": [
+      "Offer, hold and sell a named seat. Only one sale can succeed for that seat.",
+      "Let a buyer find the result after a lost response. Resolve a payment that cannot produce a ticket."
+    ],
+    "constraints": [
+      "A venue has 50,000 seats. Expect 80,000 hold attempts per second when sales open.",
+      "The payment provider is outside the ticket database and can repeat its callbacks."
+    ],
+    "scenarios": [
+      "A slow payment completes after another buyer holds the seat. What happens to the money and both orders?",
+      "Demand shifts to one section. How can the venue protect checkout while people browse old seat maps?"
+    ],
+    "hints": [
+      "What facts distinguish a temporary hold from a sale?",
+      "Which clock decides whether the five minutes have elapsed?",
+      "Can you identify a payment even after its seat hold expires?"
+    ],
+    "rubric": [
+      "Explain each buyer's experience when a hold expires.",
+      "Specify the receipt for a retry of the same hold request.",
+      "Show which write prevents two sales for one seat.",
+      "Estimate hot-seat write traffic separately from browsing.",
+      "Compare a queue per event with direct conditional writes.",
+      "Trace a charge that arrives after the seat has a new owner."
+    ],
+    "starter_diagram": {
+      "source": "Buyer",
+      "target": "Ticket service",
+      "label": "Hold seat B12"
+    },
+    "worked_design": [
+      "Keep one row per event and seat. A transaction can claim an available seat or replace an expired hold. Return the hold ID and an expiry time from the database clock.",
+      "Record the order and its payment ID before contacting the processor. On payment, conditionally sell the seat only if the same hold is still valid. Deduplicate callbacks by payment ID.",
+      "If a late charge cannot buy the seat, record a refund request in the same transaction. Retry that request until the processor confirms it. Give the first buyer a refund status.",
+      "A single writer per event can order competing requests without row contention. It needs durable recovery and enough capacity for the hottest event. Either design may serve a stale map."
+    ]
+  },
+  {
+    "id": "design-webhook-delivery",
+    "title": "Design a Webhook Delivery Service",
+    "difficulty": "medium",
+    "tags": [
+      "delivery",
+      "retries",
+      "tenant-isolation"
+    ],
+    "brief_md": "A shop wants an HTTP callback when an order ships. Design the service that accepts an event and delivers it to each subscribed shop.\n\nA shop records the shipment but loses the connection before it sends a response. Explain why it might see the event again.",
+    "requirements": [
+      "Accept an event once per producer ID. Let each receiver acknowledge its delivery independently.",
+      "Let a shop inspect and retry failed deliveries for seven days."
+    ],
+    "constraints": [
+      "Accept 2,000 events per second. Each event has four subscribers on average.",
+      "A receiver can be offline for six hours. No ordering guarantee is required."
+    ],
+    "scenarios": [
+      "One receiver times out for every event. How do other shops keep receiving shipments?",
+      "A customer changes the callback address before redelivery. Which address and signing key should you use?"
+    ],
+    "hints": [
+      "Which identity survives every delivery attempt?",
+      "What does an HTTP success response acknowledge?",
+      "How does one slow receiver affect your retry schedule?"
+    ],
+    "rubric": [
+      "Distinguish acceptance from delivery to a particular shop.",
+      "Describe the event ID, authentication and acknowledgement.",
+      "Identify the durable state for each subscriber delivery.",
+      "Size the normal outbound rate and the retry backlog.",
+      "Compare fixed and increasing retry delays under a long outage.",
+      "Trace a timeout after the receiver commits its own update."
+    ],
+    "starter_diagram": {
+      "source": "Producer",
+      "target": "Delivery service",
+      "label": "Publish order event"
+    },
+    "worked_design": [
+      "Commit the producer ID, event body and delivery work durably before returning acceptance. Make the producer ID unique within its account. A delivery references a subscription version and event ID.",
+      "Workers send signed requests, verify that the destination remains allowed and record acknowledgements. Receivers can record an event ID with the shipment change in one transaction.",
+      "A lost acknowledgement causes another attempt with the same ID. Space retries with jitter, limit concurrency per receiver and keep terminal failures available for seven days.",
+      "A queue per shop isolates backlogs but creates many queues. Shared partitions with fair scheduling also work if a failing shop cannot consume all worker capacity."
+    ]
+  },
+  {
+    "id": "design-file-sync",
+    "title": "Design a File Synchronization Service",
+    "difficulty": "hard",
+    "tags": [
+      "versioning",
+      "offline",
+      "conflicts"
+    ],
+    "brief_md": "A designer edits a file on a train. At the same time, a colleague changes that file from the office. Design synchronization for their shared folder.\n\nWhen both laptops reconnect, each person must be able to recover their work. Define what a rename or deletion means while another device is offline.",
+    "requirements": [
+      "Sync file contents, names and deletions across devices that share a folder.",
+      "Keep both versions of conflicting edits and show users how to resolve them."
+    ],
+    "constraints": [
+      "Support 200,000 active devices. A folder can contain 100,000 files.",
+      "Devices may stay offline for 30 days. Some files are 2 GB."
+    ],
+    "scenarios": [
+      "A rename and an edit reach the service in reverse order. How do you find the right file?",
+      "A device reconnects after its change cursor expires. How does it recover without deleting local edits?"
+    ],
+    "hints": [
+      "What should identify a file when its name changes?",
+      "How does a device describe the version it edited?",
+      "Which local changes must survive a full rescan?"
+    ],
+    "rubric": [
+      "Describe what users see after concurrent edits.",
+      "Define the base version and response for an upload.",
+      "Separate file identity from path and content bytes.",
+      "Estimate the cost of a full folder scan versus a change cursor.",
+      "Compare keeping conflict copies with automatic text merges.",
+      "Trace a device restoring local work after a cursor expires."
+    ],
+    "starter_diagram": {
+      "source": "Laptop",
+      "target": "Folder service",
+      "label": "Sync changes since cursor"
+    },
+    "worked_design": [
+      "Give each file a stable ID. Store immutable content blocks separately from a manifest with path, version and parent version. A rename changes the path, not the ID.",
+      "Clients retain unsent mutations and request changes after their last durable folder cursor. Upload only missing blocks. Commit the manifest after the service verifies all blocks exist.",
+      "Compare the submitted base version with the current head. A stale edit creates a conflict version visible to both devices. Keep tombstones for the supported offline interval.",
+      "If the cursor is too old, reconcile a complete manifest with saved base versions before replaying local edits. A text merge is reasonable for text files if users can recover the originals."
+    ]
+  },
+  {
+    "id": "design-chat",
+    "title": "Design a Group Chat Service",
+    "difficulty": "medium",
+    "tags": [
+      "messaging",
+      "ordering",
+      "reconnect"
+    ],
+    "brief_md": "Friends use phones and laptops to post messages in a group chat. Design the send and reconnect flows.\n\nA phone submits a message and loses its connection before it gets a receipt. On reconnect, it must find the message once in its conversation history.",
+    "requirements": [
+      "Give each conversation a consistent display order. Let clients fetch missed messages.",
+      "Keep users outside a conversation from reading new messages."
+    ],
+    "constraints": [
+      "Support 50,000 messages per second across one million groups. A group can have 10,000 members.",
+      "A device can reconnect after a week. Online clients should normally see a new message within one second."
+    ],
+    "scenarios": [
+      "The largest group sends 1,000 messages per second. Where does ordering limit throughput?",
+      "A user leaves the group while a device is offline. Which history can that device fetch later?"
+    ],
+    "hints": [
+      "What does the send receipt promise?",
+      "Can a client choose a stable identity before sending?",
+      "Where will a reconnecting device start its read?"
+    ],
+    "rubric": [
+      "State the ordering guarantee a member can observe.",
+      "Show the same message ID on a send retry.",
+      "Explain who assigns positions within a conversation.",
+      "Estimate push work for the most active group.",
+      "Compare per-user inboxes with reading from a shared log.",
+      "Trace a reconnect across a membership change."
+    ],
+    "starter_diagram": {
+      "source": "Phone",
+      "target": "Chat service",
+      "label": "Send a group message"
+    },
+    "worked_design": [
+      "Partition messages by conversation. Its writer assigns a sequence number and stores the client message ID with the message. A retry returns the original sequence number.",
+      "Deliver live updates after commit. Treat the persistent log as the recovery source. A client requests positions after its stored cursor and merges items by message ID.",
+      "Store membership intervals with log positions. Apply the chosen history policy on every catch-up read and remove a departing user's live subscription.",
+      "A shared log keeps large groups cheap to write. Per-member inboxes simplify small-group reads but make hot groups expensive. A hybrid can switch by group size."
+    ]
+  },
+  {
+    "id": "design-autocomplete",
+    "title": "Design a Search Autocomplete Service",
+    "difficulty": "medium",
+    "tags": [
+      "prefix-search",
+      "ranking",
+      "freshness"
+    ],
+    "brief_md": "A bookstore wants to suggest popular search phrases as a reader types. Design the path from a prefix such as “hi” to five suggestions.\n\nA new title becomes popular during a launch. Explain when it can first appear and when a removed phrase will disappear.",
+    "requirements": [
+      "Return up to five allowed phrases matching the supplied prefix.",
+      "Reflect new trends within ten minutes. Remove blocked suggestions within one minute."
+    ],
+    "constraints": [
+      "Expect 40,000 prefix requests per second across three regions.",
+      "The vocabulary contains ten million phrases. Keep 95% of responses below 80 milliseconds."
+    ],
+    "scenarios": [
+      "One short prefix receives half of all traffic. What can each region cache?",
+      "Yesterday's index still contains a newly blocked phrase. How do you meet the removal deadline?"
+    ],
+    "hints": [
+      "Which work can happen before the reader types?",
+      "Where will you apply a block after reading from a cache?",
+      "Which measure tells you whether a trend is visible?"
+    ],
+    "rubric": [
+      "Show how a partial word yields up to five valid matches.",
+      "Describe prefix normalization and the empty-result response.",
+      "Identify owners for counts, rankings and blocked phrases.",
+      "Size the hot-prefix cache separately from the full index.",
+      "Compare rankings built ahead of time with rankings built on request.",
+      "Explain how a block reaches readers with a cached result."
+    ],
+    "starter_diagram": {
+      "source": "Reader",
+      "target": "Suggestion service",
+      "label": "Type a prefix"
+    },
+    "worked_design": [
+      "Normalize queries before counting them. Aggregate counts over recent time buckets, then publish a versioned prefix index. Store more than five candidates so blocked items can be replaced.",
+      "Serve the active index from each region. Cache hot prefixes locally. Refresh or invalidate caches when activating a new ranking version.",
+      "Distribute a small blocklist through a faster path and apply it to every response, including cache hits. If the blocklist is too old, suppress suggestions until it refreshes.",
+      "A sorted phrase list with range scans is simpler for rare long prefixes. Precomputed prefix rankings reduce read latency but increase rebuild and memory costs."
+    ]
+  },
+  {
+    "id": "design-metrics",
+    "title": "Design a Metrics Service",
+    "difficulty": "hard",
+    "tags": [
+      "time-series",
+      "cardinality",
+      "aggregation"
+    ],
+    "brief_md": "A platform team wants to graph request latency and error counts for each service. Applications send samples with labels such as region and version.\n\nOne team adds a unique request ID to every sample. Explain what happens to storage, queries and other teams.",
+    "requirements": [
+      "Accept timestamped samples and query a time range by metric and labels.",
+      "Let each team see which labels consume its budget. Isolate noisy writers."
+    ],
+    "constraints": [
+      "Accept 500,000 samples per second. Keep raw data for seven days and hourly totals for a year.",
+      "Dashboards run a 24-hour query every 30 seconds. Samples can arrive five minutes late."
+    ],
+    "scenarios": [
+      "Which results change when delayed samples arrive after a dashboard query?",
+      "A tenant doubles the number of distinct label sets every hour. Which limit takes effect first?"
+    ],
+    "hints": [
+      "What makes two samples part of the same series?",
+      "Can a latency percentile be computed by averaging percentiles?",
+      "Which unit does a label quota measure?"
+    ],
+    "rubric": [
+      "Separate ingestion promises from dashboard freshness.",
+      "Define the time bounds and grouping keys of a query.",
+      "Describe ownership and expiry for raw and reduced data.",
+      "Estimate how many raw samples seven days contain.",
+      "Explain which aggregates retain the information your queries need.",
+      "Limit damage from new series while preserving existing ones."
+    ],
+    "starter_diagram": {
+      "source": "Application",
+      "target": "Metrics service",
+      "label": "Record a labeled sample"
+    },
+    "worked_design": [
+      "Partition by tenant and series, then store compressed time blocks. Keep an inverted label index per tenant. Count new series as they appear and enforce per-tenant budgets.",
+      "Keep sums and counts for means. Merge compatible histograms for approximate latency percentiles. Seven days at the given rate produces about 302 billion raw samples.",
+      "Keep recent windows mutable through the lateness bound, then finalize hourly blocks. Return a freshness watermark so users can recognize incomplete windows.",
+      "A managed column store simplifies broad scans. A purpose-built series store can optimize regular sampling. Both need controls for expensive queries and unbounded label cardinality."
+    ]
+  },
+  {
+    "id": "design-job-queue",
+    "title": "Design a Background Job Queue",
+    "difficulty": "medium",
+    "tags": [
+      "leases",
+      "retries",
+      "scheduling"
+    ],
+    "brief_md": "A photo site accepts a job to resize an image. A worker can crash after producing the image but before reporting success. Design a queue for these jobs.\n\nClients submit jobs, inspect their status and cancel jobs that have not started. Define the result when a worker stops responding.",
+    "requirements": [
+      "Retain each accepted job until it succeeds, expires or enters a visible failure state.",
+      "Allow several workers. Prevent an older worker from marking a newer attempt complete."
+    ],
+    "constraints": [
+      "Receive 4,000 jobs per second. Most jobs take 200 milliseconds and some take 15 minutes.",
+      "Keep job results for 48 hours. Ten customers share the workers."
+    ],
+    "scenarios": [
+      "A worker pauses beyond its lease, then resumes. Which writes can that worker still perform?",
+      "A customer submits a million long jobs. How do small jobs from other customers proceed?"
+    ],
+    "hints": [
+      "Which transitions require exclusive ownership?",
+      "How could a worker prove it still holds the current lease?",
+      "How can a retried resize reuse existing output?"
+    ],
+    "rubric": [
+      "Identify the terminal states users can inspect.",
+      "Specify cancellation before and after a claim.",
+      "Show the record that names the current attempt.",
+      "Estimate concurrent workers for the common job duration.",
+      "Compare one queue with per-customer scheduling.",
+      "Trace lease expiry while two workers finish the same image."
+    ],
+    "starter_diagram": {
+      "source": "Photo site",
+      "target": "Job queue",
+      "label": "Submit a resize job"
+    },
+    "worked_design": [
+      "Commit a job ID, payload and initial state before accepting the request. A worker conditionally changes a ready job to running with a lease deadline and a new attempt token.",
+      "Extend a lease only for its current token. Completion checks the same token. A worker that resumes late cannot update job state. Key the output by job ID and request parameters.",
+      "Atomically cancel a ready job. A claimed job reports its current state. Cap retries and record the last failure for inspection.",
+      "A shared queue can balance load if claims respect customer credits. Separate queues simplify isolation. Both need enough capacity for long jobs beyond the roughly 800 workers occupied by short jobs."
+    ]
+  },
+  {
+    "id": "design-feature-flags",
+    "title": "Design a Feature Flag Service",
+    "difficulty": "medium",
+    "tags": [
+      "configuration",
+      "rollout",
+      "consistency"
+    ],
+    "brief_md": "A product team wants to enable a new checkout for five percent of customers. Design a service that keeps each customer in the same group across requests.\n\nDuring a rollback, some application servers cannot reach the control service. Explain which version they use and how operators see the delay.",
+    "requirements": [
+      "Let teams publish a versioned targeting rule and roll it back.",
+      "Keep evaluation fast. State what happens when a server has never received the rule."
+    ],
+    "constraints": [
+      "Serve 500,000 evaluations per second and 100 changes per minute.",
+      "An emergency disable should reach connected servers within 30 seconds."
+    ],
+    "scenarios": [
+      "A customer signs in on another device. What keeps their assignment stable?",
+      "A server reconnects after missing three versions. How does it avoid restoring an old rule?"
+    ],
+    "hints": [
+      "Which identity should select the customer's group?",
+      "Where could evaluation run during a control service outage?",
+      "How will a server compare two updates?"
+    ],
+    "rubric": [
+      "Explain stable assignment and the first-use default.",
+      "Describe the revision returned with an evaluation.",
+      "Identify the owner of current and previous rule versions.",
+      "Compare evaluation volume with publication volume.",
+      "Compare local evaluation with a centralized request.",
+      "Trace a rollback arriving out of order."
+    ],
+    "starter_diagram": {
+      "source": "Checkout server",
+      "target": "Flag service",
+      "label": "Read a rollout rule"
+    },
+    "worked_design": [
+      "Publish immutable rule versions with monotonically increasing numbers. A server caches the latest whole snapshot. Evaluate locally using a hash of the flag salt and stable customer ID.",
+      "Use the same salt when expanding a rollout so existing participants stay in their group. Record the evaluated revision with metrics. Use a defined default before the first download.",
+      "Push updates and periodically poll for repair. Rollback publishes a newer version with older rule contents. Reject stale updates and report each server's last acknowledged revision.",
+      "A centralized evaluator simplifies policy changes but puts network latency on every checkout. Local evaluation meets the read rate if operators can monitor stale snapshots."
+    ]
+  },
+  {
+    "id": "design-video-transcoding",
+    "title": "Design a Video Transcoding Service",
+    "difficulty": "medium",
+    "tags": [
+      "media",
+      "pipelines",
+      "partial-failure"
+    ],
+    "brief_md": "A teacher uploads a lecture. Students need several video resolutions, including a low-bandwidth option. Design the processing service.\n\nThe low-resolution output succeeds, but a higher resolution fails. Decide what the teacher and students can play while the service retries.",
+    "requirements": [
+      "Accept a completed upload, produce named renditions and expose processing status.",
+      "Keep an incomplete or corrupt segment out of the playback manifest."
+    ],
+    "constraints": [
+      "Expect 5,000 hours of new video per day. Each lecture requires three renditions.",
+      "Start processing 95% of new uploads within five minutes. Video lengths vary from one minute to three hours."
+    ],
+    "scenarios": [
+      "A worker finishes a segment and loses its reply. What can another worker safely reuse?",
+      "A new encoder changes segment boundaries. How will you replace a rendition already in use?"
+    ],
+    "hints": [
+      "What identifies a segment across retries?",
+      "Which object tells the player that a rendition is ready?",
+      "How can workers share time between long and short lectures?"
+    ],
+    "rubric": [
+      "State when each rendition becomes playable.",
+      "Show how a client distinguishes uploading from processing.",
+      "Trace ownership of the source, segments and manifest.",
+      "Estimate required encoder throughput in video-hours per day.",
+      "Compare processing whole files with independent segments.",
+      "Protect existing playback during a partial re-encode."
+    ],
+    "starter_diagram": {
+      "source": "Teacher",
+      "target": "Media service",
+      "label": "Submit completed upload"
+    },
+    "worked_design": [
+      "Seal each input with a content digest. Queue work by input, encoder settings, resolution and segment number. Write outputs under immutable keys after validating duration and format.",
+      "Publish a rendition manifest only when every referenced segment passes verification. Let the player use any completed rendition and show pending work to the teacher.",
+      "An attempted segment can be retried independently. A new encoder writes a separate version and switches the manifest pointer only after validation. Retain old segments for active viewers.",
+      "Whole-file workers are simpler for small uploads. Segment workers reduce recovery time for long videos but need consistent keyframes and audio boundaries. Three renditions require 15,000 rendition-hours daily."
+    ]
+  },
+  {
+    "id": "design-ride-dispatch",
+    "title": "Design a Ride Dispatch Service",
+    "difficulty": "hard",
+    "tags": [
+      "location",
+      "matching",
+      "concurrency"
+    ],
+    "brief_md": "Two riders request a car on the same street. Their nearest driver has one vacant car. Design a dispatch service that handles offers and confirmations.\n\nA driver accepts after an offer expires. Describe what each rider and the driver see.",
+    "requirements": [
+      "Find nearby available drivers and offer a trip. Confirm at most one driver per trip and one trip per driver.",
+      "Let riders cancel while waiting. Explain who owns the final assignment."
+    ],
+    "constraints": [
+      "Track 300,000 online drivers reporting their location every five seconds.",
+      "Send the first offer within three seconds for 95% of requests in a city."
+    ],
+    "scenarios": [
+      "A driver crosses a city partition while an offer is pending. How does the service route the acceptance?",
+      "A stadium empties and requests exceed the available cars. How do you reduce repeated offers?"
+    ],
+    "hints": [
+      "Is a recent location proof that the driver is available?",
+      "Which state changes together when an offer is accepted?",
+      "What information becomes stale first during a demand spike?"
+    ],
+    "rubric": [
+      "Describe cancellation and expiry from both users' perspectives.",
+      "Define the acceptance response for an expired offer.",
+      "Distinguish the location index from the assignment record.",
+      "Estimate the normal location update rate.",
+      "Compare sequential offers with a small fan-out.",
+      "Trace two accepted offers competing for one driver."
+    ],
+    "starter_diagram": {
+      "source": "Rider",
+      "target": "Dispatch service",
+      "label": "Request a pickup"
+    },
+    "worked_design": [
+      "Maintain a location index for candidate search. A matching service reads nearby drivers, filters stale positions and issues short-lived offers with IDs.",
+      "A transaction or serialized city scheduler reserves both trip and driver before confirming acceptance. Check offer ID, expiry and trip cancellation. Retried accepts return the recorded result.",
+      "Keep assignment ownership stable for the lifetime of an offer. Expired offers release both parties. Notify clients from committed state and let reconnecting clients query it.",
+      "Sequential offers reduce driver disturbance but add latency. Offer fan-out can be faster at peak demand if the service enforces a single winning assignment. Normal traffic is 60,000 location updates per second."
+    ]
+  },
+  {
+    "id": "design-build-cache",
+    "title": "Design a Shared Build Cache",
+    "difficulty": "medium",
+    "tags": [
+      "build-systems",
+      "content-addressing",
+      "integrity"
+    ],
+    "brief_md": "Developers compile the same library on many machines. Design a shared cache so a build can reuse an output only when its inputs match.\n\nA compiler upgrade changes the output even though the source stays the same. Explain how the lookup changes.",
+    "requirements": [
+      "Share reusable outputs within a project and keep private outputs out of other projects.",
+      "Detect an incomplete upload. A cache outage must allow local builds."
+    ],
+    "constraints": [
+      "Serve 20,000 lookups per second. One percent miss and produce outputs averaging 8 MB.",
+      "Keep 95% of metadata lookups within 40 milliseconds in the build region."
+    ],
+    "scenarios": [
+      "A build script reads an undeclared environment variable. What determines whether the output is safe to share?",
+      "A popular compiler upgrade invalidates most entries. How will you prevent many identical rebuilds?"
+    ],
+    "hints": [
+      "Which inputs can affect compiled bytes?",
+      "What can readers learn before an upload completes?",
+      "Can two workers produce different content for the same key?"
+    ],
+    "rubric": [
+      "Define what the cache hit guarantees to the builder.",
+      "Trace a lookup, miss, upload and later hit.",
+      "Separate the action key from the output checksum.",
+      "Estimate daily new bytes without reuse or eviction.",
+      "Compare coalescing rebuilds with letting builders race.",
+      "Describe recovery from a mismatched checksum."
+    ],
+    "starter_diagram": {
+      "source": "Build worker",
+      "target": "Build cache",
+      "label": "Look up an action"
+    },
+    "worked_design": [
+      "Hash declared source inputs, toolchain, platform, flags and relevant environment into an action key. Include the sharing namespace in authorization before lookup.",
+      "Upload immutable blobs by content hash. Verify all digests, then publish the action-to-output mapping atomically. On a mismatch, discard the response and build locally.",
+      "Run cacheable tasks in a declared environment. Mark tasks with untracked inputs uncacheable. Limit who can publish mappings for a trusted namespace.",
+      "A short build lease reduces duplicate work after a common miss. Builders may instead race and discard duplicates when waiting costs more than rebuilding. Concurrent conflicting outputs indicate a reproducibility problem."
+    ]
+  },
+  {
+    "id": "design-calendar-availability",
+    "title": "Design a Calendar Availability Service",
+    "difficulty": "medium",
+    "tags": [
+      "intervals",
+      "time-zones",
+      "permissions"
+    ],
+    "brief_md": "A recruiter wants a shared 30-minute interview slot across three calendars. Design a service that suggests open times without exposing private event titles.\n\nA candidate chooses a slot while another meeting is being added. Decide what the service promises when it confirms the interview.",
+    "requirements": [
+      "Return common free intervals within a requested date range.",
+      "Create a booking or explain why the slot is no longer available. Respect each calendar's visibility rules."
+    ],
+    "constraints": [
+      "Serve ten million calendars and 2,000 availability queries per second.",
+      "Search up to 30 days for at most 20 calendars per request. Calendars can use different time zones."
+    ],
+    "scenarios": [
+      "A meeting repeats at 9 a.m. local time across a clock change. How do you derive intervals?",
+      "One external calendar accepts an invitation after another declines. How do you report and recover that result?"
+    ],
+    "hints": [
+      "Which results are suggestions and which are commitments?",
+      "Where does a recurring meeting's time zone live?",
+      "Can all external calendars participate in one transaction?"
+    ],
+    "rubric": [
+      "State the information visible to a free-time reader.",
+      "Define the result of choosing a stale suggestion.",
+      "Explain how event updates invalidate affected free intervals.",
+      "Estimate the largest intersection for a single request.",
+      "Compare computing intervals on demand with cached availability.",
+      "Trace partial success when calendars have different owners."
+    ],
+    "starter_diagram": {
+      "source": "Recruiter",
+      "target": "Calendar service",
+      "label": "Find a shared slot"
+    },
+    "worked_design": [
+      "Store recurrence rules in local calendar time and expand occurrences in the requested window. Convert occurrences to instants, merge busy intervals per calendar and intersect free intervals.",
+      "Return only free intervals after permission checks. A cached result carries calendar versions. Recheck versions when booking, and conditionally reserve calendars under common ownership.",
+      "For external calendars, send idempotent invitations and track acceptance separately. Show pending or declined status. Offer another slot or cancel confirmed invitations when the booking policy requires it.",
+      "Precomputed busy intervals reduce read cost but need invalidation for recurrence edits. On-demand expansion bounds stale data and works well for short windows."
+    ]
+  },
+  {
+    "id": "design-split-payments",
+    "title": "Design a Payment Allocation Ledger",
+    "difficulty": "hard",
+    "tags": [
+      "ledger",
+      "idempotency",
+      "reconciliation"
+    ],
+    "brief_md": "A marketplace receives one payment for items from several sellers. Design a ledger that divides the proceeds and records future refunds.\n\nA customer retries after a timeout. Later, the payment provider sends the same settlement notification twice. Show the final balances.",
+    "requirements": [
+      "Allocate a captured payment among sellers and the marketplace fee using integer minor currency units.",
+      "Support partial refunds and a statement that explains each balance change."
+    ],
+    "constraints": [
+      "Process 1,500 captures per second. Each capture has up to 20 sellers and one currency.",
+      "Providers can send corrections days after a payout. Retain the journal for seven years."
+    ],
+    "scenarios": [
+      "Three sellers split an amount that cannot divide evenly. What rule makes the result repeatable?",
+      "A refund arrives after a seller withdraws the money. How does the ledger represent the debt?"
+    ],
+    "hints": [
+      "What total should every journal entry preserve?",
+      "What counts as the same business operation on retry?",
+      "Should a later correction change an existing journal entry?"
+    ],
+    "rubric": [
+      "State how a buyer can trace the original charge and refund.",
+      "Specify idempotency scope and conflicting retry input.",
+      "Show which entries account for the whole capture.",
+      "Bound journal writes per capture and statement reads.",
+      "Compare immediate seller payouts with a reserve period.",
+      "Reconcile a duplicated provider message and a negative balance."
+    ],
+    "starter_diagram": {
+      "source": "Marketplace",
+      "target": "Ledger",
+      "label": "Allocate a capture"
+    },
+    "worked_design": [
+      "Record a capture ID and balanced postings in one transaction. Each posting carries an account, currency and signed integer amount. Assign rounding remainders by a documented stable seller order.",
+      "Place unique constraints on the provider event ID and the business capture ID. A repeated ID with different details requires reconciliation. A genuine correction creates linked adjustment postings.",
+      "Compute seller balances from the journal or rebuildable projections. A refund reverses the relevant allocations. If funds have left, record a receivable or reduce a future payout under the stated policy.",
+      "A temporary reserve limits negative balances but delays seller access to cash. Immediate payout is viable if the marketplace accepts collection risk and reconciles settlement statements."
+    ]
+  },
+  {
+    "id": "design-search-index",
+    "title": "Design a Document Search Index",
+    "difficulty": "hard",
+    "tags": [
+      "search",
+      "indexing",
+      "permissions"
+    ],
+    "brief_md": "A company wants employees to search internal documents by words in the title and body. Design indexing and query serving for this collection.\n\nAn editor removes a colleague's access while the search index still contains the document. Explain whether the title or a text preview may appear.",
+    "requirements": [
+      "Return ranked matching documents that the caller can read. Apply permission checks to titles and previews.",
+      "Support document edits, deletion and a complete index rebuild."
+    ],
+    "constraints": [
+      "Index 80 million documents and 3,000 edits per second. Serve 8,000 queries per second.",
+      "Searchable edits may lag by one minute. Revoked access must take effect before the next response that starts after revocation."
+    ],
+    "scenarios": [
+      "An old update arrives after a deletion. How do you prevent the document from reappearing?",
+      "You rebuild the index while new documents arrive. How do you cut over without losing updates?"
+    ],
+    "hints": [
+      "Which source has final authority over access?",
+      "What version does each indexed change refer to?",
+      "What do clients see if the permission service is unavailable?"
+    ],
+    "rubric": [
+      "Separate content freshness from permission freshness.",
+      "Specify the result when all high-ranked hits are inaccessible.",
+      "Identify document versions and deletion markers.",
+      "Estimate query fan-out across index shards.",
+      "Compare permission filters in the index with checks on finalists.",
+      "Trace a permission change during a rebuild."
+    ],
+    "starter_diagram": {
+      "source": "Employee",
+      "target": "Search service",
+      "label": "Find matching documents"
+    },
+    "worked_design": [
+      "Write document changes with monotonic per-document versions. Index workers reject obsolete changes and retain deletion markers. Build an inverted index with postings and ranking fields.",
+      "Query shards for candidates. Check access against authoritative policy before returning any title or preview. Fetch additional candidates if checks remove results. Withhold uncertain results during a policy outage.",
+      "Build a replacement index from a consistent snapshot. Replay its change log through a known watermark before switching readers. Continue version checks during catch-up.",
+      "An index-level permission filter saves work but can lag revocations. It can narrow candidates while a strongly consistent final check enforces the response guarantee."
+    ]
+  },
+  {
+    "id": "design-stream-joins",
+    "title": "Design a Live Order and Shipment Join",
+    "difficulty": "hard",
+    "tags": [
+      "stream-processing",
+      "event-time",
+      "late-data"
+    ],
+    "brief_md": "A retailer receives order and shipment events on separate streams. Design a service that reports which orders shipped within one hour of purchase.\n\nEvents may arrive in the opposite order. A shipment correction can change the time after a warehouse reconnects.",
+    "requirements": [
+      "Join events by order ID and express deadlines in event time.",
+      "Distinguish provisional counts from final counts. Explain how users can inspect a correction."
+    ],
+    "constraints": [
+      "Receive 30,000 order and shipment events per second in total.",
+      "Most events arrive in two minutes. Accept corrections for 24 hours and retain source events for a week."
+    ],
+    "scenarios": [
+      "A shipment arrives 15 hours after its order. Which daily count changes?",
+      "A consumer restarts from an earlier offset. How do you avoid counting the same transition twice?"
+    ],
+    "hints": [
+      "What key brings both sides of a join together?",
+      "When is an absent shipment evidence of a missed deadline?",
+      "Can you reverse an earlier contribution to a daily total?"
+    ],
+    "rubric": [
+      "Define which shipment counts for an order with multiple records.",
+      "Describe an update to an already displayed count.",
+      "Track the latest accepted versions on both sides of the join.",
+      "Estimate retained state from the 24-hour correction window.",
+      "Compare continuous updates with a scheduled reconciliation.",
+      "Trace replay of a correction after a process crash."
+    ],
+    "starter_diagram": {
+      "source": "Warehouse",
+      "target": "Reporting service",
+      "label": "Publish a shipment event"
+    },
+    "worked_design": [
+      "Partition both streams by order ID. Store event IDs, versions and current order and shipment times. Compute a per-order contribution from the earliest valid shipment under the chosen rule.",
+      "When a newer event changes eligibility, replace the contribution and emit its difference to the daily total. Use a stable update ID or transact the offset with the state change.",
+      "Use event-time watermarks for provisional results. Close the correction window after 24 hours under a documented time policy. Preserve older events for a separate audited rebuild.",
+      "A periodic database join can produce reliable final reports at lower operational cost. Incremental state is valuable when operators need provisional counts within minutes."
+    ]
+  },
+  {
+    "id": "design-package-registry",
+    "title": "Design a Software Package Registry",
+    "difficulty": "medium",
+    "tags": [
+      "immutability",
+      "dependency-resolution",
+      "distribution"
+    ],
+    "brief_md": "Developers publish versioned libraries. A build names a package and version and expects the same bytes next week. Design the publish and download paths.\n\nA publisher uploads the bytes but disconnects before receiving confirmation. Another machine immediately asks to install that version.",
+    "requirements": [
+      "Publish immutable versions inside an owned package namespace. Serve metadata and a verified artifact.",
+      "Let owners withdraw a bad version from new resolution. State how pinned installations behave."
+    ],
+    "constraints": [
+      "Store five million versions. Serve 60,000 downloads per minute and 100 publishes per minute.",
+      "Packages average 4 MB. Mirrors can cache files for an hour."
+    ],
+    "scenarios": [
+      "Two publishers submit different files for the same version. Which one becomes visible?",
+      "A security withdrawal must stop new downloads before mirror caches expire. How is that policy enforced?"
+    ],
+    "hints": [
+      "What can a metadata record promise about stored bytes?",
+      "Who is allowed to claim an unused version?",
+      "How do users prove a downloaded artifact matches their lockfile?"
+    ],
+    "rubric": [
+      "Distinguish removal from discovery and removal from download.",
+      "Describe a retry that supplies a different digest.",
+      "Identify the atomic publication point.",
+      "Estimate download bandwidth before caching.",
+      "Compare edge authorization with expiring download links.",
+      "Trace a withdrawal against a previously cached artifact."
+    ],
+    "starter_diagram": {
+      "source": "Publisher",
+      "target": "Registry",
+      "label": "Publish a package version"
+    },
+    "worked_design": [
+      "Authenticate the publisher and verify namespace rights. Upload the artifact under a digest, then conditionally insert the unique package and version mapping after checksum validation.",
+      "A matching retry returns the existing record. A different digest for that version fails. Resolvers exclude withdrawn versions while lockfiles continue to identify immutable content.",
+      "If security policy requires blocking pinned downloads, require authorization at delivery, including cache hits. Define propagation time or fail closed until policy freshness is known.",
+      "A CDN lowers repeated artifact traffic. Direct origin reads simplify withdrawal control at the cost of bandwidth. Registries cannot recall bytes already stored by clients."
+    ]
+  },
+  {
+    "id": "design-collaborative-text",
+    "title": "Design a Shared Text Editor",
+    "difficulty": "hard",
+    "tags": [
+      "collaboration",
+      "conflict-resolution",
+      "offline"
+    ],
+    "brief_md": "Two writers edit one paragraph from different laptops. Each should see their own keystrokes immediately. Design how their copies converge after network delays.\n\nOne writer deletes a sentence while the other inserts a word inside it. State an explicit merge rule that both copies can apply.",
+    "requirements": [
+      "Support concurrent inserts and deletes, reconnect and local edits during a short outage.",
+      "All connected copies must converge once they receive the same accepted edits."
+    ],
+    "constraints": [
+      "Support 500 simultaneous editors in a document and 200 edits per second in a hot document.",
+      "Keep typical local feedback below 30 milliseconds. Permit offline editing for one day."
+    ],
+    "scenarios": [
+      "A client reconnects with operations based on yesterday's document. What state must remain available?",
+      "A writer retries an edit whose acknowledgement was lost. How does the editor avoid duplicate text?"
+    ],
+    "hints": [
+      "What does a character position refer to after another edit?",
+      "Which operation identifiers survive a retry?",
+      "What evidence lets you safely discard old history?"
+    ],
+    "rubric": [
+      "State the visible result of insertion into a deleted range.",
+      "Define edit identity and reconnect acknowledgement.",
+      "Describe the history needed to interpret an older edit.",
+      "Estimate traffic for broadcasting edits in the busiest room.",
+      "Compare server ordering and stable element identifiers.",
+      "Trace one concurrent edit pair on both clients."
+    ],
+    "starter_diagram": {
+      "source": "Writer",
+      "target": "Document service",
+      "label": "Submit a text edit"
+    },
+    "worked_design": [
+      "One design sequences edits per document and transforms a submitted edit from its base revision over intervening operations. Clients render pending edits locally, then reconcile with acknowledged revisions.",
+      "Choose one deterministic tie rule for concurrent inserts and a policy for inserts inside deleted ranges. Assign each client operation a stable ID and persist its result before acknowledging.",
+      "Keep snapshots plus a transform log for the supported offline interval. Beyond that interval, preserve the client's draft and offer an explicit merge against a fresh snapshot.",
+      "A sequence CRDT uses stable element identifiers and causal metadata for convergence without one central transform order. It pays additional metadata and compaction costs, especially with offline clients."
+    ]
+  },
+  {
+    "id": "design-backup-restore",
+    "title": "Design a Database Backup and Restore Service",
+    "difficulty": "hard",
+    "tags": [
+      "recovery",
+      "backups",
+      "verification"
+    ],
+    "brief_md": "A company wants to restore a customer database to a chosen time after an accidental change. Design a service that can prove a restore works.\n\nA backup finishes just before the primary database fails. Explain how an operator decides which recovery times are actually available.",
+    "requirements": [
+      "Restore into a separate database before switching clients. Report the latest recoverable time.",
+      "Detect missing or corrupt backup segments before claiming successful recovery."
+    ],
+    "constraints": [
+      "A database holds 4 TB and appends 50 MB of log records per second.",
+      "Target a five-minute recovery point and a two-hour restore. Retain 14 days of recovery history."
+    ],
+    "scenarios": [
+      "One log segment between two snapshots is missing. Which recovery points remain possible?",
+      "A restore takes 90 minutes while the active database receives more writes. What does cutover include?"
+    ],
+    "hints": [
+      "Which snapshot and logs form a recoverable chain?",
+      "What does a digest prove, and what needs an actual restore?",
+      "How will you stop writes from reaching two primaries?"
+    ],
+    "rubric": [
+      "State the recovery point and recovery time as distinct promises.",
+      "Describe a restore request and its validation stage.",
+      "Track snapshot consistency, log positions and missing ranges.",
+      "Calculate the minimum read speed for a full restore.",
+      "Compare full copies with incremental copies and log replay.",
+      "Trace a failed verification before switching production traffic."
+    ],
+    "starter_diagram": {
+      "source": "Operator",
+      "target": "Backup service",
+      "label": "Restore to a timestamp"
+    },
+    "worked_design": [
+      "Create consistent snapshots with a database log position. Stream subsequent logs to independently protected storage. Maintain a manifest of ranges, checksums and encryption key references.",
+      "Advertise only recovery points with a complete verified chain. Schedule sample restores and read consistency checks. A missing segment breaks recovery through that gap until a later independent snapshot.",
+      "Restore into a new database and replay to the requested point. Freeze or explicitly discard later writes as agreed with the operator. Fence the old writer before switching clients.",
+      "Reading 4 TB in two hours needs about 556 MB per second before replay. Incrementals save storage but lengthen dependent chains. Periodic full copies shorten recovery paths."
+    ]
+  },
+  {
+    "id": "design-transit-arrivals",
+    "title": "Design a Bus Arrival Service",
+    "difficulty": "medium",
+    "tags": [
+      "location",
+      "prediction",
+      "freshness"
+    ],
+    "brief_md": "Passengers at a stop want to know when the next bus will arrive. Design a service that combines timetables with live vehicle positions.\n\nOne bus loses its network connection inside a tunnel. Decide when to stop showing its last estimate as live.",
+    "requirements": [
+      "Show upcoming buses for a stop with their route, direction and estimated arrival time.",
+      "Distinguish live predictions from timetables. Apply detours and canceled trips."
+    ],
+    "constraints": [
+      "Track 20,000 vehicles that send a position every ten seconds.",
+      "Peak demand reaches 15,000 stop requests per second. Update a live estimate within 30 seconds of receiving a position."
+    ],
+    "scenarios": [
+      "A delayed position arrives after the bus passed a stop. How do you avoid moving it backwards?",
+      "Two routes share a stop until a detour starts. How do displays pick the correct service pattern?"
+    ],
+    "hints": [
+      "Which identity distinguishes one trip from its recurring route?",
+      "Which timestamp measures how old a position is?",
+      "What should a passenger see if predictions stop?"
+    ],
+    "rubric": [
+      "Explain how a rider recognizes missing live data.",
+      "Specify which trip and stop the estimate belongs to.",
+      "Link vehicles to dated trips and stop sequences.",
+      "Estimate input traffic and cache demand at popular stops.",
+      "Compare per-stop updates with estimates computed on request.",
+      "Trace a delayed location after a published detour."
+    ],
+    "starter_diagram": {
+      "source": "Stop display",
+      "target": "Arrival service",
+      "label": "Get upcoming buses"
+    },
+    "worked_design": [
+      "Assign each position to a vehicle, dated trip and direction. Compare source times or sequence numbers before updating the latest position. Match progress against the active route version.",
+      "Predict downstream stop times from remaining distance and travel times. Keep an estimate timestamp and confidence. Fall back to a clearly labeled timetable when the last position is stale.",
+      "Apply detours and cancellations to dated trips, invalidate affected stop entries and suppress skipped stops. Reprocess only events that can change the current trip estimate.",
+      "Precomputing times for the next few stops saves repeated work at busy stops. Computing on request can save work for rarely viewed stops. Normal ingestion is 2,000 positions per second."
+    ]
+  },
+  {
+    "id": "design-inventory-transfer",
+    "title": "Design a Warehouse Stock Transfer Service",
+    "difficulty": "medium",
+    "tags": [
+      "inventory",
+      "reconciliation",
+      "state-machines"
+    ],
+    "brief_md": "A retailer moves boxes between warehouses. A box leaves the first warehouse today and arrives at the second tomorrow. Design how the service reports available stock.\n\nA receiving worker scans the same delivery twice. Another box never arrives. Trace the inventory balances and what a customer can order.",
+    "requirements": [
+      "Distinguish available, reserved and in-transit stock. Count each shipped unit in only one place.",
+      "Allow partial receipts and an explicit investigation for missing units."
+    ],
+    "constraints": [
+      "Manage 200 warehouses and 100,000 products. Process 3,000 stock changes per second.",
+      "Handheld scanners can stay offline for four hours and replay their submissions."
+    ],
+    "scenarios": [
+      "Two teams reserve the last ten units for different transfers. Which reservations succeed?",
+      "Only eight of ten shipped units arrive. How do you close or correct the transfer without inventing inventory?"
+    ],
+    "hints": [
+      "Which warehouse can promise a unit during transit?",
+      "What stable ID can a scanner reuse when it reconnects?",
+      "Which differences require an operator decision?"
+    ],
+    "rubric": [
+      "Explain availability at reservation, shipment and receipt.",
+      "Describe the response to repeated or conflicting scan IDs.",
+      "Show how one transfer relates to its source and destination entries.",
+      "Identify the busiest warehouse and product pair.",
+      "Compare a central stock ledger with coordinated warehouse ledgers.",
+      "Trace a partial receipt followed by a later missing box."
+    ],
+    "starter_diagram": {
+      "source": "Receiving scanner",
+      "target": "Transfer service",
+      "label": "Record a stock receipt"
+    },
+    "worked_design": [
+      "Create a transfer with source, destination, product and quantity. Reserve available units through a conditional balance update. Shipment moves the actual count from reserved to in transit.",
+      "Record a receipt with a unique scan ID and accepted quantity. Move that quantity from transit to destination availability in one transaction. Repeated scans return the original result.",
+      "Leave the unmatched count in transit or in a separately reported investigation state. Require a reason and an auditable adjustment to mark loss. Never silently add the expected total at receipt.",
+      "One central ledger simplifies conservation checks. Independent warehouse ledgers can exchange idempotent transfer events, provided stock stays unavailable in transit and reconciliation identifies unmatched entries."
+    ]
+  }
+]
