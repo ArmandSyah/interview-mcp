@@ -15,6 +15,7 @@ from server.design.catalog import PROBLEMS  # noqa: E402
 
 PUBLIC_FIELDS = {
     "id",
+    "revision",
     "title",
     "difficulty",
     "tags",

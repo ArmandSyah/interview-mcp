@@ -23,7 +23,7 @@ export function guidedStages(question) {
   const scenarios = question.scenarios ?? [];
   const firstGoal = requirements[0] || question.title;
   const catalogEntry = Object.hasOwn(checks, question.id) ? checks[question.id] : undefined;
-  const reviewed = catalogEntry && scenarios.includes(catalogEntry.scenario) ? catalogEntry : undefined;
+  const reviewed = catalogEntry && question.revision === catalogEntry.revision && scenarios.includes(catalogEntry.scenario) ? catalogEntry : undefined;
   const example = reviewed ? examples[question.id] : undefined;
   const diagram = question.starter_diagram;
   const trace = diagram ? [diagram.source, diagram.target, diagram.label] :

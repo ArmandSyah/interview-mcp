@@ -1,6 +1,7 @@
 export interface GuidedQuestion {
   id: string;
   title: string;
+  revision?: string;
   rubric?: ReadonlyArray<{key: string; prompt: string}>;
   brief_md?: string;
   starter_diagram?: {source: string; target: string; label: string} | null;
