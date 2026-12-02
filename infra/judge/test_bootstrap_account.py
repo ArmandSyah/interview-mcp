@@ -2,6 +2,8 @@
 
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from argparse import Namespace
@@ -114,6 +116,25 @@ class BootstrapTest(unittest.TestCase):
         with self.assertRaisesRegex(b.SetupError, "Expected"):
             b.setup(self.args)
         self.assertEqual(self.aws.writes, [])
+
+    def test_cli_accepts_only_the_expected_account_after_normalization(self):
+        for value in (ACCOUNT, "1111-2222-3333", "  1111-2222-3333\t", " 111122223333 "):
+            with self.subTest(value=value), patch.object(sys, "argv", ["bootstrap_account.py", "--account", value]):
+                b.main()
+        self.assertEqual(self.aws.writes, [])
+        with patch.object(sys, "argv", ["bootstrap_account.py", "--account", "4444-5555-6666", "--apply"]):
+            with self.assertRaisesRegex(SystemExit, "1"), patch("sys.stderr", io.StringIO()) as output:
+                b.main()
+            self.assertIn("Expected 444455556666", output.getvalue())
+        self.assertEqual(self.aws.writes, [])
+
+    def test_cli_rejects_other_account_formats_before_aws(self):
+        for value in ("", "123", "111-12222-33333", "1111 2222 3333", "1111-22223333", "１２３４５６７８９０１２"):
+            with self.subTest(value=value):
+                command = [sys.executable, str(b.HERE / "bootstrap_account.py"), "--account", value]
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("111122223333 or 1111-2222-3333", result.stderr)
 
     def test_no_default_vpc_cannot_write(self):
         self.aws.vpcs, self.args.apply = [], True

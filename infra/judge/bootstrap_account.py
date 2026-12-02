@@ -128,14 +128,19 @@ def setup(args):
     print("Use the bootstrap JSON for the InterviewWorkbenchJudgeDeploy permission set. This command did not start a worker.")
 
 
+def account_id(value):
+    value = value.strip()
+    if re.fullmatch(r"[0-9]{12}|[0-9]{4}-[0-9]{4}-[0-9]{4}", value):
+        return value.replace("-", "")
+    raise argparse.ArgumentTypeError("Enter the 12-digit AWS account ID as 111122223333 or 1111-2222-3333.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--account", required=True, help="Expected 12-digit AWS account ID")
+    parser.add_argument("--account", required=True, type=account_id, help="Expected AWS account ID, with or without display hyphens")
     parser.add_argument("--subnet", help="An existing public subnet in Oregon")
     parser.add_argument("--apply", action="store_true", help="Create missing foundation resources")
     args = parser.parse_args()
-    if not re.fullmatch(r"[0-9]{12}", args.account):
-        parser.error("Supply a 12-digit account ID.")
     if args.subnet and not re.fullmatch(r"subnet-(?:[0-9a-f]{8}|[0-9a-f]{17})", args.subnet):
         parser.error("Supply an AWS subnet ID.")
     try:

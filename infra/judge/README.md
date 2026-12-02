@@ -22,9 +22,10 @@ The operator needs no administrator assignment, long-lived access keys, or AWS I
 
 ## One-time administrator setup
 
-An account owner can run the [CloudShell setup package](cloudshell-bootstrap.zip) to create the foundation and generate the operator policies. Open CloudShell from the existing administrator's AWS console session. Extract the package, then run the preview with the expected account ID.
+An account owner can run the [CloudShell setup package](cloudshell-bootstrap.zip) to create the foundation and generate the operator policies. Open CloudShell from the existing administrator's AWS console session. Extract the package, then run the preview with the expected account ID. The command accepts 12 digits or three groups of four digits separated by hyphens.
 
 ```sh
+read -r -p 'Expected AWS account ID: ' ACCOUNT_ID
 python3 bootstrap_account.py --account "$ACCOUNT_ID"
 python3 bootstrap_account.py --account "$ACCOUNT_ID" --apply
 ```
