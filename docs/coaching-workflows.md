@@ -2,7 +2,7 @@
 
 A candidate asks, “Why did my code return 3?” The coach needs three facts before it can help. Which example ran? What result did the runner record? Has the candidate edited the draft since that run?
 
-In browser practice, **Discuss failed example** asks for one prediction about the failing input. You can close the page and resume the same question later. This action runs locally. [Current coaching options](coaching-agent-options.md)
+Both apps can guide a failed test locally. The coach asks for a prediction about one case and saves it with that run. After the next run, it checks how that same case performed. [Current coaching options](coaching-agent-options.md)
 
 ## Follow one turn in Workbench today
 
@@ -11,6 +11,7 @@ A **turn** starts when the candidate asks for help. A **tool** is a function the
 | Entry point | What happens during a turn |
 | --- | --- |
 | Desktop chat | Workbench captures the coding attempt and draft, or a saved design checkpoint. The model can request tools. Code limits a turn to six model rounds, ten tool calls, and one hint request. Submission requires candidate approval. [Agent loop](../apps/desktop/src/main/agent.ts) · [Tool dispatch](../apps/desktop/src/main/service.ts) |
+| Desktop **Trace failed case** | The coach panel shows one question about the failed case. Save your answer and run the tests after you edit the code. The panel reports whether that case now passes. This works offline. |
 | Desktop **Discuss failed case** | Workbench checks whether the last test result still applies to the draft. A separate model call receives that evidence and can ask about an intermediate step. This call has no tools. [Evidence selection](../apps/desktop/src/main/service.ts) · [Failed-case request](../apps/desktop/src/shared/coach.ts) |
 | Browser | **Discuss failed example** saves a local prediction for the current run. Authored hints work without a model. A compatible browser can offer an on-device conversation. The optional hosted coach checks the account, subscription, and daily limits before one model call. The public site has hosted coaching disabled. [Browser conversation](../site/practice/conversation.mjs) · [Hosted request handler](../supabase/functions/coach/handler.ts) |
 | Local Strands lab | Strands is a library that runs a model and dispatches its tool requests. This lab reads practice context and can publish one hint. It permits four model calls and four admitted tool calls per turn. [Lab and commands](../experiments/strands-coach/README.md) |
@@ -33,7 +34,9 @@ The app captures the attempt, language, question, and draft revision before each
 
 An edit creates a new revision, even if the candidate changes the code back. A new completed run replaces the evidence for the previous discussion. Earlier drafts retain their text, hints, chat, and results. They need a fresh run before the coach can use a result with no recorded revision.
 
-The decision function takes ordinary JavaScript data and returns the next step. A future AgentCore adapter can call it with authorized evidence. The browser handles storage and the user interface. The local graph does not call a model, change a grade, or consume an authored hint. [Decision function](../site/practice/coaching-flow.mjs) · [Browser entry point](../site/practice/practice.mjs) · [Browser test](../site/test/coaching-flow-browser.mjs)
+**Try it on desktop.** Run the tests and select **Trace failed case**. In the coach panel, enter a prediction and select **Save prediction**. Edit the draft, then run the tests. The coach compares the case index, input, and expected output before it reports the new result. A changed case starts a new trace. Opening a different attempt shows that attempt’s predictions.
+
+Both clients call the same decision function. The browser checks its public example list. Desktop checks the grader’s report against the saved attempt and tested revision. Both clients keep the latest saved prediction in the attempt. Optional model conversations can use the current coaching step. [Shared decision function](../shared/coaching/harness.ts) · [Browser adapter](../site/practice/coaching-flow.mjs) · [Desktop adapter](../apps/desktop/src/shared/coach.ts)
 
 ## Draw one coaching turn as a DAG
 

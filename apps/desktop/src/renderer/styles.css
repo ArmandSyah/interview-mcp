@@ -1024,6 +1024,21 @@ svg {
 .stale-badge {
   color: var(--caution);
 }
+.case-prediction {
+  margin: 8px 12px;
+}
+.case-prediction form {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.case-prediction textarea {
+  width: min(100%, 48ch);
+}
+.case-prediction p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
 .test-cases {
   display: flex;
   flex-direction: column;

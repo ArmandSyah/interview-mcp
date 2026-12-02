@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { coachingStep } from "../practice/coaching-flow.mjs";
+import { coachingStep, startPrediction, answerPrediction } from "../practice/coaching-flow.mjs";
 import { loadSession } from "../practice/state.mjs";
 
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
@@ -55,4 +55,19 @@ test("opening an earlier draft preserves its code, chat, hints, and public resul
     assert.equal(loaded.stale, false);
     assert.deepEqual(decide(loaded), { kind: "run", reason: "stale" });
   } finally { delete globalThis.localStorage; }
+});
+
+test("compare the predicted example on a later run even when another example now fails first", () => {
+  const original = { ...draft, report: report.map((r, index) => ({ ...r, passed: index !== 1 })) };
+  const step = decide(original);
+  const pending = startPrediction(step, run.id);
+  assert.throws(() => answerPrediction(pending, " "), /prediction/);
+  const prediction = answerPrediction(pending, "The window starts at zero.");
+  const next = { ...draft, prediction, run: { ...run, id: "rerun", revision: "edited" }, revision: "edited" };
+  const compared = decide(next);
+  assert.equal(compared.index, 0);
+  assert.deepEqual(compared.comparison, { index: 1, text: prediction.text, passed: true });
+  assert.equal(decide({ ...next, stale: true }).comparison, undefined);
+  const different = { ...next, prediction: { ...prediction, caseKey: "replaced example" } };
+  assert.equal(decide(different).comparison, undefined);
 });

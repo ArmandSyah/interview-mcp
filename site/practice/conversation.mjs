@@ -1,3 +1,4 @@
+import { coachingStep, coachGuidance } from "./coaching-flow.mjs";
 import { escapeHTML as esc } from "./state.mjs";
 
 const preferences = {
@@ -141,13 +142,15 @@ export function renderConversation(
     status.textContent = hosted
       ? "Asking the hosted coach…"
       : "Preparing the on-device coach…";
+    const step = coachingStep(problem, language, session);
     const context = {
       problem: problem.title,
       brief: problem.description,
       language,
       draft: session.code.slice(0, 12000),
       revealedHints: problem.hints.slice(0, session.hints),
-      examples: session.stale ? null : session.report?.slice(0, 3),
+      nextCoachingStep: coachGuidance(step),
+      examples: step.kind === "run" ? null : session.report?.slice(0, 3),
     };
     let model;
     try {

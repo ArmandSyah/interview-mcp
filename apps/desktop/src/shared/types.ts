@@ -1,3 +1,4 @@
+import type { Prediction } from '../../../../shared/coaching/harness';
 import type { Language } from './languages';
 export type Problem = {
   languages?: Language[];
@@ -52,6 +53,10 @@ export type PracticeSession = {
   chat: ChatItem[];
   result: TestRun | null;
   resultStale: boolean;
+  draftRevision?: string;
+  testedRevision?: string;
+  runId?: string;
+  prediction?: Prediction;
   submitted: boolean;
   hintDepth: number;
   updatedAt: number;
@@ -183,6 +188,7 @@ export type DesktopAPI = {
   startProblem(id: string, language?: Language): Promise<void>;
   activateProblem(id: string): Promise<void>;
   saveCode(problemId: string, code: string): Promise<void>;
+  recordPrediction(runId: string, answer?: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
   hint(): Promise<void>;
   chat(text: string): Promise<void>;

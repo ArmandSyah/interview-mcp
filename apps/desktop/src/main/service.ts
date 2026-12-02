@@ -15,7 +15,12 @@ import type {
   ReflectionInput,
 } from '../shared/practice';
 import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
-import { DISCUSS_FAILED_CASE } from '../shared/coach';
+import {
+  answerPrediction,
+  startPrediction,
+  coachGuidance,
+} from '../../../../shared/coaching/harness';
+import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
 import { DesignStore, designDigest } from './design-storage';
 import {
   emptyDesignDraft,
@@ -86,7 +91,8 @@ function coachTestEvidence(session: PracticeSession): string {
       return `${counts} (draft match unconfirmed). Run tests on the current draft before diagnosing a failure.`;
     const source =
       report.execution_source === 'local_report' ? ' (local report, not server verified)' : '';
-    const summary = counts + source;
+    const summary =
+      counts + source + '\nCoaching step: ' + coachGuidance(desktopCoachStep(session));
     const failure = report.tests.find((item) => !item.passed);
     if (!failure) return summary;
     const label = `Case ${failure.index + 1}: ${failure.error ? 'execution error' : 'wrong answer'}`;
@@ -758,6 +764,7 @@ export class WorkbenchService {
       if (!session) throw new Error('No active workspace for this problem');
       if (session.code !== code) {
         session.code = code;
+        session.draftRevision = randomUUID();
         session.updatedAt = Date.now();
         session.resultStale = !!session.result;
       }
@@ -1168,6 +1175,32 @@ export class WorkbenchService {
     this.emit({ type: 'chat', item, problemId: session ? sessionKey(session) : '' });
   }
 
+  async recordPrediction(runId: string, answer?: string): Promise<void> {
+    await this.practiceAction(() =>
+      this.withDraftBarrier(async () => {
+        const session = this.requiredSession();
+        if (session.runId !== runId || this.store.workspace(this.scope).mode !== 'coding')
+          throw new Error('The test run changed. Reopen the current case.');
+        const step = desktopCoachStep(session);
+        let prediction;
+        if (answer === undefined) {
+          prediction = startPrediction(step, runId);
+        } else {
+          if (step.kind !== 'predict' || !session.prediction)
+            throw new Error('Open the prediction for the current failed case first.');
+          prediction = answerPrediction(session.prediction, answer);
+        }
+        const next = structuredClone(this.store.state);
+        const target = next.workspaces[this.scope].sessions.find(
+          (item) => item.attemptId === session.attemptId,
+        )!;
+        target.prediction = prediction;
+        await this.store.persist(next);
+        session.prediction = prediction;
+      }),
+    );
+  }
+
   async runTests(submit: boolean): Promise<void> {
     this.idle();
     const session = this.requiredSession();
@@ -1226,6 +1259,7 @@ export class WorkbenchService {
     session?: PracticeSession,
     code?: string,
     signal?: AbortSignal,
+    draftRevision = session && (session.draftRevision ??= randomUUID()),
   ): Promise<unknown> {
     const input = { ...args };
     if (['get_problem_description', 'get_hint', 'run_tests', 'submit_solution'].includes(name)) {
@@ -1273,7 +1307,9 @@ export class WorkbenchService {
       session.result = submission
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
-      session.resultStale = session.code !== code;
+      session.testedRevision = draftRevision;
+      session.runId = randomUUID();
+      session.resultStale = session.code !== code || session.draftRevision !== draftRevision;
       if (!session.resultStale) delete session.examplesUpdated;
       if (submission) {
         session.submitted ||= submission.completed;
@@ -1458,6 +1494,7 @@ export class WorkbenchService {
       : null;
     const session = this.active();
     const code = session?.code;
+    const revision = session && (session.draftRevision ??= randomUUID());
     const history = [...(design?.chat ?? session?.chat ?? this.store.workspace(this.scope).chat)];
     const record = (item: ChatItem) =>
       design ? this.recordDesign(design, item) : this.record(session, item);
@@ -1520,7 +1557,7 @@ export class WorkbenchService {
             throw new Error('Submission approval is necessary');
           signal.throwIfAborted();
           if (design) return this.executeDesign(name, args, design, checkpoint, signal);
-          return this.execute(name, args, session, code, signal);
+          return this.execute(name, args, session, code, signal, revision);
         },
       });
     } catch (error) {

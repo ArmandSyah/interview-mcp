@@ -537,6 +537,12 @@ void app.whenReady().then(async () => {
   handler('save', (value, code) =>
     service.saveCode(sessionId.parse(value), z.string().max(100_000).parse(code)),
   );
+  handler('record-prediction', (runId, answer) =>
+    service.recordPrediction(
+      z.string().uuid().parse(runId),
+      z.string().max(2000).optional().parse(answer),
+    ),
+  );
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));
   handler('hint', () => service.hint());
   handler('chat', (text) => service.chat(z.string().min(1).max(8000).parse(text)));

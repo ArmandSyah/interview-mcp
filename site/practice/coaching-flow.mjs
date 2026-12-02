@@ -1,6 +1,8 @@
 import { exactJSONString } from "./runner/exact-json.mjs";
+import { nextCoachStep } from "../../shared/coaching/harness.ts";
+export { coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
 
-// This decision uses only the public question and one saved question/language session.
+// Only the browser can verify a report against its current public question and draft.
 export function coachingStep(problem, language, session) {
   const { report, run, prediction } = session;
   if (!report) return { kind: "run", reason: "missing" };
@@ -9,28 +11,9 @@ export function coachingStep(problem, language, session) {
       !Array.isArray(report) || report.length !== problem.cases.length) {
     return { kind: "run", reason: "stale" };
   }
-  // A published example may change while an older draft remains on the device.
   const matches = report.every((row, i) => row && typeof row.passed === "boolean" &&
     (row.inputText ?? exactJSONString(row.input)) === exactJSONString(problem.cases[i].input) &&
     (row.expectedText ?? exactJSONString(row.expected)) === exactJSONString(problem.cases[i].expected));
   if (!matches) return { kind: "run", reason: "stale" };
-  const index = report.findIndex(row => !row.passed);
-  if (index < 0) return { kind: "passed", question: problem.followups[0] || "Which boundary case would you test next?" };
-
-  const row = report[index];
-  let promptId = "intermediate-value";
-  let question = "Which intermediate value would you check first?";
-  let followup = "Trace the example to that step. Compare the value you find with your prediction.";
-  if (row.error) {
-    promptId = "first-failing-operation";
-    question = "Which operation do you expect to fail first on this input?";
-    followup = "Trace that operation with the example input. Compare the first error with your prediction.";
-  } else if (problem.id === "0002-peak-signal-window" && problem.cases[index].input[1] === 2) {
-    promptId = "last-adjacent-pair";
-    question = "Which adjacent pair did your loop inspect last?";
-    followup = "Find your predicted pair in the input. Is there another pair after it?";
-  }
-  const bound = prediction?.runId === run.id && prediction.index === index && prediction.promptId === promptId;
-  const kind = !bound ? "offer" : prediction.answered ? "review" : "predict";
-  return { kind, index, row, promptId, question, followup };
+  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, problem.followups[0]);
 }
