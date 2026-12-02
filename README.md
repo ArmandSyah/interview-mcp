@@ -43,7 +43,7 @@ The table describes the browser and the desktop build with offline Python. The L
 
 Passing a browser example confirms the result for that input. A desktop submission uses the question’s graded cases. See the [browser guide](docs/browser-practice.md), [desktop guide](apps/desktop/README.md), and [sandbox requirements](apps/desktop/README.md#enable-code-execution).
 
-The [guided interview and online coaching plan](docs/design-and-coaching/README.md) covers both apps, Supabase, and the proposed hosted code judge.
+The website and desktop app can share an online interview through Supabase. Candidates can run Python, share a verified result, and resume from either device. See [setup and verification](docs/design-and-coaching/deployment.md).
 
 See [what runs Interview Workbench](docs/runtime-stack.md) for the public site, desktop app, optional cloud services, and coaching experiments.
 
