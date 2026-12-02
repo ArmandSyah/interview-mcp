@@ -1,6 +1,6 @@
 # System design question review
 
-This revision adds 131 questions to the five original questions. Each new question has two follow-ups, an editable starter diagram, assessment criteria, and a worked design. Candidates can reveal the worked design after they save a checkpoint.
+This revision adds 131 questions to the five original questions. Each new question has two follow-ups, an editable starter diagram, assessment criteria, and a worked design. In the browser, candidates can reveal the worked design after they save a checkpoint with notes or a diagram. Desktop shows it after they finish the session.
 
 | Questions | Review |
 | --- | --- |
