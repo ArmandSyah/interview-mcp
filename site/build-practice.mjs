@@ -98,5 +98,7 @@ if (pilot) {
     await cp(join("public", file), join(output, "..", file), {recursive: true});
   }
   await cp("../docs/media/friends-pilot", join(output, "..", "demos"), {recursive: true});
-  await cp("pilot.html", join(output, "..", "index.html"));
+  const home = await readFile("pilot.html", "utf8");
+  const sample = await readFile("sample-debrief.html", "utf8");
+  await writeFile(join(output, "..", "index.html"), home.replace("<!-- sample-debrief -->", sample.trim()));
 }

@@ -18,7 +18,19 @@ These campaign links open the isolated friends preview. The preview uses separat
 5. Invite them to return on another day within seven days. Ask them to find their prior work, revise it, and open a related bank question.
 6. With volunteers who use a keyboard or screen reader, use their usual setup. Record the first control they cannot reach or identify.
 
+For step 3, use this synthetic draft in a fresh attempt. It passes the first worked example and returns `0` for the all-negative example. Keep these moderator notes out of view until the candidate has explained the result.
+
+```python
+def peak_signal_window(signals, size):
+    best = 0
+    for start in range(len(signals) - size + 1):
+        best = max(best, sum(signals[start:start + size]))
+    return best
+```
+
 **Next-day coding task.** Open [Longest Event Run With a Limit per Category](https://armandsyah.github.io/interview-mcp/previews/friends/practice/#0001-category-burst-window/python). Use the second worked example. Ask the candidate to predict the return before running it. The bank call is `longest_category_burst(["a", "a", "a"], 1)`. It returns `1` because a second consecutive event would exceed the category limit. Record whether the candidate explained that boundary unaided.
+
+**Debrief and price.** After the unaided follow-up, open the [sample debrief](https://armandsyah.github.io/interview-mcp/previews/friends/#debrief-preview). Ask the volunteer to point to the run that supports the observation. Record the part they would use in their next interview. Then show the proposed $10 monthly price and the default of 20 shared coach requests per UTC day. One debrief uses one request. Ask whether they would pay that price and why. Record their answer separately from actual purchases.
 
 Ask permission for one optional check-in. Give each volunteer an anonymous code. Record one row per person using the fields below. Leave unobserved outcomes blank. A saved attempt requires an edit. A meaningful return requires a new edit, run, or design revision on a later day. Exclude staff. Report coding and design separately.
 

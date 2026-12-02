@@ -104,6 +104,18 @@ try {
   assert.match(await answer.inputValue(), /caches popular destinations/);
   assert.equal(await page.locator('#online-interview').isVisible(),false);
   await close(page,"design-revision");
+
+  const sample = await context.newPage();
+  await sample.goto(root.href);
+  assert.equal(await sample.locator("#sample-heading").isVisible(), false);
+  await sample.getByText("Read a sample interview debrief", {exact: true}).click();
+  await sample.getByRole("heading", {name: "Sample interview debrief"}).waitFor();
+  const bank = await (await sample.request.get(new URL("practice/questions/0002-peak-signal-window.json", root).href)).json();
+  const text = await sample.locator("#sample-debrief").innerText();
+  assert.ok(text.includes(bank.followups[0]));
+  assert.ok(text.includes("The bank expects " + bank.examples[1].output + "."));
+  assert.equal(await sample.locator("form, #checkout").count(), 0);
+  await sample.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(outside, []);
   console.log("Verified bank routes, local Python, prediction history, mobile design, topic aliases, isolated storage, and zero external requests.");
