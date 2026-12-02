@@ -1,0 +1,472 @@
+[
+  {
+    "id": "design-bike-rentals",
+    "title": "Design a Bike Rental Service",
+    "difficulty": "medium",
+    "tags": [
+      "edge-devices",
+      "leases",
+      "reconciliation"
+    ],
+    "brief_md": "A rider scans a bike at a station. The server accepts the rental, but the station loses its connection just before the lock opens. Design the start and return flows.\n\nA returned bike can appear docked before the station reports the return. Decide when another rider can rent it and when billing stops.",
+    "requirements": [
+      "Track the bike, dock, rider and rental. Prevent overlapping rentals for the same bike.",
+      "Let riders get a receipt after the station reconnects. Explain how they dispute an unconfirmed return."
+    ],
+    "constraints": [
+      "Serve 10,000 stations and 200,000 bikes. Each station can lose its connection for 20 minutes.",
+      "Receive up to 400 starts or returns per second. Riders expect an unlock decision within two seconds."
+    ],
+    "scenarios": [
+      "The lock opens, but the station restarts before it sends confirmation. Which evidence survives?",
+      "A rider returns a bike at an offline station. What can a second rider do with that bike?"
+    ],
+    "hints": [
+      "Which event proves the bike physically left the dock?",
+      "What durable state belongs at the station?",
+      "Can an unlock token be replayed on a different bike?"
+    ],
+    "rubric": [
+      "Define the start and stop of rental time.",
+      "Describe the same unlock request after a timeout.",
+      "Identify the authority for physical state and rental records.",
+      "Estimate pending device events after an outage.",
+      "Compare offline return with offline unlock.",
+      "Recover from a disagreement between the dock and the account."
+    ],
+    "starter_diagram": {
+      "source": "Dock controller",
+      "target": "Rental service",
+      "label": "Request an unlock for bike 42"
+    },
+    "worked_design": [
+      "Issue a short-lived token tied to the rider, bike, lock and rental ID. Store a pending start before returning it. The lock records token consumption and the open sensor event durably.",
+      "On reconnect, upload sequenced events until acknowledged. A repeated open event confirms the same rental. A pending command without an open event expires without charging the rider.",
+      "Accept a return using the dock latch sensor. Keep a signed receipt with the event time for reconciliation. Block another rental until the station can establish ownership and charge policy.",
+      "A station can support offline unlock with preallocated credentials, but it assumes additional theft and duplicate-use risk. Offline returns alone keep the service simpler and protect stranded riders."
+    ]
+  },
+  {
+    "id": "design-elevator-dispatch",
+    "title": "Design an Elevator Dispatch System",
+    "difficulty": "medium",
+    "tags": [
+      "scheduling",
+      "edge-computing",
+      "fairness"
+    ],
+    "brief_md": "An office tower has eight elevator cars. Passengers select a destination before boarding. Design the service that assigns a car and updates waiting passengers.\n\nAn assignment remains on a lobby display when a car goes out of service. Explain how passengers learn which car to use.",
+    "requirements": [
+      "Group compatible journeys, limit long waits and respect each car's stated occupancy limit.",
+      "Treat the certified car controller as the authority on motion and door safety. Design only dispatch and passenger information."
+    ],
+    "constraints": [
+      "Serve 50 floors with eight 16-person cars. At 9 a.m., 300 people arrive in five minutes.",
+      "Destination panels must show a car assignment or a waiting status within two seconds."
+    ],
+    "scenarios": [
+      "A car stops reporting its position during the morning rush. Which assignments can be moved?",
+      "Most riders start in the lobby, but one person on floor 47 has waited two minutes. How do you bound that wait?"
+    ],
+    "hints": [
+      "Which assignments have passengers already boarded?",
+      "How can a dispatch score account for waiting time as well as distance?",
+      "What information can a panel use if it loses contact?"
+    ],
+    "rubric": [
+      "Describe reassignment for waiting and onboard riders.",
+      "Define when a hall request counts as served.",
+      "Show which component owns car status and assignments.",
+      "Compare morning arrivals with the cars' round-trip capacity.",
+      "Compare destination grouping with serving the oldest request.",
+      "Trace a lost heartbeat without issuing unsafe motion commands."
+    ],
+    "starter_diagram": {
+      "source": "Destination panel",
+      "target": "Dispatcher",
+      "label": "Request floor 47"
+    },
+    "worked_design": [
+      "The dispatcher tracks requested trips and recent controller state. Estimate pickup and travel time for each feasible car, include current occupancy, and return the selected car or a waiting status.",
+      "Give each assignment a version. A panel displays only current assignments. If a car stops reporting, withdraw new assignments, reassign waiting passengers and ask its controller for onboard status.",
+      "Increase a request's priority as it waits. Reserve some capacity for upper floors during a lobby surge. Measure the longest waits as well as average journey time.",
+      "Destination grouping reduces stops at peak load. An age-first policy can help at low traffic or when predictions drift. Certified controllers enforce door, load and motion rules independently."
+    ]
+  },
+  {
+    "id": "design-grocery-substitutions",
+    "title": "Design a Grocery Order Substitution Service",
+    "difficulty": "medium",
+    "tags": [
+      "human-in-the-loop",
+      "concurrency",
+      "pricing"
+    ],
+    "brief_md": "A shopper cannot find an item while packing a grocery order. Design how the shopper proposes a substitute and the customer accepts or rejects it.\n\nThe customer approves from their phone at the same moment the shopper marks the item unavailable. Decide which change the receipt shows.",
+    "requirements": [
+      "Keep each substitute linked to one original order line. Record quantity, price and customer approval.",
+      "Apply a customer-selected deadline and price limit. Preserve the final receipt after checkout."
+    ],
+    "constraints": [
+      "Handle 150,000 open orders with up to 80 lines each. Customer decisions peak at 2,500 per second.",
+      "A shopper can lose connectivity for five minutes. An order may have several open proposals."
+    ],
+    "scenarios": [
+      "A product price changes after approval but before checkout. What must be approved again?",
+      "The shopper's app submits an old proposal after the customer has chosen a different item. How does it recover?"
+    ],
+    "hints": [
+      "What did the customer approve exactly?",
+      "Can a line have two final substitutions?",
+      "How does the shopper learn that an offline update lost a race?"
+    ],
+    "rubric": [
+      "Specify what happens when the customer never replies.",
+      "Define approval against a particular proposal revision.",
+      "Separate original order lines, proposals and final charges.",
+      "Estimate simultaneous pending decisions and expiry checks.",
+      "Compare binding a price quote with rechecking the price later.",
+      "Trace a stale offline write after checkout."
+    ],
+    "starter_diagram": {
+      "source": "Customer",
+      "target": "Order service",
+      "label": "Approve a proposed substitute"
+    },
+    "worked_design": [
+      "Keep proposals under a stable order-line ID. Each proposal includes a product, quantity, quoted amount, expiry and revision. The approval must name that revision.",
+      "Use a conditional state change to accept, reject, expire or replace the proposal. After checkout, freeze the final line and reference the accepted quote in the receipt.",
+      "If the price exceeds the approval, issue a new proposal or remove the item under the customer's preference. Reject stale offline changes and return the latest state to the shopper.",
+      "A reserved price simplifies approval. A reprice-at-checkout policy is also viable if the customer sets a binding maximum and can see how the final price was chosen."
+    ]
+  },
+  {
+    "id": "design-charger-network",
+    "title": "Design an Electric Vehicle Charging Network",
+    "difficulty": "hard",
+    "tags": [
+      "metering",
+      "offline",
+      "device-control"
+    ],
+    "brief_md": "A driver plugs into a charging station, taps a card and starts a session. Design the network service that authorizes a charger and calculates the final bill.\n\nThe charger goes offline halfway through the session. The driver still needs to unplug and leave.",
+    "requirements": [
+      "Bind one session to one connector and meter. Recover start and stop readings after reconnect.",
+      "Apply the price accepted at start and give the driver a receipt. Explain how to handle disputed meter data."
+    ],
+    "constraints": [
+      "Support 250,000 connectors reporting a meter value every 30 seconds.",
+      "Stations can be offline for two hours. Do not depend on a remote response to end a session physically."
+    ],
+    "scenarios": [
+      "A charger reboots and its reported cumulative meter drops to zero. How do you determine the bill?",
+      "Two start requests reach a busy connector from different phones. Which result does each driver receive?"
+    ],
+    "hints": [
+      "What distinguishes an authorized start from energy actually delivered?",
+      "Which meter readings are comparable?",
+      "Where can a stop event survive a power loss?"
+    ],
+    "rubric": [
+      "Define what users see during offline charging and after return.",
+      "Identify the price version and session ID in the receipt.",
+      "Separate authorization, meter evidence and payment settlement.",
+      "Estimate normal meter event rate and outage backlog.",
+      "Compare preauthorization with approved offline credit.",
+      "Trace a meter reset without charging negative energy."
+    ],
+    "starter_diagram": {
+      "source": "Charging station",
+      "target": "Session service",
+      "label": "Start a connector session"
+    },
+    "worked_design": [
+      "Reserve the connector conditionally and issue one session ID with its tariff version. A local controller records that ID, the initial meter, and the first energy delivery before acknowledging the start.",
+      "Buffer sequenced meter events and the stop event durably at the station. On reconnect, deduplicate replays, bill the measured energy under the stored tariff and publish a receipt.",
+      "A meter reset creates a new measurement epoch. Use verified before-and-after segments if available. Route unexplained gaps to reconciliation instead of guessing the consumption.",
+      "An offline risk budget can permit selected starts during network loss. Requiring online authorization reduces payment risk while still allowing the local controller to stop charging safely."
+    ]
+  },
+  {
+    "id": "design-classroom-seating",
+    "title": "Design an Exam Seating Service",
+    "difficulty": "medium",
+    "tags": [
+      "allocation",
+      "constraints",
+      "snapshots"
+    ],
+    "brief_md": "A university schedules a final exam across several halls. Some students need accessible desks. Design seat assignment and publication.\n\nA hall closes after students have received their seat numbers. Reassign the affected students and tell invigilators which list to use.",
+    "requirements": [
+      "Assign at most one student to a desk for each exam sitting. Honor accessibility and capacity requirements.",
+      "Publish a versioned plan and report students for whom no suitable desk exists."
+    ],
+    "constraints": [
+      "Seat 30,000 students across 180 halls. A large sitting has 6,000 students.",
+      "Produce a revised plan within five minutes of a hall closure. Keep earlier plans for appeals."
+    ],
+    "scenarios": [
+      "A student's accommodation changes after publication. Which other seats must change?",
+      "A hall prints its register offline before a late reassignment. How does staff identify the current plan?"
+    ],
+    "hints": [
+      "Which constraints are mandatory and which are preferences?",
+      "What identifies a physical desk across seat-plan revisions?",
+      "How can you minimize moves without violating a mandatory constraint?"
+    ],
+    "rubric": [
+      "Distinguish an unassigned student from a confirmed seat.",
+      "Define the version a student or hall register displays.",
+      "Record the desk capabilities and student needs without oversharing them.",
+      "Estimate the size of the largest constrained assignment.",
+      "Compare matching a whole sitting with local adjustments.",
+      "Trace a published revision after loss of an accessible hall."
+    ],
+    "starter_diagram": {
+      "source": "Exam office",
+      "target": "Seating service",
+      "label": "Publish a sitting plan"
+    },
+    "worked_design": [
+      "Store halls, desks, exam sittings and access requirements. Restrict medical details to authorized staff. Give the allocator only the desk features each student needs.",
+      "Match scarce accessible desks first or solve a constrained matching problem. Validate uniqueness and all mandatory requirements before publishing one immutable plan revision.",
+      "After a closure, keep unaffected assignments where feasible and reassign displaced students. Publish the difference, notify affected people and provide a version check for printed registers.",
+      "A full solve can find feasible assignments local changes miss. A local repair saves disruption when spare capacity exists. An infeasible plan must report the unmet need instead of double-booking a desk."
+    ]
+  },
+  {
+    "id": "design-appointments",
+    "title": "Design a Multi-Location Appointment Service",
+    "difficulty": "medium",
+    "tags": [
+      "resource-allocation",
+      "time-zones",
+      "availability"
+    ],
+    "brief_md": "A patient needs an interpreter and a technician for the same appointment. Both can work at several clinics. Design how clinics offer and confirm a time.\n\nTwo patients choose the same technician at different clinics. Explain how travel time changes the second appointment's availability.",
+    "requirements": [
+      "Reserve all required people, equipment and rooms for the appointment duration.",
+      "Show an alternative if any resource or travel interval is unavailable. Let patients cancel or reschedule."
+    ],
+    "constraints": [
+      "Search across 200 clinics and 15,000 staff for the next 14 days.",
+      "At peak, serve 1,000 searches and 40 bookings per second. Travel times depend on the pair of clinics."
+    ],
+    "scenarios": [
+      "A clinic increases its cleaning interval after a busy day. How do future suggestions change?",
+      "A patient's reschedule fails after finding a new room. What happens to the original booking?"
+    ],
+    "hints": [
+      "Which resource needs a travel buffer between neighboring bookings?",
+      "How fresh must a suggestion be to confirm it?",
+      "When can you release the original slot during a reschedule?"
+    ],
+    "rubric": [
+      "Explain what a suggested time promises to a patient.",
+      "Define a retry that can recover its booking confirmation.",
+      "Identify the owner of each resource's interval constraints.",
+      "Bound candidate time searches across the requested horizon.",
+      "Compare a central interval store with independent clinic calendars.",
+      "Trace a concurrent booking across two clinic locations."
+    ],
+    "starter_diagram": {
+      "source": "Clinic receptionist",
+      "target": "Scheduling service",
+      "label": "Reserve people and room"
+    },
+    "worked_design": [
+      "Generate candidates from indexed resource calendars. Exclude occupied intervals and add travel time between a person's preceding and following appointments. Display local clinic time with its time zone.",
+      "At confirmation, lock or serialize the involved resource schedules in a stable order. Recheck neighboring intervals and availability before committing all reservations with one request ID.",
+      "For a reschedule, hold the new resources and release the original booking in the same transaction. On failure, retain the old booking and return alternatives.",
+      "A shared interval store simplifies multi-clinic consistency. Independent clinic schedulers require explicit holds, expiry and compensation, especially when a shared technician travels between sites."
+    ]
+  },
+  {
+    "id": "design-ferry-standby",
+    "title": "Design a Ferry Standby Service",
+    "difficulty": "medium",
+    "tags": [
+      "queues",
+      "capacity",
+      "fairness"
+    ],
+    "brief_md": "A ferry loads cars, bicycles and foot passengers from standby lanes. A car needs deck space as well as a passenger seat for each rider. Design a boarding service.\n\nOnly three passenger seats remain. The first car carries four people and the next car carries two. Choose a policy that staff can explain.",
+    "requirements": [
+      "Track separate capacity limits for vehicle deck length and passenger seats.",
+      "Reserve capacity at the gate and confirm actual boarding. Explain skipped entries and protect them on the next sailing."
+    ],
+    "constraints": [
+      "One sailing can hold 120 cars or equivalent deck space and 450 people.",
+      "Up to six gates scan tickets concurrently. Gate devices may briefly disconnect."
+    ],
+    "scenarios": [
+      "A scanned car breaks down before it reaches the vessel. When can its space go back to the queue?",
+      "A sailing is canceled after staff have moved some cars into the loading lane. Which priority survives?"
+    ],
+    "hints": [
+      "Which capacities does a vehicle consume together?",
+      "When can a skipped party move ahead next time?",
+      "How does a boarding scan differ from a lane assignment?"
+    ],
+    "rubric": [
+      "Explain the queue rule for a party that no longer fits.",
+      "Describe gate behavior on an uncertain reservation.",
+      "Keep queue position, capacity holds and boarded parties separate.",
+      "Estimate how many decisions can conflict at six gates.",
+      "Compare strict first-come boarding with filling partial capacity.",
+      "Reconcile a lane admission that never reaches the vessel."
+    ],
+    "starter_diagram": {
+      "source": "Gate scanner",
+      "target": "Boarding service",
+      "label": "Request a boarding allocation"
+    },
+    "worked_design": [
+      "Maintain one ordered standby list per sailing and an authoritative remaining-capacity record. Atomically reserve both deck space and passenger seats before inviting a party into the loading lane.",
+      "If the head party cannot fit, record the reason when applying a documented skip policy. Give skipped parties the promised priority on the next sailing.",
+      "Confirm boarding with a unique gate event. Release a broken-down car's hold only after staff verify it did not board. An uncertain offline scanner stops issuing uncoordinated allocations.",
+      "A single writer per sailing can cheaply serialize six gates. Preallocated per-gate capacity permits offline work but can strand spare space until gates exchange or reconcile their allocations."
+    ]
+  },
+  {
+    "id": "design-device-firmware",
+    "title": "Design a Device Firmware Update Service",
+    "difficulty": "hard",
+    "tags": [
+      "rollouts",
+      "device-fleet",
+      "rollback"
+    ],
+    "brief_md": "A manufacturer distributes firmware to connected thermostats. Some models have different hardware revisions. Design how devices find, install and report updates.\n\nA device loses power during installation and reconnects on its old firmware. Explain how both the device and the operator recover.",
+    "requirements": [
+      "Offer only compatible signed versions. Keep a bootable image when an installation fails.",
+      "Roll out to a small cohort first. Let operators stop further installations when failures increase."
+    ],
+    "constraints": [
+      "Manage two million devices. Each download is 40 MB and a device checks in every six hours.",
+      "Some devices are offline for weeks. Limit rollout traffic to 100 TB per day."
+    ],
+    "scenarios": [
+      "A bad version reports success but reboots every hour. How do you detect the problem and stop expansion?",
+      "A device skips four releases with incompatible state migrations. Which update path is safe?"
+    ],
+    "hints": [
+      "What local state must survive a sudden power loss?",
+      "What counts as a successful rollout beyond installation?",
+      "Can a device validate a release without trusting the download mirror?"
+    ],
+    "rubric": [
+      "State the behavior of offline and unsupported devices.",
+      "Describe a manifest's compatibility, version and digest fields.",
+      "Separate desired firmware from measured boot and health state.",
+      "Estimate transfer volume for a fleet-wide update.",
+      "Compare full images with deltas across many old versions.",
+      "Trace an interrupted installation and an automatic fallback."
+    ],
+    "starter_diagram": {
+      "source": "Thermostat",
+      "target": "Update service",
+      "label": "Check compatible releases"
+    },
+    "worked_design": [
+      "Publish a signed manifest with hardware constraints, allowed upgrade edges and image digests. The device verifies the manifest and downloads a compatible image into an inactive slot.",
+      "Verify the digest before changing the boot target. Mark the new slot healthy only after a trial boot and health interval. A bootloader counter can revert repeatedly failing boots.",
+      "Track reported boot version, restart rate and missing check-ins by rollout cohort. Freeze new offers when health degrades. Retain a compatible recovery image and account for state migration reversibility.",
+      "Full images simplify recovery and cost about 80 TB for the fleet before retries. Deltas reduce traffic but need verified base images and a full-image fallback for old devices."
+    ]
+  },
+  {
+    "id": "design-electric-metering",
+    "title": "Design a Household Energy Billing Service",
+    "difficulty": "hard",
+    "tags": [
+      "event-time",
+      "metering",
+      "corrections"
+    ],
+    "brief_md": "A utility receives cumulative electricity readings from household meters. Design the service that turns them into interval usage and monthly bills.\n\nA meter sends Tuesday's noon reading after Wednesday's bill preview. Show how the service represents a corrected charge.",
+    "requirements": [
+      "Track meter installation periods and versioned tariffs. Allocate usage to the correct household and time interval.",
+      "Distinguish estimated charges from measured charges. Preserve an audit trail after a bill is issued."
+    ],
+    "constraints": [
+      "Read five million meters every 15 minutes. Devices can send readings up to seven days late.",
+      "A household can replace a meter mid-month. Use the service address's local time for tariff changes."
+    ],
+    "scenarios": [
+      "A meter replacement resets the cumulative value to zero. How do you calculate a valid interval?",
+      "A daylight-saving transition repeats the local hour. Which readings receive the peak tariff?"
+    ],
+    "hints": [
+      "Which meter readings belong to the same counter?",
+      "What assumptions let you split consumption across a tariff boundary?",
+      "Can you explain a revised bill from retained evidence?"
+    ],
+    "rubric": [
+      "Define how the household sees measured and estimated intervals.",
+      "Show the bill version referenced by a correction.",
+      "Identify meter epochs, reading time and tariff revision.",
+      "Estimate daily readings and the cost of recomputing one late interval.",
+      "Compare recomputing a whole month with local interval corrections.",
+      "Trace late readings across a clock change and meter replacement."
+    ],
+    "starter_diagram": {
+      "source": "Meter",
+      "target": "Usage service",
+      "label": "Submit a cumulative reading"
+    },
+    "worked_design": [
+      "Identify readings by meter, installation epoch, timestamp and sequence. Use UTC instants internally and an explicit tariff time zone. A new installation begins a new counter epoch.",
+      "Calculate usage between adjacent valid readings. Split intervals using documented tariff assumptions if no boundary reading exists. Flag estimates, negative deltas and unexplained gaps.",
+      "A late reading splits a previous interval. Recompute affected intervals and issue an adjustment linked to the original bill and tariff revision. Retain the underlying inputs.",
+      "A monthly recomputation is simple and auditable. Incremental recomputation reduces work at 480 million readings per day, provided every derived interval records its input readings."
+    ]
+  },
+  {
+    "id": "design-bike-lane-sensors",
+    "title": "Design a Bicycle Traffic Counter",
+    "difficulty": "medium",
+    "tags": [
+      "aggregation",
+      "edge-devices",
+      "calibration"
+    ],
+    "brief_md": "A city installs counters on bike lanes and publishes hourly traffic totals. Design the service that collects readings from sensors with intermittent network access.\n\nA maintenance crew replaces a sensor halfway through an hour. Explain how the public total accounts for the gap.",
+    "requirements": [
+      "Produce hourly totals per location and direction. Mark incomplete intervals and estimated counts.",
+      "Support sensor changes and replay buffered measurements without counting the same crossing twice."
+    ],
+    "constraints": [
+      "Support 25,000 counters reporting five-minute summaries. A counter can buffer three days of readings.",
+      "Publish preliminary totals within ten minutes and revise them when delayed data arrives."
+    ],
+    "scenarios": [
+      "A sensor repeatedly reconnects and sends its last three hours again. How do you recognize duplicates?",
+      "Two counters briefly cover the same lane during a repair. Which readings belong in the total?"
+    ],
+    "hints": [
+      "What identifies a five-minute bucket across a reboot?",
+      "Which device was authoritative for a lane during a handoff?",
+      "How will a reader tell a real zero from a missing reading?"
+    ],
+    "rubric": [
+      "Explain what qualifies an hourly total as complete.",
+      "Define a replayable sensor message with units and interval.",
+      "Track device-to-location assignments by effective time.",
+      "Estimate normal summary volume and a three-day replay.",
+      "Compare storing each crossing with storing time buckets.",
+      "Resolve an overlapping handoff without double counting."
+    ],
+    "starter_diagram": {
+      "source": "Traffic counter",
+      "target": "Collection service",
+      "label": "Report a five-minute count"
+    },
+    "worked_design": [
+      "Give each installation an ID and a direction. Devices attach a measurement interval, sequence and count to a durable local message. Insert or replace that bucket by its stable key and revision.",
+      "Maintain a timeline of authoritative installations per lane. During handoff, assign a cutover boundary and split or flag a bucket that spans it. Do not add both devices across overlapping coverage.",
+      "Aggregate accepted buckets into hourly totals with a coverage indicator. Late arrivals revise the output version. Publish a measured zero only when a valid sample actually reports zero.",
+      "Bucketed input is cheaper and preserves privacy. Individual crossings give finer reprocessing flexibility but require more storage and an explicit policy for removing identifying information."
+    ]
+  }
+]

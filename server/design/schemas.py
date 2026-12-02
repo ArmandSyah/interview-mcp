@@ -16,6 +16,12 @@ class Criterion(BaseModel):
     prompt: str
 
 
+class StarterDiagram(BaseModel):
+    source: str
+    target: str
+    label: str
+
+
 class DesignBrief(BaseModel):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,60}$")
     title: str
@@ -25,6 +31,9 @@ class DesignBrief(BaseModel):
     requirements: list[str]
     constraints: list[str]
     scenarios: list[str]
+    starter_diagram: StarterDiagram | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     rubric: list[Criterion]
     time_budget_minutes: int = 40
     revision: str = ""
@@ -32,6 +41,7 @@ class DesignBrief(BaseModel):
 
 
 class DesignProblem(DesignBrief):
+    worked_design: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
     hints: list[str] = Field(min_length=3, max_length=3)
 
 
@@ -60,6 +70,7 @@ class DesignSessionRead(BaseModel):
     id: str
     problem_id: str
     brief: DesignBrief
+    worked_design: list[str] = Field(default_factory=list, exclude_if=lambda value: not value)
     status: Literal["in_progress", "completed"]
     started_at: datetime
     completed_at: datetime | None

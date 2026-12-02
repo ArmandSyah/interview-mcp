@@ -267,7 +267,7 @@ A catalog update does not replace the problem text of a saved attempt.
 
 ## System-design practice
 
-Select **System design**. Open one of the five system design questions.
+Select **System design**. Open a system design question.
 Use Excalidraw or the component palette to draw your design.
 Enter your design notes in the six sections.
 
@@ -445,7 +445,7 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-Builds from this source tree bundle 370 coding questions and five system design questions.
+Builds from this source tree bundle 370 coding questions and the system design curriculum.
 For a custom catalog, select an accepted runtime JSON export in Settings.
 Keep private authoring repositories separate from these exports.
 

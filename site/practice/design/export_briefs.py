@@ -23,6 +23,8 @@ PUBLIC_FIELDS = {
     "rubric",
     "time_budget_minutes",
     "hints",
+    "starter_diagram",
+    "worked_design",
 }
 
 if __name__ == "__main__":

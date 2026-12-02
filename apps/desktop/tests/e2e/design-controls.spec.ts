@@ -105,7 +105,7 @@ test('remaining palette choices retain labels, and Clear canvas supports Cancel 
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByTestId('design-canvas').locator('.excalidraw')).toBeVisible();
@@ -174,7 +174,7 @@ test('Mock disables hints and the timer display stays at zero without finishing 
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByRole('button', { name: 'Start timer', exact: true })).toHaveText(

@@ -211,7 +211,7 @@ for (const exit of ['navigation', 'native close'] as const) {
       app = await launch(data);
       page = await app.firstWindow();
       await expect(
-        page.getByText(/MCP connected · 5 (problems|system design questions)/),
+        page.getByText(/MCP connected · (5 problems|\d+ system design questions)/),
       ).toBeVisible({
         timeout: 20_000,
       });

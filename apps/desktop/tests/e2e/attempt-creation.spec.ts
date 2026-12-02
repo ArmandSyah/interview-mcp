@@ -214,7 +214,7 @@ for (const mode of ['coding', 'design'] as const) {
           page.getByText(
             mode === 'coding'
               ? 'MCP connected · 5 problems'
-              : 'MCP connected · 5 system design questions',
+              : /^MCP connected · \d+ system design questions$/,
           ),
         ).toBeVisible({ timeout: 20_000 });
         const restored = await page.evaluate(() => window.interview.snapshot());

@@ -2,7 +2,7 @@
 
 Keep the private curriculum, drafts, review records, and source notes in your private authoring repository.
 Do not put these files in this runtime checkout.
-Installers contain the 370 public coding questions and five system design questions. The website uses the same coding questions, worked examples, and hints.
+Installers contain the 370 public coding questions and the system design curriculum. The website uses the same coding questions, worked examples, and hints.
 
 These tools validate a file that you select.
 They do not examine private repositories or copy drafts into installers.

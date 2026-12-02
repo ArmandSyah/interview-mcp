@@ -13,14 +13,18 @@ test('finish failure permits retry, rejects duplicate clicks, and preserves the 
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
-      .getByRole('button', { name: /Design a URL Shortener/ })
+      .getByRole('button', { name: /Design a Ticket Reservation Service/ })
       .first()
       .click();
     await expect(page.getByTestId('design-canvas').locator('.excalidraw')).toBeVisible();
     await page
       .getByRole('textbox', { name: 'Requirements', exact: true })
       .fill('Owner access is necessary.');
-    await page.getByRole('button', { name: '+ Database', exact: true }).click();
+    await expect(page.getByText('Worked design', { exact: true })).toHaveCount(0);
+    await page.getByText('Follow-up 1', { exact: true }).click();
+    await page.getByText('Follow-up 2', { exact: true }).click();
+    await page.getByRole('button', { name: 'Add starter diagram', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Add starter diagram' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Review', exact: true }).click();
     const finish = page.getByRole('button', { name: 'Finish practice', exact: true });
     await expect(finish).toBeEnabled();
@@ -61,12 +65,15 @@ test('finish failure permits retry, rejects duplicate clicks, and preserves the 
     const completed = await page.evaluate(() => window.interview.snapshot());
     const record = completed.designSessions.find((item) => item.id === original.id)!;
     expect(record.status).toBe('completed');
+    await page.getByText('Worked design', { exact: true }).click();
+    await expect(page.getByText(/Keep one row per event and seat/)).toBeVisible();
+    expect(originalDraft.scene.elements.filter((item) => item.type === 'arrow')).toHaveLength(1);
     expect(record.review).toEqual(original.review);
     expect(record.completed_at).toBeTruthy();
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await page.getByRole('button', { name: 'review', exact: true }).click();

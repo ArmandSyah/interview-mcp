@@ -183,7 +183,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     });
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })
       .first()
@@ -275,7 +275,7 @@ test('offline design canvas: components, notes, immutable reviews, history and f
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible({
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible({
       timeout: 20_000,
     });
     await expect(page.getByRole('textbox', { name: 'Failure modes', exact: true })).toHaveValue(
@@ -416,7 +416,7 @@ test('sandbox onboarding stays optional and refuses a remote Docker context', as
     expect((await page.evaluate(() => window.interview.sandboxInfo())).phase).toBe('unsupported');
     await page.getByRole('button', { name: 'Close settings', exact: true }).click();
     await page.getByRole('button', { name: 'System design', exact: true }).click();
-    await expect(page.getByText('MCP connected · 5 system design questions')).toBeVisible();
+    await expect(page.getByText(/^MCP connected · \d+ system design questions$/)).toBeVisible();
   } finally {
     await app.close();
   }

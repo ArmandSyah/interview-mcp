@@ -4,7 +4,7 @@ Choose a coding question, run its worked examples, and resume your draft in the 
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
 Python, JavaScript, and TypeScript run on your device. For C++, C#, Go, Java, and Rust, the browser asks before sending code and example inputs to Wandbox.
-The source catalog contains 370 coding questions and five system design questions. Public Pages serves the catalog from its deployed revision.
+The source catalog contains 370 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
 [Browser and hosting guide](../docs/browser-practice.md)
 
 Public browser practice works without an account. The repository also includes a separate site template with Supabase sign-in and Paddle sandbox checkout.

@@ -219,7 +219,9 @@ function architecture() {
   return (
     '<h2>Architecture diagram</h2><div class="graph">' +
     diagram() +
-    '</div><form id="component"><label class="grow">Component name<input name="name" required maxlength="80" placeholder="e.g. API gateway"></label><label>Type<select name="kind">' +
+     '</div>' +
+    (brief.starter_diagram && !draft.nodes.length ? '<button class="btn" id="starter">Add starter diagram</button>' : '') +
+    '<form id="component"><label class="grow">Component name<input name="name" required maxlength="80" placeholder="e.g. API gateway"></label><label>Type<select name="kind">' +
     kinds.map((k) => "<option>" + k + "</option>").join("") +
     '</select></label><button class="btn" type="submit">Add component</button><button type="button" class="linkbtn" id="cancel-edit" hidden>Cancel edit</button></form>' +
     (draft.nodes.length
@@ -294,6 +296,9 @@ function saved() {
   const snapshots = history();
   return (
     '<h2>Checkpoints</h2><p class="meta">Save a copy of your diagram, notes, and revealed prompts.</p><form id="checkpoint" class="check-row"><label class="grow">Checkpoint name<input name="label" maxlength="120" placeholder="e.g. First design"></label><button class="btn primary">Save checkpoint</button></form>' +
+    (brief.worked_design?.length && snapshots.some(s => s.draft.nodes.length || Object.values(s.draft.notes).some(note => note.trim()))
+      ? '<details><summary>Worked design</summary>' + brief.worked_design.map(p => '<p>' + esc(p) + '</p>').join('') + '</details>'
+      : brief.worked_design?.length ? '<p>Save a checkpoint with your diagram or notes to see a worked design.</p>' : '') +
     (snapshots.length
       ? '<ul class="edit-list">' +
         snapshots
@@ -332,8 +337,10 @@ function workspace() {
     list(p.requirements) +
     "<h2>Constraints</h2>" +
     list(p.constraints) +
-    "<h2>Scenarios</h2>" +
-    list(p.scenarios) +
+    (p.starter_diagram ?
+      '<details><summary>Follow-up 1</summary><p>' + esc(p.scenarios[0]) +
+      '</p><details><summary>Follow-up 2</summary><p>' + esc(p.scenarios[1]) + '</p></details></details>' :
+      "<h2>Scenarios</h2>" + list(p.scenarios)) +
     '</article><div class="studio"><section class="panel" id="architecture">' +
     architecture() +
     '</section><section class="panel" id="prompts">' +
@@ -458,6 +465,16 @@ main.addEventListener("click", (event) => {
     form.querySelector("[type=submit]").textContent = "Save component";
     form.querySelector("#cancel-edit").hidden = false;
     form.elements.namedItem("name").focus();
+    return;
+  }
+  if (button.id === "starter" && brief.starter_diagram && !draft.nodes.length) {
+    const { source, target, label } = brief.starter_diagram;
+    const from = crypto.randomUUID(), to = crypto.randomUUID();
+    draft.nodes.push({ id: from, kind: "Client", name: source }, { id: to, kind: "Service", name: target });
+    draft.edges.push({ id: crypto.randomUUID(), from, to, label });
+    save();
+    refresh("architecture", architecture(), "#component input");
+    announce("Starter diagram added.");
     return;
   }
   if (button.id === "cancel-edit") {

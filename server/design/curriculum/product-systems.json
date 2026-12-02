@@ -41,7 +41,7 @@
     },
     "worked_design": [
       "Keep one row per event and seat. A transaction can claim an available seat or replace an expired hold. Return the hold ID and an expiry time from the database clock.",
-      "Record the order and its payment ID before contacting the processor. On payment, conditionally sell the seat only if the same hold is still valid. Deduplicate callbacks by payment ID.",
+      "Record the order and its payment ID before contacting the processor. On payment, conditionally sell the seat only if the same hold is still valid. Deduplicate notifications by provider event ID. Track valid payment and refund transitions separately under the order so a later refund can succeed.",
       "If a late charge cannot buy the seat, record a refund request in the same transaction. Retry that request until the processor confirms it. Give the first buyer a refund status.",
       "A single writer per event can order competing requests without row contention. It needs durable recovery and enough capacity for the hottest event. Either design may serve a stale map."
     ]
@@ -57,7 +57,7 @@
     ],
     "brief_md": "A shop wants an HTTP callback when an order ships. Design the service that accepts an event and delivers it to each subscribed shop.\n\nA shop records the shipment but loses the connection before it sends a response. Explain why it might see the event again.",
     "requirements": [
-      "Accept an event once per producer ID. Let each receiver acknowledge its delivery independently.",
+      "Accept each event once per producer and event ID. Let each receiver acknowledge its delivery independently.",
       "Let a shop inspect and retry failed deliveries for seven days."
     ],
     "constraints": [
@@ -87,9 +87,9 @@
       "label": "Publish order event"
     },
     "worked_design": [
-      "Commit the producer ID, event body and delivery work durably before returning acceptance. Make the producer ID unique within its account. A delivery references a subscription version and event ID.",
-      "Workers send signed requests, verify that the destination remains allowed and record acknowledgements. Receivers can record an event ID with the shipment change in one transaction.",
-      "A lost acknowledgement causes another attempt with the same ID. Space retries with jitter, limit concurrency per receiver and keep terminal failures available for seven days.",
+      "Commit the producer, event ID, body and delivery work before returning acceptance. Make the account, producer and event ID tuple unique. A second event ID creates separate work. Create a stable delivery ID per account, producer event and subscription. Keep the delivery tied to the subscription version.",
+      "Workers send signed requests, verify that the destination remains allowed and record acknowledgements. Receivers record that delivery ID with their shipment change in one transaction.",
+      "A lost acknowledgement causes another attempt with the same delivery ID and signed destination configuration. Space retries with jitter, limit concurrency per receiver and keep terminal failures available for seven days.",
       "A queue per shop isolates backlogs but creates many queues. Shared partitions with fair scheduling also work if a failing shop cannot consume all worker capacity."
     ]
   },
@@ -323,7 +323,7 @@
     },
     "worked_design": [
       "Commit a job ID, payload and initial state before accepting the request. A worker conditionally changes a ready job to running with a lease deadline and a new attempt token.",
-      "Extend a lease only for its current token. Completion checks the same token. A worker that resumes late cannot update job state. Key the output by job ID and request parameters.",
+      "Renew or complete only if the current token matches and the database clock is before its lease deadline. A worker that resumes late cannot update job state. Write immutable output per attempt. Publish its pointer only in the conditional completion update. Garbage-collect losing attempts.",
       "Atomically cancel a ready job. A claimed job reports its current state. Cap retries and record the last failure for inspection.",
       "A shared queue can balance load if claims respect customer credits. Separate queues simplify isolation. Both need enough capacity for long jobs beyond the roughly 800 workers occupied by short jobs."
     ]
@@ -793,9 +793,9 @@
     },
     "worked_design": [
       "One design sequences edits per document and transforms a submitted edit from its base revision over intervening operations. Clients render pending edits locally, then reconcile with acknowledged revisions.",
-      "Choose one deterministic tie rule for concurrent inserts and a policy for inserts inside deleted ranges. Assign each client operation a stable ID and persist its result before acknowledging.",
+      "For example, start with “cat”. One writer deletes “at” while another inserts “o” between “a” and “t”. If concurrent inserts survive, both copies show “co”. Assign each client operation a stable ID and persist its result before acknowledging.",
       "Keep snapshots plus a transform log for the supported offline interval. Beyond that interval, preserve the client's draft and offer an explicit merge against a fresh snapshot.",
-      "A sequence CRDT uses stable element identifiers and causal metadata for convergence without one central transform order. It pays additional metadata and compaction costs, especially with offline clients."
+      "A deletion-wins rule could instead yield “c” on both devices. A sequence CRDT uses stable element identifiers and causal metadata for convergence without one central transform order. It pays additional metadata and compaction costs, especially with offline clients."
     ]
   },
   {
@@ -934,7 +934,7 @@
     },
     "worked_design": [
       "Create a transfer with source, destination, product and quantity. Reserve available units through a conditional balance update. Shipment moves the actual count from reserved to in transit.",
-      "Record a receipt with a unique scan ID and accepted quantity. Move that quantity from transit to destination availability in one transaction. Repeated scans return the original result.",
+      "Record receipt against a unique transfer and box ID. Reject a second receipt for that box, even from a different scanner. Cap accepted units at the outstanding quantity. Move that quantity from transit to destination availability in one transaction. Repeated scans return the original result.",
       "Leave the unmatched count in transit or in a separately reported investigation state. Require a reason and an auditable adjustment to mark loss. Never silently add the expected total at receipt.",
       "One central ledger simplifies conservation checks. Independent warehouse ledgers can exchange idempotent transfer events, provided stock stays unavailable in transit and reconciliation identifies unmatched entries."
     ]

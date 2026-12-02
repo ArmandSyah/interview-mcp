@@ -21,6 +21,7 @@ export type DesignBrief = {
   requirements: string[];
   constraints: string[];
   scenarios: string[];
+  starter_diagram?: { source: string; target: string; label: string };
   rubric: { key: NoteKey; title: string; prompt: string }[];
   time_budget_minutes: number;
   revision: string;
@@ -95,6 +96,7 @@ export type DesignSession = {
   id: string;
   problem_id: string;
   brief: DesignBrief;
+  worked_design?: string[];
   status: 'in_progress' | 'completed';
   started_at: string;
   completed_at: string | null;

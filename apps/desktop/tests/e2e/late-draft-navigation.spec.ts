@@ -135,7 +135,7 @@ for (const mode of ['coding', 'design'] as const) {
         page = await app.firstWindow();
         page.on('pageerror', (error) => errors.push(error.message));
         await expect(
-          page.getByText(/MCP connected · 5 (problems|system design questions)/),
+          page.getByText(/MCP connected · (5 problems|\d+ system design questions)/),
         ).toBeVisible({
           timeout: 20_000,
         });

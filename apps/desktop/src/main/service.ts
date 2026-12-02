@@ -904,6 +904,7 @@ export class WorkbenchService {
         id: z.string().uuid(),
         problem_id: z.string(),
         status: z.enum(['in_progress', 'completed']),
+        worked_design: z.array(z.string()).optional(),
         completed_at: z.iso.datetime({ offset: true }).nullable(),
       })
       .parse(await this.mcp.call('get_design_session', { session_id: sessionId }));
@@ -913,6 +914,7 @@ export class WorkbenchService {
       throw new Error('The server returned an incorrect completion time for this design session.');
     // Completion is permanent. An older read must not unlock a completed local session.
     if (record.status === 'completed') {
+      if (record.worked_design) session.worked_design = record.worked_design;
       session.status = record.status;
       session.completed_at = record.completed_at;
     }
@@ -1099,6 +1101,7 @@ export class WorkbenchService {
           this.designRecoveryError = { id: session.id, message: this.sanitize(error) };
           throw error;
         }
+        if (record.worked_design) session.worked_design = record.worked_design;
         session.status = record.status;
         session.completed_at = record.completed_at;
         this.designVerified.add(session.id);

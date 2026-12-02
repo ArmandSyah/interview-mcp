@@ -263,6 +263,46 @@ export function DesignWorkbench({
       captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     });
   }
+  function insertStarter() {
+    const canvas = api.current;
+    const diagram = session?.brief.starter_diagram;
+    if (!canvas || !diagram || canvas.getSceneElements().length || locked) return;
+    const source = crypto.randomUUID();
+    const target = crypto.randomUUID();
+    const state = canvas.getAppState();
+    const x = -state.scrollX + 20;
+    const y = -state.scrollY + 60;
+    const elements = convertToExcalidrawElements([
+      {
+        type: 'rectangle',
+        id: source,
+        x,
+        y,
+        width: 150,
+        height: 70,
+        label: { text: diagram.source },
+      },
+      {
+        type: 'rectangle',
+        id: target,
+        x: x + 340,
+        y,
+        width: 150,
+        height: 70,
+        label: { text: diagram.target },
+      },
+      {
+        type: 'arrow',
+        x: x + 150,
+        y: y + 35,
+        start: { id: source },
+        end: { id: target },
+        label: { text: diagram.label },
+      },
+    ]);
+    canvas.updateScene({ elements, captureUpdate: CaptureUpdateAction.IMMEDIATELY });
+    canvas.scrollToContent(elements, { fitToContent: true });
+  }
   async function exportDesign(format: 'excalidraw' | 'workspace' | 'png') {
     if (format !== 'png') {
       await window.interview.exportDesign(format);
@@ -379,14 +419,33 @@ export function DesignWorkbench({
                   <li key={text}>{text}</li>
                 ))}
               </ul>
-              <details>
-                <summary>Changed requirements & failure scenarios</summary>
-                <ul>
-                  {session.brief.scenarios.map((text) => (
-                    <li key={text}>{text}</li>
+              {session.brief.starter_diagram ? (
+                <details key={session.id}>
+                  <summary>Follow-up 1</summary>
+                  <p>{session.brief.scenarios[0]}</p>
+                  <details>
+                    <summary>Follow-up 2</summary>
+                    <p>{session.brief.scenarios[1]}</p>
+                  </details>
+                </details>
+              ) : (
+                <details>
+                  <summary>Changed requirements & failure scenarios</summary>
+                  <ul>
+                    {session.brief.scenarios.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {finished && !!session.worked_design?.length && (
+                <details key={session.id + '-answer'}>
+                  <summary>Worked design</summary>
+                  {session.worked_design.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
                   ))}
-                </ul>
-              </details>
+                </details>
+              )}
               <p className="tiny muted">
                 Question revision {session.brief.revision.slice(0, 10)} · pinned to this attempt
               </p>
@@ -481,6 +540,12 @@ export function DesignWorkbench({
           </div>
           {ready && (
             <div className="design-palette" aria-label="Architecture components">
+              {session.brief.starter_diagram &&
+                !draft.scene.elements.some((item) => !item.isDeleted) && (
+                  <button className="secondary small" disabled={locked} onClick={insertStarter}>
+                    Add starter diagram
+                  </button>
+                )}
               {palette.map((kind) => (
                 <button
                   className="secondary small"

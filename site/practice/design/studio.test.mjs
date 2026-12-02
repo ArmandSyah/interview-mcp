@@ -47,7 +47,8 @@ try {
   );
   await page.getByRole("heading", { name: "System design studio" }).waitFor();
   const catalog = page.locator(".brief-card");
-  assert.equal(await catalog.count(), 5);
+  const bundled = JSON.parse(await readFile(resolve(root, "design/briefs.json"), "utf8"));
+  assert.deepEqual(await catalog.locator("h2").allTextContents(), bundled.map(p => p.title));
   await catalog.first().focus();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();
@@ -113,9 +114,22 @@ try {
   await page.getByRole("link", { name: /Design a Chronological Feed/ }).click();
   await page.getByRole("heading", { name: "Design a Chronological Feed" }).waitFor();
   assert.equal(await notes.inputValue(), "");
+  await page.getByRole("link", { name: "System design questions" }).click();
+  await page.getByRole("link", { name: /Design a Ticket Reservation Service/ }).click();
+  assert.equal(await page.getByText("Worked design", { exact: true }).count(), 0);
+  await page.getByText("Follow-up 1", {exact:true}).click();
+  await page.getByText("Follow-up 2", {exact:true}).click();
+  await page.getByRole("button", { name: "Add starter diagram" }).click();
+  await page.getByRole("img", { name: "2 components and 1 connection" }).waitFor();
+  await page.getByLabel("Checkpoint name").fill("Seat hold");
+  await page.getByRole("button", { name: "Save checkpoint" }).click();
+  await page.getByText("Worked design", { exact: true }).click();
+  await page.getByText(/Keep one row per event and seat/).waitFor();
+  await page.reload();
+  await page.getByText("Worked design", { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "Five public system design questions, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
+    "Public system design catalog, staged follow-ups, worked designs, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
   );
 } finally {
   await browser?.close();

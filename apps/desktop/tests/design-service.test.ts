@@ -386,7 +386,9 @@ it('real SQLAlchemy engine: design checkpoints, reviews, ownership, coach bindin
   );
   try {
     await service.initialize();
-    expect(service.snapshot().designProblems).toHaveLength(5);
+    expect(service.snapshot().designProblems.map((problem) => problem.id)).toContain(
+      'design-ticket-reservations',
+    );
     await service.setMode('design');
     await service.startDesign('design-link-aliases');
     const session = service.snapshot().designSessions[0];
