@@ -1,8 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: One outbound-only Linux worker for the Interview Workbench Python judge.
 Parameters:
-  Vpc:
-    Type: AWS::EC2::VPC::Id
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
   PublicSubnets:
     Type: List<AWS::EC2::Subnet::Id>
     Description: Existing subnets with a default IPv4 route to an internet gateway.
@@ -16,58 +16,10 @@ Parameters:
     Type: String
     AllowedPattern: 'https://[a-z0-9]+\.supabase\.co'
 Resources:
-  Cluster:
-    Type: AWS::ECS::Cluster
-    Properties:
-      ClusterName: interview-workbench-judge
-  Logs:
-    Type: AWS::Logs::LogGroup
-    Properties:
-      LogGroupName: /ecs/interview-workbench-judge
-      RetentionInDays: 7
-  WorkerNetwork:
-    Type: AWS::EC2::SecurityGroup
-    Properties:
-      GroupDescription: Outbound HTTPS for the interview judge
-      VpcId: !Ref Vpc
-      SecurityGroupEgress:
-        - IpProtocol: tcp
-          FromPort: 443
-          ToPort: 443
-          CidrIp: 0.0.0.0/0
-  Execution:
-    Type: AWS::IAM::Role
-    Properties:
-      RoleName: InterviewWorkbenchJudgeExecution
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal: {Service: ecs-tasks.amazonaws.com}
-            Action: sts:AssumeRole
-            Condition:
-              StringEquals: {aws:SourceAccount: !Ref 'AWS::AccountId'}
-              ArnLike:
-                aws:SourceArn: !Sub 'arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:*'
-      Policies:
-        - PolicyName: PullJudgeAndLoadConfiguration
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Effect: Allow
-                Action: ecr:GetAuthorizationToken
-                Resource: '*'
-              - Effect: Allow
-                Action: [ecr:BatchCheckLayerAvailability, ecr:GetDownloadUrlForLayer, ecr:BatchGetImage]
-                Resource: !Sub 'arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/interview-workbench-judge'
-              - Effect: Allow
-                Action: secretsmanager:GetSecretValue
-                Resource: !Ref SecretArn
-              - Effect: Allow
-                Action: [logs:CreateLogStream, logs:PutLogEvents]
-                Resource: !GetAtt Logs.Arn
   Task:
     Type: AWS::ECS::TaskDefinition
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
     Properties:
       Family: interview-workbench-judge
       Cpu: '512'
@@ -77,7 +29,7 @@ Resources:
         OperatingSystemFamily: LINUX
         CpuArchitecture: X86_64
       NetworkMode: awsvpc
-      ExecutionRoleArn: !GetAtt Execution.Arn
+      ExecutionRoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/InterviewWorkbenchJudgeExecution'
       ContainerDefinitions:
         - Name: judge
           Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/interview-workbench-judge@${ImageDigest}'
@@ -99,13 +51,13 @@ Resources:
             LogDriver: awslogs
             Options:
               awslogs-region: !Ref 'AWS::Region'
-              awslogs-group: !Ref Logs
+              awslogs-group: /ecs/interview-workbench-judge
               awslogs-stream-prefix: worker
   Service:
     Type: AWS::ECS::Service
     Properties:
       ServiceName: interview-workbench-judge
-      Cluster: !Ref Cluster
+      Cluster: interview-workbench-judge
       LaunchType: FARGATE
       PlatformVersion: LATEST
       DesiredCount: 1
@@ -117,10 +69,8 @@ Resources:
       NetworkConfiguration:
         AwsvpcConfiguration:
           AssignPublicIp: ENABLED
-          SecurityGroups: [!Ref WorkerNetwork]
+          SecurityGroups: [!Ref SecurityGroup]
           Subnets: !Ref PublicSubnets
       TaskDefinition: !Ref Task
 Outputs:
-  Cluster: {Value: !Ref Cluster}
   Service: {Value: !GetAtt Service.Name}
-  ExecutionRole: {Value: !GetAtt Execution.Arn}

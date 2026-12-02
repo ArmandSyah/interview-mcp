@@ -5,7 +5,8 @@
       "Sid": "AuthenticateToPrivateRegistry",
       "Effect": "Allow",
       "Action": "ecr:GetAuthorizationToken",
-      "Resource": "*"
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "REGION"}}
     },
     {
       "Sid": "PublishOnlyJudgeImages",
@@ -20,13 +21,20 @@
       "Sid": "ReadCurrentTaskDefinition",
       "Effect": "Allow",
       "Action": "ecs:DescribeTaskDefinition",
-      "Resource": "*"
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "REGION"}}
     },
     {
       "Sid": "RegisterOnlyJudgeTaskRevisions",
       "Effect": "Allow",
       "Action": "ecs:RegisterTaskDefinition",
-      "Resource": "arn:aws:ecs:REGION:ACCOUNT:task-definition/interview-workbench-judge:*"
+      "Resource": "arn:aws:ecs:REGION:ACCOUNT:task-definition/interview-workbench-judge:*",
+      "Condition": {
+        "NumericEquals": {"ecs:task-cpu": 512, "ecs:task-memory": 1024},
+        "ForAllValues:StringEquals": {"ecs:compute-compatibility": "FARGATE"},
+        "Null": {"ecs:compute-compatibility": "false"},
+        "StringEqualsIfExists": {"ecs:privileged": "false"}
+      }
     },
     {
       "Sid": "ReadJudgeService",
@@ -41,7 +49,8 @@
       "Resource": "arn:aws:ecs:REGION:ACCOUNT:service/interview-workbench-judge/interview-workbench-judge",
       "Condition": {
         "ArnLike": {"ecs:task-definition": "arn:aws:ecs:REGION:ACCOUNT:task-definition/interview-workbench-judge:*"},
-        "BoolIfExists": {"ecs:enable-execute-command": "false"}
+        "StringEqualsIfExists": {"ecs:enable-execute-command": "false"},
+        "ForAllValues:StringEquals": {"ecs:subnet": ["SUBNET_ID"]}
       }
     },
     {
