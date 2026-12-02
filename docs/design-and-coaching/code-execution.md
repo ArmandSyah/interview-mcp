@@ -2,7 +2,7 @@
 
 **Decision.** Let both apps submit an online run through a Supabase Edge Function. Let a disposable sandbox execute the candidate’s program. Store the authoritative result in Postgres. The coach can reference an authorized result after the candidate enables online coaching. A candidate can grade a submission without enabling the coach.
 
-This is a proposed service. The baseline is [PR 87 at 9ec0571](https://github.com/ArmandSyah/interview-mcp/tree/9ec0571b16ccd961607288363e9f27accfc2658d). No hosted executor was deployed or tested for this design.
+The initial implementation runs hosted Python through Supabase and a separate Wasmtime worker. The following design records the alternatives and release criteria. See the [worker installation and verification guide](../../services/code_judge/README.md).
 
 ## What the platform supports
 
