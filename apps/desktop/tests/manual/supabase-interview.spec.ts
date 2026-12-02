@@ -185,6 +185,7 @@ test.describe('Online interviews across devices', () => {
       .locator('.online-event')
       .filter({ has: page.getByText(proposal, { exact: true }) });
     await expect(event.getByText(proposal, { exact: true })).toHaveCount(1);
+    await expect(event.getByRole('heading', { name: 'Coach feedback' })).toBeVisible();
     await expect(event).toContainText(/100 requests per second/i);
 
     await panel.getByRole('button', { name: 'Next stage' }).click();

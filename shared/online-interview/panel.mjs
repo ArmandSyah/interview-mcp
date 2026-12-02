@@ -389,8 +389,9 @@ export function openInterview(account, getContext) {
       row.className = 'online-event';
       row.append(el('strong', [stageNames[e.stage] || e.stage, e.action].filter(Boolean).join(' · ')));
       if (e.state) row.append(el('p', 'Review status: ' + e.state));
-      if (e.feedback?.source === 'model') row.append(el('p', 'Model review'));
       if (e.answer) row.append(el('p', e.answer));
+      if (e.feedback?.observation || e.feedback?.question)
+        row.append(el('h4', e.feedback.source === 'model' ? 'Model review' : 'Coach feedback'));
       // The authored quote is the first 200 characters of the answer already on screen.
       // A separate model review can cite a specific excerpt from an earlier turn.
       if (showModelQuote(e.feedback) && !e.answer?.includes(e.feedback.quote))
