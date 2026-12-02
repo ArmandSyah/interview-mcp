@@ -1,4 +1,4 @@
-import { exactJSONString } from "./runner/exact-json.mjs";
+import { exactJSONString, parseExactJSON } from "./runner/exact-json.mjs";
 import { nextCoachStep } from "../../shared/coaching/harness.ts";
 export { coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
 
@@ -15,5 +15,14 @@ export function coachingStep(problem, language, session) {
     (row.inputText ?? exactJSONString(row.input)) === exactJSONString(problem.cases[i].input) &&
     (row.expectedText ?? exactJSONString(row.expected)) === exactJSONString(problem.cases[i].expected));
   if (!matches) return { kind: "run", reason: "stale" };
-  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, problem.followups[0]);
+  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, problem.followups[0], row => {
+    try {
+      return {
+        expected: problem.cases[row.index].expected,
+        actual: row.actualText === undefined ? row.actual : parseExactJSON(row.actualText),
+      };
+    } catch {
+      return {expected: undefined, actual: undefined};
+    }
+  });
 }

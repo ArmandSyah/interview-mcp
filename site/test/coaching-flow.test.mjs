@@ -71,3 +71,44 @@ test("compare the predicted example on a later run even when another example now
   const different = { ...next, prediction: { ...prediction, caseKey: "replaced example" } };
   assert.equal(decide(different).comparison, undefined);
 });
+
+test("use exact browser result types when choosing where to trace an array", () => {
+  const wide = 9007199254740993n;
+  const p = { id: "wide-array", cases: [{ input: [], expected: [wide, 2] }], followups: [] };
+  const session = {
+    ...draft, run: {...run, questionId: p.id},
+    report: [{input: [], expected: [String(wide), 2], expectedText: "[9007199254740993,2]",
+      actual: [String(wide), 3], actualText: "[9007199254740993,3]", passed: false}],
+  };
+  const decide = () => coachingStep(p, "javascript", session);
+  assert.match(decide().question, /index 1 /);
+  session.report[0].actualText = '["9007199254740993",3]';
+  assert.match(decide().question, /index 0 /, "A string containing digits differs from an exact integer.");
+  session.report[0].actualText = '[9007199254740992,3]';
+  assert.match(decide().question, /index 0 /, "Do not round away a one-unit difference.");
+  session.report[0].actualText = 'invalid';
+  assert.equal(decide().promptId, "intermediate-value");
+  assert.equal(session.report[0].expectedText, "[9007199254740993,2]");
+});
+
+test("preserve an earlier general prediction and choose a specific prompt on a new run", () => {
+  const p = { id: "boolean-case", cases: [{input: [], expected: true}], followups: [] };
+  const session = {
+    ...draft, run: {...run, questionId: p.id},
+    report: [{input: [], expected: true, actual: false, passed: false}],
+    prediction: {runId: run.id, index: 0, promptId: "intermediate-value", text: "The flag is set", answered: true},
+  };
+  const step = coachingStep(p, "javascript", session);
+  assert.equal(step.kind, "review");
+  assert.equal(step.promptId, "intermediate-value");
+  for (const [expected, actual, promptId] of [
+    [true, false, "boolean-condition"], [[], [1], "empty-array"], [[1], [], "empty-array"],
+    [[1,2,3], [1], "array-length"], [6, 5, "one-unit-difference"], [-10, -3, "numeric-result"],
+    [false, 0, "intermediate-value"], [[{a:1}], [{a:2}], "intermediate-value"],
+  ]) {
+    const selected = coachingStep({...p, cases:[{input:[], expected}]}, "javascript", {
+      ...session, run:{...session.run, id:"next"}, report:[{input:[], expected, actual, passed:false}],
+    });
+    assert.equal(selected.promptId, promptId);
+  }
+});

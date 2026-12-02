@@ -36,6 +36,8 @@ An edit creates a new revision, even if the candidate changes the code back. A n
 
 **Try it on desktop.** Run the tests and select **Trace failed case**. In the coach panel, enter a prediction and select **Save prediction**. Edit the draft, then run the tests. The coach compares the case index, input, and expected output before it reports the new result. A changed case starts a new trace. Opening a different attempt shows that attempt’s predictions.
 
+For a wrong boolean result, the coach asks which condition supports the expected answer. For an array, it can identify a length difference or the first unequal entry. For numbers, it distinguishes a one-unit difference from a larger discrepancy. When the result lacks comparable values, it asks which intermediate value to check.
+
 Both clients call the same decision function. The browser checks its public example list. Desktop checks the grader’s report against the saved attempt and tested revision. Both clients keep the latest saved prediction in the attempt. Optional model conversations can use the current coaching step. [Shared decision function](../shared/coaching/harness.ts) · [Browser adapter](../site/practice/coaching-flow.mjs) · [Desktop adapter](../apps/desktop/src/shared/coach.ts)
 
 ## Draw one coaching turn as a DAG
