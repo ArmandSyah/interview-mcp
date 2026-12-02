@@ -12,7 +12,7 @@ The public browser app includes 800 worked examples. On Windows, extract the ZIP
 
 **System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-This revision contains 370 coding questions with 800 worked examples and 136 system design questions. The public site serves the catalog from its deployed revision. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+This revision contains 370 coding questions with 800 worked examples and 136 system design questions. The public site serves the catalog from its deployed revision. Every system design question has a six-step guided interview. You can compare your reasoning with an authored example and test a prediction about the design. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 
@@ -42,6 +42,8 @@ The table describes the browser and the desktop build with offline Python. The L
 | Get a hint | Use the built-in prompts. You can copy a selected excerpt to your own ChatGPT or Claude chat. | Use curated hints, an installed Ollama model, or your Claude API account. |
 
 Passing a browser example confirms the result for that input. A desktop submission uses the question’s graded cases. See the [browser guide](docs/browser-practice.md), [desktop guide](apps/desktop/README.md), and [sandbox requirements](apps/desktop/README.md#enable-code-execution).
+
+The [guided interview and online coaching plan](docs/design-and-coaching/README.md) covers both apps, Supabase, and the proposed hosted code judge.
 
 See [what runs Interview Workbench](docs/runtime-stack.md) for the public site, desktop app, optional cloud services, and coaching experiments.
 
