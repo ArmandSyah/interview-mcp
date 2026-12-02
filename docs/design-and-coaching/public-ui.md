@@ -1,10 +1,10 @@
 # UI review for the public website and desktop
 
-Use Tailwind Forms for shared native controls. Use Material UI for the next group of React controls in desktop settings. The website uses plain HTML and JavaScript. Desktop already includes React for its editor and whiteboard. The first shared control now ships as CSS that both apps load locally. [Website build](../../site/build-practice.mjs) · [Desktop dependencies](../../apps/desktop/package.json)
+Use Tailwind Forms for shared native controls. The existing React desktop can also use Material UI for future complex controls. The website uses plain HTML and JavaScript. Desktop already includes React for its editor and whiteboard. The shared checkbox now ships as CSS that both apps load locally. [Website build](../../site/build-practice.mjs) · [Desktop dependencies](../../apps/desktop/package.json)
 
 ## The first control
 
-The design studio applied text-field width and height to a checkbox. The visible check moved into the middle of the row. Two more implementations styled the same choice in online interviews and desktop settings. The copy-to-chat option and the online interview options now use the official Tailwind Forms style for a native checkbox. The plugin runs during the website build. Both clients use its generated stylesheet. [Source](../../site/src/choice.css) · [Tailwind Forms](https://github.com/tailwindlabs/tailwindcss-forms)
+The design studio applied text-field width and height to a checkbox. The visible check moved into the middle of the row. Two more implementations styled the same choice in online interviews and desktop settings. The copy-to-chat option, online consent, desktop settings, and desktop test filters now use the official Tailwind Forms checkbox. The plugin runs during the website build. Both clients use its generated stylesheet. [Source](../../site/src/choice.css) · [Tailwind Forms](https://github.com/tailwindlabs/tailwindcss-forms)
 
 ![The checkbox sits directly beside Include my design notes in the system design studio.](../media/provider-consent.png)
 
@@ -12,13 +12,19 @@ The check mark and the area a person can click serve different purposes. With a 
 
 The 48-pixel height is our choice for this form. Google uses a similar distinction between the visible control and a larger touch target on Android. Android measures that guidance in density-independent pixels. The web accessibility criterion generally specifies 24 by 24 CSS pixels and permits defined exceptions. [Google touch targets](https://developer.android.com/guide/topics/ui/accessibility/views/apps-views) · [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 
+## Desktop settings and test results
+
+The desktop renderer uses the same checkbox for four local options. Three appear in **Workbench settings**. They remove a saved Claude key, remove a saved interview server key, or enable automatic sandbox startup. **Failed cases only** filters a mixed test result. The renderer uses the Tailwind `text-sm` size for these labels. Desktop loads appearance settings and theme colors at startup, including when the candidate opens settings first. The same Electron renderer ships on Windows, Linux, Apple silicon, and Intel Mac. [Settings](../../apps/desktop/src/renderer/Settings.tsx) · [Test results](../../apps/desktop/src/renderer/App.tsx) · [Desktop workflow](../../.github/workflows/desktop.yml)
+
+![The Claude settings show a compact checkbox beside the option to remove a saved key.](../media/desktop-settings-choice.png)
+
 ## What the libraries add
 
 | Measured build | Minified bytes | Gzip bytes | What the browser receives |
 | --- | ---: | ---: | --- |
 | Material UI checkbox on a plain page | 310,128 | 100,724 | React, React DOM, Emotion, Checkbox, and FormControlLabel |
 | Same checkbox with React imports excluded | 116,753 | 40,947 | Component code and styling. This estimates a desktop build that already includes React. |
-| Shared Tailwind checkbox in this change | 4,116 | 1,713 | CSS for this control, theme values, high-contrast support, and the MIT license |
+| Shared Tailwind checkbox in this change | 4,369 | 1,804 | CSS for this control, theme values, high-contrast support, and the MIT license |
 
 The Material UI prototype used version 9.6.0, React 19.2.0, direct component imports, and esbuild production minification. It mounted one checkbox on demand. Chromium tested viewports of 320, 390, and 1,280 pixels. With the original page selectors, the Material label inherited a grid and centered the icon. Excluding component labels from those selectors restored the expected arrangement. The Material control then measured 42 pixels high with a 24-pixel icon box. These numbers describe the prototype in our styles. [Material UI checkboxes](https://mui.com/material-ui/react-checkbox/) · [Direct imports](https://mui.com/material-ui/guides/minimizing-bundle-size/)
 
@@ -26,7 +32,7 @@ Tailwind Forms supplies the native input style. Tailwind spacing utilities suppl
 
 ## Next changes, in order
 
-1. **Migrate a complete settings section.** Use Material UI FormControlLabel, Checkbox, and TextField together in the React desktop settings dialog. Keep the input names and saved values. Verify keyboard order, focus, and a restart with an existing settings file. Measure the actual desktop bundle before extending this change. [Settings dialog](../../apps/desktop/src/renderer/Settings.tsx) · [Material UI installation](https://mui.com/material-ui/getting-started/installation/)
+1. **Compare future settings controls.** Evaluate Material UI TextField and Select for provider settings. Compare the whole form against the shared Tailwind checkbox already in use. Keep the input names and saved values. Verify keyboard order, focus, and a restart with an existing settings file. Measure the actual desktop bundle before extending this change. [Settings dialog](../../apps/desktop/src/renderer/Settings.tsx) · [Material UI installation](https://mui.com/material-ui/getting-started/installation/)
 2. **Use consistent typography.** Both apps already package Roboto locally. Use the Material body and label variants for form text. Use its spacing scale for related fields and sections. Run the same view with each existing color theme and with larger text. Keep the editor font and size under the candidate’s control. [Appearance styles](../../site/public/appearance.css) · [Material typography](https://mui.com/material-ui/customization/typography/) · [Material spacing](https://mui.com/material-ui/customization/spacing/)
 3. **Test complete candidate tasks before expanding the component set.** Start with finding a question, writing an answer, sharing it, and resuming it. Also check sign-in failure, retry, and cancellation. On each task, inspect wrapping, visible focus, theme contrast, and action labels. This follows Airbnb’s practice of organizing reusable components around the product’s actual screens. [Airbnb Design](https://medium.com/airbnb-design/building-a-visual-language-behind-the-scenes-of-our-airbnb-design-system-224748775e4e)
 

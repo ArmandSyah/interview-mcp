@@ -1,6 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import '../../../../site/public/appearance.css';
-import '../../../../site/public/appearance.js';
 
 export function subscribeAppearance(update: () => void) {
   window.addEventListener('workbench-appearance', update);

@@ -174,7 +174,7 @@ export function SettingsDialog({
                       onChange={(event) => field('apiKey', event.target.value)}
                     />
                   </label>
-                  <label className="checkbox">
+                  <label className="iw-choice">
                     <input
                       type="checkbox"
                       checked={values.clearApiKey ?? false}
@@ -275,7 +275,7 @@ export function SettingsDialog({
                       onChange={(event) => field('mcpKey', event.target.value)}
                     />
                   </label>
-                  <label className="checkbox">
+                  <label className="iw-choice">
                     <input
                       type="checkbox"
                       checked={values.clearMcpKey ?? false}
@@ -322,7 +322,7 @@ export function SettingsDialog({
                 }}
               />
               {(settings.managedSandbox || values.managedSandbox) && (
-                <label className="checkbox">
+                <label className="iw-choice">
                   <input
                     type="checkbox"
                     checked={values.managedSandbox}

@@ -1009,18 +1009,6 @@ svg {
   gap: 5px;
   align-items: center;
 }
-.case-filter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  color: #bec7d4;
-  font-size: 12px;
-  cursor: pointer;
-}
-.case-filter input {
-  accent-color: var(--accent);
-}
 .completed-badge {
   color: var(--positive);
   border: 1px solid var(--outline);
@@ -1516,7 +1504,7 @@ svg {
   color: var(--heading);
   padding: 0 0 16px;
 }
-.settings-modal label {
+.settings-modal label:where(:not(.iw-choice)) {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -1524,7 +1512,7 @@ svg {
   font-size: 13px;
   margin-bottom: 14px;
 }
-.settings-modal input,
+.settings-modal input:where(:not([type='checkbox'])),
 .settings-modal select {
   padding: 10px 11px;
   font-size: 12px;
@@ -1549,16 +1537,6 @@ svg {
   padding: 10px;
   border-radius: 4px;
   color: var(--caution);
-}
-.settings-modal label.checkbox {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--text);
-}
-.settings-modal .checkbox input {
-  width: auto;
 }
 .settings-modal footer {
   display: flex;

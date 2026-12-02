@@ -1457,7 +1457,7 @@ function TestResults({
             </button>
           )}
         {mixed && (
-          <label className="case-filter">
+          <label className="iw-choice">
             <input
               type="checkbox"
               checked={onlyFailed}
