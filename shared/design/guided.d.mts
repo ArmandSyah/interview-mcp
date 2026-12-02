@@ -19,3 +19,4 @@ export interface GuidedStage {
   prediction?: {statement: string; expected: boolean; explanation: string};
 }
 export function guidedStages(question: GuidedQuestion): GuidedStage[];
+export function designRequirementFeedback(question: GuidedQuestion, answer: string): {observation: string; question: string} | null;

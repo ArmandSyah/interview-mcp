@@ -99,6 +99,15 @@ The desktop recordings use a temporary workspace. The coding demo uses a scripte
 
 From `apps/desktop`, run `npm run build` and then `npm run demo -- --force` to replace these recordings. The recorder requires Node.js 24 and FFmpeg.
 
+For an unattended Linux capture, install Xvfb, xauth, Openbox and `setsid`. Give the wrapper the recorder executable and its arguments. To record the installed catalog, run this from `apps/desktop`.
+
+```sh
+INTERVIEW_DESKTOP_EXECUTABLE='/opt/Interview Workbench/interview-workbench' \
+  npm run record:linux -- node scripts/capture-catalog.mjs
+```
+
+The wrapper creates a private X display. On cancellation, it signals the recorder and waits for it to close before the display shuts down. The regular demo commands use your current display.
+
 ## Watch a desktop test
 
 Set `INTERVIEW_DESKTOP_OBSERVE=1` to show the pointer and pause between Playwright actions.

@@ -11,6 +11,12 @@ ordered transcript in private Postgres tables. Read an interview with
 version. A different owner receives 404. Deletion removes the interview and its events. A
 short-lived receipt prevents a delayed request from recreating deleted work.
 
+The design coach compares each new answer with the requirements in that session's question revision.
+When comparable values differ, it shows the requirement and asks about the proposed value. It also
+asks about features the candidate explicitly adds or leaves out of scope. Other answers receive the
+usual stage follow-up. Guided interviews show feedback immediately. Mock interviews show it in the
+finish summary. Earlier answers and feedback keep their original text.
+
 ## Model reviews
 
 Set `OPENAI_API_KEY` and `COACH_MODEL` for the existing Responses integration. To select a private
@@ -19,8 +25,9 @@ or a loopback HTTP address for a local installation. These are private operator 
 candidate must enable sharing with the model and explicitly request a review. Active coaching
 entitlement and daily quota apply to the request. Set `COACH_DAILY_USER_CAP` and
 `COACH_DAILY_GLOBAL_CAP` to control the allowance. The provider receives the submitted answer,
-selected diagram labels, question criterion and a previous shared decision. Source code and
-unrelated interview events stay outside the request.
+selected diagram labels, the stage criterion, and a previous shared decision. For system design, it
+also receives the pinned question, requirements, and constraints. Source code and unrelated
+interview events stay outside the request.
 
 The worker returns one observation and one question. The service checks its quotation against the
 submitted answer. If the provider fails, times out, or supplies unsupported evidence, the worker

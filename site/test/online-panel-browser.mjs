@@ -43,7 +43,10 @@ try {
     let user = "alice",
       onChange,
       languages = ["python"];
-    const events = [{ seq: 1, stage: "intake", action: "start" }];
+    const events = [{
+      seq: 1, stage: "transfer", action: "answer", answer: "An earlier saved answer",
+      feedback: {source: "authored", quote: "An earlier saved answer", observation: "A distinct observation", question: "Which case would you test?"},
+    }];
     const snapshot = {
       sessionId: "first",
       questionId: context.questionId,
@@ -188,6 +191,9 @@ try {
   await page.getByLabel("Run mode").selectOption("submit");
   await page.evaluate(() => window.finishRestore());
   await resume;
+  assert.equal(await page.getByText("An earlier saved answer", {exact:true}).count(), 1);
+  await page.getByText("A distinct observation", {exact:true}).waitFor();
+  await page.getByText("Which case would you test?", {exact:true}).waitFor();
   assert.equal(await page.getByLabel("Run mode").inputValue(), "submit");
   await page.getByText(/This result is for an earlier draft/).waitFor();
   await page.getByText(/Input \[1\].*Expected 7.*Returned 3/).waitFor();
@@ -239,10 +245,145 @@ try {
   assert.deepEqual(await page.evaluate(() => window.registration), [["candidate@example.invalid", 18]]);
   assert.equal(await page.getByLabel("Password").inputValue(), "");
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
+  await click("Close");
+  await verifyDesignQuestions(page, click);
   assert.deepEqual(errors, []);
   console.log(
-    "Shared online interview controls passed standalone grading, capabilities, conflicting edits, and account changes.",
+    "Shared online interview controls passed standalone grading, capabilities, conflicting edits, account changes, and design question visibility.",
   );
 } finally {
   await browser.close();
+}
+
+async function verifyDesignQuestions(page, click) {
+  const designCatalog = JSON.parse(
+    await readFile(new URL("../practice/design/briefs.json", import.meta.url), "utf8"),
+  );
+  const designCases = process.argv.includes("--all-design-questions")
+    ? designCatalog
+    : designCatalog.filter((question) => question.id === "design-request-admission");
+  assert.ok(designCases.length, "Expected a saved design question from the published catalog");
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 390, height: 700 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const designQuestion of designCases) {
+      await page.evaluate(async (question) => {
+        const { openInterview } = await import("./panel.mjs");
+        const snapshot = {
+          kind: "design",
+          status: "active",
+          sessionId: "design-session",
+          questionId: question.id,
+          title: question.title,
+          stage: "scope",
+          prompt: question.brief_md.split("\n\n")[0],
+          revision: 1,
+          consent: { storage: true, model: false },
+          events: Array.from({ length: 12 }, (_, i) => ({
+            seq: i + 1,
+            action: "answer",
+            stage: "scope",
+            answer: question.requirements[0],
+            feedback: { question: question.rubric[0].prompt },
+          })),
+        };
+        openInterview(
+          {
+            identity: async () => "candidate",
+            request: async (_endpoint, _owner, { action }) => {
+              if (action === "list") return { sessions: [snapshot] };
+              if (action === "read") return structuredClone(snapshot);
+              if (action === "continue") {
+                snapshot.stage = "data";
+                snapshot.revision++;
+                snapshot.prompt =
+                  question.requirements[0] +
+                  "\n\n" +
+                  question.rubric.find((row) => row.key === "data").prompt;
+                return structuredClone(snapshot);
+              }
+              if (action === "hint") {
+                snapshot.events.push({
+                  action: "hint",
+                  stage: snapshot.stage,
+                  feedback: { question: "Which counter has the current value?" },
+                });
+                return structuredClone(snapshot);
+              }
+              if (action === "finish") {
+                snapshot.status = "finished";
+                return structuredClone(snapshot);
+              }
+              throw Error("Unexpected design action " + action);
+            },
+          },
+          () => ({ kind: "design", questionId: question.id, title: question.title }),
+        );
+      }, designQuestion);
+      await click("Resume " + designQuestion.id);
+      const next = page.getByRole("button", { name: "Next stage", exact: true });
+      await next.waitFor();
+      const oldPrompt = page.getByText(designQuestion.brief_md.split("\n\n")[0], { exact: true });
+      assert.ok(
+        await oldPrompt.evaluate((node) => document.activeElement === node),
+        "Resume did not focus the active question",
+      );
+      await page.locator(".online-event").last().scrollIntoViewIfNeeded();
+      // Return only far enough to reach the stage navigation, as after reading feedback.
+      await next.evaluate((button) => {
+        const dialog = button.closest("dialog");
+        dialog.scrollTop +=
+          button.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 10;
+      });
+      assert.ok(
+        await oldPrompt.evaluate(
+          (node) =>
+            node.getBoundingClientRect().bottom <
+            node.closest("dialog").getBoundingClientRect().top,
+        ),
+      );
+      await next.press("Enter");
+      const prompt = page.getByText(
+        designQuestion.requirements[0] +
+          " " +
+          designQuestion.rubric.find((row) => row.key === "data").prompt,
+        { exact: true },
+      );
+      await prompt.waitFor();
+      const visible = await prompt.evaluate((node) => {
+        const question = node.getBoundingClientRect(),
+          dialog = node.closest("dialog").getBoundingClientRect();
+        return {
+          top: question.top,
+          bottom: question.bottom,
+          dialogTop: dialog.top,
+          dialogBottom: dialog.bottom,
+          focused: document.activeElement === node,
+        };
+      });
+      assert.ok(
+        visible.top >= visible.dialogTop && visible.bottom <= visible.dialogBottom,
+        `${designQuestion.id} at ${viewport.width}px: data question outside the dialog: ${JSON.stringify(visible)}`,
+      );
+      assert.ok(
+        visible.focused,
+        `${designQuestion.id} at ${viewport.width}px: data question did not receive keyboard focus`,
+      );
+      await click("Ask for a hint");
+      await page.getByText("Which counter has the current value?", { exact: true }).waitFor();
+      assert.equal(
+        await prompt.evaluate((node) => document.activeElement === node),
+        false,
+        "Same-stage feedback moved focus to the question",
+      );
+      await click("Finish interview");
+      await click("All interviews");
+      await click("Resume " + designQuestion.id);
+      await page.getByText("Data · finished · Revision 2", { exact: true }).waitFor();
+      assert.equal(await page.getByLabel("Your answer").count(), 0);
+      await click("Close");
+    }
+  }
 }

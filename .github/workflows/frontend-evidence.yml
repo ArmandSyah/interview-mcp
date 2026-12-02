@@ -55,7 +55,7 @@ jobs:
         run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
       - name: Install Linux window dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb xauth openbox fonts-dejavu-core
       - name: Install the recording encoder
         working-directory: .
         shell: bash
@@ -72,7 +72,7 @@ jobs:
       - run: npm run build
       - name: Record Linux walkthroughs
         if: runner.os == 'Linux'
-        run: xvfb-run -a -s '-screen 0 1600x1000x24' npm run test:evidence
+        run: npm run record:linux -- node_modules/.bin/playwright test --config playwright.evidence.config.ts
       - name: Record native walkthroughs
         if: runner.os != 'Linux'
         run: npm run test:evidence

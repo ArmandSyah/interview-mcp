@@ -1,5 +1,5 @@
 import { mountProviderChat } from "../provider-chat.mjs";
-import { guidedStages } from "../../../shared/design/guided.mjs";
+import { designRequirementFeedback, guidedStages } from "../../../shared/design/guided.mjs";
 const main = document.querySelector("#main");
 const notice = document.querySelector("#notice");
 const esc = (value) =>
@@ -390,10 +390,11 @@ function reviewed(stage, index) {
 function guideFeedback(stage, index) {
   const check = guideState().checks[stage.key];
   if (check && check.revision !== brief.revision) return '<p class="meta">The question changed. Review your saved answer against this version.</p>';
+  const feedback = check && reviewed(stage, index) ? designRequirementFeedback(brief, check.answer) : null;
   return !check ? "" : reviewed(stage, index)
     ? `<section class="guide-feedback" aria-labelledby="feedback-title">
          <h3 id="feedback-title" tabindex="-1">Self-check</h3>
-         <p>${esc(stage.check)}</p><p>${esc(stage.reference)}</p>
+         <p>${esc(feedback?.observation ?? stage.check)}</p><p>${esc(feedback?.question ?? stage.reference)}</p>
          <button class="linkbtn" id="revise-answer">Revise answer</button>
        </section>`
     : '<p class="meta">Your answer changed. Check this version when you are ready.</p>';

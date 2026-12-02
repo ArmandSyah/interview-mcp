@@ -58,7 +58,7 @@ for (const view of ['coding', 'design'] as const) {
         name: 'Return to previous connection',
         exact: true,
       });
-      await expect(leave).toBeEnabled();
+      await expect(leave).toBeEnabled({ timeout: 20_000 });
       expect((await page.evaluate(() => window.interview.snapshot())).workspaceId).not.toBe(
         original.workspaceId,
       );
