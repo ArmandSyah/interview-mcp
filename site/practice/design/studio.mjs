@@ -1,4 +1,5 @@
 import { mountProviderChat } from "../provider-chat.mjs";
+import { guidedStages } from "../../../shared/design/guided.mjs";
 const main = document.querySelector("#main");
 const notice = document.querySelector("#notice");
 const esc = (value) =>
@@ -320,12 +321,12 @@ function saved() {
     '<details><summary>Start again</summary><p class="meta">Restart with an empty draft. Your current work stays available as a checkpoint.</p><button id="restart" class="btn">Restart question</button></details>'
   );
 }
-function workspace() {
+function freeformWorkspace() {
   const p = brief;
   return (
     '<section class="practice"><p class="trail"><a href="#library">System design questions</a> / ' +
     esc(p.title) +
-    '</p><div class="split"><article class="panel brief"><span class="time">' +
+    '</p><button class="btn guide-switch" id="guided-view">Guided interview</button><div class="split"><article class="panel brief"><span class="time">' +
     esc(p.difficulty) +
     " · " +
     p.time_budget_minutes +
@@ -371,17 +372,109 @@ function workspace() {
     "</section></div></div></section>"
   );
 }
+const stageNotes = ["requirements", "data", "api", "request_path", "capacity", "tradeoffs"];
+function guideState() {
+  return draft.guide ??= { index: 0, checks: {} };
+}
+function guideAnswer(index) {
+  return draft.notes[stageNotes[index]] ?? "";
+}
+function graphRevision() {
+  return JSON.stringify([draft.nodes, draft.edges]);
+}
+function reviewed(stage, index) {
+  const check = guideState().checks[stage.key];
+  return !!check && check.answer === guideAnswer(index) &&
+    (index !== 3 || check.graph === graphRevision());
+}
+function guideFeedback(stage, index) {
+  const check = guideState().checks[stage.key];
+  return !check ? "" : reviewed(stage, index)
+    ? `<section class="guide-feedback" aria-labelledby="feedback-title">
+         <h3 id="feedback-title" tabindex="-1">Self-check</h3>
+         <p>${esc(stage.check)}</p><p>${esc(stage.reference)}</p>
+         <button class="linkbtn" id="revise-answer">Revise answer</button>
+       </section>`
+    : '<p class="meta">Your answer changed. Check this version when you are ready.</p>';
+}
+
+function syncGuideFeedback() {
+  if (!document.getElementById("stage-feedback")) return;
+  const index = guideState().index;
+  const stage = guidedStages(brief)[index];
+  const feedback = guideFeedback(stage, index);
+  const panel = document.getElementById("stage-feedback");
+  if (panel.innerHTML !== feedback) panel.innerHTML = feedback;
+  const outline = main.querySelector('[aria-current="step"]');
+  const current = reviewed(stage, index);
+  const badge = outline.querySelector("small");
+  if (current && !badge) outline.insertAdjacentHTML("beforeend", " <small>Checked</small>");
+  if (!current) badge?.remove();
+}
+function renderGuide() {
+  const stages = guidedStages(brief);
+  const state = guideState();
+  const index = state.index;
+  const stage = stages[index];
+  const complete = !!state.finished;
+  const previous = index > 0 ? `<button class="btn" data-step="${index - 1}">Previous</button>` : "";
+  const next = index < stages.length - 1
+    ? `<button class="btn" data-step="${index + 1}">Next step</button>`
+    : '<button class="btn" id="finish-guide">Finish interview</button>';
+  const recap = `<section class="panel guide-card"><h2 id="stage-title" tabindex="-1">Interview summary</h2>
+    <ul class="guide-recap">${stages.map((step, i) =>
+      `<li><button class="linkbtn" data-step="${i}">${esc(step.title)}</button><p>${esc(guideAnswer(i) || (i === 3 && draft.nodes.length ? "Diagram saved" : "No written answer"))}</p></li>`).join("")}</ul>
+    ${index === 5 && brief.worked_design?.length && (draft.nodes.length || Object.values(draft.notes).some(note => note.trim())) ? '<details><summary>Worked design</summary>' + brief.worked_design.map(p => '<p>' + esc(p) + '</p>').join('') + '</details>' : ''}
+    </section>`;
+  const question = `<section class="panel guide-card">
+    <p class="meta">Step ${index + 1} of ${stages.length}</p>
+    <h2 id="stage-title" tabindex="-1">${esc(stage.title)}</h2>
+    <p class="guide-prompt" id="stage-prompt">${esc(stage.prompt)}</p>
+    ${stage.context && stage.context !== brief.brief_md.split(/\n\s*\n/)[0] ? `<p class="guide-context">${esc(stage.context)}</p>` : ""}
+    ${index === 4 ? `<div class="guide-followups">${brief.scenarios.map((scenario, i) => `<details><summary>Follow-up ${i + 1}</summary><p>${esc(scenario)}</p></details>`).join("")}</div>` : ""}
+    ${index === 4 && draft.notes.failure_modes ? `<details><summary>Saved failure notes</summary><p>${esc(draft.notes.failure_modes)}</p></details>` : ""}
+    ${index === 3 ? `<section id="architecture">${architecture()}</section>` : ""}
+    <form id="guide-check" class="guide-answer">
+      <label for="stage-answer">Your answer</label>
+      <textarea id="stage-answer" aria-describedby="stage-prompt" data-note="${stageNotes[index]}" rows="5">${esc(guideAnswer(index))}</textarea>
+      <div class="guide-controls"><button class="btn primary" type="submit">Check answer</button>
+        <span class="meta" id="storage-note">${storageFailed ? "Draft held in this tab" : "Saved in this browser"}</span></div>
+    </form>
+    <div id="stage-feedback">${guideFeedback(stage, index)}</div>
+    <div class="guide-page">${previous}${next}</div>
+  </section>`;
+  const paragraphs = brief.brief_md.split(/\n\s*\n/);
+  return `<section class="practice guide">
+    <p class="trail"><a href="#library">System design questions</a> / ${esc(brief.title)}</p>
+    <header class="guide-header"><div><span class="time">${esc(brief.difficulty)} · ${brief.time_budget_minutes} minutes</span>
+    <h1>${esc(brief.title)}</h1></div><button id="freeform-view" class="btn">Open studio</button></header>
+    <div class="guide-layout"><aside class="panel guide-outline"><nav aria-label="Interview steps">
+    ${stages.map((step, i) => `<button data-step="${i}" ${i === index && !complete ? 'aria-current="step"' : ''}><span>${i + 1}.</span> ${esc(step.title)}${reviewed(step, i) ? ' <small>Checked</small>' : ''}</button>`).join("")}
+    </nav></aside><div class="studio">
+    <section class="panel guide-situation"><p>${esc(paragraphs[0])}</p><details><summary>Question details</summary>
+    ${paragraphs.slice(1).map(p => `<p>${esc(p)}</p>`).join("")}
+    <h3>Requirements</h3>${list(brief.requirements)}<h3>Constraints</h3>${list(brief.constraints)}</details></section>
+    ${complete ? recap : question}
+    <div id="provider-chat"></div></div></div></section>`;
+}
+function drawWorkspace(focus) {
+  main.innerHTML = draft.workspace === "studio" ? freeformWorkspace() : renderGuide();
+  mountProviderChat(document.querySelector("#provider-chat"), () => ({
+    title: brief.title, description: brief.brief_md, draftLabel: "Design notes",
+    draftToggle: "Include my design notes",
+    draft: [...brief.rubric, {key: "request_path", title: "Request path"}]
+      .filter(r => draft.notes[r.key]).map(r => r.title + ": " + draft.notes[r.key]).join("\n"),
+  }));
+  if (focus) document.querySelector(focus)?.focus();
+}
 function route() {
   brief = briefs.find((p) => p.id === location.hash.slice(1));
   if (brief) {
     draft = structuredClone(records.get(keyPrefix + brief.id) || fresh());
+    drawWorkspace();
+  } else {
+    main.innerHTML = library();
   }
-  main.innerHTML = brief ? workspace() : library();
-  if (brief) mountProviderChat(document.querySelector("#provider-chat"), () => ({
-    title: brief.title, description: brief.brief_md, draftLabel: "Design notes",
-    draftToggle: "Include my design notes",
-    draft: brief.rubric.filter(r => draft.notes[r.key]).map(r => r.title + ": " + draft.notes[r.key]).join("\n"),
-  }));
   document.title = (brief?.title || "System design") + " · Interview Workbench";
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -396,16 +489,34 @@ main.addEventListener("input", (event) => {
   if (event.target.dataset.note) {
     draft.notes[event.target.dataset.note] = event.target.value;
     save();
+    if (event.target.id === "stage-answer") {
+      syncGuideFeedback();
+    }
   }
 });
 function refresh(id, html, focus) {
   document.getElementById(id).innerHTML = html;
+  if (id === "architecture") syncGuideFeedback();
   document.querySelector(focus)?.focus({ preventScroll: true });
 }
 main.addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.target,
     data = new FormData(form);
+  if (form.id === "guide-check") {
+    const state = guideState();
+    const stage = guidedStages(brief)[state.index];
+    const answer = guideAnswer(state.index);
+    if (!answer.trim() && !(state.index === 3 && draft.nodes.length)) {
+      announce(state.index === 3 ? "Write an answer or add a component first." : "Write an answer before checking it.");
+      document.querySelector("#stage-answer").focus();
+      return;
+    }
+    state.checks[stage.key] = { answer, graph: state.index === 3 ? graphRevision() : null };
+    save();
+    drawWorkspace("#feedback-title");
+    return;
+  }
   if (form.id === "component") {
     const name = data.get("name").trim();
     if (!name) {
@@ -455,6 +566,31 @@ main.addEventListener("submit", (event) => {
 main.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.id === "freeform-view" || button.id === "guided-view") {
+    draft.workspace = button.id === "freeform-view" ? "studio" : "guided";
+    save();
+    drawWorkspace(draft.workspace === "studio" ? "#guided-view" : "#stage-title");
+    return;
+  }
+  if (button.hasAttribute("data-step")) {
+    const state = guideState();
+    state.index = Number(button.dataset.step);
+    state.finished = false;
+    save();
+    drawWorkspace("#stage-title");
+    return;
+  }
+  if (button.id === "finish-guide") {
+    guideState().finished = true;
+    checkpoint("Interview summary");
+    save();
+    drawWorkspace("#stage-title");
+    return;
+  }
+  if (button.id === "revise-answer") {
+    document.querySelector("#stage-answer").focus();
+    return;
+  }
   const { editNode, removeNode, removeEdge, open } = button.dataset;
   if (editNode) {
     const node = draft.nodes.find((n) => n.id === editNode);
@@ -510,9 +646,9 @@ main.addEventListener("click", (event) => {
     const snapshot = open ? history().find((s) => s.id === open) : null;
     preserveCurrent(open ? "Before opening a checkpoint" : "Before restart");
     draft = snapshot ? structuredClone(snapshot.draft) : fresh();
+    draft.workspace = "studio";
     save();
-    main.innerHTML = workspace();
-    document.querySelector("#component input").focus();
+    drawWorkspace("#component input");
     announce(
       snapshot ? "Checkpoint opened as a new draft." : "Started a new draft.",
     );

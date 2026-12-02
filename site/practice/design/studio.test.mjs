@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const sourceRoot = resolve(root, "../..");
 const mime = {
   ".html": "text/html",
   ".css": "text/css",
@@ -15,8 +16,8 @@ const mime = {
 const server = createServer(async (req, res) => {
   let pathname = new URL(req.url, "http://localhost").pathname;
   if (pathname.endsWith("/")) pathname += "index.html";
-  const file = resolve(root, "." + pathname);
-  if (!file.startsWith(resolve(root) + sep)) {
+  const file = resolve(sourceRoot, "." + pathname);
+  if (!file.startsWith(sourceRoot + sep)) {
     res.writeHead(403).end();
     return;
   }
@@ -43,7 +44,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(
     process.env.DESIGN_STUDIO_URL ||
-      "http://127.0.0.1:" + server.address().port + "/design/",
+      "http://127.0.0.1:" + server.address().port + "/site/practice/design/",
   );
   await page.getByRole("heading", { name: "System design studio" }).waitFor();
   const catalog = page.locator(".brief-card");
@@ -52,6 +53,33 @@ try {
   await catalog.first().focus();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "Design a URL Shortener" }).waitFor();
+  const answer = page.getByRole("textbox", { name: "Your answer" });
+  const step = page.getByRole("heading", { name: "Scope", exact: true });
+  await step.waitFor();
+  assert.equal(await page.locator("#component").count(), 0);
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByText("Write an answer before checking it.").waitFor();
+  await answer.fill("The publisher can disable a link after the poster goes to print.");
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await page.getByRole("heading", { name: "Self-check" }).waitFor();
+  if (process.env.GUIDED_SCREENSHOT) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({path:process.env.GUIDED_SCREENSHOT, fullPage:true});
+  }
+  await page.getByRole("button", { name: "Revise answer" }).click();
+  assert.equal(await answer.evaluate(el => el === document.activeElement), true);
+  await answer.fill("The publisher owns the link and may disable it.");
+  await page.getByText("Your answer changed. Check this version when you are ready.").waitFor();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.reload();
+  await page.getByRole("heading", { name: "Data", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  assert.equal(await answer.inputValue(), "The publisher owns the link and may disable it.");
+  await page.setViewportSize({width:390, height:844});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.setViewportSize({width:1280, height:840});
+  await page.getByRole("button", { name: "Open studio", exact: true }).click();
+  assert.equal(await page.getByLabel("Requirements notes").inputValue(), "The publisher owns the link and may disable it.");
   const name = page.getByLabel("Component name");
   for (const label of ["Gateway", "Store"]) {
     await name.fill(label);
@@ -113,9 +141,11 @@ try {
   assert.match(await card.innerText(), /Resume design/);
   await page.getByRole("link", { name: /Design a Chronological Feed/ }).click();
   await page.getByRole("heading", { name: "Design a Chronological Feed" }).waitFor();
+  await page.getByRole("button", { name: "Open studio" }).click();
   assert.equal(await notes.inputValue(), "");
   await page.getByRole("link", { name: "System design questions" }).click();
   await page.getByRole("link", { name: /Design a Ticket Reservation Service/ }).click();
+  await page.getByRole("button", { name: "Open studio" }).click();
   assert.equal(await page.getByText("Worked design", { exact: true }).count(), 0);
   await page.getByText("Follow-up 1", {exact:true}).click();
   await page.getByText("Follow-up 2", {exact:true}).click();
@@ -127,9 +157,35 @@ try {
   await page.getByText(/Keep one row per event and seat/).waitFor();
   await page.reload();
   await page.getByText("Worked design", { exact: true }).waitFor();
+  await page.evaluate(() => {
+    localStorage.setItem("iw.design.v1.design-object-vault", JSON.stringify({
+      nodes: [{id:"old-storage", name:"Archive store", kind:"Database"}], edges: [],
+      notes: {requirements:"A reader can fetch the completed object.", failure_modes:"A partial upload expires."},
+      hints: 2,
+    }));
+    location.hash = "design-object-vault";
+  });
+  await page.reload();
+  await page.getByRole("heading", {name:"Scope", exact:true}).waitFor();
+  assert.equal(await answer.inputValue(), "A reader can fetch the completed object.");
+  await page.getByRole("button", {name:/4\. Request path/}).click();
+  await page.getByRole("img", {name:"1 component and 0 connections"}).waitFor();
+  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.getByRole("heading", {name:"Self-check"}).waitFor();
+  await page.getByLabel("Component name").fill("Reader");
+  await page.getByRole("button", {name:"Add component"}).click();
+  await page.getByText("Your answer changed. Check this version when you are ready.").waitFor();
+  await page.getByRole("button", {name:/5\. Capacity and failures/}).click();
+  await page.getByText("Saved failure notes", {exact:true}).click();
+  await page.getByText("A partial upload expires.", {exact:true}).waitFor();
+  await page.getByRole("button", {name:/6\. Review/}).click();
+  await page.getByRole("button", {name:"Finish interview"}).click();
+  await page.reload();
+  await page.getByRole("heading", {name:"Interview summary"}).waitFor();
+  assert.equal(await page.locator(".guide-recap li").count(),6);
   assert.deepEqual(errors, []);
   console.log(
-    "Public system design catalog, staged follow-ups, worked designs, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
+    "Guided stages, local self-check, resumed answers, legacy drafts, stale diagram checks, mobile, and the public design catalog, staged follow-ups, worked designs, keyboard entry, graph editing, notes, prompts, snapshots, restart, persistence, and mobile layout passed.",
   );
 } finally {
   await browser?.close();

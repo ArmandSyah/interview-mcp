@@ -1,5 +1,6 @@
 // Run against a local build. Every question gets a new attempt in a disposable browser profile.
 import assert from "node:assert/strict";
+import { guidedStages } from "../../shared/design/guided.mjs";
 import { chromium } from "playwright";
 
 const base = new URL(process.env.DESIGN_STUDIO_URL || "http://127.0.0.1:4173/practice/design/");
@@ -10,6 +11,7 @@ assert.ok(questions.length > 0, "The design catalog is empty");
 const browser = await chromium.launch();
 const failures = [];
 let tested = 0;
+let checkedStages = 0;
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
@@ -22,8 +24,31 @@ try {
       const link = page.locator(`a.brief-card[href="#${q.id}"]`);
       await link.click();
       await page.getByRole("heading", { name: q.title, exact: true }).waitFor();
+      const stages = guidedStages(q);
+      assert.equal(stages.length, 6);
+      for (const [i, stage] of stages.entries()) {
+        const title = stage.title;
+        await page.getByRole("heading", { name: title, exact: true }).waitFor();
+        assert.equal(await page.locator("#stage-prompt").textContent(), stage.prompt, q.id + " " + title);
+        if (i === 4) {
+          for (const [j, scenario] of q.scenarios.entries()) {
+            await page.getByText("Follow-up " + (j+1), { exact:true }).click();
+            await page.locator(".guide-followups").getByText(scenario, {exact:true}).waitFor();
+          }
+        }
+        await page.getByLabel("Your answer").fill("I would trace " + q.title + " through " + title + ".");
+        await page.getByRole("button", {name:"Check answer"}).click();
+        const panel = page.locator(".guide-feedback");
+        await panel.getByRole("heading", {name:"Self-check"}).waitFor();
+        assert.deepEqual(await panel.locator("p").allTextContents(), [stage.check, stage.reference], q.id + " " + title);
+        checkedStages++;
+        await page.getByRole("button", {name:i === 5 ? "Finish interview" : "Next step"}).click();
+      }
+      await page.getByRole("heading", {name:"Interview summary"}).waitFor();
+      assert.equal(await page.locator(".guide-recap li").count(), 6);
       if (q.starter_diagram) {
-        assert.equal(await page.getByText("Worked design", { exact: true }).count(), 0);
+        await page.getByRole("button", {name:"Open studio"}).click();
+
         for (const [index, followup] of q.scenarios.entries()) {
           await page.getByText(`Follow-up ${index + 1}`, { exact: true }).click();
           await page.getByText(followup, { exact: true }).waitFor();
@@ -45,7 +70,7 @@ try {
     }
   }
   assert.deepEqual(failures, []);
-  console.log(`Opened ${questions.length} questions. Verified both follow-ups, starter insertion, checkpoint and worked answer for ${tested}.`);
+  console.log(`Opened ${questions.length} questions and checked ${checkedStages} guided steps. Verified both follow-ups, starter insertion, checkpoint and worked answer for ${tested}.`);
 } finally {
   await browser.close();
 }

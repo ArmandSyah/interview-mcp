@@ -44,9 +44,11 @@ await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures
   filter: path => !path.endsWith(".puml") && !path.endsWith(".json"),
 });
 await mkdir(join(output, "design"), { recursive: true });
-for (const file of ["index.html", "studio.mjs", "studio.css", "briefs.json"]) {
+for (const file of ["index.html", "studio.css", "briefs.json"]) {
   await cp(join(source, "design", file), join(output, "design", file));
 }
+await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),
+  bundle: true, platform: "browser", format: "esm", target: "es2022"});
 const runner = join(output, "runner");
 await mkdir(runner, { recursive: true });
 for (const file of ["index.mjs", "local.mjs", "local-worker.mjs", "exact-json.mjs"]) {
