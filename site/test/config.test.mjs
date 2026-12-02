@@ -53,3 +53,13 @@ test('hosted coaching requires explicit enablement and a public project configur
   assert.throws(() => validateConfig({ paymentMode: 'sandbox', hostedCoach: 'enabled' }), /configured account service/);
   assert.throws(() => validateConfig({ ...config, hostedCoach: 'enabled', publishableKey: 'sb_secret_test' }), /public Supabase key/);
 });
+
+test('online interviews permit a local development project and reject an HTTP network host', () => {
+  const local = {paymentMode:'sandbox',hostedInterview:'enabled',supabaseUrl:'http://127.0.0.1:54321',publishableKey:'sb_publishable_local'};
+  assert.equal(validateConfig(local).supabaseUrl, local.supabaseUrl);
+  for (const supabaseUrl of ['http://example.supabase.co', 'http://127.0.0.1.example.com', 'http://127.0.0.1:54321/auth']) {
+    assert.throws(() => validateConfig({...local,supabaseUrl}), /HTTPS origin/);
+  }
+  assert.throws(() => validateConfig({...local,hostedInterview:'disabled'}), /HTTPS origin/);
+  assert.throws(() => validateConfig({...local,publishableKey:'sb_secret_local'}), /public Supabase key/);
+});

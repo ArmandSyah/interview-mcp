@@ -1,0 +1,919 @@
+// Both clients present identical commands. Their transports own the account credentials.
+function el(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(text, fn) {
+  const b = el('button', text);
+  b.type = 'button';
+  b.className = 'btn secondary small';
+  b.addEventListener('click', fn);
+  return b;
+}
+function field(label, control) {
+  const node = el('label', label);
+  node.append(control);
+  return node;
+}
+function check(label, on = false) {
+  const input = el('input');
+  input.type = 'checkbox';
+  input.checked = on;
+  const node = el('label');
+  node.className = 'online-check iw-choice';
+  node.append(input, document.createTextNode(label));
+  return { input, node };
+}
+function select(options, value) {
+  const node = el('select');
+  for (const [key, text] of options) {
+    const opt = el('option', text);
+    opt.value = key;
+    node.append(opt);
+  }
+  if (value) node.value = value;
+  return node;
+}
+const stageNames = {
+  intake: 'Intake',
+  approach: 'Approach',
+  implementation: 'Implementation',
+  debugging: 'Debugging',
+  transfer: 'Transfer',
+  review: 'Review',
+  scope: 'Scope',
+  data: 'Data',
+  interfaces: 'Interfaces',
+  path: 'Request path',
+  capacity: 'Capacity and failures',
+};
+function display(value) {
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+function terminal(status) {
+  return ['unavailable', 'canceled', 'finished'].includes(status);
+}
+async function sourceRevision(source) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+function text(value) {
+  return typeof value === 'string' ? value : '';
+}
+
+export function openInterview(account, getContext) {
+  const existing = document.querySelector('dialog.online-interview[open]');
+  if (existing) {
+    existing.focus();
+    return;
+  }
+  const dialog = el('dialog');
+  dialog.className = 'online-interview';
+  dialog.setAttribute('aria-label', 'Online interview');
+  const top = el('header');
+  top.append(
+    el('h2', 'Online interview'),
+    button('Close', () => dialog.close()),
+  );
+  const body = el('div'),
+    status = el('p');
+  status.setAttribute('role', 'status');
+  status.className = 'online-status';
+  dialog.append(top, body, status);
+  document.body.append(dialog);
+  dialog.showModal();
+  let owner = null,
+    snap = null,
+    sessions = [],
+    draft = '',
+    pending = null,
+    run = null,
+    capabilities = null,
+    pollVersion = 0;
+  let stop,
+    epoch = 0,
+    working = false,
+    runCommand = null,
+    pageOffset = 0,
+    c = null;
+  let runMode = 'examples';
+  const stageDrafts = new Map();
+  const lifetime = new AbortController();
+  const message = (s) => {
+    status.textContent = s;
+  };
+  function reset() {
+    snap = null;
+    sessions = [];
+    draft = '';
+    pending = null;
+    run = null;
+    runCommand = null;
+    runMode = 'examples';
+    capabilities = null;
+    pollVersion++;
+    stageDrafts.clear();
+    pageOffset = 0;
+  }
+  function allowAction() {
+    return dialog.open && !working;
+  }
+  async function perform(fn) {
+    if (!allowAction()) return;
+    const original = epoch;
+    working = true;
+    body.inert = true;
+    message('Working…');
+    try {
+      await fn();
+      if (original === epoch && status.textContent === 'Working…') message('');
+    } catch (e) {
+      if (original === epoch && dialog.open) message(e?.message || 'Request failed. Try again.');
+    } finally {
+      if (original === epoch) {
+        working = false;
+        body.inert = false;
+      }
+    }
+  }
+  function contact(endpoint, payload) {
+    return account.request(endpoint, owner, payload, lifetime.signal);
+  }
+  function choose(s) {
+    snap = s;
+    draft = '';
+    pending = null;
+    run = null;
+    runCommand = null;
+    runMode = 'examples';
+    pollVersion++;
+    stageDrafts.clear();
+  }
+  async function restoreRun() {
+    const context = getContext(),
+      version = pollVersion;
+    if (
+      (snap?.kind ?? context?.kind) !== 'coding' ||
+      (snap && (snap.status !== 'active' || !snap.consent.execution))
+    )
+      return;
+    const result = await contact('code-runs', {
+      action: 'latest',
+      problemId: snap?.questionId ?? context.questionId,
+      ...(snap ? { sessionId: snap.sessionId } : {}),
+    });
+    if (!dialog.open || version !== pollVersion || run || !result.run) return;
+    run = result.run;
+    refreshRun();
+    startPolling();
+  }
+  function recoverRun() {
+    const version = pollVersion;
+    void restoreRun().catch((error) => {
+      if (dialog.open && version === pollVersion) message(error.message);
+    });
+  }
+  async function list(offset = 0) {
+    const id = owner;
+    const result = await contact('interview-session', {
+      action: 'list',
+      offset,
+    });
+    if (id !== owner || !dialog.open) return;
+    pageOffset = offset;
+    sessions = result.sessions || [];
+    body.querySelector('[data-saved-interviews]')?.replaceWith(savedInterviews());
+  }
+  async function mutate(action, extra = {}, isStart = false) {
+    const target = owner,
+      basis = isStart ? {} : { sessionId: snap.sessionId, expectedRevision: snap.revision };
+    const content = { action, ...basis, ...extra },
+      signature = JSON.stringify(content);
+    if (pending?.signature !== signature)
+      pending = {
+        signature,
+        payload: { ...content, commandId: crypto.randomUUID() },
+      };
+    let data;
+    try {
+      data = await contact('interview-session', pending.payload);
+    } catch (e) {
+      if (/stale_revision|stale_stage/.test(e.message || '')) {
+        if (!isStart && target === owner) {
+          const newer = await contact('interview-session', {
+            action: 'read',
+            sessionId: snap.sessionId,
+          });
+          if (target !== owner || !dialog.open) return;
+          snap = newer;
+          pending = null;
+          render();
+          throw new Error(
+            'Another device changed this interview. Your unsent text is below. Review the updated stage before sharing it.',
+          );
+        }
+      }
+      throw e;
+    }
+    if (target !== owner || !dialog.open) return;
+    pending = null;
+    if (action === 'delete') {
+      choose(null);
+      render();
+      recoverRun();
+      await list();
+      return;
+    }
+    if (isStart) choose(data);
+    else {
+      if (action === 'answer' || action === 'revise') draft = '';
+      stageDrafts.set(snap.stage, draft);
+      if (snap.stage !== data.stage) draft = stageDrafts.get(data.stage) || '';
+      snap = data;
+    }
+    render();
+  }
+  function login() {
+    const form = el('form'),
+      email = el('input'),
+      pass = el('input');
+    email.type = 'email';
+    email.required = true;
+    email.autocomplete = 'username';
+    pass.type = 'password';
+    pass.required = true;
+    pass.autocomplete = 'current-password';
+    const submit = el('button', 'Sign in');
+    submit.type = 'submit';
+    submit.className = 'btn primary';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const address = email.value.trim(),
+        password = pass.value;
+      pass.value = '';
+      perform(async () => {
+        await account.signIn(address, password);
+        const id = await account.identity();
+        if (id && owner !== id) await identity(id);
+      });
+    });
+    form.append(field('Email', email), field('Password', pass), submit);
+    body.append(
+      el(
+        'p',
+        'Sign in to start or resume a shared interview. Your local drafts stay on this device until you choose what to share.',
+      ),
+      form,
+    );
+    if (account.browserSignIn)
+      body.append(
+        button('Sign in with browser', () =>
+          perform(async () => {
+            await account.browserSignIn();
+            await identity(await account.identity());
+          }),
+        ),
+      );
+  }
+  function home() {
+    c = getContext();
+    if (c) {
+      body.append(el('h3', c.title || c.questionId));
+      const consent = check('Store my shared answers and interview history in this account');
+      const model = check('Allow model review of shared answers');
+      const execution = check('Allow code execution');
+      const mode = select([
+        ['guided', 'Guided interview'],
+        ['mock', 'Mock interview'],
+      ]);
+      body.append(consent.node, model.node);
+      if (c.kind === 'coding') body.append(execution.node);
+      body.append(
+        field('Interview mode', mode),
+        button('Start online interview', () =>
+          perform(async () => {
+            if (!consent.input.checked)
+              throw new Error('Select account storage to start an online interview.');
+            const data = {
+              questionId: c.questionId,
+              kind: c.kind,
+              mode: mode.value,
+              consent: {
+                storage: true,
+                model: model.input.checked,
+                execution: c.kind === 'coding' && execution.input.checked,
+              },
+            };
+            if (c.questionRevision) data.questionRevision = c.questionRevision;
+            await mutate('start', data, true);
+          }),
+        ),
+      );
+      if (c.kind === 'coding') body.append(runControls());
+    } else body.append(el('p', 'Open a coding or system design question to start an interview.'));
+    body.append(savedInterviews());
+  }
+  function savedInterviews() {
+    const section = el('section');
+    section.dataset.savedInterviews = '';
+    section.append(
+      el('h3', 'Saved interviews'),
+      button('Refresh interviews', () => perform(() => list())),
+    );
+    for (const s of sessions) {
+      const row = el('div');
+      row.className = 'online-session';
+      row.append(
+        button('Resume ' + s.questionId, () =>
+          perform(async () => {
+            const target = owner,
+              data = await contact('interview-session', {
+                action: 'read',
+                sessionId: s.sessionId,
+              });
+            if (target !== owner) return;
+            choose(data);
+            render();
+            recoverRun();
+          }),
+        ),
+        el('span', (stageNames[s.stage] || s.stage) + ' · ' + s.status),
+      );
+      section.append(row);
+    }
+    if (!sessions.length) section.append(el('p', 'No interviews on this page.'));
+    if (pageOffset) section.append(button('First page', () => perform(() => list())));
+    if (sessions.length)
+      section.append(button('More interviews', () => perform(() => list(pageOffset + sessions.length))));
+    return section;
+  }
+  function eventList() {
+    const section = el('section');
+    section.append(el('h3', 'Interview history'));
+    const records = snap.events || [];
+    for (const e of records) {
+      const row = el('article');
+      row.className = 'online-event';
+      row.append(el('strong', [stageNames[e.stage] || e.stage, e.action].filter(Boolean).join(' · ')));
+      if (e.state) row.append(el('p', 'Review status: ' + e.state));
+      if (e.feedback?.source === 'model') row.append(el('p', 'Model review'));
+      if (e.answer) row.append(el('p', e.answer));
+      for (const val of [e.feedback?.quote, e.feedback?.observation, e.feedback?.question])
+        if (text(val)) row.append(el('p', val));
+      if (e.evidence) {
+        const v = e.evidence;
+        row.append(
+          el(
+            'h4',
+            v.source === 'judge-verified' ? 'Verified judge result' : 'Candidate-reported result',
+          ),
+        );
+        if (Number.isInteger(v.total))
+          row.append(el('p', v.passed + ' of ' + v.total + ' tests passed.'));
+        if (Number.isInteger(v.caseIndex))
+          row.append(el('p', 'Example ' + (v.caseIndex + 1) + ' · ' + v.outcome));
+        for (const [key, label] of [
+          ['input', 'Input'],
+          ['expected', 'Expected'],
+          ['actual', 'Returned'],
+        ]) {
+          if (Object.hasOwn(v, key)) row.append(el('p', label + ' ' + display(v[key])));
+        }
+        if (v.draftRevision) row.append(el('p', 'Draft ' + v.draftRevision));
+      }
+      if (e.diagram)
+        row.append(
+          el(
+            'p',
+            'Diagram: ' + [...(e.diagram.nodes || []), ...(e.diagram.connections || [])].join(' · '),
+          ),
+        );
+      if (e.summary) {
+        row.append(el('h4', 'Interview summary'));
+        for (const [key, label] of [
+          ['answered', 'Answered'],
+          ['skipped', 'Skipped'],
+          ['unanswered', 'Unanswered'],
+        ])
+          row.append(
+            el(
+              'p',
+              label +
+                ': ' +
+                ((e.summary[key] || []).map((k) => stageNames[k] || k).join(', ') || 'None'),
+            ),
+          );
+        if (e.summary.evidenceSeqs?.length)
+          row.append(el('p', 'Evidence from turns ' + e.summary.evidenceSeqs.join(', ')));
+        for (const decision of e.summary.decisions || []) {
+          const label = stageNames[decision.stage] || decision.stage;
+          if (decision.quote) row.append(el('p', label + ' · ' + decision.quote));
+        }
+        for (const feedback of e.summary.deferredFeedback || []) {
+          const label = feedback.source === 'model' ? 'model feedback' : 'authored feedback';
+          row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label));
+          if (feedback.quote) row.append(el('blockquote', feedback.quote));
+          row.append(el('p', feedback.observation), el('p', feedback.question));
+        }
+        if (e.summary.nextQuestion) row.append(el('p', e.summary.nextQuestion));
+      }
+      section.append(row);
+    }
+    return section;
+  }
+  function runControls() {
+    const local = getContext(),
+      s = snap;
+    const section = el('section');
+    section.dataset.onlineRun = '';
+    section.append(el('h3', 'Online code run'));
+    if (s && !s.consent.execution) {
+      section.append(el('p', 'Enable code execution in Sharing to use the online judge.'));
+      return section;
+    }
+    showResult(section, s, local);
+    if (
+      !local ||
+      local.kind !== 'coding' ||
+      (s && local.questionId !== s.questionId) ||
+      typeof local.code !== 'string'
+    ) {
+      section.append(
+        el('p', 'Open the matching coding draft on this device to share it with the judge.'),
+      );
+      return section;
+    }
+    if (!capabilities) {
+      section.append(button('Check judge availability', () => perform(loadCapabilities)));
+      return section;
+    }
+    if (!capabilities.languages?.includes(local.language)) {
+      section.append(
+        el(
+          'p',
+          capabilities.languages?.length
+            ? 'The online judge supports ' +
+                capabilities.languages.join(', ') +
+                '. Change the language in your editor.'
+            : 'The online judge is unavailable.',
+        ),
+        button('Check again', () => perform(loadCapabilities)),
+      );
+      return section;
+    }
+    const preview = el('details');
+    preview.append(el('summary', 'Source sent to the judge'), el('pre', local.code));
+    const labels = {
+      examples: 'Public examples',
+      tests: 'All grading cases',
+      submit: 'Submit for grading',
+    };
+    const mode = select(
+      capabilities.modes.filter((m) => Object.hasOwn(labels, m)).map((m) => [m, labels[m]]),
+      capabilities.modes.includes(runMode) ? runMode : capabilities.modes[0],
+    );
+    mode.addEventListener('change', () => {
+      runMode = mode.value;
+    });
+    if (!s)
+      section.append(
+        el(
+          'p',
+          'Run this coding draft without starting an interview. Only the judge receives the displayed source.',
+        ),
+      );
+    section.append(
+      el(
+        'p',
+        'Share the displayed ' +
+          local.language +
+          ' source with the isolated judge for ' +
+          local.questionId +
+          '.',
+      ),
+      preview,
+      field('Run mode', mode),
+    );
+    if (!run || terminal(run.status))
+      section.append(
+        button('Share code and run', () =>
+          perform(async () => {
+            const accountId = owner,
+              selectedMode = mode.value;
+            const payload = {
+              action: 'create',
+              problemId: local.questionId,
+              language: local.language,
+              source: local.code,
+              consent: true,
+              draftRevision: await sourceRevision(local.code),
+              mode: selectedMode,
+              ...(s
+                ? {
+                    sessionId: s.sessionId,
+                    questionRevision: s.questionRevision,
+                  }
+                : {}),
+              ...(run?.attemptId ? { attemptId: run.attemptId } : {}),
+            };
+            if (accountId !== owner || !dialog.open) return;
+            const key = JSON.stringify(payload);
+            if (runCommand?.key !== key) runCommand = { key, requestId: crypto.randomUUID() };
+            const result = await contact('code-runs', {
+              ...payload,
+              requestId: runCommand.requestId,
+            });
+            if (owner !== accountId || !dialog.open) return;
+            run = result;
+            runCommand = null;
+            refreshRun();
+            startPolling();
+          }),
+        ),
+      );
+    return section;
+  }
+  function showResult(section, s, local) {
+    if (run) {
+      section.append(el('p', 'Run status: ' + run.status));
+      if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
+        const digest = run.sourceDigest;
+        const revision = el('p', 'Tested draft ' + digest.slice(0, 12));
+        section.append(revision);
+        void sourceRevision(local.code).then((value) => {
+          if (value !== digest)
+            revision.textContent =
+              'This result is for an earlier draft. Run the current draft to update it.';
+        });
+      }
+      if (run.report) {
+        section.append(el('p', run.report.passed + ' of ' + run.report.total + ' tests passed.'));
+        for (const item of run.report.cases || [])
+          section.append(
+            el(
+              'p',
+              'Case ' +
+                (item.index + 1) +
+                ': ' +
+                item.status +
+                ('input' in item ? ' · Input ' + display(item.input) : '') +
+                ('expected' in item ? ' · Expected ' + display(item.expected) : '') +
+                ('actual' in item ? ' · Returned ' + display(item.actual) : ''),
+            ),
+          );
+        if (s && !(s.events || []).some((e) => e.evidence?.runId === run.runId))
+          section.append(
+            button('Share verified result with coach', () =>
+              perform(() => mutate('attachRun', { runId: run.runId })),
+            ),
+          );
+      } else if (!terminal(run.status)) {
+        section.append(
+          button('Refresh run', startPolling),
+          button('Cancel run', () =>
+            perform(async () => {
+              const v = ++pollVersion,
+                result = await contact('code-runs', {
+                  action: 'cancel',
+                  runId: run.runId,
+                });
+              if (v !== pollVersion || !dialog.open) return;
+              run = result;
+              refreshRun();
+            }),
+          ),
+        );
+      }
+    }
+  }
+  function refreshRun() {
+    body.querySelector('[data-online-run]')?.replaceWith(runControls());
+  }
+  async function loadCapabilities() {
+    const target = owner;
+    const result = await contact('code-runs', { action: 'capabilities' });
+    if (owner !== target || !dialog.open) return;
+    capabilities = result;
+    refreshRun();
+  }
+  function startPolling() {
+    const v = ++pollVersion,
+      id = run.runId;
+    async function poll() {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        if (!dialog.open || v !== pollVersion || terminal(run.status)) return;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        if (!dialog.open || v !== pollVersion) return;
+        const result = await contact('code-runs', {
+          action: 'read',
+          runId: id,
+        });
+        if (!dialog.open || v !== pollVersion) return;
+        if (result.status !== run.status || result.completedCases !== run.completedCases) {
+          run = result;
+          refreshRun();
+        }
+      }
+    }
+    void poll().catch((e) => {
+      if (dialog.open && v === pollVersion) message(e.message);
+    });
+  }
+  function shareLocalResult(s, context) {
+    if (!s.publicExamples?.length || context?.kind !== 'coding' || context.questionId !== s.questionId)
+      return;
+    const details = el('details');
+    details.append(el('summary', 'Share a local example result'));
+    const choices = select(s.publicExamples.map((_, i) => [String(i), 'Example ' + (i + 1)]));
+    const preview = el('p');
+    function showExample() {
+      const example = s.publicExamples[Number(choices.value)];
+      preview.textContent = 'Input ' + example.input + ' · Expected ' + example.output;
+    }
+    choices.addEventListener('change', showExample);
+    showExample();
+    const actual = el('textarea');
+    actual.maxLength = 2048;
+    actual.rows = 2;
+    const outcome = select([
+      ['wrong_answer', 'Wrong answer'],
+      ['passed', 'Passed'],
+      ['execution_error', 'Execution error'],
+    ]);
+    details.append(
+      el(
+        'p',
+        'Choose the public example you ran on this device. The interview saves this result as candidate-reported.',
+      ),
+      field('Public example', choices),
+      preview,
+      field('Output from your local run', actual),
+      field('Local outcome', outcome),
+    );
+    if (context.localResult)
+      details.append(
+        button('Use latest local result', () => {
+          const result = context.localResult;
+          choices.value = String(result.caseIndex);
+          showExample();
+          actual.value = result.actual;
+          outcome.value = result.outcome;
+        }),
+      );
+    details.append(
+      button('Share local result', () =>
+        perform(async () => {
+          if (!actual.value.trim()) throw new Error('Enter the output or error from your local run.');
+          const target = owner;
+          const revision = await sourceRevision(context.code);
+          if (target !== owner || !dialog.open) return;
+          await mutate('shareRun', {
+            caseIndex: Number(choices.value),
+            actual: actual.value,
+            draftRevision: revision,
+            outcome: outcome.value,
+          });
+        }),
+      ),
+    );
+    body.append(details);
+  }
+  function interview() {
+    const s = snap;
+    body.append(
+      button('All interviews', () =>
+        perform(async () => {
+          choose(null);
+          render();
+          recoverRun();
+          await list();
+        }),
+      ),
+      el('h3', s.title || s.questionId),
+      el('p', (stageNames[s.stage] || s.stage) + ' · ' + s.status + ' · Revision ' + s.revision),
+    );
+    if (s.status === 'active') {
+      body.append(el('p', s.prompt || 'Describe your reasoning.'));
+      const input = el('textarea');
+      input.value = draft;
+      input.maxLength = 5000;
+      input.rows = 4;
+      input.addEventListener('input', () => {
+        draft = input.value;
+      });
+      body.append(field('Your answer', input));
+      const context = getContext();
+      if (
+        context?.kind === s.kind &&
+        context.questionId === s.questionId &&
+        context.answerStage === s.stage &&
+        context.answer
+      )
+        body.append(
+          button('Use current stage notes', () => {
+            draft = context.answer;
+            input.value = draft;
+            input.focus();
+          }),
+        );
+      const withDiagram = check('Share diagram labels and connections');
+      let diagram;
+      if (
+        context?.kind === 'design' &&
+        context.questionId === s.questionId &&
+        context.diagram?.nodes?.length
+      ) {
+        const clean = (arr, n, len) =>
+          arr
+            .filter((v) => typeof v === 'string' && v.trim())
+            .slice(0, n)
+            .map((v) => v.slice(0, len));
+        diagram = {
+          nodes: clean(context.diagram.nodes, 64, 160),
+          connections: clean(context.diagram.connections, 128, 320),
+        };
+        const preview = el('details');
+        preview.append(
+          el('summary', 'Diagram to share'),
+          el('pre', [...diagram.nodes, ...diagram.connections].join('\n')),
+        );
+        body.append(preview, withDiagram.node);
+      }
+      body.append(
+        button('Share answer', () =>
+          perform(async () => {
+            draft = input.value;
+            if (!draft.trim()) throw new Error('Enter an answer to share.');
+            await mutate(
+              s.events?.some((e) => ['answer', 'revise'].includes(e.action) && e.stage === s.stage)
+                ? 'revise'
+                : 'answer',
+              {
+                answer: draft.trim(),
+                stage: s.stage,
+                ...(withDiagram.input.checked ? { diagram } : {}),
+              },
+            );
+          }),
+        ),
+        button('Ask for a hint', () => perform(() => mutate('hint'))),
+        button('Ask a clarification', () => perform(() => mutate('clarify'))),
+      );
+      if (s.consent.model)
+        body.append(button('Request model review', () => perform(() => mutate('requestReview'))));
+      body.append(
+        button('Next stage', () => perform(() => mutate('continue'))),
+        button('Skip stage', () => perform(() => mutate('skip'))),
+      );
+      const past = [...new Set((s.events || []).map((e) => e.stage).filter((k) => k && k !== s.stage))];
+      if (past.length) {
+        const sel = select(past.map((k) => [k, stageNames[k] || k]));
+        body.append(
+          field('Earlier stage', sel),
+          button('Revisit stage', () => perform(() => mutate('revisit', { stage: sel.value }))),
+        );
+      }
+      const sharing = el('details');
+      sharing.append(el('summary', 'Sharing'));
+      const model = check('Allow model review of shared answers', s.consent.model),
+        execution = check('Allow code execution', s.consent.execution);
+      sharing.append(model.node);
+      if (s.kind === 'coding') sharing.append(execution.node);
+      sharing.append(
+        button('Save sharing choices', () =>
+          perform(() =>
+            mutate('consent', {
+              consent: {
+                storage: true,
+                model: model.input.checked,
+                execution: execution.input.checked,
+              },
+            }),
+          ),
+        ),
+      );
+      body.append(sharing);
+      if (s.kind === 'coding') {
+        shareLocalResult(s, context);
+        body.append(runControls());
+      }
+      body.append(button('Finish interview', () => perform(() => mutate('finish'))));
+    }
+    body.append(
+      button('Refresh interview', () =>
+        perform(async () => {
+          const target = owner;
+          const newer = await contact('interview-session', {
+            action: 'read',
+            sessionId: s.sessionId,
+          });
+          if (target === owner) {
+            snap = newer;
+            render();
+          }
+        }),
+      ),
+      eventList(),
+    );
+    if (s.status === 'active')
+      body.append(
+        button('Cancel interview', () => {
+          if (confirm('Cancel this online interview? Its shared history stays in your account.'))
+            perform(() => mutate('cancel'));
+        }),
+      );
+    body.append(
+      button('Export interview', () =>
+        perform(async () => {
+          const target = owner,
+            result = await contact('interview-session', {
+              action: 'export',
+              sessionId: s.sessionId,
+            });
+          if (owner !== target || !dialog.open) return;
+          const url = URL.createObjectURL(
+            new Blob([JSON.stringify(result, null, 2)], {
+              type: 'application/json',
+            }),
+          );
+          const link = el('a');
+          link.href = url;
+          link.download = 'interview-' + s.sessionId + '.json';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }),
+      ),
+    );
+    body.append(
+      button('Delete shared interview', () => {
+        if (confirm('Delete this interview and its shared answers from your account?'))
+          perform(() => mutate('delete'));
+      }),
+    );
+  }
+  function render() {
+    if (!dialog.open) return;
+    body.replaceChildren();
+    if (!owner) {
+      login();
+      return;
+    }
+    if (snap) interview();
+    else home();
+    body.append(
+      button('Sign out', () =>
+        perform(async () => {
+          await account.signOut();
+          await identity(null);
+        }),
+      ),
+    );
+  }
+  async function identity(id) {
+    if (!dialog.open) return;
+    if (owner === id) {
+      if (!body.childElementCount) render();
+      return;
+    }
+    epoch++;
+    working = false;
+    body.inert = false;
+    owner = id;
+    reset();
+    render();
+    message('');
+    if (owner)
+      try {
+        await Promise.all([list(), loadCapabilities().catch(() => {}), restoreRun().catch(() => {})]);
+      } catch (e) {
+        if (id === owner) message(e.message);
+      }
+  }
+  dialog.addEventListener(
+    'close',
+    () => {
+      lifetime.abort();
+      stop?.();
+      reset();
+      dialog.remove();
+    },
+    { once: true },
+  );
+  dialog.addEventListener('cancel', () => dialog.close());
+  let observed = false;
+  if (account.observeIdentity)
+    stop = account.observeIdentity((id) => {
+      observed = true;
+      void identity(id);
+    });
+  account
+    .identity()
+    .then((id) => {
+      if (!observed) return identity(id);
+    })
+    .catch((e) => {
+      render();
+      message(e.message);
+    });
+}

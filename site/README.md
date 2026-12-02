@@ -50,7 +50,7 @@ For a remote desktop workspace, an operator can supply an account token. The bil
 ## Download limits
 
 The public download page links GitHub Release assets for Windows x64, Debian or Ubuntu AMD64, and both Apple silicon and Intel Macs.
-Use the source commit and checksum for the package you choose. The checked-in account template retains a Windows workflow-artifact link for its sandbox preview.
+Use the source commit and checksum for the package you choose. The account template links the Windows offline preview and includes the ZIP file’s release checksum.
 [Public downloads](https://armandsyah.github.io/interview-mcp/) · [Package details](https://armandsyah.github.io/interview-mcp/downloads.json)
 
 ## Verification

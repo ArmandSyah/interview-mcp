@@ -13,6 +13,16 @@ for (const credential of ['model', 'mcp'] as const) {
       await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
       await page.getByRole('button', { name: 'Open settings' }).click();
       const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
+      // Open settings before any editor or diagram loads its lazy bundle.
+      await expect
+        .poll(() =>
+          dialog.evaluate((el) => ({
+            theme: Boolean(document.documentElement.dataset.colorTheme),
+            canvas: Boolean(getComputedStyle(el).getPropertyValue('--canvas').trim()),
+            opaque: getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)',
+          })),
+        )
+        .toEqual({ theme: true, canvas: true, opaque: true });
       const selector = dialog.getByLabel(credential === 'model' ? 'Provider' : 'Connection');
       const option = credential === 'model' ? 'anthropic' : 'remote';
       const input = dialog.getByLabel(
@@ -23,6 +33,33 @@ for (const credential of ['model', 'mcp'] as const) {
         name: credential === 'model' ? 'Remove saved API key' : 'Remove saved MCP key',
       });
       await selector.selectOption(option);
+      const area = await remove.evaluate((el) => {
+        const control = el.getBoundingClientRect();
+        const label = el.closest('label')!;
+        const target = label.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(label.lastChild!);
+        return {
+          mark: [control.width, control.height],
+          gap: range.getBoundingClientRect().left - control.right,
+          height: target.height,
+        };
+      });
+      expect(area.mark).toEqual([16, 16]);
+      expect(area.gap).toBeCloseTo(8, 0);
+      expect(area.height).toBeGreaterThanOrEqual(48);
+      await page.emulateMedia({ forcedColors: 'active' });
+      await expect(remove).toHaveCSS('appearance', 'auto');
+      await remove.focus();
+      await page.keyboard.press('Space');
+      await expect(remove).toBeChecked();
+      await page.keyboard.press('Space');
+      await expect(remove).not.toBeChecked();
+      await page.emulateMedia({ forcedColors: 'none' });
+      if (credential === 'model' && process.env.DESKTOP_SETTINGS_SCREENSHOT) {
+        await remove.scrollIntoViewIfNeeded();
+        await dialog.screenshot({ path: process.env.DESKTOP_SETTINGS_SCREENSHOT });
+      }
       await input.fill('fixture-value-not-a-real-credential');
       await remove.check();
       await selector.selectOption(credential === 'model' ? 'disabled' : 'local');

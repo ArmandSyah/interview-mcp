@@ -124,6 +124,17 @@ export type AppEvent =
   | { type: 'agent-done'; error?: string }
   | { type: 'flush-before-close' };
 export type DesktopAPI = {
+  onlineConfiguration(): Promise<{ enabled: boolean; browserSignIn: boolean }>;
+  onlineIdentity(): Promise<string | null>;
+  onlineSignIn(email: string, password: string): Promise<void>;
+  onlineSignOut(): Promise<void>;
+  onlineBrowserSignIn(): Promise<void>;
+  onlineRequest(
+    endpoint: 'interview-session' | 'code-runs',
+    owner: string,
+    payload: object,
+  ): Promise<unknown>;
+
   copyCoachExcerpt(text: string): Promise<void>;
   openProviderChat(provider: 'chatgpt' | 'claude'): Promise<void>;
   practiceQueue(): Promise<import('./practice').PracticeQueueState>;

@@ -8,13 +8,13 @@ Every question in this revision has its own data example, interface example, dec
 
 The shared guide builds the six steps from the question attached to the session. A catalog check requires a matching reviewed prediction for every shipped question revision. A session from a different revision can continue with the requirements and rubric it already contains. [Shared guide](../../shared/design/guided.mjs) · [Catalog check](../../site/test/guided-catalog.test.mjs)
 
-## Build the hosted experience
+## Run an online interview
 
-The following services are proposed. The release unit is a complete online interview that a candidate can start, interrupt, and resume from either client.
+Candidates can start an account-owned interview on the website and resume it in the desktop app. Both clients use the same two Supabase Edge Functions. Postgres stores the transcript and pending work. A separate worker runs Python grading cases. Model feedback is optional. See the [setup and end-to-end test](deployment.md).
 
 | Design decision | Implementation reference |
 | --- | --- |
-| Use one account-owned interview across the web and desktop. Save candidate events, prompt decisions, evidence, and revisions in Supabase Postgres. Dispatch bounded work through Supabase Queues. | [Online session, graph, API, and failure handling](online-coaching.md) |
+| Use one account-owned interview across the web and desktop. Save candidate events, prompt decisions, evidence, and revisions in Supabase Postgres. Workers claim pending jobs in Postgres with a time-limited lease. | [Online session, graph, API, and failure handling](online-coaching.md) |
 | Give a candidate an immediate local response to a prediction. Offer optional online feedback on the actual submitted text or diagram. Require the reviewer to point to evidence before making a claim. | [Interaction research, examples, accessibility, and evaluation](guided-practice.md) |
 | An authenticated Edge Function accepts a run. A trusted dispatcher sends it to a disposable, restricted execution environment. Return the result to either app and to the coach only when authorized. | [Online judge, sandbox requirements, and qualification](code-execution.md) |
 

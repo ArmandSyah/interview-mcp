@@ -2,6 +2,14 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type { AppEvent, DesktopAPI, SettingsUpdate } from '../shared/types';
 
 const api: DesktopAPI = {
+  onlineConfiguration: () => ipcRenderer.invoke('workbench:online-configuration'),
+  onlineIdentity: () => ipcRenderer.invoke('workbench:online-identity'),
+  onlineSignIn: (email, password) =>
+    ipcRenderer.invoke('workbench:online-sign-in', { email, password }),
+  onlineSignOut: () => ipcRenderer.invoke('workbench:online-sign-out'),
+  onlineBrowserSignIn: () => ipcRenderer.invoke('workbench:online-browser-sign-in'),
+  onlineRequest: (endpoint, owner, payload) =>
+    ipcRenderer.invoke('workbench:online-request', { endpoint, owner, payload }),
   copyCoachExcerpt: (text) => ipcRenderer.invoke('workbench:copy-coach-excerpt', text),
   openProviderChat: (provider) => ipcRenderer.invoke('workbench:open-provider-chat', provider),
   practiceQueue: () => ipcRenderer.invoke('workbench:practice-queue'),

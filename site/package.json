@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs && node build-practice.mjs",
+    "build": "npm run build:choices && node build.mjs && node build-practice.mjs",
+    "build:choices": "tailwindcss -i src/choice.css -o practice/choice.css --minify",
     "test": "node test/config.test.mjs && node test/build.test.mjs && node --test test/runner.test.mjs test/coaching-flow.test.mjs test/library-progress.test.mjs test/guided-catalog.test.mjs",
     "test:browser": "node test/browser-qa.mjs && node test/appearance-browser.mjs",
     "build:practice": "node build-practice.mjs",
-    "test:practice": "node test/practice-browser.mjs && node test/syntax-browser.mjs && node test/hosted-coach-browser.mjs",
+    "test:practice": "node test/practice-browser.mjs && node test/syntax-browser.mjs && node test/hosted-coach-browser.mjs && node test/online-panel-browser.mjs",
     "test:coach": "node test/coaching-flow-browser.mjs",
     "test:design": "node practice/design/studio.test.mjs"
   },
@@ -17,9 +18,12 @@
     "highlight.js": "11.12.0"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@tailwindcss/forms": "0.5.11",
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
     "pyodide": "0.27.7",
+    "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }
 }

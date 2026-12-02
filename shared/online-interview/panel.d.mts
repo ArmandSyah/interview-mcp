@@ -1,0 +1,33 @@
+export type InterviewContext = {
+  kind: "coding" | "design";
+  questionId: string;
+  title?: string;
+  questionRevision?: string;
+  language?: string;
+  code?: string;
+  answerStage?: string;
+  answer?: string;
+  localResult?: {
+    caseIndex: number;
+    actual: string;
+    outcome: "passed" | "wrong_answer" | "execution_error";
+  };
+  diagram?: { nodes: string[]; connections: string[] };
+};
+export type InterviewTransport = {
+  identity(): Promise<string | null>;
+  observeIdentity?(fn: (id: string | null) => void): () => void;
+  signIn(email: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  browserSignIn?(): Promise<void>;
+  request(
+    endpoint: "interview-session" | "code-runs",
+    userId: string,
+    payload: object,
+    signal?: AbortSignal,
+  ): Promise<unknown>;
+};
+export function openInterview(
+  account: InterviewTransport,
+  getContext: () => InterviewContext | null,
+): void;

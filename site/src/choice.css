@@ -1,0 +1,62 @@
+/*! MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+/* Both clients ship the CSS produced by npm run build:choices in site/. */
+@import "tailwindcss/theme.css" layer(theme) prefix(iw);
+@reference "tailwindcss/utilities.css";
+@plugin "@tailwindcss/forms" {
+  strategy: "class";
+}
+
+:is(.provider-chat-body, .online-interview, .settings-modal, .test-summary) label.iw-choice {
+  @apply iw:inline-flex iw:w-fit iw:max-w-full iw:min-h-12 iw:cursor-pointer iw:items-center iw:gap-2;
+  justify-self: start;
+}
+
+:is(.settings-modal, .test-summary) label.iw-choice {
+  @apply iw:text-sm;
+  color: var(--text, CanvasText);
+}
+
+.iw-choice > input[type="checkbox"] {
+  @apply iw:form-checkbox iw:m-0;
+  color: var(--action, Highlight);
+  background-color: var(--control, Canvas);
+  border-color: var(--secondary, GrayText);
+  border-style: solid;
+}
+
+.iw-choice > input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--link, Highlight);
+  outline-offset: 2px;
+}
+
+/* System controls keep the check visible on high-contrast surfaces. */
+:root[data-color-theme^="hc-"] .iw-choice > input[type="checkbox"] {
+  appearance: auto;
+  background-image: none;
+}
+
+@media (forced-colors: active) {
+  .iw-choice > input[type="checkbox"] {
+    appearance: auto;
+  }
+}

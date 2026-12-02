@@ -40,7 +40,36 @@ import {
   type DesignLibrary,
   type DesignScene,
 } from '../shared/design';
+import { OnlineInterview } from './OnlineInterview';
 import type { Snapshot } from '../shared/types';
+
+function onlineDiagram(elements: DesignScene['elements']) {
+  const active = elements.filter((e) => !e.isDeleted);
+  const labels = new Map(
+    active
+      .filter((e) => e.type === 'text')
+      .map((e) => [e.containerId || e.id, String(e.text || '')]),
+  );
+  const connections = active
+    .filter((e) => e.type === 'arrow')
+    .map((e) => {
+      const start = (e.startBinding as { elementId?: string } | undefined)?.elementId;
+      const end = (e.endBinding as { elementId?: string } | undefined)?.elementId;
+      return [labels.get(start), labels.get(e.id), labels.get(end)].filter(Boolean).join(' → ');
+    })
+    .filter(Boolean);
+  return {
+    nodes: [
+      ...new Set(
+        active
+          .filter((e) => e.type !== 'arrow' && !e.containerId)
+          .map((e) => labels.get(e.id))
+          .filter((v): v is string => !!v),
+      ),
+    ],
+    connections,
+  };
+}
 
 const palette = [
   'Client',
@@ -356,6 +385,23 @@ export function DesignWorkbench({
           <button className="primary small" aria-pressed="true">
             System design
           </button>
+          <OnlineInterview
+            offline={offline}
+            context={() =>
+              session
+                ? {
+                    kind: 'design',
+                    questionId: session.problem_id,
+                    title: session.brief.title,
+                    questionRevision: session.brief.revision,
+                    answerStage: draft?.guided?.stage ?? 'scope',
+                    answer:
+                      document.querySelector<HTMLTextAreaElement>('.guided-design textarea')?.value,
+                    diagram: draft ? onlineDiagram(draft.scene.elements) : undefined,
+                  }
+                : null
+            }
+          />
           {connectionControl}
         </div>
         <button
