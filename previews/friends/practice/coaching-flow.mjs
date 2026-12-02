@@ -139,6 +139,8 @@ function nextCoachStep(questionId, runId, rows, prediction, passingQuestion, rea
     };
   }
   const currentPrediction = prediction?.runId === runId && prediction.index === row.index && typeof prediction.text === "string" && (prediction.caseKey === void 0 || prediction.caseKey === caseKey(row));
+  const readings = questionId === "0002-peak-signal-window" && Array.isArray(row.input);
+  const values = readValues(row);
   let prompt;
   if (row.error) {
     prompt = {
@@ -146,7 +148,13 @@ function nextCoachStep(questionId, runId, rows, prediction, passingQuestion, rea
       question: "Which operation do you expect to fail first on this input?",
       followup: "Trace that operation with the example input. Compare the first error with your prediction."
     };
-  } else if (questionId === "0002-peak-signal-window" && Array.isArray(row.input) && row.input[1] === 2) {
+  } else if (readings && Number.isInteger(row.input[1]) && comparableNumber(values.expected) && values.expected < 0 && (values.actual === 0 || values.actual === 0n) && !(currentPrediction && prediction.promptId === "last-adjacent-pair")) {
+    prompt = {
+      promptId: "negative-window-sum",
+      question: `Predict the largest sum you can get from exactly ${row.input[1]} consecutive readings.`,
+      followup: "If every possible sum is negative, return the one closest to zero. Check whether any window produced the zero in your run."
+    };
+  } else if (readings && row.input[1] === 2) {
     prompt = {
       promptId: "last-adjacent-pair",
       question: "Which adjacent pair did your loop inspect last?",
@@ -155,7 +163,6 @@ function nextCoachStep(questionId, runId, rows, prediction, passingQuestion, rea
   } else if (currentPrediction && prediction.promptId === generalPrompt.promptId) {
     prompt = generalPrompt;
   } else {
-    const values = readValues(row);
     prompt = resultPrompt(values.expected, values.actual);
   }
   const bound = currentPrediction && prediction.promptId === prompt.promptId;
