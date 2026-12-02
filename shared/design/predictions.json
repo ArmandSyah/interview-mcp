@@ -1,23 +1,23 @@
 {
   "design-link-aliases": {
-    "statement": "A browser can reuse a redirect indefinitely and still guarantee that an owner’s disable takes effect for every visitor within one minute.",
+    "statement": "A browser caches a redirect for ten minutes without rechecking it. Disabling the link at the server guarantees that browser stops redirecting within one minute.",
     "expected": false,
-    "explanation": "Cache entries with at most one minute of remaining validity bound stale redirects. A disconnected cache must stop redirecting when that deadline passes."
+    "explanation": "A visitor can reuse the redirect for the remaining cache lifetime. Every cache that can issue a redirect must honor the one-minute deadline."
   },
   "design-request-admission": {
-    "statement": "If two servers share one customer’s strict limit and just one unit remains, both cannot grant the request.",
+    "statement": "Two gateways each receive a different request from the same customer. With one token left and no refill, the service may admit at most one request.",
     "expected": true,
-    "explanation": "A preallocated regional token budget lets isolated gateways admit only their unused share. Without a valid allocation, a strict global limit requires them to deny or defer requests."
+    "explanation": "Admitting both requests would spend two tokens. An atomic debit or a single spendable token assigned to one gateway keeps the shared total within quota."
   },
   "design-notification-delivery": {
     "statement": "The provider timed out. The sender can now record that the notification never reached the recipient.",
     "expected": false,
-    "explanation": "Return a request ID when work is accepted. A provider timeout leaves the delivery outcome uncertain."
+    "explanation": "A provider can accept a message and lose its reply. Until a receipt or a status lookup confirms the outcome, mark the delivery as uncertain."
   },
   "design-following-feed": {
     "statement": "A timestamp alone breaks a tie between two posts published at the same instant.",
     "expected": false,
-    "explanation": "A post needs a stable ordering key for equal timestamps. The follow relationship and current visibility determine who can read it."
+    "explanation": "Two equal timestamps leave both posts tied. Sorting by a stable post ID after the timestamp gives pagination a repeatable order."
   },
   "design-object-vault": {
     "statement": "A successful upload can survive a lost confirmation if the client can look up the committed manifest by upload ID.",
@@ -30,19 +30,19 @@
     "explanation": "Apply the published tie rule at the authoritative bid sequencer. Replaying accepted bid records then reproduces the winner without relying on client clocks."
   },
   "design-retail-returns": {
-    "statement": "Two requests to return the last eligible unit cannot both consume it, even when their request IDs differ.",
+    "statement": "A customer has one shirt left to return. Even with two distinct request IDs, the store and mail portal may authorize only one return for that shirt.",
     "expected": true,
-    "explanation": "Claim the remaining eligible quantity atomically on the original order line. An authorization ID ties retries and the eventual refund to the same return."
+    "explanation": "Both requests draw from the same order line. Deduplicating by request ID catches retries, but an atomic quantity check prevents two distinct claims on one shirt."
   },
   "design-restaurant-waitlist": {
-    "statement": "Two hosts can confirm one table for different parties because both saw an empty table when they opened the seating chart.",
+    "statement": "Both hosts saw the same empty table at 7 p.m. That observation alone reserves it for whichever party each host selects.",
     "expected": false,
-    "explanation": "Give one party a time-bounded claim on the table through a conditional update. Refresh the losing host’s view before offering a different table."
+    "explanation": "Neither observation changes the table state. A reservation must succeed against its current state before either host confirms the offer."
   },
   "design-podcast-editions": {
     "statement": "A saved offset of 20 minutes always resumes the same passage after the publisher removes a two-minute introduction.",
     "expected": false,
-    "explanation": "Store progress with the media edition. Map positions through known edit boundaries or ask the listener to choose when the editions cannot be aligned."
+    "explanation": "After removing the first two minutes, the passage formerly at minute 20 begins at minute 18. The saved offset needs its edition or a conversion between editions."
   },
   "design-localization-releases": {
     "statement": "Approving French text for the old placeholder schema does not establish that it works with a changed app schema.",
@@ -67,7 +67,7 @@
   "design-library-loans": {
     "statement": "An expired hold can always be honored, even after its only license was lent to another reader.",
     "expected": false,
-    "explanation": "An offer that expired before acceptance must not consume a license already allocated to the next reader."
+    "explanation": "If all ten licenses are occupied, honoring that old offer would create an eleventh active loan. Check the current offer and license together before confirming."
   },
   "design-loyalty-redemption": {
     "statement": "Two distinct checkout IDs are sufficient proof that both redemptions can spend the same last ten points.",
@@ -82,7 +82,7 @@
   "design-event-admission": {
     "statement": "Two disconnected gates can each accept every valid ticket and still guarantee the same ticket is used only once.",
     "expected": false,
-    "explanation": "Assign each ticket to a single offline gate or require shared confirmation. Independent offline gates accepting every ticket cannot guarantee single admission."
+    "explanation": "Both gates can see a valid ticket before either learns of the other scan. Prevent a second admission through a shared decision or disjoint offline gate assignments."
   },
   "design-moderation-appeals": {
     "statement": "Reversing one removal does not by itself clear another active restriction on the same post.",
@@ -107,12 +107,12 @@
   "design-home-exchanges": {
     "statement": "Agreeing to last week’s proposed dates does not demonstrate acceptance of revised dates.",
     "expected": true,
-    "explanation": "Bind each acceptance to the exact exchange revision. The changed dates require both parties to accept the new terms before confirmation."
+    "explanation": "Changing the dates changes the terms. Each household in the two- or three-home exchange must accept that same proposal revision before confirmation."
   },
   "design-media-claims": {
     "statement": "A rights decision made for one territory establishes the same rights for all countries.",
     "expected": false,
-    "explanation": "A rights lookup must identify territory and effective date. A retrospective correction can change a later lookup."
+    "explanation": "Rights can differ by country and by date for the same recording. A decision for one country establishes only the rights covered by that claim."
   },
   "design-sports-stat-corrections": {
     "statement": "Receiving the first version of a goal after its correction is sufficient reason to revert the score.",
@@ -127,7 +127,7 @@
   "design-container-registry": {
     "statement": "Remembering how many bytes arrived is sufficient to verify the final layer’s content digest.",
     "expected": false,
-    "explanation": "Return the durable offset for the upload session. Verify the complete blob digest before making the layer available to manifests."
+    "explanation": "Different layers can have exactly the same length. The resume offset tells the client where to continue, while a digest of the complete bytes verifies the content."
   },
   "design-test-scheduling": {
     "statement": "Giving an urgent test the highest queue priority immediately makes a busy, nonpreemptible machine available.",
@@ -152,7 +152,7 @@
   "design-data-erasure": {
     "statement": "A retried deletion of a closed account should automatically erase a new account that reused its public name.",
     "expected": false,
-    "explanation": "Track acknowledgments per destination and disclose the pending owner. Prevent downstream recreation by propagating the deletion identity during replay."
+    "explanation": "The deletion applies to the original account identity and its records. Reusing a name creates no authority to erase a later account with a different identity."
   },
   "design-schema-registry": {
     "statement": "Two independently compatible edits based on the same old schema may need another check before both can publish.",
@@ -160,9 +160,9 @@
     "explanation": "Compare the expected base version at publish time. Validate the losing edit against the winning schema before accepting it as a later revision."
   },
   "design-audit-trail": {
-    "statement": "A privileged operator who controls both the log and every reference digest can never conceal a rewritten suffix.",
+    "statement": "If one operator can replace both an audit log and every digest used to verify it, those digests alone prove the original log stayed intact.",
     "expected": false,
-    "explanation": "Periodically anchor signed log digests outside the operator’s control. Verify inclusion and continuity against a trusted checkpoint to expose later rewrites."
+    "explanation": "The operator can recalculate the digests after editing the records. An independently retained checkpoint lets the reviewer compare the log with a value the operator cannot replace."
   },
   "design-data-lineage": {
     "statement": "A missing input record can leave the provenance incomplete even though an output was successfully produced.",
@@ -172,12 +172,12 @@
   "design-distributed-cron": {
     "statement": "Identical wall-clock text is always a unique occurrence key when clocks move back in autumn.",
     "expected": false,
-    "explanation": "Define the schedule’s time-zone policy and map each permitted occurrence to a unique key. Use that key to deduplicate scheduler retries."
+    "explanation": "A local time such as 01:30 can occur twice with different UTC offsets. If the schedule runs twice, include the instant or occurrence number in its key."
   },
   "design-analytics-ingest": {
-    "statement": "An accepted row needs an identifiable receipt if a sender should retry only the rejected rows in its batch.",
+    "statement": "To retry only the missing rows of a partly accepted batch, the sender must be able to tell which rows still need delivery.",
     "expected": true,
-    "explanation": "A partial acknowledgment identifies the rows accepted so the sender can retry the rest."
+    "explanation": "A response can identify accepted rows, rejected rows, or an accepted prefix when order is guaranteed. A count alone is ambiguous when acceptance can occur out of order."
   },
   "design-dataset-versions": {
     "statement": "Switching the manifest before the last required shard arrives still guarantees readers can open every file in the release.",
@@ -190,24 +190,24 @@
     "explanation": "Stage new tiles with their matching routing index. Switch the active manifest only after validating the complete region and retain its previous version through recovery."
   },
   "design-geospatial-alerts": {
-    "statement": "A polygon crossing the date line can always use the ordinary minimum-to-maximum longitude interval without special handling or loss of selectivity.",
+    "statement": "A narrow alert region extends from 179° east across the date line to 179° west. Using the interval from −179° to 179° selects that narrow strip.",
     "expected": false,
-    "explanation": "Split or normalize wrapping bounds before the coarse index lookup. Apply the polygon test to resulting candidates in a consistent coordinate convention."
+    "explanation": "That interval selects most of the globe and excludes points nearest ±180°. Split the intended strip at the date line or use a longitude interval that wraps."
   },
   "design-online-features": {
     "statement": "A feature missing from the store proves its measured value is zero.",
     "expected": false,
-    "explanation": "Deduplicate by durable event identity or restore state and offsets together. Apply the original event-time window when rebuilding each feature."
+    "explanation": "A missing entry may mean the pipeline has no observation for that customer. A measured zero records a real observation. The model needs an explicit missing-value policy."
   },
   "design-key-rotation": {
-    "statement": "A service can write new records with the new key while still accepting the previous key for eligible older records.",
+    "statement": "During a planned overlap, the database can allow the old and new credentials while services switch to the new version.",
     "expected": true,
-    "explanation": "Use an independent enrollment or recovery credential to fetch current trust material. Reenabling the retired key would extend its authority for every former holder."
+    "explanation": "The overlap gives clients time to reconnect with the new credential. Track adoption and end the old credential’s authority at the announced deadline."
   },
   "design-dns-resolver": {
     "statement": "An upstream timeout proves that the requested domain does not exist.",
     "expected": false,
-    "explanation": "A timeout is not evidence that a name does not exist. Define what the client receives if no usable cache entry remains."
+    "explanation": "A timeout says the resolver received no answer before its deadline. A negative answer requires evidence from DNS or a still-valid cached negative response."
   },
   "design-certificate-issuance": {
     "statement": "Knowing that two orders share a domain is sufficient to return either order’s certificate to either caller.",
@@ -222,7 +222,7 @@
   "design-privacy-budgets": {
     "statement": "A retry can generate another independently randomized answer without affecting privacy exposure because the query text is identical.",
     "expected": false,
-    "explanation": "Persist the release identity, privacy charge and retrievable result together. A retry can return that exact release without drawing fresh noise or spending twice."
+    "explanation": "Independent noise draws for the same query can be combined to estimate the answer more precisely. Replaying the original release avoids exposing another draw."
   },
   "design-database-resharding": {
     "statement": "A target that has a snapshot may still need subsequent writes before it can safely take ownership.",
@@ -235,24 +235,24 @@
     "explanation": "Bind the part number to its checksum in the upload session. Reject a conflicting retry or require an explicit versioned replacement before finalization."
   },
   "design-log-search": {
-    "statement": "Indexing every new customer-supplied field value for free imposes no per-tenant resource cost.",
+    "statement": "Indexing one million distinct customer field values uses the same index space as indexing just one repeated value because the tenant pays a flat fee.",
     "expected": false,
-    "explanation": "Cap indexed field cardinality per tenant and preserve bounded raw records separately. High-cardinality queries can use a slower explicitly scoped search."
+    "explanation": "The billing plan does not change index work. Distinct values require distinct keys or dictionary entries, with storage and lookup costs that a tenant limit can bound."
   },
   "design-regional-failover": {
-    "statement": "A returning primary can contain acknowledged writes missing from the new primary, so its writer generation matters.",
+    "statement": "The old primary can return with an acknowledged order that the promoted region never received.",
     "expected": true,
-    "explanation": "Keep the returning writer fenced until ownership and log positions agree. Reconcile divergent acknowledged records before serving reads that promise the new primary’s state."
+    "explanation": "Asynchronous replication leaves a window before remote persistence. Fence the returning writer and reconcile the missing interval before restoring normal service."
   },
   "design-incident-paging": {
     "statement": "An acknowledgment for last week’s incident can safely silence a new incident that has the same alert title.",
     "expected": false,
-    "explanation": "A delayed acknowledgment for yesterday’s incident must not stop the current page."
+    "explanation": "The same title can describe two separate outages. Bind acknowledgment to the incident identity and escalation state so a delayed response cannot silence a new page."
   },
   "design-distributed-id": {
-    "statement": "An issuer that loses its counter can reuse a previously issued ID if it also reuses its device namespace.",
+    "statement": "After losing its counter, a tablet can accidentally generate an ID it already used if it starts the counter again in the same device namespace.",
     "expected": true,
-    "explanation": "Combine a unique device namespace with a durable monotonic counter or logical clock. Preserve counter state across restarts and handle a reset as a new namespace."
+    "explanation": "The same namespace and counter produce the same ID. Preserve the counter durably or establish a fresh namespace before restarting it."
   },
   "design-quota-allocation": {
     "statement": "An upload can accept unlimited extra bytes after its reservation is full without risking a hard workspace quota.",
@@ -295,9 +295,9 @@
     "explanation": "A single prefix needs a contiguous, aligned address range. Track free ranges and merge compatible neighbors before promising a block."
   },
   "design-fenced-leases": {
-    "statement": "A paused former owner may still issue writes unless the protected resource checks the ownership generation.",
+    "statement": "A coordinator has granted generation 42, but an instrument still accepts generation 41. A delayed command from the former owner can still reach the instrument and take effect.",
     "expected": true,
-    "explanation": "The controlled resource must install the new generation and reject older commands. Lease ownership in the coordinator alone leaves an execution race."
+    "explanation": "Updating the coordinator alone leaves the instrument’s acceptance rule unchanged. Install generation 42 at the instrument and confirm that it rejects older commands."
   },
   "design-network-policy-rollout": {
     "statement": "A proposed routing change validated against yesterday’s configuration is automatically safe to apply after a concurrent edit.",
@@ -307,7 +307,7 @@
   "design-cdn-purge": {
     "statement": "A delayed fill can republish stale content if the cache accepts a fill from before a completed invalidation.",
     "expected": true,
-    "explanation": "Restore the invalidation watermark or refresh it from an authority before serving. Drop entries whose generation precedes the relevant purge."
+    "explanation": "An older in-flight fetch can finish after the purge. Tag each fill with its starting generation and discard its result if that generation has since been invalidated."
   },
   "design-service-discovery": {
     "statement": "Replaying only new changes repairs a client that missed removals outside the retained change log.",
@@ -322,7 +322,7 @@
   "design-tcp-load-balancer": {
     "statement": "Reassigning an established connection to any healthy backend always preserves its TCP state.",
     "expected": false,
-    "explanation": "Replicated flow state or a stable selection rule can preserve backend affinity. A connection with lost translation or endpoint state may require reconnecting."
+    "explanation": "The new backend generally lacks the sequence numbers and socket state negotiated by the old endpoint. A healthy process alone cannot continue that established connection."
   },
   "design-erasure-repair": {
     "statement": "A returning fragment must match the live stripe generation before it counts toward restored redundancy.",
@@ -382,12 +382,12 @@
   "design-shuffle-service": {
     "statement": "Two successful speculative map attempts can double a reducer’s contribution if it accepts both for one partition.",
     "expected": true,
-    "explanation": "Track partition dependencies and map attempt IDs. Regenerate the missing partition and invalidate dependent work when its consumed generation cannot be reused."
+    "explanation": "Each speculative attempt computes the same logical map partition. Reading both adds its contribution twice. Select one committed attempt per partition."
   },
   "design-packet-capture": {
     "statement": "An empty interval in a capture proves that the network carried no traffic during the handoff.",
     "expected": false,
-    "explanation": "Record host identity and coverage intervals around the handoff. Report uncovered intervals and distinguish overlapping observations before drawing conclusions."
+    "explanation": "During migration a packet can traverse a host outside the collector’s active interval, or the collector can drop a sample. An empty trace cannot distinguish those cases."
   },
   "design-power-capping": {
     "statement": "A local controller may have to enforce a safe rack limit before a new central allocation arrives.",
@@ -395,9 +395,9 @@
     "explanation": "Local controllers enforce safe limits immediately using a shedding priority. The slower central allocator can redistribute the reduced capacity afterward."
   },
   "design-multicast-distribution": {
-    "statement": "Retrying every missing range separately for every subscriber consumes no bandwidth reserved for live traffic.",
+    "statement": "Sending a separate repair to each of 4,000 clients for the same gap uses no more shared link capacity than sending one multicast repair.",
     "expected": false,
-    "explanation": "Aggregate missing ranges and multicast shared repairs within a repair budget. Reserve capacity for current traffic so retransmissions cannot consume the entire link."
+    "explanation": "Separate repairs copy the same bytes across the shared link many times. Aggregate the requests and budget repair traffic alongside live updates."
   },
   "design-matchmaking": {
     "statement": "All players accepting an offer proves that a game server is available for that match.",
@@ -417,7 +417,7 @@
   "design-airport-gates": {
     "statement": "A scheduled departure time is sufficient evidence that the previous aircraft has physically cleared the gate.",
     "expected": false,
-    "explanation": "Conditionally commit the plan against live occupancy and conflicting intervals. Publish its revision so a crew can detect stale instructions before moving an aircraft."
+    "explanation": "A schedule predicts when an aircraft should leave. It can still occupy the gate after that time, so crews need a current clearance or observed departure."
   },
   "design-electric-demand": {
     "statement": "A device agreeing to curtail consumption proves that it delivered the promised reduction.",
@@ -437,7 +437,7 @@
   "design-irrigation": {
     "statement": "Having enough daily water volume guarantees a canal can carry two simultaneous high-flow allocations.",
     "expected": false,
-    "explanation": "Distinguish unused daily volume from current flow capacity. Release shared canal capacity after confirmed closure or an enforceable end to the allocation."
+    "explanation": "Volume limits total water over the day. The shared canal also has an instantaneous flow limit. Two farms can stay below their daily allowances and exceed that flow together."
   },
   "design-bike-rentals": {
     "statement": "A lost unlock response proves the bike is still locked and can be offered to another rider.",
@@ -475,14 +475,14 @@
     "explanation": "Track the scan separately from physical loading. Reassign the space after a departure official confirms its release and checks vehicle capacity."
   },
   "design-device-firmware": {
-    "statement": "A successful firmware download is evidence that the device booted the new software and remains healthy.",
+    "statement": "A successful firmware download proves the device booted the new software and stayed healthy afterward.",
     "expected": false,
-    "explanation": "Compare health during a post-install observation window. A breached threshold pauses new waves while healthy devices retain their last approved release."
+    "explanation": "The bytes may have arrived even if the device failed to install or boot. Check the running version and observe restart rates before widening the rollout."
   },
   "design-electric-metering": {
-    "statement": "Reading differences can be summed across meters after computing consumption separately for each installation interval.",
+    "statement": "For two nonoverlapping installations with matching units and valid start and end readings, the household’s usage is the sum of the two within-meter differences.",
     "expected": true,
-    "explanation": "Keep meter identity and installation intervals. Add consumption calculated within each meter’s own interval and reconcile any gap separately."
+    "explanation": "Each pair measures usage against one counter. Adding those intervals avoids treating the replacement meter’s starting value as a change in the old counter."
   },
   "design-bike-lane-sensors": {
     "statement": "A sequence number reused after device replacement always identifies the same measurement as the previous device.",
@@ -492,7 +492,7 @@
   "design-ticket-reservations": {
     "statement": "A late payment approval guarantees a ticket even if the hold expired and another buyer now owns the seat.",
     "expected": false,
-    "explanation": "Issue the ticket only if the payment still owns the active hold at commit. Reconcile a late charge against its original payment ID."
+    "explanation": "The payment belongs to the expired hold and cannot reclaim another buyer’s seat. Confirm the current hold before sale and reconcile the late approval separately."
   },
   "design-webhook-delivery": {
     "statement": "Isolating a slow subscriber’s retries can preserve delivery capacity for other subscribers.",
@@ -537,7 +537,7 @@
   "design-ride-dispatch": {
     "statement": "Fresh location data proves that a driver has not already accepted another offer.",
     "expected": false,
-    "explanation": "Resolve the offer by its original ID and conditionally claim the driver once. Location updates can change routing without creating another assignment."
+    "explanation": "Location only shows where the driver was observed. Check the driver’s current assignment and the offer’s validity before confirming a booking."
   },
   "design-build-cache": {
     "statement": "Identical source files guarantee identical build outputs when callers can change compiler flags.",
@@ -565,9 +565,9 @@
     "explanation": "Choose the reporting date from the business event agreed in the contract. Retain join state long enough to revise that date after late arrivals."
   },
   "design-package-registry": {
-    "statement": "Two different archives can both be the immutable result for the same package name and version.",
+    "statement": "For one immutable version in one package namespace, two clients can legitimately receive different archive bytes from competing publishers.",
     "expected": false,
-    "explanation": "The same version and digest can recover a receipt. A different digest for that version needs a conflict."
+    "explanation": "A name and version bind to one verified digest in that namespace. The losing publish must report a conflict rather than changing bytes already promised to clients."
   },
   "design-collaborative-text": {
     "statement": "A new snapshot alone always reveals where every unacknowledged edit from an old document should apply.",
@@ -622,7 +622,7 @@
   "design-coupon-campaign": {
     "statement": "A payment timeout alone proves the campaign reservation is free to spend on another checkout.",
     "expected": false,
-    "explanation": "Bind the quote to the cart version and reserve its winning discount. A higher payable price requires approval after recalculation and payment reconciliation."
+    "explanation": "The payment may have settled despite the timeout. Keep the reserved discount until reconciliation establishes the payment outcome, or another checkout may spend the same campaign money."
   },
   "design-abuse-report-triage": {
     "statement": "A post with ten times as many reports is necessarily ten times as likely to violate the rules.",
@@ -632,7 +632,7 @@
   "design-experiment-allocation": {
     "statement": "Assigning a variant proves the participant actually saw it.",
     "expected": false,
-    "explanation": "Choose an assignment unit and record actual exposures with timestamps. Flag identity conflicts or mixed exposure under the predeclared analysis rule."
+    "explanation": "An assigned screen can fail to render or the buyer can leave before it appears. Record exposure when the UI actually displays the variant."
   },
   "design-telescope-time": {
     "statement": "A free slot later in the night always compensates for an interrupted target observation regardless of its remaining visibility.",
@@ -662,7 +662,7 @@
   "design-sensor-calibration": {
     "statement": "Overlapping calibration formulas can yield different results from the same raw reading.",
     "expected": true,
-    "explanation": "Apply a documented priority or treat the overlap as unresolved. Keep the raw reading and calibration revision so corrections can be reproduced."
+    "explanation": "Two formulas can assign different readings to the same raw input, such as a different offset. Store the calibration revision and resolve which formula applies to the sample time."
   },
   "design-vehicle-map-matching": {
     "statement": "A gap between two location fixes proves which street the vehicle took when several routes fit the observations.",
