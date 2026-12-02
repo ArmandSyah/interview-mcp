@@ -1,0 +1,222 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AuthenticateToPrivateRegistry",
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-west-2"
+        }
+      }
+    },
+    {
+      "Sid": "PublishOnlyJudgeImages",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage",
+        "ecr:BatchGetImage",
+        "ecr:DescribeImages"
+      ],
+      "Resource": "arn:aws:ecr:us-west-2:<AWS_ACCOUNT_ID>:repository/interview-workbench-judge"
+    },
+    {
+      "Sid": "ReadCurrentTaskDefinition",
+      "Effect": "Allow",
+      "Action": "ecs:DescribeTaskDefinition",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-west-2"
+        }
+      }
+    },
+    {
+      "Sid": "RegisterOnlyJudgeTaskRevisions",
+      "Effect": "Allow",
+      "Action": "ecs:RegisterTaskDefinition",
+      "Resource": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:task-definition/interview-workbench-judge:*",
+      "Condition": {
+        "NumericEquals": {
+          "ecs:task-cpu": 512,
+          "ecs:task-memory": 1024
+        },
+        "ForAllValues:StringEquals": {
+          "ecs:compute-compatibility": "FARGATE"
+        },
+        "Null": {
+          "ecs:compute-compatibility": "false"
+        },
+        "StringEqualsIfExists": {
+          "ecs:privileged": "false"
+        }
+      }
+    },
+    {
+      "Sid": "ReadJudgeService",
+      "Effect": "Allow",
+      "Action": "ecs:DescribeServices",
+      "Resource": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge"
+    },
+    {
+      "Sid": "ReleaseARevisionOfTheJudge",
+      "Effect": "Allow",
+      "Action": "ecs:UpdateService",
+      "Resource": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge",
+      "Condition": {
+        "ArnLike": {
+          "ecs:task-definition": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:task-definition/interview-workbench-judge:*"
+        },
+        "StringEqualsIfExists": {
+          "ecs:enable-execute-command": "false"
+        },
+        "ForAllValues:StringEquals": {
+          "ecs:subnet": [
+            "<SUBNET_ID>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "PassOnlyJudgeExecutionRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/InterviewWorkbenchJudgeExecution",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "ecs-tasks.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "DeployAndRollbackOnlyTheJudgeStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet",
+        "cloudformation:ContinueUpdateRollback",
+        "cloudformation:DeleteStack"
+      ],
+      "Resource": "arn:aws:cloudformation:us-west-2:<AWS_ACCOUNT_ID>:stack/interview-workbench-judge/*",
+      "Condition": {
+        "Null": {
+          "cloudformation:RoleArn": "true"
+        }
+      }
+    },
+    {
+      "Sid": "ReviewAndExecuteJudgeChanges",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:DescribeStacks",
+        "cloudformation:DescribeStackEvents",
+        "cloudformation:ListStackResources",
+        "cloudformation:RollbackStack"
+      ],
+      "Resource": "arn:aws:cloudformation:us-west-2:<AWS_ACCOUNT_ID>:stack/interview-workbench-judge/*"
+    },
+    {
+      "Sid": "WriteOnlyTheJudgeConfiguration",
+      "Effect": "Allow",
+      "Action": [
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:PutSecretValue"
+      ],
+      "Resource": "<FULL_JUDGE_SECRET_ARN>"
+    },
+    {
+      "Sid": "ReadOnlyJudgeExecutionRoleMetadata",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/InterviewWorkbenchJudgeExecution"
+    },
+    {
+      "Sid": "ReadRegionalNetworkForStackParameters",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeRouteTables"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-west-2"
+        }
+      }
+    },
+    {
+      "Sid": "LaunchOrPauseTheJudgeService",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:CreateService",
+        "ecs:UpdateService"
+      ],
+      "Resource": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge",
+      "Condition": {
+        "ArnLikeIfExists": {
+          "ecs:task-definition": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:task-definition/interview-workbench-judge:*"
+        },
+        "StringEqualsIfExists": {
+          "ecs:enable-execute-command": "false"
+        },
+        "ForAllValues:StringEquals": {
+          "ecs:subnet": [
+            "<SUBNET_ID>"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "ReadAndRemoveTheJudgeService",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:ListServiceDeployments",
+        "ecs:DeleteService"
+      ],
+      "Resource": "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge"
+    },
+    {
+      "Sid": "MonitorAndRollbackJudgeDeployments",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:DescribeServiceDeployments",
+        "ecs:StopServiceDeployment"
+      ],
+      "Resource": [
+        "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge",
+        "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service-deployment/interview-workbench-judge/interview-workbench-judge/*"
+      ]
+    },
+    {
+      "Sid": "ManageOnlyJudgeResourceTags",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:TagResource",
+        "ecs:UntagResource",
+        "ecs:ListTagsForResource"
+      ],
+      "Resource": [
+        "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:service/interview-workbench-judge/interview-workbench-judge",
+        "arn:aws:ecs:us-west-2:<AWS_ACCOUNT_ID>:task-definition/interview-workbench-judge:*"
+      ]
+    },
+    {
+      "Sid": "ReadJudgeWorkerLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogStreams",
+        "logs:FilterLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-west-2:<AWS_ACCOUNT_ID>:log-group:/ecs/interview-workbench-judge:*"
+    }
+  ]
+}
