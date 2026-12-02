@@ -104,4 +104,31 @@ begin
   assert result->>'stage'='debugging' and ex->>'source'='judge-verified' and ex->>'allPassed'='false',result::text;
   assert not (ex ?| array['caseIndex','actual','expected','input']),ex::text;
 end $coding$;
+
+do $mock$
+declare
+  candidate uuid:=gen_random_uuid(); start_cmd jsonb; respond jsonb; owner_session jsonb;
+  receipt jsonb; result jsonb; final_event jsonb;
+begin
+  insert into auth.users(id) values(candidate);
+  start_cmd:=jsonb_build_object('action','start','kind','design','questionId','design-link-aliases','mode','mock',
+    'commandId',gen_random_uuid(),'consent','{"storage":true,"model":false,"execution":false}'::jsonb);
+  result:=public.iwb_interview_session(candidate,start_cmd);
+  owner_session:=jsonb_build_object('sessionId',result->>'sessionId');
+  respond:=owner_session||jsonb_build_object('action','answer','commandId',gen_random_uuid(),'expectedRevision',1,'answer','The publisher owns the alias.');
+  receipt:=public.iwb_interview_session(candidate,respond);
+  assert not ((receipt#>'{events,1}') ? 'feedback'),receipt::text;
+  result:=public.iwb_interview_session(candidate,owner_session||'{"action":"export"}');
+  assert result->'interview'=receipt,result::text;
+  result:=public.iwb_interview_session(candidate,owner_session||jsonb_build_object('action','finish','commandId',gen_random_uuid(),'expectedRevision',2));
+  final_event:=result#>'{events,2,summary,deferredFeedback,0}';
+  assert final_event->>'stage'='scope' and final_event->>'evidenceSeq'='2',result::text;
+  assert final_event->>'quote'='The publisher owns the alias.' and length(final_event->>'question')>0,result::text;
+  assert public.iwb_interview_session(candidate,respond)=receipt, 'An earlier receipt changed after mock feedback was released';
+  result:=public.iwb_interview_session(candidate,start_cmd||jsonb_build_object('commandId',gen_random_uuid()));
+  owner_session:=jsonb_build_object('sessionId',result->>'sessionId');
+  perform public.iwb_interview_session(candidate,respond||owner_session||jsonb_build_object('commandId',gen_random_uuid()));
+  result:=public.iwb_interview_session(candidate,owner_session||jsonb_build_object('action','cancel','commandId',gen_random_uuid(),'expectedRevision',2));
+  assert result->>'status'='cancelled' and not ((result#>'{events,2}') ? 'summary'),result::text;
+end $mock$;
 rollback;

@@ -47,22 +47,25 @@ schedule the authenticated drain HTTP call every minute and call
 Run `supabase/tests/interview-session.sql` with psql on a disposable migrated database to check
 replay, export, ownership, retention, lost worker leases, consent and quotas.
 
-## Test all system design questions
+## Verify the published question catalog
 
 Use a disposable Supabase stack with Auth, PostgREST and the deployed Edge function. Sign in with an
 ordinary test account. Supply its access token in `INTERVIEW_TEST_ACCESS_TOKEN`. Set `SUPABASE_URL`
 and `SUPABASE_ANON_KEY` to that stack. From the repository root, run
 `node supabase/tests/design-interviews.mjs`.
 
-The test starts a guided interview for each published question. It checks six stage prompts against
-the question's revision, then submits and revises an answer at each stage. It checks quotes against
-each answer revision. It checks the follow-up against the question's own hints and scenarios,
-finishes the interview, compares the owner's export with the transcript, and deletes the test
-session. The test prints the number of questions and stages checked. It identifies a failing
-question by ID and stage.
+The test starts both a guided and a mock interview for each system design question. It checks all
+six stages against the pinned question. It submits and revises an answer at each stage. Each time it
+checks the quotation and the question-specific follow-up. In mock mode, the test resumes the active
+session and checks that the transcript still hides feedback. The finish receipt must show the saved
+feedback for each answer revision. The test compares the owner's export with the completed
+transcript, then deletes its test session.
+
+Run `node supabase/tests/coding-interviews.mjs` to start, read, and delete an interview for each
+published coding question. The test compares every public example with the website catalog.
 
 To verify a configured model, give the test account an active coaching entitlement. Run
 `node supabase/tests/interview-model.mjs` with the same three environment variables. This test
-requests one model review and repeats the command. It checks the original receipt, a single
+requests one model review per mode and repeats the command. It checks the original receipt, a single
 published review, the quoted answer revision, and the provider response. One review consumes one
 quota unit. The test deletes its own interview when it finishes.

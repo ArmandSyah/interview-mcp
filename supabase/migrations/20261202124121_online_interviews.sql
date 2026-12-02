@@ -17,7 +17,7 @@ create table iwb_private.interview_sessions (
 create index interview_owner_activity on iwb_private.interview_sessions(owner_id,updated_at desc,id);
 create table iwb_private.interview_events (
   session_id uuid not null references iwb_private.interview_sessions on delete cascade,
-  seq integer not null, body jsonb not null, primary key(session_id,seq)
+  seq integer not null, body jsonb not null, deferred_feedback jsonb, primary key(session_id,seq)
 );
 create unique index interview_run_attachment on iwb_private.interview_events(session_id,(body#>>'{evidence,runId}'))
  where body->>'action'='attachRun';
@@ -97,7 +97,7 @@ declare
  a text:=command->>'action'; cid uuid:=(command->>'commandId')::uuid; sid uuid:=(command->>'sessionId')::uuid;
  s iwb_private.interview_sessions%rowtype; receipt iwb_private.interview_receipts%rowtype;
  binding text:=encode(sha256(convert_to(command::text,'UTF8')),'hex');
- h jsonb; q jsonb; ev jsonb; fb jsonb; evidence jsonb; prev jsonb; stages text[]; seqno int;
+ h jsonb; q jsonb; ev jsonb; fb jsonb; deferred jsonb; evidence jsonb; prev jsonb; stages text[]; seqno int;
  allowed text; phrase text; k text; question text; verdict text; job uuid; run_row jsonb;
  idx integer; ex jsonb; stage_index int; consulted jsonb;
 begin
@@ -159,27 +159,26 @@ begin
    seqno:=s.revision+1;
    ev:=jsonb_build_object('action',a,'seq',seqno,'stage',s.stage,'at',clock_timestamp());
    question:=iwb_private.interview_prompt(s.kind,s.stage,q);
-   select body into prev from iwb_private.interview_events where session_id=sid and body->>'stage'=s.stage and body->>'action' in ('answer','revise') order by seq desc limit 1;
+   select body || case when deferred_feedback is null then '{}'::jsonb else jsonb_build_object('feedback',deferred_feedback) end
+     into prev from iwb_private.interview_events where session_id=sid and body->>'stage'=s.stage and body->>'action' in ('answer','revise') order by seq desc limit 1;
    case
     when a in ('answer','revise') then
      if a='revise' and prev is null then return jsonb_build_object('error','no_answer'); end if;
      if coalesce(length(btrim(command->>'answer')),0)=0 and coalesce(jsonb_array_length(command#>'{diagram,nodes}'),0)=0 then return jsonb_build_object('error','empty_answer'); end if;
      phrase:=left(btrim(command->>'answer'),200);
      ev:=ev || jsonb_strip_nulls(jsonb_build_object('answer',command->>'answer','diagram',command->'diagram','replacesSeq',prev->'seq','answerRevision',coalesce((prev->>'answerRevision')::int,0)+1));
-     if s.mode='guided' then
-       select body into consulted from iwb_private.interview_events where session_id=sid and body->>'action' in ('answer','revise') and body->>'stage'<>s.stage order by seq desc limit 1;
-       fb:=jsonb_strip_nulls(jsonb_build_object('source','authored','evidenceSeq',seqno,'quote',nullif(phrase,''),
-        'observation',case when a='revise' then 'Saved your revised decision with its earlier answer.' else 'Saved your decision for this stage.' end,
-        'relatedSeq',consulted->'seq',
-        'question', case when s.kind='design' and a='revise' then coalesce((select prompt from
-          (select prompt,ord from jsonb_array_elements_text((q->'scenarios')||(q->'hints')) with ordinality prompts(prompt,ord)) authored
-          where prompt is distinct from prev#>>'{feedback,question}' order by ord limit 1),question)
-         when s.kind='design' then coalesce(case s.stage
-         when 'scope' then q#>>'{hints,0}' when 'data' then q#>>'{scenarios,0}'
-         when 'interfaces' then q#>>'{hints,1}' when 'path' then q#>>'{scenarios,1}'
-         when 'capacity' then q#>>'{scenarios,0}' when 'review' then q#>>'{hints,2}' end,question)
-         when s.stage='debugging' then 'Which intermediate value would verify your prediction on the next run?' else question end));
-     end if;
+     select body into consulted from iwb_private.interview_events where session_id=sid and body->>'action' in ('answer','revise') and body->>'stage'<>s.stage order by seq desc limit 1;
+     fb:=jsonb_strip_nulls(jsonb_build_object('source','authored','evidenceSeq',seqno,'quote',nullif(phrase,''),
+      'observation',case when a='revise' then 'Saved your revised decision with its earlier answer.' else 'Saved your decision for this stage.' end,
+      'relatedSeq',consulted->'seq',
+      'question', case when s.kind='design' and a='revise' then coalesce((select prompt from
+        (select prompt,ord from jsonb_array_elements_text((q->'scenarios')||(q->'hints')) with ordinality prompts(prompt,ord)) authored
+        where prompt is distinct from prev#>>'{feedback,question}' order by ord limit 1),question)
+       when s.kind='design' then coalesce(case s.stage
+       when 'scope' then q#>>'{hints,0}' when 'data' then q#>>'{scenarios,0}'
+       when 'interfaces' then q#>>'{hints,1}' when 'path' then q#>>'{scenarios,1}'
+       when 'capacity' then q#>>'{scenarios,0}' when 'review' then q#>>'{hints,2}' end,question)
+       when s.stage='debugging' then 'Which intermediate value would verify your prediction on the next run?' else question end));
     when a in ('skip','continue','revisit') then
       if a='revisit' then
         if not (command->>'stage'=any(stages)) then return jsonb_build_object('error','unknown_stage'); end if;
@@ -258,6 +257,8 @@ begin
        select jsonb_build_object('answered',coalesce(jsonb_agg(distinct e.body->>'stage') filter(where e.body->>'action' in ('answer','revise')),'[]'::jsonb),
          'evidenceSeqs',coalesce(jsonb_agg(e.seq order by e.seq) filter(where e.body->>'action' in ('answer','revise','shareRun','attachRun')),'[]'::jsonb),
          'skipped',coalesce(jsonb_agg(distinct e.body->>'stage') filter(where e.body->>'action'='skip'),'[]'::jsonb),
+         'deferredFeedback',coalesce(jsonb_agg(e.deferred_feedback || jsonb_build_object('stage',e.body->'stage') order by e.seq)
+           filter(where e.deferred_feedback is not null),'[]'::jsonb),
          'decisions',coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('stage',e.body->'stage','evidenceSeq',e.seq,
            'quote',nullif(left(e.body->>'answer',200),''),'diagramNodes',jsonb_array_length(e.body#>'{diagram,nodes}'))) order by e.seq)
            filter(where e.body->>'action' in ('answer','revise')),'[]'::jsonb),
@@ -272,8 +273,11 @@ begin
    update iwb_private.interview_sessions set status=s.status,stage=s.stage,consent=s.consent,revision=seqno,updated_at=clock_timestamp()
       where id=sid returning * into s;
  end if;
- if fb is not null then ev:=ev || jsonb_build_object('feedback',fb); end if;
- insert into iwb_private.interview_events values(sid,s.revision,ev);
+ if fb is not null then
+   if s.mode='mock' and a in ('answer','revise','shareRun','attachRun') then deferred:=fb;
+   else ev:=ev || jsonb_build_object('feedback',fb); end if;
+ end if;
+ insert into iwb_private.interview_events(session_id,seq,body,deferred_feedback) values(sid,s.revision,ev,deferred);
  h:=iwb_private.interview_header(s);
  insert into iwb_private.interview_receipts(owner_id,command_id,binding,session_id,header) values(owner_arg,cid,binding,sid,h);
  return iwb_private.interview_snapshot(h);
@@ -327,8 +331,10 @@ begin
  result:=result || jsonb_build_object('evidenceSeq',j.answer_seq);
  update iwb_private.interview_reviews set state='ready',token=null,lease_until=null where id=j.id;
  update iwb_private.interview_sessions set revision=revision+1,updated_at=clock_timestamp() where id=s.id returning * into s;
- insert into iwb_private.interview_events values(s.id,s.revision,jsonb_build_object('seq',s.revision,'action','reviewReady',
-   'stage',answer->>'stage','at',s.updated_at,'answerSeq',j.answer_seq,'reviewId',j.id,'feedback',result));
+ insert into iwb_private.interview_events(session_id,seq,body,deferred_feedback) values(s.id,s.revision,
+   jsonb_build_object('seq',s.revision,'action','reviewReady','stage',answer->>'stage','at',s.updated_at,
+     'answerSeq',j.answer_seq,'reviewId',j.id) || case when s.mode='guided' then jsonb_build_object('feedback',result) else '{}'::jsonb end,
+   case when s.mode='mock' then result end);
  return jsonb_build_object('state','ready','sessionId',s.id,'revision',s.revision);
 end;
 $$;
