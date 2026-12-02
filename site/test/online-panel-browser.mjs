@@ -43,7 +43,10 @@ try {
     let user = "alice",
       onChange,
       languages = ["python"];
-    const events = [{ seq: 1, stage: "intake", action: "start" }];
+    const events = [{
+      seq: 1, stage: "transfer", action: "answer", answer: "An earlier saved answer",
+      feedback: {source: "authored", quote: "An earlier saved answer", observation: "A distinct observation", question: "Which case would you test?"},
+    }];
     const snapshot = {
       sessionId: "first",
       questionId: context.questionId,
@@ -188,6 +191,9 @@ try {
   await page.getByLabel("Run mode").selectOption("submit");
   await page.evaluate(() => window.finishRestore());
   await resume;
+  assert.equal(await page.getByText("An earlier saved answer", {exact:true}).count(), 1);
+  await page.getByText("A distinct observation", {exact:true}).waitFor();
+  await page.getByText("Which case would you test?", {exact:true}).waitFor();
   assert.equal(await page.getByLabel("Run mode").inputValue(), "submit");
   await page.getByText(/This result is for an earlier draft/).waitFor();
   await page.getByText(/Input \[1\].*Expected 7.*Returned 3/).waitFor();

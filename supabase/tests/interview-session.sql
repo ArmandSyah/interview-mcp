@@ -31,6 +31,7 @@ begin
   assert public.iwb_interview_session(alice,cmd,1,2147483647)=result;
   job:=public.iwb_interview_review_job('claim',(result#>>'{events,2,reviewId}')::uuid);
   assert job->>'answer'='Use one shared counter.',job::text;
+  assert (job->'requirements')::text like '%100 requests per second%' and (job->'requirements')::text like '%50,000 checks%',job::text;
   update iwb_private.interview_reviews set lease_until=now()-interval '1 hour' where id=(job->>'jobId')::uuid;
   lost:=job; job:=public.iwb_interview_review_job('claim',(job->>'jobId')::uuid);
   assert public.iwb_interview_review_job('fallback',(lost->>'jobId')::uuid,(lost->>'token')::uuid) is null;
@@ -68,6 +69,48 @@ begin
   assert not exists(select from iwb_private.interview_events where session_id=(old->>'sessionId')::uuid);
   assert exists(select from iwb_private.interview_sessions where id=(result->>'sessionId')::uuid);
 end $test$;
+
+-- The Edge function calculates the comparison from the question pinned to this owner.
+-- The database commits it with the answer, and keeps the first receipt on retries.
+do $requirement$
+declare
+  candidate uuid:=gen_random_uuid(); stranger uuid:=gen_random_uuid(); result jsonb; session_id uuid;
+  report jsonb; submission jsonb; contextual jsonb; receipt jsonb; event jsonb; mode text;
+begin
+  insert into auth.users(id) values(candidate),(stranger);
+  assert not has_function_privilege('authenticated','public.iwb_interview_design_context(uuid,uuid)','execute');
+  foreach mode in array array['guided','mock'] loop
+    result:=public.iwb_interview_session(candidate,jsonb_build_object('action','start','kind','design',
+      'questionId','design-request-admission','mode',mode,'commandId',gen_random_uuid(),
+      'consent','{"storage":true,"model":false,"execution":false}'::jsonb));
+    session_id:=(result->>'sessionId')::uuid;
+    contextual:=public.iwb_interview_design_context(candidate,session_id);
+    assert contextual->>'revision'=result->>'questionRevision' and contextual->>'brief_md' like '%100 requests per second%',contextual::text;
+    assert public.iwb_interview_design_context(stranger,session_id) is null;
+    submission:=jsonb_build_object('action','answer','commandId',gen_random_uuid(),'sessionId',session_id,
+      'expectedRevision',1,'answer','Allow 60 requests per account per minute. Both regions share that limit.');
+    report:=jsonb_build_object('revision',contextual->>'revision','observation','The question sets a shared quota of 100 requests per second.',
+      'question','How does 60 requests per minute fit that quota?');
+    receipt:=public.iwb_interview_session(candidate,submission||jsonb_build_object('_requirementCheck',report));
+    assert receipt#>>'{events,1,answer}'=submission->>'answer';
+    assert public.iwb_interview_session(candidate,submission)=receipt;
+    if mode='guided' then
+      assert receipt#>>'{events,1,feedback,observation}'=report->>'observation';
+    else
+      assert not ((receipt#>'{events,1}') ? 'feedback');
+    end if;
+    result:=public.iwb_interview_session(candidate,jsonb_build_object('action','revise','commandId',gen_random_uuid(),
+      'sessionId',session_id,'expectedRevision',2,'answer','Allow 6000 requests per minute per customer.',
+      '_requirementCheck',report || '{"revision":"wrong revision"}'::jsonb));
+    event:=result#>'{events,2}';
+    assert event->>'replacesSeq'='2' and event->>'answerRevision'='2' and result#>>'{events,1,answer}'=submission->>'answer';
+    if mode='guided' then assert event#>>'{feedback,observation}'<>report->>'observation'; end if;
+    result:=public.iwb_interview_session(candidate,jsonb_build_object('action','finish','commandId',gen_random_uuid(),
+      'sessionId',session_id,'expectedRevision',3));
+    if mode='mock' then assert result#>>'{events,3,summary,deferredFeedback,0,question}'=report->>'question'; end if;
+    assert public.iwb_interview_session(candidate,jsonb_build_object('action','export','sessionId',session_id))->'interview'=result;
+  end loop;
+end $requirement$;
 
 do $coding$
 declare

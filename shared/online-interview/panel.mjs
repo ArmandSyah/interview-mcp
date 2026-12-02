@@ -381,6 +381,9 @@ export function openInterview(account, getContext) {
     const section = el('section');
     section.append(el('h3', 'Interview history'));
     const records = snap.events || [];
+    const answers = new Map(records.filter(e => e.answer).map(e => [e.seq, e.answer]));
+    const showModelQuote = feedback => feedback?.source === 'model' && feedback.quote &&
+      feedback.quote.trim() !== answers.get(feedback.evidenceSeq)?.trim();
     for (const e of records) {
       const row = el('article');
       row.className = 'online-event';
@@ -388,7 +391,11 @@ export function openInterview(account, getContext) {
       if (e.state) row.append(el('p', 'Review status: ' + e.state));
       if (e.feedback?.source === 'model') row.append(el('p', 'Model review'));
       if (e.answer) row.append(el('p', e.answer));
-      for (const val of [e.feedback?.quote, e.feedback?.observation, e.feedback?.question])
+      // The authored quote is the first 200 characters of the answer already on screen.
+      // A separate model review can cite a specific excerpt from an earlier turn.
+      if (showModelQuote(e.feedback) && !e.answer?.includes(e.feedback.quote))
+        row.append(el('blockquote', e.feedback.quote));
+      for (const val of [e.feedback?.observation, e.feedback?.question])
         if (text(val)) row.append(el('p', val));
       if (e.evidence) {
         const v = e.evidence;
@@ -442,7 +449,7 @@ export function openInterview(account, getContext) {
         for (const feedback of e.summary.deferredFeedback || []) {
           const label = feedback.source === 'model' ? 'model feedback' : 'authored feedback';
           row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label));
-          if (feedback.quote) row.append(el('blockquote', feedback.quote));
+          if (showModelQuote(feedback)) row.append(el('blockquote', feedback.quote));
           row.append(el('p', feedback.observation), el('p', feedback.question));
         }
         if (e.summary.nextQuestion) row.append(el('p', e.summary.nextQuestion));

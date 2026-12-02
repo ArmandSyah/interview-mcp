@@ -98,3 +98,47 @@ Deno.test('a committed review returns its receipt when background work is unavai
   assertEquals((await handle(recover)).status, 200);
   assertEquals(claimed, [uid, undefined]);
 });
+
+Deno.test('only server checks from the owner and pinned question reach the answer transaction', async () => {
+  const answer = 'Allow 60 requests per account per minute. Both regions share that limit.';
+  const revision = 'b'.repeat(64);
+  const command = { action: 'answer', sessionId: uid, commandId: uid, expectedRevision: 1, answer };
+  let received: unknown;
+  const handler = interviewHandler({
+    origins: [],
+    authenticate: () => Promise.resolve({ userId: uid, email: 'a@example.test' }),
+    designContext: (owner, session) => {
+      assertEquals([owner, session], [uid, uid]);
+      return Promise.resolve({
+        brief_md: 'Enforce a quota of 100 requests per second across 100 servers.',
+        constraints: [],
+        requirements: [],
+        revision,
+      });
+    },
+    call: (_owner, value) => {
+      received = value;
+      return Promise.resolve({ revision: 2 });
+    },
+    dispatch: () => Promise.resolve(false),
+  });
+  assertEquals((await handler(post({ ...command, _requirementCheck: {} }))).status, 400);
+  assertEquals(received, undefined);
+  assertEquals((await handler(post(command))).status, 200);
+  assertEquals(received, {
+    ...command,
+    _requirementCheck: {
+      revision,
+      observation: 'Enforce a quota of 100 requests per second across 100 servers.',
+      question:
+        'You used 60 requests per account per minute. How would your design work with 100 requests per second?',
+    },
+  });
+  const corrected = {
+    ...command,
+    action: 'revise',
+    answer: 'A customer can send 6000 requests per minute.',
+  };
+  assertEquals((await handler(post(corrected))).status, 200);
+  assertEquals(received, corrected);
+});
