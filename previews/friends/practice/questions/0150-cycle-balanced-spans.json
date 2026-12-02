@@ -1,0 +1,110 @@
+{
+  "id": "0150-cycle-balanced-spans",
+  "title": "Count Consecutive Runs With Sums Divisible by a Period",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-map",
+    "prefix-sum",
+    "arrays-hashing",
+    "prefix-modulo",
+    "subarray-counting"
+  ],
+  "description": "`deltas` lists changes in time order. Choose nonempty runs of consecutive entries without wrapping around the list. A run qualifies when its sum is divisible by `period`, including when the sum is zero or negative.\n\nReturn the number of qualifying runs. Different start or end positions identify different runs. If none qualify, return 0.",
+  "constraints": [
+    "0 <= len(deltas) <= 100000",
+    "1 <= period <= 100000",
+    "Each delta is an integer between -1000000000 and 1000000000.",
+    "Return the exact count as an integer."
+  ],
+  "examples": [
+    {
+      "input": "deltas=[6, -2, 4, 2], period=4",
+      "output": "4",
+      "explanation": "The qualifying runs are [6, -2], [6, -2, 4], [4], and [-2, 4, 2]."
+    },
+    {
+      "input": "deltas=[5, 10], period=5",
+      "output": "3",
+      "explanation": "Both single-entry runs and the full run have sums divisible by 5. There are three runs in all."
+    }
+  ],
+  "entrypoint": "count_cycle_balanced_spans",
+  "params": [
+    {
+      "name": "deltas",
+      "type": "list[int]"
+    },
+    {
+      "name": "period",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_cycle_balanced_spans(deltas: list[int], period: int) -> int:\n    'count_cycle_balanced_spans([6, -2, 4, 2], 4) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_cycle_balanced_spans(std::vector<long long>{6, -2, 4, 2}, 4) returns 4.\nlong long count_cycle_balanced_spans(std::vector<long long> deltas, long long period) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_cycle_balanced_spans([]int{6, -2, 4, 2}, 4) returns 4.\nfunc count_cycle_balanced_spans(deltas []int, period int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L) returns 4.\n    public static long count_cycle_balanced_spans(long[] deltas, long period) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L) returns 4.\n    public static long count_cycle_balanced_spans(long[] deltas, long period) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_cycle_balanced_spans(vec![6, -2, 4, 2], 4) returns 4.\nfn count_cycle_balanced_spans(deltas: Vec<i64>, period: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_cycle_balanced_spans([6, -2, 4, 2], 4) returns 4.\nfunction count_cycle_balanced_spans(deltas, period) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_cycle_balanced_spans([6, -2, 4, 2], 4) returns 4.\nfunction count_cycle_balanced_spans(deltas: number[], period: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          -2,
+          4,
+          2
+        ],
+        4
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          5,
+          10
+        ],
+        5
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_cycle_balanced_spans(std::vector<long long>{6, -2, 4, 2}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_cycle_balanced_spans(std::vector<long long>{5, 10}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_cycle_balanced_spans([]int{6, -2, 4, 2}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_cycle_balanced_spans([]int{5, 10}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_cycle_balanced_spans(new long[]{5L, 10L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_cycle_balanced_spans(new long[]{6L, -2L, 4L, 2L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_cycle_balanced_spans(new long[]{5L, 10L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_cycle_balanced_spans(vec![6, -2, 4, 2], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_cycle_balanced_spans(vec![5, 10], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Compare prefix sums before and after a span instead of summing every span directly.",
+    "Two prefixes with the same remainder define a span divisible by period.",
+    "Seed the count for remainder zero so spans starting at index zero are included."
+  ],
+  "followups": [
+    "How would the answer change if only spans of length at most L counted?",
+    "What if period was very large compared with the number of deltas?",
+    "How would you return one balanced span with maximum length instead of the count?"
+  ]
+}

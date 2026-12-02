@@ -1,0 +1,102 @@
+{
+  "id": "0110-response-code-arrangements",
+  "title": "Count Codes With Different Adjacent Digits",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "recursion",
+    "multiset-backtracking",
+    "adjacency-pruning"
+  ],
+  "description": "Use only the labels 0, 1, and 2 to build a response code. Each label `i` must occur exactly `counts[i]` times. Adjacent labels must differ.\n\nReturn the number of distinct sequences that meet both rules. Three zero counts give one sequence, the empty code. Return `0` when no sequence qualifies.",
+  "constraints": [
+    "len(counts) == 3",
+    "0 <= counts[i] <= 12",
+    "sum(counts) <= 12",
+    "Return the exact count of distinct label sequences, not the sequences themselves."
+  ],
+  "examples": [
+    {
+      "input": "counts=[2,1,1]",
+      "output": "6",
+      "explanation": "Order labels 1 and 2 in either direction. Choose two of the three gaps around them for the zeros. This gives 2 × 3 = 6 codes."
+    },
+    {
+      "input": "counts=[2, 1, 0]",
+      "output": "1",
+      "explanation": "Place the digit that occurs once between the two equal digits. This is the only valid order."
+    }
+  ],
+  "entrypoint": "count_response_code_arrangements",
+  "params": [
+    {
+      "name": "counts",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_response_code_arrangements(counts: list[int]) -> int:\n    'count_response_code_arrangements([2, 1, 1]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_response_code_arrangements(std::vector<long long>{2, 1, 1}) returns 6.\nlong long count_response_code_arrangements(std::vector<long long> counts) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_response_code_arrangements([]int{2, 1, 1}) returns 6.\nfunc count_response_code_arrangements(counts []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_response_code_arrangements(new long[]{2L, 1L, 1L}) returns 6.\n    public static long count_response_code_arrangements(long[] counts) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_response_code_arrangements(new long[]{2L, 1L, 1L}) returns 6.\n    public static long count_response_code_arrangements(long[] counts) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_response_code_arrangements(vec![2, 1, 1]) returns 6.\nfn count_response_code_arrangements(counts: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_response_code_arrangements([2, 1, 1]) returns 6.\nfunction count_response_code_arrangements(counts) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_response_code_arrangements([2, 1, 1]) returns 6.\nfunction count_response_code_arrangements(counts: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_response_code_arrangements(std::vector<long long>{2, 1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_response_code_arrangements(std::vector<long long>{2, 1, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_response_code_arrangements([]int{2, 1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_response_code_arrangements([]int{2, 1, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_response_code_arrangements(new long[]{2L, 1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_response_code_arrangements(new long[]{2L, 1L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_response_code_arrangements(new long[]{2L, 1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_response_code_arrangements(new long[]{2L, 1L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_response_code_arrangements(vec![2, 1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_response_code_arrangements(vec![2, 1, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "You only need to know how many of each label remain and what label was placed last.",
+    "Branch by label value, not by individual identical item.",
+    "A completed arrangement is reached when all three remaining counts are zero."
+  ],
+  "followups": [
+    "How would the state change if there were k label types instead of three?",
+    "How would you return the lexicographically smallest valid code if one exists?",
+    "How would you optimize the count for much larger counts?"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "0041-deployment-lane-count",
+  "title": "Minimum Lanes for Deployment Windows",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "sorting",
+    "sweep-line",
+    "minimum-overlap-resources"
+  ],
+  "description": "A deployment needs one lane for the entire time from `start` until `end`. Its entry in `windows` is `[start, end]`. Two windows can share a lane when one ends at or before the other's start. Windows can appear in any order.\n\nReturn the fewest lanes that can serve every window at its given times. If there are no windows, return 0.",
+  "constraints": [
+    "0 <= len(windows) <= 200000",
+    "Each window is a two-item list [start, end] with start < end.",
+    "-1000000000 <= start < end <= 1000000000",
+    "Intervals are half-open: [start, end), so touching endpoints do not overlap."
+  ],
+  "examples": [
+    {
+      "input": "windows=[[1,4],[2,5],[6,8]]",
+      "output": "2",
+      "explanation": "The first two windows overlap, while the third can reuse a lane."
+    },
+    {
+      "input": "windows=[[1, 3], [3, 5], [5, 7]]",
+      "output": "1",
+      "explanation": "Each deployment ends when the next begins. One lane serves all three."
+    }
+  ],
+  "entrypoint": "minimum_deployment_lanes",
+  "params": [
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_deployment_lanes(windows: list[list[int]]) -> int:\n    'minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_deployment_lanes(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{6, 8}}) returns 2.\nlong long minimum_deployment_lanes(std::vector<std::vector<long long>> windows) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_deployment_lanes([][]int{[]int{1, 4}, []int{2, 5}, []int{6, 8}}) returns 2.\nfunc minimum_deployment_lanes(windows [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_deployment_lanes(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{6L, 8L}}) returns 2.\n    public static long minimum_deployment_lanes(long[][] windows) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_deployment_lanes(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{6L, 8L}}) returns 2.\n    public static long minimum_deployment_lanes(long[][] windows) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_deployment_lanes(vec![vec![1, 4], vec![2, 5], vec![6, 8]]) returns 2.\nfn minimum_deployment_lanes(windows: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.\nfunction minimum_deployment_lanes(windows) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_deployment_lanes([[1, 4], [2, 5], [6, 8]]) returns 2.\nfunction minimum_deployment_lanes(windows: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            6,
+            8
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            7
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_deployment_lanes(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{6, 8}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_deployment_lanes(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{3, 5}, std::vector<long long>{5, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_deployment_lanes([][]int{[]int{1, 4}, []int{2, 5}, []int{6, 8}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_deployment_lanes([][]int{[]int{1, 3}, []int{3, 5}, []int{5, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_deployment_lanes(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{6L, 8L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_deployment_lanes(new long[][]{new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{5L, 7L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_deployment_lanes(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{6L, 8L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_deployment_lanes(new long[][]{new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{5L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_deployment_lanes(vec![vec![1, 4], vec![2, 5], vec![6, 8]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_deployment_lanes(vec![vec![1, 3], vec![3, 5], vec![5, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The answer is the largest number of windows active at the same time.",
+    "Endpoint equality matters because the intervals are half-open.",
+    "Sort starts and ends separately, and free finished lanes before counting a new overlapping start."
+  ],
+  "followups": [
+    "How would you assign a concrete lane number to every window?",
+    "How would closed intervals [start, end] change the endpoint comparison?",
+    "How would you maintain the lane count as windows are inserted online?"
+  ]
+}

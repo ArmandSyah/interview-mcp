@@ -1,0 +1,122 @@
+{
+  "id": "0054-adjacent-backup-rewards",
+  "title": "Maximum Reward From Nonconsecutive Backup Slots",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "1d-dp",
+    "choose-or-skip"
+  ],
+  "description": "Backup slot `i` pays `rewards[i]` if you choose it. Choose a set of slots with no two consecutive indices.\n\nReturn the largest total reward. Choosing no slots gives 0, including when the list is empty.",
+  "constraints": [
+    "0 <= len(rewards) <= 200000",
+    "0 <= rewards[i] <= 1000000000",
+    "Chosen slots must not have adjacent indices.",
+    "The output fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "rewards=[4, 8, 6, 2, 9]",
+      "output": "19",
+      "explanation": "Slots 0, 2, and 4 give 4 + 6 + 9 = 19."
+    },
+    {
+      "input": "rewards=[5,1,1,5]",
+      "output": "10",
+      "explanation": "Choose the first and last slots."
+    },
+    {
+      "input": "rewards=[10, 1, 1, 10, 1]",
+      "output": "20",
+      "explanation": "Choose the slots at indices 0 and 3. They pay 10 each and are separated by unused slots."
+    }
+  ],
+  "entrypoint": "max_backup_reward",
+  "params": [
+    {
+      "name": "rewards",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_backup_reward(rewards: list[int]) -> int:\n    'max_backup_reward([4, 8, 6, 2, 9]) returns 19.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_backup_reward(std::vector<long long>{4, 8, 6, 2, 9}) returns 19.\nlong long max_backup_reward(std::vector<long long> rewards) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_backup_reward([]int{4, 8, 6, 2, 9}) returns 19.\nfunc max_backup_reward(rewards []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_backup_reward(new long[]{4L, 8L, 6L, 2L, 9L}) returns 19.\n    public static long max_backup_reward(long[] rewards) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_backup_reward(new long[]{4L, 8L, 6L, 2L, 9L}) returns 19.\n    public static long max_backup_reward(long[] rewards) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_backup_reward(vec![4, 8, 6, 2, 9]) returns 19.\nfn max_backup_reward(rewards: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_backup_reward([4, 8, 6, 2, 9]) returns 19.\nfunction max_backup_reward(rewards) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_backup_reward([4, 8, 6, 2, 9]) returns 19.\nfunction max_backup_reward(rewards: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          8,
+          6,
+          2,
+          9
+        ]
+      ],
+      "expected": 19
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          1,
+          5
+        ]
+      ],
+      "expected": 10
+    },
+    {
+      "input": [
+        [
+          10,
+          1,
+          1,
+          10,
+          1
+        ]
+      ],
+      "expected": 20
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_backup_reward(std::vector<long long>{4, 8, 6, 2, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_backup_reward(std::vector<long long>{5, 1, 1, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_backup_reward(std::vector<long long>{10, 1, 1, 10, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_backup_reward([]int{4, 8, 6, 2, 9})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_backup_reward([]int{5, 1, 1, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_backup_reward([]int{10, 1, 1, 10, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_backup_reward(new long[]{4L, 8L, 6L, 2L, 9L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_backup_reward(new long[]{5L, 1L, 1L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_backup_reward(new long[]{10L, 1L, 1L, 10L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_backup_reward(new long[]{4L, 8L, 6L, 2L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_backup_reward(new long[]{5L, 1L, 1L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_backup_reward(new long[]{10L, 1L, 1L, 10L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_backup_reward(vec![4, 8, 6, 2, 9]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_backup_reward(vec![5, 1, 1, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_backup_reward(vec![10, 1, 1, 10, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At a given slot, the key decision is choose it or skip it.",
+    "Choosing a slot prevents using only its immediate neighbor, not every later slot.",
+    "You only need the best totals from the previous two positions."
+  ],
+  "followups": [
+    "How would you recover the chosen slot indices?",
+    "How would the problem change if the first and last slots were also adjacent?",
+    "How would you handle negative rewards if at least one slot had to be chosen?"
+  ]
+}

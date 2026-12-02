@@ -1,0 +1,126 @@
+{
+  "id": "0293-prefix-budget-coverage",
+  "title": "Choose Command Prefixes with Maximum Total Weight",
+  "difficulty": "Hard",
+  "topics": [
+    "trie",
+    "dynamic-programming",
+    "strings",
+    "tree-knapsack",
+    "trie-dp",
+    "antichain-selection",
+    "budgeted-coverage"
+  ],
+  "description": "Command names in `commands` are distinct. If you cover `commands[i]`, its value is `weights[i]`. Select at most `max_prefixes` distinct, nonempty prefixes of command names.\n\nNo selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix.\n\nReturn the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative.",
+  "constraints": [
+    "0 <= len(commands) = len(weights) <= 2000",
+    "Commands are distinct, nonempty, lowercase English strings with total length at most 2000.",
+    "-1000000 <= weights[i] <= 1000000",
+    "0 <= max_prefixes <= 10",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "commands=['api', 'app', 'bat'], weights=[5, -4, 6], max_prefixes=2",
+      "output": "11",
+      "explanation": "The prefix \"api\" covers only the command worth 5. The prefix \"b\" covers \"bat\", worth 6. Their total is 11."
+    },
+    {
+      "input": "commands=[\"car\", \"cart\", \"cat\"], weights=[-5, 8, 4], max_prefixes=1",
+      "output": "8",
+      "explanation": "Choosing cart alone collects 8. A shorter prefix that also covers car would include its negative weight."
+    }
+  ],
+  "entrypoint": "max_prefix_coverage_score",
+  "params": [
+    {
+      "name": "commands",
+      "type": "list[str]"
+    },
+    {
+      "name": "weights",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_prefixes",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_prefix_coverage_score(commands: list[str], weights: list[int], max_prefixes: int) -> int:\n    \"max_prefix_coverage_score(['api', 'app', 'bat'], [5, -4, 6], 2) returns 11.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_prefix_coverage_score(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<long long>{5, -4, 6}, 2) returns 11.\nlong long max_prefix_coverage_score(std::vector<std::string> commands, std::vector<long long> weights, long long max_prefixes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_prefix_coverage_score([]string{\"api\", \"app\", \"bat\"}, []int{5, -4, 6}, 2) returns 11.\nfunc max_prefix_coverage_score(commands []string, weights []int, max_prefixes int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_prefix_coverage_score(new String[]{\"api\", \"app\", \"bat\"}, new long[]{5L, -4L, 6L}, 2L) returns 11.\n    public static long max_prefix_coverage_score(String[] commands, long[] weights, long max_prefixes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_prefix_coverage_score(new string[]{\"api\", \"app\", \"bat\"}, new long[]{5L, -4L, 6L}, 2L) returns 11.\n    public static long max_prefix_coverage_score(string[] commands, long[] weights, long max_prefixes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_prefix_coverage_score(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![5, -4, 6], 2) returns 11.\nfn max_prefix_coverage_score(commands: Vec<String>, weights: Vec<i64>, max_prefixes: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_prefix_coverage_score([\"api\", \"app\", \"bat\"], [5, -4, 6], 2) returns 11.\nfunction max_prefix_coverage_score(commands, weights, max_prefixes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_prefix_coverage_score([\"api\", \"app\", \"bat\"], [5, -4, 6], 2) returns 11.\nfunction max_prefix_coverage_score(commands: string[], weights: number[], max_prefixes: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "api",
+          "app",
+          "bat"
+        ],
+        [
+          5,
+          -4,
+          6
+        ],
+        2
+      ],
+      "expected": 11
+    },
+    {
+      "input": [
+        [
+          "car",
+          "cart",
+          "cat"
+        ],
+        [
+          -5,
+          8,
+          4
+        ],
+        1
+      ],
+      "expected": 8
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_prefix_coverage_score(std::vector<std::string>{\"api\", \"app\", \"bat\"}, std::vector<long long>{5, -4, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_prefix_coverage_score(std::vector<std::string>{\"car\", \"cart\", \"cat\"}, std::vector<long long>{-5, 8, 4}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_prefix_coverage_score([]string{\"api\", \"app\", \"bat\"}, []int{5, -4, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_prefix_coverage_score([]string{\"car\", \"cart\", \"cat\"}, []int{-5, 8, 4}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_prefix_coverage_score(new String[]{\"api\", \"app\", \"bat\"}, new long[]{5L, -4L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_prefix_coverage_score(new String[]{\"car\", \"cart\", \"cat\"}, new long[]{-5L, 8L, 4L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_prefix_coverage_score(new string[]{\"api\", \"app\", \"bat\"}, new long[]{5L, -4L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_prefix_coverage_score(new string[]{\"car\", \"cart\", \"cat\"}, new long[]{-5L, 8L, 4L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_prefix_coverage_score(vec![String::from(\"api\"), String::from(\"app\"), String::from(\"bat\")], vec![5, -4, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_prefix_coverage_score(vec![String::from(\"car\"), String::from(\"cart\"), String::from(\"cat\")], vec![-5, 8, 4], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "View every possible nonempty prefix as a node in a trie, with a total value for its descendant commands.",
+    "At one trie node, either select that whole prefix or leave it unselected and combine choices from its children.",
+    "Store the best score by exact number of selected prefixes and merge child tables with a small knapsack step."
+  ],
+  "followups": [
+    "How would the complexity change if `max_prefixes` were large?",
+    "How would you reconstruct the selected prefixes?",
+    "What simplification becomes possible when every command value is nonnegative?"
+  ]
+}

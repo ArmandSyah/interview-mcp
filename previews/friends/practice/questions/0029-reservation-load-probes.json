@@ -1,0 +1,165 @@
+{
+  "id": "0029-reservation-load-probes",
+  "title": "Count Active Reservations at Each Query Time",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "binary-search",
+    "sorting",
+    "endpoint-sorting",
+    "point-query",
+    "sweep-line-count"
+  ],
+  "description": "Each reservation in `reservations` has a start and an end. It is active at its start and stops being active at its end. In other words, a reservation counts at time `t` if `start <= t < end`.\n\nFor each time in `probes`, return the number of active reservations. Keep the counts in probe order. Use 0 when no reservation is active. If there are no probes, return `[]`.",
+  "constraints": [
+    "0 <= len(reservations), len(probes) <= 200000",
+    "Each reservation is [start, end] with start < end.",
+    "-1000000000 <= start, end, probe <= 1000000000",
+    "Reservation activity is half-open: start <= probe < end."
+  ],
+  "examples": [
+    {
+      "input": "reservations=[[1,4],[2,5],[7,9]], probes=[1,3,5,8]",
+      "output": "[1, 2, 0, 1]",
+      "explanation": "At time 5, the first two reservations have ended, and the last has not started."
+    },
+    {
+      "input": "reservations=[[1, 3], [3, 6]], probes=[3]",
+      "output": "[1]",
+      "explanation": "At time 3, the first reservation has ended and the second has just started. Only the second is active."
+    },
+    {
+      "input": "reservations=[[0, 10]], probes=[-1, 0, 9, 10]",
+      "output": "[0, 1, 1, 0]",
+      "explanation": "The reservation is active at both 0 and 9. It has not started at −1 and has already ended at 10."
+    }
+  ],
+  "entrypoint": "count_active_reservations",
+  "params": [
+    {
+      "name": "reservations",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "probes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def count_active_reservations(reservations: list[list[int]], probes: list[int]) -> list[int]:\n    'count_active_reservations([[1, 4], [2, 5], [7, 9]], [1, 3, 5, 8]) returns [1, 2, 0, 1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_active_reservations(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{7, 9}}, std::vector<long long>{1, 3, 5, 8}) returns [1, 2, 0, 1].\nstd::vector<long long> count_active_reservations(std::vector<std::vector<long long>> reservations, std::vector<long long> probes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_active_reservations([][]int{[]int{1, 4}, []int{2, 5}, []int{7, 9}}, []int{1, 3, 5, 8}) returns [1, 2, 0, 1].\nfunc count_active_reservations(reservations [][]int, probes []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_active_reservations(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{7L, 9L}}, new long[]{1L, 3L, 5L, 8L}) returns [1, 2, 0, 1].\n    public static long[] count_active_reservations(long[][] reservations, long[] probes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_active_reservations(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{7L, 9L}}, new long[]{1L, 3L, 5L, 8L}) returns [1, 2, 0, 1].\n    public static long[] count_active_reservations(long[][] reservations, long[] probes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_active_reservations(vec![vec![1, 4], vec![2, 5], vec![7, 9]], vec![1, 3, 5, 8]) returns [1, 2, 0, 1].\nfn count_active_reservations(reservations: Vec<Vec<i64>>, probes: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// count_active_reservations([[1, 4], [2, 5], [7, 9]], [1, 3, 5, 8]) returns [1, 2, 0, 1].\nfunction count_active_reservations(reservations, probes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_active_reservations([[1, 4], [2, 5], [7, 9]], [1, 3, 5, 8]) returns [1, 2, 0, 1].\nfunction count_active_reservations(reservations: number[][], probes: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            7,
+            9
+          ]
+        ],
+        [
+          1,
+          3,
+          5,
+          8
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        [
+          3
+        ]
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            10
+          ]
+        ],
+        [
+          -1,
+          0,
+          9,
+          10
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_active_reservations(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{7, 9}}, std::vector<long long>{1, 3, 5, 8});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_active_reservations(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{3, 6}}, std::vector<long long>{3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_active_reservations(std::vector<std::vector<long long>>{std::vector<long long>{0, 10}}, std::vector<long long>{-1, 0, 9, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_active_reservations([][]int{[]int{1, 4}, []int{2, 5}, []int{7, 9}}, []int{1, 3, 5, 8})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_active_reservations([][]int{[]int{1, 3}, []int{3, 6}}, []int{3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_active_reservations([][]int{[]int{0, 10}}, []int{-1, 0, 9, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_active_reservations(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{7L, 9L}}, new long[]{1L, 3L, 5L, 8L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_active_reservations(new long[][]{new long[]{1L, 3L}, new long[]{3L, 6L}}, new long[]{3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.count_active_reservations(new long[][]{new long[]{0L, 10L}}, new long[]{-1L, 0L, 9L, 10L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_active_reservations(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{7L, 9L}}, new long[]{1L, 3L, 5L, 8L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_active_reservations(new long[][]{new long[]{1L, 3L}, new long[]{3L, 6L}}, new long[]{3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_active_reservations(new long[][]{new long[]{0L, 10L}}, new long[]{-1L, 0L, 9L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_active_reservations(vec![vec![1, 4], vec![2, 5], vec![7, 9]], vec![1, 3, 5, 8]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_active_reservations(vec![vec![1, 3], vec![3, 6]], vec![3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_active_reservations(vec![vec![0, 10]], vec![-1, 0, 9, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A probe only needs to know how many intervals have started and how many have already ended.",
+    "The end boundary is exclusive, so an interval ending at the probe should not be counted.",
+    "Sort starts and ends separately, then compare each probe against those endpoint lists."
+  ],
+  "followups": [
+    "How would you answer many online probes after preprocessing?",
+    "How would the approach change if intervals were closed on both ends?",
+    "How would you also output the maximum active reservation count?"
+  ]
+}

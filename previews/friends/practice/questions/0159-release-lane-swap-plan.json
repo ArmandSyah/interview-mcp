@@ -1,0 +1,119 @@
+{
+  "id": "0159-release-lane-swap-plan",
+  "title": "Fewest Swaps to Make Both Sequences Increase",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "two-state-dp",
+    "sequence-constraints",
+    "local-transition"
+  ],
+  "description": "A release stage has two values. Read them from the same index in `top` and `bottom`. At any stage, you can exchange its top and bottom scores. Scores stay at the same stage.\n\nReturn the fewest exchanges that make both sequences strictly increasing from left to right. If that is impossible, return -1. If both sequences already qualify, return 0.",
+  "constraints": [
+    "0 <= len(top) == len(bottom) <= 100000",
+    "-1000000000 <= top[i], bottom[i] <= 1000000000",
+    "A stage swap exchanges top[i] and bottom[i] only at that index.",
+    "Both final lanes must be strictly increasing, not merely nondecreasing."
+  ],
+  "examples": [
+    {
+      "input": "top=[1, 5, 4, 9], bottom=[1, 2, 6, 10]",
+      "output": "1",
+      "explanation": "Swapping stage 2 produces top=[1, 5, 6, 9] and bottom=[1, 2, 4, 10]."
+    },
+    {
+      "input": "top=[1, 3, 2], bottom=[1, 2, 2]",
+      "output": "-1",
+      "explanation": "Both values at index 2 are 2. Whichever sequence gets the 3 at index 1 cannot increase at the next position."
+    }
+  ],
+  "entrypoint": "min_release_lane_swaps",
+  "params": [
+    {
+      "name": "top",
+      "type": "list[int]"
+    },
+    {
+      "name": "bottom",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_release_lane_swaps(top: list[int], bottom: list[int]) -> int:\n    'min_release_lane_swaps([1, 5, 4, 9], [1, 2, 6, 10]) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_release_lane_swaps(std::vector<long long>{1, 5, 4, 9}, std::vector<long long>{1, 2, 6, 10}) returns 1.\nlong long min_release_lane_swaps(std::vector<long long> top, std::vector<long long> bottom) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_release_lane_swaps([]int{1, 5, 4, 9}, []int{1, 2, 6, 10}) returns 1.\nfunc min_release_lane_swaps(top []int, bottom []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}) returns 1.\n    public static long min_release_lane_swaps(long[] top, long[] bottom) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}) returns 1.\n    public static long min_release_lane_swaps(long[] top, long[] bottom) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_release_lane_swaps(vec![1, 5, 4, 9], vec![1, 2, 6, 10]) returns 1.\nfn min_release_lane_swaps(top: Vec<i64>, bottom: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_release_lane_swaps([1, 5, 4, 9], [1, 2, 6, 10]) returns 1.\nfunction min_release_lane_swaps(top, bottom) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_release_lane_swaps([1, 5, 4, 9], [1, 2, 6, 10]) returns 1.\nfunction min_release_lane_swaps(top: number[], bottom: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          4,
+          9
+        ],
+        [
+          1,
+          2,
+          6,
+          10
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_release_lane_swaps(std::vector<long long>{1, 5, 4, 9}, std::vector<long long>{1, 2, 6, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_release_lane_swaps(std::vector<long long>{1, 3, 2}, std::vector<long long>{1, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_release_lane_swaps([]int{1, 5, 4, 9}, []int{1, 2, 6, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_release_lane_swaps([]int{1, 3, 2}, []int{1, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_release_lane_swaps(new long[]{1L, 3L, 2L}, new long[]{1L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_release_lane_swaps(new long[]{1L, 5L, 4L, 9L}, new long[]{1L, 2L, 6L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_release_lane_swaps(new long[]{1L, 3L, 2L}, new long[]{1L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_release_lane_swaps(vec![1, 5, 4, 9], vec![1, 2, 6, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_release_lane_swaps(vec![1, 3, 2], vec![1, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A decision at one stage only needs to compare with the realized values at the previous stage.",
+    "Track two costs: current stage unchanged and current stage swapped.",
+    "Discard transitions that would break strict increase in either lane."
+  ],
+  "followups": [
+    "How would the model change if each stage had a different swap cost?",
+    "How would you reconstruct one minimum-swap set of stage indices?",
+    "What if there were three lanes and each stage allowed any permutation?"
+  ]
+}

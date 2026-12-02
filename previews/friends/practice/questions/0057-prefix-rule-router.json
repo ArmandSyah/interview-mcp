@@ -1,0 +1,131 @@
+{
+  "id": "0057-prefix-rule-router",
+  "title": "Apply the Longest Matching Prefix Rule",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "longest-prefix-match",
+    "trie-terminal-state"
+  ],
+  "description": "A rule has the form `[prefix, decision]`. Each prefix occurs once in `rules`, and its decision is either `\"allow\"` or `\"block\"`. A prefix matches a key if the key starts with that prefix. An exact match counts.\n\nFor each string in `keys`, use the decision from its longest matching prefix. If no prefix matches, use `\"allow\"`.\n\nReturn one decision per key in input order. An empty key list gives `[]`.",
+  "constraints": [
+    "0 <= len(rules) <= 100000",
+    "1 <= len(prefix) <= 100 for every rule prefix",
+    "0 <= len(keys) <= 100000",
+    "1 <= len(key) <= 100 for every key",
+    "Prefixes and keys contain lowercase English letters and digits only.",
+    "Each rule decision is exactly \"allow\" or \"block\", and rule prefixes are unique."
+  ],
+  "examples": [
+    {
+      "input": "rules=[[\"pay\",\"block\"],[\"payroll\",\"allow\"],[\"admin\",\"block\"]], keys=[\"pay\",\"payment\",\"payrolltax\",\"admin2\",\"ops\"]",
+      "output": "[\"block\",\"block\",\"allow\",\"block\",\"allow\"]",
+      "explanation": "Both \"pay\" and \"payroll\" match \"payrolltax\". The longer prefix allows it. No rule matches \"ops\", so the default allows it."
+    },
+    {
+      "input": "rules=[], keys=[\"abc\"]",
+      "output": "[\"allow\"]",
+      "explanation": "No rule matches abc because the rule list is empty. The default action is allow."
+    }
+  ],
+  "entrypoint": "route_prefix_rules",
+  "params": [
+    {
+      "name": "rules",
+      "type": "list[list[str]]"
+    },
+    {
+      "name": "keys",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[str]",
+  "starters": {
+    "python": "def route_prefix_rules(rules: list[list[str]], keys: list[str]) -> list[str]:\n    \"route_prefix_rules([['pay', 'block'], ['payroll', 'allow'], ['admin', 'block']], ['pay', 'payment', 'payrolltax', 'admin2', 'ops']) returns ['block', 'block', 'allow', 'block', 'allow'].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// route_prefix_rules(std::vector<std::vector<std::string>>{std::vector<std::string>{\"pay\", \"block\"}, std::vector<std::string>{\"payroll\", \"allow\"}, std::vector<std::string>{\"admin\", \"block\"}}, std::vector<std::string>{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"}) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\nstd::vector<std::string> route_prefix_rules(std::vector<std::vector<std::string>> rules, std::vector<std::string> keys) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// route_prefix_rules([][]string{[]string{\"pay\", \"block\"}, []string{\"payroll\", \"allow\"}, []string{\"admin\", \"block\"}}, []string{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"}) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\nfunc route_prefix_rules(rules [][]string, keys []string) []string {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // route_prefix_rules(new String[][]{new String[]{\"pay\", \"block\"}, new String[]{\"payroll\", \"allow\"}, new String[]{\"admin\", \"block\"}}, new String[]{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"}) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\n    public static String[] route_prefix_rules(String[][] rules, String[] keys) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // route_prefix_rules(new string[][]{new string[]{\"pay\", \"block\"}, new string[]{\"payroll\", \"allow\"}, new string[]{\"admin\", \"block\"}}, new string[]{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"}) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\n    public static string[] route_prefix_rules(string[][] rules, string[] keys) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// route_prefix_rules(vec![vec![String::from(\"pay\"), String::from(\"block\")], vec![String::from(\"payroll\"), String::from(\"allow\")], vec![String::from(\"admin\"), String::from(\"block\")]], vec![String::from(\"pay\"), String::from(\"payment\"), String::from(\"payrolltax\"), String::from(\"admin2\"), String::from(\"ops\")]) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\nfn route_prefix_rules(rules: Vec<Vec<String>>, keys: Vec<String>) -> Vec<String> {\n    todo!()\n}\n",
+    "javascript": "// route_prefix_rules([[\"pay\", \"block\"], [\"payroll\", \"allow\"], [\"admin\", \"block\"]], [\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"]) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\nfunction route_prefix_rules(rules, keys) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// route_prefix_rules([[\"pay\", \"block\"], [\"payroll\", \"allow\"], [\"admin\", \"block\"]], [\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"]) returns [\"block\", \"block\", \"allow\", \"block\", \"allow\"].\nfunction route_prefix_rules(rules: string[][], keys: string[]): string[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "pay",
+            "block"
+          ],
+          [
+            "payroll",
+            "allow"
+          ],
+          [
+            "admin",
+            "block"
+          ]
+        ],
+        [
+          "pay",
+          "payment",
+          "payrolltax",
+          "admin2",
+          "ops"
+        ]
+      ],
+      "expected": [
+        "block",
+        "block",
+        "allow",
+        "block",
+        "allow"
+      ]
+    },
+    {
+      "input": [
+        [],
+        [
+          "abc"
+        ]
+      ],
+      "expected": [
+        "allow"
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(const std::string& text) {\n    const char digits[] = \"0123456789abcdef\";\n    std::cout << '\"';\n    for (unsigned char c : text) {\n        if (c == '\"' || c == '\\\\') std::cout << '\\\\' << c;\n        else if (c < 32) std::cout << \"\\\\u00\" << digits[c >> 4] << digits[c & 15];\n        else std::cout << c;\n    }\n    std::cout << '\"';\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = route_prefix_rules(std::vector<std::vector<std::string>>{std::vector<std::string>{\"pay\", \"block\"}, std::vector<std::string>{\"payroll\", \"allow\"}, std::vector<std::string>{\"admin\", \"block\"}}, std::vector<std::string>{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = route_prefix_rules(std::vector<std::vector<std::string>>{}, std::vector<std::string>{\"abc\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := route_prefix_rules([][]string{[]string{\"pay\", \"block\"}, []string{\"payroll\", \"allow\"}, []string{\"admin\", \"block\"}}, []string{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := route_prefix_rules([][]string{}, []string{\"abc\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.route_prefix_rules(new String[][]{new String[]{\"pay\", \"block\"}, new String[]{\"payroll\", \"allow\"}, new String[]{\"admin\", \"block\"}}, new String[]{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.route_prefix_rules(new String[][]{}, new String[]{\"abc\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.route_prefix_rules(new string[][]{new string[]{\"pay\", \"block\"}, new string[]{\"payroll\", \"allow\"}, new string[]{\"admin\", \"block\"}}, new string[]{\"pay\", \"payment\", \"payrolltax\", \"admin2\", \"ops\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.route_prefix_rules(new string[][]{}, new string[]{\"abc\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn iw_quote(value: &str) -> String {\n    let mut text = String::from(\"\\\"\");\n    for c in value.chars() {\n        match c {\n            '\"' => text.push_str(\"\\\\\\\"\"),\n            '\\\\' => text.push_str(\"\\\\\\\\\"),\n            '\\0'..='\\x1f' => text.push_str(&format!(\"\\\\u{:04x}\", c as u32)),\n            _ => text.push(c),\n        }\n    }\n    text.push('\"');\n    text\n}\n\nfn main() {\n    { let result = route_prefix_rules(vec![vec![String::from(\"pay\"), String::from(\"block\")], vec![String::from(\"payroll\"), String::from(\"allow\")], vec![String::from(\"admin\"), String::from(\"block\")]], vec![String::from(\"pay\"), String::from(\"payment\"), String::from(\"payrolltax\"), String::from(\"admin2\"), String::from(\"ops\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n    { let result = route_prefix_rules(vec![], vec![String::from(\"abc\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{}]\", result.iter().map(|element| iw_quote(&element)).collect::<Vec<_>>().join(\",\"))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A key may match several prefixes, but only the longest one matters.",
+    "As you scan a key through shared prefix state, keep the most recent rule decision seen so far.",
+    "A trie lets every key follow only its own characters instead of comparing against every rule."
+  ],
+  "followups": [
+    "How would you support deleting a prefix rule?",
+    "How would behavior change if rules also had priorities independent of prefix length?",
+    "How would you compress the trie if prefixes were very long and sparse?"
+  ]
+}

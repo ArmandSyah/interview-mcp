@@ -1,0 +1,115 @@
+{
+  "id": "0280-equal-load-block-pairs",
+  "title": "Count Pairs of Blocks with Equal Sums",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays-hashing",
+    "prefix-sums",
+    "frequency-map",
+    "subarrays",
+    "subarray-sum-frequency",
+    "cross-stream-counting",
+    "quadratic-enumeration"
+  ],
+  "description": "Choose one nonempty contiguous block from `first` and one from `second`. Add up the entries in each block. The two sums can match at any value, including zero or a negative number.\n\nReturn the number of block pairs with equal sums. Count different index ranges separately, even when they contain the same values. If either list is empty, return `0`.",
+  "constraints": [
+    "0 <= len(first), len(second) <= 1000",
+    "-10^6 <= first[i], second[i] <= 10^6",
+    "Only nonempty contiguous blocks are eligible.",
+    "Different index ranges remain distinct even when their sums match.",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "first=[1, 1], second=[1, 1]",
+      "output": "5",
+      "explanation": "Each list has two blocks with sum 1 and one block with sum 2. This gives 2 × 2 + 1 × 1 = 5 matching pairs."
+    },
+    {
+      "input": "first=[1, 2], second=[3]",
+      "output": "1",
+      "explanation": "The block [1, 2] has sum 3. It matches the one-entry block [3] in the other list."
+    }
+  ],
+  "entrypoint": "equal_load_block_pairs",
+  "params": [
+    {
+      "name": "first",
+      "type": "list[int]"
+    },
+    {
+      "name": "second",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def equal_load_block_pairs(first: list[int], second: list[int]) -> int:\n    'equal_load_block_pairs([1, 1], [1, 1]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// equal_load_block_pairs(std::vector<long long>{1, 1}, std::vector<long long>{1, 1}) returns 5.\nlong long equal_load_block_pairs(std::vector<long long> first, std::vector<long long> second) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// equal_load_block_pairs([]int{1, 1}, []int{1, 1}) returns 5.\nfunc equal_load_block_pairs(first []int, second []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // equal_load_block_pairs(new long[]{1L, 1L}, new long[]{1L, 1L}) returns 5.\n    public static long equal_load_block_pairs(long[] first, long[] second) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // equal_load_block_pairs(new long[]{1L, 1L}, new long[]{1L, 1L}) returns 5.\n    public static long equal_load_block_pairs(long[] first, long[] second) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// equal_load_block_pairs(vec![1, 1], vec![1, 1]) returns 5.\nfn equal_load_block_pairs(first: Vec<i64>, second: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// equal_load_block_pairs([1, 1], [1, 1]) returns 5.\nfunction equal_load_block_pairs(first, second) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// equal_load_block_pairs([1, 1], [1, 1]) returns 5.\nfunction equal_load_block_pairs(first: number[], second: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = equal_load_block_pairs(std::vector<long long>{1, 1}, std::vector<long long>{1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = equal_load_block_pairs(std::vector<long long>{1, 2}, std::vector<long long>{3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := equal_load_block_pairs([]int{1, 1}, []int{1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := equal_load_block_pairs([]int{1, 2}, []int{3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.equal_load_block_pairs(new long[]{1L, 1L}, new long[]{1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.equal_load_block_pairs(new long[]{1L, 2L}, new long[]{3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.equal_load_block_pairs(new long[]{1L, 1L}, new long[]{1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.equal_load_block_pairs(new long[]{1L, 2L}, new long[]{3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = equal_load_block_pairs(vec![1, 1], vec![1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = equal_load_block_pairs(vec![1, 2], vec![3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The identity of a block matters, but blocks with the same sum can be grouped by a frequency.",
+    "Build running sums from each possible start position instead of recomputing each block total.",
+    "Store all first-stream block-sum frequencies, then accumulate matching frequencies while enumerating second-stream blocks."
+  ],
+  "followups": [
+    "Why does a set of sums lose necessary information?",
+    "Which stream would you store if their lengths differ greatly and memory is constrained?",
+    "How would you count triples of equal-sum blocks drawn from three streams?"
+  ]
+}

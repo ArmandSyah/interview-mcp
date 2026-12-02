@@ -1,0 +1,136 @@
+{
+  "id": "0197-budgeted-noise-stretch",
+  "title": "Longest Event Run Within Both Limits",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "sliding-window",
+    "frequency-map",
+    "dual-invariant"
+  ],
+  "description": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0.",
+  "constraints": [
+    "0 <= len(labels) == len(costs) <= 100000",
+    "0 <= costs[i] <= 1000000",
+    "0 <= max_distinct <= len(labels)",
+    "0 <= budget <= 1000000000000",
+    "Each label is a non-empty lowercase string."
+  ],
+  "examples": [
+    {
+      "input": "labels=[\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], costs=[2, 1, 2, 3, 1, 1], max_distinct=2, budget=6",
+      "output": "3",
+      "explanation": "Both [\"a\", \"b\", \"a\"] and [\"c\", \"b\", \"b\"] satisfy the limits with length 3."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"c\"], costs=[1, 1, 1], max_distinct=0, budget=10",
+      "output": "0",
+      "explanation": "Every nonempty run contains at least one event type. A limit of zero rules them all out."
+    }
+  ],
+  "entrypoint": "longest_budgeted_label_span",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    },
+    {
+      "name": "costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_distinct",
+      "type": "int"
+    },
+    {
+      "name": "budget",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_budgeted_label_span(labels: list[str], costs: list[int], max_distinct: int, budget: int) -> int:\n    \"longest_budgeted_label_span(['a', 'b', 'a', 'c', 'b', 'b'], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_budgeted_label_span(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, std::vector<long long>{2, 1, 2, 3, 1, 1}, 2, 6) returns 3.\nlong long longest_budgeted_label_span(std::vector<std::string> labels, std::vector<long long> costs, long long max_distinct, long long budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_budgeted_label_span([]string{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, []int{2, 1, 2, 3, 1, 1}, 2, 6) returns 3.\nfunc longest_budgeted_label_span(labels []string, costs []int, max_distinct int, budget int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_budgeted_label_span(new String[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, new long[]{2L, 1L, 2L, 3L, 1L, 1L}, 2L, 6L) returns 3.\n    public static long longest_budgeted_label_span(String[] labels, long[] costs, long max_distinct, long budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_budgeted_label_span(new string[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, new long[]{2L, 1L, 2L, 3L, 1L, 1L}, 2L, 6L) returns 3.\n    public static long longest_budgeted_label_span(string[] labels, long[] costs, long max_distinct, long budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_budgeted_label_span(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"b\"), String::from(\"b\")], vec![2, 1, 2, 3, 1, 1], 2, 6) returns 3.\nfn longest_budgeted_label_span(labels: Vec<String>, costs: Vec<i64>, max_distinct: i64, budget: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_budgeted_label_span([\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\nfunction longest_budgeted_label_span(labels, costs, max_distinct, budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_budgeted_label_span([\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"], [2, 1, 2, 3, 1, 1], 2, 6) returns 3.\nfunction longest_budgeted_label_span(labels: string[], costs: number[], max_distinct: number, budget: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a",
+          "c",
+          "b",
+          "b"
+        ],
+        [
+          2,
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        2,
+        6
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        0,
+        10
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_budgeted_label_span(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, std::vector<long long>{2, 1, 2, 3, 1, 1}, 2, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_budgeted_label_span(std::vector<std::string>{\"a\", \"b\", \"c\"}, std::vector<long long>{1, 1, 1}, 0, 10);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_budgeted_label_span([]string{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, []int{2, 1, 2, 3, 1, 1}, 2, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_budgeted_label_span([]string{\"a\", \"b\", \"c\"}, []int{1, 1, 1}, 0, 10)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_budgeted_label_span(new String[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, new long[]{2L, 1L, 2L, 3L, 1L, 1L}, 2L, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_budgeted_label_span(new String[]{\"a\", \"b\", \"c\"}, new long[]{1L, 1L, 1L}, 0L, 10L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_budgeted_label_span(new string[]{\"a\", \"b\", \"a\", \"c\", \"b\", \"b\"}, new long[]{2L, 1L, 2L, 3L, 1L, 1L}, 2L, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_budgeted_label_span(new string[]{\"a\", \"b\", \"c\"}, new long[]{1L, 1L, 1L}, 0L, 10L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_budgeted_label_span(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"b\"), String::from(\"b\")], vec![2, 1, 2, 3, 1, 1], 2, 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_budgeted_label_span(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"c\")], vec![1, 1, 1], 0, 10); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "When a run exceeds its cost limit, can adding another event lower its cost?",
+    "Track both total cost and label frequencies, and shrink until both constraints are valid.",
+    "After repairing the window for a right endpoint, its current length is safe to compare with the best."
+  ],
+  "followups": [
+    "What changes if costs may be negative?",
+    "How would you also report the earliest longest stretch?",
+    "How would the approach change if max_distinct were replaced by per-label quotas?"
+  ]
+}

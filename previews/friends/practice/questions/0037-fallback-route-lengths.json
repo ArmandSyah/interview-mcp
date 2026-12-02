@@ -1,0 +1,128 @@
+{
+  "id": "0037-fallback-route-lengths",
+  "title": "Longest Matching Route Prefix",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "prefix",
+    "longest-prefix-match",
+    "segment-trie"
+  ],
+  "description": "`routes` contains stored paths. Each slash separates whole path segments.\n\nA route matches a request if the request starts with all the route's segments in order. For example, `/api` matches `/api/users` but does not match `/apiary`.\n\nThe root path `/` has zero segments. It matches every request when present in `routes`.\n\nFor each path in `requests`, return the segment count of its longest matching route. Keep the original request order.\n\nUse -1 for a request with no match. Duplicate routes do not change the result.",
+  "constraints": [
+    "0 <= len(routes) <= 100000",
+    "0 <= len(requests) <= 100000",
+    "Each path is / or contains one or more nonempty segments separated by slashes, with a leading slash. Segments contain lowercase English letters or digits.",
+    "The total number of characters across routes and requests is at most 1000000.",
+    "Matching must respect whole path segments, so `/api` is not a prefix match for `/apiary`."
+  ],
+  "examples": [
+    {
+      "input": "routes=[\"/\", \"/api\", \"/api/users\", \"/status\"], requests=[\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"]",
+      "output": "[2, 1, 1, 0]",
+      "explanation": "The longest matches are /api/users, /api, /status, and /. Their segment counts are 2, 1, 1, and 0."
+    },
+    {
+      "input": "routes=[\"/api\", \"/api/users\"], requests=[\"/api/users/42\", \"/apiary\", \"/\"]",
+      "output": "[2, -1, -1]",
+      "explanation": "The route /api matches a whole path segment. It does not match /apiary."
+    }
+  ],
+  "entrypoint": "fallback_route_lengths",
+  "params": [
+    {
+      "name": "routes",
+      "type": "list[str]"
+    },
+    {
+      "name": "requests",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children = {}\n        self.route_length = -1\n\ndef fallback_route_lengths(routes: list[str], requests: list[str]) -> list[int]:\n    \"fallback_route_lengths(['/', '/api', '/api/users', '/status'], ['/api/users/42', '/api/admin', '/status', '/missing']) returns [2, 1, 1, 0].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// fallback_route_lengths(std::vector<std::string>{\"/\", \"/api\", \"/api/users\", \"/status\"}, std::vector<std::string>{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"}) returns [2, 1, 1, 0].\nstd::vector<long long> fallback_route_lengths(std::vector<std::string> routes, std::vector<std::string> requests) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// fallback_route_lengths([]string{\"/\", \"/api\", \"/api/users\", \"/status\"}, []string{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"}) returns [2, 1, 1, 0].\nfunc fallback_route_lengths(routes []string, requests []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // fallback_route_lengths(new String[]{\"/\", \"/api\", \"/api/users\", \"/status\"}, new String[]{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"}) returns [2, 1, 1, 0].\n    public static long[] fallback_route_lengths(String[] routes, String[] requests) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // fallback_route_lengths(new string[]{\"/\", \"/api\", \"/api/users\", \"/status\"}, new string[]{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"}) returns [2, 1, 1, 0].\n    public static long[] fallback_route_lengths(string[] routes, string[] requests) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// fallback_route_lengths(vec![String::from(\"/\"), String::from(\"/api\"), String::from(\"/api/users\"), String::from(\"/status\")], vec![String::from(\"/api/users/42\"), String::from(\"/api/admin\"), String::from(\"/status\"), String::from(\"/missing\")]) returns [2, 1, 1, 0].\nfn fallback_route_lengths(routes: Vec<String>, requests: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// fallback_route_lengths([\"/\", \"/api\", \"/api/users\", \"/status\"], [\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"]) returns [2, 1, 1, 0].\nfunction fallback_route_lengths(routes, requests) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// fallback_route_lengths([\"/\", \"/api\", \"/api/users\", \"/status\"], [\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"]) returns [2, 1, 1, 0].\nfunction fallback_route_lengths(routes: string[], requests: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "/",
+          "/api",
+          "/api/users",
+          "/status"
+        ],
+        [
+          "/api/users/42",
+          "/api/admin",
+          "/status",
+          "/missing"
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          "/api",
+          "/api/users"
+        ],
+        [
+          "/api/users/42",
+          "/apiary",
+          "/"
+        ]
+      ],
+      "expected": [
+        2,
+        -1,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = fallback_route_lengths(std::vector<std::string>{\"/\", \"/api\", \"/api/users\", \"/status\"}, std::vector<std::string>{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = fallback_route_lengths(std::vector<std::string>{\"/api\", \"/api/users\"}, std::vector<std::string>{\"/api/users/42\", \"/apiary\", \"/\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := fallback_route_lengths([]string{\"/\", \"/api\", \"/api/users\", \"/status\"}, []string{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := fallback_route_lengths([]string{\"/api\", \"/api/users\"}, []string{\"/api/users/42\", \"/apiary\", \"/\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.fallback_route_lengths(new String[]{\"/\", \"/api\", \"/api/users\", \"/status\"}, new String[]{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.fallback_route_lengths(new String[]{\"/api\", \"/api/users\"}, new String[]{\"/api/users/42\", \"/apiary\", \"/\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.fallback_route_lengths(new string[]{\"/\", \"/api\", \"/api/users\", \"/status\"}, new string[]{\"/api/users/42\", \"/api/admin\", \"/status\", \"/missing\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.fallback_route_lengths(new string[]{\"/api\", \"/api/users\"}, new string[]{\"/api/users/42\", \"/apiary\", \"/\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = fallback_route_lengths(vec![String::from(\"/\"), String::from(\"/api\"), String::from(\"/api/users\"), String::from(\"/status\")], vec![String::from(\"/api/users/42\"), String::from(\"/api/admin\"), String::from(\"/status\"), String::from(\"/missing\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = fallback_route_lengths(vec![String::from(\"/api\"), String::from(\"/api/users\")], vec![String::from(\"/api/users/42\"), String::from(\"/apiary\"), String::from(\"/\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A matching route must end exactly on a path-segment boundary.",
+    "Store route endpoints separately from intermediate prefix nodes.",
+    "While reading a request, remember the deepest stored route reached before the traversal fails."
+  ],
+  "followups": [
+    "How would wildcard segments change the data structure?",
+    "How would you support deleting routes while keeping query time efficient?",
+    "How would you return the matched route string rather than its length?"
+  ]
+}

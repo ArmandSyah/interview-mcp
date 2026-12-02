@@ -1,0 +1,124 @@
+{
+  "id": "0168-reservation-cooldown-lanes",
+  "title": "Fewest Lanes for Reservations With a Cooldown",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "heap",
+    "greedy",
+    "interval-partitioning",
+    "min-heap",
+    "cooldown-release"
+  ],
+  "description": "The start and end of each reservation are fixed. Its entry in `windows` is `[start, end]`. Assign each reservation a lane.\n\nAfter a reservation ends, that lane can serve another reservation at time `end + cooldown` or later. Reservations can appear in any order.\n\nReturn the fewest lanes that can serve all reservations. If there are no reservations, return 0.",
+  "constraints": [
+    "0 <= len(windows) <= 100000",
+    "Each window is [start, end] with 0 <= start < end <= 1000000000.",
+    "0 <= cooldown <= 1000000000",
+    "Windows are half-open: a window ending at t does not occupy time t."
+  ],
+  "examples": [
+    {
+      "input": "windows=[[0, 5], [6, 9], [10, 12]], cooldown=1",
+      "output": "1",
+      "explanation": "Each next reservation starts exactly when the previous lane becomes reusable."
+    },
+    {
+      "input": "windows=[[0, 10], [10, 20]], cooldown=1",
+      "output": "2",
+      "explanation": "The first reservation ends at 10, but its lane needs one more time unit. The reservation starting at 10 needs another lane."
+    }
+  ],
+  "entrypoint": "minimum_cooldown_lanes",
+  "params": [
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "cooldown",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_cooldown_lanes(windows: list[list[int]], cooldown: int) -> int:\n    'minimum_cooldown_lanes([[0, 5], [6, 9], [10, 12]], 1) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 5}, std::vector<long long>{6, 9}, std::vector<long long>{10, 12}}, 1) returns 1.\nlong long minimum_cooldown_lanes(std::vector<std::vector<long long>> windows, long long cooldown) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_cooldown_lanes([][]int{[]int{0, 5}, []int{6, 9}, []int{10, 12}}, 1) returns 1.\nfunc minimum_cooldown_lanes(windows [][]int, cooldown int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L) returns 1.\n    public static long minimum_cooldown_lanes(long[][] windows, long cooldown) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L) returns 1.\n    public static long minimum_cooldown_lanes(long[][] windows, long cooldown) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_cooldown_lanes(vec![vec![0, 5], vec![6, 9], vec![10, 12]], 1) returns 1.\nfn minimum_cooldown_lanes(windows: Vec<Vec<i64>>, cooldown: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_cooldown_lanes([[0, 5], [6, 9], [10, 12]], 1) returns 1.\nfunction minimum_cooldown_lanes(windows, cooldown) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_cooldown_lanes([[0, 5], [6, 9], [10, 12]], 1) returns 1.\nfunction minimum_cooldown_lanes(windows: number[][], cooldown: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            5
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            10,
+            12
+          ]
+        ],
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            20
+          ]
+        ],
+        1
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 5}, std::vector<long long>{6, 9}, std::vector<long long>{10, 12}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_cooldown_lanes(std::vector<std::vector<long long>>{std::vector<long long>{0, 10}, std::vector<long long>{10, 20}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_cooldown_lanes([][]int{[]int{0, 5}, []int{6, 9}, []int{10, 12}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_cooldown_lanes([][]int{[]int{0, 10}, []int{10, 20}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 10L}, new long[]{10L, 20L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 5L}, new long[]{6L, 9L}, new long[]{10L, 12L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_cooldown_lanes(new long[][]{new long[]{0L, 10L}, new long[]{10L, 20L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_cooldown_lanes(vec![vec![0, 5], vec![6, 9], vec![10, 12]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_cooldown_lanes(vec![vec![0, 10], vec![10, 20]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A lane is reusable based on end time plus cooldown, not only the end time.",
+    "Sorting by start time lets you decide reuse greedily.",
+    "Track the earliest lane release times so expired lanes can be removed first."
+  ],
+  "followups": [
+    "How would the answer change if each reservation had its own cooldown?",
+    "How would you assign concrete lane ids with deterministic tie-breaking?",
+    "What if lane setup time depended on the previous reservation type?"
+  ]
+}

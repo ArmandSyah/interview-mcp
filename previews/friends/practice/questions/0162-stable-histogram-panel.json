@@ -1,0 +1,107 @@
+{
+  "id": "0162-stable-histogram-panel",
+  "title": "Largest Product of Run Length and Minimum Capacity",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "array",
+    "monotonic-stack",
+    "range-boundary",
+    "histogram-area"
+  ],
+  "description": "Read the capacities in `heights` in time-slot order, one value per slot. Choose a nonempty run of consecutive slots. Multiply the number of slots by the lowest capacity in the run.\n\nReturn the largest product you can obtain. If there are no slots, return 0.",
+  "constraints": [
+    "0 <= len(heights) <= 100000",
+    "0 <= heights[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer.",
+    "Only contiguous blocks of slots may be chosen."
+  ],
+  "examples": [
+    {
+      "input": "heights=[4, 7, 4, 2, 8, 8, 3]",
+      "output": "16",
+      "explanation": "The two slots with height 8 give 8 × 2 = 16. Every longer run has a smaller product."
+    },
+    {
+      "input": "heights=[2, 2, 2]",
+      "output": "6",
+      "explanation": "All capacities are 2. Taking all three entries gives length 3 times minimum 2, or 6."
+    }
+  ],
+  "entrypoint": "largest_stable_panel",
+  "params": [
+    {
+      "name": "heights",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def largest_stable_panel(heights: list[int]) -> int:\n    'largest_stable_panel([4, 7, 4, 2, 8, 8, 3]) returns 16.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// largest_stable_panel(std::vector<long long>{4, 7, 4, 2, 8, 8, 3}) returns 16.\nlong long largest_stable_panel(std::vector<long long> heights) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// largest_stable_panel([]int{4, 7, 4, 2, 8, 8, 3}) returns 16.\nfunc largest_stable_panel(heights []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // largest_stable_panel(new long[]{4L, 7L, 4L, 2L, 8L, 8L, 3L}) returns 16.\n    public static long largest_stable_panel(long[] heights) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // largest_stable_panel(new long[]{4L, 7L, 4L, 2L, 8L, 8L, 3L}) returns 16.\n    public static long largest_stable_panel(long[] heights) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// largest_stable_panel(vec![4, 7, 4, 2, 8, 8, 3]) returns 16.\nfn largest_stable_panel(heights: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// largest_stable_panel([4, 7, 4, 2, 8, 8, 3]) returns 16.\nfunction largest_stable_panel(heights) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// largest_stable_panel([4, 7, 4, 2, 8, 8, 3]) returns 16.\nfunction largest_stable_panel(heights: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          7,
+          4,
+          2,
+          8,
+          8,
+          3
+        ]
+      ],
+      "expected": 16
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = largest_stable_panel(std::vector<long long>{4, 7, 4, 2, 8, 8, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = largest_stable_panel(std::vector<long long>{2, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := largest_stable_panel([]int{4, 7, 4, 2, 8, 8, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := largest_stable_panel([]int{2, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.largest_stable_panel(new long[]{4L, 7L, 4L, 2L, 8L, 8L, 3L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.largest_stable_panel(new long[]{2L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.largest_stable_panel(new long[]{4L, 7L, 4L, 2L, 8L, 8L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.largest_stable_panel(new long[]{2L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = largest_stable_panel(vec![4, 7, 4, 2, 8, 8, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = largest_stable_panel(vec![2, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on the slot that becomes the minimum of a chosen block.",
+    "A lower height tells you that some previous taller slots cannot extend farther right.",
+    "Add a conceptual final zero-height slot to close every still-open span."
+  ],
+  "followups": [
+    "If you use a stack, when should you remove a slot that has the same height as the next slot?",
+    "How would the answer change if blocks could wrap around the end?",
+    "Can you derive a two-pass nearest-smaller-boundaries version?"
+  ]
+}

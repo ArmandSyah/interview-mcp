@@ -1,0 +1,109 @@
+{
+  "id": "0369-minimum-audit-checkpoints",
+  "title": "Minimum Audit Cost with a Limit on Skipped Checkpoints",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "monotonic-queue",
+    "bounded-gap-selection",
+    "sliding-minimum",
+    "virtual-boundaries"
+  ],
+  "description": "The checkpoints appear in `costs` in order. Each entry tells you what you pay to audit that checkpoint. You may skip up to `max_skip` consecutive checkpoints anywhere, including at the beginning or end.\n\nReturn the smallest total cost of the checkpoints you audit. If the whole list fits within the skip limit, return 0. A skip limit of zero requires an audit at every checkpoint.",
+  "constraints": [
+    "1 <= costs.length <= 200000",
+    "0 <= costs[i] <= 10^9",
+    "0 <= max_skip <= costs.length",
+    "The minimum total cost fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "costs=[5, 1, 4, 2, 6], max_skip=1",
+      "output": "3",
+      "explanation": "Audit checkpoints 1 and 3 for a total cost of 1 + 2 = 3. Each skipped checkpoint is alone, so the longest skipped run has length 1."
+    },
+    {
+      "input": "costs=[3], max_skip=1",
+      "output": "0",
+      "explanation": "The one checkpoint can be skipped because the limit is one. The audit costs nothing."
+    }
+  ],
+  "entrypoint": "minimum_checkpoint_cost",
+  "params": [
+    {
+      "name": "costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_skip",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_checkpoint_cost(costs: list[int], max_skip: int) -> int:\n    'minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_checkpoint_cost(std::vector<long long>{5, 1, 4, 2, 6}, 1) returns 3.\nlong long minimum_checkpoint_cost(std::vector<long long> costs, long long max_skip) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_checkpoint_cost([]int{5, 1, 4, 2, 6}, 1) returns 3.\nfunc minimum_checkpoint_cost(costs []int, max_skip int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L) returns 3.\n    public static long minimum_checkpoint_cost(long[] costs, long max_skip) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L) returns 3.\n    public static long minimum_checkpoint_cost(long[] costs, long max_skip) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_checkpoint_cost(vec![5, 1, 4, 2, 6], 1) returns 3.\nfn minimum_checkpoint_cost(costs: Vec<i64>, max_skip: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.\nfunction minimum_checkpoint_cost(costs, max_skip) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_checkpoint_cost([5, 1, 4, 2, 6], 1) returns 3.\nfunction minimum_checkpoint_cost(costs: number[], max_skip: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          1,
+          4,
+          2,
+          6
+        ],
+        1
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        1
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_checkpoint_cost(std::vector<long long>{5, 1, 4, 2, 6}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_checkpoint_cost(std::vector<long long>{3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_checkpoint_cost([]int{5, 1, 4, 2, 6}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_checkpoint_cost([]int{3}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_checkpoint_cost(new long[]{3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_checkpoint_cost(new long[]{5L, 1L, 4L, 2L, 6L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_checkpoint_cost(new long[]{3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_checkpoint_cost(vec![5, 1, 4, 2, 6], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_checkpoint_cost(vec![3], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "How far can you skip from the last checkpoint you audited?",
+    "The possible previous audited checkpoints form a contiguous window of indices.",
+    "Use zero-cost virtual boundaries before and after the list so prefix, suffix, and empty-selection cases follow the same gap rule."
+  ],
+  "followups": [
+    "How would you reconstruct one minimum-cost checkpoint set?",
+    "What changes if at least one checkpoint must be audited?",
+    "How would negative audit rebates affect the monotonic-window argument?"
+  ]
+}

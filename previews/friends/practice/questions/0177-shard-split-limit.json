@@ -1,0 +1,124 @@
+{
+  "id": "0177-shard-split-limit",
+  "title": "Minimize the Largest Chunk After Splits",
+  "difficulty": "Medium",
+  "topics": [
+    "binary-search",
+    "arrays",
+    "greedy-feasibility",
+    "binary-search-on-answer",
+    "monotonic-feasibility",
+    "load-splitting"
+  ],
+  "description": "Each entry in `workloads` gives the positive integer size of a shard. One split replaces one chunk by two positive integer chunks with the same combined size. You can split a resulting chunk again.\n\nReturn the smallest size of the largest chunk after at most `extra_splits` splits across all shards. With no splits, return the largest original workload.",
+  "constraints": [
+    "1 <= len(workloads) <= 100000",
+    "1 <= workloads[i] <= 1000000000",
+    "0 <= extra_splits <= 1000000000",
+    "Every produced chunk must have a positive integer size."
+  ],
+  "examples": [
+    {
+      "input": "workloads=[11, 4], extra_splits=3",
+      "output": "4",
+      "explanation": "Split 11 into 4, 4, and 3. A limit of 3 needs three splits for 11 and one more split for 4."
+    },
+    {
+      "input": "workloads=[7, 17], extra_splits=4",
+      "output": "5",
+      "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+    },
+    {
+      "input": "workloads=[10, 10, 10], extra_splits=3",
+      "output": "5",
+      "explanation": "Split each chunk of 10 into two chunks of 5. Three splits give six equal chunks."
+    }
+  ],
+  "entrypoint": "minimum_chunk_limit",
+  "params": [
+    {
+      "name": "workloads",
+      "type": "list[int]"
+    },
+    {
+      "name": "extra_splits",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_chunk_limit(workloads: list[int], extra_splits: int) -> int:\n    'minimum_chunk_limit([11, 4], 3) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_chunk_limit(std::vector<long long>{11, 4}, 3) returns 4.\nlong long minimum_chunk_limit(std::vector<long long> workloads, long long extra_splits) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_chunk_limit([]int{11, 4}, 3) returns 4.\nfunc minimum_chunk_limit(workloads []int, extra_splits int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_chunk_limit(new long[]{11L, 4L}, 3L) returns 4.\n    public static long minimum_chunk_limit(long[] workloads, long extra_splits) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_chunk_limit(new long[]{11L, 4L}, 3L) returns 4.\n    public static long minimum_chunk_limit(long[] workloads, long extra_splits) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_chunk_limit(vec![11, 4], 3) returns 4.\nfn minimum_chunk_limit(workloads: Vec<i64>, extra_splits: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_chunk_limit([11, 4], 3) returns 4.\nfunction minimum_chunk_limit(workloads, extra_splits) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_chunk_limit([11, 4], 3) returns 4.\nfunction minimum_chunk_limit(workloads: number[], extra_splits: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          11,
+          4
+        ],
+        3
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          7,
+          17
+        ],
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          10,
+          10,
+          10
+        ],
+        3
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_chunk_limit(std::vector<long long>{11, 4}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_chunk_limit(std::vector<long long>{7, 17}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_chunk_limit(std::vector<long long>{10, 10, 10}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_chunk_limit([]int{11, 4}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_chunk_limit([]int{7, 17}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_chunk_limit([]int{10, 10, 10}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_chunk_limit(new long[]{10L, 10L, 10L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_chunk_limit(new long[]{11L, 4L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_chunk_limit(new long[]{7L, 17L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_chunk_limit(new long[]{10L, 10L, 10L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_chunk_limit(vec![11, 4], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_chunk_limit(vec![7, 17], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_chunk_limit(vec![10, 10, 10], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether a proposed maximum chunk size can be checked directly.",
+    "The split budget needed for one workload depends on how many chunks that workload must become under the proposed limit.",
+    "Once one limit is feasible, every larger limit is also feasible."
+  ],
+  "followups": [
+    "How would the feasibility check change if each workload had a different split cost?",
+    "What is the time complexity in terms of the largest workload value?",
+    "How would you handle workloads too large for 32-bit arithmetic?"
+  ]
+}

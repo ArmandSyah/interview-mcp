@@ -1,0 +1,125 @@
+{
+  "id": "0135-calibration-line-filter",
+  "title": "Can the Points Lie on One Line After at Most One Removal?",
+  "difficulty": "Medium",
+  "topics": [
+    "math",
+    "geometry",
+    "array",
+    "cross-product",
+    "candidate-reduction"
+  ],
+  "description": "Each `[x, y]` in `points` represents a distinct point on a plane. You may discard one point or keep every point.\n\nReturn `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set.",
+  "constraints": [
+    "0 <= len(points) <= 100000",
+    "Each point is [x, y] with integer coordinates.",
+    "-1000000000 <= x, y <= 1000000000",
+    "All points are distinct."
+  ],
+  "examples": [
+    {
+      "input": "points=[[0, 0], [1, 1], [2, 2], [3, 5]]",
+      "output": "true",
+      "explanation": "Discard [3, 5]. The three remaining points all satisfy y = x."
+    },
+    {
+      "input": "points=[[2, 2], [2, 5], [2, 9]]",
+      "output": "true",
+      "explanation": "All three points have x = 2. They already lie on a vertical line."
+    }
+  ],
+  "entrypoint": "can_align_after_one_drop",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def can_align_after_one_drop(points: list[list[int]]) -> bool:\n    'can_align_after_one_drop([[0, 0], [1, 1], [2, 2], [3, 5]]) returns True.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// can_align_after_one_drop(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{3, 5}}) returns true.\nbool can_align_after_one_drop(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// can_align_after_one_drop([][]int{[]int{0, 0}, []int{1, 1}, []int{2, 2}, []int{3, 5}}) returns true.\nfunc can_align_after_one_drop(points [][]int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // can_align_after_one_drop(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{3L, 5L}}) returns true.\n    public static boolean can_align_after_one_drop(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // can_align_after_one_drop(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{3L, 5L}}) returns true.\n    public static bool can_align_after_one_drop(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// can_align_after_one_drop(vec![vec![0, 0], vec![1, 1], vec![2, 2], vec![3, 5]]) returns true.\nfn can_align_after_one_drop(points: Vec<Vec<i64>>) -> bool {\n    todo!()\n}\n",
+    "javascript": "// can_align_after_one_drop([[0, 0], [1, 1], [2, 2], [3, 5]]) returns true.\nfunction can_align_after_one_drop(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// can_align_after_one_drop([[0, 0], [1, 1], [2, 2], [3, 5]]) returns true.\nfunction can_align_after_one_drop(points: number[][]): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            9
+          ]
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_align_after_one_drop(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 1}, std::vector<long long>{2, 2}, std::vector<long long>{3, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_align_after_one_drop(std::vector<std::vector<long long>>{std::vector<long long>{2, 2}, std::vector<long long>{2, 5}, std::vector<long long>{2, 9}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := can_align_after_one_drop([][]int{[]int{0, 0}, []int{1, 1}, []int{2, 2}, []int{3, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_align_after_one_drop([][]int{[]int{2, 2}, []int{2, 5}, []int{2, 9}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_align_after_one_drop(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{3L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_align_after_one_drop(new long[][]{new long[]{2L, 2L}, new long[]{2L, 5L}, new long[]{2L, 9L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_align_after_one_drop(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{2L, 2L}, new long[]{3L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_align_after_one_drop(new long[][]{new long[]{2L, 2L}, new long[]{2L, 5L}, new long[]{2L, 9L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = can_align_after_one_drop(vec![vec![0, 0], vec![1, 1], vec![2, 2], vec![3, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_align_after_one_drop(vec![vec![2, 2], vec![2, 5], vec![2, 9]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "How can you compare two slopes exactly using integer products?",
+    "After dropping at most one point, at least two of the first three points must still remain.",
+    "Check the few possible lines determined by the first three points and count outliers."
+  ],
+  "followups": [
+    "How would the problem change if up to k points could be discarded?",
+    "How would duplicate points affect the candidate-line proof?",
+    "What if the input used floating-point coordinates with tolerance?"
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "0256-smallest-dispatch-trail",
+  "title": "Smallest Hub Sequence That Uses Every Trip",
+  "difficulty": "Hard",
+  "topics": [
+    "advanced-graphs",
+    "eulerian-trail",
+    "sorting",
+    "hierholzer",
+    "lexicographic-traversal",
+    "edge-exhaustion"
+  ],
+  "description": "Hubs have IDs from `0` through `node_count - 1`. Each pair `[a, b]` in `transfers` represents one trip from hub `a` to hub `b`.\n\nStart at hub `0` and use each listed trip exactly once. Repeated trips and trips back to the same hub each count separately.\n\nReturn the smallest sequence of visited hub IDs in lexicographic order. Compare two sequences at their first differing ID, where the smaller ID wins. A valid sequence always exists and includes the initial hub.",
+  "constraints": [
+    "1 <= node_count <= 200000",
+    "1 <= len(transfers) <= 200000",
+    "Each transfer has exactly two integers in the range [0, node_count - 1].",
+    "Parallel transfers and self-transfers are distinct edges and must each be consumed once.",
+    "At least one route starts at hub 0 and uses each listed trip exactly once."
+  ],
+  "examples": [
+    {
+      "input": "node_count=3, transfers=[[0, 1], [0, 2], [1, 0], [2, 1]]",
+      "output": "[0, 1, 0, 2, 1]",
+      "explanation": "Both complete trails begin at 0, and taking hub 1 at the first differing position gives the smaller sequence."
+    },
+    {
+      "input": "node_count=2, transfers=[[0, 1], [0, 1], [1, 0]]",
+      "output": "[0, 1, 0, 1]",
+      "explanation": "There are two separate trips from 0 to 1. The return trip from 1 to 0 lets the route use both."
+    }
+  ],
+  "entrypoint": "smallest_dispatch_trail",
+  "params": [
+    {
+      "name": "node_count",
+      "type": "int"
+    },
+    {
+      "name": "transfers",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def smallest_dispatch_trail(node_count: int, transfers: list[list[int]]) -> list[int]:\n    'smallest_dispatch_trail(3, [[0, 1], [0, 2], [1, 0], [2, 1]]) returns [0, 1, 0, 2, 1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// smallest_dispatch_trail(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 0}, std::vector<long long>{2, 1}}) returns [0, 1, 0, 2, 1].\nstd::vector<long long> smallest_dispatch_trail(long long node_count, std::vector<std::vector<long long>> transfers) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// smallest_dispatch_trail(3, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 0}, []int{2, 1}}) returns [0, 1, 0, 2, 1].\nfunc smallest_dispatch_trail(node_count int, transfers [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // smallest_dispatch_trail(3L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 0L}, new long[]{2L, 1L}}) returns [0, 1, 0, 2, 1].\n    public static long[] smallest_dispatch_trail(long node_count, long[][] transfers) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // smallest_dispatch_trail(3L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 0L}, new long[]{2L, 1L}}) returns [0, 1, 0, 2, 1].\n    public static long[] smallest_dispatch_trail(long node_count, long[][] transfers) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// smallest_dispatch_trail(3, vec![vec![0, 1], vec![0, 2], vec![1, 0], vec![2, 1]]) returns [0, 1, 0, 2, 1].\nfn smallest_dispatch_trail(node_count: i64, transfers: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// smallest_dispatch_trail(3, [[0, 1], [0, 2], [1, 0], [2, 1]]) returns [0, 1, 0, 2, 1].\nfunction smallest_dispatch_trail(node_count, transfers) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// smallest_dispatch_trail(3, [[0, 1], [0, 2], [1, 0], [2, 1]]) returns [0, 1, 0, 2, 1].\nfunction smallest_dispatch_trail(node_count: number, transfers: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        0,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = smallest_dispatch_trail(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 2}, std::vector<long long>{1, 0}, std::vector<long long>{2, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = smallest_dispatch_trail(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 1}, std::vector<long long>{1, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := smallest_dispatch_trail(3, [][]int{[]int{0, 1}, []int{0, 2}, []int{1, 0}, []int{2, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := smallest_dispatch_trail(2, [][]int{[]int{0, 1}, []int{0, 1}, []int{1, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.smallest_dispatch_trail(3L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 0L}, new long[]{2L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.smallest_dispatch_trail(2L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}, new long[]{1L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.smallest_dispatch_trail(3L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 2L}, new long[]{1L, 0L}, new long[]{2L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.smallest_dispatch_trail(2L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}, new long[]{1L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = smallest_dispatch_trail(3, vec![vec![0, 1], vec![0, 2], vec![1, 0], vec![2, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = smallest_dispatch_trail(2, vec![vec![0, 1], vec![0, 1], vec![1, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A locally smallest next hub is desirable, but committing it directly to the final sequence can strand unused transfers.",
+    "Think about placing a hub only after all of its outgoing transfers have been exhausted.",
+    "Order each hub's destinations, build the trail in postorder, then reverse that trail."
+  ],
+  "followups": [
+    "How would you validate the existence conditions if the trail were not guaranteed?",
+    "How would the approach change if the starting hub were not specified?",
+    "What tradeoff would you make between sorting adjacency lists and using priority queues?"
+  ]
+}

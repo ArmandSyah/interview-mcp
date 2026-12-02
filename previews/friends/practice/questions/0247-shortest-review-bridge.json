@@ -1,0 +1,121 @@
+{
+  "id": "0247-shortest-review-bridge",
+  "title": "Fewest Cells to Connect Two Regions",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "breadth-first-search",
+    "matrix",
+    "multi-source-bfs",
+    "grid-components",
+    "shortest-expansion"
+  ],
+  "description": "Read the rectangular `grid` as a map of two cell types, 0 and 1. Cells connect when they share a side. The ones form exactly two connected regions.\n\nReturn the fewest zeros you must change to ones to connect the regions.",
+  "constraints": [
+    "1 <= len(grid), len(grid[0])",
+    "len(grid) * len(grid[0]) <= 10000",
+    "Each grid value is 0 or 1.",
+    "The grid contains exactly two non-empty 4-directionally connected zones of 1s."
+  ],
+  "examples": [
+    {
+      "input": "grid=[[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]",
+      "output": "2",
+      "explanation": "Changing cells [0, 2] and [0, 3] connects the zones. No one open cell touches both zones."
+    },
+    {
+      "input": "grid=[[1, 0, 1]]",
+      "output": "1",
+      "explanation": "The two regions share a row. Changing only the middle cell connects them."
+    }
+  ],
+  "entrypoint": "shortest_review_bridge",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_review_bridge(grid: list[list[int]]) -> int:\n    'shortest_review_bridge([[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_review_bridge(std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 0, 0}, std::vector<long long>{0, 0, 0, 1}, std::vector<long long>{0, 0, 1, 1}}) returns 2.\nlong long shortest_review_bridge(std::vector<std::vector<long long>> grid) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_review_bridge([][]int{[]int{0, 1, 0, 0}, []int{0, 0, 0, 1}, []int{0, 0, 1, 1}}) returns 2.\nfunc shortest_review_bridge(grid [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_review_bridge(new long[][]{new long[]{0L, 1L, 0L, 0L}, new long[]{0L, 0L, 0L, 1L}, new long[]{0L, 0L, 1L, 1L}}) returns 2.\n    public static long shortest_review_bridge(long[][] grid) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_review_bridge(new long[][]{new long[]{0L, 1L, 0L, 0L}, new long[]{0L, 0L, 0L, 1L}, new long[]{0L, 0L, 1L, 1L}}) returns 2.\n    public static long shortest_review_bridge(long[][] grid) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_review_bridge(vec![vec![0, 1, 0, 0], vec![0, 0, 0, 1], vec![0, 0, 1, 1]]) returns 2.\nfn shortest_review_bridge(grid: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_review_bridge([[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]) returns 2.\nfunction shortest_review_bridge(grid) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_review_bridge([[0, 1, 0, 0], [0, 0, 0, 1], [0, 0, 1, 1]]) returns 2.\nfunction shortest_review_bridge(grid: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_review_bridge(std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 0, 0}, std::vector<long long>{0, 0, 0, 1}, std::vector<long long>{0, 0, 1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_review_bridge(std::vector<std::vector<long long>>{std::vector<long long>{1, 0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_review_bridge([][]int{[]int{0, 1, 0, 0}, []int{0, 0, 0, 1}, []int{0, 0, 1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_review_bridge([][]int{[]int{1, 0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_review_bridge(new long[][]{new long[]{0L, 1L, 0L, 0L}, new long[]{0L, 0L, 0L, 1L}, new long[]{0L, 0L, 1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_review_bridge(new long[][]{new long[]{1L, 0L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_review_bridge(new long[][]{new long[]{0L, 1L, 0L, 0L}, new long[]{0L, 0L, 0L, 1L}, new long[]{0L, 0L, 1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_review_bridge(new long[][]{new long[]{1L, 0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_review_bridge(vec![vec![0, 1, 0, 0], vec![0, 0, 0, 1], vec![0, 0, 1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_review_bridge(vec![vec![1, 0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Identify all cells in one zone before looking for a bridge.",
+    "A layer-by-layer expansion from all cells in that zone measures how many open cells have been crossed.",
+    "Diagonal neighbors should not be treated as connected."
+  ],
+  "followups": [
+    "How would the answer change if diagonal moves were allowed?",
+    "What if the grid could contain more than two zones and you needed the closest pair?",
+    "How could you reconstruct one actual bridge path instead of only its length?"
+  ]
+}

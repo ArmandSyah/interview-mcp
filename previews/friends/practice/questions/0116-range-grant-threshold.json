@@ -1,0 +1,163 @@
+{
+  "id": "0116-range-grant-threshold",
+  "title": "Shortest Grant Prefix That Meets Every Requirement",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "binary-search",
+    "difference-array",
+    "binary-search-on-answer",
+    "range-difference",
+    "monotonic-feasibility"
+  ],
+  "description": "Every module starts with zero credits. Module `i` needs at least `requirements[i]` credits. Apply the entries in `grants` in list order. A grant `[left, right, amount]` adds `amount` credits to each module from `left` through `right`, inclusive.\n\nReturn the fewest grants from the start of the list that meet every requirement. If all requirements are zero, return `0`. If all grants together are insufficient, return `-1`.",
+  "constraints": [
+    "1 <= len(requirements) <= 100000",
+    "0 <= requirements[i] <= 1000000000",
+    "0 <= len(grants) <= 100000",
+    "Each grant is [left, right, amount] with 0 <= left <= right < len(requirements) and 0 <= amount <= 1000000000.",
+    "The answer must use a prefix of the grants in the original order."
+  ],
+  "examples": [
+    {
+      "input": "requirements=[2,1,3], grants=[[0,1,1],[2,2,2],[0,2,1],[2,2,1]]",
+      "output": "3",
+      "explanation": "After two grants, the modules have [1, 1, 2] credits. The third grant raises the totals to [2, 2, 3], meeting all requirements."
+    },
+    {
+      "input": "requirements=[3,1], grants=[[0,0,1],[1,1,1]]",
+      "output": "-1",
+      "explanation": "Even after both grants, module 0 has only 1 of its required 3 credits."
+    },
+    {
+      "input": "requirements=[0, 0], grants=[[0, 1, 5]]",
+      "output": "0",
+      "explanation": "Both requirements already equal zero. They need no grants, so the shortest prefix has length zero."
+    }
+  ],
+  "entrypoint": "first_sufficient_grant",
+  "params": [
+    {
+      "name": "requirements",
+      "type": "list[int]"
+    },
+    {
+      "name": "grants",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_sufficient_grant(requirements: list[int], grants: list[list[int]]) -> int:\n    'first_sufficient_grant([2, 1, 3], [[0, 1, 1], [2, 2, 2], [0, 2, 1], [2, 2, 1]]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_sufficient_grant(std::vector<long long>{2, 1, 3}, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 1}, std::vector<long long>{2, 2, 2}, std::vector<long long>{0, 2, 1}, std::vector<long long>{2, 2, 1}}) returns 3.\nlong long first_sufficient_grant(std::vector<long long> requirements, std::vector<std::vector<long long>> grants) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_sufficient_grant([]int{2, 1, 3}, [][]int{[]int{0, 1, 1}, []int{2, 2, 2}, []int{0, 2, 1}, []int{2, 2, 1}}) returns 3.\nfunc first_sufficient_grant(requirements []int, grants [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_sufficient_grant(new long[]{2L, 1L, 3L}, new long[][]{new long[]{0L, 1L, 1L}, new long[]{2L, 2L, 2L}, new long[]{0L, 2L, 1L}, new long[]{2L, 2L, 1L}}) returns 3.\n    public static long first_sufficient_grant(long[] requirements, long[][] grants) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_sufficient_grant(new long[]{2L, 1L, 3L}, new long[][]{new long[]{0L, 1L, 1L}, new long[]{2L, 2L, 2L}, new long[]{0L, 2L, 1L}, new long[]{2L, 2L, 1L}}) returns 3.\n    public static long first_sufficient_grant(long[] requirements, long[][] grants) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_sufficient_grant(vec![2, 1, 3], vec![vec![0, 1, 1], vec![2, 2, 2], vec![0, 2, 1], vec![2, 2, 1]]) returns 3.\nfn first_sufficient_grant(requirements: Vec<i64>, grants: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_sufficient_grant([2, 1, 3], [[0, 1, 1], [2, 2, 2], [0, 2, 1], [2, 2, 1]]) returns 3.\nfunction first_sufficient_grant(requirements, grants) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_sufficient_grant([2, 1, 3], [[0, 1, 1], [2, 2, 2], [0, 2, 1], [2, 2, 1]]) returns 3.\nfunction first_sufficient_grant(requirements: number[], grants: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          3,
+          1
+        ],
+        [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": -1
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ],
+        [
+          [
+            0,
+            1,
+            5
+          ]
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_sufficient_grant(std::vector<long long>{2, 1, 3}, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 1}, std::vector<long long>{2, 2, 2}, std::vector<long long>{0, 2, 1}, std::vector<long long>{2, 2, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_sufficient_grant(std::vector<long long>{3, 1}, std::vector<std::vector<long long>>{std::vector<long long>{0, 0, 1}, std::vector<long long>{1, 1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_sufficient_grant(std::vector<long long>{0, 0}, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_sufficient_grant([]int{2, 1, 3}, [][]int{[]int{0, 1, 1}, []int{2, 2, 2}, []int{0, 2, 1}, []int{2, 2, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_sufficient_grant([]int{3, 1}, [][]int{[]int{0, 0, 1}, []int{1, 1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_sufficient_grant([]int{0, 0}, [][]int{[]int{0, 1, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_sufficient_grant(new long[]{2L, 1L, 3L}, new long[][]{new long[]{0L, 1L, 1L}, new long[]{2L, 2L, 2L}, new long[]{0L, 2L, 1L}, new long[]{2L, 2L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_sufficient_grant(new long[]{3L, 1L}, new long[][]{new long[]{0L, 0L, 1L}, new long[]{1L, 1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_sufficient_grant(new long[]{0L, 0L}, new long[][]{new long[]{0L, 1L, 5L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_sufficient_grant(new long[]{2L, 1L, 3L}, new long[][]{new long[]{0L, 1L, 1L}, new long[]{2L, 2L, 2L}, new long[]{0L, 2L, 1L}, new long[]{2L, 2L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_sufficient_grant(new long[]{3L, 1L}, new long[][]{new long[]{0L, 0L, 1L}, new long[]{1L, 1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_sufficient_grant(new long[]{0L, 0L}, new long[][]{new long[]{0L, 1L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_sufficient_grant(vec![2, 1, 3], vec![vec![0, 1, 1], vec![2, 2, 2], vec![0, 2, 1], vec![2, 2, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_sufficient_grant(vec![3, 1], vec![vec![0, 0, 1], vec![1, 1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_sufficient_grant(vec![0, 0], vec![vec![0, 1, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether checking a proposed number of grants is easier than directly finding the exact number.",
+    "A prefix that works makes every longer prefix work as well.",
+    "Range additions can be summarized compactly before comparing accumulated credit to each requirement."
+  ],
+  "followups": [
+    "How would you support point updates to requirements between queries?",
+    "How would the answer change if grants could be reordered?",
+    "What trade-off would you make if there were many independent queries over the same grants?"
+  ]
+}

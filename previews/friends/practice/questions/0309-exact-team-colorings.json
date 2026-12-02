@@ -1,0 +1,138 @@
+{
+  "id": "0309-exact-team-colorings",
+  "title": "Count Team Assignments with Exact Team Sizes",
+  "difficulty": "Hard",
+  "topics": [
+    "backtracking",
+    "graphs",
+    "combinatorics",
+    "constraint-search",
+    "graph-coloring",
+    "exact-quotas"
+  ],
+  "description": "Number the `n` participants from 0 through `n - 1`. Put each participant on exactly one team: 0, 1, or 2. Each pair `[u, v]` in `edges` requires participants `u` and `v` to join different teams. Team `c` must contain exactly `quotas[c]` participants.\n\nReturn the number of distinct assignments that meet all rules. Different team labels distinguish assignments. With no participants and all quotas zero, count the empty assignment once.",
+  "constraints": [
+    "0 <= n <= 18",
+    "quotas has length 3, each quota is nonnegative, and sum(quotas) = n",
+    "Every edge has 0 <= u < v < n, with no duplicate edges",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "n=4, edges=[[0, 1], [1, 2], [2, 3], [0, 3]], quotas=[2, 1, 1]",
+      "output": "4",
+      "explanation": "Choose participants 0 and 2 or participants 1 and 3 for team 0. Each choice leaves two ways to fill teams 1 and 2."
+    },
+    {
+      "input": "n=2, edges=[[0, 1]], quotas=[1, 1, 0]",
+      "output": "2",
+      "explanation": "Put one person on each of the two nonempty teams. Swapping their assignments gives the second valid choice."
+    }
+  ],
+  "entrypoint": "count_exact_team_colorings",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "quotas",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_exact_team_colorings(n: int, edges: list[list[int]], quotas: list[int]) -> int:\n    'count_exact_team_colorings(4, [[0, 1], [1, 2], [2, 3], [0, 3]], [2, 1, 1]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_exact_team_colorings(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{0, 3}}, std::vector<long long>{2, 1, 1}) returns 4.\nlong long count_exact_team_colorings(long long n, std::vector<std::vector<long long>> edges, std::vector<long long> quotas) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_exact_team_colorings(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 3}, []int{0, 3}}, []int{2, 1, 1}) returns 4.\nfunc count_exact_team_colorings(n int, edges [][]int, quotas []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_exact_team_colorings(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}}, new long[]{2L, 1L, 1L}) returns 4.\n    public static long count_exact_team_colorings(long n, long[][] edges, long[] quotas) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_exact_team_colorings(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}}, new long[]{2L, 1L, 1L}) returns 4.\n    public static long count_exact_team_colorings(long n, long[][] edges, long[] quotas) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_exact_team_colorings(4, vec![vec![0, 1], vec![1, 2], vec![2, 3], vec![0, 3]], vec![2, 1, 1]) returns 4.\nfn count_exact_team_colorings(n: i64, edges: Vec<Vec<i64>>, quotas: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_exact_team_colorings(4, [[0, 1], [1, 2], [2, 3], [0, 3]], [2, 1, 1]) returns 4.\nfunction count_exact_team_colorings(n, edges, quotas) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_exact_team_colorings(4, [[0, 1], [1, 2], [2, 3], [0, 3]], [2, 1, 1]) returns 4.\nfunction count_exact_team_colorings(n: number, edges: number[][], quotas: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_exact_team_colorings(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{0, 3}}, std::vector<long long>{2, 1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_exact_team_colorings(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}}, std::vector<long long>{1, 1, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_exact_team_colorings(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 3}, []int{0, 3}}, []int{2, 1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_exact_team_colorings(2, [][]int{[]int{0, 1}}, []int{1, 1, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_exact_team_colorings(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}}, new long[]{2L, 1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_exact_team_colorings(2L, new long[][]{new long[]{0L, 1L}}, new long[]{1L, 1L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_exact_team_colorings(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{0L, 3L}}, new long[]{2L, 1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_exact_team_colorings(2L, new long[][]{new long[]{0L, 1L}}, new long[]{1L, 1L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_exact_team_colorings(4, vec![vec![0, 1], vec![1, 2], vec![2, 3], vec![0, 3]], vec![2, 1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_exact_team_colorings(2, vec![vec![0, 1]], vec![1, 1, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Assign participants in a fixed search tree so each complete team assignment is counted once.",
+    "Track both neighbor-used team labels and the remaining capacity of each team.",
+    "Choosing a highly constrained unassigned participant tends to reveal impossible branches sooner."
+  ],
+  "followups": [
+    "How would you exploit disconnected components without losing the global quotas?",
+    "Which memoization state is useful when participants are processed in a fixed order?",
+    "How would the search change for four labeled teams?"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "0331-low-conflict-split-counts",
+  "title": "Count Cuts with at Most a Given Number of Shared Labels",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays",
+    "hash-map",
+    "sweep-line",
+    "difference-array",
+    "arrays-hashing",
+    "first-last-occurrence",
+    "range-contribution"
+  ],
+  "description": "Choose a cut between two entries in `labels`. At least one label must remain on each side. A label is shared if it occurs at least once on both sides of that cut. Count each distinct shared label once for that cut, regardless of repeated occurrences.\n\nReturn the number of cuts with at most `max_shared` shared labels. With a limit of zero, only cuts with no shared labels qualify.",
+  "constraints": [
+    "2 <= len(labels) <= 200000",
+    "-1000000000 <= labels[i] <= 1000000000",
+    "0 <= max_shared <= the number of distinct labels",
+    "Every cut is strictly between two adjacent array entries."
+  ],
+  "examples": [
+    {
+      "input": "labels=[1,2,1,3,2], max_shared=1",
+      "output": "3",
+      "explanation": "The shared-label counts at cuts 1 through 4 are 1, 2, 1, and 1."
+    },
+    {
+      "input": "labels=[7, 7], max_shared=0",
+      "output": "0",
+      "explanation": "The only cut puts a 7 on each side. One shared label exceeds the limit of zero."
+    }
+  ],
+  "entrypoint": "count_low_conflict_splits",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_shared",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_low_conflict_splits(labels: list[int], max_shared: int) -> int:\n    'count_low_conflict_splits([1, 2, 1, 3, 2], 1) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_low_conflict_splits(std::vector<long long>{1, 2, 1, 3, 2}, 1) returns 3.\nlong long count_low_conflict_splits(std::vector<long long> labels, long long max_shared) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_low_conflict_splits([]int{1, 2, 1, 3, 2}, 1) returns 3.\nfunc count_low_conflict_splits(labels []int, max_shared int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_low_conflict_splits(new long[]{1L, 2L, 1L, 3L, 2L}, 1L) returns 3.\n    public static long count_low_conflict_splits(long[] labels, long max_shared) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_low_conflict_splits(new long[]{1L, 2L, 1L, 3L, 2L}, 1L) returns 3.\n    public static long count_low_conflict_splits(long[] labels, long max_shared) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_low_conflict_splits(vec![1, 2, 1, 3, 2], 1) returns 3.\nfn count_low_conflict_splits(labels: Vec<i64>, max_shared: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_low_conflict_splits([1, 2, 1, 3, 2], 1) returns 3.\nfunction count_low_conflict_splits(labels, max_shared) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_low_conflict_splits([1, 2, 1, 3, 2], 1) returns 3.\nfunction count_low_conflict_splits(labels: number[], max_shared: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1,
+          3,
+          2
+        ],
+        1
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          7,
+          7
+        ],
+        0
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_low_conflict_splits(std::vector<long long>{1, 2, 1, 3, 2}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_low_conflict_splits(std::vector<long long>{7, 7}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_low_conflict_splits([]int{1, 2, 1, 3, 2}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_low_conflict_splits([]int{7, 7}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_low_conflict_splits(new long[]{1L, 2L, 1L, 3L, 2L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_low_conflict_splits(new long[]{7L, 7L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_low_conflict_splits(new long[]{1L, 2L, 1L, 3L, 2L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_low_conflict_splits(new long[]{7L, 7L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_low_conflict_splits(vec![1, 2, 1, 3, 2], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_low_conflict_splits(vec![7, 7], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A label's effect on the cuts is determined only by its first and last occurrence.",
+    "For one repeated label, the affected cut positions form one contiguous range.",
+    "Aggregate all label ranges before scanning the cut positions once."
+  ],
+  "followups": [
+    "How would the method change if each shared label had a positive weight?",
+    "Can the valid split positions themselves be returned without changing the asymptotic cost?",
+    "How would you update the count after one label changes?"
+  ]
+}

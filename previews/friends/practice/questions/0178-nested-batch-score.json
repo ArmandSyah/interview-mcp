@@ -1,0 +1,107 @@
+{
+  "id": "0178-nested-batch-score",
+  "title": "Score Nested Groups of Numbers",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "string",
+    "parser",
+    "stack-aggregation",
+    "nested-structure",
+    "bracket-validation"
+  ],
+  "description": "Read `encoded` as a sequence of item weights. Brackets can group items, including groups inside other groups. Read each consecutive run of digits as one nonnegative integer.\n\nEach pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero.\n\nReturn the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1.",
+  "constraints": [
+    "1 <= len(encoded) <= 100000",
+    "encoded contains only decimal digits, '[' and ']'.",
+    "Every item weight fits in a 32-bit signed integer before group multipliers are applied.",
+    "The final score fits in a 64-bit signed integer when the encoding is valid."
+  ],
+  "examples": [
+    {
+      "input": "encoded='2[3[4]5]'",
+      "output": "34",
+      "explanation": "The inner group contributes 2 × 4 = 8. The full score is 2 + 2 × (3 + 8 + 5) = 34."
+    },
+    {
+      "input": "encoded=']1['",
+      "output": "-1",
+      "explanation": "The first character closes a group that was never opened."
+    },
+    {
+      "input": "encoded=\"10[]\"",
+      "output": "10",
+      "explanation": "The empty group contributes zero. The value 10 outside the group keeps its original weight."
+    }
+  ],
+  "entrypoint": "nested_batch_score",
+  "params": [
+    {
+      "name": "encoded",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def nested_batch_score(encoded: str) -> int:\n    \"nested_batch_score('2[3[4]5]') returns 34.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// nested_batch_score(\"2[3[4]5]\") returns 34.\nlong long nested_batch_score(std::string encoded) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunc nested_batch_score(encoded string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // nested_batch_score(\"2[3[4]5]\") returns 34.\n    public static long nested_batch_score(String encoded) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // nested_batch_score(\"2[3[4]5]\") returns 34.\n    public static long nested_batch_score(string encoded) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// nested_batch_score(String::from(\"2[3[4]5]\")) returns 34.\nfn nested_batch_score(encoded: String) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunction nested_batch_score(encoded) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// nested_batch_score(\"2[3[4]5]\") returns 34.\nfunction nested_batch_score(encoded: string): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "2[3[4]5]"
+      ],
+      "expected": 34
+    },
+    {
+      "input": [
+        "]1["
+      ],
+      "expected": -1
+    },
+    {
+      "input": [
+        "10[]"
+      ],
+      "expected": 10
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = nested_batch_score(\"2[3[4]5]\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = nested_batch_score(\"]1[\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = nested_batch_score(\"10[]\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := nested_batch_score(\"2[3[4]5]\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := nested_batch_score(\"]1[\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := nested_batch_score(\"10[]\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.nested_batch_score(\"2[3[4]5]\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.nested_batch_score(\"]1[\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.nested_batch_score(\"10[]\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.nested_batch_score(\"2[3[4]5]\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.nested_batch_score(\"]1[\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.nested_batch_score(\"10[]\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = nested_batch_score(String::from(\"2[3[4]5]\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = nested_batch_score(String::from(\"]1[\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = nested_batch_score(String::from(\"10[]\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
+    "Keep unfinished group totals separate from the total just outside that group.",
+    "Do not forget to finish a multi-digit number before processing a bracket."
+  ],
+  "followups": [
+    "How would the parser change if groups used an explicit multiplier before the opening bracket?",
+    "What state would you track to reject empty groups instead of allowing them?",
+    "How would you stream this input if it arrived in chunks?"
+  ]
+}

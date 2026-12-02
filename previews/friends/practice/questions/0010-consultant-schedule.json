@@ -1,0 +1,102 @@
+{
+  "id": "0010-consultant-schedule",
+  "title": "Maximum Fee From Nonconsecutive Projects",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "dynamic-programming",
+    "prefix-dp",
+    "non-adjacent-choice"
+  ],
+  "description": "`fees` lists the project fees in schedule order. Choose projects so that no two are consecutive.\n\nReturn the largest total fee you can earn. If there are no projects, return 0.",
+  "constraints": [
+    "0 <= len(fees) <= 100000",
+    "Project fees are non-negative integers."
+  ],
+  "examples": [
+    {
+      "input": "fees=[6, 2, 8, 4]",
+      "output": "14",
+      "explanation": "Taking projects with fees 6 and 8 gives the best total."
+    },
+    {
+      "input": "fees=[10, 1, 1, 10]",
+      "output": "20",
+      "explanation": "The first and last projects pay 10 each. They are far enough apart to take both."
+    }
+  ],
+  "entrypoint": "max_consulting_fee",
+  "params": [
+    {
+      "name": "fees",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_consulting_fee(fees: list[int]) -> int:\n    'max_consulting_fee([6, 2, 8, 4]) returns 14.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_consulting_fee(std::vector<long long>{6, 2, 8, 4}) returns 14.\nlong long max_consulting_fee(std::vector<long long> fees) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_consulting_fee([]int{6, 2, 8, 4}) returns 14.\nfunc max_consulting_fee(fees []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_consulting_fee(new long[]{6L, 2L, 8L, 4L}) returns 14.\n    public static long max_consulting_fee(long[] fees) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_consulting_fee(new long[]{6L, 2L, 8L, 4L}) returns 14.\n    public static long max_consulting_fee(long[] fees) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_consulting_fee(vec![6, 2, 8, 4]) returns 14.\nfn max_consulting_fee(fees: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_consulting_fee([6, 2, 8, 4]) returns 14.\nfunction max_consulting_fee(fees) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_consulting_fee([6, 2, 8, 4]) returns 14.\nfunction max_consulting_fee(fees: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          2,
+          8,
+          4
+        ]
+      ],
+      "expected": 14
+    },
+    {
+      "input": [
+        [
+          10,
+          1,
+          1,
+          10
+        ]
+      ],
+      "expected": 20
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_consulting_fee(std::vector<long long>{6, 2, 8, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_consulting_fee(std::vector<long long>{10, 1, 1, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_consulting_fee([]int{6, 2, 8, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_consulting_fee([]int{10, 1, 1, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_consulting_fee(new long[]{6L, 2L, 8L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_consulting_fee(new long[]{10L, 1L, 1L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_consulting_fee(new long[]{6L, 2L, 8L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_consulting_fee(new long[]{10L, 1L, 1L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_consulting_fee(vec![6, 2, 8, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_consulting_fee(vec![10, 1, 1, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A locally large fee can block a better later combination.",
+    "Think about the best total after considering the first few projects.",
+    "At each project, compare skipping it with taking it plus the best compatible earlier total."
+  ],
+  "followups": [
+    "How would you recover which projects were selected?",
+    "What if accepting a project blocks the next two projects?",
+    "What if fees can be negative?"
+  ]
+}

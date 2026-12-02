@@ -1,0 +1,108 @@
+{
+  "id": "0336-common-mask-collapse",
+  "title": "Shortest Segment with Bitwise AND Equal to Zero",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "bit-manipulation",
+    "two-pointers",
+    "monotonic-predicate",
+    "per-bit-counts"
+  ],
+  "description": "Each value in `feature_masks` represents a set of features using 30 bits. Find a nonempty consecutive segment whose bitwise AND equals zero. This means no bit is set in every entry of the segment.\n\nReturn `[length, start_index]` for the shortest such segment, choosing the smallest zero-based start index for ties. Return `[-1, -1]` if none qualifies. A single zero mask qualifies by itself.",
+  "constraints": [
+    "1 <= len(feature_masks) <= 200000",
+    "0 <= feature_masks[i] < 2^30",
+    "The result uses zero-based indexing.",
+    "The input list is not modified."
+  ],
+  "examples": [
+    {
+      "input": "feature_masks=[7,3,4]",
+      "output": "[2,1]",
+      "explanation": "The segment [3, 4] has bitwise AND zero. No single mask is zero."
+    },
+    {
+      "input": "feature_masks=[0, 7]",
+      "output": "[1, 0]",
+      "explanation": "The first entry already equals zero. A one-entry segment at index 0 is the shortest possible answer."
+    }
+  ],
+  "entrypoint": "shortest_common_mask_collapse",
+  "params": [
+    {
+      "name": "feature_masks",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def shortest_common_mask_collapse(feature_masks: list[int]) -> list[int]:\n    'shortest_common_mask_collapse([7, 3, 4]) returns [2, 1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_common_mask_collapse(std::vector<long long>{7, 3, 4}) returns [2, 1].\nstd::vector<long long> shortest_common_mask_collapse(std::vector<long long> feature_masks) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_common_mask_collapse([]int{7, 3, 4}) returns [2, 1].\nfunc shortest_common_mask_collapse(feature_masks []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_common_mask_collapse(new long[]{7L, 3L, 4L}) returns [2, 1].\n    public static long[] shortest_common_mask_collapse(long[] feature_masks) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_common_mask_collapse(new long[]{7L, 3L, 4L}) returns [2, 1].\n    public static long[] shortest_common_mask_collapse(long[] feature_masks) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_common_mask_collapse(vec![7, 3, 4]) returns [2, 1].\nfn shortest_common_mask_collapse(feature_masks: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// shortest_common_mask_collapse([7, 3, 4]) returns [2, 1].\nfunction shortest_common_mask_collapse(feature_masks) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_common_mask_collapse([7, 3, 4]) returns [2, 1].\nfunction shortest_common_mask_collapse(feature_masks: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          7,
+          3,
+          4
+        ]
+      ],
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          7
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_common_mask_collapse(std::vector<long long>{7, 3, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_common_mask_collapse(std::vector<long long>{0, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_common_mask_collapse([]int{7, 3, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_common_mask_collapse([]int{0, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_common_mask_collapse(new long[]{7L, 3L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_common_mask_collapse(new long[]{0L, 7L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_common_mask_collapse(new long[]{7L, 3L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_common_mask_collapse(new long[]{0L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_common_mask_collapse(vec![7, 3, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_common_mask_collapse(vec![0, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "If a segment has bitwise AND zero, can adding another mask make its AND nonzero?",
+    "A bit belongs to the segment AND only when every mask in the segment contains it.",
+    "Maintain 30 counts so removing the leftmost mask does not require recomputing an AND from scratch."
+  ],
+  "followups": [
+    "How would the method change if masks could use 64 bits?",
+    "Can the same counting idea find a shortest segment whose AND is a specified mask?",
+    "What result would you expose if every shortest segment had to be reported?"
+  ]
+}

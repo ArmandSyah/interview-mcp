@@ -1,0 +1,109 @@
+{
+  "id": "0254-incident-merge-threshold",
+  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "priority-queue",
+    "greedy",
+    "min-heap",
+    "threshold-merge",
+    "greedy-combine"
+  ],
+  "description": "`loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`.\n\nA merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges.",
+  "constraints": [
+    "0 <= len(loads) <= 100000",
+    "0 <= each load <= 1000000000",
+    "1 <= threshold <= 1000000000",
+    "A merge can be performed only when at least two scores remain."
+  ],
+  "examples": [
+    {
+      "input": "loads=[2, 4, 5, 14], threshold=12",
+      "output": "2",
+      "explanation": "Merge 2 and 4 into 10. Then merge 5 and 10 into 25. The remaining scores are 14 and 25."
+    },
+    {
+      "input": "loads=[1], threshold=2",
+      "output": "-1",
+      "explanation": "The score is below 2 and there is no second score to merge with it."
+    }
+  ],
+  "entrypoint": "min_merges_to_reach_threshold",
+  "params": [
+    {
+      "name": "loads",
+      "type": "list[int]"
+    },
+    {
+      "name": "threshold",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_merges_to_reach_threshold(loads: list[int], threshold: int) -> int:\n    'min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_merges_to_reach_threshold(std::vector<long long>{2, 4, 5, 14}, 12) returns 2.\nlong long min_merges_to_reach_threshold(std::vector<long long> loads, long long threshold) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_merges_to_reach_threshold([]int{2, 4, 5, 14}, 12) returns 2.\nfunc min_merges_to_reach_threshold(loads []int, threshold int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_merges_to_reach_threshold(new long[]{2L, 4L, 5L, 14L}, 12L) returns 2.\n    public static long min_merges_to_reach_threshold(long[] loads, long threshold) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_merges_to_reach_threshold(new long[]{2L, 4L, 5L, 14L}, 12L) returns 2.\n    public static long min_merges_to_reach_threshold(long[] loads, long threshold) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_merges_to_reach_threshold(vec![2, 4, 5, 14], 12) returns 2.\nfn min_merges_to_reach_threshold(loads: Vec<i64>, threshold: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.\nfunction min_merges_to_reach_threshold(loads, threshold) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.\nfunction min_merges_to_reach_threshold(loads: number[], threshold: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          5,
+          14
+        ],
+        12
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_merges_to_reach_threshold(std::vector<long long>{2, 4, 5, 14}, 12);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_merges_to_reach_threshold(std::vector<long long>{1}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_merges_to_reach_threshold([]int{2, 4, 5, 14}, 12)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_merges_to_reach_threshold([]int{1}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_merges_to_reach_threshold(new long[]{2L, 4L, 5L, 14L}, 12L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_merges_to_reach_threshold(new long[]{1L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_merges_to_reach_threshold(new long[]{2L, 4L, 5L, 14L}, 12L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_merges_to_reach_threshold(new long[]{1L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_merges_to_reach_threshold(vec![2, 4, 5, 14], 12); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_merges_to_reach_threshold(vec![1], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The smallest current score determines whether more work is needed.",
+    "When the smallest score is too low, it has to participate in the next merge.",
+    "A min-heap gives fast access to the two scores that should be merged next."
+  ],
+  "followups": [
+    "How would the strategy change if the merge formula were symmetric?",
+    "How would you handle a stream of new loads arriving between merge operations?",
+    "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
+  ]
+}

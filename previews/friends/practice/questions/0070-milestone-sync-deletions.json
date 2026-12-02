@@ -1,0 +1,117 @@
+{
+  "id": "0070-milestone-sync-deletions",
+  "title": "Fewest Deletions to Match Two Sequences",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "2d-dp",
+    "sequence-alignment",
+    "longest-common-subsequence"
+  ],
+  "description": "`track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track.",
+  "constraints": [
+    "0 <= len(track_a), len(track_b) <= 1000",
+    "Milestone labels are non-empty lowercase English strings with length at most 30.",
+    "Duplicate labels may appear in either track.",
+    "The remaining sequence may be empty."
+  ],
+  "examples": [
+    {
+      "input": "track_a=[\"auth\", \"cache\", \"db\", \"api\"], track_b=[\"cache\", \"auth\", \"db\", \"api\"]",
+      "output": "2",
+      "explanation": "Both teams can keep auth, db, api or cache, db, api. That preserves 3 milestones in each track and deletes 2 total milestones."
+    },
+    {
+      "input": "track_a=[\"a\", \"b\"], track_b=[\"c\", \"d\"]",
+      "output": "4",
+      "explanation": "The two sequences share no element. Both must become empty, which uses four deletions."
+    }
+  ],
+  "entrypoint": "min_sync_deletions",
+  "params": [
+    {
+      "name": "track_a",
+      "type": "list[str]"
+    },
+    {
+      "name": "track_b",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_sync_deletions(track_a: list[str], track_b: list[str]) -> int:\n    \"min_sync_deletions(['auth', 'cache', 'db', 'api'], ['cache', 'auth', 'db', 'api']) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_sync_deletions(std::vector<std::string>{\"auth\", \"cache\", \"db\", \"api\"}, std::vector<std::string>{\"cache\", \"auth\", \"db\", \"api\"}) returns 2.\nlong long min_sync_deletions(std::vector<std::string> track_a, std::vector<std::string> track_b) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_sync_deletions([]string{\"auth\", \"cache\", \"db\", \"api\"}, []string{\"cache\", \"auth\", \"db\", \"api\"}) returns 2.\nfunc min_sync_deletions(track_a []string, track_b []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_sync_deletions(new String[]{\"auth\", \"cache\", \"db\", \"api\"}, new String[]{\"cache\", \"auth\", \"db\", \"api\"}) returns 2.\n    public static long min_sync_deletions(String[] track_a, String[] track_b) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_sync_deletions(new string[]{\"auth\", \"cache\", \"db\", \"api\"}, new string[]{\"cache\", \"auth\", \"db\", \"api\"}) returns 2.\n    public static long min_sync_deletions(string[] track_a, string[] track_b) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_sync_deletions(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\"), String::from(\"api\")], vec![String::from(\"cache\"), String::from(\"auth\"), String::from(\"db\"), String::from(\"api\")]) returns 2.\nfn min_sync_deletions(track_a: Vec<String>, track_b: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_sync_deletions([\"auth\", \"cache\", \"db\", \"api\"], [\"cache\", \"auth\", \"db\", \"api\"]) returns 2.\nfunction min_sync_deletions(track_a, track_b) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_sync_deletions([\"auth\", \"cache\", \"db\", \"api\"], [\"cache\", \"auth\", \"db\", \"api\"]) returns 2.\nfunction min_sync_deletions(track_a: string[], track_b: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "auth",
+          "cache",
+          "db",
+          "api"
+        ],
+        [
+          "cache",
+          "auth",
+          "db",
+          "api"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_sync_deletions(std::vector<std::string>{\"auth\", \"cache\", \"db\", \"api\"}, std::vector<std::string>{\"cache\", \"auth\", \"db\", \"api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_sync_deletions(std::vector<std::string>{\"a\", \"b\"}, std::vector<std::string>{\"c\", \"d\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_sync_deletions([]string{\"auth\", \"cache\", \"db\", \"api\"}, []string{\"cache\", \"auth\", \"db\", \"api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_sync_deletions([]string{\"a\", \"b\"}, []string{\"c\", \"d\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_sync_deletions(new String[]{\"auth\", \"cache\", \"db\", \"api\"}, new String[]{\"cache\", \"auth\", \"db\", \"api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_sync_deletions(new String[]{\"a\", \"b\"}, new String[]{\"c\", \"d\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_sync_deletions(new string[]{\"auth\", \"cache\", \"db\", \"api\"}, new string[]{\"cache\", \"auth\", \"db\", \"api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_sync_deletions(new string[]{\"a\", \"b\"}, new string[]{\"c\", \"d\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_sync_deletions(vec![String::from(\"auth\"), String::from(\"cache\"), String::from(\"db\"), String::from(\"api\")], vec![String::from(\"cache\"), String::from(\"auth\"), String::from(\"db\"), String::from(\"api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_sync_deletions(vec![String::from(\"a\"), String::from(\"b\")], vec![String::from(\"c\"), String::from(\"d\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus on what can be kept in both tracks rather than which items to delete first.",
+    "The kept milestones must appear in the same relative order in both tracks.",
+    "Find the longest shared ordered sequence, then translate its length into total deletions."
+  ],
+  "followups": [
+    "How would you reconstruct one synchronized milestone sequence?",
+    "How would you reduce memory for very long tracks?",
+    "How would weighted deletion costs change the recurrence?"
+  ]
+}

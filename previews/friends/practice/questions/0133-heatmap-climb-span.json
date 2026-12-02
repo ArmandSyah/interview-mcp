@@ -1,0 +1,118 @@
+{
+  "id": "0133-heatmap-climb-span",
+  "title": "Longest Increasing Path in a Grid",
+  "difficulty": "Medium",
+  "topics": [
+    "matrix",
+    "dynamic-programming",
+    "depth-first-search",
+    "memoization",
+    "grid-dp",
+    "directed-acyclic-state"
+  ],
+  "description": "The numbers in `grid` are heat readings, one per cell. Start at any cell.\n\nMove only to an adjacent cell with a strictly higher reading. You may move up, down, left, or right.\n\nReturn the largest number of cells you can visit, including the starting cell. If the grid has no cells, return `0`.",
+  "constraints": [
+    "0 <= len(grid) <= 1000",
+    "If grid is non-empty, all rows have the same length.",
+    "The grid contains at most 100000 cells.",
+    "Each grid value is an integer between -1000000000 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "grid=[[3, 8, 9, 4], [2, 7, 6, 5]]",
+      "output": "6",
+      "explanation": "A longest climb follows 4, 5, 6, 7, 8, and 9."
+    },
+    {
+      "input": "grid=[[3, 3], [3, 3]]",
+      "output": "1",
+      "explanation": "Every neighbor has the same value. A strictly increasing path can use only one cell."
+    }
+  ],
+  "entrypoint": "longest_heatmap_climb",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_heatmap_climb(grid: list[list[int]]) -> int:\n    'longest_heatmap_climb([[3, 8, 9, 4], [2, 7, 6, 5]]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_heatmap_climb(std::vector<std::vector<long long>>{std::vector<long long>{3, 8, 9, 4}, std::vector<long long>{2, 7, 6, 5}}) returns 6.\nlong long longest_heatmap_climb(std::vector<std::vector<long long>> grid) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_heatmap_climb([][]int{[]int{3, 8, 9, 4}, []int{2, 7, 6, 5}}) returns 6.\nfunc longest_heatmap_climb(grid [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_heatmap_climb(new long[][]{new long[]{3L, 8L, 9L, 4L}, new long[]{2L, 7L, 6L, 5L}}) returns 6.\n    public static long longest_heatmap_climb(long[][] grid) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_heatmap_climb(new long[][]{new long[]{3L, 8L, 9L, 4L}, new long[]{2L, 7L, 6L, 5L}}) returns 6.\n    public static long longest_heatmap_climb(long[][] grid) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_heatmap_climb(vec![vec![3, 8, 9, 4], vec![2, 7, 6, 5]]) returns 6.\nfn longest_heatmap_climb(grid: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_heatmap_climb([[3, 8, 9, 4], [2, 7, 6, 5]]) returns 6.\nfunction longest_heatmap_climb(grid) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_heatmap_climb([[3, 8, 9, 4], [2, 7, 6, 5]]) returns 6.\nfunction longest_heatmap_climb(grid: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            3,
+            8,
+            9,
+            4
+          ],
+          [
+            2,
+            7,
+            6,
+            5
+          ]
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_heatmap_climb(std::vector<std::vector<long long>>{std::vector<long long>{3, 8, 9, 4}, std::vector<long long>{2, 7, 6, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_heatmap_climb(std::vector<std::vector<long long>>{std::vector<long long>{3, 3}, std::vector<long long>{3, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_heatmap_climb([][]int{[]int{3, 8, 9, 4}, []int{2, 7, 6, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_heatmap_climb([][]int{[]int{3, 3}, []int{3, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_heatmap_climb(new long[][]{new long[]{3L, 8L, 9L, 4L}, new long[]{2L, 7L, 6L, 5L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_heatmap_climb(new long[][]{new long[]{3L, 3L}, new long[]{3L, 3L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_heatmap_climb(new long[][]{new long[]{3L, 8L, 9L, 4L}, new long[]{2L, 7L, 6L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_heatmap_climb(new long[][]{new long[]{3L, 3L}, new long[]{3L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_heatmap_climb(vec![vec![3, 8, 9, 4], vec![2, 7, 6, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_heatmap_climb(vec![vec![3, 3], vec![3, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A climb with strict increases cannot loop back to an earlier value.",
+    "The best answer from a cell can be reused by any neighbor that steps into it.",
+    "Store the best climb length per cell after exploring larger neighbors once."
+  ],
+  "followups": [
+    "How would the solution change if diagonal moves were also allowed?",
+    "What if nondecreasing moves were allowed and equal-value cycles could appear?",
+    "How would you also count how many maximum-length climbs exist?"
+  ]
+}

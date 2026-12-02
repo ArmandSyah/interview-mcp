@@ -1,0 +1,122 @@
+{
+  "id": "0348-quota-constrained-review-rotations",
+  "title": "Count Review Sequences That Meet Type Quotas",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "memoization",
+    "counting",
+    "multiset-state",
+    "adjacency-constraints"
+  ],
+  "description": "Fill each position in the sequence with exactly one review type. Number the types from 0 through `len(quotas) - 1`. At position `i`, choose a type whose bit is set in `allowed_masks[i]`.\n\nUse type `t` exactly `quotas[t]` times. Adjacent positions must have different types. Types in a pair from `blocked_pairs` cannot be adjacent in either order.\n\nReturn the number of complete sequences that meet these rules. The first and last positions do not wrap around. Two sequences differ if they use different types at any position.",
+  "constraints": [
+    "1 <= len(allowed_masks) <= 16",
+    "1 <= len(quotas) <= 5 and sum(quotas) == len(allowed_masks)",
+    "0 <= quotas[t] <= len(allowed_masks)",
+    "Every allowed mask is positive and has no bits at positions len(quotas) or higher",
+    "blocked_pairs contains distinct valid type indices and no duplicate unordered pair"
+  ],
+  "examples": [
+    {
+      "input": "allowed_masks=[7,7,7], quotas=[1,1,1], blocked_pairs=[]",
+      "output": "6",
+      "explanation": "Mask 7 allows all three types at every position. Use each type once. There are 3 choices for the first position, then 2, then 1."
+    },
+    {
+      "input": "allowed_masks=[3, 3], quotas=[1, 1], blocked_pairs=[]",
+      "output": "2",
+      "explanation": "Choose type 0 then type 1, or type 1 then type 0. Each order meets both quotas."
+    }
+  ],
+  "entrypoint": "count_review_rotations",
+  "params": [
+    {
+      "name": "allowed_masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "quotas",
+      "type": "list[int]"
+    },
+    {
+      "name": "blocked_pairs",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_review_rotations(allowed_masks: list[int], quotas: list[int], blocked_pairs: list[list[int]]) -> int:\n    'count_review_rotations([7, 7, 7], [1, 1, 1], []) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_review_rotations(std::vector<long long>{7, 7, 7}, std::vector<long long>{1, 1, 1}, std::vector<std::vector<long long>>{}) returns 6.\nlong long count_review_rotations(std::vector<long long> allowed_masks, std::vector<long long> quotas, std::vector<std::vector<long long>> blocked_pairs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_review_rotations([]int{7, 7, 7}, []int{1, 1, 1}, [][]int{}) returns 6.\nfunc count_review_rotations(allowed_masks []int, quotas []int, blocked_pairs [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}) returns 6.\n    public static long count_review_rotations(long[] allowed_masks, long[] quotas, long[][] blocked_pairs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}) returns 6.\n    public static long count_review_rotations(long[] allowed_masks, long[] quotas, long[][] blocked_pairs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_review_rotations(vec![7, 7, 7], vec![1, 1, 1], vec![]) returns 6.\nfn count_review_rotations(allowed_masks: Vec<i64>, quotas: Vec<i64>, blocked_pairs: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_review_rotations([7, 7, 7], [1, 1, 1], []) returns 6.\nfunction count_review_rotations(allowed_masks, quotas, blocked_pairs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_review_rotations([7, 7, 7], [1, 1, 1], []) returns 6.\nfunction count_review_rotations(allowed_masks: number[], quotas: number[], blocked_pairs: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          7,
+          7,
+          7
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        []
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        []
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_rotations(std::vector<long long>{7, 7, 7}, std::vector<long long>{1, 1, 1}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_review_rotations(std::vector<long long>{3, 3}, std::vector<long long>{1, 1}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_review_rotations([]int{7, 7, 7}, []int{1, 1, 1}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_review_rotations([]int{3, 3}, []int{1, 1}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_review_rotations(new long[]{3L, 3L}, new long[]{1L, 1L}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_rotations(new long[]{7L, 7L, 7L}, new long[]{1L, 1L, 1L}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_review_rotations(new long[]{3L, 3L}, new long[]{1L, 1L}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_review_rotations(vec![7, 7, 7], vec![1, 1, 1], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_review_rotations(vec![3, 3], vec![1, 1], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Occurrences of the same type are indistinguishable, so track counts rather than individual items.",
+    "Future legality depends on the position, remaining quotas, and only the immediately previous type.",
+    "Memoize that compact state after building a symmetric incompatibility lookup."
+  ],
+  "followups": [
+    "How does the state count grow with the quota values?",
+    "What changes if the first and last positions must also be compatible?",
+    "Could the count be computed modulo a supplied integer without changing the state graph?"
+  ]
+}

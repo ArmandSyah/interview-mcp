@@ -1,0 +1,113 @@
+{
+  "id": "0017-release-block-audit",
+  "title": "Find the First Invalid Block Marker",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "string",
+    "balanced-nesting",
+    "first-invalid-index"
+  ],
+  "description": "Read the markers in `steps` from left to right. A marker `begin:name` opens a block. A marker `end:name` must close the most recently opened block that is still open. Its name must match.\n\nIf an end marker breaks this rule, return its zero-based index. If you reach the end with an open block, return `len(steps)`. If all blocks close correctly, return -1. An empty log also returns -1.",
+  "constraints": [
+    "0 <= len(steps) <= 100000",
+    "Every step is exactly begin:name or end:name.",
+    "Names are non-empty lowercase English strings with length at most 40.",
+    "Indices start at 0."
+  ],
+  "examples": [
+    {
+      "input": "steps=[\"begin:api\", \"begin:db\", \"end:api\"]",
+      "output": "2",
+      "explanation": "The db block is the most recent open block, so ending api at index 2 is invalid."
+    },
+    {
+      "input": "steps=[\"begin:api\"]",
+      "output": "1",
+      "explanation": "The opening marker has no closing marker. The error position is just past the last entry, at index 1."
+    },
+    {
+      "input": "steps=[\"end:api\"]",
+      "output": "0",
+      "explanation": "The first marker tries to close api before any block has opened. Its index is zero."
+    }
+  ],
+  "entrypoint": "first_invalid_release_step",
+  "params": [
+    {
+      "name": "steps",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_invalid_release_step(steps: list[str]) -> int:\n    \"first_invalid_release_step(['begin:api', 'begin:db', 'end:db', 'end:api']) returns -1.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_invalid_release_step(std::vector<std::string>{\"begin:api\", \"begin:db\", \"end:api\"}) returns 2.\nlong long first_invalid_release_step(std::vector<std::string> steps) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_invalid_release_step([]string{\"begin:api\", \"begin:db\", \"end:api\"}) returns 2.\nfunc first_invalid_release_step(steps []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_invalid_release_step(new String[]{\"begin:api\", \"begin:db\", \"end:api\"}) returns 2.\n    public static long first_invalid_release_step(String[] steps) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_invalid_release_step(new string[]{\"begin:api\", \"begin:db\", \"end:api\"}) returns 2.\n    public static long first_invalid_release_step(string[] steps) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_invalid_release_step(vec![String::from(\"begin:api\"), String::from(\"begin:db\"), String::from(\"end:api\")]) returns 2.\nfn first_invalid_release_step(steps: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_invalid_release_step([\"begin:api\", \"begin:db\", \"end:api\"]) returns 2.\nfunction first_invalid_release_step(steps) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_invalid_release_step([\"begin:api\", \"begin:db\", \"end:api\"]) returns 2.\nfunction first_invalid_release_step(steps: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "begin:api",
+          "begin:db",
+          "end:api"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          "begin:api"
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          "end:api"
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\", \"begin:db\", \"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_invalid_release_step([]string{\"begin:api\", \"begin:db\", \"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"begin:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\", \"begin:db\", \"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\", \"begin:db\", \"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\"), String::from(\"begin:db\"), String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The next valid closing marker is determined by the most recently opened block.",
+    "Keep only the still-open block names in their nesting order.",
+    "A mismatch is reported immediately, but leftover openings are reported after the scan ends."
+  ],
+  "followups": [
+    "How would the parser change if step names could contain colons?",
+    "How would you report all invalid steps instead of the first one?",
+    "How would you stream the log and stop as soon as a failure is known?"
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "id": "0210-clearance-gated-services",
+  "title": "Count Services You Can Unlock and Audit",
+  "difficulty": "Medium",
+  "topics": [
+    "graphs",
+    "bfs",
+    "queue",
+    "hash-set",
+    "gated-bfs",
+    "deferred-frontier"
+  ],
+  "description": "You are auditing services numbered from 0 through `n - 1`. Initially, `starts` lists the revealed services and `initial_keys` lists the clearances you hold. You can audit a revealed service `i` if `required[i]` is empty or you hold that clearance.\n\nAfter the audit, add `grants[i]` to your clearances if it is nonempty. Each directed edge `[i, j]` in `edges` reveals service `j` when you audit service `i`.\n\nClearances persist, so a newly acquired clearance can unlock a previously revealed service.\n\nReturn the number of distinct services you can audit. Count each service once, including services in `starts` that qualify. With no starting services, return 0.",
+  "constraints": [
+    "0 <= n <= 200000",
+    "len(required) == len(grants) == n",
+    "0 <= len(edges) <= 300000",
+    "Each edge is a two-integer list [u, v] with 0 <= u, v < n.",
+    "Clearance labels are empty strings or lowercase strings of length at most 20.",
+    "Each entry in starts is a valid service label. Repeated starting services count once."
+  ],
+  "examples": [
+    {
+      "input": "n=5, edges=[[0, 1], [1, 2], [0, 3], [3, 4]], required=['', '', 'prod', 'qa', ''], grants=['', 'prod', 'qa', '', ''], starts=[0], initial_keys=[]",
+      "output": "5",
+      "explanation": "Service 2 grants qa, which unlocks the previously revealed service 3."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2]], required=[\"admin\", \"\", \"\"], grants=[\"\", \"\", \"\"], starts=[0], initial_keys=[]",
+      "output": "0",
+      "explanation": "The starting service requires admin, and no initial grant provides it. The audit cannot begin there."
+    }
+  ],
+  "entrypoint": "count_clearance_reachable",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "required",
+      "type": "list[str]"
+    },
+    {
+      "name": "grants",
+      "type": "list[str]"
+    },
+    {
+      "name": "starts",
+      "type": "list[int]"
+    },
+    {
+      "name": "initial_keys",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_clearance_reachable(n: int, edges: list[list[int]], required: list[str], grants: list[str], starts: list[int], initial_keys: list[str]) -> int:\n    \"count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], ['', '', 'prod', 'qa', ''], ['', 'prod', 'qa', '', ''], [0], []) returns 5.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_clearance_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 3}, std::vector<long long>{3, 4}}, std::vector<std::string>{\"\", \"\", \"prod\", \"qa\", \"\"}, std::vector<std::string>{\"\", \"prod\", \"qa\", \"\", \"\"}, std::vector<long long>{0}, std::vector<std::string>{}) returns 5.\nlong long count_clearance_reachable(long long n, std::vector<std::vector<long long>> edges, std::vector<std::string> required, std::vector<std::string> grants, std::vector<long long> starts, std::vector<std::string> initial_keys) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_clearance_reachable(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 3}, []int{3, 4}}, []string{\"\", \"\", \"prod\", \"qa\", \"\"}, []string{\"\", \"prod\", \"qa\", \"\", \"\"}, []int{0}, []string{}) returns 5.\nfunc count_clearance_reachable(n int, edges [][]int, required []string, grants []string, starts []int, initial_keys []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_clearance_reachable(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 3L}, new long[]{3L, 4L}}, new String[]{\"\", \"\", \"prod\", \"qa\", \"\"}, new String[]{\"\", \"prod\", \"qa\", \"\", \"\"}, new long[]{0L}, new String[]{}) returns 5.\n    public static long count_clearance_reachable(long n, long[][] edges, String[] required, String[] grants, long[] starts, String[] initial_keys) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_clearance_reachable(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 3L}, new long[]{3L, 4L}}, new string[]{\"\", \"\", \"prod\", \"qa\", \"\"}, new string[]{\"\", \"prod\", \"qa\", \"\", \"\"}, new long[]{0L}, new string[]{}) returns 5.\n    public static long count_clearance_reachable(long n, long[][] edges, string[] @required, string[] grants, long[] starts, string[] initial_keys) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_clearance_reachable(5, vec![vec![0, 1], vec![1, 2], vec![0, 3], vec![3, 4]], vec![String::from(\"\"), String::from(\"\"), String::from(\"prod\"), String::from(\"qa\"), String::from(\"\")], vec![String::from(\"\"), String::from(\"prod\"), String::from(\"qa\"), String::from(\"\"), String::from(\"\")], vec![0], vec![]) returns 5.\nfn count_clearance_reachable(n: i64, edges: Vec<Vec<i64>>, required: Vec<String>, grants: Vec<String>, starts: Vec<i64>, initial_keys: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], [\"\", \"\", \"prod\", \"qa\", \"\"], [\"\", \"prod\", \"qa\", \"\", \"\"], [0], []) returns 5.\nfunction count_clearance_reachable(n, edges, required, grants, starts, initial_keys) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], [\"\", \"\", \"prod\", \"qa\", \"\"], [\"\", \"prod\", \"qa\", \"\", \"\"], [0], []) returns 5.\nfunction count_clearance_reachable(n: number, edges: number[][], required: string[], grants: string[], starts: number[], initial_keys: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          "",
+          "",
+          "prod",
+          "qa",
+          ""
+        ],
+        [
+          "",
+          "prod",
+          "qa",
+          "",
+          ""
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        [
+          "admin",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          0
+        ],
+        []
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_clearance_reachable(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 3}, std::vector<long long>{3, 4}}, std::vector<std::string>{\"\", \"\", \"prod\", \"qa\", \"\"}, std::vector<std::string>{\"\", \"prod\", \"qa\", \"\", \"\"}, std::vector<long long>{0}, std::vector<std::string>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_clearance_reachable(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}}, std::vector<std::string>{\"admin\", \"\", \"\"}, std::vector<std::string>{\"\", \"\", \"\"}, std::vector<long long>{0}, std::vector<std::string>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_clearance_reachable(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 3}, []int{3, 4}}, []string{\"\", \"\", \"prod\", \"qa\", \"\"}, []string{\"\", \"prod\", \"qa\", \"\", \"\"}, []int{0}, []string{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_clearance_reachable(3, [][]int{[]int{0, 1}, []int{1, 2}}, []string{\"admin\", \"\", \"\"}, []string{\"\", \"\", \"\"}, []int{0}, []string{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_clearance_reachable(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 3L}, new long[]{3L, 4L}}, new String[]{\"\", \"\", \"prod\", \"qa\", \"\"}, new String[]{\"\", \"prod\", \"qa\", \"\", \"\"}, new long[]{0L}, new String[]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_clearance_reachable(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}}, new String[]{\"admin\", \"\", \"\"}, new String[]{\"\", \"\", \"\"}, new long[]{0L}, new String[]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_clearance_reachable(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 3L}, new long[]{3L, 4L}}, new string[]{\"\", \"\", \"prod\", \"qa\", \"\"}, new string[]{\"\", \"prod\", \"qa\", \"\", \"\"}, new long[]{0L}, new string[]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_clearance_reachable(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}}, new string[]{\"admin\", \"\", \"\"}, new string[]{\"\", \"\", \"\"}, new long[]{0L}, new string[]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_clearance_reachable(5, vec![vec![0, 1], vec![1, 2], vec![0, 3], vec![3, 4]], vec![String::from(\"\"), String::from(\"\"), String::from(\"prod\"), String::from(\"qa\"), String::from(\"\")], vec![String::from(\"\"), String::from(\"prod\"), String::from(\"qa\"), String::from(\"\"), String::from(\"\")], vec![0], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_clearance_reachable(3, vec![vec![0, 1], vec![1, 2]], vec![String::from(\"admin\"), String::from(\"\"), String::from(\"\")], vec![String::from(\"\"), String::from(\"\"), String::from(\"\")], vec![0], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Separate the question 'has this service been revealed?' from 'can this service be audited now?'",
+    "Group revealed services by the clearance they still need. When can you check that group again?",
+    "When a service grants a new clearance, revisit every revealed service waiting for it."
+  ],
+  "followups": [
+    "How would the solution change if a service could require multiple clearances?",
+    "What additional state is needed to report the order in which services become auditable?",
+    "How would you detect services that were reachable but permanently locked at the end?"
+  ]
+}

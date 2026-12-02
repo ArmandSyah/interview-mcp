@@ -1,0 +1,107 @@
+{
+  "id": "0216-offset-pair-audit",
+  "title": "Count Pairs with Equal Reading and Index Differences",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "hash-map",
+    "counting",
+    "arrays-hashing",
+    "frequency-map",
+    "index-normalization"
+  ],
+  "description": "`readings` lists one integer reading per stream position. Positions `i < j` align when `readings[j] - readings[i] == j - i`. For example, adjacent positions align if the second reading exceeds the first by one.\n\nReturn the number of aligned index pairs. Each pair counts once. If fewer than two readings exist, return `0`.",
+  "constraints": [
+    "0 <= len(readings) <= 100000",
+    "-1000000000 <= readings[i] <= 1000000000",
+    "Pairs must use distinct indices with the earlier index first.",
+    "The answer may be larger than the input length."
+  ],
+  "examples": [
+    {
+      "input": "readings=[4, 5, 7, 8, 9]",
+      "output": "4",
+      "explanation": "The adjacent pairs at indices (0, 1), (2, 3), and (3, 4) qualify. Pair (2, 4) also qualifies because both differences equal 2."
+    },
+    {
+      "input": "readings=[3, 4, 5, 6]",
+      "output": "6",
+      "explanation": "Each reading increases by 1 at each index. All six pairs have equal reading and index differences."
+    }
+  ],
+  "entrypoint": "count_offset_pairs",
+  "params": [
+    {
+      "name": "readings",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_offset_pairs(readings: list[int]) -> int:\n    'count_offset_pairs([4, 5, 7, 8, 9]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_offset_pairs(std::vector<long long>{4, 5, 7, 8, 9}) returns 4.\nlong long count_offset_pairs(std::vector<long long> readings) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_offset_pairs([]int{4, 5, 7, 8, 9}) returns 4.\nfunc count_offset_pairs(readings []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_offset_pairs(new long[]{4L, 5L, 7L, 8L, 9L}) returns 4.\n    public static long count_offset_pairs(long[] readings) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_offset_pairs(new long[]{4L, 5L, 7L, 8L, 9L}) returns 4.\n    public static long count_offset_pairs(long[] readings) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_offset_pairs(vec![4, 5, 7, 8, 9]) returns 4.\nfn count_offset_pairs(readings: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_offset_pairs([4, 5, 7, 8, 9]) returns 4.\nfunction count_offset_pairs(readings) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_offset_pairs([4, 5, 7, 8, 9]) returns 4.\nfunction count_offset_pairs(readings: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          5,
+          7,
+          8,
+          9
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_offset_pairs(std::vector<long long>{4, 5, 7, 8, 9});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_offset_pairs(std::vector<long long>{3, 4, 5, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_offset_pairs([]int{4, 5, 7, 8, 9})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_offset_pairs([]int{3, 4, 5, 6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_offset_pairs(new long[]{4L, 5L, 7L, 8L, 9L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_offset_pairs(new long[]{3L, 4L, 5L, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_offset_pairs(new long[]{4L, 5L, 7L, 8L, 9L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_offset_pairs(new long[]{3L, 4L, 5L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_offset_pairs(vec![4, 5, 7, 8, 9]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_offset_pairs(vec![3, 4, 5, 6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Try moving the index terms to the same side of the compatibility equation.",
+    "For an aligned pair, compare the reading minus its index at each position.",
+    "Track how many times each normalized offset has already appeared, then add that count to the answer."
+  ],
+  "followups": [
+    "How would you count only pairs whose distance is at most k?",
+    "How would the method change if readings arrived as an endless stream?",
+    "What overflow risk exists in languages with fixed-width integers?"
+  ]
+}

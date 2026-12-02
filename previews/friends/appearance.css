@@ -1,0 +1,215 @@
+/* Roboto Latin from @fontsource-variable/roboto 5.3.0. See fonts/Roboto-LICENSE.txt. */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/roboto-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Surface and control roles follow VS Code's Modern themes. */
+:root {
+  --ui-font: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Ubuntu, sans-serif;
+  --editor-font: 'Droid Sans Mono', Consolas, Menlo, monospace;
+  --editor-size: 14px;
+  --editor-leading: 1.35;
+  color-scheme: light;
+  --canvas: #ffffff;
+  --panel: #f8f8f8;
+  --control: #ffffff;
+  --hover: #e8e8e8;
+  --outline: #cecece;
+  --separator: #e5e5e5;
+  --text: #3b3b3b;
+  --heading: #1f1f1f;
+  --secondary: #616161;
+  --link: #005fb8;
+  --action: #005fb8;
+  --on-action: #ffffff;
+  --action-hover: #0258a8;
+  --selection: #e4eefa;
+  --positive: #226b37;
+  --negative: #ad2313;
+  --caution: #805300;
+}
+:root[data-color-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #1f1f1f;
+  --panel: #181818;
+  --control: #313131;
+  --hover: #2b2b2b;
+  --outline: #535353;
+  --separator: #2b2b2b;
+  --text: #cccccc;
+  --heading: #f0f0f0;
+  --secondary: #a0a0a0;
+  --link: #4daafc;
+  --action: #0078d4;
+  --action-hover: #026ec1;
+  --selection: #203b50;
+  --positive: #73c991;
+  --negative: #f48771;
+  --caution: #e2c08d;
+}
+:root[data-color-theme='hc-dark'] {
+  color-scheme: dark;
+  --canvas: #000;
+  --panel: #000;
+  --control: #000;
+  --hover: #292929;
+  --outline: #fff;
+  --separator: #fff;
+  --text: #fff;
+  --heading: #fff;
+  --secondary: #fff;
+  --link: #6fc3ff;
+  --action: #fff;
+  --on-action: #000;
+  --action-hover: #d5eaff;
+  --selection: #183959;
+  --positive: #96ffb0;
+  --negative: #ffaaa5;
+  --caution: #ffe082;
+}
+:root[data-color-theme='hc-light'] {
+  color-scheme: light;
+  --canvas: #fff;
+  --panel: #fff;
+  --control: #fff;
+  --hover: #e0e0e0;
+  --outline: #000;
+  --separator: #000;
+  --text: #000;
+  --heading: #000;
+  --secondary: #141414;
+  --link: #003c88;
+  --action: #003c88;
+  --action-hover: #002450;
+  --selection: #cbe2ff;
+  --positive: #004518;
+  --negative: #870000;
+  --caution: #613600;
+}
+:root {
+  --syntax-keyword: #872179;
+  --syntax-string: #a12d18;
+  --syntax-number: #175c63;
+  --syntax-comment: #536750;
+  --syntax-function: #745400;
+  --syntax-type: #155c92;
+}
+:root[data-syntax-palette='ocean'] {
+  --syntax-keyword: #005f9e;
+  --syntax-string: #00654b;
+  --syntax-number: #914200;
+  --syntax-comment: #536775;
+  --syntax-function: #5047a1;
+  --syntax-type: #00606f;
+}
+:root[data-syntax-palette='orchid'] {
+  --syntax-keyword: #752398;
+  --syntax-string: #92500b;
+  --syntax-number: #155399;
+  --syntax-comment: #696079;
+  --syntax-function: #a01b53;
+  --syntax-type: #007062;
+}
+:root[data-color-theme='dark'] {
+  --syntax-keyword: #c586c0;
+  --syntax-string: #ce9178;
+  --syntax-number: #b5cea8;
+  --syntax-comment: #8ea67e;
+  --syntax-function: #dcdcaa;
+  --syntax-type: #4ec9b0;
+}
+:root[data-color-theme='dark'][data-syntax-palette='ocean'] {
+  --syntax-keyword: #81bdff;
+  --syntax-string: #75d2b7;
+  --syntax-number: #ffbd87;
+  --syntax-comment: #95aabd;
+  --syntax-function: #beb4ff;
+  --syntax-type: #8cdce6;
+}
+:root[data-color-theme='dark'][data-syntax-palette='orchid'] {
+  --syntax-keyword: #dca6ff;
+  --syntax-string: #f0c779;
+  --syntax-number: #99c2ff;
+  --syntax-comment: #ada1be;
+  --syntax-function: #ff9fbd;
+  --syntax-type: #7edac9;
+}
+:root[data-color-theme='hc-dark'][data-syntax-palette] {
+  --syntax-keyword: #ffd5ff;
+  --syntax-string: #ffe5a6;
+  --syntax-number: #b5ffb5;
+  --syntax-comment: #e3e3e3;
+  --syntax-function: #a9eaff;
+  --syntax-type: #bfcfff;
+}
+:root[data-color-theme='hc-light'][data-syntax-palette] {
+  --syntax-keyword: #55005c;
+  --syntax-string: #702600;
+  --syntax-number: #004824;
+  --syntax-comment: #343434;
+  --syntax-function: #002a70;
+  --syntax-type: #00464a;
+}
+workbench-appearance {
+  font: 14px/1.4 var(--ui-font);
+  color: var(--text);
+}
+workbench-appearance dialog {
+  width: min(25rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  padding: 20px;
+}
+workbench-appearance dialog::backdrop { background: #0008; }
+workbench-appearance fieldset {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+workbench-appearance legend {
+  color: var(--heading);
+  font: 600 1.1rem/1.3 var(--ui-font);
+  margin-bottom: 14px;
+}
+workbench-appearance label {
+  display: grid;
+  gap: 4px;
+  font: inherit;
+  margin: 0;
+  color: var(--text);
+}
+workbench-appearance input, workbench-appearance select {
+  font: inherit;
+  color: var(--text);
+  background: var(--control);
+  border: 1px solid var(--outline);
+  border-radius: 3px;
+  min-height: 32px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+}
+workbench-appearance button {
+  justify-self: start;
+  color: var(--link);
+  background: transparent;
+  border: 1px solid var(--outline);
+  border-radius: 3px;
+  padding: 5px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+workbench-appearance dialog > button {
+  margin-top: 16px;
+  color: var(--on-action);
+  background: var(--action);
+}

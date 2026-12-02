@@ -1,0 +1,120 @@
+{
+  "id": "0232-artifact-stack-trace",
+  "title": "Check Whether a Stack Can Produce a Pop Order",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "simulation",
+    "array",
+    "stack-simulation",
+    "push-pop-validation",
+    "sequence-feasibility"
+  ],
+  "description": "Use a stack that contains no values before the first push. Push artifact IDs in the exact order given by `push_order`.\n\nBetween pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`.\n\nAn omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`.",
+  "constraints": [
+    "0 <= len(push_order) <= 100000",
+    "Artifact IDs in push_order are distinct integers.",
+    "0 <= len(pop_order) <= 100000",
+    "All artifact IDs are integers between -1000000000 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "push_order=[8, 4, 9, 6], pop_order=[4, 6, 9, 8]",
+      "output": "True",
+      "explanation": "Push 8 and 4, then pop 4. Push 9 and 6, then pop 6, 9, and 8."
+    },
+    {
+      "input": "push_order=[1, 2, 3], pop_order=[3, 2, 1]",
+      "output": "true",
+      "explanation": "Push all three values, then pop them one at a time. The last value pushed comes out first."
+    }
+  ],
+  "entrypoint": "is_artifact_stack_trace_possible",
+  "params": [
+    {
+      "name": "push_order",
+      "type": "list[int]"
+    },
+    {
+      "name": "pop_order",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def is_artifact_stack_trace_possible(push_order: list[int], pop_order: list[int]) -> bool:\n    'is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns True.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// is_artifact_stack_trace_possible(std::vector<long long>{8, 4, 9, 6}, std::vector<long long>{4, 6, 9, 8}) returns true.\nbool is_artifact_stack_trace_possible(std::vector<long long> push_order, std::vector<long long> pop_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// is_artifact_stack_trace_possible([]int{8, 4, 9, 6}, []int{4, 6, 9, 8}) returns true.\nfunc is_artifact_stack_trace_possible(push_order []int, pop_order []int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // is_artifact_stack_trace_possible(new long[]{8L, 4L, 9L, 6L}, new long[]{4L, 6L, 9L, 8L}) returns true.\n    public static boolean is_artifact_stack_trace_possible(long[] push_order, long[] pop_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // is_artifact_stack_trace_possible(new long[]{8L, 4L, 9L, 6L}, new long[]{4L, 6L, 9L, 8L}) returns true.\n    public static bool is_artifact_stack_trace_possible(long[] push_order, long[] pop_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// is_artifact_stack_trace_possible(vec![8, 4, 9, 6], vec![4, 6, 9, 8]) returns true.\nfn is_artifact_stack_trace_possible(push_order: Vec<i64>, pop_order: Vec<i64>) -> bool {\n    todo!()\n}\n",
+    "javascript": "// is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns true.\nfunction is_artifact_stack_trace_possible(push_order, pop_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns true.\nfunction is_artifact_stack_trace_possible(push_order: number[], pop_order: number[]): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          8,
+          4,
+          9,
+          6
+        ],
+        [
+          4,
+          6,
+          9,
+          8
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = is_artifact_stack_trace_possible(std::vector<long long>{8, 4, 9, 6}, std::vector<long long>{4, 6, 9, 8});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = is_artifact_stack_trace_possible(std::vector<long long>{1, 2, 3}, std::vector<long long>{3, 2, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := is_artifact_stack_trace_possible([]int{8, 4, 9, 6}, []int{4, 6, 9, 8})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := is_artifact_stack_trace_possible([]int{1, 2, 3}, []int{3, 2, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.is_artifact_stack_trace_possible(new long[]{8L, 4L, 9L, 6L}, new long[]{4L, 6L, 9L, 8L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.is_artifact_stack_trace_possible(new long[]{1L, 2L, 3L}, new long[]{3L, 2L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.is_artifact_stack_trace_possible(new long[]{8L, 4L, 9L, 6L}, new long[]{4L, 6L, 9L, 8L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.is_artifact_stack_trace_possible(new long[]{1L, 2L, 3L}, new long[]{3L, 2L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = is_artifact_stack_trace_possible(vec![8, 4, 9, 6], vec![4, 6, 9, 8]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = is_artifact_stack_trace_possible(vec![1, 2, 3], vec![3, 2, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The observed trace must respect last-in, first-out order for items that have already been pushed.",
+    "Think about pushing items until the next requested output reaches the top.",
+    "A length or membership mismatch can be rejected before the main simulation."
+  ],
+  "followups": [
+    "How would the answer change if artifact IDs in push_order were not distinct?",
+    "Can you produce the actual sequence of push and pop operations for a valid trace?",
+    "How would this change if there were two stacks instead of one?"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "id": "0078-feedback-credit-line",
+  "title": "Fewest Credits for Reviewers in a Line",
+  "difficulty": "Medium",
+  "topics": [
+    "greedy",
+    "array",
+    "two-pass-greedy",
+    "local-neighbor-constraints"
+  ],
+  "description": "Each entry in `scores` gives one reviewer's score, in line order. Assign each reviewer at least one whole credit.\n\nA reviewer with a higher score than an immediate neighbor must receive more credits than that neighbor. Equal scores impose no requirement on relative credits.\n\nReturn the smallest total number of credits. If the line is empty, return `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 200000",
+    "0 <= scores[i] <= 1000000000",
+    "Only immediate neighbors impose credit constraints",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "scores=[4, 7, 7, 2]",
+      "output": "6",
+      "explanation": "The assignment [1, 2, 2, 1] gives each higher-scoring neighbor more credits. Each of the two middle reviewers needs at least two."
+    },
+    {
+      "input": "scores=[8, 5, 5, 5]",
+      "output": "5",
+      "explanation": "Give two credits to the first reviewer and one to each of the others. Equal ratings can receive equal credits."
+    }
+  ],
+  "entrypoint": "minimum_feedback_credits",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_feedback_credits(scores: list[int]) -> int:\n    'minimum_feedback_credits([4, 7, 7, 2]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_feedback_credits(std::vector<long long>{4, 7, 7, 2}) returns 6.\nlong long minimum_feedback_credits(std::vector<long long> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_feedback_credits([]int{4, 7, 7, 2}) returns 6.\nfunc minimum_feedback_credits(scores []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_feedback_credits(new long[]{4L, 7L, 7L, 2L}) returns 6.\n    public static long minimum_feedback_credits(long[] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_feedback_credits(new long[]{4L, 7L, 7L, 2L}) returns 6.\n    public static long minimum_feedback_credits(long[] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_feedback_credits(vec![4, 7, 7, 2]) returns 6.\nfn minimum_feedback_credits(scores: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_feedback_credits([4, 7, 7, 2]) returns 6.\nfunction minimum_feedback_credits(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_feedback_credits([4, 7, 7, 2]) returns 6.\nfunction minimum_feedback_credits(scores: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          7,
+          7,
+          2
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          8,
+          5,
+          5,
+          5
+        ]
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_feedback_credits(std::vector<long long>{4, 7, 7, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_feedback_credits(std::vector<long long>{8, 5, 5, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_feedback_credits([]int{4, 7, 7, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_feedback_credits([]int{8, 5, 5, 5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_feedback_credits(new long[]{4L, 7L, 7L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_feedback_credits(new long[]{8L, 5L, 5L, 5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_feedback_credits(new long[]{4L, 7L, 7L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_feedback_credits(new long[]{8L, 5L, 5L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_feedback_credits(vec![4, 7, 7, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_feedback_credits(vec![8, 5, 5, 5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A reviewer can be constrained by the neighbor on the left, the neighbor on the right, or both.",
+    "One directional scan can only fully enforce one side of the rule.",
+    "When the second scan finds a stronger requirement, keep the larger credit count already implied."
+  ],
+  "followups": [
+    "How would you output one minimum assignment instead of only the total?",
+    "Can you reduce auxiliary space while still computing the total?",
+    "What changes if reviewers are arranged in a circle?"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": "0225-closest-active-mask",
+  "title": "Closest Mask with a Given Number of Set Bits",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "greedy",
+    "greedy-bit-choice",
+    "popcount"
+  ],
+  "description": "The integer `base_mask` uses bit positions 0 through 30. Build a mask using only these positions. Set exactly `required_active` bits to 1. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`.",
+  "constraints": [
+    "0 <= base_mask < 2^31",
+    "0 <= required_active <= 31",
+    "The answer must be a nonnegative integer using only bit positions 0 through 30.",
+    "XOR distance is compared by normal integer value."
+  ],
+  "examples": [
+    {
+      "input": "base_mask=10, required_active=3",
+      "output": "11",
+      "explanation": "The base is 1010 in binary. Setting its lowest zero bit gives 1011. This mask has three one bits and differs by distance 1."
+    },
+    {
+      "input": "base_mask=0, required_active=3",
+      "output": "7",
+      "explanation": "The three lowest set bits give binary 111, or 7. This is the smallest possible mask with three set bits."
+    }
+  ],
+  "entrypoint": "closest_active_mask",
+  "params": [
+    {
+      "name": "base_mask",
+      "type": "int"
+    },
+    {
+      "name": "required_active",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def closest_active_mask(base_mask: int, required_active: int) -> int:\n    'closest_active_mask(10, 3) returns 11.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// closest_active_mask(10, 3) returns 11.\nlong long closest_active_mask(long long base_mask, long long required_active) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// closest_active_mask(10, 3) returns 11.\nfunc closest_active_mask(base_mask int, required_active int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // closest_active_mask(10L, 3L) returns 11.\n    public static long closest_active_mask(long base_mask, long required_active) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // closest_active_mask(10L, 3L) returns 11.\n    public static long closest_active_mask(long base_mask, long required_active) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// closest_active_mask(10, 3) returns 11.\nfn closest_active_mask(base_mask: i64, required_active: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// closest_active_mask(10, 3) returns 11.\nfunction closest_active_mask(base_mask, required_active) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// closest_active_mask(10, 3) returns 11.\nfunction closest_active_mask(base_mask: number, required_active: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        10,
+        3
+      ],
+      "expected": 11
+    },
+    {
+      "input": [
+        0,
+        3
+      ],
+      "expected": 7
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = closest_active_mask(10, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = closest_active_mask(0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := closest_active_mask(10, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := closest_active_mask(0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.closest_active_mask(10L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.closest_active_mask(0L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.closest_active_mask(10L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.closest_active_mask(0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = closest_active_mask(10, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = closest_active_mask(0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "In `mask ^ base_mask`, one differing high bit outweighs every lower bit combined.",
+    "When you must remove active bits, keep the expensive high bits active first.",
+    "When you must add active bits, choose the cheapest low inactive bits first."
+  ],
+  "followups": [
+    "For a fixed base mask, can two different masks have the same XOR distance? Why?",
+    "How would constraints change for 64-bit masks?",
+    "Could the same greedy reasoning handle weighted bit positions that are not powers of two?"
+  ]
+}

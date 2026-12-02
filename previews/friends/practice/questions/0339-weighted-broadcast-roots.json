@@ -1,0 +1,128 @@
+{
+  "id": "0339-weighted-broadcast-roots",
+  "title": "Minimum Edge Reversal Cost for Each Tree Root",
+  "difficulty": "Medium",
+  "topics": [
+    "trees",
+    "graphs",
+    "rerooting",
+    "dfs",
+    "tree-rerooting",
+    "edge-orientation",
+    "delta-propagation"
+  ],
+  "description": "The nodes form a tree. Number its `node_count` nodes from 0 through `node_count - 1`. Each entry `[u, v, reverse_cost]` in `directed_edges` points from `u` to `v`. Reversing it costs `reverse_cost`.\n\nFor each possible starting node, make every node reachable by following edge directions. Return the lowest reversal cost for each start in ID order. Evaluate each start with the original directions.",
+  "constraints": [
+    "1 <= node_count <= 200000",
+    "len(directed_edges) = node_count - 1",
+    "0 <= from_node, to_node < node_count and from_node != to_node",
+    "0 <= reverse_cost <= 1000000000",
+    "Ignoring direction, the edges form a connected acyclic graph."
+  ],
+  "examples": [
+    {
+      "input": "node_count=3, directed_edges=[[0,1,3],[2,1,4]]",
+      "output": "[4,7,3]",
+      "explanation": "Starting at 0 requires reversing the edge from 2 to 1 for 4. Starting at 1 costs 3 + 4. Starting at 2 costs 3."
+    },
+    {
+      "input": "node_count=2, directed_edges=[[0, 1, 5]]",
+      "output": "[0, 5]",
+      "explanation": "The link already points away from root 0. Using root 1 instead requires reversing it at cost 5."
+    }
+  ],
+  "entrypoint": "weighted_broadcast_root_costs",
+  "params": [
+    {
+      "name": "node_count",
+      "type": "int"
+    },
+    {
+      "name": "directed_edges",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def weighted_broadcast_root_costs(node_count: int, directed_edges: list[list[int]]) -> list[int]:\n    'weighted_broadcast_root_costs(3, [[0, 1, 3], [2, 1, 4]]) returns [4, 7, 3].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// weighted_broadcast_root_costs(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 3}, std::vector<long long>{2, 1, 4}}) returns [4, 7, 3].\nstd::vector<long long> weighted_broadcast_root_costs(long long node_count, std::vector<std::vector<long long>> directed_edges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// weighted_broadcast_root_costs(3, [][]int{[]int{0, 1, 3}, []int{2, 1, 4}}) returns [4, 7, 3].\nfunc weighted_broadcast_root_costs(node_count int, directed_edges [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // weighted_broadcast_root_costs(3L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{2L, 1L, 4L}}) returns [4, 7, 3].\n    public static long[] weighted_broadcast_root_costs(long node_count, long[][] directed_edges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // weighted_broadcast_root_costs(3L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{2L, 1L, 4L}}) returns [4, 7, 3].\n    public static long[] weighted_broadcast_root_costs(long node_count, long[][] directed_edges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// weighted_broadcast_root_costs(3, vec![vec![0, 1, 3], vec![2, 1, 4]]) returns [4, 7, 3].\nfn weighted_broadcast_root_costs(node_count: i64, directed_edges: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// weighted_broadcast_root_costs(3, [[0, 1, 3], [2, 1, 4]]) returns [4, 7, 3].\nfunction weighted_broadcast_root_costs(node_count, directed_edges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// weighted_broadcast_root_costs(3, [[0, 1, 3], [2, 1, 4]]) returns [4, 7, 3].\nfunction weighted_broadcast_root_costs(node_count: number, directed_edges: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            2,
+            1,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        4,
+        7,
+        3
+      ]
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        5
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = weighted_broadcast_root_costs(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 3}, std::vector<long long>{2, 1, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = weighted_broadcast_root_costs(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := weighted_broadcast_root_costs(3, [][]int{[]int{0, 1, 3}, []int{2, 1, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := weighted_broadcast_root_costs(2, [][]int{[]int{0, 1, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.weighted_broadcast_root_costs(3L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{2L, 1L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.weighted_broadcast_root_costs(2L, new long[][]{new long[]{0L, 1L, 5L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.weighted_broadcast_root_costs(3L, new long[][]{new long[]{0L, 1L, 3L}, new long[]{2L, 1L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.weighted_broadcast_root_costs(2L, new long[][]{new long[]{0L, 1L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = weighted_broadcast_root_costs(3, vec![vec![0, 1, 3], vec![2, 1, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = weighted_broadcast_root_costs(2, vec![vec![0, 1, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "First compute the answer for one arbitrary root.",
+    "Changing the root across one edge changes the desired direction of only that edge.",
+    "Move the starting node across one edge. Following its original direction adds its reversal cost. Crossing the other way subtracts it."
+  ],
+  "followups": [
+    "How would you report an optimal root as well as every cost?",
+    "What breaks if the undirected network contains a cycle?",
+    "How could updates to one reversal cost be supported between queries?"
+  ]
+}

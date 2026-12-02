@@ -1,0 +1,116 @@
+{
+  "id": "0085-stable-subtree-ranges",
+  "title": "Count Subtrees With a Limited Value Range",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "dfs",
+    "postorder",
+    "subtree-aggregation",
+    "range-state"
+  ],
+  "description": "Read the tree from `values`. Index 0 holds the root. A node at index `i` has child positions `2*i + 1` and `2*i + 2`. A position outside the array or containing `None` has no node.\n\nA node's subtree includes the node and all its descendants. A node is stable when the largest and smallest values in its subtree differ by at most `limit`.\n\nReturn the number of stable nodes. Every leaf counts. An empty tree gives `0`.",
+  "constraints": [
+    "0 <= len(values) <= 200000",
+    "Each non-missing value is an integer between -1000000000 and 1000000000.",
+    "0 <= limit <= 2000000000",
+    "Every present node other than the root has a present parent."
+  ],
+  "examples": [
+    {
+      "input": "values=[9, 4, 12, None, 6, None, 16, None, None, 5], limit=4",
+      "output": "5",
+      "explanation": "Leaves 5 and 16 qualify. Subtrees rooted at 6, 4, and 12 also qualify. The root spans values from 4 through 16."
+    },
+    {
+      "input": "values=[2, 1, 3], limit=1",
+      "output": "2",
+      "explanation": "Each leaf has range zero. The whole tree spans from 1 to 3, which exceeds the limit of 1."
+    }
+  ],
+  "entrypoint": "count_stable_subtree_ranges",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int | None]"
+    },
+    {
+      "name": "limit",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef count_stable_subtree_ranges(values: list[int | None], limit: int) -> int:\n    'count_stable_subtree_ranges([9, 4, 12, None, 6, None, 16, None, None, 5], 4) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// count_stable_subtree_ranges(std::vector<std::optional<long long>>{9, 4, 12, std::nullopt, 6, std::nullopt, 16, std::nullopt, std::nullopt, 5}, 4) returns 5.\nlong long count_stable_subtree_ranges(std::vector<std::optional<long long>> values, long long limit) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_stable_subtree_ranges([]*int{func() *int { v := 9; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 12; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 16; return &v }(), nil, nil, func() *int { v := 5; return &v }()}, 4) returns 5.\nfunc count_stable_subtree_ranges(values []*int, limit int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_stable_subtree_ranges(new Long[]{9L, 4L, 12L, null, 6L, null, 16L, null, null, 5L}, 4L) returns 5.\n    public static long count_stable_subtree_ranges(Long[] values, long limit) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_stable_subtree_ranges(new long?[]{9L, 4L, 12L, null, 6L, null, 16L, null, null, 5L}, 4L) returns 5.\n    public static long count_stable_subtree_ranges(long?[] values, long limit) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_stable_subtree_ranges(vec![Some(9), Some(4), Some(12), None, Some(6), None, Some(16), None, None, Some(5)], 4) returns 5.\nfn count_stable_subtree_ranges(values: Vec<Option<i64>>, limit: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_stable_subtree_ranges([9, 4, 12, null, 6, null, 16, null, null, 5], 4) returns 5.\nfunction count_stable_subtree_ranges(values, limit) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_stable_subtree_ranges([9, 4, 12, null, 6, null, 16, null, null, 5], 4) returns 5.\nfunction count_stable_subtree_ranges(values: (number | null)[], limit: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          9,
+          4,
+          12,
+          null,
+          6,
+          null,
+          16,
+          null,
+          null,
+          5
+        ],
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          2,
+          1,
+          3
+        ],
+        1
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_stable_subtree_ranges(std::vector<std::optional<long long>>{9, 4, 12, std::nullopt, 6, std::nullopt, 16, std::nullopt, std::nullopt, 5}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_stable_subtree_ranges(std::vector<std::optional<long long>>{2, 1, 3}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_stable_subtree_ranges([]*int{func() *int { v := 9; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 12; return &v }(), nil, func() *int { v := 6; return &v }(), nil, func() *int { v := 16; return &v }(), nil, nil, func() *int { v := 5; return &v }()}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_stable_subtree_ranges([]*int{func() *int { v := 2; return &v }(), func() *int { v := 1; return &v }(), func() *int { v := 3; return &v }()}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_stable_subtree_ranges(new Long[]{9L, 4L, 12L, null, 6L, null, 16L, null, null, 5L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_stable_subtree_ranges(new Long[]{2L, 1L, 3L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_stable_subtree_ranges(new long?[]{9L, 4L, 12L, null, 6L, null, 16L, null, null, 5L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_stable_subtree_ranges(new long?[]{2L, 1L, 3L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_stable_subtree_ranges(vec![Some(9), Some(4), Some(12), None, Some(6), None, Some(16), None, None, Some(5)], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_stable_subtree_ranges(vec![Some(2), Some(1), Some(3)], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A node's stability depends on the extreme values across its whole subtree.",
+    "Let each child subtree report just its minimum value, maximum value, and stable count.",
+    "After both children are summarized, the current node has enough information to decide whether it is stable."
+  ],
+  "followups": [
+    "How would you output the roots of all stable subtrees instead of only the count?",
+    "How would you handle an arbitrary number of children per node?",
+    "What changes if node values can be updated and many stability queries follow?"
+  ]
+}

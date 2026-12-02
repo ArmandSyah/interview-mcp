@@ -1,0 +1,117 @@
+{
+  "id": "0261-rollout-readiness-floor",
+  "title": "Raise the Lowest Score with Fixed-Width Upgrades",
+  "difficulty": "Medium",
+  "topics": [
+    "binary-search",
+    "greedy",
+    "difference-array",
+    "binary-search-on-answer",
+    "monotone-feasibility",
+    "range-addition"
+  ],
+  "description": "`readiness` lists a score for each region in order. One upgrade adds one to each score in exactly `window_size` consecutive regions. You can upgrade the same or overlapping regions several times.\n\nReturn the highest possible minimum score across all regions after at most `max_upgrades` upgrades. If no upgrades are available, return the lowest input score.",
+  "constraints": [
+    "1 <= len(readiness) <= 100000",
+    "1 <= window_size <= len(readiness)",
+    "0 <= readiness[i] <= 1000000000",
+    "0 <= max_upgrades <= 1000000000",
+    "Each upgrade affects exactly `window_size` consecutive regions, and overlapping upgrades are allowed."
+  ],
+  "examples": [
+    {
+      "input": "readiness=[1, 2, 1], window_size=2, max_upgrades=2",
+      "output": "2",
+      "explanation": "Upgrade the first two scores, then the last two. The result is [2, 4, 2]. Each end needs its own upgrade to reach 2."
+    },
+    {
+      "input": "readiness=[0, 0, 0], window_size=3, max_upgrades=4",
+      "output": "4",
+      "explanation": "The upgrade width covers the whole list. Four upgrades raise all three zeros to 4."
+    }
+  ],
+  "entrypoint": "max_rollout_readiness",
+  "params": [
+    {
+      "name": "readiness",
+      "type": "list[int]"
+    },
+    {
+      "name": "window_size",
+      "type": "int"
+    },
+    {
+      "name": "max_upgrades",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_rollout_readiness(readiness: list[int], window_size: int, max_upgrades: int) -> int:\n    'max_rollout_readiness([1, 2, 1], 2, 2) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_rollout_readiness(std::vector<long long>{1, 2, 1}, 2, 2) returns 2.\nlong long max_rollout_readiness(std::vector<long long> readiness, long long window_size, long long max_upgrades) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_rollout_readiness([]int{1, 2, 1}, 2, 2) returns 2.\nfunc max_rollout_readiness(readiness []int, window_size int, max_upgrades int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_rollout_readiness(new long[]{1L, 2L, 1L}, 2L, 2L) returns 2.\n    public static long max_rollout_readiness(long[] readiness, long window_size, long max_upgrades) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_rollout_readiness(new long[]{1L, 2L, 1L}, 2L, 2L) returns 2.\n    public static long max_rollout_readiness(long[] readiness, long window_size, long max_upgrades) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_rollout_readiness(vec![1, 2, 1], 2, 2) returns 2.\nfn max_rollout_readiness(readiness: Vec<i64>, window_size: i64, max_upgrades: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_rollout_readiness([1, 2, 1], 2, 2) returns 2.\nfunction max_rollout_readiness(readiness, window_size, max_upgrades) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_rollout_readiness([1, 2, 1], 2, 2) returns 2.\nfunction max_rollout_readiness(readiness: number[], window_size: number, max_upgrades: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1
+        ],
+        2,
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ],
+        3,
+        4
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_rollout_readiness(std::vector<long long>{1, 2, 1}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_rollout_readiness(std::vector<long long>{0, 0, 0}, 3, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_rollout_readiness([]int{1, 2, 1}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_rollout_readiness([]int{0, 0, 0}, 3, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_rollout_readiness(new long[]{1L, 2L, 1L}, 2L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_rollout_readiness(new long[]{0L, 0L, 0L}, 3L, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_rollout_readiness(new long[]{1L, 2L, 1L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_rollout_readiness(new long[]{0L, 0L, 0L}, 3L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_rollout_readiness(vec![1, 2, 1], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_rollout_readiness(vec![0, 0, 0], 3, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask whether a proposed minimum score can be reached instead of constructing the optimum directly.",
+    "When a scanned region is below the proposed floor, repair its deficit with an upgrade window that reaches as far right as possible.",
+    "Feasibility is monotone, and a difference structure can track active fixed-width upgrades in linear time."
+  ],
+  "followups": [
+    "How would the feasibility check change if upgrade windows could have several allowed widths?",
+    "Can the auxiliary storage be reduced when only expiration totals are needed?",
+    "What changes if each upgrade has a region-dependent cost?"
+  ]
+}

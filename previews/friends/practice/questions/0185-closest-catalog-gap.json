@@ -1,0 +1,114 @@
+{
+  "id": "0185-closest-catalog-gap",
+  "title": "Smallest Difference Between Two Sorted Lists",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "two-pointers",
+    "sorted-scan",
+    "minimum-difference"
+  ],
+  "description": "`first` and `second` give catalog thresholds in nondecreasing order. Choose one threshold from each list.\n\nReturn the smallest absolute difference between the chosen values. If either list is empty, return -1.",
+  "constraints": [
+    "0 <= len(first), len(second) <= 100000",
+    "first and second are sorted in nondecreasing order.",
+    "-1000000000 <= first[i], second[i] <= 1000000000",
+    "The answer fits in a 32-bit signed integer."
+  ],
+  "examples": [
+    {
+      "input": "first=[1, 5, 11], second=[4, 9, 20]",
+      "output": "1",
+      "explanation": "The thresholds 5 and 4 have absolute difference 1."
+    },
+    {
+      "input": "first=[5, 5, 5], second=[5]",
+      "output": "0",
+      "explanation": "Choose 5 from each list. Their difference is zero."
+    }
+  ],
+  "entrypoint": "closest_catalog_gap",
+  "params": [
+    {
+      "name": "first",
+      "type": "list[int]"
+    },
+    {
+      "name": "second",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def closest_catalog_gap(first: list[int], second: list[int]) -> int:\n    'closest_catalog_gap([1, 5, 11], [4, 9, 20]) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// closest_catalog_gap(std::vector<long long>{1, 5, 11}, std::vector<long long>{4, 9, 20}) returns 1.\nlong long closest_catalog_gap(std::vector<long long> first, std::vector<long long> second) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// closest_catalog_gap([]int{1, 5, 11}, []int{4, 9, 20}) returns 1.\nfunc closest_catalog_gap(first []int, second []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // closest_catalog_gap(new long[]{1L, 5L, 11L}, new long[]{4L, 9L, 20L}) returns 1.\n    public static long closest_catalog_gap(long[] first, long[] second) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // closest_catalog_gap(new long[]{1L, 5L, 11L}, new long[]{4L, 9L, 20L}) returns 1.\n    public static long closest_catalog_gap(long[] first, long[] second) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// closest_catalog_gap(vec![1, 5, 11], vec![4, 9, 20]) returns 1.\nfn closest_catalog_gap(first: Vec<i64>, second: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// closest_catalog_gap([1, 5, 11], [4, 9, 20]) returns 1.\nfunction closest_catalog_gap(first, second) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// closest_catalog_gap([1, 5, 11], [4, 9, 20]) returns 1.\nfunction closest_catalog_gap(first: number[], second: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          5,
+          11
+        ],
+        [
+          4,
+          9,
+          20
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ],
+        [
+          5
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = closest_catalog_gap(std::vector<long long>{1, 5, 11}, std::vector<long long>{4, 9, 20});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = closest_catalog_gap(std::vector<long long>{5, 5, 5}, std::vector<long long>{5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := closest_catalog_gap([]int{1, 5, 11}, []int{4, 9, 20})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := closest_catalog_gap([]int{5, 5, 5}, []int{5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.closest_catalog_gap(new long[]{1L, 5L, 11L}, new long[]{4L, 9L, 20L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.closest_catalog_gap(new long[]{5L, 5L, 5L}, new long[]{5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.closest_catalog_gap(new long[]{1L, 5L, 11L}, new long[]{4L, 9L, 20L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.closest_catalog_gap(new long[]{5L, 5L, 5L}, new long[]{5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = closest_catalog_gap(vec![1, 5, 11], vec![4, 9, 20]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = closest_catalog_gap(vec![5, 5, 5], vec![5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Sorted order lets you rule out many pairs after a single comparison.",
+    "When one current value is smaller, moving that side is the only way to possibly close the gap.",
+    "A gap of zero is already optimal, so the scan can finish immediately."
+  ],
+  "followups": [
+    "How would the solution change if the catalogs were unsorted?",
+    "How would you return the pair of values with deterministic tie-breaking?",
+    "What if there were k sorted catalogs and the goal was the smallest range covering one value from each?"
+  ]
+}

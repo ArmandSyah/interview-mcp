@@ -1,0 +1,118 @@
+{
+  "id": "0361-longest-target-average-span",
+  "title": "Longest Run of Readings with the Target Average",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays-hashing",
+    "prefix-sum",
+    "normalized-prefix-state",
+    "first-occurrence-map",
+    "deterministic-tie-break"
+  ],
+  "description": "`readings` contains integers in time order. Find the longest nonempty run of consecutive readings whose sum equals `target` times the run length. Use exact integer arithmetic.\n\nReturn the first and last indices of that run as `[start, end]`, using zero-based indices. If several longest runs qualify, choose the earliest start. If none qualifies, return `[-1, -1]`.",
+  "constraints": [
+    "1 <= readings.length <= 200000",
+    "-10^9 <= readings[i] <= 10^9",
+    "-10^9 <= target <= 10^9",
+    "All prefix sums fit in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "readings=[4, 6, 2, 8, 5], target=5",
+      "output": "[0, 4]",
+      "explanation": "All five readings sum to 25. Their average is 25 ÷ 5 = 5, so return the indices of the first and last readings."
+    },
+    {
+      "input": "readings=[8, 0, 5, 3], target=4",
+      "output": "[0, 3]",
+      "explanation": "The full list sums to 16 over four entries. Its average is exactly 4, with inclusive endpoints 0 and 3."
+    }
+  ],
+  "entrypoint": "longest_target_average_span",
+  "params": [
+    {
+      "name": "readings",
+      "type": "list[int]"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def longest_target_average_span(readings: list[int], target: int) -> list[int]:\n    'longest_target_average_span([4, 6, 2, 8, 5], 5) returns [0, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_target_average_span(std::vector<long long>{4, 6, 2, 8, 5}, 5) returns [0, 4].\nstd::vector<long long> longest_target_average_span(std::vector<long long> readings, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_target_average_span([]int{4, 6, 2, 8, 5}, 5) returns [0, 4].\nfunc longest_target_average_span(readings []int, target int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_target_average_span(new long[]{4L, 6L, 2L, 8L, 5L}, 5L) returns [0, 4].\n    public static long[] longest_target_average_span(long[] readings, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_target_average_span(new long[]{4L, 6L, 2L, 8L, 5L}, 5L) returns [0, 4].\n    public static long[] longest_target_average_span(long[] readings, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_target_average_span(vec![4, 6, 2, 8, 5], 5) returns [0, 4].\nfn longest_target_average_span(readings: Vec<i64>, target: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// longest_target_average_span([4, 6, 2, 8, 5], 5) returns [0, 4].\nfunction longest_target_average_span(readings, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_target_average_span([4, 6, 2, 8, 5], 5) returns [0, 4].\nfunction longest_target_average_span(readings: number[], target: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          6,
+          2,
+          8,
+          5
+        ],
+        5
+      ],
+      "expected": [
+        0,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          8,
+          0,
+          5,
+          3
+        ],
+        4
+      ],
+      "expected": [
+        0,
+        3
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_target_average_span(std::vector<long long>{4, 6, 2, 8, 5}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_target_average_span(std::vector<long long>{8, 0, 5, 3}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_target_average_span([]int{4, 6, 2, 8, 5}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_target_average_span([]int{8, 0, 5, 3}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.longest_target_average_span(new long[]{4L, 6L, 2L, 8L, 5L}, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.longest_target_average_span(new long[]{8L, 0L, 5L, 3L}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_target_average_span(new long[]{4L, 6L, 2L, 8L, 5L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_target_average_span(new long[]{8L, 0L, 5L, 3L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_target_average_span(vec![4, 6, 2, 8, 5], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_target_average_span(vec![8, 0, 5, 3], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Rewrite the average equation so that the target is moved inside the sum.",
+    "After subtracting the target from each reading, look for two equal prefix states.",
+    "Keep the earliest boundary for every prefix state so a later repeat gives the longest possible span ending there."
+  ],
+  "followups": [
+    "How would you count all spans whose average equals the target?",
+    "What changes if the target is a rational number represented by a numerator and denominator?",
+    "Can the same technique return the longest span for many target queries efficiently?"
+  ]
+}

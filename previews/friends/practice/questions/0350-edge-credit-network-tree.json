@@ -1,0 +1,135 @@
+{
+  "id": "0350-edge-credit-network-tree",
+  "title": "Minimum Cost to Connect All Vertices with One Edge Discount",
+  "difficulty": "Hard",
+  "topics": [
+    "graph",
+    "minimum-spanning-tree",
+    "binary-lifting",
+    "advanced-graphs",
+    "mst-sensitivity",
+    "maximum-edge-path-query"
+  ],
+  "description": "Connect vertices numbered from 0 through `n - 1`. Each entry `[u, v, weight, credit]` in `edges` joins two vertices in both directions.\n\nChoose edges that connect all vertices without a cycle. Pay the weight for each chosen edge, except for exactly one whose cost is its own weight minus its credit. Parallel edges are separate choices.\n\nReturn the lowest total cost across all choices of edges and credit.",
+  "constraints": [
+    "2 <= n <= 200000",
+    "n - 1 <= len(edges) <= 300000",
+    "0 <= u, v < n and u != v",
+    "1 <= weight <= 1000000000 and 0 <= credit <= weight",
+    "The undirected graph is connected and may contain parallel edges"
+  ],
+  "examples": [
+    {
+      "input": "n=3, edges=[[0,1,5,0],[1,2,5,0],[0,2,9,8]]",
+      "output": "6",
+      "explanation": "Choose edges 0–1 and 0–2. Apply the credit of 8 to edge 0–2. The two edges cost 5 and 1, for a total of 6."
+    },
+    {
+      "input": "n=2, edges=[[0, 1, 5, 1], [0, 1, 7, 7]]",
+      "output": "0",
+      "explanation": "The discount reduces the link costing 7 to zero. It connects the same two vertices as the link costing 5."
+    }
+  ],
+  "entrypoint": "minimum_credited_spanning_tree",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_credited_spanning_tree(n: int, edges: list[list[int]]) -> int:\n    'minimum_credited_spanning_tree(3, [[0, 1, 5, 0], [1, 2, 5, 0], [0, 2, 9, 8]]) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_credited_spanning_tree(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5, 0}, std::vector<long long>{1, 2, 5, 0}, std::vector<long long>{0, 2, 9, 8}}) returns 6.\nlong long minimum_credited_spanning_tree(long long n, std::vector<std::vector<long long>> edges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_credited_spanning_tree(3, [][]int{[]int{0, 1, 5, 0}, []int{1, 2, 5, 0}, []int{0, 2, 9, 8}}) returns 6.\nfunc minimum_credited_spanning_tree(n int, edges [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_credited_spanning_tree(3L, new long[][]{new long[]{0L, 1L, 5L, 0L}, new long[]{1L, 2L, 5L, 0L}, new long[]{0L, 2L, 9L, 8L}}) returns 6.\n    public static long minimum_credited_spanning_tree(long n, long[][] edges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_credited_spanning_tree(3L, new long[][]{new long[]{0L, 1L, 5L, 0L}, new long[]{1L, 2L, 5L, 0L}, new long[]{0L, 2L, 9L, 8L}}) returns 6.\n    public static long minimum_credited_spanning_tree(long n, long[][] edges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_credited_spanning_tree(3, vec![vec![0, 1, 5, 0], vec![1, 2, 5, 0], vec![0, 2, 9, 8]]) returns 6.\nfn minimum_credited_spanning_tree(n: i64, edges: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_credited_spanning_tree(3, [[0, 1, 5, 0], [1, 2, 5, 0], [0, 2, 9, 8]]) returns 6.\nfunction minimum_credited_spanning_tree(n, edges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_credited_spanning_tree(3, [[0, 1, 5, 0], [1, 2, 5, 0], [0, 2, 9, 8]]) returns 6.\nfunction minimum_credited_spanning_tree(n: number, edges: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1,
+            5,
+            0
+          ],
+          [
+            1,
+            2,
+            5,
+            0
+          ],
+          [
+            0,
+            2,
+            9,
+            8
+          ]
+        ]
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1,
+            5,
+            1
+          ],
+          [
+            0,
+            1,
+            7,
+            7
+          ]
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_credited_spanning_tree(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5, 0}, std::vector<long long>{1, 2, 5, 0}, std::vector<long long>{0, 2, 9, 8}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_credited_spanning_tree(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5, 1}, std::vector<long long>{0, 1, 7, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_credited_spanning_tree(3, [][]int{[]int{0, 1, 5, 0}, []int{1, 2, 5, 0}, []int{0, 2, 9, 8}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_credited_spanning_tree(2, [][]int{[]int{0, 1, 5, 1}, []int{0, 1, 7, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_credited_spanning_tree(3L, new long[][]{new long[]{0L, 1L, 5L, 0L}, new long[]{1L, 2L, 5L, 0L}, new long[]{0L, 2L, 9L, 8L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_credited_spanning_tree(2L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{0L, 1L, 7L, 7L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_credited_spanning_tree(3L, new long[][]{new long[]{0L, 1L, 5L, 0L}, new long[]{1L, 2L, 5L, 0L}, new long[]{0L, 2L, 9L, 8L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_credited_spanning_tree(2L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{0L, 1L, 7L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_credited_spanning_tree(3, vec![vec![0, 1, 5, 0], vec![1, 2, 5, 0], vec![0, 2, 9, 8]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_credited_spanning_tree(2, vec![vec![0, 1, 5, 1], vec![0, 1, 7, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Start with one ordinary minimum spanning tree and consider how decreasing a single edge can change it.",
+    "A discounted non-tree edge creates one cycle with the base tree, and one edge on that cycle must leave.",
+    "Preprocess maximum edge weights on tree paths so every non-tree edge can be evaluated efficiently."
+  ],
+  "followups": [
+    "Why is one fixed base minimum spanning tree sufficient for all single-edge decreases?",
+    "How would you choose edges if you could apply a discount to each of two edges?",
+    "Could path maxima be answered with a different tree-query technique?"
+  ]
+}

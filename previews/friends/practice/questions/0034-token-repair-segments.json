@@ -1,0 +1,128 @@
+{
+  "id": "0034-token-repair-segments",
+  "title": "Minimum Cost to Build a String From Pieces",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "string",
+    "1d-dp",
+    "string-segmentation",
+    "minimum-cost"
+  ],
+  "description": "Spell `target` by joining strings from `pieces`. You may choose their order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once.\n\nReturn the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0.",
+  "constraints": [
+    "0 <= len(target) <= 2000",
+    "1 <= len(pieces) == len(costs) <= 300",
+    "1 <= len(pieces[i]) <= 100",
+    "1 <= costs[i] <= 1000000",
+    "target and pieces contain lowercase English letters only."
+  ],
+  "examples": [
+    {
+      "input": "target=\"deploy\", pieces=[\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"], costs=[2, 3, 4, 2, 10]",
+      "output": "5",
+      "explanation": "The target can be formed as \"dep\" + \"loy\" with cost 3 + 2. The single piece \"deploy\" costs more."
+    },
+    {
+      "input": "target=\"aaaa\", pieces=[\"a\", \"aa\", \"aaa\"], costs=[3, 4, 6]",
+      "output": "8",
+      "explanation": "Two copies of aa cost 4 each. They build all four letters for a total cost of 8."
+    }
+  ],
+  "entrypoint": "minimum_token_repair_cost",
+  "params": [
+    {
+      "name": "target",
+      "type": "str"
+    },
+    {
+      "name": "pieces",
+      "type": "list[str]"
+    },
+    {
+      "name": "costs",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_token_repair_cost(target: str, pieces: list[str], costs: list[int]) -> int:\n    \"minimum_token_repair_cost('deploy', ['de', 'dep', 'ploy', 'loy', 'deploy'], [2, 3, 4, 2, 10]) returns 5.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_token_repair_cost(\"deploy\", std::vector<std::string>{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, std::vector<long long>{2, 3, 4, 2, 10}) returns 5.\nlong long minimum_token_repair_cost(std::string target, std::vector<std::string> pieces, std::vector<long long> costs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_token_repair_cost(\"deploy\", []string{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, []int{2, 3, 4, 2, 10}) returns 5.\nfunc minimum_token_repair_cost(target string, pieces []string, costs []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_token_repair_cost(\"deploy\", new String[]{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, new long[]{2L, 3L, 4L, 2L, 10L}) returns 5.\n    public static long minimum_token_repair_cost(String target, String[] pieces, long[] costs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_token_repair_cost(\"deploy\", new string[]{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, new long[]{2L, 3L, 4L, 2L, 10L}) returns 5.\n    public static long minimum_token_repair_cost(string target, string[] pieces, long[] costs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_token_repair_cost(String::from(\"deploy\"), vec![String::from(\"de\"), String::from(\"dep\"), String::from(\"ploy\"), String::from(\"loy\"), String::from(\"deploy\")], vec![2, 3, 4, 2, 10]) returns 5.\nfn minimum_token_repair_cost(target: String, pieces: Vec<String>, costs: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_token_repair_cost(\"deploy\", [\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"], [2, 3, 4, 2, 10]) returns 5.\nfunction minimum_token_repair_cost(target, pieces, costs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_token_repair_cost(\"deploy\", [\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"], [2, 3, 4, 2, 10]) returns 5.\nfunction minimum_token_repair_cost(target: string, pieces: string[], costs: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "deploy",
+        [
+          "de",
+          "dep",
+          "ploy",
+          "loy",
+          "deploy"
+        ],
+        [
+          2,
+          3,
+          4,
+          2,
+          10
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        "aaaa",
+        [
+          "a",
+          "aa",
+          "aaa"
+        ],
+        [
+          3,
+          4,
+          6
+        ]
+      ],
+      "expected": 8
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_token_repair_cost(\"deploy\", std::vector<std::string>{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, std::vector<long long>{2, 3, 4, 2, 10});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_token_repair_cost(\"aaaa\", std::vector<std::string>{\"a\", \"aa\", \"aaa\"}, std::vector<long long>{3, 4, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_token_repair_cost(\"deploy\", []string{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, []int{2, 3, 4, 2, 10})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_token_repair_cost(\"aaaa\", []string{\"a\", \"aa\", \"aaa\"}, []int{3, 4, 6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_token_repair_cost(\"deploy\", new String[]{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, new long[]{2L, 3L, 4L, 2L, 10L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_token_repair_cost(\"aaaa\", new String[]{\"a\", \"aa\", \"aaa\"}, new long[]{3L, 4L, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_token_repair_cost(\"deploy\", new string[]{\"de\", \"dep\", \"ploy\", \"loy\", \"deploy\"}, new long[]{2L, 3L, 4L, 2L, 10L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_token_repair_cost(\"aaaa\", new string[]{\"a\", \"aa\", \"aaa\"}, new long[]{3L, 4L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_token_repair_cost(String::from(\"deploy\"), vec![String::from(\"de\"), String::from(\"dep\"), String::from(\"ploy\"), String::from(\"loy\"), String::from(\"deploy\")], vec![2, 3, 4, 2, 10]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_token_repair_cost(String::from(\"aaaa\"), vec![String::from(\"a\"), String::from(\"aa\"), String::from(\"aaa\")], vec![3, 4, 6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about the cheapest way to build each prefix of the target.",
+    "Only extend from a prefix that is already reachable.",
+    "When a piece matches the next characters, it creates a candidate cost for a longer prefix."
+  ],
+  "followups": [
+    "How would you speed up matching when the piece list is very large?",
+    "How would you return one minimum-cost segmentation?",
+    "What changes if each piece can be used at most once?"
+  ]
+}

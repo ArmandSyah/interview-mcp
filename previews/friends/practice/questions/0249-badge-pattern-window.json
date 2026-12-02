@@ -1,0 +1,102 @@
+{
+  "id": "0249-badge-pattern-window",
+  "title": "Find the First Anagram of a Pattern",
+  "difficulty": "Medium",
+  "topics": [
+    "string",
+    "sliding-window",
+    "hash-table",
+    "fixed-window",
+    "frequency-difference",
+    "anagram-check"
+  ],
+  "description": "The strings `stream` and `pattern` contain lowercase letters. Find consecutive letters in `stream` that you could rearrange to spell `pattern`. Every letter must occur the same number of times.\n\nReturn the smallest zero-based starting index of a matching window. An empty pattern matches at index `0`. If no window matches, return `-1`.",
+  "constraints": [
+    "0 <= len(stream), len(pattern) <= 100000",
+    "stream and pattern contain only lowercase English letters.",
+    "The answer must be the smallest valid starting index.",
+    "An empty pattern returns 0."
+  ],
+  "examples": [
+    {
+      "input": "stream='vxktyrkt', pattern='kyt'",
+      "output": "2",
+      "explanation": "The window \"kty\" starts at index 2 and contains the same three letters as \"kyt\"."
+    },
+    {
+      "input": "stream=\"aaab\", pattern=\"aab\"",
+      "output": "1",
+      "explanation": "The first three letters are aaa. Starting one position later gives aab, the first match."
+    }
+  ],
+  "entrypoint": "first_badge_pattern_window",
+  "params": [
+    {
+      "name": "stream",
+      "type": "str"
+    },
+    {
+      "name": "pattern",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def first_badge_pattern_window(stream: str, pattern: str) -> int:\n    \"first_badge_pattern_window('vxktyrkt', 'kyt') returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\nlong long first_badge_pattern_window(std::string stream, std::string pattern) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\nfunc first_badge_pattern_window(stream string, pattern string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\n    public static long first_badge_pattern_window(String stream, String pattern) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\n    public static long first_badge_pattern_window(string stream, string pattern) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// first_badge_pattern_window(String::from(\"vxktyrkt\"), String::from(\"kyt\")) returns 2.\nfn first_badge_pattern_window(stream: String, pattern: String) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\nfunction first_badge_pattern_window(stream, pattern) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// first_badge_pattern_window(\"vxktyrkt\", \"kyt\") returns 2.\nfunction first_badge_pattern_window(stream: string, pattern: string): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "vxktyrkt",
+        "kyt"
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        "aaab",
+        "aab"
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_badge_pattern_window(\"vxktyrkt\", \"kyt\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_badge_pattern_window(\"aaab\", \"aab\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := first_badge_pattern_window(\"vxktyrkt\", \"kyt\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_badge_pattern_window(\"aaab\", \"aab\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_badge_pattern_window(\"vxktyrkt\", \"kyt\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_badge_pattern_window(\"aaab\", \"aab\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_badge_pattern_window(\"vxktyrkt\", \"kyt\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_badge_pattern_window(\"aaab\", \"aab\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = first_badge_pattern_window(String::from(\"vxktyrkt\"), String::from(\"kyt\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_badge_pattern_window(String::from(\"aaab\"), String::from(\"aab\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Every candidate window has the same length as the pattern.",
+    "Repeated letters matter, so track counts rather than membership alone.",
+    "Slide from left to right and stop at the first exact count match."
+  ],
+  "followups": [
+    "How would this change for a Unicode alphabet?",
+    "How could you return all matching start indices?",
+    "What if the stream arrived online one character at a time?"
+  ]
+}

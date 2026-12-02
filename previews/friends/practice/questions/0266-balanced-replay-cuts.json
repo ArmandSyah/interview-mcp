@@ -1,0 +1,116 @@
+{
+  "id": "0266-balanced-replay-cuts",
+  "title": "Find Cuts That Nearly Balance Every Code Count",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays",
+    "hash-map",
+    "frequency-counting",
+    "incremental-state",
+    "left-right-counts",
+    "violation-counter"
+  ],
+  "description": "Make a cut at index `c` in `events`, leaving at least one event on each side. The first part contains entries before `c`. The second starts at `c`.\n\nFor each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`.",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Each event code is an integer between -1000000000 and 1000000000.",
+    "A candidate cut c must satisfy 1 <= c < len(events).",
+    "A code absent from one side has count zero on that side."
+  ],
+  "examples": [
+    {
+      "input": "events=[1, 2, 2, 1, 2, 1]",
+      "output": "[2, 3, 4]",
+      "explanation": "At cut 2, each code occurs once on the left and twice on the right. Cuts 3 and 4 also qualify. At cut 1, all three 2s lie on the right. At cut 5, all three 2s lie on the left."
+    },
+    {
+      "input": "events=[1, 1, 1, 1, 1]",
+      "output": "[2, 3]",
+      "explanation": "Split after two or three entries. Either split leaves the counts on the two sides just one apart."
+    }
+  ],
+  "entrypoint": "balanced_replay_cuts",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def balanced_replay_cuts(events: list[int]) -> list[int]:\n    'balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// balanced_replay_cuts(std::vector<long long>{1, 2, 2, 1, 2, 1}) returns [2, 3, 4].\nstd::vector<long long> balanced_replay_cuts(std::vector<long long> events) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// balanced_replay_cuts([]int{1, 2, 2, 1, 2, 1}) returns [2, 3, 4].\nfunc balanced_replay_cuts(events []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // balanced_replay_cuts(new long[]{1L, 2L, 2L, 1L, 2L, 1L}) returns [2, 3, 4].\n    public static long[] balanced_replay_cuts(long[] events) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // balanced_replay_cuts(new long[]{1L, 2L, 2L, 1L, 2L, 1L}) returns [2, 3, 4].\n    public static long[] balanced_replay_cuts(long[] events) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// balanced_replay_cuts(vec![1, 2, 2, 1, 2, 1]) returns [2, 3, 4].\nfn balanced_replay_cuts(events: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].\nfunction balanced_replay_cuts(events) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// balanced_replay_cuts([1, 2, 2, 1, 2, 1]) returns [2, 3, 4].\nfunction balanced_replay_cuts(events: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": [
+        2,
+        3
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = balanced_replay_cuts(std::vector<long long>{1, 2, 2, 1, 2, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = balanced_replay_cuts(std::vector<long long>{1, 1, 1, 1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := balanced_replay_cuts([]int{1, 2, 2, 1, 2, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := balanced_replay_cuts([]int{1, 1, 1, 1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.balanced_replay_cuts(new long[]{1L, 2L, 2L, 1L, 2L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.balanced_replay_cuts(new long[]{1L, 1L, 1L, 1L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.balanced_replay_cuts(new long[]{1L, 2L, 2L, 1L, 2L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.balanced_replay_cuts(new long[]{1L, 1L, 1L, 1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = balanced_replay_cuts(vec![1, 2, 2, 1, 2, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = balanced_replay_cuts(vec![1, 1, 1, 1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Moving a cut by one position changes the side counts of only one event code.",
+    "Consider tracking how many codes violate the balance rule instead of comparing two complete maps.",
+    "Remove the moving code's old validity contribution, change its left count, then add its new contribution."
+  ],
+  "followups": [
+    "How would the invariant change if the allowed difference were a parameter k?",
+    "Can the same method report only the earliest balanced cut without storing all answers?",
+    "How would updates to an event code after construction affect the data structure choice?"
+  ]
+}

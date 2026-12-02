@@ -1,0 +1,180 @@
+{
+  "id": "0302-quorum-activation-rounds",
+  "title": "First Round Each Node Becomes Active",
+  "difficulty": "Medium",
+  "topics": [
+    "graphs",
+    "breadth-first-search",
+    "simulation",
+    "threshold-propagation",
+    "synchronous-rounds",
+    "neighbor-counting"
+  ],
+  "description": "Track activation for `n` nodes numbered from 0 through `n - 1`. Each pair in `edges` joins two nodes in both directions. Nodes in `sources` become active at round 0.\n\nIn each later round, an inactive node `u` activates if at least `thresholds[u]` neighbors were active before that round. Once active, a node stays active.\n\nReturn a list in node order giving the first active round, or `-1` if that node never activates.",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Each edge joins two distinct valid nodes, and no undirected edge is repeated",
+    "len(thresholds) = n and 1 <= thresholds[u] <= n",
+    "sources contains distinct valid node indices"
+  ],
+  "examples": [
+    {
+      "input": "n=6, edges=[[0,2],[1,2],[2,3],[2,4],[3,4],[4,5]], thresholds=[1,1,2,1,2,1], sources=[0,1]",
+      "output": "[0,0,1,2,3,4]",
+      "explanation": "Nodes 0 and 1 activate at round 0. Node 2 activates at round 1, followed by nodes 3, 4, and 5 in successive rounds."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2], [0, 2]], thresholds=[2, 2, 2], sources=[0]",
+      "output": "[0, -1, -1]",
+      "explanation": "Only node 0 starts active. Each other node needs two active neighbors, so neither can activate first."
+    }
+  ],
+  "entrypoint": "activation_rounds",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "thresholds",
+      "type": "list[int]"
+    },
+    {
+      "name": "sources",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def activation_rounds(n: int, edges: list[list[int]], thresholds: list[int], sources: list[int]) -> list[int]:\n    'activation_rounds(6, [[0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5]], [1, 1, 2, 1, 2, 1], [0, 1]) returns [0, 0, 1, 2, 3, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// activation_rounds(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{2, 4}, std::vector<long long>{3, 4}, std::vector<long long>{4, 5}}, std::vector<long long>{1, 1, 2, 1, 2, 1}, std::vector<long long>{0, 1}) returns [0, 0, 1, 2, 3, 4].\nstd::vector<long long> activation_rounds(long long n, std::vector<std::vector<long long>> edges, std::vector<long long> thresholds, std::vector<long long> sources) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// activation_rounds(6, [][]int{[]int{0, 2}, []int{1, 2}, []int{2, 3}, []int{2, 4}, []int{3, 4}, []int{4, 5}}, []int{1, 1, 2, 1, 2, 1}, []int{0, 1}) returns [0, 0, 1, 2, 3, 4].\nfunc activation_rounds(n int, edges [][]int, thresholds []int, sources []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // activation_rounds(6L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{2L, 4L}, new long[]{3L, 4L}, new long[]{4L, 5L}}, new long[]{1L, 1L, 2L, 1L, 2L, 1L}, new long[]{0L, 1L}) returns [0, 0, 1, 2, 3, 4].\n    public static long[] activation_rounds(long n, long[][] edges, long[] thresholds, long[] sources) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // activation_rounds(6L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{2L, 4L}, new long[]{3L, 4L}, new long[]{4L, 5L}}, new long[]{1L, 1L, 2L, 1L, 2L, 1L}, new long[]{0L, 1L}) returns [0, 0, 1, 2, 3, 4].\n    public static long[] activation_rounds(long n, long[][] edges, long[] thresholds, long[] sources) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// activation_rounds(6, vec![vec![0, 2], vec![1, 2], vec![2, 3], vec![2, 4], vec![3, 4], vec![4, 5]], vec![1, 1, 2, 1, 2, 1], vec![0, 1]) returns [0, 0, 1, 2, 3, 4].\nfn activation_rounds(n: i64, edges: Vec<Vec<i64>>, thresholds: Vec<i64>, sources: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// activation_rounds(6, [[0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5]], [1, 1, 2, 1, 2, 1], [0, 1]) returns [0, 0, 1, 2, 3, 4].\nfunction activation_rounds(n, edges, thresholds, sources) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// activation_rounds(6, [[0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [4, 5]], [1, 1, 2, 1, 2, 1], [0, 1]) returns [0, 0, 1, 2, 3, 4].\nfunction activation_rounds(n: number, edges: number[][], thresholds: number[], sources: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        6,
+        [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        [
+          1,
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        -1,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = activation_rounds(6, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{2, 4}, std::vector<long long>{3, 4}, std::vector<long long>{4, 5}}, std::vector<long long>{1, 1, 2, 1, 2, 1}, std::vector<long long>{0, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = activation_rounds(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{0, 2}}, std::vector<long long>{2, 2, 2}, std::vector<long long>{0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := activation_rounds(6, [][]int{[]int{0, 2}, []int{1, 2}, []int{2, 3}, []int{2, 4}, []int{3, 4}, []int{4, 5}}, []int{1, 1, 2, 1, 2, 1}, []int{0, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := activation_rounds(3, [][]int{[]int{0, 1}, []int{1, 2}, []int{0, 2}}, []int{2, 2, 2}, []int{0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.activation_rounds(6L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{2L, 4L}, new long[]{3L, 4L}, new long[]{4L, 5L}}, new long[]{1L, 1L, 2L, 1L, 2L, 1L}, new long[]{0L, 1L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.activation_rounds(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}}, new long[]{2L, 2L, 2L}, new long[]{0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.activation_rounds(6L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{2L, 4L}, new long[]{3L, 4L}, new long[]{4L, 5L}}, new long[]{1L, 1L, 2L, 1L, 2L, 1L}, new long[]{0L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.activation_rounds(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{0L, 2L}}, new long[]{2L, 2L, 2L}, new long[]{0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = activation_rounds(6, vec![vec![0, 2], vec![1, 2], vec![2, 3], vec![2, 4], vec![3, 4], vec![4, 5]], vec![1, 1, 2, 1, 2, 1], vec![0, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = activation_rounds(3, vec![vec![0, 1], vec![1, 2], vec![0, 2]], vec![2, 2, 2], vec![0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "When a node activates, which other nodes can move closer to their thresholds?",
+    "Count each active neighbor as you process it. Queue a node when its count first reaches its threshold.",
+    "Process nodes in round order. When the last required neighbor activates, the node can activate in the next round."
+  ],
+  "followups": [
+    "Why does ordinary queue order preserve nondecreasing activation rounds?",
+    "How would edge deletions after round zero change the approach?",
+    "How could the output also group nodes by activation round without another graph traversal?"
+  ]
+}

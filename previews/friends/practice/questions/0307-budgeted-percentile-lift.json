@@ -1,0 +1,126 @@
+{
+  "id": "0307-budgeted-percentile-lift",
+  "title": "Maximize the Value at a Given Sorted Rank",
+  "difficulty": "Hard",
+  "topics": [
+    "binary-search",
+    "heap",
+    "greedy",
+    "binary-search-on-answer",
+    "cheapest-promotions",
+    "order-statistic"
+  ],
+  "description": "You may increase the entry at index `i` to any integer from `values[i]` through `caps[i]`, inclusive. The sum of all increases must be at most `budget`. Sort the final values in nondecreasing order and count positions from 1.\n\nReturn the largest achievable value at position `rank`. You may leave part or all of the budget unused.",
+  "constraints": [
+    "1 <= len(values) = len(caps) <= 20000",
+    "0 <= values[i] <= caps[i] <= 1000000000",
+    "1 <= rank <= len(values)",
+    "0 <= budget <= 100000000000000"
+  ],
+  "examples": [
+    {
+      "input": "values=[2,4,5], caps=[8,4,9], rank=2, budget=3",
+      "output": "5",
+      "explanation": "Raise 2 to 5 for a cost of 3. The sorted values are [4, 5, 5]. To reach rank value 6, both 2 and 5 must reach 6, which costs 5."
+    },
+    {
+      "input": "values=[1], caps=[10], rank=1, budget=9",
+      "output": "10",
+      "explanation": "All nine increments can go to the single entry. They raise it from 1 to its cap of 10."
+    }
+  ],
+  "entrypoint": "max_budgeted_rank",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "caps",
+      "type": "list[int]"
+    },
+    {
+      "name": "rank",
+      "type": "int"
+    },
+    {
+      "name": "budget",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_budgeted_rank(values: list[int], caps: list[int], rank: int, budget: int) -> int:\n    'max_budgeted_rank([2, 4, 5], [8, 4, 9], 2, 3) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_budgeted_rank(std::vector<long long>{2, 4, 5}, std::vector<long long>{8, 4, 9}, 2, 3) returns 5.\nlong long max_budgeted_rank(std::vector<long long> values, std::vector<long long> caps, long long rank, long long budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_budgeted_rank([]int{2, 4, 5}, []int{8, 4, 9}, 2, 3) returns 5.\nfunc max_budgeted_rank(values []int, caps []int, rank int, budget int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L) returns 5.\n    public static long max_budgeted_rank(long[] values, long[] caps, long rank, long budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L) returns 5.\n    public static long max_budgeted_rank(long[] values, long[] caps, long rank, long budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_budgeted_rank(vec![2, 4, 5], vec![8, 4, 9], 2, 3) returns 5.\nfn max_budgeted_rank(values: Vec<i64>, caps: Vec<i64>, rank: i64, budget: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_budgeted_rank([2, 4, 5], [8, 4, 9], 2, 3) returns 5.\nfunction max_budgeted_rank(values, caps, rank, budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_budgeted_rank([2, 4, 5], [8, 4, 9], 2, 3) returns 5.\nfunction max_budgeted_rank(values: number[], caps: number[], rank: number, budget: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          5
+        ],
+        [
+          8,
+          4,
+          9
+        ],
+        2,
+        3
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        [
+          10
+        ],
+        1,
+        9
+      ],
+      "expected": 10
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_budgeted_rank(std::vector<long long>{2, 4, 5}, std::vector<long long>{8, 4, 9}, 2, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_budgeted_rank(std::vector<long long>{1}, std::vector<long long>{10}, 1, 9);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_budgeted_rank([]int{2, 4, 5}, []int{8, 4, 9}, 2, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_budgeted_rank([]int{1}, []int{10}, 1, 9)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_budgeted_rank(new long[]{1L}, new long[]{10L}, 1L, 9L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_budgeted_rank(new long[]{2L, 4L, 5L}, new long[]{8L, 4L, 9L}, 2L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_budgeted_rank(new long[]{1L}, new long[]{10L}, 1L, 9L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_budgeted_rank(vec![2, 4, 5], vec![8, 4, 9], 2, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_budgeted_rank(vec![1], vec![10], 1, 9); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Translate the sorted rank into the number of entries that must be at least a candidate value.",
+    "For a fixed candidate, some entries already qualify and some can never qualify because of their caps.",
+    "Among eligible promotions, only the cheapest number needed to fill the threshold count matters."
+  ],
+  "followups": [
+    "How would the feasibility check change if each increment had an entry-specific price?",
+    "Which data structure would you use when the target rank is close to the largest position?",
+    "Can the answer exceed every original value, and what bounds the search interval?"
+  ]
+}

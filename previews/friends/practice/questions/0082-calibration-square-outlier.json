@@ -1,0 +1,129 @@
+{
+  "id": "0082-calibration-square-outlier",
+  "title": "Smallest Square After Removing at Most One Point",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "geometry",
+    "prefix-suffix",
+    "bounding-box-extremes",
+    "single-removal"
+  ],
+  "description": "The sensor locations are the coordinate pairs `[x, y]` in `points`. Different entries can record the same position. You can discard at most one entry.\n\nReturn the shortest side length of a square that contains every remaining point. Its sides must be parallel to the coordinate axes. Points on its boundary count as inside.\n\nIf at most one point remains, the required side length is `0`.",
+  "constraints": [
+    "0 <= len(points) <= 200000",
+    "Each point is a list [x, y] of two integers.",
+    "-1000000000 <= x, y <= 1000000000",
+    "Duplicate coordinate pairs are allowed and count as separate recorded points."
+  ],
+  "examples": [
+    {
+      "input": "points=[[0,0],[2,1],[3,5]]",
+      "output": "2",
+      "explanation": "Discarding [3,5] leaves points that fit in a square of side length 2."
+    },
+    {
+      "input": "points=[[0, 0], [10, 0], [0, 10], [10, 10], [100, 5]]",
+      "output": "10",
+      "explanation": "Remove the point at x = 100. The four remaining points fit exactly in a square with side 10."
+    }
+  ],
+  "entrypoint": "minimum_calibration_square",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_calibration_square(points: list[list[int]]) -> int:\n    'minimum_calibration_square([[0, 0], [2, 1], [3, 5]]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_calibration_square(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 1}, std::vector<long long>{3, 5}}) returns 2.\nlong long minimum_calibration_square(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_calibration_square([][]int{[]int{0, 0}, []int{2, 1}, []int{3, 5}}) returns 2.\nfunc minimum_calibration_square(points [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{2L, 1L}, new long[]{3L, 5L}}) returns 2.\n    public static long minimum_calibration_square(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{2L, 1L}, new long[]{3L, 5L}}) returns 2.\n    public static long minimum_calibration_square(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_calibration_square(vec![vec![0, 0], vec![2, 1], vec![3, 5]]) returns 2.\nfn minimum_calibration_square(points: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_calibration_square([[0, 0], [2, 1], [3, 5]]) returns 2.\nfunction minimum_calibration_square(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_calibration_square([[0, 0], [2, 1], [3, 5]]) returns 2.\nfunction minimum_calibration_square(points: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            5
+          ]
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            100,
+            5
+          ]
+        ]
+      ],
+      "expected": 10
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_calibration_square(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{2, 1}, std::vector<long long>{3, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_calibration_square(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{10, 0}, std::vector<long long>{0, 10}, std::vector<long long>{10, 10}, std::vector<long long>{100, 5}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_calibration_square([][]int{[]int{0, 0}, []int{2, 1}, []int{3, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_calibration_square([][]int{[]int{0, 0}, []int{10, 0}, []int{0, 10}, []int{10, 10}, []int{100, 5}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{2L, 1L}, new long[]{3L, 5L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{10L, 0L}, new long[]{0L, 10L}, new long[]{10L, 10L}, new long[]{100L, 5L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{2L, 1L}, new long[]{3L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_calibration_square(new long[][]{new long[]{0L, 0L}, new long[]{10L, 0L}, new long[]{0L, 10L}, new long[]{10L, 10L}, new long[]{100L, 5L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_calibration_square(vec![vec![0, 0], vec![2, 1], vec![3, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_calibration_square(vec![vec![0, 0], vec![10, 0], vec![0, 10], vec![10, 10], vec![100, 5]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A set of points fits in a square once both its x-span and y-span fit within the side length.",
+    "Only points that affect a coordinate extreme can improve the bounding square when removed.",
+    "Track primary and backup extremes so each possible removal can be evaluated without rescanning all points."
+  ],
+  "followups": [
+    "How would you adapt this if exactly one point must be discarded?",
+    "How would the solution change if up to two outliers could be removed?",
+    "What additional data would you store to output which point was discarded?"
+  ]
+}

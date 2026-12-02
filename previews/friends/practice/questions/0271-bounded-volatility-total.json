@@ -1,0 +1,112 @@
+{
+  "id": "0271-bounded-volatility-total",
+  "title": "Sum of Score Ranges in Length-Limited Windows",
+  "difficulty": "Hard",
+  "topics": [
+    "stack",
+    "arrays",
+    "monotonic-stack",
+    "combinatorics",
+    "monotonic-contributions",
+    "bounded-window",
+    "tie-ownership"
+  ],
+  "description": "Read the measurements from `readings` in their given order. A window contains one or more consecutive measurements. Its volatility is its largest value minus its smallest value.\n\nReturn the sum of the volatilities for windows of length at most `max_length`, modulo `1000000007`. Count each range of indices once. A single measurement has zero volatility.\n\nAn empty list or a zero length limit gives `0`.",
+  "constraints": [
+    "0 <= len(readings) <= 100000",
+    "-10^9 <= readings[i] <= 10^9",
+    "0 <= max_length <= len(readings)",
+    "Every index-distinct contiguous window is counted once, including windows with repeated extrema.",
+    "The final sum is reduced modulo 1,000,000,007."
+  ],
+  "examples": [
+    {
+      "input": "readings=[1, 3, 2], max_length=2",
+      "output": "3",
+      "explanation": "Single-element windows contribute zero. The two length-two windows contribute 2 and 1."
+    },
+    {
+      "input": "readings=[2, 2, 2], max_length=3",
+      "output": "0",
+      "explanation": "All values are equal. Every window has range zero, regardless of its length."
+    }
+  ],
+  "entrypoint": "bounded_volatility_total",
+  "params": [
+    {
+      "name": "readings",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_length",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def bounded_volatility_total(readings: list[int], max_length: int) -> int:\n    'bounded_volatility_total([1, 3, 2], 2) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// bounded_volatility_total(std::vector<long long>{1, 3, 2}, 2) returns 3.\nlong long bounded_volatility_total(std::vector<long long> readings, long long max_length) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// bounded_volatility_total([]int{1, 3, 2}, 2) returns 3.\nfunc bounded_volatility_total(readings []int, max_length int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // bounded_volatility_total(new long[]{1L, 3L, 2L}, 2L) returns 3.\n    public static long bounded_volatility_total(long[] readings, long max_length) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // bounded_volatility_total(new long[]{1L, 3L, 2L}, 2L) returns 3.\n    public static long bounded_volatility_total(long[] readings, long max_length) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// bounded_volatility_total(vec![1, 3, 2], 2) returns 3.\nfn bounded_volatility_total(readings: Vec<i64>, max_length: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// bounded_volatility_total([1, 3, 2], 2) returns 3.\nfunction bounded_volatility_total(readings, max_length) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// bounded_volatility_total([1, 3, 2], 2) returns 3.\nfunction bounded_volatility_total(readings: number[], max_length: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          3,
+          2
+        ],
+        2
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ],
+        3
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = bounded_volatility_total(std::vector<long long>{1, 3, 2}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = bounded_volatility_total(std::vector<long long>{2, 2, 2}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := bounded_volatility_total([]int{1, 3, 2}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := bounded_volatility_total([]int{2, 2, 2}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.bounded_volatility_total(new long[]{1L, 3L, 2L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.bounded_volatility_total(new long[]{2L, 2L, 2L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.bounded_volatility_total(new long[]{1L, 3L, 2L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.bounded_volatility_total(new long[]{2L, 2L, 2L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = bounded_volatility_total(vec![1, 3, 2], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = bounded_volatility_total(vec![2, 2, 2], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Try charging each window's maximum and minimum to one index instead of enumerating windows.",
+    "If a maximum appears twice in a window, which occurrence will you count?",
+    "For one index, valid left and right extension choices form a rectangle clipped by a diagonal length limit."
+  ],
+  "followups": [
+    "Why must one boundary comparison be strict and the other nonstrict?",
+    "How do you count the capped extension pairs in constant time?",
+    "How would the method change if only windows of lengths in an inclusive range were eligible?"
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "id": "0146-even-flag-route",
+  "title": "Cheapest Route With an Even Number of Flagged Crossings",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "dijkstra",
+    "shortest-path",
+    "expanded-state",
+    "parity-state"
+  ],
+  "description": "Each link `[from, to, cost, flagged]` in `edges` leads in one direction between services numbered from 0 through `n - 1`. Each time you use a link, pay its cost. If `flagged` is 1, also count one flagged crossing. You may revisit a service.\n\nReturn the lowest cost of a route from `start` to `target` with an even number of flagged crossings. Zero crossings is even, so starting at the destination costs 0. If no route qualifies, return -1.",
+  "constraints": [
+    "1 <= n <= 100000",
+    "0 <= len(edges) <= 200000",
+    "Each edge is [from, to, cost, flagged] with 0 <= from, to < n, 0 <= cost <= 1000000000, and flagged in {0, 1}.",
+    "0 <= start, target < n",
+    "A route may revisit services if doing so lowers the best valid parity-state cost."
+  ],
+  "examples": [
+    {
+      "input": "n=4, edges=[[0,1,5,1],[1,3,5,1],[0,2,3,0],[2,3,4,1]], start=0, target=3",
+      "output": "10",
+      "explanation": "The cheaper route through service 2 uses one flagged link, so the valid answer uses two flagged links via service 1."
+    },
+    {
+      "input": "n=3, edges=[[0, 1, 2, 1], [1, 2, 2, 0], [0, 2, 7, 0]], start=0, target=2",
+      "output": "7",
+      "explanation": "The route costing 4 crosses one flagged link. The direct route costs 7 and crosses zero, which is even."
+    }
+  ],
+  "entrypoint": "min_even_flag_route",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "start",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_even_flag_route(n: int, edges: list[list[int]], start: int, target: int) -> int:\n    'min_even_flag_route(4, [[0, 1, 5, 1], [1, 3, 5, 1], [0, 2, 3, 0], [2, 3, 4, 1]], 0, 3) returns 10.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_even_flag_route(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5, 1}, std::vector<long long>{1, 3, 5, 1}, std::vector<long long>{0, 2, 3, 0}, std::vector<long long>{2, 3, 4, 1}}, 0, 3) returns 10.\nlong long min_even_flag_route(long long n, std::vector<std::vector<long long>> edges, long long start, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_even_flag_route(4, [][]int{[]int{0, 1, 5, 1}, []int{1, 3, 5, 1}, []int{0, 2, 3, 0}, []int{2, 3, 4, 1}}, 0, 3) returns 10.\nfunc min_even_flag_route(n int, edges [][]int, start int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_even_flag_route(4L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{1L, 3L, 5L, 1L}, new long[]{0L, 2L, 3L, 0L}, new long[]{2L, 3L, 4L, 1L}}, 0L, 3L) returns 10.\n    public static long min_even_flag_route(long n, long[][] edges, long start, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_even_flag_route(4L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{1L, 3L, 5L, 1L}, new long[]{0L, 2L, 3L, 0L}, new long[]{2L, 3L, 4L, 1L}}, 0L, 3L) returns 10.\n    public static long min_even_flag_route(long n, long[][] edges, long start, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_even_flag_route(4, vec![vec![0, 1, 5, 1], vec![1, 3, 5, 1], vec![0, 2, 3, 0], vec![2, 3, 4, 1]], 0, 3) returns 10.\nfn min_even_flag_route(n: i64, edges: Vec<Vec<i64>>, start: i64, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_even_flag_route(4, [[0, 1, 5, 1], [1, 3, 5, 1], [0, 2, 3, 0], [2, 3, 4, 1]], 0, 3) returns 10.\nfunction min_even_flag_route(n, edges, start, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_even_flag_route(4, [[0, 1, 5, 1], [1, 3, 5, 1], [0, 2, 3, 0], [2, 3, 4, 1]], 0, 3) returns 10.\nfunction min_even_flag_route(n: number, edges: number[][], start: number, target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1,
+            5,
+            1
+          ],
+          [
+            1,
+            3,
+            5,
+            1
+          ],
+          [
+            0,
+            2,
+            3,
+            0
+          ],
+          [
+            2,
+            3,
+            4,
+            1
+          ]
+        ],
+        0,
+        3
+      ],
+      "expected": 10
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2,
+            0
+          ],
+          [
+            0,
+            2,
+            7,
+            0
+          ]
+        ],
+        0,
+        2
+      ],
+      "expected": 7
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_even_flag_route(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 5, 1}, std::vector<long long>{1, 3, 5, 1}, std::vector<long long>{0, 2, 3, 0}, std::vector<long long>{2, 3, 4, 1}}, 0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_even_flag_route(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1, 2, 1}, std::vector<long long>{1, 2, 2, 0}, std::vector<long long>{0, 2, 7, 0}}, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_even_flag_route(4, [][]int{[]int{0, 1, 5, 1}, []int{1, 3, 5, 1}, []int{0, 2, 3, 0}, []int{2, 3, 4, 1}}, 0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_even_flag_route(3, [][]int{[]int{0, 1, 2, 1}, []int{1, 2, 2, 0}, []int{0, 2, 7, 0}}, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_even_flag_route(4L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{1L, 3L, 5L, 1L}, new long[]{0L, 2L, 3L, 0L}, new long[]{2L, 3L, 4L, 1L}}, 0L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_even_flag_route(3L, new long[][]{new long[]{0L, 1L, 2L, 1L}, new long[]{1L, 2L, 2L, 0L}, new long[]{0L, 2L, 7L, 0L}}, 0L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_even_flag_route(4L, new long[][]{new long[]{0L, 1L, 5L, 1L}, new long[]{1L, 3L, 5L, 1L}, new long[]{0L, 2L, 3L, 0L}, new long[]{2L, 3L, 4L, 1L}}, 0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_even_flag_route(3L, new long[][]{new long[]{0L, 1L, 2L, 1L}, new long[]{1L, 2L, 2L, 0L}, new long[]{0L, 2L, 7L, 0L}}, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_even_flag_route(4, vec![vec![0, 1, 5, 1], vec![1, 3, 5, 1], vec![0, 2, 3, 0], vec![2, 3, 4, 1]], 0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_even_flag_route(3, vec![vec![0, 1, 2, 1], vec![1, 2, 2, 0], vec![0, 2, 7, 0]], 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A service can be reached with two different meanings depending on flagged-link parity.",
+    "Treat parity as part of the shortest-path state instead of trying to repair the route afterward.",
+    "The requested answer is the target service with even parity, not just the cheapest target visit."
+  ],
+  "followups": [
+    "How would the state change if the number of flagged links had to be divisible by 3?",
+    "What if some link costs were negative but no negative cycles existed?",
+    "How would you recover the actual route, not just its minimum cost?"
+  ]
+}

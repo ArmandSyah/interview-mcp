@@ -1,0 +1,161 @@
+{
+  "id": "0140-handoff-window-successors",
+  "title": "Find the Next Window for Each End Time",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "binary-search",
+    "sorting",
+    "successor-query"
+  ],
+  "description": "A handoff window `[start, end]` in `windows` starts at `start`. It is no longer active at `end`.\n\nFor each window, find the earliest start time at or after its end. Among windows with that start time, choose the smallest original index. A window with equal endpoints can qualify as its own successor.\n\nReturn the zero-based successor indices in input order. Use -1 for a window without a successor.",
+  "constraints": [
+    "0 <= len(windows) <= 100000",
+    "Each window is [start, end] with -1000000000 <= start <= end <= 1000000000.",
+    "Windows are not necessarily sorted.",
+    "A zero-length window may select itself if its own start is the earliest valid successor."
+  ],
+  "examples": [
+    {
+      "input": "windows=[[8, 11], [3, 8], [8, 9], [15, 16]]",
+      "output": "[3, 0, 3, -1]",
+      "explanation": "Windows 0 and 2 both start at 8. Window 1 selects index 0 to break the tie. Window 3 has no successor."
+    },
+    {
+      "input": "windows=[[2, 2], [1, 2]]",
+      "output": "[0, 0]",
+      "explanation": "The window at index 0 starts and ends at 2. It can follow itself and the other window that ends at 2."
+    },
+    {
+      "input": "windows=[[1, 3], [3, 5], [3, 4], [6, 7]]",
+      "output": "[1, 3, 3, -1]",
+      "explanation": "Two windows start at time 3. The one at index 1 wins the tie for the first end time."
+    }
+  ],
+  "entrypoint": "handoff_window_successors",
+  "params": [
+    {
+      "name": "windows",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def handoff_window_successors(windows: list[list[int]]) -> list[int]:\n    'handoff_window_successors([[8, 11], [3, 8], [8, 9], [15, 16]]) returns [3, 0, 3, -1].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// handoff_window_successors(std::vector<std::vector<long long>>{std::vector<long long>{8, 11}, std::vector<long long>{3, 8}, std::vector<long long>{8, 9}, std::vector<long long>{15, 16}}) returns [3, 0, 3, -1].\nstd::vector<long long> handoff_window_successors(std::vector<std::vector<long long>> windows) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// handoff_window_successors([][]int{[]int{8, 11}, []int{3, 8}, []int{8, 9}, []int{15, 16}}) returns [3, 0, 3, -1].\nfunc handoff_window_successors(windows [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // handoff_window_successors(new long[][]{new long[]{8L, 11L}, new long[]{3L, 8L}, new long[]{8L, 9L}, new long[]{15L, 16L}}) returns [3, 0, 3, -1].\n    public static long[] handoff_window_successors(long[][] windows) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // handoff_window_successors(new long[][]{new long[]{8L, 11L}, new long[]{3L, 8L}, new long[]{8L, 9L}, new long[]{15L, 16L}}) returns [3, 0, 3, -1].\n    public static long[] handoff_window_successors(long[][] windows) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// handoff_window_successors(vec![vec![8, 11], vec![3, 8], vec![8, 9], vec![15, 16]]) returns [3, 0, 3, -1].\nfn handoff_window_successors(windows: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// handoff_window_successors([[8, 11], [3, 8], [8, 9], [15, 16]]) returns [3, 0, 3, -1].\nfunction handoff_window_successors(windows) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// handoff_window_successors([[8, 11], [3, 8], [8, 9], [15, 16]]) returns [3, 0, 3, -1].\nfunction handoff_window_successors(windows: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            8,
+            11
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            15,
+            16
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        0,
+        3,
+        -1
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        3,
+        3,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = handoff_window_successors(std::vector<std::vector<long long>>{std::vector<long long>{8, 11}, std::vector<long long>{3, 8}, std::vector<long long>{8, 9}, std::vector<long long>{15, 16}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = handoff_window_successors(std::vector<std::vector<long long>>{std::vector<long long>{2, 2}, std::vector<long long>{1, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = handoff_window_successors(std::vector<std::vector<long long>>{std::vector<long long>{1, 3}, std::vector<long long>{3, 5}, std::vector<long long>{3, 4}, std::vector<long long>{6, 7}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := handoff_window_successors([][]int{[]int{8, 11}, []int{3, 8}, []int{8, 9}, []int{15, 16}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := handoff_window_successors([][]int{[]int{2, 2}, []int{1, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := handoff_window_successors([][]int{[]int{1, 3}, []int{3, 5}, []int{3, 4}, []int{6, 7}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.handoff_window_successors(new long[][]{new long[]{8L, 11L}, new long[]{3L, 8L}, new long[]{8L, 9L}, new long[]{15L, 16L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.handoff_window_successors(new long[][]{new long[]{2L, 2L}, new long[]{1L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.handoff_window_successors(new long[][]{new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{3L, 4L}, new long[]{6L, 7L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.handoff_window_successors(new long[][]{new long[]{8L, 11L}, new long[]{3L, 8L}, new long[]{8L, 9L}, new long[]{15L, 16L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.handoff_window_successors(new long[][]{new long[]{2L, 2L}, new long[]{1L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.handoff_window_successors(new long[][]{new long[]{1L, 3L}, new long[]{3L, 5L}, new long[]{3L, 4L}, new long[]{6L, 7L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = handoff_window_successors(vec![vec![8, 11], vec![3, 8], vec![8, 9], vec![15, 16]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = handoff_window_successors(vec![vec![2, 2], vec![1, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = handoff_window_successors(vec![vec![1, 3], vec![3, 5], vec![3, 4], vec![6, 7]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The successor depends only on start times, not on the full interval shape.",
+    "Keep original indices attached when sorting starts.",
+    "A lower-bound search on the current end time gives the earliest valid start."
+  ],
+  "followups": [
+    "How would you answer online queries if windows were inserted over time?",
+    "How would closed intervals change the successor condition?",
+    "What if you needed the next two possible successors for each window?"
+  ]
+}

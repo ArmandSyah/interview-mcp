@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-friends-pilot>
+  <head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'"><meta name="robots" content="noindex">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1f1f1f" />
+    <meta
+      name="description"
+      content="Practice system design with interview questions, architecture diagrams, guided prompts, and saved checkpoints."
+    />
+    <title>System design · Interview Workbench</title>
+    <link rel="stylesheet" href="../practice.css" />
+    <link rel="stylesheet" href="../provider-chat.css" />
+    <link rel="stylesheet" href="./studio.css" />
+    <link rel="stylesheet" href="../../appearance.css" />
+    <script src="../../appearance.js"></script>
+    <link rel="stylesheet" href="../online-interview.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to design practice</a>
+    <header class="mast">
+      <div class="bar">
+        <a class="brand" href="../"
+          ><strong class="mark" aria-hidden="true">&lt;/&gt;</strong
+          ><span>Interview <b>Workbench</b></span></a
+        >
+        <nav aria-label="Workspace navigation">
+          <a href="../">Coding practice</a
+          ><a href="#library" aria-current="page">System design</a>
+          <button type="button" class="btn" id="online-interview" hidden>Online interview</button>
+        <workbench-appearance></workbench-appearance>
+        </nav>
+        <a class="desktop-link" href="../../">Pilot home</a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <p class="loading" role="status">Loading system design questions…</p>
+    </main>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <noscript>Enable JavaScript to open the design studio.</noscript>
+    <script type="module" src="./studio.mjs"></script>
+  </body>
+</html>

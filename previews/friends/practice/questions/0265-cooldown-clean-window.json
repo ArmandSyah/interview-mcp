@@ -1,0 +1,125 @@
+{
+  "id": "0265-cooldown-clean-window",
+  "title": "Longest Window That Respects Every Label Cooldown",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "hash-map",
+    "arrays",
+    "jumping-left-boundary",
+    "last-occurrence",
+    "leftmost-tie"
+  ],
+  "description": "Read the event labels from `events` in arrival order. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end.\n\nOn a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`.",
+  "constraints": [
+    "0 <= len(events) <= 200000",
+    "Each event is a nonempty lowercase English string.",
+    "Every distinct label in events appears as a key in cooldowns.",
+    "1 <= cooldowns[label] <= 1000000000",
+    "Distances use original zero-based stream indices, and output bounds are half-open."
+  ],
+  "examples": [
+    {
+      "input": "events=['a', 'b', 'a', 'c', 'a'], cooldowns={'a': 3, 'b': 1, 'c': 1}",
+      "output": "[1, 4]",
+      "explanation": "The window from index 1 through index 3 contains b, a, and c. Every longer window contains two occurrences of a only two positions apart."
+    },
+    {
+      "input": "events=[\"a\", \"a\", \"a\"], cooldowns={\"a\": 2}",
+      "output": "[0, 1]",
+      "explanation": "Adjacent copies of a are only one position apart. A cooldown of two permits a one-entry window, and the earliest starts at 0."
+    }
+  ],
+  "entrypoint": "longest_cooldown_clean_window",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[str]"
+    },
+    {
+      "name": "cooldowns",
+      "type": "dict[str, int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def longest_cooldown_clean_window(events: list[str], cooldowns: dict[str, int]) -> list[int]:\n    \"longest_cooldown_clean_window(['a', 'b', 'a', 'c', 'a'], {'a': 3, 'b': 1, 'c': 1}) returns [1, 4].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <map>\n\n// longest_cooldown_clean_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"a\"}, std::map<std::string, long long>{{\"a\", 3}, {\"b\", 1}, {\"c\", 1}}) returns [1, 4].\nstd::vector<long long> longest_cooldown_clean_window(std::vector<std::string> events, std::map<std::string, long long> cooldowns) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_cooldown_clean_window([]string{\"a\", \"b\", \"a\", \"c\", \"a\"}, map[string]int{\"a\": 3, \"b\": 1, \"c\": 1}) returns [1, 4].\nfunc longest_cooldown_clean_window(events []string, cooldowns map[string]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_cooldown_clean_window(new String[]{\"a\", \"b\", \"a\", \"c\", \"a\"}, java.util.Map.ofEntries(java.util.Map.entry(\"a\", 3L), java.util.Map.entry(\"b\", 1L), java.util.Map.entry(\"c\", 1L))) returns [1, 4].\n    public static long[] longest_cooldown_clean_window(String[] events, java.util.Map<String, Long> cooldowns) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_cooldown_clean_window(new string[]{\"a\", \"b\", \"a\", \"c\", \"a\"}, new System.Collections.Generic.Dictionary<string, long>{{\"a\", 3L}, {\"b\", 1L}, {\"c\", 1L}}) returns [1, 4].\n    public static long[] longest_cooldown_clean_window(string[] events, System.Collections.Generic.Dictionary<string, long> cooldowns) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_cooldown_clean_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"a\")], vec![(String::from(\"a\"), 3), (String::from(\"b\"), 1), (String::from(\"c\"), 1)].into_iter().collect::<std::collections::HashMap<String, i64>>()) returns [1, 4].\nfn longest_cooldown_clean_window(events: Vec<String>, cooldowns: std::collections::HashMap<String, i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// longest_cooldown_clean_window([\"a\", \"b\", \"a\", \"c\", \"a\"], {\"a\": 3, \"b\": 1, \"c\": 1}) returns [1, 4].\nfunction longest_cooldown_clean_window(events, cooldowns) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_cooldown_clean_window([\"a\", \"b\", \"a\", \"c\", \"a\"], {\"a\": 3, \"b\": 1, \"c\": 1}) returns [1, 4].\nfunction longest_cooldown_clean_window(events: string[], cooldowns: Record<string, number>): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a",
+          "c",
+          "a"
+        ],
+        {
+          "a": 3,
+          "b": 1,
+          "c": 1
+        }
+      ],
+      "expected": [
+        1,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "a"
+        ],
+        {
+          "a": 2
+        }
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_cooldown_clean_window(std::vector<std::string>{\"a\", \"b\", \"a\", \"c\", \"a\"}, std::map<std::string, long long>{{\"a\", 3}, {\"b\", 1}, {\"c\", 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_cooldown_clean_window(std::vector<std::string>{\"a\", \"a\", \"a\"}, std::map<std::string, long long>{{\"a\", 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_cooldown_clean_window([]string{\"a\", \"b\", \"a\", \"c\", \"a\"}, map[string]int{\"a\": 3, \"b\": 1, \"c\": 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_cooldown_clean_window([]string{\"a\", \"a\", \"a\"}, map[string]int{\"a\": 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.longest_cooldown_clean_window(new String[]{\"a\", \"b\", \"a\", \"c\", \"a\"}, java.util.Map.ofEntries(java.util.Map.entry(\"a\", 3L), java.util.Map.entry(\"b\", 1L), java.util.Map.entry(\"c\", 1L)))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.longest_cooldown_clean_window(new String[]{\"a\", \"a\", \"a\"}, java.util.Map.ofEntries(java.util.Map.entry(\"a\", 2L)))));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_cooldown_clean_window(new string[]{\"a\", \"b\", \"a\", \"c\", \"a\"}, new System.Collections.Generic.Dictionary<string, long>{{\"a\", 3L}, {\"b\", 1L}, {\"c\", 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_cooldown_clean_window(new string[]{\"a\", \"a\", \"a\"}, new System.Collections.Generic.Dictionary<string, long>{{\"a\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_cooldown_clean_window(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\"), String::from(\"c\"), String::from(\"a\")], vec![(String::from(\"a\"), 3), (String::from(\"b\"), 1), (String::from(\"c\"), 1)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_cooldown_clean_window(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"a\")], vec![(String::from(\"a\"), 2)].into_iter().collect::<std::collections::HashMap<String, i64>>()); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "When you add one event at the right, which label could start violating its cooldown?",
+    "Only the latest occurrence of the arriving label can be its consecutive predecessor inside the current window.",
+    "If that predecessor is too close, move the left boundary just beyond it and keep the best half-open bounds seen so far."
+  ],
+  "followups": [
+    "How would the method change if cooldown were measured by timestamps instead of indices?",
+    "What if each label allowed a bounded number of cooldown violations?",
+    "How would you stream the answer when events arrive one at a time?"
+  ]
+}

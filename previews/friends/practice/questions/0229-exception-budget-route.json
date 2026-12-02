@@ -1,0 +1,128 @@
+{
+  "id": "0229-exception-budget-route",
+  "title": "Lowest-Risk Grid Path with Limited Exceptions",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "grid",
+    "2d-dynamic-programming",
+    "state-compression",
+    "grid-path"
+  ],
+  "description": "Each cell in the rectangular `risk_grid` either has an ordinary risk score or requires an exception. A nonnegative cell contributes its score. A cell with value `-1` contributes zero risk and uses one exception.\n\nMove from the top-left cell to the bottom-right cell using only right or down steps. Count every visited cell, including the start and finish, once.\n\nReturn the lowest total risk of a route using at most `max_exceptions` exceptions. If the grid is empty or no route qualifies, return `-1`.",
+  "constraints": [
+    "0 <= len(risk_grid) <= 200",
+    "If risk_grid is non-empty, every row has the same positive length.",
+    "Each cell is -1 or an integer between 0 and 1000000.",
+    "0 <= max_exceptions <= 40000",
+    "len(risk_grid) * len(risk_grid[0]) * (max_exceptions + 1) <= 200000 for non-empty grids."
+  ],
+  "examples": [
+    {
+      "input": "risk_grid=[[1, 2, 3], [4, -1, 1], [2, 1, 1]], max_exceptions=1",
+      "output": "5",
+      "explanation": "The best route uses the center exception cell and pays risks 1, 2, 1, and 1."
+    },
+    {
+      "input": "risk_grid=[[1, -1], [-1, 2]], max_exceptions=1",
+      "output": "3",
+      "explanation": "Either route crosses one exceptional cell. The ordinary cells contribute 1 and 2 for a total risk of 3."
+    }
+  ],
+  "entrypoint": "min_exception_route_risk",
+  "params": [
+    {
+      "name": "risk_grid",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "max_exceptions",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_exception_route_risk(risk_grid: list[list[int]], max_exceptions: int) -> int:\n    'min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_exception_route_risk(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 3}, std::vector<long long>{4, -1, 1}, std::vector<long long>{2, 1, 1}}, 1) returns 5.\nlong long min_exception_route_risk(std::vector<std::vector<long long>> risk_grid, long long max_exceptions) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_exception_route_risk([][]int{[]int{1, 2, 3}, []int{4, -1, 1}, []int{2, 1, 1}}, 1) returns 5.\nfunc min_exception_route_risk(risk_grid [][]int, max_exceptions int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_exception_route_risk(new long[][]{new long[]{1L, 2L, 3L}, new long[]{4L, -1L, 1L}, new long[]{2L, 1L, 1L}}, 1L) returns 5.\n    public static long min_exception_route_risk(long[][] risk_grid, long max_exceptions) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_exception_route_risk(new long[][]{new long[]{1L, 2L, 3L}, new long[]{4L, -1L, 1L}, new long[]{2L, 1L, 1L}}, 1L) returns 5.\n    public static long min_exception_route_risk(long[][] risk_grid, long max_exceptions) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_exception_route_risk(vec![vec![1, 2, 3], vec![4, -1, 1], vec![2, 1, 1]], 1) returns 5.\nfn min_exception_route_risk(risk_grid: Vec<Vec<i64>>, max_exceptions: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.\nfunction min_exception_route_risk(risk_grid, max_exceptions) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_exception_route_risk([[1, 2, 3], [4, -1, 1], [2, 1, 1]], 1) returns 5.\nfunction min_exception_route_risk(risk_grid: number[][], max_exceptions: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            -1,
+            1
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        1
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            2
+          ]
+        ],
+        1
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_exception_route_risk(std::vector<std::vector<long long>>{std::vector<long long>{1, 2, 3}, std::vector<long long>{4, -1, 1}, std::vector<long long>{2, 1, 1}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_exception_route_risk(std::vector<std::vector<long long>>{std::vector<long long>{1, -1}, std::vector<long long>{-1, 2}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_exception_route_risk([][]int{[]int{1, 2, 3}, []int{4, -1, 1}, []int{2, 1, 1}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_exception_route_risk([][]int{[]int{1, -1}, []int{-1, 2}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_exception_route_risk(new long[][]{new long[]{1L, 2L, 3L}, new long[]{4L, -1L, 1L}, new long[]{2L, 1L, 1L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_exception_route_risk(new long[][]{new long[]{1L, -1L}, new long[]{-1L, 2L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_exception_route_risk(new long[][]{new long[]{1L, 2L, 3L}, new long[]{4L, -1L, 1L}, new long[]{2L, 1L, 1L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_exception_route_risk(new long[][]{new long[]{1L, -1L}, new long[]{-1L, 2L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_exception_route_risk(vec![vec![1, 2, 3], vec![4, -1, 1], vec![2, 1, 1]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_exception_route_risk(vec![vec![1, -1], vec![-1, 2]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Two routes reach the same cell with equal risk. Which route has more choices if one has used fewer exceptions?",
+    "Treat an exception cell as zero added risk plus one unit of budget consumption.",
+    "At the finish, compare all reachable states that used no more than the budget."
+  ],
+  "followups": [
+    "How could memory be reduced when only the previous row is needed?",
+    "What algorithm would you use if movement in all four directions were allowed?",
+    "How would the solution change if exception cells had a penalty instead of zero risk?"
+  ]
+}

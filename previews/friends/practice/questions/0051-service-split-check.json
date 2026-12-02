@@ -1,0 +1,145 @@
+{
+  "id": "0051-service-split-check",
+  "title": "Can Services Use Two Test Pools?",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "bfs",
+    "dfs",
+    "bipartite-graph",
+    "graph-coloring"
+  ],
+  "description": "Assign services numbered from `0` through `n - 1` to two test pools. Each entry `[a, b]` in `conflict_pairs` requires services `a` and `b` to use different test pools.\n\nReturn `True` if each service can use exactly one of two pools and satisfy every pair. Otherwise, return `False`. Either pool can be empty.\n\nRepeated pairs have the same effect as one pair. A pair that names the same service twice makes the split impossible.",
+  "constraints": [
+    "0 <= n <= 100000",
+    "0 <= len(conflict_pairs) <= 200000",
+    "Each conflict pair contains two integers in the range [0, n - 1].",
+    "Repeated conflict pairs may appear and should not change the answer.",
+    "A pair [a, a] is a self-conflict and makes a split impossible."
+  ],
+  "examples": [
+    {
+      "input": "n=4, conflict_pairs=[[0,1],[1,2],[2,3]]",
+      "output": "True",
+      "explanation": "One valid split is services 0 and 2 in one pool, and services 1 and 3 in the other."
+    },
+    {
+      "input": "n=3, conflict_pairs=[[0,1],[1,2],[2,0]]",
+      "output": "False",
+      "explanation": "The three services form an odd conflict cycle, so two pools are not enough."
+    },
+    {
+      "input": "n=1, conflict_pairs=[[0, 0]]",
+      "output": "false",
+      "explanation": "The only service conflicts with itself. Assigning it to either pool would violate that conflict."
+    }
+  ],
+  "entrypoint": "can_split_services",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "conflict_pairs",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def can_split_services(n: int, conflict_pairs: list[list[int]]) -> bool:\n    'can_split_services(4, [[0, 1], [1, 2], [2, 3]]) returns True.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// can_split_services(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}}) returns true.\nbool can_split_services(long long n, std::vector<std::vector<long long>> conflict_pairs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// can_split_services(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 3}}) returns true.\nfunc can_split_services(n int, conflict_pairs [][]int) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // can_split_services(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}}) returns true.\n    public static boolean can_split_services(long n, long[][] conflict_pairs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // can_split_services(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}}) returns true.\n    public static bool can_split_services(long n, long[][] conflict_pairs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// can_split_services(4, vec![vec![0, 1], vec![1, 2], vec![2, 3]]) returns true.\nfn can_split_services(n: i64, conflict_pairs: Vec<Vec<i64>>) -> bool {\n    todo!()\n}\n",
+    "javascript": "// can_split_services(4, [[0, 1], [1, 2], [2, 3]]) returns true.\nfunction can_split_services(n, conflict_pairs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// can_split_services(4, [[0, 1], [1, 2], [2, 3]]) returns true.\nfunction can_split_services(n: number, conflict_pairs: number[][]): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        4,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "expected": false
+    },
+    {
+      "input": [
+        1,
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": false
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_split_services(4, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 3}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_split_services(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_split_services(1, std::vector<std::vector<long long>>{std::vector<long long>{0, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := can_split_services(4, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_split_services(3, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_split_services(1, [][]int{[]int{0, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_split_services(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_split_services(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_split_services(1L, new long[][]{new long[]{0L, 0L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_split_services(4L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_split_services(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_split_services(1L, new long[][]{new long[]{0L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = can_split_services(4, vec![vec![0, 1], vec![1, 2], vec![2, 3]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_split_services(3, vec![vec![0, 1], vec![1, 2], vec![2, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_split_services(1, vec![vec![0, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A valid two-pool split means every conflict edge crosses between the two pools.",
+    "Think of assigning one of two labels to each service and forcing neighbors to have opposite labels.",
+    "Disconnected service groups do not need to coordinate their label choices."
+  ],
+  "followups": [
+    "How would you output one valid split when it exists?",
+    "How would the problem change if there were three pools instead of two?",
+    "How would you process conflict pairs as a stream and stop early when impossible?"
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "id": "0333-overlap-cap-removals",
+  "title": "Fewest Intervals to Remove to Limit Overlap",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "greedy",
+    "heap",
+    "sweep-line",
+    "active-set-greedy",
+    "remove-latest-end"
+  ],
+  "description": "The ranges in `intervals` use the form `[start, end]`. A range includes `start` and stops just before `end`. Remove whole intervals until at most `max_overlap` remaining intervals cover any coordinate. Intervals that only touch do not overlap.\n\nReturn the fewest removals required, or `0` if the intervals already meet the limit.",
+  "constraints": [
+    "1 <= len(intervals) <= 200000",
+    "Each interval is [start, end] with -1000000000 <= start < end <= 1000000000.",
+    "1 <= max_overlap <= len(intervals)",
+    "An interval includes its start and excludes its end."
+  ],
+  "examples": [
+    {
+      "input": "intervals=[[1,5],[2,6],[4,7]], max_overlap=2",
+      "output": "1",
+      "explanation": "All three intervals contain 4. Remove any one interval, and at most two intervals cover each coordinate."
+    },
+    {
+      "input": "intervals=[[0, 2], [0, 2], [0, 2], [0, 2]], max_overlap=2",
+      "output": "2",
+      "explanation": "Four identical intervals are active together. Remove two to leave at most two active ones."
+    }
+  ],
+  "entrypoint": "minimum_overlap_cap_removals",
+  "params": [
+    {
+      "name": "intervals",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "max_overlap",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_overlap_cap_removals(intervals: list[list[int]], max_overlap: int) -> int:\n    'minimum_overlap_cap_removals([[1, 5], [2, 6], [4, 7]], 2) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_overlap_cap_removals(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{2, 6}, std::vector<long long>{4, 7}}, 2) returns 1.\nlong long minimum_overlap_cap_removals(std::vector<std::vector<long long>> intervals, long long max_overlap) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_overlap_cap_removals([][]int{[]int{1, 5}, []int{2, 6}, []int{4, 7}}, 2) returns 1.\nfunc minimum_overlap_cap_removals(intervals [][]int, max_overlap int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_overlap_cap_removals(new long[][]{new long[]{1L, 5L}, new long[]{2L, 6L}, new long[]{4L, 7L}}, 2L) returns 1.\n    public static long minimum_overlap_cap_removals(long[][] intervals, long max_overlap) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_overlap_cap_removals(new long[][]{new long[]{1L, 5L}, new long[]{2L, 6L}, new long[]{4L, 7L}}, 2L) returns 1.\n    public static long minimum_overlap_cap_removals(long[][] intervals, long max_overlap) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_overlap_cap_removals(vec![vec![1, 5], vec![2, 6], vec![4, 7]], 2) returns 1.\nfn minimum_overlap_cap_removals(intervals: Vec<Vec<i64>>, max_overlap: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_overlap_cap_removals([[1, 5], [2, 6], [4, 7]], 2) returns 1.\nfunction minimum_overlap_cap_removals(intervals, max_overlap) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_overlap_cap_removals([[1, 5], [2, 6], [4, 7]], 2) returns 1.\nfunction minimum_overlap_cap_removals(intervals: number[][], max_overlap: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        2
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        2
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_overlap_cap_removals(std::vector<std::vector<long long>>{std::vector<long long>{1, 5}, std::vector<long long>{2, 6}, std::vector<long long>{4, 7}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_overlap_cap_removals(std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{0, 2}, std::vector<long long>{0, 2}, std::vector<long long>{0, 2}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_overlap_cap_removals([][]int{[]int{1, 5}, []int{2, 6}, []int{4, 7}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_overlap_cap_removals([][]int{[]int{0, 2}, []int{0, 2}, []int{0, 2}, []int{0, 2}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_overlap_cap_removals(new long[][]{new long[]{1L, 5L}, new long[]{2L, 6L}, new long[]{4L, 7L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_overlap_cap_removals(new long[][]{new long[]{0L, 2L}, new long[]{0L, 2L}, new long[]{0L, 2L}, new long[]{0L, 2L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_overlap_cap_removals(new long[][]{new long[]{1L, 5L}, new long[]{2L, 6L}, new long[]{4L, 7L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_overlap_cap_removals(new long[][]{new long[]{0L, 2L}, new long[]{0L, 2L}, new long[]{0L, 2L}, new long[]{0L, 2L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_overlap_cap_removals(vec![vec![1, 5], vec![2, 6], vec![4, 7]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_overlap_cap_removals(vec![vec![0, 2], vec![0, 2], vec![0, 2], vec![0, 2]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At a coordinate where the cap is exceeded, some currently active interval must be removed.",
+    "Compare removing an interval that ends soon with removing one that ends latest.",
+    "Sweep endpoints and keep enough identity information to ignore intervals that were removed earlier."
+  ],
+  "followups": [
+    "How could the method return the indices of one minimum removal set?",
+    "What changes if every interval has a different removal cost?",
+    "Can the same greedy proof handle closed intervals, and how must event ordering change?"
+  ]
+}

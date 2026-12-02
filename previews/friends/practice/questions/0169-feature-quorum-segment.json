@@ -1,0 +1,112 @@
+{
+  "id": "0169-feature-quorum-segment",
+  "title": "Shortest Run That Contains Every Required Feature",
+  "difficulty": "Medium",
+  "topics": [
+    "sliding-window",
+    "bit-manipulation",
+    "array",
+    "bit-count-window",
+    "shortest-window",
+    "bitwise-or"
+  ],
+  "description": "Each event has an integer mask in `masks`. A set bit means the event has the corresponding feature. Choose consecutive events. Every bit set in `required` must occur in at least one chosen event mask.\n\nReturn the fewest events in a qualifying run. If `required` is zero, return 0 for the empty run. If no run qualifies, return -1.",
+  "constraints": [
+    "0 <= len(masks) <= 100000",
+    "0 <= masks[i] < 2^20",
+    "0 <= required < 2^20",
+    "Only bits set in required matter for satisfaction."
+  ],
+  "examples": [
+    {
+      "input": "masks=[0, 1, 0, 2, 0, 4], required=6",
+      "output": "3",
+      "explanation": "The run [2, 0, 4] includes the bits worth 2 and 4. Together they cover the mask 6."
+    },
+    {
+      "input": "masks=[0, 0], required=0",
+      "output": "0",
+      "explanation": "There are no required features. An empty run already contains all of them."
+    }
+  ],
+  "entrypoint": "shortest_feature_quorum_segment",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "required",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_feature_quorum_segment(masks: list[int], required: int) -> int:\n    'shortest_feature_quorum_segment([0, 1, 0, 2, 0, 4], 6) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_feature_quorum_segment(std::vector<long long>{0, 1, 0, 2, 0, 4}, 6) returns 3.\nlong long shortest_feature_quorum_segment(std::vector<long long> masks, long long required) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_feature_quorum_segment([]int{0, 1, 0, 2, 0, 4}, 6) returns 3.\nfunc shortest_feature_quorum_segment(masks []int, required int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L) returns 3.\n    public static long shortest_feature_quorum_segment(long[] masks, long required) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L) returns 3.\n    public static long shortest_feature_quorum_segment(long[] masks, long @required) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_feature_quorum_segment(vec![0, 1, 0, 2, 0, 4], 6) returns 3.\nfn shortest_feature_quorum_segment(masks: Vec<i64>, required: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_feature_quorum_segment([0, 1, 0, 2, 0, 4], 6) returns 3.\nfunction shortest_feature_quorum_segment(masks, required) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_feature_quorum_segment([0, 1, 0, 2, 0, 4], 6) returns 3.\nfunction shortest_feature_quorum_segment(masks: number[], required: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          0,
+          2,
+          0,
+          4
+        ],
+        6
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_feature_quorum_segment(std::vector<long long>{0, 1, 0, 2, 0, 4}, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_feature_quorum_segment(std::vector<long long>{0, 0}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_feature_quorum_segment([]int{0, 1, 0, 2, 0, 4}, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_feature_quorum_segment([]int{0, 0}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_feature_quorum_segment(new long[]{0L, 0L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_feature_quorum_segment(new long[]{0L, 1L, 0L, 2L, 0L, 4L}, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_feature_quorum_segment(new long[]{0L, 0L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_feature_quorum_segment(vec![0, 1, 0, 2, 0, 4], 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_feature_quorum_segment(vec![0, 0], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Bitwise OR does not undo itself when an element leaves a window.",
+    "Per-bit counts make it clear whether a remaining element still supplies a required bit.",
+    "Once the run contains all required bits, remove masks from the start while the remaining masks still contain every required bit."
+  ],
+  "followups": [
+    "How would the approach change if masks could use 60 bits?",
+    "What if the problem asked for the number of satisfying segments instead?",
+    "How would you handle an online stream where only the current best length is needed?"
+  ]
+}

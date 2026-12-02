@@ -1,0 +1,115 @@
+{
+  "id": "0028-shard-rebalance-loads",
+  "title": "Assign Jobs to the Least Loaded Worker",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "greedy",
+    "array",
+    "min-heap",
+    "online-assignment",
+    "tie-breaking"
+  ],
+  "description": "`job_loads` lists the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load.\n\nAssign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0.",
+  "constraints": [
+    "1 <= workers <= 100000",
+    "0 <= len(job_loads) <= 200000",
+    "0 <= job_loads[i] <= 1000000000",
+    "Jobs must be assigned in the given order."
+  ],
+  "examples": [
+    {
+      "input": "job_loads=[5, 2, 4, 7], workers=2",
+      "output": "[12, 6]",
+      "explanation": "Jobs go to workers 0, 1, 1, and 0, producing final loads [12, 6]."
+    },
+    {
+      "input": "job_loads=[], workers=4",
+      "output": "[0, 0, 0, 0]",
+      "explanation": "There are no jobs to assign. All four workers still appear in the result with load zero."
+    }
+  ],
+  "entrypoint": "assign_shard_loads",
+  "params": [
+    {
+      "name": "job_loads",
+      "type": "list[int]"
+    },
+    {
+      "name": "workers",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def assign_shard_loads(job_loads: list[int], workers: int) -> list[int]:\n    'assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// assign_shard_loads(std::vector<long long>{5, 2, 4, 7}, 2) returns [12, 6].\nstd::vector<long long> assign_shard_loads(std::vector<long long> job_loads, long long workers) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// assign_shard_loads([]int{5, 2, 4, 7}, 2) returns [12, 6].\nfunc assign_shard_loads(job_loads []int, workers int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L) returns [12, 6].\n    public static long[] assign_shard_loads(long[] job_loads, long workers) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L) returns [12, 6].\n    public static long[] assign_shard_loads(long[] job_loads, long workers) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// assign_shard_loads(vec![5, 2, 4, 7], 2) returns [12, 6].\nfn assign_shard_loads(job_loads: Vec<i64>, workers: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].\nfunction assign_shard_loads(job_loads, workers) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// assign_shard_loads([5, 2, 4, 7], 2) returns [12, 6].\nfunction assign_shard_loads(job_loads: number[], workers: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          2,
+          4,
+          7
+        ],
+        2
+      ],
+      "expected": [
+        12,
+        6
+      ]
+    },
+    {
+      "input": [
+        [],
+        4
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = assign_shard_loads(std::vector<long long>{5, 2, 4, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = assign_shard_loads(std::vector<long long>{}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := assign_shard_loads([]int{5, 2, 4, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := assign_shard_loads([]int{}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.assign_shard_loads(new long[]{}, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.assign_shard_loads(new long[]{5L, 2L, 4L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.assign_shard_loads(new long[]{}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = assign_shard_loads(vec![5, 2, 4, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = assign_shard_loads(vec![], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The worker that receives the next job changes after every assignment.",
+    "The priority is a pair: current load first, worker index second.",
+    "After assigning a job, update that worker's load and make it eligible for later jobs again."
+  ],
+  "followups": [
+    "How would you also output the worker chosen for each job?",
+    "How would the approach change if workers had different maximum capacities?",
+    "What if ties should prefer the worker that was least recently assigned?"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "0102-merge-replay-bundles",
+  "title": "Minimum Cost to Merge All Bundles",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "greedy",
+    "array",
+    "min-heap",
+    "optimal-merge",
+    "greedy-choice"
+  ],
+  "description": "Each replay bundle starts with the size given by its entry in `sizes`.\n\nChoose any two current bundles and replace them with a single bundle. Its size and the cost of the merge both equal the sum of the two sizes. You may use the new bundle in later merges.\n\nReturn the lowest total cost to leave a single bundle. With fewer than two bundles, return `0`.",
+  "constraints": [
+    "0 <= len(sizes) <= 100000",
+    "0 <= sizes[i] <= 1000000000",
+    "Each operation must merge exactly two currently existing bundles.",
+    "The final answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "sizes=[8,4,6,12]",
+      "output": "58",
+      "explanation": "Merge sizes 4 and 6, then 8 and 10, then 12 and 18. The costs sum to 10 + 18 + 30 = 58."
+    },
+    {
+      "input": "sizes=[7]",
+      "output": "0",
+      "explanation": "There is already just one bundle. Keeping it costs nothing because no merge occurs."
+    }
+  ],
+  "entrypoint": "minimum_replay_merge_cost",
+  "params": [
+    {
+      "name": "sizes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_replay_merge_cost(sizes: list[int]) -> int:\n    'minimum_replay_merge_cost([8, 4, 6, 12]) returns 58.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_replay_merge_cost(std::vector<long long>{8, 4, 6, 12}) returns 58.\nlong long minimum_replay_merge_cost(std::vector<long long> sizes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_replay_merge_cost([]int{8, 4, 6, 12}) returns 58.\nfunc minimum_replay_merge_cost(sizes []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_replay_merge_cost(new long[]{8L, 4L, 6L, 12L}) returns 58.\n    public static long minimum_replay_merge_cost(long[] sizes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_replay_merge_cost(new long[]{8L, 4L, 6L, 12L}) returns 58.\n    public static long minimum_replay_merge_cost(long[] sizes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_replay_merge_cost(vec![8, 4, 6, 12]) returns 58.\nfn minimum_replay_merge_cost(sizes: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_replay_merge_cost([8, 4, 6, 12]) returns 58.\nfunction minimum_replay_merge_cost(sizes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_replay_merge_cost([8, 4, 6, 12]) returns 58.\nfunction minimum_replay_merge_cost(sizes: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          8,
+          4,
+          6,
+          12
+        ]
+      ],
+      "expected": 58
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_replay_merge_cost(std::vector<long long>{8, 4, 6, 12});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_replay_merge_cost(std::vector<long long>{7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_replay_merge_cost([]int{8, 4, 6, 12})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_replay_merge_cost([]int{7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_replay_merge_cost(new long[]{8L, 4L, 6L, 12L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_replay_merge_cost(new long[]{7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_replay_merge_cost(new long[]{8L, 4L, 6L, 12L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_replay_merge_cost(new long[]{7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_replay_merge_cost(vec![8, 4, 6, 12]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_replay_merge_cost(vec![7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A bundle that is merged early can contribute to the cost multiple times later.",
+    "The two smallest available bundles are the safest pair to combine next.",
+    "Use a data structure that repeatedly exposes the smallest current size."
+  ],
+  "followups": [
+    "How would you justify the greedy choice formally?",
+    "What changes if only adjacent bundles may be merged?",
+    "How would you handle sizes that arrive in a stream before the final merge starts?"
+  ]
+}

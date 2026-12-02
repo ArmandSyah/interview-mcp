@@ -1,0 +1,125 @@
+{
+  "id": "0239-review-order-count",
+  "title": "Count Valid Orders for Review Steps",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "graph",
+    "bitmask",
+    "topological-ordering",
+    "bitmask-prerequisites"
+  ],
+  "description": "Order `n` review steps numbered from `0` through `n - 1`. A full order contains each step exactly once.\n\nEach pair `[a, b]` in `prerequisites` requires `a` to appear before `b`. Each pair in `blocked_pairs` prohibits those steps from appearing next to each other in either order.\n\nReturn the number of valid full orders, modulo `1000000007`. Repeated rules count once.\n\nA prerequisite cycle, including a self-prerequisite, makes the count zero. A blocked pair naming one step twice has no effect.",
+  "constraints": [
+    "1 <= n <= 12",
+    "0 <= len(prerequisites), len(blocked_pairs) <= 200",
+    "Each prerequisite and blocked pair contains two integers between 0 and n - 1.",
+    "A step cannot precede itself. A blocked pair containing the same step twice has no effect."
+  ],
+  "examples": [
+    {
+      "input": "n=3, prerequisites=[[0, 2], [1, 2]], blocked_pairs=[]",
+      "output": "2",
+      "explanation": "Steps 0 and 1 can appear in either order, but both must precede step 2."
+    },
+    {
+      "input": "n=2, prerequisites=[[0, 1], [1, 0]], blocked_pairs=[]",
+      "output": "0",
+      "explanation": "Each of the two steps must follow the other. Neither can occupy the first position."
+    }
+  ],
+  "entrypoint": "count_valid_review_orders",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "prerequisites",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "blocked_pairs",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_valid_review_orders(n: int, prerequisites: list[list[int]], blocked_pairs: list[list[int]]) -> int:\n    'count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_valid_review_orders(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}}, std::vector<std::vector<long long>>{}) returns 2.\nlong long count_valid_review_orders(long long n, std::vector<std::vector<long long>> prerequisites, std::vector<std::vector<long long>> blocked_pairs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_valid_review_orders(3, [][]int{[]int{0, 2}, []int{1, 2}}, [][]int{}) returns 2.\nfunc count_valid_review_orders(n int, prerequisites [][]int, blocked_pairs [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}) returns 2.\n    public static long count_valid_review_orders(long n, long[][] prerequisites, long[][] blocked_pairs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}) returns 2.\n    public static long count_valid_review_orders(long n, long[][] prerequisites, long[][] blocked_pairs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_valid_review_orders(3, vec![vec![0, 2], vec![1, 2]], vec![]) returns 2.\nfn count_valid_review_orders(n: i64, prerequisites: Vec<Vec<i64>>, blocked_pairs: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.\nfunction count_valid_review_orders(n, prerequisites, blocked_pairs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_valid_review_orders(3, [[0, 2], [1, 2]], []) returns 2.\nfunction count_valid_review_orders(n: number, prerequisites: number[][], blocked_pairs: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        []
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        []
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_valid_review_orders(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 2}, std::vector<long long>{1, 2}}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_valid_review_orders(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 0}}, std::vector<std::vector<long long>>{});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_valid_review_orders(3, [][]int{[]int{0, 2}, []int{1, 2}}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_valid_review_orders(2, [][]int{[]int{0, 1}, []int{1, 0}}, [][]int{})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_valid_review_orders(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}}, new long[][]{}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_valid_review_orders(3L, new long[][]{new long[]{0L, 2L}, new long[]{1L, 2L}}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_valid_review_orders(2L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 0L}}, new long[][]{}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_valid_review_orders(3, vec![vec![0, 2], vec![1, 2]], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_valid_review_orders(2, vec![vec![0, 1], vec![1, 0]], vec![]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At any point, only steps whose prerequisites are already placed can be chosen next.",
+    "The previous chosen step is enough to enforce the blocked-adjacency rule.",
+    "A bitmask can represent both completed steps and each step's prerequisite set compactly."
+  ],
+  "followups": [
+    "How would the solution change if n increased to 25 and the graph was sparse?",
+    "How would you produce one lexicographically smallest valid order instead of the count?",
+    "What if blocked adjacency depended on the direction of the pair?"
+  ]
+}

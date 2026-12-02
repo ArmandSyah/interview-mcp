@@ -1,0 +1,130 @@
+{
+  "id": "0300-best-reflection-support",
+  "title": "Most Points with Reflections Across One Vertical Line",
+  "difficulty": "Medium",
+  "topics": [
+    "math",
+    "geometry",
+    "hash-map",
+    "reflection-axis",
+    "pair-sum-bucketing",
+    "row-grouping"
+  ],
+  "description": "The coordinates in `points` are pairs `[x, y]`. No point appears twice.\n\nChoose a vertical axis at `x = A / 2` for any integer `A`. Count each point whose reflection `[A - x, y]` also occurs in the list. A point on the axis counts once, and a pair of distinct reflections counts twice.\n\nReturn the largest count for a single axis. Return `0` for no points.",
+  "constraints": [
+    "0 <= len(points) <= 1500",
+    "Each point is [x, y] with -1000000000 <= x, y <= 1000000000",
+    "All input points are distinct",
+    "Only vertical axes with integer or half-integer x-coordinate are considered"
+  ],
+  "examples": [
+    {
+      "input": "points=[[0,0],[4,0],[1,1],[3,1],[2,2]]",
+      "output": "5",
+      "explanation": "Across x = 2, (0, 0) reflects to (4, 0), and (1, 1) reflects to (3, 1). The point (2, 2) reflects to itself. All five count."
+    },
+    {
+      "input": "points=[[0, 0], [1, 0], [2, 0]]",
+      "output": "3",
+      "explanation": "Reflect across x = 1. The outer points exchange places and the middle point maps to itself."
+    }
+  ],
+  "entrypoint": "max_vertical_reflection_support",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_vertical_reflection_support(points: list[list[int]]) -> int:\n    'max_vertical_reflection_support([[0, 0], [4, 0], [1, 1], [3, 1], [2, 2]]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_vertical_reflection_support(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{4, 0}, std::vector<long long>{1, 1}, std::vector<long long>{3, 1}, std::vector<long long>{2, 2}}) returns 5.\nlong long max_vertical_reflection_support(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_vertical_reflection_support([][]int{[]int{0, 0}, []int{4, 0}, []int{1, 1}, []int{3, 1}, []int{2, 2}}) returns 5.\nfunc max_vertical_reflection_support(points [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{4L, 0L}, new long[]{1L, 1L}, new long[]{3L, 1L}, new long[]{2L, 2L}}) returns 5.\n    public static long max_vertical_reflection_support(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{4L, 0L}, new long[]{1L, 1L}, new long[]{3L, 1L}, new long[]{2L, 2L}}) returns 5.\n    public static long max_vertical_reflection_support(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_vertical_reflection_support(vec![vec![0, 0], vec![4, 0], vec![1, 1], vec![3, 1], vec![2, 2]]) returns 5.\nfn max_vertical_reflection_support(points: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_vertical_reflection_support([[0, 0], [4, 0], [1, 1], [3, 1], [2, 2]]) returns 5.\nfunction max_vertical_reflection_support(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_vertical_reflection_support([[0, 0], [4, 0], [1, 1], [3, 1], [2, 2]]) returns 5.\nfunction max_vertical_reflection_support(points: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_vertical_reflection_support(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{4, 0}, std::vector<long long>{1, 1}, std::vector<long long>{3, 1}, std::vector<long long>{2, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_vertical_reflection_support(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{2, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_vertical_reflection_support([][]int{[]int{0, 0}, []int{4, 0}, []int{1, 1}, []int{3, 1}, []int{2, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_vertical_reflection_support([][]int{[]int{0, 0}, []int{1, 0}, []int{2, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{4L, 0L}, new long[]{1L, 1L}, new long[]{3L, 1L}, new long[]{2L, 2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{2L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{4L, 0L}, new long[]{1L, 1L}, new long[]{3L, 1L}, new long[]{2L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_vertical_reflection_support(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{2L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_vertical_reflection_support(vec![vec![0, 0], vec![4, 0], vec![1, 1], vec![3, 1], vec![2, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_vertical_reflection_support(vec![vec![0, 0], vec![1, 0], vec![2, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A vertical reflection preserves y, so points from different rows never pair.",
+    "Avoid fractions by representing an axis with twice its x-coordinate.",
+    "Group pairs on the same row by the sum of their x-coordinates. Each pair contributes two points. A point on the axis contributes one."
+  ],
+  "followups": [
+    "How would you also report every axis achieving the maximum support?",
+    "Why can one point belong to at most one off-axis pair for a fixed axis?",
+    "How would the method change for horizontal reflection axes?"
+  ]
+}

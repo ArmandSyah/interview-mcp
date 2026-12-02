@@ -1,0 +1,94 @@
+{
+  "id": "0095-audit-token-trim",
+  "title": "Can a String Form a Palindrome With at Most One Deletion?",
+  "difficulty": "Easy",
+  "topics": [
+    "two-pointers",
+    "string",
+    "palindrome-check",
+    "one-deletion"
+  ],
+  "description": "To check for a palindrome, compare the characters in forward order with the characters in reverse order. They must match. The string `token` contains lowercase English letters.\n\nReturn `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes.",
+  "constraints": [
+    "0 <= len(token) <= 100000",
+    "token contains only lowercase English letters.",
+    "At most one character may be deleted.",
+    "The empty string and any one-character string are palindromes."
+  ],
+  "examples": [
+    {
+      "input": "token='levelx'",
+      "output": "True",
+      "explanation": "Deleting the final x leaves level, which reads the same in either direction."
+    },
+    {
+      "input": "token=\"deeee\"",
+      "output": "true",
+      "explanation": "Remove the leading d. The four remaining letters are all e, so the result reads the same in both directions."
+    }
+  ],
+  "entrypoint": "can_trim_to_palindrome",
+  "params": [
+    {
+      "name": "token",
+      "type": "str"
+    }
+  ],
+  "returns": "bool",
+  "starters": {
+    "python": "def can_trim_to_palindrome(token: str) -> bool:\n    \"can_trim_to_palindrome('levelx') returns True.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// can_trim_to_palindrome(\"levelx\") returns true.\nbool can_trim_to_palindrome(std::string token) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// can_trim_to_palindrome(\"levelx\") returns true.\nfunc can_trim_to_palindrome(token string) bool {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // can_trim_to_palindrome(\"levelx\") returns true.\n    public static boolean can_trim_to_palindrome(String token) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // can_trim_to_palindrome(\"levelx\") returns true.\n    public static bool can_trim_to_palindrome(string token) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// can_trim_to_palindrome(String::from(\"levelx\")) returns true.\nfn can_trim_to_palindrome(token: String) -> bool {\n    todo!()\n}\n",
+    "javascript": "// can_trim_to_palindrome(\"levelx\") returns true.\nfunction can_trim_to_palindrome(token) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// can_trim_to_palindrome(\"levelx\") returns true.\nfunction can_trim_to_palindrome(token: string): boolean {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "levelx"
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        "deeee"
+      ],
+      "expected": true
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\nvoid print(bool value) { std::cout << (value ? \"true\" : \"false\"); }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = can_trim_to_palindrome(\"levelx\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = can_trim_to_palindrome(\"deeee\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := can_trim_to_palindrome(\"levelx\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := can_trim_to_palindrome(\"deeee\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.can_trim_to_palindrome(\"levelx\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.can_trim_to_palindrome(\"deeee\")));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.can_trim_to_palindrome(\"levelx\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.can_trim_to_palindrome(\"deeee\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = can_trim_to_palindrome(String::from(\"levelx\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n    { let result = can_trim_to_palindrome(String::from(\"deeee\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", result.to_string()); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Matching characters at the ends never need to be deleted first.",
+    "When the first mismatch appears, only one of those two mismatched characters can be the deletion.",
+    "After trying one skip, the rest must be an ordinary palindrome with no more deletions."
+  ],
+  "followups": [
+    "How would the solution change if up to k characters could be deleted?",
+    "How would you return the index of a character to delete when one exists?",
+    "How would Unicode normalization affect a production version of this check?"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "0062-window-floor-sum",
+  "title": "Sum of Minimum Values in All Consecutive Windows",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "array",
+    "monotonic-stack",
+    "contribution-counting"
+  ],
+  "description": "`costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window.\n\nReturn the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0.",
+  "constraints": [
+    "0 <= len(costs) <= 200000",
+    "0 <= costs[i] <= 1000000000",
+    "Use modulo 1000000007 for the final sum.",
+    "Windows are contiguous and non-empty."
+  ],
+  "examples": [
+    {
+      "input": "costs=[5, 2, 2]",
+      "output": "15",
+      "explanation": "The three one-entry windows contribute 5, 2, and 2. The other three windows each contribute 2, for a total of 15."
+    },
+    {
+      "input": "costs=[2, 2, 2]",
+      "output": "12",
+      "explanation": "Three entries form six nonempty windows. Every window has minimum 2, so the total is 12."
+    }
+  ],
+  "entrypoint": "sum_window_floors",
+  "params": [
+    {
+      "name": "costs",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def sum_window_floors(costs: list[int]) -> int:\n    'sum_window_floors([5, 2, 2]) returns 15.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// sum_window_floors(std::vector<long long>{5, 2, 2}) returns 15.\nlong long sum_window_floors(std::vector<long long> costs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// sum_window_floors([]int{5, 2, 2}) returns 15.\nfunc sum_window_floors(costs []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // sum_window_floors(new long[]{5L, 2L, 2L}) returns 15.\n    public static long sum_window_floors(long[] costs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // sum_window_floors(new long[]{5L, 2L, 2L}) returns 15.\n    public static long sum_window_floors(long[] costs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// sum_window_floors(vec![5, 2, 2]) returns 15.\nfn sum_window_floors(costs: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// sum_window_floors([5, 2, 2]) returns 15.\nfunction sum_window_floors(costs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// sum_window_floors([5, 2, 2]) returns 15.\nfunction sum_window_floors(costs: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          2,
+          2
+        ]
+      ],
+      "expected": 15
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "expected": 12
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = sum_window_floors(std::vector<long long>{5, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = sum_window_floors(std::vector<long long>{2, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := sum_window_floors([]int{5, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := sum_window_floors([]int{2, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.sum_window_floors(new long[]{5L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.sum_window_floors(new long[]{2L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.sum_window_floors(new long[]{5L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.sum_window_floors(new long[]{2L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = sum_window_floors(vec![5, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = sum_window_floors(vec![2, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Try to add the contribution of all windows ending at the current position together.",
+    "A new low value can become the minimum for several windows at once.",
+    "Use a stack to group windows that end at the same position and share a minimum."
+  ],
+  "followups": [
+    "How would you find the sum of the maximum values in all windows?",
+    "How would you explain the equal-value tie rule to avoid double counting?",
+    "What changes if the array is updated between queries?"
+  ]
+}

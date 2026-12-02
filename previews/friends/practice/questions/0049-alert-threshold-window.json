@@ -1,0 +1,113 @@
+{
+  "id": "0049-alert-threshold-window",
+  "title": "Shortest Run With Enough Total Impact",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sliding-window",
+    "positive-sum-window",
+    "minimum-length-window",
+    "monotonic-expansion"
+  ],
+  "description": "`events` contains nonnegative impact scores in arrival order. A window contains one or more consecutive scores. Its total impact is their sum.\n\nReturn the fewest scores in any window whose total impact is at least `threshold`. If no window qualifies, including when `events` is empty, return `0`.",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "1 <= threshold <= 1000000000",
+    "0 <= events[i] <= 1000000000",
+    "The chosen span must be contiguous and non-empty.",
+    "If multiple spans have the same minimum length, only the length is needed."
+  ],
+  "examples": [
+    {
+      "input": "events=[2,1,5,2,3,2], threshold=7",
+      "output": "2",
+      "explanation": "The span [5,2] reaches total impact 7, and no one-event span reaches the threshold."
+    },
+    {
+      "input": "events=[1, 1, 1], threshold=5",
+      "output": "0",
+      "explanation": "Even the entire run has impact only 3. No shorter run can reach 5."
+    }
+  ],
+  "entrypoint": "shortest_alert_window",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[int]"
+    },
+    {
+      "name": "threshold",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_alert_window(events: list[int], threshold: int) -> int:\n    'shortest_alert_window([2, 1, 5, 2, 3, 2], 7) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_alert_window(std::vector<long long>{2, 1, 5, 2, 3, 2}, 7) returns 2.\nlong long shortest_alert_window(std::vector<long long> events, long long threshold) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_alert_window([]int{2, 1, 5, 2, 3, 2}, 7) returns 2.\nfunc shortest_alert_window(events []int, threshold int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_alert_window(new long[]{2L, 1L, 5L, 2L, 3L, 2L}, 7L) returns 2.\n    public static long shortest_alert_window(long[] events, long threshold) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_alert_window(new long[]{2L, 1L, 5L, 2L, 3L, 2L}, 7L) returns 2.\n    public static long shortest_alert_window(long[] events, long threshold) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_alert_window(vec![2, 1, 5, 2, 3, 2], 7) returns 2.\nfn shortest_alert_window(events: Vec<i64>, threshold: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_alert_window([2, 1, 5, 2, 3, 2], 7) returns 2.\nfunction shortest_alert_window(events, threshold) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_alert_window([2, 1, 5, 2, 3, 2], 7) returns 2.\nfunction shortest_alert_window(events: number[], threshold: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          1,
+          5,
+          2,
+          3,
+          2
+        ],
+        7
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1
+        ],
+        5
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_alert_window(std::vector<long long>{2, 1, 5, 2, 3, 2}, 7);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_alert_window(std::vector<long long>{1, 1, 1}, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_alert_window([]int{2, 1, 5, 2, 3, 2}, 7)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_alert_window([]int{1, 1, 1}, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_alert_window(new long[]{2L, 1L, 5L, 2L, 3L, 2L}, 7L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_alert_window(new long[]{1L, 1L, 1L}, 5L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_alert_window(new long[]{2L, 1L, 5L, 2L, 3L, 2L}, 7L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_alert_window(new long[]{1L, 1L, 1L}, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_alert_window(vec![2, 1, 5, 2, 3, 2], 7); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_alert_window(vec![1, 1, 1], 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The nonnegative scores make the window total predictable as the right edge moves forward.",
+    "Once a window reaches the threshold, try removing values from the left side to see whether it stays valid.",
+    "Track the best length seen, and use 0 only when no valid span ever appears."
+  ],
+  "followups": [
+    "How would the approach change if negative impact scores were allowed?",
+    "How would you also output the start and end indices of one shortest span?",
+    "What if the threshold changed across many independent queries?"
+  ]
+}

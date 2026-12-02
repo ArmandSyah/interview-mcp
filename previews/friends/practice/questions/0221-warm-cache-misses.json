@@ -1,0 +1,114 @@
+{
+  "id": "0221-warm-cache-misses",
+  "title": "Fewest Misses in an Initially Empty Cache",
+  "difficulty": "Hard",
+  "topics": [
+    "array",
+    "hash-table",
+    "heap",
+    "greedy",
+    "heap-priority-queue",
+    "offline-greedy",
+    "next-use-tracking"
+  ],
+  "description": "`accesses` lists item IDs in request order. The cache starts empty and holds at most `capacity` different IDs.\n\nA request for a cached item is a hit. Every other request is a miss.\n\nOn a miss, load the requested item. If the cache is full, evict one cached item before loading it. With zero capacity, every request misses and nothing stays in the cache.\n\nReturn the fewest possible misses when all future requests are known. An empty list gives `0`.",
+  "constraints": [
+    "0 <= len(accesses) <= 200000",
+    "0 <= capacity <= 200000",
+    "Each item id is an integer between 0 and 1000000000.",
+    "The cache stores distinct item ids, and loading an already cached item does not change the miss count."
+  ],
+  "examples": [
+    {
+      "input": "accesses=[1, 2, 1, 3, 1, 2], capacity=2",
+      "output": "4",
+      "explanation": "The miss on item 3 should evict item 2, whose next use is later than item 1. The final access to 2 is still a miss, for four total misses."
+    },
+    {
+      "input": "accesses=[5, 6, 5], capacity=0",
+      "output": "3",
+      "explanation": "A cache of size zero cannot retain a request. All three requests miss, including the second request for 5."
+    }
+  ],
+  "entrypoint": "minimum_warm_cache_misses",
+  "params": [
+    {
+      "name": "accesses",
+      "type": "list[int]"
+    },
+    {
+      "name": "capacity",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_warm_cache_misses(accesses: list[int], capacity: int) -> int:\n    'minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_warm_cache_misses(std::vector<long long>{1, 2, 1, 3, 1, 2}, 2) returns 4.\nlong long minimum_warm_cache_misses(std::vector<long long> accesses, long long capacity) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_warm_cache_misses([]int{1, 2, 1, 3, 1, 2}, 2) returns 4.\nfunc minimum_warm_cache_misses(accesses []int, capacity int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_warm_cache_misses(new long[]{1L, 2L, 1L, 3L, 1L, 2L}, 2L) returns 4.\n    public static long minimum_warm_cache_misses(long[] accesses, long capacity) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_warm_cache_misses(new long[]{1L, 2L, 1L, 3L, 1L, 2L}, 2L) returns 4.\n    public static long minimum_warm_cache_misses(long[] accesses, long capacity) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_warm_cache_misses(vec![1, 2, 1, 3, 1, 2], 2) returns 4.\nfn minimum_warm_cache_misses(accesses: Vec<i64>, capacity: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.\nfunction minimum_warm_cache_misses(accesses, capacity) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_warm_cache_misses([1, 2, 1, 3, 1, 2], 2) returns 4.\nfunction minimum_warm_cache_misses(accesses: number[], capacity: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2
+        ],
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          5,
+          6,
+          5
+        ],
+        0
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_warm_cache_misses(std::vector<long long>{1, 2, 1, 3, 1, 2}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_warm_cache_misses(std::vector<long long>{5, 6, 5}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_warm_cache_misses([]int{1, 2, 1, 3, 1, 2}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_warm_cache_misses([]int{5, 6, 5}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_warm_cache_misses(new long[]{1L, 2L, 1L, 3L, 1L, 2L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_warm_cache_misses(new long[]{5L, 6L, 5L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_warm_cache_misses(new long[]{1L, 2L, 1L, 3L, 1L, 2L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_warm_cache_misses(new long[]{5L, 6L, 5L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_warm_cache_misses(vec![1, 2, 1, 3, 1, 2], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_warm_cache_misses(vec![5, 6, 5], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At a miss, you know every future request. Which cached item could you evict for the longest time before you need it again?",
+    "Precompute where each access will appear next so cache decisions can compare future positions.",
+    "A priority queue can hold next-use priorities, but old priorities must be ignored after an item is touched again."
+  ],
+  "followups": [
+    "How would the strategy change if the future accesses were not known?",
+    "How would you report the actual evicted item at each miss?",
+    "What changes if cache items have different sizes instead of each taking one slot?"
+  ]
+}

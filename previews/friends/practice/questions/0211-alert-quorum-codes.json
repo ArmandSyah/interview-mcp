@@ -1,0 +1,113 @@
+{
+  "id": "0211-alert-quorum-codes",
+  "title": "Codes in More Than a Quarter of Alerts",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hashing",
+    "counting",
+    "frequency-counting",
+    "bounded-candidates",
+    "majority-vote"
+  ],
+  "description": "The list `codes` contains one code per alert. A code can occur in several alerts.\n\nReturn the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`.",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= codes[i] <= 1000000000",
+    "A quorum code must have count * 4 > len(codes).",
+    "The returned list must be sorted in increasing order."
+  ],
+  "examples": [
+    {
+      "input": "codes=[5, 5, 6, 6, 7, 7, 8]",
+      "output": "[5, 6, 7]",
+      "explanation": "The stream length is 7, so a quorum code must appear more than 1.75 times. Codes 5, 6, and 7 each appear twice."
+    },
+    {
+      "input": "codes=[1, 2, 3, 4]",
+      "output": "[]",
+      "explanation": "Each code appears exactly once in four alerts. The rule requires strictly more than one occurrence."
+    }
+  ],
+  "entrypoint": "find_alert_quorum_codes",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def find_alert_quorum_codes(codes: list[int]) -> list[int]:\n    'find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// find_alert_quorum_codes(std::vector<long long>{5, 5, 6, 6, 7, 7, 8}) returns [5, 6, 7].\nstd::vector<long long> find_alert_quorum_codes(std::vector<long long> codes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// find_alert_quorum_codes([]int{5, 5, 6, 6, 7, 7, 8}) returns [5, 6, 7].\nfunc find_alert_quorum_codes(codes []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // find_alert_quorum_codes(new long[]{5L, 5L, 6L, 6L, 7L, 7L, 8L}) returns [5, 6, 7].\n    public static long[] find_alert_quorum_codes(long[] codes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // find_alert_quorum_codes(new long[]{5L, 5L, 6L, 6L, 7L, 7L, 8L}) returns [5, 6, 7].\n    public static long[] find_alert_quorum_codes(long[] codes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// find_alert_quorum_codes(vec![5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].\nfn find_alert_quorum_codes(codes: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].\nfunction find_alert_quorum_codes(codes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// find_alert_quorum_codes([5, 5, 6, 6, 7, 7, 8]) returns [5, 6, 7].\nfunction find_alert_quorum_codes(codes: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          8
+        ]
+      ],
+      "expected": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "expected": []
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = find_alert_quorum_codes(std::vector<long long>{5, 5, 6, 6, 7, 7, 8});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = find_alert_quorum_codes(std::vector<long long>{1, 2, 3, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := find_alert_quorum_codes([]int{5, 5, 6, 6, 7, 7, 8})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := find_alert_quorum_codes([]int{1, 2, 3, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_alert_quorum_codes(new long[]{5L, 5L, 6L, 6L, 7L, 7L, 8L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.find_alert_quorum_codes(new long[]{1L, 2L, 3L, 4L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.find_alert_quorum_codes(new long[]{5L, 5L, 6L, 6L, 7L, 7L, 8L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.find_alert_quorum_codes(new long[]{1L, 2L, 3L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = find_alert_quorum_codes(vec![5, 5, 6, 6, 7, 7, 8]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = find_alert_quorum_codes(vec![1, 2, 3, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A strict one-quarter threshold means the answer can contain only a few distinct codes.",
+    "It is enough to preserve possible winners first, then verify their actual counts afterward.",
+    "For a list of three codes, how many times must a code appear to qualify?"
+  ],
+  "followups": [
+    "How would the candidate limit change for a threshold of more than n / k?",
+    "When would a full hash map be simpler and acceptable in production code?",
+    "How would the output change if ties had to preserve first-seen order instead of sorted order?"
+  ]
+}

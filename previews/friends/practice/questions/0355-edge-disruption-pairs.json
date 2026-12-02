@@ -1,0 +1,166 @@
+{
+  "id": "0355-edge-disruption-pairs",
+  "title": "Count Vertex Pairs Disconnected by Each Edge Removal",
+  "difficulty": "Hard",
+  "topics": [
+    "Advanced Graphs",
+    "Depth-First Search",
+    "Bridges",
+    "low-link",
+    "subtree-size",
+    "edge-identity"
+  ],
+  "description": "The network starts connected. It has `n` vertices numbered from 0 through `n - 1`. Each pair in `edges` links its two vertices in both directions. Each entry represents a separate edge, even when two entries have the same endpoints.\n\nFor each edge, remove that edge alone from the original network. Count unordered pairs of distinct vertices that can no longer reach each other.\n\nReturn one count per edge in input order. A loop from a vertex to itself gives a count of 0. An empty edge list gives `[]`.",
+  "constraints": [
+    "1 <= n <= 200000",
+    "0 <= len(edges) <= 300000",
+    "Every edge contains two valid vertex ids",
+    "The graph is connected when n is greater than 1",
+    "Parallel edges and self-loops may appear and each input position identifies a distinct edge"
+  ],
+  "examples": [
+    {
+      "input": "n=5, edges=[[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]",
+      "output": "[0, 0, 0, 6, 4]",
+      "explanation": "Removing a triangle edge leaves all vertices connected. Removing edge 1–3 splits the vertices into groups of 2 and 3, so 6 pairs lose contact. Removing 3–4 separates vertex 4 from four others."
+    },
+    {
+      "input": "n=2, edges=[[0, 1], [0, 1]]",
+      "output": "[0, 0]",
+      "explanation": "After either edge is removed, the other edge still connects vertices 0 and 1."
+    },
+    {
+      "input": "n=3, edges=[[0, 1], [1, 2]]",
+      "output": "[2, 2]",
+      "explanation": "Removing either link separates one vertex from the other two. Two previously connected pairs become disconnected each time."
+    }
+  ],
+  "entrypoint": "edge_disruption_pairs",
+  "params": [
+    {
+      "name": "n",
+      "type": "int"
+    },
+    {
+      "name": "edges",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def edge_disruption_pairs(n: int, edges: list[list[int]]) -> list[int]:\n    'edge_disruption_pairs(5, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]) returns [0, 0, 0, 6, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// edge_disruption_pairs(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}}) returns [0, 0, 0, 6, 4].\nstd::vector<long long> edge_disruption_pairs(long long n, std::vector<std::vector<long long>> edges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// edge_disruption_pairs(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{1, 3}, []int{3, 4}}) returns [0, 0, 0, 6, 4].\nfunc edge_disruption_pairs(n int, edges [][]int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // edge_disruption_pairs(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{1L, 3L}, new long[]{3L, 4L}}) returns [0, 0, 0, 6, 4].\n    public static long[] edge_disruption_pairs(long n, long[][] edges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // edge_disruption_pairs(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{1L, 3L}, new long[]{3L, 4L}}) returns [0, 0, 0, 6, 4].\n    public static long[] edge_disruption_pairs(long n, long[][] edges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// edge_disruption_pairs(5, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![1, 3], vec![3, 4]]) returns [0, 0, 0, 6, 4].\nfn edge_disruption_pairs(n: i64, edges: Vec<Vec<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// edge_disruption_pairs(5, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]) returns [0, 0, 0, 6, 4].\nfunction edge_disruption_pairs(n, edges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// edge_disruption_pairs(5, [[0, 1], [1, 2], [2, 0], [1, 3], [3, 4]]) returns [0, 0, 0, 6, 4].\nfunction edge_disruption_pairs(n: number, edges: number[][]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        6,
+        4
+      ]
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        2
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = edge_disruption_pairs(5, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}, std::vector<long long>{2, 0}, std::vector<long long>{1, 3}, std::vector<long long>{3, 4}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = edge_disruption_pairs(2, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{0, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = edge_disruption_pairs(3, std::vector<std::vector<long long>>{std::vector<long long>{0, 1}, std::vector<long long>{1, 2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := edge_disruption_pairs(5, [][]int{[]int{0, 1}, []int{1, 2}, []int{2, 0}, []int{1, 3}, []int{3, 4}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := edge_disruption_pairs(2, [][]int{[]int{0, 1}, []int{0, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := edge_disruption_pairs(3, [][]int{[]int{0, 1}, []int{1, 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.edge_disruption_pairs(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{1L, 3L}, new long[]{3L, 4L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.edge_disruption_pairs(2L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.edge_disruption_pairs(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.edge_disruption_pairs(5L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}, new long[]{2L, 0L}, new long[]{1L, 3L}, new long[]{3L, 4L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.edge_disruption_pairs(2L, new long[][]{new long[]{0L, 1L}, new long[]{0L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.edge_disruption_pairs(3L, new long[][]{new long[]{0L, 1L}, new long[]{1L, 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = edge_disruption_pairs(5, vec![vec![0, 1], vec![1, 2], vec![2, 0], vec![1, 3], vec![3, 4]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = edge_disruption_pairs(2, vec![vec![0, 1], vec![0, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = edge_disruption_pairs(3, vec![vec![0, 1], vec![1, 2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Only an edge whose removal separates the graph can contribute a positive count.",
+    "Use discovery and low-link information, but identify the parent connection by edge index so parallel links remain visible.",
+    "A bridge separates its child subtree from the rest of the network. How many vertex pairs have one end on each side?"
+  ],
+  "followups": [
+    "How would the result generalize to a graph that is not initially connected?",
+    "How could vertex removals be scored instead of edge removals?",
+    "What can happen to a recursive depth-first search when a path reaches the maximum permitted length?"
+  ]
+}

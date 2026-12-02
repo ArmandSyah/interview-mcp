@@ -1,0 +1,110 @@
+{
+  "id": "0084-one-toggle-mask-pairs",
+  "title": "Count Mask Pairs That Differ in One Bit",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "bit-manipulation",
+    "xor-neighbor-count",
+    "frequency-map"
+  ],
+  "description": "Read every record in `masks` as a binary number of width `bits`. Include leading zeros up to that width. Two records qualify as a pair if their masks differ in exactly one position.\n\nReturn the number of index pairs `i < j` that qualify. Identical masks never form a qualifying pair with each other.\n\nSeparate occurrences can each pair with a third record. If fewer than two records exist, return `0`.",
+  "constraints": [
+    "0 <= len(masks) <= 200000",
+    "1 <= bits <= 20",
+    "0 <= masks[i] < 2**bits",
+    "Pairs are counted by index, so equal mask values at different positions are distinct records."
+  ],
+  "examples": [
+    {
+      "input": "masks=[0,1,2,3], bits=2",
+      "output": "4",
+      "explanation": "The compatible pairs are (0,1), (0,2), (1,3), and (2,3)."
+    },
+    {
+      "input": "masks=[5, 5, 4], bits=3",
+      "output": "2",
+      "explanation": "The 4 differs from each copy of 5 in one bit. The two equal copies of 5 do not form a qualifying pair."
+    }
+  ],
+  "entrypoint": "count_one_toggle_pairs",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "bits",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_one_toggle_pairs(masks: list[int], bits: int) -> int:\n    'count_one_toggle_pairs([0, 1, 2, 3], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_one_toggle_pairs(std::vector<long long>{0, 1, 2, 3}, 2) returns 4.\nlong long count_one_toggle_pairs(std::vector<long long> masks, long long bits) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_one_toggle_pairs([]int{0, 1, 2, 3}, 2) returns 4.\nfunc count_one_toggle_pairs(masks []int, bits int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_one_toggle_pairs(new long[]{0L, 1L, 2L, 3L}, 2L) returns 4.\n    public static long count_one_toggle_pairs(long[] masks, long bits) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_one_toggle_pairs(new long[]{0L, 1L, 2L, 3L}, 2L) returns 4.\n    public static long count_one_toggle_pairs(long[] masks, long bits) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_one_toggle_pairs(vec![0, 1, 2, 3], 2) returns 4.\nfn count_one_toggle_pairs(masks: Vec<i64>, bits: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_one_toggle_pairs([0, 1, 2, 3], 2) returns 4.\nfunction count_one_toggle_pairs(masks, bits) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_one_toggle_pairs([0, 1, 2, 3], 2) returns 4.\nfunction count_one_toggle_pairs(masks: number[], bits: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          4
+        ],
+        3
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_one_toggle_pairs(std::vector<long long>{0, 1, 2, 3}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_one_toggle_pairs(std::vector<long long>{5, 5, 4}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_one_toggle_pairs([]int{0, 1, 2, 3}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_one_toggle_pairs([]int{5, 5, 4}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_one_toggle_pairs(new long[]{0L, 1L, 2L, 3L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_one_toggle_pairs(new long[]{5L, 5L, 4L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_one_toggle_pairs(new long[]{0L, 1L, 2L, 3L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_one_toggle_pairs(new long[]{5L, 5L, 4L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_one_toggle_pairs(vec![0, 1, 2, 3], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_one_toggle_pairs(vec![5, 5, 4], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Masks that differ by exactly one bit are connected by toggling a single position.",
+    "Count earlier masks rather than comparing the current record with every previous record.",
+    "Each bit position gives one candidate neighbor mask for the current record."
+  ],
+  "followups": [
+    "How would the method change if pairs could differ in at most two bits?",
+    "How would you support a stream of insertions and deletions?",
+    "What trade-offs change when bits can be as large as 60?"
+  ]
+}

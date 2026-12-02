@@ -1,0 +1,107 @@
+{
+  "id": "0268-waived-tree-path-score",
+  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
+  "difficulty": "Hard",
+  "topics": [
+    "trees",
+    "dynamic-programming",
+    "postorder",
+    "tree-dp",
+    "two-state-path",
+    "combine-child-arms"
+  ],
+  "description": "The binary tree in `level_order` starts with the root.\n\nFor each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path.\n\nReturn the largest sum of path scores. An empty tree gives `0`.",
+  "constraints": [
+    "0 <= len(level_order) <= 50000",
+    "The first entry is non-None for a nonempty tree.",
+    "Every non-None entry after the root is reachable under standard queue-style level-order decoding.",
+    "Each node score is an integer between -1000000000 and 1000000000.",
+    "The waiver is optional, and a waived node remains part of the path."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[5, -10, 4, 3, 2, None, 6]",
+      "output": "18",
+      "explanation": "Follow 3 → −10 → 5 → 4 → 6. Count −10 as zero. The sum is 3 + 0 + 5 + 4 + 6 = 18."
+    },
+    {
+      "input": "level_order=[-5]",
+      "output": "0",
+      "explanation": "Take the single node as the path and ignore its negative score. The resulting sum is zero."
+    }
+  ],
+  "entrypoint": "max_waived_tree_path_score",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n    @classmethod\n    def from_level_order(cls, values: list[int | None]) -> \"TreeNode | None\":\n        if not values or values[0] is None:\n            return None\n        root = cls(values[0])\n        queue = [root]\n        head = 0\n        index = 1\n        while head < len(queue) and index < len(values):\n            node = queue[head]\n            head += 1\n            if index < len(values) and values[index] is not None:\n                node.left = cls(values[index])\n                queue.append(node.left)\n            index += 1\n            if index < len(values) and values[index] is not None:\n                node.right = cls(values[index])\n                queue.append(node.right)\n            index += 1\n        return root\n\ndef max_waived_tree_path_score(level_order: list[int | None]) -> int:\n    'max_waived_tree_path_score([5, -10, 4, 3, 2, None, 6]) returns 18.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// max_waived_tree_path_score(std::vector<std::optional<long long>>{5, -10, 4, 3, 2, std::nullopt, 6}) returns 18.\nlong long max_waived_tree_path_score(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_waived_tree_path_score([]*int{func() *int { v := 5; return &v }(), func() *int { v := -10; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }(), nil, func() *int { v := 6; return &v }()}) returns 18.\nfunc max_waived_tree_path_score(level_order []*int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_waived_tree_path_score(new Long[]{5L, -10L, 4L, 3L, 2L, null, 6L}) returns 18.\n    public static long max_waived_tree_path_score(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_waived_tree_path_score(new long?[]{5L, -10L, 4L, 3L, 2L, null, 6L}) returns 18.\n    public static long max_waived_tree_path_score(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_waived_tree_path_score(vec![Some(5), Some(-10), Some(4), Some(3), Some(2), None, Some(6)]) returns 18.\nfn max_waived_tree_path_score(level_order: Vec<Option<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_waived_tree_path_score([5, -10, 4, 3, 2, null, 6]) returns 18.\nfunction max_waived_tree_path_score(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_waived_tree_path_score([5, -10, 4, 3, 2, null, 6]) returns 18.\nfunction max_waived_tree_path_score(level_order: (number | null)[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          -10,
+          4,
+          3,
+          2,
+          null,
+          6
+        ]
+      ],
+      "expected": 18
+    },
+    {
+      "input": [
+        [
+          -5
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_waived_tree_path_score(std::vector<std::optional<long long>>{5, -10, 4, 3, 2, std::nullopt, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_waived_tree_path_score(std::vector<std::optional<long long>>{-5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_waived_tree_path_score([]*int{func() *int { v := 5; return &v }(), func() *int { v := -10; return &v }(), func() *int { v := 4; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }(), nil, func() *int { v := 6; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_waived_tree_path_score([]*int{func() *int { v := -5; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_waived_tree_path_score(new Long[]{5L, -10L, 4L, 3L, 2L, null, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_waived_tree_path_score(new Long[]{-5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_waived_tree_path_score(new long?[]{5L, -10L, 4L, 3L, 2L, null, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_waived_tree_path_score(new long?[]{-5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_waived_tree_path_score(vec![Some(5), Some(-10), Some(4), Some(3), Some(2), None, Some(6)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_waived_tree_path_score(vec![Some(-5)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A path can use two child directions at its highest node, but each downward arm uses only one child direction.",
+    "Track separate downward values according to whether the waiver is still available or already used.",
+    "When combining two arms, place the single waiver at the center, in the left arm, in the right arm, or nowhere."
+  ],
+  "followups": [
+    "How would the state grow if up to k nodes could be waived?",
+    "How would you reconstruct the chosen path and waived node?",
+    "What simplification is possible when all node scores are nonnegative?"
+  ]
+}

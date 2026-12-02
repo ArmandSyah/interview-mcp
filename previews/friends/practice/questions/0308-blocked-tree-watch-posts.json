@@ -1,0 +1,116 @@
+{
+  "id": "0308-blocked-tree-watch-posts",
+  "title": "Fewest Watch Posts to Cover Every Room",
+  "difficulty": "Hard",
+  "topics": [
+    "trees",
+    "dynamic-programming",
+    "greedy-states",
+    "tree-dp",
+    "dominating-set",
+    "parent-coverage-state"
+  ],
+  "description": "The room tree starts at room 0, its root. For each other room `i`, `parent[i]` gives its parent.\n\nA post watches its room, its parent if present, and its immediate children. You may place a post in room `i` only if `blocked[i]` is false.\n\nReturn the fewest posts that watch every room, including blocked rooms. Return `0` for an empty tree, or `-1` if any room cannot be watched.",
+  "constraints": [
+    "0 <= len(parent) = len(blocked) <= 200000",
+    "For a nonempty tree, parent[0] = -1 and 0 <= parent[i] < i for every i > 0",
+    "Each blocked[i] is a boolean",
+    "The parent rules define one rooted tree with no cycles"
+  ],
+  "examples": [
+    {
+      "input": "parent=[-1,0,0,0], blocked=[true,false,false,false]",
+      "output": "3",
+      "explanation": "The blocked center cannot hold a post, and each leaf needs its own post because leaf posts do not watch sibling leaves."
+    },
+    {
+      "input": "parent=[-1], blocked=[true]",
+      "output": "-1",
+      "explanation": "The only room forbids a watch post. There is no other room from which to cover it."
+    }
+  ],
+  "entrypoint": "min_blocked_tree_watch_posts",
+  "params": [
+    {
+      "name": "parent",
+      "type": "list[int]"
+    },
+    {
+      "name": "blocked",
+      "type": "list[bool]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_blocked_tree_watch_posts(parent: list[int], blocked: list[bool]) -> int:\n    'min_blocked_tree_watch_posts([-1, 0, 0, 0], [True, False, False, False]) returns 3.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_blocked_tree_watch_posts(std::vector<long long>{-1, 0, 0, 0}, std::vector<bool>{true, false, false, false}) returns 3.\nlong long min_blocked_tree_watch_posts(std::vector<long long> parent, std::vector<bool> blocked) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_blocked_tree_watch_posts([]int{-1, 0, 0, 0}, []bool{true, false, false, false}) returns 3.\nfunc min_blocked_tree_watch_posts(parent []int, blocked []bool) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_blocked_tree_watch_posts(new long[]{-1L, 0L, 0L, 0L}, new boolean[]{true, false, false, false}) returns 3.\n    public static long min_blocked_tree_watch_posts(long[] parent, boolean[] blocked) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_blocked_tree_watch_posts(new long[]{-1L, 0L, 0L, 0L}, new bool[]{true, false, false, false}) returns 3.\n    public static long min_blocked_tree_watch_posts(long[] parent, bool[] blocked) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_blocked_tree_watch_posts(vec![-1, 0, 0, 0], vec![true, false, false, false]) returns 3.\nfn min_blocked_tree_watch_posts(parent: Vec<i64>, blocked: Vec<bool>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_blocked_tree_watch_posts([-1, 0, 0, 0], [true, false, false, false]) returns 3.\nfunction min_blocked_tree_watch_posts(parent, blocked) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_blocked_tree_watch_posts([-1, 0, 0, 0], [true, false, false, false]) returns 3.\nfunction min_blocked_tree_watch_posts(parent: number[], blocked: boolean[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          true,
+          false,
+          false,
+          false
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          -1
+        ],
+        [
+          true
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_blocked_tree_watch_posts(std::vector<long long>{-1, 0, 0, 0}, std::vector<bool>{true, false, false, false});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_blocked_tree_watch_posts(std::vector<long long>{-1}, std::vector<bool>{true});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_blocked_tree_watch_posts([]int{-1, 0, 0, 0}, []bool{true, false, false, false})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_blocked_tree_watch_posts([]int{-1}, []bool{true})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_blocked_tree_watch_posts(new long[]{-1L, 0L, 0L, 0L}, new boolean[]{true, false, false, false}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_blocked_tree_watch_posts(new long[]{-1L}, new boolean[]{true}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_blocked_tree_watch_posts(new long[]{-1L, 0L, 0L, 0L}, new bool[]{true, false, false, false}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_blocked_tree_watch_posts(new long[]{-1L}, new bool[]{true}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_blocked_tree_watch_posts(vec![-1, 0, 0, 0], vec![true, false, false, false]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_blocked_tree_watch_posts(vec![-1], vec![true]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A parent needs to know more than the minimum cost of a child's subtree.",
+    "Separate the cases where a node has a post, is watched from below, or still needs its parent.",
+    "A blocked room rules out placing a post there. The root has no parent to watch it."
+  ],
+  "followups": [
+    "How would weighted installation costs change the state transitions?",
+    "What additional states are needed if a post watches rooms within distance two?",
+    "How would you reconstruct one minimum set of watch-post rooms?"
+  ]
+}

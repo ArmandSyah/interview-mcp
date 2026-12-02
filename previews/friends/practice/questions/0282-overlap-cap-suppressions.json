@@ -1,0 +1,129 @@
+{
+  "id": "0282-overlap-cap-suppressions",
+  "title": "Fewest Interval Removals to Limit Overlap",
+  "difficulty": "Medium",
+  "topics": [
+    "intervals",
+    "greedy",
+    "heap",
+    "capacity-limited-overlap",
+    "latest-finish-removal",
+    "dual-heap-sweep"
+  ],
+  "description": "Each pair `[start, end]` in `intervals` includes its start time and excludes its end time. Choose which intervals to remove. At every instant, at most `capacity` of the remaining intervals may be active. Intervals that only meet at an endpoint do not overlap.\n\nReturn the fewest removals needed. With zero capacity, remove every interval. An empty list requires zero removals.",
+  "constraints": [
+    "0 <= len(intervals) <= 200000",
+    "Each interval is [start, end] with -10^9 <= start < end <= 10^9",
+    "0 <= capacity <= len(intervals)",
+    "Intervals use half-open semantics: an end equal to another start is not an overlap.",
+    "Removing an interval removes its entire half-open range."
+  ],
+  "examples": [
+    {
+      "input": "intervals=[[1, 4], [2, 5], [3, 6]], capacity=2",
+      "output": "1",
+      "explanation": "All three intervals cover time 3. Remove [3, 6], and at most two intervals cover any time."
+    },
+    {
+      "input": "intervals=[[1, 2], [2, 3], [3, 4]], capacity=1",
+      "output": "0",
+      "explanation": "Each interval ends where the next begins. The number active at once never exceeds one."
+    }
+  ],
+  "entrypoint": "minimum_overlap_suppressions",
+  "params": [
+    {
+      "name": "intervals",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "capacity",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_overlap_suppressions(intervals: list[list[int]], capacity: int) -> int:\n    'minimum_overlap_suppressions([[1, 4], [2, 5], [3, 6]], 2) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{3, 6}}, 2) returns 1.\nlong long minimum_overlap_suppressions(std::vector<std::vector<long long>> intervals, long long capacity) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_overlap_suppressions([][]int{[]int{1, 4}, []int{2, 5}, []int{3, 6}}, 2) returns 1.\nfunc minimum_overlap_suppressions(intervals [][]int, capacity int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L) returns 1.\n    public static long minimum_overlap_suppressions(long[][] intervals, long capacity) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L) returns 1.\n    public static long minimum_overlap_suppressions(long[][] intervals, long capacity) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_overlap_suppressions(vec![vec![1, 4], vec![2, 5], vec![3, 6]], 2) returns 1.\nfn minimum_overlap_suppressions(intervals: Vec<Vec<i64>>, capacity: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_overlap_suppressions([[1, 4], [2, 5], [3, 6]], 2) returns 1.\nfunction minimum_overlap_suppressions(intervals, capacity) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_overlap_suppressions([[1, 4], [2, 5], [3, 6]], 2) returns 1.\nfunction minimum_overlap_suppressions(intervals: number[][], capacity: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            6
+          ]
+        ],
+        2
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        1
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 4}, std::vector<long long>{2, 5}, std::vector<long long>{3, 6}}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_overlap_suppressions(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{2, 3}, std::vector<long long>{3, 4}}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_overlap_suppressions([][]int{[]int{1, 4}, []int{2, 5}, []int{3, 6}}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_overlap_suppressions([][]int{[]int{1, 2}, []int{2, 3}, []int{3, 4}}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{3L, 4L}}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 4L}, new long[]{2L, 5L}, new long[]{3L, 6L}}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_overlap_suppressions(new long[][]{new long[]{1L, 2L}, new long[]{2L, 3L}, new long[]{3L, 4L}}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_overlap_suppressions(vec![vec![1, 4], vec![2, 5], vec![3, 6]], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_overlap_suppressions(vec![vec![1, 2], vec![2, 3], vec![3, 4]], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "At an overloaded time, compare the future effect of keeping an early-ending interval with keeping a late-ending one.",
+    "Suppressing the active interval that reaches farthest preserves the most room for later starts.",
+    "Use separate heap views for earliest expiration and latest-end suppression, plus a marker for stale entries."
+  ],
+  "followups": [
+    "How would you also report one optimal set of suppressed interval indices?",
+    "Why does latest-end suppression have a valid exchange argument?",
+    "What changes if intervals have different suppression costs?"
+  ]
+}

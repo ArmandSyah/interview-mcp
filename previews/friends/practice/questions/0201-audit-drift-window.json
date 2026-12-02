@@ -1,0 +1,108 @@
+{
+  "id": "0201-audit-drift-window",
+  "title": "Shortest Section to Sort",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "two-pointers",
+    "sorting",
+    "boundary-expansion",
+    "order-repair"
+  ],
+  "description": "`scores` lists recorded scores in time order. You may reorder one run of consecutive entries. All scores must then appear in nondecreasing order, including equal scores.\n\nReturn the length of the shortest run that can achieve this. If the list is already in order, return 0.",
+  "constraints": [
+    "0 <= len(scores) <= 100000",
+    "Each score is an integer between -1000000000 and 1000000000.",
+    "The chosen block must be contiguous in the original list.",
+    "Equal neighboring scores are already in valid nondecreasing order."
+  ],
+  "examples": [
+    {
+      "input": "scores=[1, 3, 5, 4, 2, 6, 7]",
+      "output": "4",
+      "explanation": "Reordering the block [3, 5, 4, 2] can restore the full nondecreasing order."
+    },
+    {
+      "input": "scores=[1, 2, 2, 2]",
+      "output": "0",
+      "explanation": "Equal neighboring values are allowed. The entire list already satisfies the required order."
+    }
+  ],
+  "entrypoint": "shortest_audit_drift_window",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shortest_audit_drift_window(scores: list[int]) -> int:\n    'shortest_audit_drift_window([1, 3, 5, 4, 2, 6, 7]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_audit_drift_window(std::vector<long long>{1, 3, 5, 4, 2, 6, 7}) returns 4.\nlong long shortest_audit_drift_window(std::vector<long long> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_audit_drift_window([]int{1, 3, 5, 4, 2, 6, 7}) returns 4.\nfunc shortest_audit_drift_window(scores []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_audit_drift_window(new long[]{1L, 3L, 5L, 4L, 2L, 6L, 7L}) returns 4.\n    public static long shortest_audit_drift_window(long[] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_audit_drift_window(new long[]{1L, 3L, 5L, 4L, 2L, 6L, 7L}) returns 4.\n    public static long shortest_audit_drift_window(long[] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_audit_drift_window(vec![1, 3, 5, 4, 2, 6, 7]) returns 4.\nfn shortest_audit_drift_window(scores: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shortest_audit_drift_window([1, 3, 5, 4, 2, 6, 7]) returns 4.\nfunction shortest_audit_drift_window(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_audit_drift_window([1, 3, 5, 4, 2, 6, 7]) returns 4.\nfunction shortest_audit_drift_window(scores: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          3,
+          5,
+          4,
+          2,
+          6,
+          7
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          2
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_audit_drift_window(std::vector<long long>{1, 3, 5, 4, 2, 6, 7});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_audit_drift_window(std::vector<long long>{1, 2, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_audit_drift_window([]int{1, 3, 5, 4, 2, 6, 7})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_audit_drift_window([]int{1, 2, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shortest_audit_drift_window(new long[]{1L, 3L, 5L, 4L, 2L, 6L, 7L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shortest_audit_drift_window(new long[]{1L, 2L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_audit_drift_window(new long[]{1L, 3L, 5L, 4L, 2L, 6L, 7L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_audit_drift_window(new long[]{1L, 2L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_audit_drift_window(vec![1, 3, 5, 4, 2, 6, 7]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_audit_drift_window(vec![1, 2, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Find two neighboring scores where the second is smaller than the first. Could both lie outside the section you reorder?",
+    "The smallest and largest values inside the first disordered span determine whether the span must grow.",
+    "Values before the block must be no larger than the block minimum, and values after it must be no smaller than the block maximum."
+  ],
+  "followups": [
+    "How would you output the block boundaries instead of only the length?",
+    "What changes if the dashboard requires strictly increasing scores?",
+    "How could you detect whether exactly one adjacent swap caused the drift?"
+  ]
+}

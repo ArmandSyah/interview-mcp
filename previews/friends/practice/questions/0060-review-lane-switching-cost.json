@@ -1,0 +1,118 @@
+{
+  "id": "0060-review-lane-switching-cost",
+  "title": "Minimum Cost With Different Lanes at Consecutive Stages",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "matrix",
+    "2d-dp",
+    "min-second-min-optimization"
+  ],
+  "description": "Work through the review stages in order, one row of `costs` per stage. The columns represent lanes. The value `costs[r][c]` gives the cost of using lane `c` at stage `r`.\n\nChoose one lane for each stage. Consecutive stages must use different lanes.\n\nReturn the lowest total cost. If there are no stages, return `0`. If the stages have no valid assignment, return `-1`.",
+  "constraints": [
+    "0 <= len(costs) <= 500",
+    "When costs is non-empty, 1 <= len(costs[0]) <= 500",
+    "All rows have the same number of lanes.",
+    "0 <= costs[r][c] <= 1000000000",
+    "Adjacent stages may not use the same lane."
+  ],
+  "examples": [
+    {
+      "input": "costs=[[5,1,4],[2,9,3],[8,2,6]]",
+      "output": "5",
+      "explanation": "One optimal assignment uses lane 1, then lane 0, then lane 1 for total cost 1+2+2."
+    },
+    {
+      "input": "costs=[[1], [2]]",
+      "output": "-1",
+      "explanation": "There is only one lane at each stage. Two consecutive stages would have to use the same lane."
+    }
+  ],
+  "entrypoint": "min_review_lane_cost",
+  "params": [
+    {
+      "name": "costs",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_review_lane_cost(costs: list[list[int]]) -> int:\n    'min_review_lane_cost([[5, 1, 4], [2, 9, 3], [8, 2, 6]]) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_review_lane_cost(std::vector<std::vector<long long>>{std::vector<long long>{5, 1, 4}, std::vector<long long>{2, 9, 3}, std::vector<long long>{8, 2, 6}}) returns 5.\nlong long min_review_lane_cost(std::vector<std::vector<long long>> costs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_review_lane_cost([][]int{[]int{5, 1, 4}, []int{2, 9, 3}, []int{8, 2, 6}}) returns 5.\nfunc min_review_lane_cost(costs [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_review_lane_cost(new long[][]{new long[]{5L, 1L, 4L}, new long[]{2L, 9L, 3L}, new long[]{8L, 2L, 6L}}) returns 5.\n    public static long min_review_lane_cost(long[][] costs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_review_lane_cost(new long[][]{new long[]{5L, 1L, 4L}, new long[]{2L, 9L, 3L}, new long[]{8L, 2L, 6L}}) returns 5.\n    public static long min_review_lane_cost(long[][] costs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_review_lane_cost(vec![vec![5, 1, 4], vec![2, 9, 3], vec![8, 2, 6]]) returns 5.\nfn min_review_lane_cost(costs: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_review_lane_cost([[5, 1, 4], [2, 9, 3], [8, 2, 6]]) returns 5.\nfunction min_review_lane_cost(costs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_review_lane_cost([[5, 1, 4], [2, 9, 3], [8, 2, 6]]) returns 5.\nfunction min_review_lane_cost(costs: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            5,
+            1,
+            4
+          ],
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            8,
+            2,
+            6
+          ]
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_review_lane_cost(std::vector<std::vector<long long>>{std::vector<long long>{5, 1, 4}, std::vector<long long>{2, 9, 3}, std::vector<long long>{8, 2, 6}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_review_lane_cost(std::vector<std::vector<long long>>{std::vector<long long>{1}, std::vector<long long>{2}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_review_lane_cost([][]int{[]int{5, 1, 4}, []int{2, 9, 3}, []int{8, 2, 6}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_review_lane_cost([][]int{[]int{1}, []int{2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_review_lane_cost(new long[][]{new long[]{5L, 1L, 4L}, new long[]{2L, 9L, 3L}, new long[]{8L, 2L, 6L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_review_lane_cost(new long[][]{new long[]{1L}, new long[]{2L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_review_lane_cost(new long[][]{new long[]{5L, 1L, 4L}, new long[]{2L, 9L, 3L}, new long[]{8L, 2L, 6L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_review_lane_cost(new long[][]{new long[]{1L}, new long[]{2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_review_lane_cost(vec![vec![5, 1, 4], vec![2, 9, 3], vec![8, 2, 6]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_review_lane_cost(vec![vec![1], vec![2]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think of the best total cost ending at each lane after each stage.",
+    "For a current lane, the previous stage may use any lane except the same one.",
+    "Track the smallest and second-smallest previous totals so each lane can choose a valid predecessor quickly."
+  ],
+  "followups": [
+    "How would you reconstruct one minimum-cost lane assignment?",
+    "How would the recurrence change if a lane could not repeat within the previous two stages?",
+    "How would you support blocked lanes with unavailable entries?"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "0353-exact-mask-distance-pairs",
+  "title": "Count Pairs That Differ in Exactly the Requested Number of Bits",
+  "difficulty": "Medium",
+  "topics": [
+    "Arrays & Hashing",
+    "Bit Manipulation",
+    "Combinatorics",
+    "frequency-map",
+    "fixed-popcount-xor",
+    "online-pair-counting"
+  ],
+  "description": "Compare the integers in `masks` as bit patterns of width `width`. Count pairs of entries that differ in exactly `distance` bit positions.\n\nReturn the number of index pairs `(i, j)` with `i < j` that meet this condition. Equal values at different indices form a pair when `distance` is zero. Fewer than two entries give zero pairs.",
+  "constraints": [
+    "1 <= width <= 18",
+    "0 <= distance <= width",
+    "0 <= len(masks) <= 100000",
+    "Every mask is an integer in the inclusive range 0 to 2**width - 1",
+    "len(masks) multiplied by C(width, distance) is at most 20000000"
+  ],
+  "examples": [
+    {
+      "input": "masks=[0, 3, 5, 6], width=3, distance=2",
+      "output": "6",
+      "explanation": "For example, 0 is 000 and 3 is 011 in binary. They differ in two positions. The other five pairs also differ in two positions."
+    },
+    {
+      "input": "masks=[4, 4, 5, 7], width=3, distance=0",
+      "output": "1",
+      "explanation": "Only the two occurrences of mask 4 form an equal-mask index pair."
+    },
+    {
+      "input": "masks=[0, 7, 0, 7], width=3, distance=3",
+      "output": "4",
+      "explanation": "A 0 differs from a 7 in three bits. Each of the two zeros pairs with each of the two sevens."
+    }
+  ],
+  "entrypoint": "count_exact_mask_distance_pairs",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "width",
+      "type": "int"
+    },
+    {
+      "name": "distance",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_exact_mask_distance_pairs(\n    masks: list[int], width: int, distance: int\n) -> int:\n    'count_exact_mask_distance_pairs([0, 3, 5, 6], 3, 2) returns 6.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_exact_mask_distance_pairs(std::vector<long long>{0, 3, 5, 6}, 3, 2) returns 6.\nlong long count_exact_mask_distance_pairs(std::vector<long long> masks, long long width, long long distance) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_exact_mask_distance_pairs([]int{0, 3, 5, 6}, 3, 2) returns 6.\nfunc count_exact_mask_distance_pairs(masks []int, width int, distance int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_exact_mask_distance_pairs(new long[]{0L, 3L, 5L, 6L}, 3L, 2L) returns 6.\n    public static long count_exact_mask_distance_pairs(long[] masks, long width, long distance) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_exact_mask_distance_pairs(new long[]{0L, 3L, 5L, 6L}, 3L, 2L) returns 6.\n    public static long count_exact_mask_distance_pairs(long[] masks, long width, long distance) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_exact_mask_distance_pairs(vec![0, 3, 5, 6], 3, 2) returns 6.\nfn count_exact_mask_distance_pairs(masks: Vec<i64>, width: i64, distance: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_exact_mask_distance_pairs([0, 3, 5, 6], 3, 2) returns 6.\nfunction count_exact_mask_distance_pairs(masks, width, distance) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_exact_mask_distance_pairs([0, 3, 5, 6], 3, 2) returns 6.\nfunction count_exact_mask_distance_pairs(masks: number[], width: number, distance: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          3,
+          5,
+          6
+        ],
+        3,
+        2
+      ],
+      "expected": 6
+    },
+    {
+      "input": [
+        [
+          4,
+          4,
+          5,
+          7
+        ],
+        3,
+        0
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          0,
+          7,
+          0,
+          7
+        ],
+        3,
+        3
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_exact_mask_distance_pairs(std::vector<long long>{0, 3, 5, 6}, 3, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_exact_mask_distance_pairs(std::vector<long long>{4, 4, 5, 7}, 3, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_exact_mask_distance_pairs(std::vector<long long>{0, 7, 0, 7}, 3, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_exact_mask_distance_pairs([]int{0, 3, 5, 6}, 3, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_exact_mask_distance_pairs([]int{4, 4, 5, 7}, 3, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_exact_mask_distance_pairs([]int{0, 7, 0, 7}, 3, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_exact_mask_distance_pairs(new long[]{0L, 3L, 5L, 6L}, 3L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_exact_mask_distance_pairs(new long[]{4L, 4L, 5L, 7L}, 3L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_exact_mask_distance_pairs(new long[]{0L, 7L, 0L, 7L}, 3L, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_exact_mask_distance_pairs(new long[]{0L, 3L, 5L, 6L}, 3L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_exact_mask_distance_pairs(new long[]{4L, 4L, 5L, 7L}, 3L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_exact_mask_distance_pairs(new long[]{0L, 7L, 0L, 7L}, 3L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_exact_mask_distance_pairs(vec![0, 3, 5, 6], 3, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_exact_mask_distance_pairs(vec![4, 4, 5, 7], 3, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_exact_mask_distance_pairs(vec![0, 7, 0, 7], 3, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Bitwise exclusive OR sets a bit wherever two masks differ. How many set bits should the result contain?",
+    "Instead of comparing every pair, generate all exact-distance neighbors of each current mask and look up earlier occurrences.",
+    "List all ways to flip exactly the requested number of bits. For each resulting mask, look up how often it appeared earlier."
+  ],
+  "followups": [
+    "How would you answer many distance queries over the same mask list?",
+    "When would a transform over the entire mask domain beat neighbor enumeration?",
+    "How would the constraints change if width increased to 60?"
+  ]
+}

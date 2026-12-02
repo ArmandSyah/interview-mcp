@@ -1,0 +1,127 @@
+{
+  "id": "0189-checksum-route-remainders",
+  "title": "Count Grid Paths with a Given Sum Remainder",
+  "difficulty": "Medium",
+  "topics": [
+    "matrix",
+    "dynamic-programming",
+    "modulo",
+    "2d-dynamic-programming",
+    "modulo-state",
+    "grid-paths"
+  ],
+  "description": "Each cell of the rectangular `grid` holds a number to include in the path checksum. Start at the top-left cell and move only right or down to the bottom-right cell.\n\nAdd the values of all visited cells, including both endpoints. Count paths whose sum has remainder `target` after division by `k`.\n\nReturn the count modulo 1,000,000,007. If the grid has no cells, return 0.",
+  "constraints": [
+    "0 <= len(grid) <= 50",
+    "If grid is non-empty, all rows have the same length and 0 <= len(grid[0]) <= 50.",
+    "1 <= k <= 50",
+    "0 <= target < k",
+    "0 <= grid[r][c] <= 1000000000"
+  ],
+  "examples": [
+    {
+      "input": "grid=[[1, 2], [3, 4]], k=3, target=1",
+      "output": "1",
+      "explanation": "Only the right-then-down route has sum 7, whose remainder is 1."
+    },
+    {
+      "input": "grid=[[0, 0], [0, 0]], k=1, target=0",
+      "output": "2",
+      "explanation": "Both paths have sum zero. Dividing by 1 leaves remainder zero along either path."
+    }
+  ],
+  "entrypoint": "count_checksum_routes",
+  "params": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    },
+    {
+      "name": "target",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_checksum_routes(grid: list[list[int]], k: int, target: int) -> int:\n    'count_checksum_routes([[1, 2], [3, 4]], 3, 1) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_checksum_routes(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{3, 4}}, 3, 1) returns 1.\nlong long count_checksum_routes(std::vector<std::vector<long long>> grid, long long k, long long target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_checksum_routes([][]int{[]int{1, 2}, []int{3, 4}}, 3, 1) returns 1.\nfunc count_checksum_routes(grid [][]int, k int, target int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_checksum_routes(new long[][]{new long[]{1L, 2L}, new long[]{3L, 4L}}, 3L, 1L) returns 1.\n    public static long count_checksum_routes(long[][] grid, long k, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_checksum_routes(new long[][]{new long[]{1L, 2L}, new long[]{3L, 4L}}, 3L, 1L) returns 1.\n    public static long count_checksum_routes(long[][] grid, long k, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_checksum_routes(vec![vec![1, 2], vec![3, 4]], 3, 1) returns 1.\nfn count_checksum_routes(grid: Vec<Vec<i64>>, k: i64, target: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_checksum_routes([[1, 2], [3, 4]], 3, 1) returns 1.\nfunction count_checksum_routes(grid, k, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_checksum_routes([[1, 2], [3, 4]], 3, 1) returns 1.\nfunction count_checksum_routes(grid: number[][], k: number, target: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        3,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        1,
+        0
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_checksum_routes(std::vector<std::vector<long long>>{std::vector<long long>{1, 2}, std::vector<long long>{3, 4}}, 3, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_checksum_routes(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{0, 0}}, 1, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_checksum_routes([][]int{[]int{1, 2}, []int{3, 4}}, 3, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_checksum_routes([][]int{[]int{0, 0}, []int{0, 0}}, 1, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_checksum_routes(new long[][]{new long[]{1L, 2L}, new long[]{3L, 4L}}, 3L, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_checksum_routes(new long[][]{new long[]{0L, 0L}, new long[]{0L, 0L}}, 1L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_checksum_routes(new long[][]{new long[]{1L, 2L}, new long[]{3L, 4L}}, 3L, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_checksum_routes(new long[][]{new long[]{0L, 0L}, new long[]{0L, 0L}}, 1L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_checksum_routes(vec![vec![1, 2], vec![3, 4]], 3, 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_checksum_routes(vec![vec![0, 0], vec![0, 0]], 1, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The route sum itself may be large, but only its remainder matters.",
+    "At each cell, keep counts for every possible remainder instead of only one best value.",
+    "A move into a cell shifts the previous remainder by that cell's contribution."
+  ],
+  "followups": [
+    "How would the state change if diagonal moves were allowed?",
+    "Can memory be reduced to one row of remainder counts?",
+    "What if some cells were blocked and could not be visited?"
+  ]
+}

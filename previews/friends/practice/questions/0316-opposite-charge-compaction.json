@@ -1,0 +1,107 @@
+{
+  "id": "0316-opposite-charge-compaction",
+  "title": "Combine Adjacent Charges with Opposite Signs",
+  "difficulty": "Medium",
+  "topics": [
+    "stack",
+    "simulation",
+    "amortized-analysis",
+    "cascade-reduction",
+    "irreducible-prefix"
+  ],
+  "description": "Read `charges` in order. Each entry is either a positive integer or a negative integer.\n\nFind the leftmost adjacent pair of opposite signs. Replace it with its sum, or delete both entries if their sum is zero. Repeat on the resulting list until no such pair remains.\n\nReturn the remaining charges in order, including `[]` when all charges cancel.",
+  "constraints": [
+    "1 <= len(charges) <= 200000",
+    "-1000000000 <= charges[i] <= 1000000000",
+    "charges[i] != 0",
+    "Intermediate sums fit in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "charges=[5,5,-6]",
+      "output": "[4]",
+      "explanation": "The second 5 and −6 combine to give −1. The remaining 5 and −1 then combine to give 4."
+    },
+    {
+      "input": "charges=[4, -4, 3]",
+      "output": "[3]",
+      "explanation": "The adjacent 4 and −4 sum to zero and disappear. The remaining charge is 3."
+    }
+  ],
+  "entrypoint": "compact_opposite_charges",
+  "params": [
+    {
+      "name": "charges",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def compact_opposite_charges(charges: list[int]) -> list[int]:\n    'compact_opposite_charges([5, 5, -6]) returns [4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// compact_opposite_charges(std::vector<long long>{5, 5, -6}) returns [4].\nstd::vector<long long> compact_opposite_charges(std::vector<long long> charges) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// compact_opposite_charges([]int{5, 5, -6}) returns [4].\nfunc compact_opposite_charges(charges []int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // compact_opposite_charges(new long[]{5L, 5L, -6L}) returns [4].\n    public static long[] compact_opposite_charges(long[] charges) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // compact_opposite_charges(new long[]{5L, 5L, -6L}) returns [4].\n    public static long[] compact_opposite_charges(long[] charges) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// compact_opposite_charges(vec![5, 5, -6]) returns [4].\nfn compact_opposite_charges(charges: Vec<i64>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// compact_opposite_charges([5, 5, -6]) returns [4].\nfunction compact_opposite_charges(charges) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// compact_opposite_charges([5, 5, -6]) returns [4].\nfunction compact_opposite_charges(charges: number[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          5,
+          -6
+        ]
+      ],
+      "expected": [
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          4,
+          -4,
+          3
+        ]
+      ],
+      "expected": [
+        3
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = compact_opposite_charges(std::vector<long long>{5, 5, -6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = compact_opposite_charges(std::vector<long long>{4, -4, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := compact_opposite_charges([]int{5, 5, -6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := compact_opposite_charges([]int{4, -4, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.compact_opposite_charges(new long[]{5L, 5L, -6L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.compact_opposite_charges(new long[]{4L, -4L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.compact_opposite_charges(new long[]{5L, 5L, -6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.compact_opposite_charges(new long[]{4L, -4L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = compact_opposite_charges(vec![5, 5, -6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = compact_opposite_charges(vec![4, -4, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "After a prefix is fully compacted, only its final value can conflict with the next charge.",
+    "Store the stable prefix so a replacement can immediately meet its new left neighbor.",
+    "Each time two charges combine, how many entries leave the list? Use this to bound the total number of merges."
+  ],
+  "followups": [
+    "Why is the final stack identical to the specified leftmost-reduction order?",
+    "What amortized argument rules out quadratic behavior?",
+    "How would the behavior change if the rightmost reducible pair were chosen instead?"
+  ]
+}

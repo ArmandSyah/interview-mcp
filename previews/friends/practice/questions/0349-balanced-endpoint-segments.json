@@ -1,0 +1,105 @@
+{
+  "id": "0349-balanced-endpoint-segments",
+  "title": "Count Segments Whose Endpoints Sum to the Interior Total",
+  "difficulty": "Medium",
+  "topics": [
+    "arrays",
+    "hash-map",
+    "prefix-sum",
+    "arrays-hashing",
+    "algebraic-prefix-key",
+    "subarray-counting"
+  ],
+  "description": "Pick at least three consecutive entries from `nums` to form a segment. Its interior consists of all entries except its first and last. The segment qualifies if the sum of its interior equals the sum of its two endpoints.\n\nReturn the number of qualifying segments. Count different endpoint positions separately, even when their values repeat. Fewer than three entries give `0`.",
+  "constraints": [
+    "1 <= len(nums) <= 200000",
+    "-1000000000 <= nums[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer"
+  ],
+  "examples": [
+    {
+      "input": "nums=[1,1,1,1]",
+      "output": "1",
+      "explanation": "Only the full segment qualifies. Its two interior entries sum to 2, as do its endpoints."
+    },
+    {
+      "input": "nums=[0, 0, 0, 0]",
+      "output": "3",
+      "explanation": "Two segments have length three and one has length four. In each, the endpoint sum and the interior sum are both zero."
+    }
+  ],
+  "entrypoint": "count_balanced_endpoint_segments",
+  "params": [
+    {
+      "name": "nums",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_balanced_endpoint_segments(nums: list[int]) -> int:\n    'count_balanced_endpoint_segments([1, 1, 1, 1]) returns 1.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_balanced_endpoint_segments(std::vector<long long>{1, 1, 1, 1}) returns 1.\nlong long count_balanced_endpoint_segments(std::vector<long long> nums) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_balanced_endpoint_segments([]int{1, 1, 1, 1}) returns 1.\nfunc count_balanced_endpoint_segments(nums []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_balanced_endpoint_segments(new long[]{1L, 1L, 1L, 1L}) returns 1.\n    public static long count_balanced_endpoint_segments(long[] nums) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_balanced_endpoint_segments(new long[]{1L, 1L, 1L, 1L}) returns 1.\n    public static long count_balanced_endpoint_segments(long[] nums) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_balanced_endpoint_segments(vec![1, 1, 1, 1]) returns 1.\nfn count_balanced_endpoint_segments(nums: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_balanced_endpoint_segments([1, 1, 1, 1]) returns 1.\nfunction count_balanced_endpoint_segments(nums) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_balanced_endpoint_segments([1, 1, 1, 1]) returns 1.\nfunction count_balanced_endpoint_segments(nums: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_balanced_endpoint_segments(std::vector<long long>{1, 1, 1, 1});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_balanced_endpoint_segments(std::vector<long long>{0, 0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_balanced_endpoint_segments([]int{1, 1, 1, 1})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_balanced_endpoint_segments([]int{0, 0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_balanced_endpoint_segments(new long[]{1L, 1L, 1L, 1L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_balanced_endpoint_segments(new long[]{0L, 0L, 0L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_balanced_endpoint_segments(new long[]{1L, 1L, 1L, 1L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_balanced_endpoint_segments(new long[]{0L, 0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_balanced_endpoint_segments(vec![1, 1, 1, 1]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_balanced_endpoint_segments(vec![0, 0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Write the interior sum with prefix totals and move all left-endpoint terms to one side.",
+    "Group left endpoints by their side of the equality. For a given right endpoint, how many left endpoints match?",
+    "When processing a right endpoint, add only the left endpoint exactly two positions behind to the accumulated frequency map."
+  ],
+  "followups": [
+    "How would the algebra change if the interior had to equal the endpoint difference?",
+    "Can the scan process an online stream without storing every prefix total?",
+    "What integer-width risks arise in a fixed-width language?"
+  ]
+}

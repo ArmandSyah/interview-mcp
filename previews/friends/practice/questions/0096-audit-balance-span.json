@@ -1,0 +1,104 @@
+{
+  "id": "0096-audit-balance-span",
+  "title": "Longest Run With Equal Counts of Zeros and Ones",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "prefix-balance",
+    "first-index-map"
+  ],
+  "description": "Read each entry in `events` as one of two event types: 0 for a resolution or 1 for an escalation.\n\nReturn the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input.",
+  "constraints": [
+    "0 <= len(events) <= 100000",
+    "Each events[i] is either 0 or 1.",
+    "The chosen span must be contiguous.",
+    "Measure length in events."
+  ],
+  "examples": [
+    {
+      "input": "events=[0, 1, 1, 0, 1, 1, 0]",
+      "output": "4",
+      "explanation": "The first four events contain two resolutions and two escalations. Neither span of six events has equal counts."
+    },
+    {
+      "input": "events=[0]",
+      "output": "0",
+      "explanation": "The one-element input has one zero and no ones. No nonempty run has equal counts."
+    }
+  ],
+  "entrypoint": "longest_audit_balance_span",
+  "params": [
+    {
+      "name": "events",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_audit_balance_span(events: list[int]) -> int:\n    'longest_audit_balance_span([0, 1, 1, 0, 1, 1, 0]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_audit_balance_span(std::vector<long long>{0, 1, 1, 0, 1, 1, 0}) returns 4.\nlong long longest_audit_balance_span(std::vector<long long> events) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_audit_balance_span([]int{0, 1, 1, 0, 1, 1, 0}) returns 4.\nfunc longest_audit_balance_span(events []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}) returns 4.\n    public static long longest_audit_balance_span(long[] events) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}) returns 4.\n    public static long longest_audit_balance_span(long[] events) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_audit_balance_span(vec![0, 1, 1, 0, 1, 1, 0]) returns 4.\nfn longest_audit_balance_span(events: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_audit_balance_span([0, 1, 1, 0, 1, 1, 0]) returns 4.\nfunction longest_audit_balance_span(events) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_audit_balance_span([0, 1, 1, 0, 1, 1, 0]) returns 4.\nfunction longest_audit_balance_span(events: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_audit_balance_span(std::vector<long long>{0, 1, 1, 0, 1, 1, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_audit_balance_span(std::vector<long long>{0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_audit_balance_span([]int{0, 1, 1, 0, 1, 1, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_audit_balance_span([]int{0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_audit_balance_span(new long[]{0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_audit_balance_span(new long[]{0L, 1L, 1L, 0L, 1L, 1L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_audit_balance_span(new long[]{0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_audit_balance_span(vec![0, 1, 1, 0, 1, 1, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_audit_balance_span(vec![0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A balanced span has no net difference between the two event types.",
+    "The same running balance appearing twice means the events between those positions cancel out.",
+    "Keep the earliest position for each balance so later matches produce the longest span."
+  ],
+  "followups": [
+    "How would the approach change if there were three event types that needed equal counts?",
+    "How would you output one longest span's start and end positions?",
+    "What changes if the stream arrives online and only the best length so far is needed?"
+  ]
+}

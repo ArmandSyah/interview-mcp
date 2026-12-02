@@ -1,0 +1,117 @@
+{
+  "id": "0079-anomaly-signature-groups",
+  "title": "Count Anagrams of Each Label",
+  "difficulty": "Easy",
+  "topics": [
+    "hash-table",
+    "string",
+    "array",
+    "frequency-signature",
+    "group-counts"
+  ],
+  "description": "Two labels are anagrams when you can rearrange the letters of one to get the other. Every letter must occur equally often in both.\n\nFor each entry in `labels`, count its anagrams in the entire list. Include the entry itself and any identical copies.\n\nReturn the counts in input order. Return `[]` if the list is empty.",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "1 <= len(label) <= 100 for every label",
+    "Labels contain lowercase English letters only",
+    "The output order must match the original input order"
+  ],
+  "examples": [
+    {
+      "input": "labels=[\"listen\",\"silent\",\"enlist\",\"google\",\"gogole\",\"abc\"]",
+      "output": "[3,3,3,2,2,1]",
+      "explanation": "The first three labels share one signature, google and gogole share another, and abc is alone."
+    },
+    {
+      "input": "labels=[\"a\", \"b\", \"a\"]",
+      "output": "[2, 1, 2]",
+      "explanation": "Both occurrences of a count toward each other's total. The only b counts itself once."
+    }
+  ],
+  "entrypoint": "signature_group_sizes",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def signature_group_sizes(labels: list[str]) -> list[int]:\n    \"signature_group_sizes(['listen', 'silent', 'enlist', 'google', 'gogole', 'abc']) returns [3, 3, 3, 2, 2, 1].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// signature_group_sizes(std::vector<std::string>{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"}) returns [3, 3, 3, 2, 2, 1].\nstd::vector<long long> signature_group_sizes(std::vector<std::string> labels) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// signature_group_sizes([]string{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"}) returns [3, 3, 3, 2, 2, 1].\nfunc signature_group_sizes(labels []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // signature_group_sizes(new String[]{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"}) returns [3, 3, 3, 2, 2, 1].\n    public static long[] signature_group_sizes(String[] labels) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // signature_group_sizes(new string[]{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"}) returns [3, 3, 3, 2, 2, 1].\n    public static long[] signature_group_sizes(string[] labels) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// signature_group_sizes(vec![String::from(\"listen\"), String::from(\"silent\"), String::from(\"enlist\"), String::from(\"google\"), String::from(\"gogole\"), String::from(\"abc\")]) returns [3, 3, 3, 2, 2, 1].\nfn signature_group_sizes(labels: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// signature_group_sizes([\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"]) returns [3, 3, 3, 2, 2, 1].\nfunction signature_group_sizes(labels) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// signature_group_sizes([\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"]) returns [3, 3, 3, 2, 2, 1].\nfunction signature_group_sizes(labels: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "listen",
+          "silent",
+          "enlist",
+          "google",
+          "gogole",
+          "abc"
+        ]
+      ],
+      "expected": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        2
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = signature_group_sizes(std::vector<std::string>{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = signature_group_sizes(std::vector<std::string>{\"a\", \"b\", \"a\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := signature_group_sizes([]string{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := signature_group_sizes([]string{\"a\", \"b\", \"a\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.signature_group_sizes(new String[]{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.signature_group_sizes(new String[]{\"a\", \"b\", \"a\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.signature_group_sizes(new string[]{\"listen\", \"silent\", \"enlist\", \"google\", \"gogole\", \"abc\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.signature_group_sizes(new string[]{\"a\", \"b\", \"a\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = signature_group_sizes(vec![String::from(\"listen\"), String::from(\"silent\"), String::from(\"enlist\"), String::from(\"google\"), String::from(\"gogole\"), String::from(\"abc\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = signature_group_sizes(vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which property of two labels stays the same when you reorder their letters?",
+    "Count the labels in each group before you produce a result for each entry.",
+    "Two lowercase labels belong to the same group when the counts of all 26 letters match."
+  ],
+  "followups": [
+    "How would you support arbitrary Unicode characters instead of lowercase English letters?",
+    "What changes if labels arrive as a stream and queries ask for the current group size?",
+    "How would you return one representative label for each group of anagrams?"
+  ]
+}

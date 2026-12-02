@@ -1,0 +1,104 @@
+{
+  "id": "0228-shared-prefix-pressure",
+  "title": "Sum of Shared Prefix Lengths Across All Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "hash-map",
+    "prefix-counting",
+    "pair-contribution"
+  ],
+  "description": "`commands` contains command names. The shared prefix length of two names counts the matching characters from the start up to their first difference. If one name starts with the entire other name, use the length of the shorter name.\n\nReturn the sum of shared prefix lengths over all index pairs `i < j`. Duplicate names count at their separate positions. If fewer than two commands exist, return `0`.",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "1 <= len(command) <= 1000 for every command.",
+    "The total number of characters across all commands is at most 200000.",
+    "Commands contain only lowercase English letters."
+  ],
+  "examples": [
+    {
+      "input": "commands=['team', 'tear', 'tenant', 'arc']",
+      "output": "7",
+      "explanation": "\"team\" and \"tear\" share \"tea\". Each shares \"te\" with \"tenant\". No other pair shares a first letter. The total is 3 + 2 + 2 = 7."
+    },
+    {
+      "input": "commands=[\"a\", \"a\", \"ab\"]",
+      "output": "3",
+      "explanation": "There are three pairs of positions. Each pair shares a prefix of length one, even the pair containing both copies of a."
+    }
+  ],
+  "entrypoint": "shared_prefix_pressure",
+  "params": [
+    {
+      "name": "commands",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "class TrieNode:\n    def __init__(self):\n        self.children: dict[str, \"TrieNode\"] = {}\n        self.count = 0\n\ndef shared_prefix_pressure(commands: list[str]) -> int:\n    \"shared_prefix_pressure(['team', 'tear', 'tenant', 'arc']) returns 7.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shared_prefix_pressure(std::vector<std::string>{\"team\", \"tear\", \"tenant\", \"arc\"}) returns 7.\nlong long shared_prefix_pressure(std::vector<std::string> commands) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shared_prefix_pressure([]string{\"team\", \"tear\", \"tenant\", \"arc\"}) returns 7.\nfunc shared_prefix_pressure(commands []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shared_prefix_pressure(new String[]{\"team\", \"tear\", \"tenant\", \"arc\"}) returns 7.\n    public static long shared_prefix_pressure(String[] commands) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shared_prefix_pressure(new string[]{\"team\", \"tear\", \"tenant\", \"arc\"}) returns 7.\n    public static long shared_prefix_pressure(string[] commands) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shared_prefix_pressure(vec![String::from(\"team\"), String::from(\"tear\"), String::from(\"tenant\"), String::from(\"arc\")]) returns 7.\nfn shared_prefix_pressure(commands: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shared_prefix_pressure([\"team\", \"tear\", \"tenant\", \"arc\"]) returns 7.\nfunction shared_prefix_pressure(commands) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shared_prefix_pressure([\"team\", \"tear\", \"tenant\", \"arc\"]) returns 7.\nfunction shared_prefix_pressure(commands: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "team",
+          "tear",
+          "tenant",
+          "arc"
+        ]
+      ],
+      "expected": 7
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "ab"
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shared_prefix_pressure(std::vector<std::string>{\"team\", \"tear\", \"tenant\", \"arc\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shared_prefix_pressure(std::vector<std::string>{\"a\", \"a\", \"ab\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shared_prefix_pressure([]string{\"team\", \"tear\", \"tenant\", \"arc\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shared_prefix_pressure([]string{\"a\", \"a\", \"ab\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shared_prefix_pressure(new String[]{\"team\", \"tear\", \"tenant\", \"arc\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shared_prefix_pressure(new String[]{\"a\", \"a\", \"ab\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shared_prefix_pressure(new string[]{\"team\", \"tear\", \"tenant\", \"arc\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shared_prefix_pressure(new string[]{\"a\", \"a\", \"ab\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shared_prefix_pressure(vec![String::from(\"team\"), String::from(\"tear\"), String::from(\"tenant\"), String::from(\"arc\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shared_prefix_pressure(vec![String::from(\"a\"), String::from(\"a\"), String::from(\"ab\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Think about a prefix as a shared resource rather than about complete command pairs.",
+    "A trie node can store how many previous commands used that exact prefix.",
+    "Each shared prefix node contributes one character to the pair's longest common prefix."
+  ],
+  "followups": [
+    "How could sorting and adjacent longest-common-prefix values help with a different query?",
+    "How would you support deleting commands from the catalog?",
+    "What changes if command names can contain arbitrary Unicode characters?"
+  ]
+}

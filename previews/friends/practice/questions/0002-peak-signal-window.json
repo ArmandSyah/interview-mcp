@@ -1,0 +1,124 @@
+{
+  "id": "0002-peak-signal-window",
+  "title": "Maximum Sum of Consecutive Readings",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "sliding-window",
+    "fixed-window",
+    "running-aggregate"
+  ],
+  "description": "The list `signals` contains readings in time order. Choose exactly `size` consecutive readings and add them together.\n\nReturn the largest sum you can get. If every possible sum is negative, return the one closest to zero.",
+  "constraints": [
+    "1 <= size <= len(signals) <= 100000",
+    "Signal strengths may be negative."
+  ],
+  "examples": [
+    {
+      "input": "signals=[2, -1, 4, 3], size=2",
+      "output": "7",
+      "explanation": "The three window sums are 1, 3, and 7. The last two readings give the largest sum."
+    },
+    {
+      "input": "signals=[-4, -2, -7], size=2",
+      "output": "-6",
+      "explanation": "The two sums are −6 and −9. The larger sum is −6, even though both sums are negative."
+    },
+    {
+      "input": "signals=[1, 2, 3, 4], size=4",
+      "output": "10",
+      "explanation": "The window size equals the list length. There is only one possible sum: 1 + 2 + 3 + 4."
+    }
+  ],
+  "entrypoint": "peak_signal_window",
+  "params": [
+    {
+      "name": "signals",
+      "type": "list[int]"
+    },
+    {
+      "name": "size",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def peak_signal_window(signals: list[int], size: int) -> int:\n    'peak_signal_window([2, -1, 4, 3], 2) returns 7.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// peak_signal_window(std::vector<long long>{2, -1, 4, 3}, 2) returns 7.\nlong long peak_signal_window(std::vector<long long> signals, long long size) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// peak_signal_window([]int{2, -1, 4, 3}, 2) returns 7.\nfunc peak_signal_window(signals []int, size int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // peak_signal_window(new long[]{2L, -1L, 4L, 3L}, 2L) returns 7.\n    public static long peak_signal_window(long[] signals, long size) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // peak_signal_window(new long[]{2L, -1L, 4L, 3L}, 2L) returns 7.\n    public static long peak_signal_window(long[] signals, long size) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// peak_signal_window(vec![2, -1, 4, 3], 2) returns 7.\nfn peak_signal_window(signals: Vec<i64>, size: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// peak_signal_window([2, -1, 4, 3], 2) returns 7.\nfunction peak_signal_window(signals, size) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// peak_signal_window([2, -1, 4, 3], 2) returns 7.\nfunction peak_signal_window(signals: number[], size: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          -1,
+          4,
+          3
+        ],
+        2
+      ],
+      "expected": 7
+    },
+    {
+      "input": [
+        [
+          -4,
+          -2,
+          -7
+        ],
+        2
+      ],
+      "expected": -6
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        4
+      ],
+      "expected": 10
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = peak_signal_window(std::vector<long long>{2, -1, 4, 3}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = peak_signal_window(std::vector<long long>{-4, -2, -7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = peak_signal_window(std::vector<long long>{1, 2, 3, 4}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := peak_signal_window([]int{2, -1, 4, 3}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := peak_signal_window([]int{-4, -2, -7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := peak_signal_window([]int{1, 2, 3, 4}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.peak_signal_window(new long[]{2L, -1L, 4L, 3L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.peak_signal_window(new long[]{-4L, -2L, -7L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.peak_signal_window(new long[]{1L, 2L, 3L, 4L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.peak_signal_window(new long[]{2L, -1L, 4L, 3L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.peak_signal_window(new long[]{-4L, -2L, -7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.peak_signal_window(new long[]{1L, 2L, 3L, 4L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = peak_signal_window(vec![2, -1, 4, 3], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = peak_signal_window(vec![-4, -2, -7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = peak_signal_window(vec![1, 2, 3, 4], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Adjacent fixed-size windows share most of their readings.",
+    "Track the current window total instead of rebuilding it each time.",
+    "When the window moves, one reading leaves and one reading enters."
+  ],
+  "followups": [
+    "How would this change if readings arrive as a stream?",
+    "What if the window size can vary within a range?",
+    "How would you also report the earliest window position?"
+  ]
+}

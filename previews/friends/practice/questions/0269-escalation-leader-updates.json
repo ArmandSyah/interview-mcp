@@ -1,0 +1,171 @@
+{
+  "id": "0269-escalation-leader-updates",
+  "title": "Highest-Priority Escalation After Each Update",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "hash-map",
+    "simulation",
+    "lazy-invalidation",
+    "mutable-priority",
+    "deterministic-tie"
+  ],
+  "description": "Start with an empty set of active escalations.\n\nProcess `operations` in order. `['set', id, priority]` activates the ID with the given priority, replacing its previous priority if active.\n\n`['cancel', id]` removes the ID if active. Canceling an inactive ID has no effect.\n\nReturn the leader after every operation as `[id, priority]`. The leader has the largest active priority, with the smallest ID first on a tie.\n\nUse `[-1, -1]` when no ID is active. An empty operation list gives `[]`.",
+  "constraints": [
+    "0 <= len(operations) <= 200000",
+    "Each operation is either ['set', id, priority] or ['cancel', id].",
+    "0 <= id <= 1000000000 and -1000000000 <= priority <= 1000000000.",
+    "A set operation replaces any earlier active priority for the same id.",
+    "Canceling an inactive id does not change the active set."
+  ],
+  "examples": [
+    {
+      "input": "operations=[['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]",
+      "output": "[[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]]",
+      "explanation": "ID 2 wins the priority tie after the second operation. ID 4 then takes the lead with priority 12. The two cancellations leave no active ID."
+    },
+    {
+      "input": "operations=[[\"set\", 1, 5], [\"set\", 2, 7], [\"set\", 2, 3]]",
+      "output": "[[1, 5], [2, 7], [1, 5]]",
+      "explanation": "Lowering the priority of escalation 2 from 7 to 3 puts escalation 1 back on top at priority 5."
+    }
+  ],
+  "entrypoint": "escalation_leader_updates",
+  "params": [
+    {
+      "name": "operations",
+      "type": "list[list[int | str]]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def escalation_leader_updates(operations: list[list[int | str]]) -> list[list[int]]:\n    \"escalation_leader_updates([['set', 4, 10], ['set', 2, 10], ['set', 4, 12], ['cancel', 4], ['cancel', 2]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <variant>\n\n// escalation_leader_updates(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 4LL, 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 2LL, 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 4LL, 12LL}, std::vector<std::variant<long long, std::string>>{std::string(\"cancel\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"cancel\"), 2LL}}) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\nstd::vector<std::vector<long long>> escalation_leader_updates(std::vector<std::vector<std::variant<long long, std::string>>> operations) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// escalation_leader_updates([][]interface{}{[]interface{}{\"set\", 4, 10}, []interface{}{\"set\", 2, 10}, []interface{}{\"set\", 4, 12}, []interface{}{\"cancel\", 4}, []interface{}{\"cancel\", 2}}) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\nfunc escalation_leader_updates(operations [][]interface{}) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // escalation_leader_updates(new Object[][]{new Object[]{\"set\", 4L, 10L}, new Object[]{\"set\", 2L, 10L}, new Object[]{\"set\", 4L, 12L}, new Object[]{\"cancel\", 4L}, new Object[]{\"cancel\", 2L}}) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\n    public static long[][] escalation_leader_updates(Object[][] operations) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // escalation_leader_updates(new object[][]{new object[]{\"set\", 4L, 10L}, new object[]{\"set\", 2L, 10L}, new object[]{\"set\", 4L, 12L}, new object[]{\"cancel\", 4L}, new object[]{\"cancel\", 2L}}) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\n    public static long[][] escalation_leader_updates(object[][] operations) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "#[derive(Clone, Debug, PartialEq)]\nenum Value { Integer(i64), Text(String) }\n\n// escalation_leader_updates(vec![vec![Value::Text(String::from(\"set\")), Value::Integer(4), Value::Integer(10)], vec![Value::Text(String::from(\"set\")), Value::Integer(2), Value::Integer(10)], vec![Value::Text(String::from(\"set\")), Value::Integer(4), Value::Integer(12)], vec![Value::Text(String::from(\"cancel\")), Value::Integer(4)], vec![Value::Text(String::from(\"cancel\")), Value::Integer(2)]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\nfn escalation_leader_updates(operations: Vec<Vec<Value>>) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// escalation_leader_updates([[\"set\", 4, 10], [\"set\", 2, 10], [\"set\", 4, 12], [\"cancel\", 4], [\"cancel\", 2]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\nfunction escalation_leader_updates(operations) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// escalation_leader_updates([[\"set\", 4, 10], [\"set\", 2, 10], [\"set\", 4, 12], [\"cancel\", 4], [\"cancel\", 2]]) returns [[4, 10], [2, 10], [4, 12], [2, 10], [-1, -1]].\nfunction escalation_leader_updates(operations: (number | string)[][]): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            "set",
+            4,
+            10
+          ],
+          [
+            "set",
+            2,
+            10
+          ],
+          [
+            "set",
+            4,
+            12
+          ],
+          [
+            "cancel",
+            4
+          ],
+          [
+            "cancel",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          4,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          [
+            "set",
+            1,
+            5
+          ],
+          [
+            "set",
+            2,
+            7
+          ],
+          [
+            "set",
+            2,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          1,
+          5
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = escalation_leader_updates(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 4LL, 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 2LL, 10LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 4LL, 12LL}, std::vector<std::variant<long long, std::string>>{std::string(\"cancel\"), 4LL}, std::vector<std::variant<long long, std::string>>{std::string(\"cancel\"), 2LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = escalation_leader_updates(std::vector<std::vector<std::variant<long long, std::string>>>{std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 1LL, 5LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 2LL, 7LL}, std::vector<std::variant<long long, std::string>>{std::string(\"set\"), 2LL, 3LL}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := escalation_leader_updates([][]interface{}{[]interface{}{\"set\", 4, 10}, []interface{}{\"set\", 2, 10}, []interface{}{\"set\", 4, 12}, []interface{}{\"cancel\", 4}, []interface{}{\"cancel\", 2}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := escalation_leader_updates([][]interface{}{[]interface{}{\"set\", 1, 5}, []interface{}{\"set\", 2, 7}, []interface{}{\"set\", 2, 3}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.escalation_leader_updates(new Object[][]{new Object[]{\"set\", 4L, 10L}, new Object[]{\"set\", 2L, 10L}, new Object[]{\"set\", 4L, 12L}, new Object[]{\"cancel\", 4L}, new Object[]{\"cancel\", 2L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.escalation_leader_updates(new Object[][]{new Object[]{\"set\", 1L, 5L}, new Object[]{\"set\", 2L, 7L}, new Object[]{\"set\", 2L, 3L}})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.escalation_leader_updates(new object[][]{new object[]{\"set\", 4L, 10L}, new object[]{\"set\", 2L, 10L}, new object[]{\"set\", 4L, 12L}, new object[]{\"cancel\", 4L}, new object[]{\"cancel\", 2L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.escalation_leader_updates(new object[][]{new object[]{\"set\", 1L, 5L}, new object[]{\"set\", 2L, 7L}, new object[]{\"set\", 2L, 3L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = escalation_leader_updates(vec![vec![Value::Text(String::from(\"set\")), Value::Integer(4), Value::Integer(10)], vec![Value::Text(String::from(\"set\")), Value::Integer(2), Value::Integer(10)], vec![Value::Text(String::from(\"set\")), Value::Integer(4), Value::Integer(12)], vec![Value::Text(String::from(\"cancel\")), Value::Integer(4)], vec![Value::Text(String::from(\"cancel\")), Value::Integer(2)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = escalation_leader_updates(vec![vec![Value::Text(String::from(\"set\")), Value::Integer(1), Value::Integer(5)], vec![Value::Text(String::from(\"set\")), Value::Integer(2), Value::Integer(7)], vec![Value::Text(String::from(\"set\")), Value::Integer(2), Value::Integer(3)]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A standard heap does not need to delete an updated id immediately if stale entries can be recognized later.",
+    "Keep each active ID and its latest priority in a separate table.",
+    "Before each report, discard top entries whose id is inactive or whose stored priority is no longer current."
+  ],
+  "followups": [
+    "How would you report the top k active ids after each operation?",
+    "What changes if several identical operations must be processed concurrently?",
+    "How could periodic heap compaction control memory in a long-lived service?"
+  ]
+}

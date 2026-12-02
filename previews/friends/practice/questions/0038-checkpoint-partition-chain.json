@@ -1,0 +1,145 @@
+{
+  "id": "0038-checkpoint-partition-chain",
+  "title": "Partition a Linked List Around a Value",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "stable-partition",
+    "two-list-relinking"
+  ],
+  "description": "Read the value of node `i` from `values[i]`. Use `next_indices[i]` to find the next node. Start at `head` and follow the next indices until -1.\n\nReturn a single list of the values you visit. First include the values below `pivot`.\n\nThen include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`.",
+  "constraints": [
+    "0 <= len(values) <= 100000",
+    "len(next_indices) == len(values)",
+    "head is -1 or a valid node index.",
+    "Every next index is -1 or a valid node index.",
+    "The chain reachable from head is acyclic."
+  ],
+  "examples": [
+    {
+      "input": "values=[3,5,2,4,1], next_indices=[1,2,3,4,-1], head=0, pivot=4",
+      "output": "[3, 2, 1, 5, 4]",
+      "explanation": "The values below 4 keep their chain order, followed by the values at least 4 in their original order."
+    },
+    {
+      "input": "values=[10, 4, 2, 6], next_indices=[-1, 2, 3, 0], head=1, pivot=5",
+      "output": "[4, 2, 6, 10]",
+      "explanation": "Start at node 1 and follow the links. The values already appear as 4, 2, 6, 10, with the two smaller values first."
+    }
+  ],
+  "entrypoint": "partition_checkpoint_chain",
+  "params": [
+    {
+      "name": "values",
+      "type": "list[int]"
+    },
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head",
+      "type": "int"
+    },
+    {
+      "name": "pivot",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class ListNode:\n    def __init__(self, val: int = 0, next: \"ListNode | None\" = None) -> None:\n        self.val = val\n        self.next = next\n\ndef partition_checkpoint_chain(values: list[int], next_indices: list[int], head: int, pivot: int) -> list[int]:\n    'partition_checkpoint_chain([3, 5, 2, 4, 1], [1, 2, 3, 4, -1], 0, 4) returns [3, 2, 1, 5, 4].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// partition_checkpoint_chain(std::vector<long long>{3, 5, 2, 4, 1}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 4) returns [3, 2, 1, 5, 4].\nstd::vector<long long> partition_checkpoint_chain(std::vector<long long> values, std::vector<long long> next_indices, long long head, long long pivot) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// partition_checkpoint_chain([]int{3, 5, 2, 4, 1}, []int{1, 2, 3, 4, -1}, 0, 4) returns [3, 2, 1, 5, 4].\nfunc partition_checkpoint_chain(values []int, next_indices []int, head int, pivot int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // partition_checkpoint_chain(new long[]{3L, 5L, 2L, 4L, 1L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 4L) returns [3, 2, 1, 5, 4].\n    public static long[] partition_checkpoint_chain(long[] values, long[] next_indices, long head, long pivot) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // partition_checkpoint_chain(new long[]{3L, 5L, 2L, 4L, 1L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 4L) returns [3, 2, 1, 5, 4].\n    public static long[] partition_checkpoint_chain(long[] values, long[] next_indices, long head, long pivot) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// partition_checkpoint_chain(vec![3, 5, 2, 4, 1], vec![1, 2, 3, 4, -1], 0, 4) returns [3, 2, 1, 5, 4].\nfn partition_checkpoint_chain(values: Vec<i64>, next_indices: Vec<i64>, head: i64, pivot: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// partition_checkpoint_chain([3, 5, 2, 4, 1], [1, 2, 3, 4, -1], 0, 4) returns [3, 2, 1, 5, 4].\nfunction partition_checkpoint_chain(values, next_indices, head, pivot) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// partition_checkpoint_chain([3, 5, 2, 4, 1], [1, 2, 3, 4, -1], 0, 4) returns [3, 2, 1, 5, 4].\nfunction partition_checkpoint_chain(values: number[], next_indices: number[], head: number, pivot: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          3,
+          5,
+          2,
+          4,
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        0,
+        4
+      ],
+      "expected": [
+        3,
+        2,
+        1,
+        5,
+        4
+      ]
+    },
+    {
+      "input": [
+        [
+          10,
+          4,
+          2,
+          6
+        ],
+        [
+          -1,
+          2,
+          3,
+          0
+        ],
+        1,
+        5
+      ],
+      "expected": [
+        4,
+        2,
+        6,
+        10
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = partition_checkpoint_chain(std::vector<long long>{3, 5, 2, 4, 1}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = partition_checkpoint_chain(std::vector<long long>{10, 4, 2, 6}, std::vector<long long>{-1, 2, 3, 0}, 1, 5);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := partition_checkpoint_chain([]int{3, 5, 2, 4, 1}, []int{1, 2, 3, 4, -1}, 0, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := partition_checkpoint_chain([]int{10, 4, 2, 6}, []int{-1, 2, 3, 0}, 1, 5)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.partition_checkpoint_chain(new long[]{3L, 5L, 2L, 4L, 1L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.partition_checkpoint_chain(new long[]{10L, 4L, 2L, 6L}, new long[]{-1L, 2L, 3L, 0L}, 1L, 5L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.partition_checkpoint_chain(new long[]{3L, 5L, 2L, 4L, 1L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.partition_checkpoint_chain(new long[]{10L, 4L, 2L, 6L}, new long[]{-1L, 2L, 3L, 0L}, 1L, 5L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = partition_checkpoint_chain(vec![3, 5, 2, 4, 1], vec![1, 2, 3, 4, -1], 0, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = partition_checkpoint_chain(vec![10, 4, 2, 6], vec![-1, 2, 3, 0], 1, 5); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The original order inside each side of the pivot must not change.",
+    "Think of building two result chains during one traversal, then joining them.",
+    "Follow the links from `head`. Entries that these links never reach cannot affect the answer."
+  ],
+  "followups": [
+    "How would you return the new head index if nodes had to be relinked in place?",
+    "How would you detect an invalid cycle in the input chain?",
+    "How would the partition change if values equal to the pivot needed a separate middle group?"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "0068-drill-subset-budget",
+  "title": "Count Exercise Sets Within a Time Range",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "array",
+    "subset-search",
+    "coverage-state",
+    "pruning"
+  ],
+  "description": "Read exercise `i` from both lists: its length is `durations[i]` minutes and its category is `categories[i]`.\n\nChoose each exercise at most once. A valid choice includes at least one exercise from every category in `required_categories`. Its total time must lie between `min_minutes` and `max_minutes`, inclusive.\n\nReturn the number of valid choices. Two choices differ when they use different sets of indices. The empty choice takes zero minutes and covers no categories.",
+  "constraints": [
+    "0 <= len(durations) == len(categories) <= 20",
+    "1 <= durations[i] <= 1000",
+    "0 <= min_minutes <= max_minutes <= 20000",
+    "Category names are non-empty lowercase English strings.",
+    "required_categories contains unique category names."
+  ],
+  "examples": [
+    {
+      "input": "durations=[12, 18, 10, 15], categories=[\"api\", \"db\", \"api\", \"ops\"], required_categories=[\"api\", \"db\"], min_minutes=22, max_minutes=30",
+      "output": "2",
+      "explanation": "The valid subsets are exercises (0, 1) with duration 30 and (1, 2) with duration 28."
+    },
+    {
+      "input": "durations=[], categories=[], required_categories=[], min_minutes=0, max_minutes=0",
+      "output": "1",
+      "explanation": "The empty set takes zero minutes and covers every required topic because there are none."
+    }
+  ],
+  "entrypoint": "count_drill_subsets",
+  "params": [
+    {
+      "name": "durations",
+      "type": "list[int]"
+    },
+    {
+      "name": "categories",
+      "type": "list[str]"
+    },
+    {
+      "name": "required_categories",
+      "type": "list[str]"
+    },
+    {
+      "name": "min_minutes",
+      "type": "int"
+    },
+    {
+      "name": "max_minutes",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_drill_subsets(durations: list[int], categories: list[str], required_categories: list[str], min_minutes: int, max_minutes: int) -> int:\n    \"count_drill_subsets([12, 18, 10, 15], ['api', 'db', 'api', 'ops'], ['api', 'db'], 22, 30) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_drill_subsets(std::vector<long long>{12, 18, 10, 15}, std::vector<std::string>{\"api\", \"db\", \"api\", \"ops\"}, std::vector<std::string>{\"api\", \"db\"}, 22, 30) returns 2.\nlong long count_drill_subsets(std::vector<long long> durations, std::vector<std::string> categories, std::vector<std::string> required_categories, long long min_minutes, long long max_minutes) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_drill_subsets([]int{12, 18, 10, 15}, []string{\"api\", \"db\", \"api\", \"ops\"}, []string{\"api\", \"db\"}, 22, 30) returns 2.\nfunc count_drill_subsets(durations []int, categories []string, required_categories []string, min_minutes int, max_minutes int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_drill_subsets(new long[]{12L, 18L, 10L, 15L}, new String[]{\"api\", \"db\", \"api\", \"ops\"}, new String[]{\"api\", \"db\"}, 22L, 30L) returns 2.\n    public static long count_drill_subsets(long[] durations, String[] categories, String[] required_categories, long min_minutes, long max_minutes) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_drill_subsets(new long[]{12L, 18L, 10L, 15L}, new string[]{\"api\", \"db\", \"api\", \"ops\"}, new string[]{\"api\", \"db\"}, 22L, 30L) returns 2.\n    public static long count_drill_subsets(long[] durations, string[] categories, string[] required_categories, long min_minutes, long max_minutes) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_drill_subsets(vec![12, 18, 10, 15], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"api\"), String::from(\"ops\")], vec![String::from(\"api\"), String::from(\"db\")], 22, 30) returns 2.\nfn count_drill_subsets(durations: Vec<i64>, categories: Vec<String>, required_categories: Vec<String>, min_minutes: i64, max_minutes: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_drill_subsets([12, 18, 10, 15], [\"api\", \"db\", \"api\", \"ops\"], [\"api\", \"db\"], 22, 30) returns 2.\nfunction count_drill_subsets(durations, categories, required_categories, min_minutes, max_minutes) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_drill_subsets([12, 18, 10, 15], [\"api\", \"db\", \"api\", \"ops\"], [\"api\", \"db\"], 22, 30) returns 2.\nfunction count_drill_subsets(durations: number[], categories: string[], required_categories: string[], min_minutes: number, max_minutes: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          12,
+          18,
+          10,
+          15
+        ],
+        [
+          "api",
+          "db",
+          "api",
+          "ops"
+        ],
+        [
+          "api",
+          "db"
+        ],
+        22,
+        30
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [],
+        [],
+        [],
+        0,
+        0
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_drill_subsets(std::vector<long long>{12, 18, 10, 15}, std::vector<std::string>{\"api\", \"db\", \"api\", \"ops\"}, std::vector<std::string>{\"api\", \"db\"}, 22, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_drill_subsets(std::vector<long long>{}, std::vector<std::string>{}, std::vector<std::string>{}, 0, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_drill_subsets([]int{12, 18, 10, 15}, []string{\"api\", \"db\", \"api\", \"ops\"}, []string{\"api\", \"db\"}, 22, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_drill_subsets([]int{}, []string{}, []string{}, 0, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_drill_subsets(new long[]{12L, 18L, 10L, 15L}, new String[]{\"api\", \"db\", \"api\", \"ops\"}, new String[]{\"api\", \"db\"}, 22L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_drill_subsets(new long[]{}, new String[]{}, new String[]{}, 0L, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_drill_subsets(new long[]{12L, 18L, 10L, 15L}, new string[]{\"api\", \"db\", \"api\", \"ops\"}, new string[]{\"api\", \"db\"}, 22L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_drill_subsets(new long[]{}, new string[]{}, new string[]{}, 0L, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_drill_subsets(vec![12, 18, 10, 15], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"api\"), String::from(\"ops\")], vec![String::from(\"api\"), String::from(\"db\")], 22, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_drill_subsets(vec![], vec![], vec![], 0, 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The input size is small enough that you can reason about choosing or skipping each exercise.",
+    "Track required-category coverage separately from total duration.",
+    "Positive durations let you stop exploring a branch once its total is already too large."
+  ],
+  "followups": [
+    "How would you optimize if there were 40 exercises?",
+    "How would duplicate category names affect the state representation?",
+    "How would you output one valid subset rather than count all of them?"
+  ]
+}

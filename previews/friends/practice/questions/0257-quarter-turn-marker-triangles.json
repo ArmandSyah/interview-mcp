@@ -1,0 +1,126 @@
+{
+  "id": "0257-quarter-turn-marker-triangles",
+  "title": "Count Isosceles Right Triangles",
+  "difficulty": "Medium",
+  "topics": [
+    "math-geometry",
+    "hash-set",
+    "vectors",
+    "vector-rotation",
+    "coordinate-lookup",
+    "duplicate-counting"
+  ],
+  "description": "Each pair `[x, y]` in `points` gives the coordinates of a distinct marker. Choose three markers. Two sides must meet at a right angle, and those two sides must have equal lengths. The triangle can have any orientation.\n\nReturn the number of qualifying sets of three markers. Count each set once, regardless of vertex order. A line of three markers cannot qualify.",
+  "constraints": [
+    "3 <= len(points) <= 2000",
+    "Each point contains exactly two integers x and y with -1000000000 <= x, y <= 1000000000.",
+    "All coordinate pairs are distinct.",
+    "Triangles are unordered triples of markers and must have positive area."
+  ],
+  "examples": [
+    {
+      "input": "points=[[0, 0], [1, 0], [0, 1], [1, 1]]",
+      "output": "4",
+      "explanation": "Each corner of the unit square can serve as the right-angle vertex of one valid triangle."
+    },
+    {
+      "input": "points=[[0, 0], [1, 1], [-1, 1]]",
+      "output": "1",
+      "explanation": "The two segments from the origin are perpendicular and have the same length, even though neither is horizontal."
+    }
+  ],
+  "entrypoint": "count_quarter_turn_triangles",
+  "params": [
+    {
+      "name": "points",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_quarter_turn_triangles(points: list[list[int]]) -> int:\n    'count_quarter_turn_triangles([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_quarter_turn_triangles(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}, std::vector<long long>{1, 1}}) returns 4.\nlong long count_quarter_turn_triangles(std::vector<std::vector<long long>> points) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_quarter_turn_triangles([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}, []int{1, 1}}) returns 4.\nfunc count_quarter_turn_triangles(points [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}, new long[]{1L, 1L}}) returns 4.\n    public static long count_quarter_turn_triangles(long[][] points) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}, new long[]{1L, 1L}}) returns 4.\n    public static long count_quarter_turn_triangles(long[][] points) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_quarter_turn_triangles(vec![vec![0, 0], vec![1, 0], vec![0, 1], vec![1, 1]]) returns 4.\nfn count_quarter_turn_triangles(points: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_quarter_turn_triangles([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 4.\nfunction count_quarter_turn_triangles(points) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_quarter_turn_triangles([[0, 0], [1, 0], [0, 1], [1, 1]]) returns 4.\nfunction count_quarter_turn_triangles(points: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            1
+          ]
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_quarter_turn_triangles(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 0}, std::vector<long long>{0, 1}, std::vector<long long>{1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_quarter_turn_triangles(std::vector<std::vector<long long>>{std::vector<long long>{0, 0}, std::vector<long long>{1, 1}, std::vector<long long>{-1, 1}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_quarter_turn_triangles([][]int{[]int{0, 0}, []int{1, 0}, []int{0, 1}, []int{1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_quarter_turn_triangles([][]int{[]int{0, 0}, []int{1, 1}, []int{-1, 1}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}, new long[]{1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{-1L, 1L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 0L}, new long[]{0L, 1L}, new long[]{1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_quarter_turn_triangles(new long[][]{new long[]{0L, 0L}, new long[]{1L, 1L}, new long[]{-1L, 1L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_quarter_turn_triangles(vec![vec![0, 0], vec![1, 0], vec![0, 1], vec![1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_quarter_turn_triangles(vec![vec![0, 0], vec![1, 1], vec![-1, 1]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Choose the marker at the right angle. Its two sides must be perpendicular and have the same length.",
+    "A quarter turn preserves vector length and makes the result perpendicular.",
+    "Rotate each vector in one fixed direction and use a set to check whether the resulting endpoint exists."
+  ],
+  "followups": [
+    "How would duplicate coordinates change the counting definition and implementation?",
+    "How could you count right triangles without the equal-leg requirement?",
+    "What numeric issues would appear if the points used floating-point coordinates?"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "0231-release-cut-boundaries",
+  "title": "Count Splits Where Left Scores Never Exceed Right Scores",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "prefix",
+    "suffix",
+    "prefix-maximum",
+    "suffix-minimum",
+    "boundary-invariant"
+  ],
+  "description": "`scores` contains release risk scores in order. A cut divides the list between consecutive entries into two nonempty parts. It qualifies if every score on the left is at most every score on the right.\n\nReturn the number of qualifying cut positions. Equal scores on opposite sides are allowed. If the list has fewer than two scores, return `0`.",
+  "constraints": [
+    "0 <= len(scores) <= 100000",
+    "Each score is an integer between -1000000000 and 1000000000.",
+    "A cut can only be placed between adjacent positions, so there are len(scores) - 1 possible boundaries.",
+    "Equal scores across a boundary are allowed because the comparison is less than or equal."
+  ],
+  "examples": [
+    {
+      "input": "scores=[3, 1, 2, 5, 4, 6]",
+      "output": "2",
+      "explanation": "Split after the value 2 or the value 4. In each case, the largest left score is at most the smallest right score."
+    },
+    {
+      "input": "scores=[5]",
+      "output": "0",
+      "explanation": "A split must leave at least one score on each side. A single score has no split position."
+    }
+  ],
+  "entrypoint": "count_release_cut_boundaries",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_release_cut_boundaries(scores: list[int]) -> int:\n    'count_release_cut_boundaries([3, 1, 2, 5, 4, 6]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_release_cut_boundaries(std::vector<long long>{3, 1, 2, 5, 4, 6}) returns 2.\nlong long count_release_cut_boundaries(std::vector<long long> scores) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_release_cut_boundaries([]int{3, 1, 2, 5, 4, 6}) returns 2.\nfunc count_release_cut_boundaries(scores []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_release_cut_boundaries(new long[]{3L, 1L, 2L, 5L, 4L, 6L}) returns 2.\n    public static long count_release_cut_boundaries(long[] scores) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_release_cut_boundaries(new long[]{3L, 1L, 2L, 5L, 4L, 6L}) returns 2.\n    public static long count_release_cut_boundaries(long[] scores) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_release_cut_boundaries(vec![3, 1, 2, 5, 4, 6]) returns 2.\nfn count_release_cut_boundaries(scores: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_release_cut_boundaries([3, 1, 2, 5, 4, 6]) returns 2.\nfunction count_release_cut_boundaries(scores) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_release_cut_boundaries([3, 1, 2, 5, 4, 6]) returns 2.\nfunction count_release_cut_boundaries(scores: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          2,
+          5,
+          4,
+          6
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_release_cut_boundaries(std::vector<long long>{3, 1, 2, 5, 4, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_release_cut_boundaries(std::vector<long long>{5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_release_cut_boundaries([]int{3, 1, 2, 5, 4, 6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_release_cut_boundaries([]int{5})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_release_cut_boundaries(new long[]{3L, 1L, 2L, 5L, 4L, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_release_cut_boundaries(new long[]{5L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_release_cut_boundaries(new long[]{3L, 1L, 2L, 5L, 4L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_release_cut_boundaries(new long[]{5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_release_cut_boundaries(vec![3, 1, 2, 5, 4, 6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_release_cut_boundaries(vec![5]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A boundary only cares about the largest value to its left and the smallest value to its right.",
+    "Precompute one side of that comparison so each possible boundary can be checked once.",
+    "Remember that equal values across the boundary are still allowed."
+  ],
+  "followups": [
+    "How would memory usage change if only the count is needed and scores can be scanned from both ends?",
+    "How would the problem change if each valid cut also had to balance the two side lengths?",
+    "What if the input arrived as a stream and only approximate answers were acceptable?"
+  ]
+}

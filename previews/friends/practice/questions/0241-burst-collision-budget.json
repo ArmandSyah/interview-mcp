@@ -1,0 +1,129 @@
+{
+  "id": "0241-burst-collision-budget",
+  "title": "Longest Window with a Limit on Pairs of Matching IDs",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "sliding-window",
+    "frequency-map",
+    "pair-count-invariant"
+  ],
+  "description": "`event_ids` records request IDs in arrival order. A window contains consecutive entries.\n\nTwo distinct positions in the window form one collision pair if their IDs match. Three equal entries create three pairs.\n\nReturn the greatest window length whose collision count is at most `max_pairs`. Equal IDs can appear together if the pair budget permits it. An empty stream gives `0`.",
+  "constraints": [
+    "0 <= len(event_ids) <= 100000",
+    "0 <= max_pairs <= len(event_ids) * (len(event_ids) - 1) / 2",
+    "Each event ID is an integer between -1000000000 and 1000000000.",
+    "The empty input has answer 0."
+  ],
+  "examples": [
+    {
+      "input": "event_ids=[5, 1, 5, 5, 2, 1], max_pairs=2",
+      "output": "5",
+      "explanation": "The window [1, 5, 5, 2, 1] has one pair of 1s and one pair of 5s."
+    },
+    {
+      "input": "event_ids=[7, 7, 7, 7], max_pairs=3",
+      "output": "3",
+      "explanation": "Three equal values make three matching pairs. Four equal values would make six, above the limit."
+    },
+    {
+      "input": "event_ids=[1, 2, 3], max_pairs=0",
+      "output": "3",
+      "explanation": "Every ID differs, so no two positions match. The entire list meets a limit of zero pairs."
+    }
+  ],
+  "entrypoint": "longest_collision_budget_window",
+  "params": [
+    {
+      "name": "event_ids",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_pairs",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_collision_budget_window(event_ids: list[int], max_pairs: int) -> int:\n    'longest_collision_budget_window([5, 1, 5, 5, 2, 1], 2) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_collision_budget_window(std::vector<long long>{5, 1, 5, 5, 2, 1}, 2) returns 5.\nlong long longest_collision_budget_window(std::vector<long long> event_ids, long long max_pairs) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_collision_budget_window([]int{5, 1, 5, 5, 2, 1}, 2) returns 5.\nfunc longest_collision_budget_window(event_ids []int, max_pairs int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_collision_budget_window(new long[]{5L, 1L, 5L, 5L, 2L, 1L}, 2L) returns 5.\n    public static long longest_collision_budget_window(long[] event_ids, long max_pairs) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_collision_budget_window(new long[]{5L, 1L, 5L, 5L, 2L, 1L}, 2L) returns 5.\n    public static long longest_collision_budget_window(long[] event_ids, long max_pairs) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_collision_budget_window(vec![5, 1, 5, 5, 2, 1], 2) returns 5.\nfn longest_collision_budget_window(event_ids: Vec<i64>, max_pairs: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_collision_budget_window([5, 1, 5, 5, 2, 1], 2) returns 5.\nfunction longest_collision_budget_window(event_ids, max_pairs) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_collision_budget_window([5, 1, 5, 5, 2, 1], 2) returns 5.\nfunction longest_collision_budget_window(event_ids: number[], max_pairs: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          5,
+          1,
+          5,
+          5,
+          2,
+          1
+        ],
+        2
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          7,
+          7,
+          7,
+          7
+        ],
+        3
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        0
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_collision_budget_window(std::vector<long long>{5, 1, 5, 5, 2, 1}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_collision_budget_window(std::vector<long long>{7, 7, 7, 7}, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_collision_budget_window(std::vector<long long>{1, 2, 3}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_collision_budget_window([]int{5, 1, 5, 5, 2, 1}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_collision_budget_window([]int{7, 7, 7, 7}, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_collision_budget_window([]int{1, 2, 3}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_collision_budget_window(new long[]{5L, 1L, 5L, 5L, 2L, 1L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_collision_budget_window(new long[]{7L, 7L, 7L, 7L}, 3L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_collision_budget_window(new long[]{1L, 2L, 3L}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_collision_budget_window(new long[]{5L, 1L, 5L, 5L, 2L, 1L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_collision_budget_window(new long[]{7L, 7L, 7L, 7L}, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_collision_budget_window(new long[]{1L, 2L, 3L}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_collision_budget_window(vec![5, 1, 5, 5, 2, 1], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_collision_budget_window(vec![7, 7, 7, 7], 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_collision_budget_window(vec![1, 2, 3], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Do not recount all equal pairs from scratch after each window move.",
+    "Adding one ID changes the score by the number of matching IDs already inside the window.",
+    "When the score exceeds the budget, move the left edge and subtract the collisions that depended on that removed ID."
+  ],
+  "followups": [
+    "How would the approach change if the target were exactly max_pairs instead of at most max_pairs?",
+    "What additional state would be needed to list all maximum-length windows?",
+    "How would memory usage behave if event IDs were very sparse but the window was short?"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "0292-deadline-penalty-recovery",
+  "title": "Minimum Penalty for Missed Deadlines",
+  "difficulty": "Medium",
+  "topics": [
+    "heap",
+    "sorting",
+    "greedy",
+    "scheduling",
+    "deadline-sweep",
+    "min-heap",
+    "keep-best-feasible-set"
+  ],
+  "description": "Allow one full day for each task `i`. You pay `penalties[i]` if the task finishes after day `deadlines[i]` or you skip it.\n\nDays start at 1. You may complete at most one task per day, in any order.\n\nReturn the lowest total penalty. A deadline of 0 always incurs its penalty, and an empty queue costs `0`.",
+  "constraints": [
+    "0 <= len(deadlines) = len(penalties) <= 200000",
+    "0 <= deadlines[i] <= 1000000000",
+    "0 <= penalties[i] <= 1000000000",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "deadlines=[1, 1, 2], penalties=[5, 2, 4]",
+      "output": "2",
+      "explanation": "Complete the penalty-5 task on day 1 and the penalty-4 task on day 2. Only penalty 2 remains."
+    },
+    {
+      "input": "deadlines=[2, 2, 2], penalties=[4, 7, 6]",
+      "output": "4",
+      "explanation": "All jobs have the same deadline. Finish the two with penalties 7 and 6, leaving the penalty of 4."
+    }
+  ],
+  "entrypoint": "min_unavoidable_penalty",
+  "params": [
+    {
+      "name": "deadlines",
+      "type": "list[int]"
+    },
+    {
+      "name": "penalties",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_unavoidable_penalty(deadlines: list[int], penalties: list[int]) -> int:\n    'min_unavoidable_penalty([1, 1, 2], [5, 2, 4]) returns 2.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_unavoidable_penalty(std::vector<long long>{1, 1, 2}, std::vector<long long>{5, 2, 4}) returns 2.\nlong long min_unavoidable_penalty(std::vector<long long> deadlines, std::vector<long long> penalties) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_unavoidable_penalty([]int{1, 1, 2}, []int{5, 2, 4}) returns 2.\nfunc min_unavoidable_penalty(deadlines []int, penalties []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_unavoidable_penalty(new long[]{1L, 1L, 2L}, new long[]{5L, 2L, 4L}) returns 2.\n    public static long min_unavoidable_penalty(long[] deadlines, long[] penalties) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_unavoidable_penalty(new long[]{1L, 1L, 2L}, new long[]{5L, 2L, 4L}) returns 2.\n    public static long min_unavoidable_penalty(long[] deadlines, long[] penalties) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_unavoidable_penalty(vec![1, 1, 2], vec![5, 2, 4]) returns 2.\nfn min_unavoidable_penalty(deadlines: Vec<i64>, penalties: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_unavoidable_penalty([1, 1, 2], [5, 2, 4]) returns 2.\nfunction min_unavoidable_penalty(deadlines, penalties) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_unavoidable_penalty([1, 1, 2], [5, 2, 4]) returns 2.\nfunction min_unavoidable_penalty(deadlines: number[], penalties: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          5,
+          2,
+          4
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          7,
+          6
+        ]
+      ],
+      "expected": 4
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_unavoidable_penalty(std::vector<long long>{1, 1, 2}, std::vector<long long>{5, 2, 4});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_unavoidable_penalty(std::vector<long long>{2, 2, 2}, std::vector<long long>{4, 7, 6});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_unavoidable_penalty([]int{1, 1, 2}, []int{5, 2, 4})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_unavoidable_penalty([]int{2, 2, 2}, []int{4, 7, 6})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_unavoidable_penalty(new long[]{1L, 1L, 2L}, new long[]{5L, 2L, 4L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_unavoidable_penalty(new long[]{2L, 2L, 2L}, new long[]{4L, 7L, 6L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_unavoidable_penalty(new long[]{1L, 1L, 2L}, new long[]{5L, 2L, 4L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_unavoidable_penalty(new long[]{2L, 2L, 2L}, new long[]{4L, 7L, 6L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_unavoidable_penalty(vec![1, 1, 2], vec![5, 2, 4]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_unavoidable_penalty(vec![2, 2, 2], vec![4, 7, 6]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Reframe the objective as maximizing the penalty avoided by tasks completed on time.",
+    "After all tasks up to deadline d are considered, no more than d of them may remain selected.",
+    "When the selected set becomes too large, discard the selected task with the smallest penalty."
+  ],
+  "followups": [
+    "How would you reconstruct which tasks are completed?",
+    "Why is removing the smallest selected penalty a valid exchange?",
+    "What changes if tasks have different processing durations?"
+  ]
+}

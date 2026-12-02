@@ -1,0 +1,110 @@
+{
+  "id": "0240-shared-permission-floor",
+  "title": "Largest Bitwise AND of K Permission Masks",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "greedy",
+    "array",
+    "greedy-bitmask",
+    "candidate-filtering"
+  ],
+  "description": "Read one permission profile from each entry in `masks`. A one bit indicates that the profile grants that permission.\n\nChoose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask.",
+  "constraints": [
+    "1 <= len(masks) <= 100000",
+    "1 <= k <= len(masks)",
+    "0 <= masks[i] < 2^31",
+    "The chosen profiles must come from distinct input positions, even when mask values repeat."
+  ],
+  "examples": [
+    {
+      "input": "masks=[14, 13, 11, 7], k=2",
+      "output": "12",
+      "explanation": "In binary, 14 is 1110 and 13 is 1101. Their AND is 1100, or 12. Every other pair gives a smaller value."
+    },
+    {
+      "input": "masks=[8, 4, 2], k=1",
+      "output": "8",
+      "explanation": "With one selected mask, its AND equals the mask itself. Choose the largest value, 8."
+    }
+  ],
+  "entrypoint": "maximum_shared_permission_mask",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def maximum_shared_permission_mask(masks: list[int], k: int) -> int:\n    'maximum_shared_permission_mask([14, 13, 11, 7], 2) returns 12.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// maximum_shared_permission_mask(std::vector<long long>{14, 13, 11, 7}, 2) returns 12.\nlong long maximum_shared_permission_mask(std::vector<long long> masks, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// maximum_shared_permission_mask([]int{14, 13, 11, 7}, 2) returns 12.\nfunc maximum_shared_permission_mask(masks []int, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L) returns 12.\n    public static long maximum_shared_permission_mask(long[] masks, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L) returns 12.\n    public static long maximum_shared_permission_mask(long[] masks, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// maximum_shared_permission_mask(vec![14, 13, 11, 7], 2) returns 12.\nfn maximum_shared_permission_mask(masks: Vec<i64>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// maximum_shared_permission_mask([14, 13, 11, 7], 2) returns 12.\nfunction maximum_shared_permission_mask(masks, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// maximum_shared_permission_mask([14, 13, 11, 7], 2) returns 12.\nfunction maximum_shared_permission_mask(masks: number[], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          14,
+          13,
+          11,
+          7
+        ],
+        2
+      ],
+      "expected": 12
+    },
+    {
+      "input": [
+        [
+          8,
+          4,
+          2
+        ],
+        1
+      ],
+      "expected": 8
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = maximum_shared_permission_mask(std::vector<long long>{14, 13, 11, 7}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = maximum_shared_permission_mask(std::vector<long long>{8, 4, 2}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := maximum_shared_permission_mask([]int{14, 13, 11, 7}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := maximum_shared_permission_mask([]int{8, 4, 2}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.maximum_shared_permission_mask(new long[]{8L, 4L, 2L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.maximum_shared_permission_mask(new long[]{14L, 13L, 11L, 7L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.maximum_shared_permission_mask(new long[]{8L, 4L, 2L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = maximum_shared_permission_mask(vec![14, 13, 11, 7], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = maximum_shared_permission_mask(vec![8, 4, 2], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The value of a high bit is greater than all lower bits combined.",
+    "A proposed shared mask is possible only if at least k profiles contain every bit in it.",
+    "Try building the answer from the most significant bit downward."
+  ],
+  "followups": [
+    "How would you adapt the idea to maximize bitwise OR over k chosen profiles?",
+    "What if k changed across many queries on the same mask list?",
+    "How would signed integers change the ordering assumptions?"
+  ]
+}

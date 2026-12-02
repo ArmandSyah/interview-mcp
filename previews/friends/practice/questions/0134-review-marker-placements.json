@@ -1,0 +1,106 @@
+{
+  "id": "0134-review-marker-placements",
+  "title": "Count Marker Placements in Distinct Rows and Columns",
+  "difficulty": "Medium",
+  "topics": [
+    "backtracking",
+    "matrix",
+    "combinatorics",
+    "bitmask-state",
+    "non-attacking-placement"
+  ],
+  "description": "Read `board` one row at a time. Each string is one row of the rectangular board. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Place exactly `k` markers in available cells with at most one marker per row and per column.\n\nReturn the number of distinct sets of occupied cells. With zero markers, there is exactly one placement. If no placement is possible, return `0`.",
+  "constraints": [
+    "0 <= len(board) <= 8",
+    "If board is non-empty, every row has the same length and 0 <= len(board[0]) <= 8.",
+    "Each board character is '.' or '#'.",
+    "0 <= k <= min(number of rows, number of columns)"
+  ],
+  "examples": [
+    {
+      "input": "board=[\"..\", \"..\"], k=2",
+      "output": "2",
+      "explanation": "Choose the top-left and bottom-right cells, or choose the top-right and bottom-left cells."
+    },
+    {
+      "input": "board=[\".\"], k=0",
+      "output": "1",
+      "explanation": "Placing zero markers means leaving the board empty. There is exactly one way to do that."
+    }
+  ],
+  "entrypoint": "count_review_marker_placements",
+  "params": [
+    {
+      "name": "board",
+      "type": "list[str]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_review_marker_placements(board: list[str], k: int) -> int:\n    \"count_review_marker_placements(['..', '..'], 2) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_review_marker_placements(std::vector<std::string>{\"..\", \"..\"}, 2) returns 2.\nlong long count_review_marker_placements(std::vector<std::string> board, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_review_marker_placements([]string{\"..\", \"..\"}, 2) returns 2.\nfunc count_review_marker_placements(board []string, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_review_marker_placements(new String[]{\"..\", \"..\"}, 2L) returns 2.\n    public static long count_review_marker_placements(String[] board, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_review_marker_placements(new string[]{\"..\", \"..\"}, 2L) returns 2.\n    public static long count_review_marker_placements(string[] board, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_review_marker_placements(vec![String::from(\"..\"), String::from(\"..\")], 2) returns 2.\nfn count_review_marker_placements(board: Vec<String>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_review_marker_placements([\"..\", \"..\"], 2) returns 2.\nfunction count_review_marker_placements(board, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_review_marker_placements([\"..\", \"..\"], 2) returns 2.\nfunction count_review_marker_placements(board: string[], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "..",
+          ".."
+        ],
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          "."
+        ],
+        0
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_review_marker_placements(std::vector<std::string>{\"..\", \"..\"}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_review_marker_placements(std::vector<std::string>{\".\"}, 0);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_review_marker_placements([]string{\"..\", \"..\"}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_review_marker_placements([]string{\".\"}, 0)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_review_marker_placements(new String[]{\"..\", \"..\"}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_review_marker_placements(new String[]{\".\"}, 0L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_review_marker_placements(new string[]{\"..\", \"..\"}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_review_marker_placements(new string[]{\".\"}, 0L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_review_marker_placements(vec![String::from(\"..\"), String::from(\"..\")], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_review_marker_placements(vec![String::from(\".\")], 0); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Choose an ordering that prevents the same placement from being counted more than once.",
+    "Used columns are the only cross-row state you need to remember.",
+    "Prune when the remaining rows cannot provide enough markers to reach k."
+  ],
+  "followups": [
+    "How could bitmasks speed up the used-column checks?",
+    "How would the count change if diagonals were also forbidden?",
+    "What board sizes would push you toward dynamic programming over column masks?"
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "0016-command-prefix-codes",
+  "title": "Shortest Unique Command Prefixes",
+  "difficulty": "Medium",
+  "topics": [
+    "trie",
+    "string",
+    "prefix-count",
+    "trie-lookup"
+  ],
+  "description": "The catalog `commands` contains command names. Each name appears once. No command name is a prefix of another.\n\nFor each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it.\n\nReturn -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`.",
+  "constraints": [
+    "0 <= len(commands) <= 100000",
+    "1 <= len(command) <= 100 for every command",
+    "0 <= len(queries) <= 100000",
+    "Commands and queries contain lowercase English letters only.",
+    "All command names are unique, and no command is a prefix of another command."
+  ],
+  "examples": [
+    {
+      "input": "commands=[\"deploy\", \"debug\", \"delete\", \"status\"], queries=[\"deploy\", \"delete\", \"status\", \"restart\"]",
+      "output": "[3, 3, 1, -1]",
+      "explanation": "The shortest prefixes are dep, del, and s. The query restart does not name a command."
+    },
+    {
+      "input": "commands=[\"checkout\"], queries=[\"checkout\", \"check\"]",
+      "output": "[1, -1]",
+      "explanation": "Only checkout is a command, so c identifies it. The query check is not itself a command name."
+    }
+  ],
+  "entrypoint": "shortest_command_prefixes",
+  "params": [
+    {
+      "name": "commands",
+      "type": "list[str]"
+    },
+    {
+      "name": "queries",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def shortest_command_prefixes(commands: list[str], queries: list[str]) -> list[int]:\n    \"shortest_command_prefixes(['deploy', 'debug', 'delete', 'status'], ['deploy', 'delete', 'status', 'restart']) returns [3, 3, 1, -1].\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shortest_command_prefixes(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"deploy\", \"delete\", \"status\", \"restart\"}) returns [3, 3, 1, -1].\nstd::vector<long long> shortest_command_prefixes(std::vector<std::string> commands, std::vector<std::string> queries) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shortest_command_prefixes([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"deploy\", \"delete\", \"status\", \"restart\"}) returns [3, 3, 1, -1].\nfunc shortest_command_prefixes(commands []string, queries []string) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shortest_command_prefixes(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"deploy\", \"delete\", \"status\", \"restart\"}) returns [3, 3, 1, -1].\n    public static long[] shortest_command_prefixes(String[] commands, String[] queries) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shortest_command_prefixes(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"deploy\", \"delete\", \"status\", \"restart\"}) returns [3, 3, 1, -1].\n    public static long[] shortest_command_prefixes(string[] commands, string[] queries) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shortest_command_prefixes(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"status\"), String::from(\"restart\")]) returns [3, 3, 1, -1].\nfn shortest_command_prefixes(commands: Vec<String>, queries: Vec<String>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// shortest_command_prefixes([\"deploy\", \"debug\", \"delete\", \"status\"], [\"deploy\", \"delete\", \"status\", \"restart\"]) returns [3, 3, 1, -1].\nfunction shortest_command_prefixes(commands, queries) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shortest_command_prefixes([\"deploy\", \"debug\", \"delete\", \"status\"], [\"deploy\", \"delete\", \"status\", \"restart\"]) returns [3, 3, 1, -1].\nfunction shortest_command_prefixes(commands: string[], queries: string[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "deploy",
+          "debug",
+          "delete",
+          "status"
+        ],
+        [
+          "deploy",
+          "delete",
+          "status",
+          "restart"
+        ]
+      ],
+      "expected": [
+        3,
+        3,
+        1,
+        -1
+      ]
+    },
+    {
+      "input": [
+        [
+          "checkout"
+        ],
+        [
+          "checkout",
+          "check"
+        ]
+      ],
+      "expected": [
+        1,
+        -1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shortest_command_prefixes(std::vector<std::string>{\"deploy\", \"debug\", \"delete\", \"status\"}, std::vector<std::string>{\"deploy\", \"delete\", \"status\", \"restart\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shortest_command_prefixes(std::vector<std::string>{\"checkout\"}, std::vector<std::string>{\"checkout\", \"check\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shortest_command_prefixes([]string{\"deploy\", \"debug\", \"delete\", \"status\"}, []string{\"deploy\", \"delete\", \"status\", \"restart\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shortest_command_prefixes([]string{\"checkout\"}, []string{\"checkout\", \"check\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_command_prefixes(new String[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new String[]{\"deploy\", \"delete\", \"status\", \"restart\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.shortest_command_prefixes(new String[]{\"checkout\"}, new String[]{\"checkout\", \"check\"})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shortest_command_prefixes(new string[]{\"deploy\", \"debug\", \"delete\", \"status\"}, new string[]{\"deploy\", \"delete\", \"status\", \"restart\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shortest_command_prefixes(new string[]{\"checkout\"}, new string[]{\"checkout\", \"check\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shortest_command_prefixes(vec![String::from(\"deploy\"), String::from(\"debug\"), String::from(\"delete\"), String::from(\"status\")], vec![String::from(\"deploy\"), String::from(\"delete\"), String::from(\"status\"), String::from(\"restart\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shortest_command_prefixes(vec![String::from(\"checkout\")], vec![String::from(\"checkout\"), String::from(\"check\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Shared prefixes are the only reason a command needs more than one typed character.",
+    "Keep a count of how many commands pass through each prefix, not just whether the prefix exists.",
+    "Check exact command membership before searching for the first prefix with count one."
+  ],
+  "followups": [
+    "How would the answer change if commands could be prefixes of other commands?",
+    "How would you support adding and removing commands online?",
+    "How would you produce the actual prefix strings instead of lengths?"
+  ]
+}

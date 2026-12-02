@@ -1,0 +1,127 @@
+{
+  "id": "0264-reviewer-streak-cost",
+  "title": "Cheapest Reviewer Schedule with a Streak Limit",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "state-machine",
+    "scheduling",
+    "finite-state-dp",
+    "run-length-state",
+    "switch-penalty"
+  ],
+  "description": "Assign reviewers to items in the order the items appear. Every item needs a reviewer. Item `i` costs `primary_costs[i]` with the primary reviewer or `backup_costs[i]` with the backup reviewer.\n\nAssign each item to one reviewer. A reviewer can handle at most `max_streak` consecutive items.\n\nReturn the lowest total assignment cost, including `switch_cost` whenever consecutive items have different reviewers. The first item has no switch charge.",
+  "constraints": [
+    "1 <= len(primary_costs) = len(backup_costs) <= 100000",
+    "0 <= primary_costs[i], backup_costs[i], switch_cost <= 1000000",
+    "1 <= max_streak <= len(primary_costs)",
+    "len(primary_costs) * max_streak <= 2000000",
+    "There is no switch charge before the first assignment."
+  ],
+  "examples": [
+    {
+      "input": "primary_costs=[1, 10, 1], backup_costs=[10, 1, 10], max_streak=1, switch_cost=2",
+      "output": "7",
+      "explanation": "Alternating primary, backup, primary costs 3 for assignments and 4 for two switches."
+    },
+    {
+      "input": "primary_costs=[3], backup_costs=[2], max_streak=1, switch_cost=100",
+      "output": "2",
+      "explanation": "There is only one shift, so no switch takes place. Choose the reviewer who costs 2."
+    }
+  ],
+  "entrypoint": "min_reviewer_streak_cost",
+  "params": [
+    {
+      "name": "primary_costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "backup_costs",
+      "type": "list[int]"
+    },
+    {
+      "name": "max_streak",
+      "type": "int"
+    },
+    {
+      "name": "switch_cost",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_reviewer_streak_cost(primary_costs: list[int], backup_costs: list[int], max_streak: int, switch_cost: int) -> int:\n    'min_reviewer_streak_cost([1, 10, 1], [10, 1, 10], 1, 2) returns 7.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_reviewer_streak_cost(std::vector<long long>{1, 10, 1}, std::vector<long long>{10, 1, 10}, 1, 2) returns 7.\nlong long min_reviewer_streak_cost(std::vector<long long> primary_costs, std::vector<long long> backup_costs, long long max_streak, long long switch_cost) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_reviewer_streak_cost([]int{1, 10, 1}, []int{10, 1, 10}, 1, 2) returns 7.\nfunc min_reviewer_streak_cost(primary_costs []int, backup_costs []int, max_streak int, switch_cost int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_reviewer_streak_cost(new long[]{1L, 10L, 1L}, new long[]{10L, 1L, 10L}, 1L, 2L) returns 7.\n    public static long min_reviewer_streak_cost(long[] primary_costs, long[] backup_costs, long max_streak, long switch_cost) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_reviewer_streak_cost(new long[]{1L, 10L, 1L}, new long[]{10L, 1L, 10L}, 1L, 2L) returns 7.\n    public static long min_reviewer_streak_cost(long[] primary_costs, long[] backup_costs, long max_streak, long switch_cost) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_reviewer_streak_cost(vec![1, 10, 1], vec![10, 1, 10], 1, 2) returns 7.\nfn min_reviewer_streak_cost(primary_costs: Vec<i64>, backup_costs: Vec<i64>, max_streak: i64, switch_cost: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_reviewer_streak_cost([1, 10, 1], [10, 1, 10], 1, 2) returns 7.\nfunction min_reviewer_streak_cost(primary_costs, backup_costs, max_streak, switch_cost) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_reviewer_streak_cost([1, 10, 1], [10, 1, 10], 1, 2) returns 7.\nfunction min_reviewer_streak_cost(primary_costs: number[], backup_costs: number[], max_streak: number, switch_cost: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          10,
+          1
+        ],
+        [
+          10,
+          1,
+          10
+        ],
+        1,
+        2
+      ],
+      "expected": 7
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        1,
+        100
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_reviewer_streak_cost(std::vector<long long>{1, 10, 1}, std::vector<long long>{10, 1, 10}, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_reviewer_streak_cost(std::vector<long long>{3}, std::vector<long long>{2}, 1, 100);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_reviewer_streak_cost([]int{1, 10, 1}, []int{10, 1, 10}, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_reviewer_streak_cost([]int{3}, []int{2}, 1, 100)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_reviewer_streak_cost(new long[]{1L, 10L, 1L}, new long[]{10L, 1L, 10L}, 1L, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_reviewer_streak_cost(new long[]{3L}, new long[]{2L}, 1L, 100L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_reviewer_streak_cost(new long[]{1L, 10L, 1L}, new long[]{10L, 1L, 10L}, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_reviewer_streak_cost(new long[]{3L}, new long[]{2L}, 1L, 100L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_reviewer_streak_cost(vec![1, 10, 1], vec![10, 1, 10], 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_reviewer_streak_cost(vec![3], vec![2], 1, 100); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which two facts about the most recent reviewer affect the next assignment?",
+    "Keeping the same reviewer extends one state, while changing reviewer resets the streak and incurs the transition charge.",
+    "Maintain minimum costs for both reviewer choices at each legal streak length and roll those states item by item."
+  ],
+  "followups": [
+    "How would the state change with three or more reviewers?",
+    "What optimization is possible when `max_streak` is at least the number of items?",
+    "How would you reconstruct one minimum-cost assignment with deterministic tie-breaking?"
+  ]
+}

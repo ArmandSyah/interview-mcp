@@ -1,0 +1,176 @@
+{
+  "id": "0014-inspection-grant-plan",
+  "title": "Maximum Inspection Grants With Cooldowns",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "dynamic-programming",
+    "prefix-dp",
+    "planning"
+  ],
+  "description": "`inspections` lists inspections in their scheduled order. Each entry is [grant_value, cooldown]. At each available inspection, the team can accept or skip it.\n\nAccepting earns its grant and makes the next `cooldown` entries unavailable. A zero cooldown leaves the next entry available.\n\nSkipping earns nothing and starts no cooldown. Any cooldown beyond the last entry has no further effect.\n\nReturn the maximum sum of grants the team can earn. Return 0 for an empty schedule.",
+  "constraints": [
+    "0 <= len(inspections) <= 100000",
+    "Each inspection is [grant_value, cooldown].",
+    "0 <= grant_value <= 1000000000",
+    "0 <= cooldown <= 100000"
+  ],
+  "examples": [
+    {
+      "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",
+      "output": "14",
+      "explanation": "Accepting inspections 0 and 2 earns 14 while respecting cooldowns."
+    },
+    {
+      "input": "inspections=[[12,9],[6,1],[5,0]]",
+      "output": "12",
+      "explanation": "Accepting the first inspection earns 12 and excludes both later entries. Skipping the first allows a grant of 6 or 5."
+    },
+    {
+      "input": "inspections=[[8,2],[9,3],[7,0],[7,0]]",
+      "output": "15",
+      "explanation": "Take indices 0 and 3 for 8 + 7. Taking index 0 excludes indices 1 and 2. The two final grants alone total 14."
+    },
+    {
+      "input": "inspections=[[5, 2], [100, 0], [100, 0]]",
+      "output": "200",
+      "explanation": "Taking the first inspection would block both grants of 100. Skipping it allows both later inspections."
+    }
+  ],
+  "entrypoint": "max_inspection_grants",
+  "params": [
+    {
+      "name": "inspections",
+      "type": "list[list[int]]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_inspection_grants(inspections: list[list[int]]) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]])\n    14\n    \"\"\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}}) returns 14.\nlong long max_inspection_grants(std::vector<std::vector<long long>> inspections) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}}) returns 14.\nfunc max_inspection_grants(inspections [][]int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}) returns 14.\n    public static long max_inspection_grants(long[][] inspections) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]) returns 14.\nfn max_inspection_grants(inspections: Vec<Vec<i64>>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]]) returns 14.\nfunction max_inspection_grants(inspections: number[][]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          [
+            6,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      ],
+      "expected": 14
+    },
+    {
+      "input": [
+        [
+          [
+            12,
+            9
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      ],
+      "expected": 12
+    },
+    {
+      "input": [
+        [
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ]
+      ],
+      "expected": 15
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            2
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            100,
+            0
+          ]
+        ]
+      ],
+      "expected": 200
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{6, 1}, std::vector<long long>{2, 1}, std::vector<long long>{8, 1}, std::vector<long long>{4, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{12, 9}, std::vector<long long>{6, 1}, std::vector<long long>{5, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{8, 2}, std::vector<long long>{9, 3}, std::vector<long long>{7, 0}, std::vector<long long>{7, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_inspection_grants(std::vector<std::vector<long long>>{std::vector<long long>{5, 2}, std::vector<long long>{100, 0}, std::vector<long long>{100, 0}});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_inspection_grants([][]int{[]int{6, 1}, []int{2, 1}, []int{8, 1}, []int{4, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{12, 9}, []int{6, 1}, []int{5, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{8, 2}, []int{9, 3}, []int{7, 0}, []int{7, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_inspection_grants([][]int{[]int{5, 2}, []int{100, 0}, []int{100, 0}})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_inspection_grants(new long[][]{new long[]{5L, 2L}, new long[]{100L, 0L}, new long[]{100L, 0L}}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{6L, 1L}, new long[]{2L, 1L}, new long[]{8L, 1L}, new long[]{4L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{12L, 9L}, new long[]{6L, 1L}, new long[]{5L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{8L, 2L}, new long[]{9L, 3L}, new long[]{7L, 0L}, new long[]{7L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_inspection_grants(new long[][]{new long[]{5L, 2L}, new long[]{100L, 0L}, new long[]{100L, 0L}}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_inspection_grants(vec![vec![6, 1], vec![2, 1], vec![8, 1], vec![4, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![12, 9], vec![6, 1], vec![5, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![8, 2], vec![9, 3], vec![7, 0], vec![7, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_inspection_grants(vec![vec![5, 2], vec![100, 0], vec![100, 0]]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A large grant can block several later inspections, so local value alone is not enough.",
+    "Think about the best total available starting from each position in the order.",
+    "At each inspection, compare skipping it with taking it plus the best compatible future total."
+  ],
+  "followups": [
+    "How would you recover which inspections were accepted?",
+    "What changes if cooldowns are measured by calendar date instead of index count?",
+    "How would negative grant values affect the recurrence?"
+  ]
+}

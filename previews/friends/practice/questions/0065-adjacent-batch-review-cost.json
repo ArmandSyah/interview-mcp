@@ -1,0 +1,107 @@
+{
+  "id": "0065-adjacent-batch-review-cost",
+  "title": "Minimum Cost to Review Tasks Alone or in Pairs",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "array",
+    "1d-dp",
+    "tiling-choices"
+  ],
+  "description": "`efforts` lists the cost of reviewing each task alone, in order. You can also review two consecutive tasks together. A pair costs the larger of the two individual costs plus `pair_overhead`.\n\nReturn the lowest total cost to review every task exactly once. An empty checklist costs 0.",
+  "constraints": [
+    "0 <= len(efforts) <= 200000",
+    "0 <= efforts[i] <= 1000000000",
+    "0 <= pair_overhead <= 1000000000",
+    "Two-task batches can only cover adjacent tasks, and every task is covered exactly once."
+  ],
+  "examples": [
+    {
+      "input": "efforts=[6,2,4,7], pair_overhead=1",
+      "output": "15",
+      "explanation": "Batching tasks (6,2) costs 7 and batching (4,7) costs 8."
+    },
+    {
+      "input": "efforts=[5], pair_overhead=2",
+      "output": "5",
+      "explanation": "There is only one task. It must be reviewed alone at cost 5."
+    }
+  ],
+  "entrypoint": "min_review_batch_cost",
+  "params": [
+    {
+      "name": "efforts",
+      "type": "list[int]"
+    },
+    {
+      "name": "pair_overhead",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def min_review_batch_cost(efforts: list[int], pair_overhead: int) -> int:\n    'min_review_batch_cost([6, 2, 4, 7], 1) returns 15.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// min_review_batch_cost(std::vector<long long>{6, 2, 4, 7}, 1) returns 15.\nlong long min_review_batch_cost(std::vector<long long> efforts, long long pair_overhead) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// min_review_batch_cost([]int{6, 2, 4, 7}, 1) returns 15.\nfunc min_review_batch_cost(efforts []int, pair_overhead int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // min_review_batch_cost(new long[]{6L, 2L, 4L, 7L}, 1L) returns 15.\n    public static long min_review_batch_cost(long[] efforts, long pair_overhead) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // min_review_batch_cost(new long[]{6L, 2L, 4L, 7L}, 1L) returns 15.\n    public static long min_review_batch_cost(long[] efforts, long pair_overhead) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// min_review_batch_cost(vec![6, 2, 4, 7], 1) returns 15.\nfn min_review_batch_cost(efforts: Vec<i64>, pair_overhead: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// min_review_batch_cost([6, 2, 4, 7], 1) returns 15.\nfunction min_review_batch_cost(efforts, pair_overhead) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_review_batch_cost([6, 2, 4, 7], 1) returns 15.\nfunction min_review_batch_cost(efforts: number[], pair_overhead: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          2,
+          4,
+          7
+        ],
+        1
+      ],
+      "expected": 15
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        2
+      ],
+      "expected": 5
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = min_review_batch_cost(std::vector<long long>{6, 2, 4, 7}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = min_review_batch_cost(std::vector<long long>{5}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := min_review_batch_cost([]int{6, 2, 4, 7}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := min_review_batch_cost([]int{5}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.min_review_batch_cost(new long[]{6L, 2L, 4L, 7L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.min_review_batch_cost(new long[]{5L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.min_review_batch_cost(new long[]{6L, 2L, 4L, 7L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.min_review_batch_cost(new long[]{5L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = min_review_batch_cost(vec![6, 2, 4, 7], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = min_review_batch_cost(vec![5], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Which tasks can you review together with the last task?",
+    "Compare two costs. Review the last task alone, or review the last two tasks together.",
+    "For each choice, add the lowest cost of reviewing all earlier tasks."
+  ],
+  "followups": [
+    "How would you reconstruct the chosen batches?",
+    "How would the recurrence change if batches of three adjacent tasks were also allowed?",
+    "How would negative effort adjustments affect the assumptions?"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "0230-incident-variety-windows",
+  "title": "Count Windows with Exactly K Distinct Codes",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "sliding-window",
+    "hash-map",
+    "exactly-k-distinct",
+    "at-most-transform"
+  ],
+  "description": "`codes` lists the incident codes in arrival order. Count nonempty runs of consecutive entries that contain exactly `k` distinct codes. Count runs separately if their start or end positions differ.\n\nReturn the count. If the list is empty or `k` is zero, return `0`.",
+  "constraints": [
+    "0 <= len(codes) <= 100000",
+    "-1000000000 <= every code <= 1000000000",
+    "0 <= k <= len(codes) + 1",
+    "The answer fits in a signed 64-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "codes=[4, 5, 4, 6], k=2",
+      "output": "4",
+      "explanation": "The valid windows are [4, 5], [4, 5, 4], [5, 4], and [4, 6]."
+    },
+    {
+      "input": "codes=[7, 7, 7], k=1",
+      "output": "6",
+      "explanation": "Every nonempty window contains exactly one distinct code. Three positions give six such windows."
+    }
+  ],
+  "entrypoint": "count_incident_variety_windows",
+  "params": [
+    {
+      "name": "codes",
+      "type": "list[int]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_incident_variety_windows(codes: list[int], k: int) -> int:\n    'count_incident_variety_windows([4, 5, 4, 6], 2) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_incident_variety_windows(std::vector<long long>{4, 5, 4, 6}, 2) returns 4.\nlong long count_incident_variety_windows(std::vector<long long> codes, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_incident_variety_windows([]int{4, 5, 4, 6}, 2) returns 4.\nfunc count_incident_variety_windows(codes []int, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_incident_variety_windows(new long[]{4L, 5L, 4L, 6L}, 2L) returns 4.\n    public static long count_incident_variety_windows(long[] codes, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_incident_variety_windows(new long[]{4L, 5L, 4L, 6L}, 2L) returns 4.\n    public static long count_incident_variety_windows(long[] codes, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_incident_variety_windows(vec![4, 5, 4, 6], 2) returns 4.\nfn count_incident_variety_windows(codes: Vec<i64>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_incident_variety_windows([4, 5, 4, 6], 2) returns 4.\nfunction count_incident_variety_windows(codes, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_incident_variety_windows([4, 5, 4, 6], 2) returns 4.\nfunction count_incident_variety_windows(codes: number[], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          5,
+          4,
+          6
+        ],
+        2
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          7,
+          7,
+          7
+        ],
+        1
+      ],
+      "expected": 6
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_incident_variety_windows(std::vector<long long>{4, 5, 4, 6}, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_incident_variety_windows(std::vector<long long>{7, 7, 7}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_incident_variety_windows([]int{4, 5, 4, 6}, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_incident_variety_windows([]int{7, 7, 7}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_incident_variety_windows(new long[]{4L, 5L, 4L, 6L}, 2L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_incident_variety_windows(new long[]{7L, 7L, 7L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_incident_variety_windows(new long[]{4L, 5L, 4L, 6L}, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_incident_variety_windows(new long[]{7L, 7L, 7L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_incident_variety_windows(vec![4, 5, 4, 6], 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_incident_variety_windows(vec![7, 7, 7], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Exact counts can often be computed from two inclusive upper-bound counts.",
+    "A window with at most a certain number of distinct codes has a monotonic left boundary.",
+    "Count how many valid starts exist for each ending position, then take the difference between two limits."
+  ],
+  "followups": [
+    "How would you count windows with at least k distinct codes?",
+    "How would the approach change if only window lengths in a given range counted?",
+    "What changes if the stream arrives online and queries ask for the current count repeatedly?"
+  ]
+}

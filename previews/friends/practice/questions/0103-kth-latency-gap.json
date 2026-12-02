@@ -1,0 +1,112 @@
+{
+  "id": "0103-kth-latency-gap",
+  "title": "Kth Smallest Difference Between Latency Samples",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "binary-search",
+    "two-pointers",
+    "binary-search-on-answer",
+    "pair-counting",
+    "sorted-window"
+  ],
+  "description": "Use the measurements in `samples` to compare latencies. Each position holds one measurement. Take the absolute difference for every pair of positions `i < j`. Equal measurements give a difference of zero.\n\nKeep every difference, even if several pairs give the same value. Rank the differences from smallest to largest, starting at rank 1. Return the difference at rank `k`.",
+  "constraints": [
+    "2 <= len(samples) <= 100000",
+    "-1000000000 <= samples[i] <= 1000000000",
+    "1 <= k <= len(samples) * (len(samples) - 1) // 2",
+    "Pairs are formed by distinct indices, so duplicate values can create zero gaps."
+  ],
+  "examples": [
+    {
+      "input": "samples=[12, 7, 12, 15], k=4",
+      "output": "5",
+      "explanation": "The six gaps in order are 0, 3, 3, 5, 5, and 8. The fourth gap is 5."
+    },
+    {
+      "input": "samples=[5, 5, 5, 5], k=6",
+      "output": "0",
+      "explanation": "Four equal samples make six distinct index pairs. Every difference is zero, including the sixth."
+    }
+  ],
+  "entrypoint": "kth_latency_gap",
+  "params": [
+    {
+      "name": "samples",
+      "type": "list[int]"
+    },
+    {
+      "name": "k",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def kth_latency_gap(samples: list[int], k: int) -> int:\n    'kth_latency_gap([12, 7, 12, 15], 4) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// kth_latency_gap(std::vector<long long>{12, 7, 12, 15}, 4) returns 5.\nlong long kth_latency_gap(std::vector<long long> samples, long long k) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// kth_latency_gap([]int{12, 7, 12, 15}, 4) returns 5.\nfunc kth_latency_gap(samples []int, k int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // kth_latency_gap(new long[]{12L, 7L, 12L, 15L}, 4L) returns 5.\n    public static long kth_latency_gap(long[] samples, long k) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // kth_latency_gap(new long[]{12L, 7L, 12L, 15L}, 4L) returns 5.\n    public static long kth_latency_gap(long[] samples, long k) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// kth_latency_gap(vec![12, 7, 12, 15], 4) returns 5.\nfn kth_latency_gap(samples: Vec<i64>, k: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// kth_latency_gap([12, 7, 12, 15], 4) returns 5.\nfunction kth_latency_gap(samples, k) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// kth_latency_gap([12, 7, 12, 15], 4) returns 5.\nfunction kth_latency_gap(samples: number[], k: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          12,
+          7,
+          12,
+          15
+        ],
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5,
+          5
+        ],
+        6
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = kth_latency_gap(std::vector<long long>{12, 7, 12, 15}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = kth_latency_gap(std::vector<long long>{5, 5, 5, 5}, 6);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := kth_latency_gap([]int{12, 7, 12, 15}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := kth_latency_gap([]int{5, 5, 5, 5}, 6)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.kth_latency_gap(new long[]{12L, 7L, 12L, 15L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.kth_latency_gap(new long[]{5L, 5L, 5L, 5L}, 6L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.kth_latency_gap(new long[]{12L, 7L, 12L, 15L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.kth_latency_gap(new long[]{5L, 5L, 5L, 5L}, 6L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = kth_latency_gap(vec![12, 7, 12, 15], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = kth_latency_gap(vec![5, 5, 5, 5], 6); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The kth smallest pair gap can be found by asking how many pairs are no larger than a trial gap.",
+    "After sorting, pairs within a trial gap form a moving window for each right endpoint.",
+    "Search for the smallest gap whose pair count is at least k."
+  ],
+  "followups": [
+    "How would you recover one pair that has the returned gap?",
+    "What changes if the input is already sorted?",
+    "Why does the pair-count predicate remain monotonic with duplicate values?"
+  ]
+}

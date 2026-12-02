@@ -1,0 +1,120 @@
+{
+  "id": "0076-owner-loop-audit",
+  "title": "Longest Service Loop With Different Adjacent Owners",
+  "difficulty": "Medium",
+  "topics": [
+    "graph",
+    "array",
+    "functional-graph",
+    "cycle-detection"
+  ],
+  "description": "For service `i`, `owners[i]` names its team. The service passes an escalation to `next_service[i]`. A value of `-1` ends the route. A loop follows these links back to its first service without repeating another service.\n\nA loop qualifies if every neighboring pair has different owners, including the last and first services. A loop of one service never qualifies.\n\nReturn the largest number of services in a qualifying loop. If none qualifies, return `-1`.",
+  "constraints": [
+    "1 <= len(next_service) == len(owners) <= 200000",
+    "next_service[i] is -1 or an integer in the range [0, len(next_service) - 1]",
+    "owners[i] is a non-empty lowercase string with length at most 20",
+    "A loop of one service cannot qualify because both ends of its only link have the same owner."
+  ],
+  "examples": [
+    {
+      "input": "next_service=[1,2,0,4,3], owners=[\"api\",\"db\",\"web\",\"ml\",\"ml\"]",
+      "output": "3",
+      "explanation": "Services 0, 1, and 2 form a three-service loop with different neighboring owners. Services 3 and 4 form a loop with the same owner on both sides, so it is not reviewable."
+    },
+    {
+      "input": "next_service=[1, 2, -1], owners=[\"a\", \"b\", \"a\"]",
+      "output": "-1",
+      "explanation": "Following the links reaches an endpoint after service 2. There is no loop."
+    }
+  ],
+  "entrypoint": "longest_reviewable_loop",
+  "params": [
+    {
+      "name": "next_service",
+      "type": "list[int]"
+    },
+    {
+      "name": "owners",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def longest_reviewable_loop(next_service: list[int], owners: list[str]) -> int:\n    \"longest_reviewable_loop([1, 2, 0, 4, 3], ['api', 'db', 'web', 'ml', 'ml']) returns 3.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// longest_reviewable_loop(std::vector<long long>{1, 2, 0, 4, 3}, std::vector<std::string>{\"api\", \"db\", \"web\", \"ml\", \"ml\"}) returns 3.\nlong long longest_reviewable_loop(std::vector<long long> next_service, std::vector<std::string> owners) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// longest_reviewable_loop([]int{1, 2, 0, 4, 3}, []string{\"api\", \"db\", \"web\", \"ml\", \"ml\"}) returns 3.\nfunc longest_reviewable_loop(next_service []int, owners []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new String[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}) returns 3.\n    public static long longest_reviewable_loop(long[] next_service, String[] owners) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new string[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}) returns 3.\n    public static long longest_reviewable_loop(long[] next_service, string[] owners) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// longest_reviewable_loop(vec![1, 2, 0, 4, 3], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"web\"), String::from(\"ml\"), String::from(\"ml\")]) returns 3.\nfn longest_reviewable_loop(next_service: Vec<i64>, owners: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// longest_reviewable_loop([1, 2, 0, 4, 3], [\"api\", \"db\", \"web\", \"ml\", \"ml\"]) returns 3.\nfunction longest_reviewable_loop(next_service, owners) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// longest_reviewable_loop([1, 2, 0, 4, 3], [\"api\", \"db\", \"web\", \"ml\", \"ml\"]) returns 3.\nfunction longest_reviewable_loop(next_service: number[], owners: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          0,
+          4,
+          3
+        ],
+        [
+          "api",
+          "db",
+          "web",
+          "ml",
+          "ml"
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          -1
+        ],
+        [
+          "a",
+          "b",
+          "a"
+        ]
+      ],
+      "expected": -1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = longest_reviewable_loop(std::vector<long long>{1, 2, 0, 4, 3}, std::vector<std::string>{\"api\", \"db\", \"web\", \"ml\", \"ml\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = longest_reviewable_loop(std::vector<long long>{1, 2, -1}, std::vector<std::string>{\"a\", \"b\", \"a\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := longest_reviewable_loop([]int{1, 2, 0, 4, 3}, []string{\"api\", \"db\", \"web\", \"ml\", \"ml\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := longest_reviewable_loop([]int{1, 2, -1}, []string{\"a\", \"b\", \"a\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new String[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.longest_reviewable_loop(new long[]{1L, 2L, -1L}, new String[]{\"a\", \"b\", \"a\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.longest_reviewable_loop(new long[]{1L, 2L, 0L, 4L, 3L}, new string[]{\"api\", \"db\", \"web\", \"ml\", \"ml\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.longest_reviewable_loop(new long[]{1L, 2L, -1L}, new string[]{\"a\", \"b\", \"a\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = longest_reviewable_loop(vec![1, 2, 0, 4, 3], vec![String::from(\"api\"), String::from(\"db\"), String::from(\"web\"), String::from(\"ml\"), String::from(\"ml\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = longest_reviewable_loop(vec![1, 2, -1], vec![String::from(\"a\"), String::from(\"b\"), String::from(\"a\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Nodes before a loop should not be counted as part of the loop.",
+    "Because each node has only one outgoing edge, a repeated node inside the current path identifies the exact cycle suffix.",
+    "After finding a cycle, check the owner condition around the cycle boundary as well as inside it."
+  ],
+  "followups": [
+    "How would you return the actual services in one longest reviewable loop?",
+    "What changes if each service can escalate to multiple next services?",
+    "How would you count all reviewable loops instead of only the longest one?"
+  ]
+}

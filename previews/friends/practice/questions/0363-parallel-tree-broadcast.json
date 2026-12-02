@@ -1,0 +1,109 @@
+{
+  "id": "0363-parallel-tree-broadcast",
+  "title": "Fewest Rounds to Send a Message Through a Tree",
+  "difficulty": "Medium",
+  "topics": [
+    "trees",
+    "greedy",
+    "dynamic-programming",
+    "postorder-summary",
+    "longest-subtree-first",
+    "parallel-scheduling"
+  ],
+  "description": "`parent` describes a tree rooted at node 0. The root has parent -1.\n\nEach other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round.\n\nReturn the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0.",
+  "constraints": [
+    "1 <= parent.length <= 200000",
+    "parent[0] == -1",
+    "0 <= parent[i] < i for every 1 <= i < parent.length",
+    "The parent array describes one rooted tree containing every node"
+  ],
+  "examples": [
+    {
+      "input": "parent=[-1, 0, 0, 1, 1, 2, 2]",
+      "output": "4",
+      "explanation": "Node 0 calls node 1 in round 1 and node 2 in round 2. Each child then needs two rounds to call its own children. Node 2 finishes in round 4."
+    },
+    {
+      "input": "parent=[-1, 0, 0, 0]",
+      "output": "3",
+      "explanation": "Only the root can tell its three children, and it can tell one child per round. Three rounds are necessary."
+    }
+  ],
+  "entrypoint": "minimum_parallel_broadcast_rounds",
+  "params": [
+    {
+      "name": "parent",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_parallel_broadcast_rounds(parent: list[int]) -> int:\n    'minimum_parallel_broadcast_rounds([-1, 0, 0, 1, 1, 2, 2]) returns 4.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2}) returns 4.\nlong long minimum_parallel_broadcast_rounds(std::vector<long long> parent) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 1, 1, 2, 2}) returns 4.\nfunc minimum_parallel_broadcast_rounds(parent []int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}) returns 4.\n    public static long minimum_parallel_broadcast_rounds(long[] parent) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}) returns 4.\n    public static long minimum_parallel_broadcast_rounds(long[] parent) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 1, 1, 2, 2]) returns 4.\nfn minimum_parallel_broadcast_rounds(parent: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_parallel_broadcast_rounds([-1, 0, 0, 1, 1, 2, 2]) returns 4.\nfunction minimum_parallel_broadcast_rounds(parent) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_parallel_broadcast_rounds([-1, 0, 0, 1, 1, 2, 2]) returns 4.\nfunction minimum_parallel_broadcast_rounds(parent: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        [
+          -1,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": 3
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 1, 1, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_parallel_broadcast_rounds(std::vector<long long>{-1, 0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 1, 1, 2, 2})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_parallel_broadcast_rounds([]int{-1, 0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 0L}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 1L, 1L, 2L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_parallel_broadcast_rounds(new long[]{-1L, 0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 1, 1, 2, 2]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_parallel_broadcast_rounds(vec![-1, 0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Ask what single number a completed child subtree should report to its parent.",
+    "A node's children start one per round, but their remaining work then proceeds in parallel.",
+    "Schedule larger child completion times earlier and take the maximum of start delay plus child time."
+  ],
+  "followups": [
+    "How would the recurrence change if each node could call two children per round?",
+    "Can you reconstruct one optimal call order for every node?",
+    "What changes if calls have child-specific durations?"
+  ]
+}

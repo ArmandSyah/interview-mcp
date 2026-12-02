@@ -1,0 +1,126 @@
+{
+  "id": "0003-budget-pair-order",
+  "title": "First Pair of Prices That Meets the Budget",
+  "difficulty": "Easy",
+  "topics": [
+    "array",
+    "hash-map",
+    "complement-lookup",
+    "tie-breaking"
+  ],
+  "description": "Find two different items in `prices` whose prices add up to `budget`. Return their zero-based indices as `[i, j]`, with the earlier item first.\n\nChoose the pair whose second item appears earliest. If two pairs have the same second item, choose the earlier first item. Return `[]` if no pair qualifies.",
+  "constraints": [
+    "0 <= len(prices) <= 100000",
+    "Prices and budget are integers between -1000000000 and 1000000000."
+  ],
+  "examples": [
+    {
+      "input": "prices=[4, 4, 9, 3], budget=7",
+      "output": "[0, 3]",
+      "explanation": "Both 4s can pair with the 3 at index 3. The first 4 has the smaller index."
+    },
+    {
+      "input": "prices=[10], budget=20",
+      "output": "[]",
+      "explanation": "The list contains only one item. A pair requires two distinct indices."
+    },
+    {
+      "input": "prices=[14, 14], budget=28",
+      "output": "[0, 1]",
+      "explanation": "The two items have the same price but occupy different positions. Together they cost 28."
+    }
+  ],
+  "entrypoint": "budget_pair_order",
+  "params": [
+    {
+      "name": "prices",
+      "type": "list[int]"
+    },
+    {
+      "name": "budget",
+      "type": "int"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "def budget_pair_order(prices: list[int], budget: int) -> list[int]:\n    'budget_pair_order([4, 4, 9, 3], 7) returns [0, 3].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// budget_pair_order(std::vector<long long>{4, 4, 9, 3}, 7) returns [0, 3].\nstd::vector<long long> budget_pair_order(std::vector<long long> prices, long long budget) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// budget_pair_order([]int{4, 4, 9, 3}, 7) returns [0, 3].\nfunc budget_pair_order(prices []int, budget int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // budget_pair_order(new long[]{4L, 4L, 9L, 3L}, 7L) returns [0, 3].\n    public static long[] budget_pair_order(long[] prices, long budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // budget_pair_order(new long[]{4L, 4L, 9L, 3L}, 7L) returns [0, 3].\n    public static long[] budget_pair_order(long[] prices, long budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// budget_pair_order(vec![4, 4, 9, 3], 7) returns [0, 3].\nfn budget_pair_order(prices: Vec<i64>, budget: i64) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// budget_pair_order([4, 4, 9, 3], 7) returns [0, 3].\nfunction budget_pair_order(prices, budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// budget_pair_order([4, 4, 9, 3], 7) returns [0, 3].\nfunction budget_pair_order(prices: number[], budget: number): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          4,
+          4,
+          9,
+          3
+        ],
+        7
+      ],
+      "expected": [
+        0,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          10
+        ],
+        20
+      ],
+      "expected": []
+    },
+    {
+      "input": [
+        [
+          14,
+          14
+        ],
+        28
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = budget_pair_order(std::vector<long long>{4, 4, 9, 3}, 7);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = budget_pair_order(std::vector<long long>{10}, 20);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = budget_pair_order(std::vector<long long>{14, 14}, 28);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := budget_pair_order([]int{4, 4, 9, 3}, 7)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := budget_pair_order([]int{10}, 20)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := budget_pair_order([]int{14, 14}, 28)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.budget_pair_order(new long[]{4L, 4L, 9L, 3L}, 7L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.budget_pair_order(new long[]{10L}, 20L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.budget_pair_order(new long[]{14L, 14L}, 28L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.budget_pair_order(new long[]{4L, 4L, 9L, 3L}, 7L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.budget_pair_order(new long[]{10L}, 20L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.budget_pair_order(new long[]{14L, 14L}, 28L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = budget_pair_order(vec![4, 4, 9, 3], 7); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = budget_pair_order(vec![10], 20); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = budget_pair_order(vec![14, 14], 28); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The second index rule is easier if you process prices from left to right.",
+    "At each price, ask whether the matching earlier price has already appeared.",
+    "Store indices with prices, and be careful not to pair the current item with itself."
+  ],
+  "followups": [
+    "How would you list all unique valid pairs?",
+    "How would this change if prices arrive one at a time?",
+    "What if the tie-breaker prioritized smallest first index instead?"
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "0145-vertical-owner-loads",
+  "title": "Sum Binary Tree Values by Column",
+  "difficulty": "Medium",
+  "topics": [
+    "tree",
+    "breadth-first-search",
+    "hash-map",
+    "tree-traversal",
+    "coordinate-aggregation",
+    "level-order-decoding"
+  ],
+  "description": "Read the node loads from `level_order`. The entries form a binary tree. The first entry is the root.\n\nFor each present node in breadth-first order, the next two entries give its left and right children, when available. A `None` entry has no children and consumes no further entries.\n\nThe root is in column 0. Each left child is one column left of its parent, and each right child is one column right.\n\nReturn the sum of loads in each occupied column, from left to right. If the list is empty or its first entry is `None`, return `[]`.",
+  "constraints": [
+    "0 <= len(level_order) <= 100000",
+    "Each entry is either None or an integer between -1000000000 and 1000000000.",
+    "The list uses queue-style level-order encoding: missing nodes do not contribute children.",
+    "Return column sums ordered from smallest column index to largest."
+  ],
+  "examples": [
+    {
+      "input": "level_order=[6, None, 4, 8, 3, 2]",
+      "output": "[2, 14, 4, 3]",
+      "explanation": "The root is in column 0 with its right child’s left child, 8. The occupied columns from left to right sum to 2, 14, 4, and 3."
+    },
+    {
+      "input": "level_order=[9, null, -4, 5]",
+      "output": "[14, -4]",
+      "explanation": "The node with value 5 lies in the same column as the root. Together they give 14, with −4 in the next column."
+    }
+  ],
+  "entrypoint": "vertical_owner_loads",
+  "params": [
+    {
+      "name": "level_order",
+      "type": "list[int | None]"
+    }
+  ],
+  "returns": "list[int]",
+  "starters": {
+    "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef vertical_owner_loads(level_order: list[int | None]) -> list[int]:\n    'vertical_owner_loads([6, None, 4, 8, 3, 2]) returns [2, 14, 4, 3].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <optional>\n\n// vertical_owner_loads(std::vector<std::optional<long long>>{6, std::nullopt, 4, 8, 3, 2}) returns [2, 14, 4, 3].\nstd::vector<long long> vertical_owner_loads(std::vector<std::optional<long long>> level_order) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// vertical_owner_loads([]*int{func() *int { v := 6; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }()}) returns [2, 14, 4, 3].\nfunc vertical_owner_loads(level_order []*int) []int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // vertical_owner_loads(new Long[]{6L, null, 4L, 8L, 3L, 2L}) returns [2, 14, 4, 3].\n    public static long[] vertical_owner_loads(Long[] level_order) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // vertical_owner_loads(new long?[]{6L, null, 4L, 8L, 3L, 2L}) returns [2, 14, 4, 3].\n    public static long[] vertical_owner_loads(long?[] level_order) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// vertical_owner_loads(vec![Some(6), None, Some(4), Some(8), Some(3), Some(2)]) returns [2, 14, 4, 3].\nfn vertical_owner_loads(level_order: Vec<Option<i64>>) -> Vec<i64> {\n    todo!()\n}\n",
+    "javascript": "// vertical_owner_loads([6, null, 4, 8, 3, 2]) returns [2, 14, 4, 3].\nfunction vertical_owner_loads(level_order) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// vertical_owner_loads([6, null, 4, 8, 3, 2]) returns [2, 14, 4, 3].\nfunction vertical_owner_loads(level_order: (number | null)[]): number[] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          6,
+          null,
+          4,
+          8,
+          3,
+          2
+        ]
+      ],
+      "expected": [
+        2,
+        14,
+        4,
+        3
+      ]
+    },
+    {
+      "input": [
+        [
+          9,
+          null,
+          -4,
+          5
+        ]
+      ],
+      "expected": [
+        14,
+        -4
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = vertical_owner_loads(std::vector<std::optional<long long>>{6, std::nullopt, 4, 8, 3, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = vertical_owner_loads(std::vector<std::optional<long long>>{9, std::nullopt, -4, 5});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := vertical_owner_loads([]*int{func() *int { v := 6; return &v }(), nil, func() *int { v := 4; return &v }(), func() *int { v := 8; return &v }(), func() *int { v := 3; return &v }(), func() *int { v := 2; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := vertical_owner_loads([]*int{func() *int { v := 9; return &v }(), nil, func() *int { v := -4; return &v }(), func() *int { v := 5; return &v }()})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.vertical_owner_loads(new Long[]{6L, null, 4L, 8L, 3L, 2L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.vertical_owner_loads(new Long[]{9L, null, -4L, 5L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.vertical_owner_loads(new long?[]{6L, null, 4L, 8L, 3L, 2L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.vertical_owner_loads(new long?[]{9L, null, -4L, 5L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = vertical_owner_loads(vec![Some(6), None, Some(4), Some(8), Some(3), Some(2)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = vertical_owner_loads(vec![Some(9), None, Some(-4), Some(5)]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Read child entries only for nodes that exist. A missing node takes no child entries of its own.",
+    "Carry a column number with each real node during traversal.",
+    "After collecting sums by column, output them from the minimum column to the maximum column."
+  ],
+  "followups": [
+    "How would you return the values in each column instead of sums?",
+    "How would the output change if nodes in the same column had to be sorted by depth and then value?",
+    "What changes if the input is already a TreeNode root instead of a level-order list?"
+  ]
+}

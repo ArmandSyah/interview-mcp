@@ -1,0 +1,153 @@
+{
+  "id": "0311-chain-segment-exchange",
+  "title": "Swap Two Ranges in a Linked List",
+  "difficulty": "Medium",
+  "topics": [
+    "linked-list",
+    "pointer-rewiring",
+    "simulation",
+    "segment-splice",
+    "index-encoded-chain"
+  ],
+  "description": "Start the chain at `head`. After visiting node `i`, follow its link at `next_indices[i]`. A successor of `-1` ends the chain. Count positions from zero in traversal order.\n\nExchange the inclusive ranges `first_start` through `first_end` and `second_start` through `second_end`. Keep the order within each range and within the blocks before, between, and after them.\n\nReturn `[new_head, new_next_indices]` using the original node indices. Build the new links without modifying the input list.",
+  "constraints": [
+    "2 <= len(next_indices) <= 100000",
+    "next_indices contains integers from -1 through len(next_indices)-1",
+    "Starting at head visits every node exactly once and then reaches -1",
+    "0 <= first_start <= first_end < second_start <= second_end < len(next_indices)"
+  ],
+  "examples": [
+    {
+      "input": "next_indices=[1, 2, 3, 4, -1], head=0, first_start=1, first_end=2, second_start=4, second_end=4",
+      "output": "[0, [4, 2, -1, 1, 3]]",
+      "explanation": "The node order changes from [0, 1, 2, 3, 4] to [0, 4, 3, 1, 2]. Node 2 becomes the tail."
+    },
+    {
+      "input": "next_indices=[1, 2, 3, -1], head=0, first_start=0, first_end=0, second_start=1, second_end=2",
+      "output": "[1, [3, 2, 0, -1]]",
+      "explanation": "The original chain is 0, 1, 2, 3. Swapping node 0 with the range 1, 2 gives the chain 1, 2, 0, 3."
+    }
+  ],
+  "entrypoint": "exchange_chain_segments",
+  "params": [
+    {
+      "name": "next_indices",
+      "type": "list[int]"
+    },
+    {
+      "name": "head",
+      "type": "int"
+    },
+    {
+      "name": "first_start",
+      "type": "int"
+    },
+    {
+      "name": "first_end",
+      "type": "int"
+    },
+    {
+      "name": "second_start",
+      "type": "int"
+    },
+    {
+      "name": "second_end",
+      "type": "int"
+    }
+  ],
+  "returns": "list",
+  "starters": {
+    "python": "def exchange_chain_segments(next_indices: list[int], head: int, first_start: int, first_end: int, second_start: int, second_end: int) -> list:\n    'exchange_chain_segments([1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n#include <utility>\n\n// exchange_chain_segments(std::vector<long long>{1, 2, 3, 4, -1}, 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].\nstd::pair<long long, std::vector<long long>> exchange_chain_segments(std::vector<long long> next_indices, long long head, long long first_start, long long first_end, long long second_start, long long second_end) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// exchange_chain_segments([]int{1, 2, 3, 4, -1}, 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].\nfunc exchange_chain_segments(next_indices []int, head int, first_start int, first_end int, second_start int, second_end int) []interface{} {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // exchange_chain_segments(new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 1L, 2L, 4L, 4L) returns [0, [4, 2, -1, 1, 3]].\n    public static Object[] exchange_chain_segments(long[] next_indices, long head, long first_start, long first_end, long second_start, long second_end) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // exchange_chain_segments(new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 1L, 2L, 4L, 4L) returns [0, [4, 2, -1, 1, 3]].\n    public static object[] exchange_chain_segments(long[] next_indices, long head, long first_start, long first_end, long second_start, long second_end) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// exchange_chain_segments(vec![1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].\nfn exchange_chain_segments(next_indices: Vec<i64>, head: i64, first_start: i64, first_end: i64, second_start: i64, second_end: i64) -> (i64, Vec<i64>) {\n    todo!()\n}\n",
+    "javascript": "// exchange_chain_segments([1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].\nfunction exchange_chain_segments(next_indices, head, first_start, first_end, second_start, second_end) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// exchange_chain_segments([1, 2, 3, 4, -1], 0, 1, 2, 4, 4) returns [0, [4, 2, -1, 1, 3]].\nfunction exchange_chain_segments(next_indices: number[], head: number, first_start: number, first_end: number, second_start: number, second_end: number): [number, number[]] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          -1
+        ],
+        0,
+        1,
+        2,
+        4,
+        4
+      ],
+      "expected": [
+        0,
+        [
+          4,
+          2,
+          -1,
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          -1
+        ],
+        0,
+        0,
+        0,
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        [
+          3,
+          2,
+          0,
+          -1
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\nvoid print(const std::pair<long long, std::vector<long long>>& value) {\n    std::cout << '['; print(value.first); std::cout << ','; print(value.second); std::cout << ']';\n}\n}\nint main() {\n    { auto result = exchange_chain_segments(std::vector<long long>{1, 2, 3, 4, -1}, 0, 1, 2, 4, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = exchange_chain_segments(std::vector<long long>{1, 2, 3, -1}, 0, 0, 0, 1, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := exchange_chain_segments([]int{1, 2, 3, 4, -1}, 0, 1, 2, 4, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := exchange_chain_segments([]int{1, 2, 3, -1}, 0, 0, 0, 1, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n\n    static String json(Object value) {\n        if (value == null) return \"null\";\n        if (value instanceof String) {\n            StringBuilder text = new StringBuilder(\"\\\"\");\n            for (char c : ((String)value).toCharArray()) {\n                if (c == '\"' || c == '\\\\') text.append('\\\\').append(c);\n                else if (c < 32) text.append(String.format(\"\\\\u%04x\", (int)c));\n                else text.append(c);\n            }\n            return text.append('\"').toString();\n        }\n        if (!value.getClass().isArray()) return value.toString();\n        StringJoiner parts = new StringJoiner(\",\", \"[\", \"]\");\n        for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++)\n            parts.add(json(java.lang.reflect.Array.get(value, i)));\n        return parts.toString();\n    }\n    public static void main(String[] args) {\n        { String result = String.valueOf(json(Solution.exchange_chain_segments(new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 1L, 2L, 4L, 4L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(json(Solution.exchange_chain_segments(new long[]{1L, 2L, 3L, -1L}, 0L, 0L, 0L, 1L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n\n        if (value is bool) return (bool)value ? \"true\" : \"false\";\n        if (value is string) {\n            var text = new System.Text.StringBuilder(\"\\\"\");\n            foreach (char c in (string)value) {\n                if (c == '\"' || c == '\\\\') text.Append('\\\\').Append(c);\n                else if (c < 32) text.Append(\"\\\\u\").Append(((int)c).ToString(\"x4\"));\n                else text.Append(c);\n            }\n            return text.Append('\"').ToString();\n        }\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.exchange_chain_segments(new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 1L, 2L, 4L, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.exchange_chain_segments(new long[]{1L, 2L, 3L, -1L}, 0L, 0L, 0L, 1L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = exchange_chain_segments(vec![1, 2, 3, 4, -1], 0, 1, 2, 4, 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{},{}]\", result.0, format!(\"[{}]\", result.1.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\")))); }\n    { let result = exchange_chain_segments(vec![1, 2, 3, -1], 0, 0, 0, 1, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{}\", format!(\"[{},{}]\", result.0, format!(\"[{}]\", result.1.iter().map(|element| element.to_string()).collect::<Vec<_>>().join(\",\")))); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Name the five regions created by the two selected ranges before changing any links.",
+    "Only the links that cross region boundaries need different destinations.",
+    "Handle an empty prefix and an empty middle region explicitly when choosing the new head and joins."
+  ],
+  "followups": [
+    "Which boundary references are sufficient to perform the exchange after one traversal?",
+    "How would the links change if the two ranges were allowed in either input order?",
+    "Could the operation use constant auxiliary space if mutation of the input were allowed?"
+  ]
+}

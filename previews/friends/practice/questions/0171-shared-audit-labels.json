@@ -1,0 +1,105 @@
+{
+  "id": "0171-shared-audit-labels",
+  "title": "Split a List to Maximize Shared Labels",
+  "difficulty": "Medium",
+  "topics": [
+    "array",
+    "hash-table",
+    "prefix-suffix",
+    "arrays-hashing",
+    "frequency-counts",
+    "split-scan"
+  ],
+  "description": "`labels` lists the event labels in order. Split it between two adjacent events. Leave at least one event on each side.\n\nCount the distinct labels that appear on both sides of the split. Return the largest count you can obtain. If there are fewer than two events, return 0.",
+  "constraints": [
+    "0 <= len(labels) <= 100000",
+    "Each label is a non-empty lowercase string with length at most 32.",
+    "The split must be between adjacent events, so both sides are non-empty.",
+    "The answer is based on distinct labels, not total occurrences."
+  ],
+  "examples": [
+    {
+      "input": "labels=[\"login\", \"error\", \"login\", \"deploy\", \"error\"]",
+      "output": "2",
+      "explanation": "After the second event, both \"login\" and \"error\" appear on each side."
+    },
+    {
+      "input": "labels=[\"a\", \"a\"]",
+      "output": "1",
+      "explanation": "Put one a on each side. The two sides then share one distinct label."
+    }
+  ],
+  "entrypoint": "max_shared_audit_labels",
+  "params": [
+    {
+      "name": "labels",
+      "type": "list[str]"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def max_shared_audit_labels(labels: list[str]) -> int:\n    \"max_shared_audit_labels(['login', 'error', 'login', 'deploy', 'error']) returns 2.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// max_shared_audit_labels(std::vector<std::string>{\"login\", \"error\", \"login\", \"deploy\", \"error\"}) returns 2.\nlong long max_shared_audit_labels(std::vector<std::string> labels) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// max_shared_audit_labels([]string{\"login\", \"error\", \"login\", \"deploy\", \"error\"}) returns 2.\nfunc max_shared_audit_labels(labels []string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // max_shared_audit_labels(new String[]{\"login\", \"error\", \"login\", \"deploy\", \"error\"}) returns 2.\n    public static long max_shared_audit_labels(String[] labels) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // max_shared_audit_labels(new string[]{\"login\", \"error\", \"login\", \"deploy\", \"error\"}) returns 2.\n    public static long max_shared_audit_labels(string[] labels) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// max_shared_audit_labels(vec![String::from(\"login\"), String::from(\"error\"), String::from(\"login\"), String::from(\"deploy\"), String::from(\"error\")]) returns 2.\nfn max_shared_audit_labels(labels: Vec<String>) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// max_shared_audit_labels([\"login\", \"error\", \"login\", \"deploy\", \"error\"]) returns 2.\nfunction max_shared_audit_labels(labels) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// max_shared_audit_labels([\"login\", \"error\", \"login\", \"deploy\", \"error\"]) returns 2.\nfunction max_shared_audit_labels(labels: string[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          "login",
+          "error",
+          "login",
+          "deploy",
+          "error"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a"
+        ]
+      ],
+      "expected": 1
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = max_shared_audit_labels(std::vector<std::string>{\"login\", \"error\", \"login\", \"deploy\", \"error\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = max_shared_audit_labels(std::vector<std::string>{\"a\", \"a\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := max_shared_audit_labels([]string{\"login\", \"error\", \"login\", \"deploy\", \"error\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := max_shared_audit_labels([]string{\"a\", \"a\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.max_shared_audit_labels(new String[]{\"login\", \"error\", \"login\", \"deploy\", \"error\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.max_shared_audit_labels(new String[]{\"a\", \"a\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.max_shared_audit_labels(new string[]{\"login\", \"error\", \"login\", \"deploy\", \"error\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.max_shared_audit_labels(new string[]{\"a\", \"a\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = max_shared_audit_labels(vec![String::from(\"login\"), String::from(\"error\"), String::from(\"login\"), String::from(\"deploy\"), String::from(\"error\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = max_shared_audit_labels(vec![String::from(\"a\"), String::from(\"a\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A label is shared only when it has been seen on the left and still exists on the right.",
+    "Maintain right-side frequencies as the split moves from left to right.",
+    "Update the shared-label count when a label first becomes shared or stops being shared."
+  ],
+  "followups": [
+    "How would you also list every split that achieves the maximum score?",
+    "What changes if labels are case-insensitive?",
+    "How would the approach adapt if the audit trail arrived as a stream and splits were queried online?"
+  ]
+}

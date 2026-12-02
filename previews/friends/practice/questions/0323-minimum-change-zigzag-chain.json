@@ -1,0 +1,113 @@
+{
+  "id": "0323-minimum-change-zigzag-chain",
+  "title": "Longest Alternating Subsequence with a Minimum Step",
+  "difficulty": "Medium",
+  "topics": [
+    "dynamic-programming",
+    "subsequence",
+    "arrays",
+    "two-state-dp",
+    "quadratic-subsequence",
+    "alternating-direction"
+  ],
+  "description": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value.\n\nAfter the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the largest number of chosen scores.",
+  "constraints": [
+    "1 <= len(scores) <= 2000",
+    "-1000000000 <= scores[i] <= 1000000000",
+    "1 <= min_change <= 2000000000"
+  ],
+  "examples": [
+    {
+      "input": "scores=[2, 10, 9, 4, 11, 3], min_change=4",
+      "output": "5",
+      "explanation": "Choose 2, 10, 4, 11, and 3. Using all six scores would include the change from 10 to 9, whose magnitude is below 4."
+    },
+    {
+      "input": "scores=[1, 2, 3, 4], min_change=1",
+      "output": "2",
+      "explanation": "Each step goes upward. Any two entries can form an increasing step, but a third cannot make the direction alternate."
+    }
+  ],
+  "entrypoint": "minimum_change_zigzag_chain",
+  "params": [
+    {
+      "name": "scores",
+      "type": "list[int]"
+    },
+    {
+      "name": "min_change",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def minimum_change_zigzag_chain(scores: list[int], min_change: int) -> int:\n    'minimum_change_zigzag_chain([2, 10, 9, 4, 11, 3], 4) returns 5.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_change_zigzag_chain(std::vector<long long>{2, 10, 9, 4, 11, 3}, 4) returns 5.\nlong long minimum_change_zigzag_chain(std::vector<long long> scores, long long min_change) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// minimum_change_zigzag_chain([]int{2, 10, 9, 4, 11, 3}, 4) returns 5.\nfunc minimum_change_zigzag_chain(scores []int, min_change int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_change_zigzag_chain(new long[]{2L, 10L, 9L, 4L, 11L, 3L}, 4L) returns 5.\n    public static long minimum_change_zigzag_chain(long[] scores, long min_change) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_change_zigzag_chain(new long[]{2L, 10L, 9L, 4L, 11L, 3L}, 4L) returns 5.\n    public static long minimum_change_zigzag_chain(long[] scores, long min_change) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_change_zigzag_chain(vec![2, 10, 9, 4, 11, 3], 4) returns 5.\nfn minimum_change_zigzag_chain(scores: Vec<i64>, min_change: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// minimum_change_zigzag_chain([2, 10, 9, 4, 11, 3], 4) returns 5.\nfunction minimum_change_zigzag_chain(scores, min_change) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_change_zigzag_chain([2, 10, 9, 4, 11, 3], 4) returns 5.\nfunction minimum_change_zigzag_chain(scores: number[], min_change: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          2,
+          10,
+          9,
+          4,
+          11,
+          3
+        ],
+        4
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        1
+      ],
+      "expected": 2
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_change_zigzag_chain(std::vector<long long>{2, 10, 9, 4, 11, 3}, 4);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_change_zigzag_chain(std::vector<long long>{1, 2, 3, 4}, 1);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := minimum_change_zigzag_chain([]int{2, 10, 9, 4, 11, 3}, 4)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := minimum_change_zigzag_chain([]int{1, 2, 3, 4}, 1)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.minimum_change_zigzag_chain(new long[]{2L, 10L, 9L, 4L, 11L, 3L}, 4L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.minimum_change_zigzag_chain(new long[]{1L, 2L, 3L, 4L}, 1L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.minimum_change_zigzag_chain(new long[]{2L, 10L, 9L, 4L, 11L, 3L}, 4L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.minimum_change_zigzag_chain(new long[]{1L, 2L, 3L, 4L}, 1L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = minimum_change_zigzag_chain(vec![2, 10, 9, 4, 11, 3], 4); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = minimum_change_zigzag_chain(vec![1, 2, 3, 4], 1); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "The future only needs the last chosen value and the direction of the most recent qualifying change.",
+    "Keep separate best lengths for chains ending with an upward change and a downward change.",
+    "A qualifying pair can start either direction even when no earlier change exists."
+  ],
+  "followups": [
+    "Why does each state need to be associated with its ending index?",
+    "Under what relaxed threshold rule could a greedy wiggle strategy become sufficient?",
+    "How would reconstruction of one maximum chain change the stored state?"
+  ]
+}

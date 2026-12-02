@@ -1,0 +1,95 @@
+{
+  "id": "0192-token-restore-count",
+  "title": "Count Ways to Split Digits into Numbers from 1 to 26",
+  "difficulty": "Medium",
+  "topics": [
+    "string",
+    "dynamic-programming",
+    "1d-dynamic-programming",
+    "prefix-dp",
+    "parsing"
+  ],
+  "description": "Read `token` as a string of decimal digits. Its positions determine where you can split it. Split the entire string into consecutive pieces.\n\nEach piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid.\n\nReturn the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0.",
+  "constraints": [
+    "0 <= len(token) <= 100000",
+    "token contains only characters '0' through '9'.",
+    "Use modulo 1000000007 for the final count.",
+    "A standalone '0' segment is invalid."
+  ],
+  "examples": [
+    {
+      "input": "token='2314'",
+      "output": "4",
+      "explanation": "The four splits are 2|3|1|4, 23|1|4, 2|3|14, and 23|14."
+    },
+    {
+      "input": "token=\"09\"",
+      "output": "0",
+      "explanation": "A number cannot start with zero, and zero alone is outside the range. No split of 09 works."
+    }
+  ],
+  "entrypoint": "count_token_restorations",
+  "params": [
+    {
+      "name": "token",
+      "type": "str"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def count_token_restorations(token: str) -> int:\n    \"count_token_restorations('2314') returns 4.\"\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// count_token_restorations(\"2314\") returns 4.\nlong long count_token_restorations(std::string token) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// count_token_restorations(\"2314\") returns 4.\nfunc count_token_restorations(token string) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // count_token_restorations(\"2314\") returns 4.\n    public static long count_token_restorations(String token) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // count_token_restorations(\"2314\") returns 4.\n    public static long count_token_restorations(string token) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// count_token_restorations(String::from(\"2314\")) returns 4.\nfn count_token_restorations(token: String) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// count_token_restorations(\"2314\") returns 4.\nfunction count_token_restorations(token) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_token_restorations(\"2314\") returns 4.\nfunction count_token_restorations(token: string): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        "2314"
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        "09"
+      ],
+      "expected": 0
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = count_token_restorations(\"2314\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = count_token_restorations(\"09\");\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := count_token_restorations(\"2314\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := count_token_restorations(\"09\")\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.count_token_restorations(\"2314\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.count_token_restorations(\"09\"));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.count_token_restorations(\"2314\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.count_token_restorations(\"09\"); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = count_token_restorations(String::from(\"2314\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = count_token_restorations(String::from(\"09\")); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A valid restoration can be understood by looking at the last one or two digits of a prefix.",
+    "A zero can appear only as the second digit of `10` or `20`.",
+    "Only the previous two prefix counts are needed once the recurrence is clear."
+  ],
+  "followups": [
+    "How would the count change if pieces could represent any number from 1 through 52?",
+    "How would wildcard digits affect the transition count?",
+    "How would you stream the input if the token arrived one character at a time?"
+  ]
+}

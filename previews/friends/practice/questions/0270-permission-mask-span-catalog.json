@@ -1,0 +1,118 @@
+{
+  "id": "0270-permission-mask-span-catalog",
+  "title": "Longest Span for Each Bitwise AND Result",
+  "difficulty": "Hard",
+  "topics": [
+    "bit-manipulation",
+    "arrays",
+    "dynamic-programming",
+    "compressed-frontier",
+    "subarray-and",
+    "earliest-start"
+  ],
+  "description": "The permission states appear in `masks`, one integer mask per state. A span contains one or more consecutive entries. Its effective mask is the bitwise AND of every entry in the span.\n\nReturn one pair `[effective_mask, maximum_span_length]` per distinct effective mask. The length is the greatest number of entries in any span with that mask.\n\nSort pairs by increasing mask value. An empty list gives `[]`.",
+  "constraints": [
+    "0 <= len(masks) <= 50000",
+    "0 <= masks[i] < 2^20",
+    "Only nonempty contiguous spans contribute catalog entries.",
+    "The output is sorted by effective mask, and each mask appears exactly once."
+  ],
+  "examples": [
+    {
+      "input": "masks=[7, 7, 3]",
+      "output": "[[3, 3], [7, 2]]",
+      "explanation": "Mask 7 is sustained for the first two positions, while the full three-position span has effective mask 3."
+    },
+    {
+      "input": "masks=[0, 0, 0]",
+      "output": "[[0, 3]]",
+      "explanation": "Every nonempty span has AND zero. The longest such span uses all three entries."
+    }
+  ],
+  "entrypoint": "permission_mask_span_catalog",
+  "params": [
+    {
+      "name": "masks",
+      "type": "list[int]"
+    }
+  ],
+  "returns": "list[list[int]]",
+  "starters": {
+    "python": "def permission_mask_span_catalog(masks: list[int]) -> list[list[int]]:\n    'permission_mask_span_catalog([7, 7, 3]) returns [[3, 3], [7, 2]].'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// permission_mask_span_catalog(std::vector<long long>{7, 7, 3}) returns [[3, 3], [7, 2]].\nstd::vector<std::vector<long long>> permission_mask_span_catalog(std::vector<long long> masks) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// permission_mask_span_catalog([]int{7, 7, 3}) returns [[3, 3], [7, 2]].\nfunc permission_mask_span_catalog(masks []int) [][]int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // permission_mask_span_catalog(new long[]{7L, 7L, 3L}) returns [[3, 3], [7, 2]].\n    public static long[][] permission_mask_span_catalog(long[] masks) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // permission_mask_span_catalog(new long[]{7L, 7L, 3L}) returns [[3, 3], [7, 2]].\n    public static long[][] permission_mask_span_catalog(long[] masks) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// permission_mask_span_catalog(vec![7, 7, 3]) returns [[3, 3], [7, 2]].\nfn permission_mask_span_catalog(masks: Vec<i64>) -> Vec<Vec<i64>> {\n    todo!()\n}\n",
+    "javascript": "// permission_mask_span_catalog([7, 7, 3]) returns [[3, 3], [7, 2]].\nfunction permission_mask_span_catalog(masks) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// permission_mask_span_catalog([7, 7, 3]) returns [[3, 3], [7, 2]].\nfunction permission_mask_span_catalog(masks: number[]): number[][] {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        [
+          7,
+          7,
+          3
+        ]
+      ],
+      "expected": [
+        [
+          3,
+          3
+        ],
+        [
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          3
+        ]
+      ]
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = permission_mask_span_catalog(std::vector<long long>{7, 7, 3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = permission_mask_span_catalog(std::vector<long long>{0, 0, 0});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := permission_mask_span_catalog([]int{7, 7, 3})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := permission_mask_span_catalog([]int{0, 0, 0})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.deepToString(Solution.permission_mask_span_catalog(new long[]{0L, 0L, 0L})));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.permission_mask_span_catalog(new long[]{7L, 7L, 3L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.permission_mask_span_catalog(new long[]{0L, 0L, 0L}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = permission_mask_span_catalog(vec![7, 7, 3]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = permission_mask_span_catalog(vec![0, 0, 0]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "Focus first on the distinct effective masks of spans ending at one fixed position.",
+    "Extending all previous suffix spans may create many duplicate AND results that can be merged.",
+    "When two suffix spans have the same effective mask and ending position, the earlier start dominates for maximum length."
+  ],
+  "followups": [
+    "Why is the number of distinct suffix AND values bounded by the bit width?",
+    "How would the state change if the catalog needed the earliest maximum-length span as well?",
+    "Would the same compression argument work for bitwise OR, minimum, or greatest common divisor?"
+  ]
+}

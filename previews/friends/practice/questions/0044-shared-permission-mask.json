@@ -1,0 +1,99 @@
+{
+  "id": "0044-shared-permission-mask",
+  "title": "Bits Shared by Every Number in a Range",
+  "difficulty": "Medium",
+  "topics": [
+    "bit-manipulation",
+    "common-binary-prefix",
+    "range-bitwise-and"
+  ],
+  "description": "Treat every nonnegative integer in the requested range as a permission mask. A bit in the result is 1 only if every integer from `left` through `right`, inclusive, has that bit set.\n\nReturn the resulting integer mask. When `left` equals `right`, return that value. Avoid visiting every integer in a large range.",
+  "constraints": [
+    "0 <= left <= right <= 2147483647",
+    "The range is inclusive.",
+    "The output is a non-negative integer.",
+    "The solution should not iterate across very large ranges."
+  ],
+  "examples": [
+    {
+      "input": "left=25, right=30",
+      "output": "24",
+      "explanation": "Every value from 25 through 30 has the bits for 16 and 8 set. No other bit occurs in all six values."
+    },
+    {
+      "input": "left=12, right=15",
+      "output": "12",
+      "explanation": "In binary, the range runs from 1100 through 1111. Only the two highest bits stay set throughout."
+    }
+  ],
+  "entrypoint": "shared_permission_mask",
+  "params": [
+    {
+      "name": "left",
+      "type": "int"
+    },
+    {
+      "name": "right",
+      "type": "int"
+    }
+  ],
+  "returns": "int",
+  "starters": {
+    "python": "def shared_permission_mask(left: int, right: int) -> int:\n    'shared_permission_mask(25, 30) returns 24.'\n    pass\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// shared_permission_mask(25, 30) returns 24.\nlong long shared_permission_mask(long long left, long long right) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "// shared_permission_mask(25, 30) returns 24.\nfunc shared_permission_mask(left int, right int) int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // shared_permission_mask(25L, 30L) returns 24.\n    public static long shared_permission_mask(long left, long right) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // shared_permission_mask(25L, 30L) returns 24.\n    public static long shared_permission_mask(long left, long right) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// shared_permission_mask(25, 30) returns 24.\nfn shared_permission_mask(left: i64, right: i64) -> i64 {\n    todo!()\n}\n",
+    "javascript": "// shared_permission_mask(25, 30) returns 24.\nfunction shared_permission_mask(left, right) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// shared_permission_mask(25, 30) returns 24.\nfunction shared_permission_mask(left: number, right: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+  },
+  "cases": [
+    {
+      "input": [
+        25,
+        30
+      ],
+      "expected": 24
+    },
+    {
+      "input": [
+        12,
+        15
+      ],
+      "expected": 12
+    }
+  ],
+  "programs": {
+    "cpp": [
+      "",
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = shared_permission_mask(25, 30);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = shared_permission_mask(12, 15);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+    ],
+    "go": [
+      "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
+      "\nfunc main() {\n    {\n        result := shared_permission_mask(25, 30)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := shared_permission_mask(12, 15)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+    ],
+    "java": [
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.shared_permission_mask(25L, 30L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.shared_permission_mask(12L, 15L));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "\n"
+    ],
+    "csharp": [
+      "",
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.shared_permission_mask(25L, 30L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.shared_permission_mask(12L, 15L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+    ],
+    "rust": [
+      "",
+      "\nfn main() {\n    { let result = shared_permission_mask(25, 30); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = shared_permission_mask(12, 15); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+    ]
+  },
+  "hints": [
+    "A bit survives only if it is identical across the entire range.",
+    "Focus on the common high-order prefix of the two endpoints.",
+    "Shift away differing low bits until the endpoints match, then place the prefix back."
+  ],
+  "followups": [
+    "How would the reasoning change for an exclusive right endpoint?",
+    "How could you express the same idea using repeated clearing of the right endpoint's lowest set bit?",
+    "What happens to the output when the range contains zero?"
+  ]
+}
