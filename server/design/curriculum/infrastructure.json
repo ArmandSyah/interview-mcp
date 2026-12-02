@@ -42,7 +42,7 @@
     },
     "worked_design": [
       "Assign a backend from a tenant-aware pool at transaction start. Return it after commit or rollback only after resetting session settings. Pin sessions that use temporary tables until those tables can no longer affect another client.",
-      "Limit concurrent transactions and queue wait per tenant. At 25 milliseconds each, 600 busy connections permit about 24,000 transactions per second before other limits.",
+      "Limit concurrent transactions and queue wait per tenant. If every transaction holds one connection for exactly 25 milliseconds, 600 connections give a theoretical ceiling of 24,000 transactions per second. Longer transactions reduce that ceiling.",
       "After failover, discard connections to the old primary. A broken connection during COMMIT can leave the outcome unknown. Let the application reconcile using its operation ID. Session pooling is simpler when clients rely heavily on session state, but supports fewer concurrent clients."
     ]
   },
@@ -251,7 +251,7 @@
     ],
     "constraints": [
       "Track one million live instances across 12 zones.",
-      "Instances report health every ten seconds. Callers should receive ordinary membership changes within five seconds."
+      "Instances report health every ten seconds. Once the directory accepts a membership change, connected callers should receive it within five seconds."
     ],
     "scenarios": [
       "A reconnecting watcher missed events after the directory compacted its log. What should it fetch?",
@@ -277,7 +277,7 @@
     },
     "worked_design": [
       "Use a consistent directory for registration generations and leases. Distribute a snapshot plus ordered changes to per-zone agents. A watcher restarts from a fresh snapshot when its revision has expired.",
-      "Have callers retry another endpoint on a safe failure, and bound retry attempts. Expire unhealthy registrations by generation. Jitter renewals to spread about 100,000 health updates per second.",
+      "Have callers retry another endpoint on a safe failure, and bound retry attempts. Expire unhealthy registrations by generation. Jitter renewals to spread about 100,000 health updates per second. Report suspected failures separately. Heartbeats determine how long failure detection takes before the directory records removal.",
       "DNS with short TTLs is simpler for clients that tolerate stale membership. A local proxy can react faster and centralize retries. During a partition, an explicit stale-serving limit trades cache freshness for availability."
     ]
   },
@@ -956,7 +956,7 @@
     ],
     "constraints": [
       "Manage 30,000 hosts with links up to 25 Gbit/s.",
-      "Each session can keep 100 MB and lasts at most 60 seconds. Capture headers only by default."
+      "Each session can keep 100 MB across all hosts and lasts at most 60 seconds. Stop collection within five seconds of a permission withdrawal. Capture headers only by default."
     ],
     "scenarios": [
       "A workload moves to another host halfway through capture. What gap or duplicate can the operator see?",
@@ -981,8 +981,8 @@
       "label": "Request scoped trace"
     },
     "worked_design": [
-      "Install a short-lived filter tied to the authorized virtual interface, tenant and host generation. Truncate or remove disallowed payload before it enters the trace buffer. Stop on the first applicable time, byte or packet limit.",
-      "Forward sampled records to a tenant-isolated store and enforce access and expiry there. Report intervals, interfaces, truncation and drop counts. On migration, close the old generation and open a new session subject to the same remaining budget.",
+      "Install a filter tied to the authorized interface, tenant and host generation. Truncate disallowed payload before it reaches the buffer. Give the host a permit valid for at most five seconds under a bounded local timer. Refuse renewal after withdrawal. Stop on the first time, byte or packet limit.",
+      "Allocate disjoint byte credits to hosts from the same 100 MB session budget. On migration, issue new credits only from unused central capacity or after the old host acknowledges its final byte count and stops. Track gaps and drops by host generation. Enforce access and expiry in the tenant store.",
       "Always-on flow summaries cost less and reveal fewer details, but cannot show individual headers. At 25 Gbit/s a full-packet capture would fill 100 MB in roughly 32 milliseconds. Capturing headers changes the rate."
     ]
   },
