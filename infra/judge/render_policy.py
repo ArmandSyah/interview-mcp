@@ -24,7 +24,9 @@ def main() -> None:
     policy = json.loads((directory / "release-policy.json").read_text())
     text = json.dumps(policy)
     if args.phase == "bootstrap":
-        expected = f"arn:aws:secretsmanager:{args.region}:{args.account}:secret:interview-workbench/judge-"
+        expected = (
+            f"arn:aws:secretsmanager:{args.region}:{args.account}:secret:interview-workbench/judge-"
+        )
         if not re.fullmatch(re.escape(expected) + r"[a-zA-Z0-9]{6}", args.secret_arn or ""):
             parser.error("Supply the judge secret ARN for this AWS account and region.")
         additions = json.loads((directory / "bootstrap-additions.json").read_text())
