@@ -1,22 +1,19 @@
 // Compare quantities only when the question and answer name the same measure.
 // A difference prompts a clarification. A design can legitimately use a different
 // per-worker budget, regional allocation, or test load.
-const words = [
-  'zero',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-];
-const number = String.raw`(?:\d[\d,]*(?:\.\d+)?|${
-  words.join('|')
-})(?:\s+(?:thousand|million|billion))?`;
+const units =
+  'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'
+    .split(' ');
+const tens = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const cardinals = Object.fromEntries([
+  ...units.map((word, index) => [word, index]),
+  ...tens.map((word, index) => [word, (index + 2) * 10]),
+]);
+const written = `(?:(?:${tens.join('|')})(?:[- ](?:${units.slice(1, 10).join('|')}))?|${
+  units.join('|')
+})`;
+const number = String
+  .raw`(?:\d+(?:,\d{3})*(?:\.\d+)?|${written})(?:\s+(?:thousand|million|billion))?`;
 const perTime = String
   .raw`(?:\/\s*|\s+(?:per|a|each|every)\s+)(seconds?|secs?|s|minutes?|mins?|min|hours?|hrs?|h|days?|d)\b`;
 const rates = new RegExp(
@@ -58,8 +55,9 @@ const stopNouns = new Set([
 ]);
 
 function numeric(text) {
-  const [raw, scale] = text.toLowerCase().replaceAll(',', '').split(/\s+/);
-  return (words.includes(raw) ? words.indexOf(raw) : Number(raw)) * (scales[scale] ?? 1);
+  const parts = text.toLowerCase().replaceAll(',', '').split(/[-\s]+/);
+  const scale = Object.hasOwn(scales, parts.at(-1)) ? scales[parts.pop()] : 1;
+  return parts.reduce((sum, part) => sum + (cardinals[part] ?? Number(part)), 0) * scale;
 }
 
 function measures(sentence) {
@@ -126,7 +124,7 @@ function measures(sentence) {
   return result;
 }
 
-const split = (text) => (text || '').split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+const split = (text) => (text || '').split(/(?<!e\.g\.)(?<=[.!?])\s+|\n+/i).filter(Boolean);
 const ignore = new Set(
   'the and for that this with when each from must should service system design which your will support allow scope requirement expect would'
     .split(' '),
@@ -139,14 +137,59 @@ function terms(s) {
   );
 }
 
+// Use the same upper/lower bound handling for parsed measures and exact restatements.
+function fitsBound(prefix, expected, proposed) {
+  if (/(?:\b(?:up to|at most|no more than|within|maximum of)|<=|≤)$/i.test(prefix)) {
+    return proposed <= expected;
+  }
+  if (/(?:\b(?:under|less than|fewer than)|<)$/i.test(prefix)) return proposed < expected;
+  if (/(?:\b(?:at least|no fewer than|minimum of)|>=|≥)$/i.test(prefix)) {
+    return proposed >= expected;
+  }
+  if (/(?:\b(?:over|more than|greater than)|>)$/i.test(prefix)) return proposed > expected;
+  return false;
+}
+
 function satisfiesBound(fact, value) {
   const index = fact.statement.toLowerCase().indexOf(fact.phrase.toLowerCase());
   if (index < 0) return false;
   const prefix = fact.statement.slice(0, index).trimEnd();
-  if (/\b(?:up to|at most|no more than|within)$/i.test(prefix)) return value <= fact.value;
-  if (/\b(?:less|fewer) than$/i.test(prefix)) return value < fact.value;
-  if (/\b(?:at least|no fewer than)$/i.test(prefix)) return value >= fact.value;
-  return false;
+  return fitsBound(prefix, fact.value, value);
+}
+
+const quantities = new RegExp(String.raw`\b${number}\b`, 'gi');
+function numberedSentence(sentence) {
+  const numbers = [...sentence.matchAll(quantities)];
+  const wording = sentence.toLowerCase().replace(quantities, '#')
+    .replace(/^(?:i|we) (?:would |will |plan to |assume (?:that )?|propose (?:that )?)?/, '')
+    .replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim();
+  return { sentence, wording, numbers };
+}
+
+function changedRestatement(sentence, statements) {
+  const offered = numberedSentence(sentence);
+  if (!offered.numbers.length) return null;
+  const matches = statements.filter((fact) => fact.wording === offered.wording);
+  // An older revision or another example may use the same words for two values.
+  if (matches.length !== 1) return null;
+  const fact = matches[0];
+  const changes = fact.numbers.flatMap(([value], index) =>
+    numeric(value) !== numeric(offered.numbers[index][0]) ? [index] : []
+  );
+  if (changes.length !== 1) return null;
+  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index][0];
+  if (
+    fitsBound(
+      fact.sentence.slice(0, original.index).trimEnd(),
+      numeric(original[0]),
+      numeric(proposed),
+    )
+  ) return null;
+  return {
+    observation: fact.sentence,
+    question: 'You used ' + proposed + ' where the question specifies ' + original[0] +
+      '. How would your design meet the stated requirement?',
+  };
 }
 
 export function designRequirementFeedback(question, answer) {
@@ -159,14 +202,15 @@ export function designRequirementFeedback(question, answer) {
   const expected = statements.flatMap((statement) =>
     measures(statement).map((item) => ({ ...item, statement }))
   );
+  const numbered = [...new Set(statements)].map(numberedSentence);
   for (const original of split(answer)) {
     const sentence = original.replace(/^(?:instead of|rather than) [^,]+,\s*/i, '')
       .split(/\s+(?:instead of|rather than)\s+|,\s*not\s+/i)[0];
-    // Distinguish examples, rejected alternatives, and known failures from proposed requirements.
-    if (
-      /\b(?:for example|e\.g\.|instead of|rather than|not|never|if|suppose|testing|load test)\b/i
-        .test(sentence)
-    ) continue;
+    if (/\b(?:for example|suppose|testing|load test)\b|\be\.g\./i.test(sentence)) continue;
+    const restatement = changedRestatement(sentence, numbered);
+    if (restatement) return restatement;
+    // A negated phrase or a hypothetical quantity alone does not establish a new requirement.
+    if (/\b(?:instead of|rather than|not|never|if)\b/i.test(sentence)) continue;
     const localScope = sentence.match(
       /\b(?:per|on each|for each) (?:shard|worker|server|replica|node|partition|region)\b/i,
     );

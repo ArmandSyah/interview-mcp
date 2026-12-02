@@ -86,3 +86,47 @@ test('the coach compares the answer to the question pinned to this interview', (
       q.id + ': no feedback referred to a stated requirement');
   }
 });
+
+
+test('each published question detects a changed number in its own constraint wording', () => {
+  const cardinals = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split(' ');
+  const quantities = /\b(?:\d+(?:,\d{3})*(?:\.\d+)?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|fifty)\b/gi;
+  for (const q of questions) {
+    let changed = 0;
+    for (const constraint of q.constraints) {
+      for (const sentence of constraint.split(/(?<=[.!?])\s+/)) {
+        assert.equal(compare(q, sentence), null, q.id + ': ' + sentence);
+        for (const match of sentence.matchAll(quantities)) {
+          const value = match[0].toLowerCase();
+          const original = value === 'fifty' ? 50 :
+            cardinals.includes(value) ? cardinals.indexOf(value) : Number(value.replaceAll(',', ''));
+          const prefix = sentence.slice(0, match.index);
+          const lowerBound = /\b(?:at least|no fewer than|more than|greater than|over)\s*$/i.test(prefix);
+          const delta = Math.max(1, Math.round(original * 0.05));
+          const proposed = Math.max(0, lowerBound ? original - delta : original + delta);
+          const answer = prefix + proposed + sentence.slice(match.index + match[0].length);
+          const result = compare(q, answer);
+          assert.equal(result?.observation, sentence, q.id + ': ' + answer);
+          assert.equal(compare(q, 'For example, ' + answer), null, q.id + ': ' + answer);
+          changed++;
+        }
+      }
+    }
+    assert.ok(changed > 0, q.id + ': missing numeric constraint case');
+  }
+});
+
+test('a numerical restatement preserves units, bounds, and examples', () => {
+  const check = (pinned, answer) => compare({constraints:[pinned]}, answer);
+  assert.equal(check('A loan lasts 14 days.', 'A loan lasts two weeks.'), null);
+  assert.equal(check('A wait below 100 milliseconds is typical.', 'A wait below 0.1 seconds is typical.'), null);
+  assert.equal(check('Allow 25 requests per second.', 'Allow twenty-five requests per second.'), null);
+  assert.equal(check('Schedule ten thousand jobs.', 'Schedule 10,000 jobs.'), null);
+  assert.equal(check('Process a delivery within 60 seconds.', 'Process a delivery within 30 seconds.'), null);
+  assert.equal(check('Keep at least 12 months of records.', 'Keep at least 18 months of records.'), null);
+  assert.equal(check('Keep the delay <= 12 seconds.', 'Keep the delay <= 6 seconds.'), null);
+  assert.equal(check('A loan lasts 14 days.', 'E.g. a loan lasts 10 days.'), null);
+  assert.equal(check('A loan lasts 14 days.', 'For example, a loan lasts 10 days.'), null);
+  assert.equal(check('A loan lasts 14 days.', 'We will test an earlier reminder after 10 days.'), null);
+  assert.match(check('A loan lasts 14 days.', 'We assume a loan lasts 10 days.').observation, /14 days/);
+});
