@@ -42,7 +42,7 @@ export function mountProviderChat(container, getContext, actions = {}) {
     }
     const context = getContext();
     body.innerHTML =
-      '<p>Continue in a separate chat with your own account. Copy the excerpt, then paste and send it there.</p><label class="provider-draft"><input type="checkbox"> <span></span></label><label>Text to copy<textarea readonly rows="5"></textarea></label><div class="provider-controls"><button type="button">Copy excerpt</button></div><p role="status" aria-live="polite"></p>';
+      '<p>Continue in a separate chat with your own account. Copy the excerpt, then paste and send it there.</p><label class="provider-draft iw-choice"><input type="checkbox"> <span></span></label><label>Text to copy<textarea readonly rows="5"></textarea></label><div class="provider-controls"><button type="button">Copy excerpt</button></div><p role="status" aria-live="polite"></p>';
     const checkbox = body.querySelector("input");
     const preview = body.querySelector("textarea");
     const controls = body.querySelector(".provider-controls");
