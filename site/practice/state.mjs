@@ -50,6 +50,7 @@ export function loadSession(problem, language) {
           attemptId: found.attemptId || crypto.randomUUID(),
           revision: found.revision || crypto.randomUUID(),
           run: found.run ?? null,
+          hostedTurns: Array.isArray(found.hostedTurns) ? found.hostedTurns : [],
           prediction: typeof found.prediction?.text === "string" ? found.prediction : null,
           code: found.code,
           hints: Math.max(

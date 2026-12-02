@@ -2,6 +2,8 @@
 
 **Proposed pilot · 1 December 2026.** Add one opt-in hosted action to browser practice. A candidate shares one failed public example. The coach asks for a prediction. The candidate can close the page, reopen the same draft, and answer. Start with synthetic cases and the local workflow. A sandbox deployment is a later decision. [Coaching workflow guide](coaching-workflows.md)
 
+The repository now includes the optional runtime, receipt migration, and staging instructions. [Run the pilot](../services/coach_flow/README.md)
+
 ## What changes for the candidate
 
 Today, **Discuss failed example** opens a local question for the first failed example. Workbench shows the recorded result and saves the candidate’s prediction. An edit marks the result stale. Desktop has a separate **Discuss failed case** action and a tool loop. The optional hosted browser chat accepts messages and an optional draft. The public site disables hosted coaching. [Replay the local graph](coaching-workflows.md#replay-a-local-coaching-turn) · [Browser action](../site/practice/practice.mjs) · [Desktop service](../apps/desktop/src/main/service.ts) · [Existing hosted contract](coaching-agent-options.md)

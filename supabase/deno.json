@@ -7,8 +7,8 @@
     "@std/assert": "jsr:@std/assert@1.0.19"
   },
   "tasks": {
-    "check": "deno check functions/interview-mcp/*.ts functions/billing/*.ts functions/coach/*.ts",
-    "test": "deno test --allow-net=127.0.0.1 --allow-env functions/interview-mcp/ functions/billing/ functions/coach/",
+    "check": "deno check functions/interview-mcp/*.ts functions/billing/*.ts functions/coach/*.ts functions/coach-turn/*.ts",
+    "test": "deno test --allow-net=127.0.0.1 --allow-env functions/interview-mcp/ functions/billing/ functions/coach/ functions/coach-turn/",
     "format:check": "deno fmt --check",
     "lint": "deno lint"
   },

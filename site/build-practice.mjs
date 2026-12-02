@@ -9,7 +9,8 @@ const source = fileURLToPath(new URL("./practice/", import.meta.url));
 const output = resolve("dist/practice");
 await mkdir(output, { recursive: true });
 const config = validateConfig(JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
-const accountConfig = config.hostedCoach === "enabled" ? {project:config.supabaseUrl, publicKey:config.publishableKey} : {};
+const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled"
+  ? {project:config.supabaseUrl, publicKey:config.publishableKey, chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
 await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
 await cp(new URL("./src/hosted-coach.js", import.meta.url), join(output, "hosted-coach.js"));
 await build({entryPoints:[fileURLToPath(new URL("./src/hosted-session.js", import.meta.url))],

@@ -74,7 +74,7 @@ export function renderConversation(
         }
         identity = userId;
         if (!form.isConnected) return;
-        hosted = userId ? account : null;
+        hosted = userId && account.chatEnabled !== false ? account : null;
         form.querySelector(".coach-account")?.remove();
         status.textContent = "";
         controls.hidden = !hosted && state === "unavailable";
@@ -93,9 +93,10 @@ export function renderConversation(
         if (!account) return;
         const accountControls = document.createElement("details");
         accountControls.className = "coach-account";
-        if (hosted) {
+        if (userId) {
           accountControls.innerHTML =
             '<summary>Coaching account</summary><label><input type="checkbox" class="send-draft"> Include my code draft</label><button class="btn" type="button">Sign out</button>';
+          if (!hosted) accountControls.querySelector("label").remove();
           accountControls.querySelector("button").onclick = async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
