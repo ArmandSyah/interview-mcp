@@ -1,0 +1,84 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DeployAndRollbackOnlyTheJudgeStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CreateChangeSet", "cloudformation:ContinueUpdateRollback", "cloudformation:DeleteStack"
+      ],
+      "Resource": "arn:aws:cloudformation:REGION:ACCOUNT:stack/interview-workbench-judge/*",
+      "Condition": {"Null": {"cloudformation:RoleArn": "true"}}
+    },
+    {
+      "Sid": "ReviewAndExecuteJudgeChanges",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeChangeSet", "cloudformation:ExecuteChangeSet", "cloudformation:DeleteChangeSet",
+        "cloudformation:DescribeStacks", "cloudformation:DescribeStackEvents", "cloudformation:ListStackResources",
+        "cloudformation:RollbackStack"
+      ],
+      "Resource": "arn:aws:cloudformation:REGION:ACCOUNT:stack/interview-workbench-judge/*"
+    },
+    {
+      "Sid": "WriteOnlyTheJudgeConfiguration",
+      "Effect": "Allow",
+      "Action": ["secretsmanager:DescribeSecret", "secretsmanager:PutSecretValue"],
+      "Resource": "SECRET_ARN"
+    },
+    {
+      "Sid": "ReadOnlyJudgeExecutionRoleMetadata",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:aws:iam::ACCOUNT:role/InterviewWorkbenchJudgeExecution"
+    },
+    {
+      "Sid": "ReadRegionalNetworkForStackParameters",
+      "Effect": "Allow",
+      "Action": ["ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeRouteTables"],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "REGION"}}
+    },
+    {
+      "Sid": "LaunchOrPauseTheJudgeService",
+      "Effect": "Allow",
+      "Action": ["ecs:CreateService", "ecs:UpdateService"],
+      "Resource": "arn:aws:ecs:REGION:ACCOUNT:service/interview-workbench-judge/interview-workbench-judge",
+      "Condition": {
+        "ArnLikeIfExists": {"ecs:task-definition": "arn:aws:ecs:REGION:ACCOUNT:task-definition/interview-workbench-judge:*"},
+        "StringEqualsIfExists": {"ecs:enable-execute-command": "false"},
+        "ForAllValues:StringEquals": {"ecs:subnet": ["SUBNET_ID"]}
+      }
+    },
+    {
+      "Sid": "ReadAndRemoveTheJudgeService",
+      "Effect": "Allow",
+      "Action": ["ecs:ListServiceDeployments", "ecs:DeleteService"],
+      "Resource": "arn:aws:ecs:REGION:ACCOUNT:service/interview-workbench-judge/interview-workbench-judge"
+    },
+    {
+      "Sid": "MonitorAndRollbackJudgeDeployments",
+      "Effect": "Allow",
+      "Action": ["ecs:DescribeServiceDeployments", "ecs:StopServiceDeployment"],
+      "Resource": [
+        "arn:aws:ecs:REGION:ACCOUNT:service/interview-workbench-judge/interview-workbench-judge",
+        "arn:aws:ecs:REGION:ACCOUNT:service-deployment/interview-workbench-judge/interview-workbench-judge/*"
+      ]
+    },
+    {
+      "Sid": "ManageOnlyJudgeResourceTags",
+      "Effect": "Allow",
+      "Action": ["ecs:TagResource", "ecs:UntagResource", "ecs:ListTagsForResource"],
+      "Resource": [
+        "arn:aws:ecs:REGION:ACCOUNT:service/interview-workbench-judge/interview-workbench-judge",
+        "arn:aws:ecs:REGION:ACCOUNT:task-definition/interview-workbench-judge:*"
+      ]
+    },
+    {
+      "Sid": "ReadJudgeWorkerLogs",
+      "Effect": "Allow",
+      "Action": ["logs:DescribeLogStreams", "logs:FilterLogEvents"],
+      "Resource": "arn:aws:logs:REGION:ACCOUNT:log-group:/ecs/interview-workbench-judge:*"
+    }
+  ]
+}

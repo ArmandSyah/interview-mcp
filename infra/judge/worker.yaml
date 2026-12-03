@@ -1,0 +1,76 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: One outbound-only Linux worker for the Interview Workbench Python judge.
+Parameters:
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup::Id
+  PublicSubnets:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Existing subnets with a default IPv4 route to an internet gateway.
+  ImageDigest:
+    Type: String
+    AllowedPattern: 'sha256:[a-f0-9]{64}'
+  SecretArn:
+    Type: String
+    Description: Exact Secrets Manager ARN. JSON contains SUPABASE_SERVICE_ROLE_KEY and CODE_RUNS_ENCRYPTION_KEY.
+  SupabaseUrl:
+    Type: String
+    AllowedPattern: 'https://[a-z0-9]+\.supabase\.co'
+Resources:
+  Task:
+    Type: AWS::ECS::TaskDefinition
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Family: interview-workbench-judge
+      Cpu: '512'
+      Memory: '1024'
+      RequiresCompatibilities: [FARGATE]
+      RuntimePlatform:
+        OperatingSystemFamily: LINUX
+        CpuArchitecture: X86_64
+      NetworkMode: awsvpc
+      ExecutionRoleArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/InterviewWorkbenchJudgeExecution'
+      ContainerDefinitions:
+        - Name: judge
+          Image: !Sub '${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/interview-workbench-judge@${ImageDigest}'
+          Essential: true
+          User: '65532:65532'
+          ReadonlyRootFilesystem: true
+          LinuxParameters:
+            InitProcessEnabled: true
+            Capabilities: {Drop: [ALL]}
+          Environment:
+            - Name: SUPABASE_URL
+              Value: !Ref SupabaseUrl
+          Secrets:
+            - Name: SUPABASE_SERVICE_ROLE_KEY
+              ValueFrom: !Sub '${SecretArn}:SUPABASE_SERVICE_ROLE_KEY::'
+            - Name: CODE_RUNS_ENCRYPTION_KEY
+              ValueFrom: !Sub '${SecretArn}:CODE_RUNS_ENCRYPTION_KEY::'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-region: !Ref 'AWS::Region'
+              awslogs-group: /ecs/interview-workbench-judge
+              awslogs-stream-prefix: worker
+  Service:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: interview-workbench-judge
+      Cluster: interview-workbench-judge
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DesiredCount: 1
+      EnableExecuteCommand: false
+      DeploymentConfiguration:
+        MaximumPercent: 100
+        MinimumHealthyPercent: 0
+        DeploymentCircuitBreaker: {Enable: true, Rollback: true}
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          SecurityGroups: [!Ref SecurityGroup]
+          Subnets: !Ref PublicSubnets
+      TaskDefinition: !Ref Task
+Outputs:
+  Service: {Value: !GetAtt Service.Name}
