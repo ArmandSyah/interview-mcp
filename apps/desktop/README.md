@@ -205,7 +205,9 @@ The sizes are approximate compressed downloads. Allow extra disk space for extra
 The pinned packages target Linux AMD64 containers with cgroup v2.
 Docker Desktop must use Linux containers on Windows. Native ARM64 Docker engines cannot use the app-managed setup.
 The 370 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
-Browser practice runs Python, JavaScript, and TypeScript on your device. For the other five languages, it asks before sending code and example inputs to Wandbox.
+Browser practice uses a separate hosted runner for all eight languages.
+When available, Interview Workbench runs the selected code and inputs in a temporary microVM after confirmation.
+A static site alone cannot execute code.
 [Browser execution guide](../../docs/browser-practice.md#execution) · [Piston package index](https://github.com/engineer-man/piston/releases/download/pkgs/index) · [Package release sizes](https://github.com/engineer-man/piston/releases/tag/pkgs)
 
 ### Manual sandbox setup

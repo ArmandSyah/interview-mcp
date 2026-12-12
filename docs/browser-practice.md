@@ -12,17 +12,21 @@ The in-app coach uses its configured model independently. The desktop app starts
 
 ## System design
 
-Open the [browser design studio](https://armandsyah.github.io/interview-mcp/practice/design/). Select one of the five public system design questions, draw components and connections, and record your decisions. Save a checkpoint before revising your approach. The studio stores your work in the current browser profile.
+Open the [browser design studio](https://armandsyah.github.io/interview-mcp/practice/design/). Select a system design question. Draw components and connections. Record your decisions. Save a checkpoint before revising your approach. The studio stores your work in the current browser profile.
 
 ## Execution
 
-| Languages | Where code runs | What leaves the browser |
-| --- | --- | --- |
-| Python | A dedicated worker loads the bundled Pyodide interpreter. | The browser fetches runtime assets. The draft stays on the device. |
-| JavaScript and TypeScript | A dedicated worker runs JavaScript. TypeScript first transpiles to JavaScript. | The draft stays on the device. |
-| C++, Go, Java, C#, Rust | **Send code and run** starts compilation on Wandbox. | Wandbox receives that draft and the public example inputs. The app requests no saved permalink. Cancel keeps the draft local. |
+The web app uses one hosted runner for Python, C++, Go, Java, C#, Rust, JavaScript and TypeScript.
+A microVM is a temporary virtual machine that separates the run from the web app.
+A static site alone cannot execute code. The hosted service must be available for a run.
 
-Compiler availability and response times depend on the external service. Each local runner has a deadline. Editing the draft marks previous results as stale. The browser fetches one question at a time, with its worked examples and hints. Desktop downloads also include the full grading cases. [Wandbox API](https://github.com/melpon/wandbox/blob/master/kennel/API.md) · [Pyodide workers](https://pyodide.org/en/stable/usage/webworker.html)
+Before a run, review the code and the inputs. Confirm the run to send the selected draft, question ID and language to Interview Workbench.
+The service loads the worked inputs for the question. A custom run also sends the arguments you enter.
+If the service is unavailable, you can still edit and export your draft.
+Canceling a request does not recall data that the server already received.
+
+The browser stores the results with the tested draft. An edit marks those results as stale.
+A custom run does not change your grade. Use the desktop download to practice Python offline with its bundled runner.
 
 **Practice coach** offers hints in order and discusses the first current failure. On supported devices, **Ask a follow-up** uses the browser’s built-in language model. The browser may download the model on first use. Device support depends on the browser and available resources. The desktop app supports an installed Ollama model or a configured Anthropic account. [Chrome Prompt API](https://developer.chrome.com/docs/ai/prompt-api)
 
