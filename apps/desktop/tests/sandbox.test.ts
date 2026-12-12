@@ -1,7 +1,10 @@
 import { expect, it, vi } from 'vitest';
+import { setTimeout as delay } from 'node:timers/promises';
 import { ManagedSandbox, PISTON_IMAGE } from '../src/main/sandbox';
 import type { SandboxStatus } from '../src/shared/sandbox';
 import { readFile } from 'node:fs/promises';
+
+vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn(async () => {}) }));
 
 const id = 'a'.repeat(64);
 it('keeps the manual and bundled sandbox configuration pinned to the verified image', async () => {
@@ -298,17 +301,146 @@ it('names the required compiler on an external sandbox and leaves it untouched',
   }
 });
 
-it('gives a retry action after a compiler installation fails and retains ownership', async () => {
+it.each([...compilerFixtures, ['python', 'python', '3.12.0', 'python', []] as const])(
+  'rechecks the pinned %s runtime before retrying a failed package download',
+  async (language, name, version, runtime, aliases) => {
+    const { manager, request } = fixture({
+      running: true,
+      owned: true,
+      python: language !== 'python',
+    });
+    const original = request.getMockImplementation()!;
+    const calls: string[] = [];
+    const operation = vi.fn(async () => 'done');
+    request.mockImplementation(async (url, init) => {
+      if (String(url).endsWith('/packages')) {
+        expect(JSON.parse(init?.body as string)).toEqual({ language: name, version });
+        calls.push('install');
+        if (calls.length === 1) return new Response('checksum mismatch', { status: 500 });
+        return Response.json({ language: name, version });
+      }
+      if (String(url).endsWith('/runtimes') && calls.length) {
+        calls.push('check');
+        return Response.json([
+          { language: runtime, version: calls.length === 2 ? '0.0.1' : version, aliases },
+        ]);
+      }
+      return original(url, init);
+    });
+    try {
+      await expect(manager.withExecution(operation, language)).resolves.toBe('done');
+      expect(calls).toEqual(['install', 'check', 'install', 'check']);
+      expect(operation).toHaveBeenCalledTimes(1);
+    } finally {
+      await manager.close();
+    }
+  },
+);
+
+it('uses a completed Python installation after a gateway error without downloading again', async () => {
+  const { manager, request, state } = fixture({ running: true, owned: true });
+  const original = request.getMockImplementation()!;
+  request.mockImplementation(async (url, init) => {
+    if (!String(url).endsWith('/packages')) return original(url, init);
+    state.python = true;
+    return new Response('', { status: 504 });
+  });
+  try {
+    expect((await manager.enable()).phase).toBe('ready');
+    expect(request.mock.calls.filter(([url]) => String(url).endsWith('/packages'))).toHaveLength(1);
+  } finally {
+    await manager.close();
+  }
+});
+
+it('does not repeat an acknowledged install when the first verification fails', async () => {
+  const { manager, request, state } = fixture({ running: true, owned: true });
+  const original = request.getMockImplementation()!;
+  let checks = 0;
+  request.mockImplementation(async (url, init) => {
+    if (String(url).endsWith('/runtimes') && state.python && ++checks === 1)
+      return new Response('', { status: 502 });
+    return original(url, init);
+  });
+  try {
+    expect((await manager.enable()).phase).toBe('ready');
+    expect(checks).toBe(2);
+    expect(request.mock.calls.filter(([url]) => String(url).endsWith('/packages'))).toHaveLength(1);
+  } finally {
+    await manager.close();
+  }
+});
+
+it('cancels the retry delay before downloading or executing any more code', async () => {
+  const { manager, request } = fixture({ running: true, owned: true });
+  const original = request.getMockImplementation()!;
+  request.mockImplementation(async (url, init) =>
+    String(url).endsWith('/packages') ? new Response('', { status: 503 }) : original(url, init),
+  );
+  const timers =
+    await vi.importActual<typeof import('node:timers/promises')>('node:timers/promises');
+  vi.mocked(delay).mockClear().mockImplementationOnce(timers.setTimeout);
+  const operation = vi.fn(async () => {});
+  const rejected = expect(manager.withExecution(operation)).rejects.toThrow();
+  try {
+    await vi.waitFor(() => expect(delay).toHaveBeenCalledTimes(1));
+    manager.cancelPending();
+    await rejected;
+    expect(operation).not.toHaveBeenCalled();
+    expect(request.mock.calls.filter(([url]) => String(url).endsWith('/packages'))).toHaveLength(1);
+  } finally {
+    vi.mocked(delay).mockReset();
+    await manager.close();
+  }
+});
+
+it('never retries a candidate run when execution fails', async () => {
+  const { manager, request } = fixture({ running: true, owned: true, python: true });
+  const operation = vi.fn(async () => {
+    throw new Error('Execution failed');
+  });
+  try {
+    await expect(manager.withExecution(operation)).rejects.toThrow('Execution failed');
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls.some(([url]) => String(url).endsWith('/packages'))).toBe(false);
+  } finally {
+    await manager.close();
+  }
+});
+
+it('stops before retry if the sandbox now belongs to another owner', async () => {
+  const { manager, request, state } = fixture({ running: true, owned: true });
+  const original = request.getMockImplementation()!;
+  request.mockImplementation(async (url, init) => {
+    if (!String(url).endsWith('/packages')) return original(url, init);
+    state.foreign = true;
+    return new Response('', { status: 500 });
+  });
+  try {
+    await expect(manager.enable()).rejects.toThrow('ownership');
+    expect(request.mock.calls.filter(([url]) => String(url).endsWith('/packages'))).toHaveLength(1);
+  } finally {
+    await manager.close();
+  }
+});
+
+it.each([
+  [503, 3],
+  [400, 1],
+])('limits install attempts for HTTP %s and hides the response', async (status, attempts) => {
   const { manager, request } = fixture({ running: true, owned: true, python: true });
   const original = request.getMockImplementation()!;
   request.mockImplementation(async (url, init) =>
     String(url).endsWith('/packages')
-      ? new Response('private detail', { status: 503 })
+      ? new Response('private detail', { status })
       : original(url, init),
   );
   try {
     await expect(manager.withExecution(async () => {}, 'rust')).rejects.toThrow('rust 1.68.2');
     expect(manager.status()).toMatchObject({ phase: 'error', managed: true });
+    expect(request.mock.calls.filter(([url]) => String(url).endsWith('/packages'))).toHaveLength(
+      attempts,
+    );
     expect(manager.status().message).toContain('run tests again');
     expect(manager.status().message).not.toContain('private detail');
     expect((await manager.stop()).phase).toBe('stopped');
