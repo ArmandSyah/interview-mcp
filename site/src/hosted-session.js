@@ -1,17 +1,22 @@
 import { createClient } from "@supabase/supabase-js";
+import { providerSignIn } from "./provider-sign-in.js";
 import { validateConfig } from "./config.js";
 
 export function createHostedSession(config) {
-  const { supabaseUrl, publishableKey } = validateConfig({
+  const settings = validateConfig({
+    ...(config.oauthProviders !== undefined && { oauthProviders: config.oauthProviders }),
+    ...(config.oauthCallbackUrl !== undefined && { oauthCallbackUrl: config.oauthCallbackUrl }),
     paymentMode: "sandbox",
     hostedCoach: "enabled",
     hostedInterview: config.interviewEnabled ? "enabled" : "disabled",
     supabaseUrl: config.project,
     publishableKey: config.publicKey,
   });
+  const { supabaseUrl, publishableKey } = settings;
   const client = createClient(supabaseUrl, publishableKey, {
     auth: { flowType: "pkce", detectSessionInUrl: false },
   });
+  const social = providerSignIn(client.auth, settings);
   async function post(action, userId, payload, signal, limit) {
     const { data, error } = await client.auth.getSession();
     if (error || !data.session || data.session.user.id !== userId)
@@ -38,6 +43,9 @@ export function createHostedSession(config) {
         body,
       },
     );
+    const current = await client.auth.getSession();
+    if (current.error || current.data.session?.user.id !== userId)
+      throw new Error("The account changed. Sign in again before you continue.");
     if (result.status === 401) throw new Error("Sign in again to continue.");
     if (result.status === 403) {
       const failure = await result.json().catch(() => ({}));
@@ -60,6 +68,7 @@ export function createHostedSession(config) {
     return result;
   }
   return {
+    ...social,
     interviewEnabled: config.interviewEnabled === true,
     async identity() { return (await client.auth.getSession()).data.session?.user.id ?? null; },
     async request(endpoint,userId,payload,signal) {
@@ -95,6 +104,7 @@ export function createHostedSession(config) {
         throw new Error("Sign-in failed. Check your email and password.");
     },
     async signOut() {
+      social.cancelBrowserSignIn?.();
       const { error } = await client.auth.signOut({ scope: "local" });
       if (error) throw new Error("Sign-out failed. Try again.");
     },

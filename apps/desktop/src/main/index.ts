@@ -225,6 +225,7 @@ void app.whenReady().then(async () => {
   const onlineChannels = new Set([
     'online-identity',
     'online-sign-in',
+    'online-sign-up',
     'online-sign-out',
     'online-browser-sign-in',
     'online-request',
@@ -301,6 +302,7 @@ void app.whenReady().then(async () => {
   handler('online-sign-in', onlineInterview.signIn);
   handler('online-sign-out', onlineInterview.signOut);
   handler('online-browser-sign-in', onlineInterview.browserSignIn);
+  handler('online-browser-cancel', onlineInterview.cancelBrowserSignIn);
   handler('online-request', onlineInterview.request);
   handler('snapshot', () => {
     if (closeRequested) window?.webContents.send('workbench:event', { type: 'flush-before-close' });
@@ -585,6 +587,7 @@ void app.whenReady().then(async () => {
     }
     if (closeCommit) return closeCommit;
     finalizingClose = true;
+    onlineInterview.cancelBrowserSignIn();
     closeCommit = (async () => {
       try {
         await initialization;

@@ -12,6 +12,8 @@ The source catalog contains 370 coding questions and the system design curriculu
 Public browser practice works without an account. The repository also includes a separate site template with Supabase sign-in and Paddle sandbox checkout.
 The public configuration connects both clients to the Interview Workbench Supabase project. In a question, select **Online interview** to sign in. Select **Create account** to request email confirmation. Account creation requires Supabase Auth to allow signups and deliver confirmation emails. Billing remains a separate operator setting.
 
+See [Google and GitHub sign-in](../docs/provider-sign-in.md) for provider setup, redirect URLs, and account linking.
+
 ## Build and preview
 
 ```sh

@@ -9,6 +9,7 @@ const packagedAccount =
   config.hostedInterview === 'enabled'
     ? {
         project: config.supabaseUrl,
+        oauthProviders: config.oauthProviders,
         publicKey: config.publishableKey,
         publicSignup: config.signupMode === 'public',
       }

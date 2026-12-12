@@ -8,6 +8,7 @@ const preferences = {
 let pending;
 let availability;
 let unsubscribe;
+let stopLogin;
 let identity;
 
 async function support() {
@@ -22,6 +23,8 @@ async function support() {
 export function stopCoach() {
   pending?.abort();
   pending = null;
+  stopLogin?.();
+  stopLogin = null;
   unsubscribe?.();
   unsubscribe = null;
 }
@@ -30,6 +33,8 @@ export function renderConversation(
   container,
   { problem, language, session, save, refresh },
 ) {
+  stopLogin?.();
+  stopLogin = null;
   unsubscribe?.();
   unsubscribe = null;
   const form = document.createElement("section");
@@ -124,6 +129,38 @@ export function renderConversation(
               button.disabled = false;
             }
           };
+        }
+        let login;
+        accountControls.addEventListener("toggle", () => {
+          if (!accountControls.open) login?.abort();
+        });
+        stopLogin = () => login?.abort();
+        for (const provider of account.providers || []) {
+          const button = document.createElement("button");
+          button.className = "btn";
+          button.type = "button";
+          const name = provider === "github" ? "GitHub" : "Google";
+          const label = (userId ? "Link " : "Continue with ") + name;
+          button.textContent = label;
+          button.onclick = async () => {
+            if (login) {
+              login.abort();
+              return;
+            }
+            login = new AbortController();
+            button.textContent = "Cancel sign-in";
+            try {
+              await account.browserSignIn(provider, userId, login.signal);
+              if (userId && accountControls.isConnected)
+                status.textContent = name + " is linked to your account.";
+            } catch (error) {
+              if (accountControls.isConnected) status.textContent = error.message;
+            } finally {
+              login = null;
+              button.textContent = label;
+            }
+          };
+          accountControls.append(button);
         }
         form.insertBefore(accountControls, controls);
       };

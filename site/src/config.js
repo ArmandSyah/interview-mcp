@@ -1,10 +1,20 @@
 export function validateConfig(input) {
-  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode', 'hostedCoach', 'hostedExample', 'hostedInterview'];
+  const fields = ['supabaseUrl', 'publishableKey', 'billingUrl', 'paddleClientToken', 'paymentMode', 'signupMode', 'oauthProviders', 'oauthCallbackUrl', 'hostedCoach', 'hostedExample', 'hostedInterview'];
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some((key) => !fields.includes(key)) || Object.values(input).some((value) => typeof value !== 'string')) throw new Error('Only public website settings are permitted.');
   if (input.hostedCoach !== undefined && !['enabled', 'disabled'].includes(input.hostedCoach)) throw new Error('Invalid hosted coach setting.');
   if (input.hostedExample !== undefined && !['enabled', 'disabled'].includes(input.hostedExample)) throw new Error('Invalid hosted example setting.');
   if (input.hostedInterview !== undefined && !['enabled','disabled'].includes(input.hostedInterview)) throw new Error('Invalid online interview setting.');
   if ((input.hostedInterview === 'enabled' || input.hostedCoach === 'enabled' || input.hostedExample === 'enabled') && (!input.supabaseUrl || !input.publishableKey)) throw new Error('Hosted coaching requires a configured account service.');
+  if (input.oauthProviders !== undefined || input.oauthCallbackUrl !== undefined) {
+    if (!input.supabaseUrl || !input.publishableKey || !['google', 'github', 'google,github', 'github,google'].includes(input.oauthProviders))
+      throw new Error('Select Google, GitHub, or both for a configured project.');
+    if (input.oauthCallbackUrl !== undefined) {
+      const url = new URL(input.oauthCallbackUrl);
+      const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+      if ((!local && url.protocol !== 'https:') || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/auth-callback.html'))
+        throw new Error('Use the deployed auth-callback.html URL.');
+    }
+  }
   const signupMode = input.signupMode ?? 'private';
   if (!['private', 'public'].includes(signupMode)) throw new Error('Signup mode must be private or public.');
   if (input.paymentMode !== 'sandbox') throw new Error('Only sandbox payments are enabled in this preview.');

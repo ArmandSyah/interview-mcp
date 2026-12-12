@@ -20,7 +20,8 @@ export type InterviewTransport = {
   signUp?(email: string, password: string): Promise<void>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
-  browserSignIn?(): Promise<void>;
+  providers?: ('google' | 'github')[];
+  browserSignIn?(provider: 'google' | 'github', owner: string | null, signal: AbortSignal): Promise<void>;
   request(
     endpoint: "interview-session" | "code-runs",
     userId: string,

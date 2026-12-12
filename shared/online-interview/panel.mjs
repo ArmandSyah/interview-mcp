@@ -295,15 +295,22 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       form,
     );
     if (account.signUp) body.append(toggle);
-    if (account.browserSignIn)
-      body.append(
-        button('Sign in with browser', () =>
-          perform(async () => {
-            await account.browserSignIn();
-            await identity(await account.identity());
-          }),
-        ),
-      );
+    providerButtons();
+  }
+  function providerButtons() {
+    for (const provider of account.providers || []) {
+      const label = provider === 'google' ? 'Google' : 'GitHub';
+      body.append(button((owner ? 'Link ' : 'Continue with ') + label, () =>
+        perform(async () => {
+          const expected = owner;
+          message('Complete sign-in in your browser. Close this dialog to cancel.');
+          await account.browserSignIn(provider, expected, lifetime.signal);
+          const id = await account.identity();
+          if (!expected && id) await identity(id);
+          if (expected && owner === expected && id === expected) message(label + ' is linked to your account.');
+        }),
+      ));
+    }
   }
   function home() {
     c = getContext();
@@ -994,7 +1001,10 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       return;
     }
     if (snap) interview();
-    else home();
+    else {
+      home();
+      providerButtons();
+    }
     body.append(
       button('Sign out', () =>
         perform(async () => {

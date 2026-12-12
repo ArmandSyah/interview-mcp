@@ -143,13 +143,14 @@ export type DesktopAPI = {
   onlineConfiguration(): Promise<{
     enabled: boolean;
     publicSignup: boolean;
-    browserSignIn: boolean;
+    providers: ('google' | 'github')[];
   }>;
   onlineIdentity(): Promise<string | null>;
   onlineSignUp(email: string, password: string): Promise<void>;
   onlineSignIn(email: string, password: string): Promise<void>;
   onlineSignOut(): Promise<void>;
-  onlineBrowserSignIn(): Promise<void>;
+  onlineBrowserSignIn(provider: 'google' | 'github', owner: string | null): Promise<void>;
+  onlineBrowserCancel(): Promise<void>;
   onlineRequest(
     endpoint: 'interview-session' | 'code-runs',
     owner: string,

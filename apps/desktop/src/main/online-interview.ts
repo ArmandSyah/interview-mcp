@@ -4,12 +4,14 @@ import { createServer } from 'node:http';
 import { readFile, rename, rm, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { callbackCode, createProviderSignIn } from '../../../../shared/online-interview/oauth.mjs';
 import { validateConfig } from '../../../../site/src/config.js';
 
 declare const __PACKAGED_INTERVIEW_ACCOUNT__: {
   project?: string;
   publicKey?: string;
   publicSignup?: boolean;
+  oauthProviders?: string;
 };
 type Vault = { available(): boolean; encrypt(s: string): string; decrypt(s: string): string };
 const credentials = z
@@ -23,6 +25,61 @@ const request = z
   })
   .strict();
 
+const callback = 'http://127.0.0.1:45873/interview-auth';
+
+function loopback(nonce: string, openBrowser: (url: string) => Promise<void>) {
+  const expected = new URL(callback);
+  const server = createServer();
+  return {
+    send(destination: string, signal: AbortSignal) {
+      return new Promise<string>((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        server.on('request', (req, res) => {
+          const url = URL.parse(req.url || '/', callback);
+          if (
+            req.method !== 'GET' ||
+            req.headers.host !== expected.host ||
+            url?.origin !== expected.origin ||
+            url.pathname !== expected.pathname ||
+            url.searchParams.getAll('state').length !== 1 ||
+            url.searchParams.get('state') !== nonce
+          ) {
+            res.writeHead(404).end();
+            return;
+          }
+          res
+            .writeHead(200, {
+              'Content-Type': 'text/plain',
+              'Cache-Control': 'no-store',
+              Connection: 'close',
+              'Referrer-Policy': 'no-referrer',
+            })
+            .end('Return to Interview Workbench to continue.');
+          try {
+            resolve(callbackCode(url.searchParams));
+          } catch (error) {
+            reject(error);
+          }
+        });
+        server.once('error', () =>
+          reject(
+            new Error(
+              'The sign-in port is unavailable. Close other Workbench sign-in windows and retry.',
+            ),
+          ),
+        );
+        server.listen({ port: Number(expected.port), host: expected.hostname, signal }, () => {
+          if (!signal.aborted) void openBrowser(destination).catch(reject);
+        });
+      });
+    },
+    close() {
+      server.close();
+      server.closeAllConnections();
+    },
+  };
+}
+
 export function createOnlineInterviews(
   root: string,
   vault: Vault,
@@ -35,7 +92,12 @@ export function createOnlineInterviews(
     process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY !== undefined;
   const projectUrl = override ? process.env.INTERVIEW_SUPABASE_URL : packaged.project;
   const publicKey = override ? process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY : packaged.publicKey;
-  const oauthProvider = process.env.INTERVIEW_SUPABASE_OAUTH_PROVIDER;
+  const providerConfig =
+    process.env.INTERVIEW_SUPABASE_OAUTH_PROVIDERS ??
+    process.env.INTERVIEW_SUPABASE_OAUTH_PROVIDER ??
+    (override ? undefined : packaged.oauthProviders);
+  const providers =
+    z.array(z.enum(['google', 'github'])).safeParse(providerConfig?.split(',')).data ?? [];
   let auth: InstanceType<typeof AuthClient> | undefined;
   let origin = '';
   if (projectUrl && publicKey) {
@@ -105,70 +167,27 @@ export function createOnlineInterviews(
     });
     return auth;
   }
-  async function browserSignIn() {
-    if (oauthProvider !== 'github' && oauthProvider !== 'google')
-      throw new Error('Browser sign-in is not configured.');
-    const api = client(),
-      nonce = randomUUID(),
-      port = 45873;
-    const callback = 'http://127.0.0.1:' + port + '/interview-auth';
-    let resolveCode!: (v: string) => void, rejectCode!: (e: Error) => void;
-    const code = new Promise<string>((resolve, reject) => {
-      resolveCode = resolve;
-      rejectCode = reject;
+  let login: ReturnType<typeof createProviderSignIn> | undefined;
+  async function browserSignIn(value: unknown, expectedOwner: unknown) {
+    const provider = z.enum(['google', 'github']).parse(value);
+    const owner = z.string().uuid().nullable().parse(expectedOwner);
+    login ??= createProviderSignIn({
+      AuthClient,
+      api: client(),
+      origin,
+      publicKey: publicKey!,
+      providers,
+      callback,
+      connect: (nonce) => loopback(nonce, openBrowser),
     });
-    void code.catch(() => {});
-    const server = createServer((req, res) => {
-      const url = new URL(req.url || '/', callback);
-      if (
-        req.method !== 'GET' ||
-        req.headers.host !== '127.0.0.1:' + port ||
-        url.pathname !== '/interview-auth' ||
-        url.searchParams.get('state') !== nonce
-      ) {
-        res.writeHead(404).end();
-        return;
-      }
-      res
-        .writeHead(200, {
-          'Content-Type': 'text/plain',
-          'Cache-Control': 'no-store',
-          'Referrer-Policy': 'no-referrer',
-        })
-        .end('Return to Interview Workbench to continue.');
-      const received = url.searchParams.get('code');
-      if (received) resolveCode(received);
-      else rejectCode(new Error('Browser sign-in was cancelled.'));
-    });
-    const timeout = setTimeout(
-      () => rejectCode(new Error('Browser sign-in expired. Try again.')),
-      120000,
-    );
-    try {
-      await new Promise<void>((ok, fail) => {
-        server.once('error', fail);
-        server.listen(port, '127.0.0.1', ok);
-      });
-      const login = await api.signInWithOAuth({
-        provider: oauthProvider,
-        options: { redirectTo: callback + '?state=' + nonce, skipBrowserRedirect: true },
-      });
-      if (login.error || !login.data.url || new URL(login.data.url).origin !== origin)
-        throw new Error('Browser sign-in could not start.');
-      await openBrowser(login.data.url);
-      if ((await api.exchangeCodeForSession(await code)).error)
-        throw new Error('Browser sign-in was rejected.');
-    } finally {
-      clearTimeout(timeout);
-      server.close();
-    }
+    await login.start(provider, owner);
   }
   return {
     configuration() {
       return {
         enabled: configured,
         publicSignup,
-        browserSignIn: oauthProvider === 'github' || oauthProvider === 'google',
+        providers: configured ? providers : [],
       };
     },
     async identity() {
@@ -197,10 +216,14 @@ export function createOnlineInterviews(
         throw new Error('Sign-in failed. Check your email and password.');
     },
     async signOut() {
+      login?.cancel();
       if ((await client().signOut({ scope: 'local' })).error)
         throw new Error('Sign-out failed. Try again.');
     },
     browserSignIn,
+    cancelBrowserSignIn() {
+      login?.cancel();
+    },
     async request(value: unknown) {
       const { endpoint, owner, payload } = request.parse(value),
         body = JSON.stringify(payload);
@@ -220,6 +243,9 @@ export function createOnlineInterviews(
         body,
       });
       const answer = await result.json().catch(() => ({}));
+      const current = await client().getSession();
+      if (current.error || current.data.session?.user.id !== owner)
+        throw new Error('The account changed. Sign in again before you continue.');
       if (!result.ok)
         throw new Error(
           'Online service (' +
