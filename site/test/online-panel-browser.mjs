@@ -290,6 +290,7 @@ try {
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   await click("Close");
   await verifyAccountContinuity(page, click);
+  await verifyReviewAccess(page, click);
   await verifyDesignQuestions(page, click);
   await verifyPolling(page);
   assert.deepEqual(errors, []);
@@ -395,6 +396,87 @@ async function verifyAccountContinuity(page, click) {
   await page.evaluate(() => window.releaseRead());
   assert.equal(await page.getByRole("heading", {name:"Second attempt"}).count(), 1,
     "The old account session must not replace the newly opened interview.");
+  await click("Close");
+}
+
+async function verifyReviewAccess(page, click) {
+  await page.evaluate(async () => {
+    const { openInterview } = await import("./panel.mjs");
+    const session = {
+      sessionId: "design", kind: "design", questionId: "design-request-admission",
+      title: "Rate limiter", status: "active", stage: "scope", revision: 3,
+      consent: { storage: true, model: true },
+      events: [{ seq: 2, stage: "scope", action: "answer", answer: "Share one counter" }],
+    };
+    window.remaining = 1;
+    window.report = null;
+    window.paidActions = [];
+    openInterview({
+      identity: async () => "alice",
+      async request(endpoint, owner, {action}) {
+        if (action === "capabilities") {
+          if (window.remaining === null) throw Error("Limits unavailable");
+          const pro = window.remaining >= 0;
+          return { plan: {
+            tier: pro ? "pro" : "free", debrief: pro,
+            reviews: {limit: pro ? 1 : 0, remaining: Math.max(0, window.remaining), resetAt: "2030-01-02T00:00:00Z"},
+          }};
+        }
+        if (action === "list") return {sessions: [session]};
+        if (action === "read") return structuredClone(session);
+        if (action === "finish") {
+          session.status = "finished";
+          return structuredClone(session);
+        }
+        if (action === "readDebrief") return {debrief: window.report};
+        window.paidActions.push(action);
+        throw Error("Unexpected action " + action);
+      },
+    }, () => null);
+  });
+  const control = name => page.getByRole("button", {name, exact: true});
+  async function refresh(remaining) {
+    await page.evaluate(value => { window.remaining = value; }, remaining);
+    await click("Refresh limits");
+    await page.getByText(remaining === null ? "Account limits are unavailable." :
+      remaining < 0 ? "Free plan" : "Pro plan", {exact: true}).waitFor();
+  }
+  await click("Resume Rate limiter");
+  const review = control("Request model review");
+  assert.equal(await review.isEnabled(), true);
+  await refresh(-1);
+  assert.equal(await review.isEnabled(), false, "An expired plan cannot start a model review");
+  await click("Finish interview");
+  await click("Open interview debrief");
+  const create = control("Create debrief");
+  assert.equal(await create.isEnabled(), false, "An expired plan cannot create a debrief");
+  await refresh(1);
+  await page.getByLabel(/Turn 2/).check();
+  assert.equal(await create.isEnabled(), true);
+  await refresh(0);
+  assert.equal(await create.isEnabled(), false, "A new debrief needs one remaining review");
+  assert.equal(await page.getByLabel(/Turn 2/).isChecked(), true);
+  await page.evaluate(() => {
+    window.report = {
+      practiceDecision: "Two regions receive requests.", turns: [
+        {turn: 2, stage: "scope", answer: "Share one counter"},
+        {turn: 3, stage: "scope", answer: "Send requests to the owner"},
+      ],
+    };
+  });
+  await click("Refresh interview");
+  await click("Open interview debrief");
+  const compare = control("Share these two answers for comparison");
+  assert.equal(await compare.isEnabled(), true, "An included comparison needs no additional review");
+  await refresh(-1);
+  assert.equal(await compare.isEnabled(), false, "An expired plan cannot request a new comparison");
+  await refresh(null);
+  assert.equal(await compare.isEnabled(), false, "Missing plan data cannot enable a comparison");
+  const download = page.waitForEvent("download");
+  await click("Export debrief");
+  const file = await (await download).path();
+  assert.deepEqual(JSON.parse(await readFile(file, "utf8")), await page.evaluate(() => window.report));
+  assert.deepEqual(await page.evaluate(() => window.paidActions), []);
   await click("Close");
 }
 

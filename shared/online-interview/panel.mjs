@@ -181,7 +181,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     } finally {
       // The server may have reserved a slot even if the reply never arrived.
       if (current === epoch && dialog.open &&
-          ['create','requestReview','createDebrief','cancel'].includes(payload.action))
+          ['create','requestReview','createDebrief','compareDebrief','cancel'].includes(payload.action))
         await loadCapabilities().catch(() => {});
     }
   }
@@ -705,15 +705,31 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function refreshRun() {
     body.querySelector('[data-online-run]')?.replaceWith(runControls());
   }
-  function reviewAllowance() {
-    const text = el('p', allowanceText(capabilities?.plan, 'reviews'));
-    text.dataset.reviewAllowance = '';
-    return text;
+  function reviewControl(action, label, handle) {
+    const control = el('div');
+    control.dataset.reviewAction = action;
+    control.append(el('p'), button(label, () => perform(handle)));
+    updateReviewControl(control);
+    return control;
+  }
+  function updateReviewControl(control) {
+    const plan = capabilities?.plan;
+    const action = control.dataset.reviewAction;
+    const comparison = action === 'compareDebrief';
+    const eligible = action === 'requestReview' || plan?.debrief === true;
+    const available = comparison || plan?.reviews?.remaining > 0;
+    control.querySelector('button').disabled = !plan || !eligible || !available;
+    let notice = allowanceText(plan, 'reviews');
+    if (!plan) notice = 'Use Refresh limits to check your plan.';
+    else if (!eligible) notice = comparison
+      ? 'A new comparison requires Pro. You can still export your debrief.'
+      : 'A new debrief requires Pro.';
+    else if (comparison) notice = 'The coach can compare these two answers. This uses no additional review.';
+    control.querySelector('p').textContent = notice;
   }
   function showPlan() {
     body.querySelector('[data-plan]')?.remove();
-    for (const node of body.querySelectorAll('[data-review-allowance]'))
-      node.textContent = allowanceText(capabilities?.plan, 'reviews');
+    for (const control of body.querySelectorAll('[data-review-action]')) updateReviewControl(control);
     const plan = capabilities?.plan;
     if (!owner || !capabilities) return;
     const section = el('section');
@@ -850,8 +866,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
           const first = decisions[0], last = decisions[decisions.length - 1];
           for (const turn of [first, last]) section.append(el('p', 'Turn ' + turn.turn + ' · ' + turn.answer));
           if (s.consent.model) {
-            section.append(el('p', 'The coach can compare these two answers against the bank scenario. This uses the review you already earned.'));
-            section.append(button('Share these two answers for comparison', () => perform(async () => {
+            section.append(reviewControl('compareDebrief', 'Share these two answers for comparison', async () => {
               try {
                 const result = await contact('interview-session', {action: 'compareDebrief', sessionId: s.sessionId});
                 if (current()) show(result.debrief);
@@ -862,7 +877,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
                 if (message.includes('comparison_unavailable')) throw new Error('The comparison is unavailable. Your debrief is saved. You can try again later.');
                 throw error;
               }
-            })));
+            }));
           }
         }
       }
@@ -911,12 +926,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         return {seq: e.seq, input: choice.input};
       });
       if (!choices.length) { section.append(el('p', 'This interview contains no shared answers or runs to review.')); return; }
-      section.append(reviewAllowance(), button('Create debrief', () => perform(async () => {
+      section.append(reviewControl('createDebrief', 'Create debrief', async () => {
         const turns = choices.filter(c => c.input.checked).map(c => c.seq);
         if (!turns.length || turns.length > 6) throw new Error('Select one to six turns.');
         const result = await contact('interview-session', {action: 'createDebrief', sessionId: s.sessionId, turns});
         if (current()) show(result.debrief);
-      })));
+      }));
     })));
     return section;
   }
@@ -1021,7 +1036,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         button('Ask a clarification', () => perform(() => mutate('clarify'))),
       );
       if (s.consent.model)
-        body.append(reviewAllowance(), button('Request model review', () => perform(() => mutate('requestReview'))));
+        body.append(reviewControl('requestReview', 'Request model review', () => mutate('requestReview')));
       body.append(
         button('Next stage', () => perform(() => mutate('continue'))),
         button('Skip stage', () => perform(() => mutate('skip'))),

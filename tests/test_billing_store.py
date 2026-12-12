@@ -1085,7 +1085,15 @@ def test_hosted_example_receipts_replay_cancel_and_expire(database: Database):
     assert rpc("read", key=third) == {"state": "missing"}
 
 
-def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -> None:
+@pytest.mark.parametrize(
+    "end",
+    [
+        pytest.param({"status": "canceled"}, id="cancellation"),
+        pytest.param({"current_period_end": "2020-02-01T00:00:00Z"}, id="period-expiry"),
+        pytest.param({"scheduled_cancel_at": "2020-02-01T00:00:00Z"}, id="scheduled-cancellation"),
+    ],
+)
+def test_debrief_preserves_selected_turns_and_charges_once(database: Database, end) -> None:
     def session(action, **fields):
         payload = json.dumps({"action": action, "commandId": str(uuid4()), **fields})
         return json.loads(
@@ -1145,10 +1153,9 @@ def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -
         )
         == "1"
     )
-    database.call(
-        "apply_event", mode="live", **event(status="canceled", occurred_at="2030-02-01T00:00:00Z")
-    )
-    assert debrief(ALICE, None) == results[0]
+    database.call("apply_event", mode="live", **event(**end, occurred_at="2030-02-01T00:00:00Z"))
+    assert database.sql(f"select public.iwb_plan('{ALICE}')->>'tier'") == "free"
+    assert debrief(ALICE, selected) == debrief(ALICE, None) == results[0]
     assert debrief(BOB, None) == {"error": "session_not_found"}
 
     def compare(action="claim", owner=ALICE, lease=None, observations=None):
@@ -1203,10 +1210,10 @@ def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -
         "scenario": review["practiceDecision"],
         "observations": observations,
     }
-    database.call(
-        "apply_event", mode="live", **event(status="canceled", occurred_at="2030-04-01T00:00:00Z")
-    )
-    assert compare() == debrief(ALICE, None) == saved
+    database.call("apply_event", mode="live", **event(**end, occurred_at="2030-04-01T00:00:00Z"))
+    assert database.sql(f"select public.iwb_plan('{ALICE}')->>'tier'") == "free"
+    assert compare() == debrief(ALICE, selected) == debrief(ALICE, None) == saved
+    assert compare(owner=BOB) == debrief(BOB, None) == {"error": "session_not_found"}
     assert (
         database.sql(
             f"select requests from iwb_private.coach_daily_accounts where account_id='{ALICE}'"
