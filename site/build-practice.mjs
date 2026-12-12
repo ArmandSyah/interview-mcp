@@ -35,6 +35,7 @@ for (const file of [
   "practice.css",
   "practice.mjs",
   "preview-import.mjs",
+  "pilot.mjs",
   "custom-case.mjs",
   "state.mjs",
   "topics.mjs",

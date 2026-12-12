@@ -28,8 +28,10 @@ function write(key, value) {
   memory.set(key, value);
   try {
     localStorage.setItem(prefix + key, value);
+    return true;
   } catch {
     durable = false;
+    return false;
   }
 }
 
@@ -114,7 +116,7 @@ export function loadSession(problem, language) {
 
 export function saveSession(id, lang, session) {
   session.opened = true;
-  write(id + "/" + lang, JSON.stringify(session));
+  return write(id + "/" + lang, JSON.stringify(session));
 }
 
 // The library index contains no starter code. Read saved progress without loading questions.

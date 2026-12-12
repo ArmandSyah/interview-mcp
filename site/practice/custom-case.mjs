@@ -1,4 +1,5 @@
 import { parseExactJSON, exactJSONString } from "./runner/exact-json.mjs";
+import { notePilot } from "./pilot.mjs";
 import { runSamples } from "./runner/index.mjs";
 
 // Custom runs never advance a score, prediction, or coaching turn.
@@ -77,7 +78,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
         stdout: row.user_stdout, stderr: row.user_stderr,
         line: Number.isSafeInteger(row.line) && row.line > 0 ? row.line : undefined,
       };
-      persist();
+      if (persist()) notePilot("run", problem.id, language);
       display();
       status.textContent = row.error ? "The custom run failed." : "Custom run complete.";
     } catch (error) {

@@ -17,6 +17,25 @@ The app keeps existing work and leaves the originals in preview storage.
 Select **Preview work** in the coding library to retry or download a copy before you clear site data.
 The download can contain private notes and code.
 
+## Optional browser check-in
+
+Use the [coding library](https://armandsyah.github.io/interview-mcp/practice/?pilot=1) or [design library](https://armandsyah.github.io/interview-mcp/practice/design/?pilot=1) on a build that includes the check-in.
+Ask each volunteer to use one browser profile on the same site throughout the pilot.
+An invitation shows the controls. Only **Start check-in** starts the timer.
+The volunteer can read the results under **Volunteer check-in** in either library.
+
+| Measure | What the browser counts |
+| --- | --- |
+| Discovery | The first question opens within 60 seconds or later. For assigned tasks, verify that the volunteer chose the right question. |
+| First save | The browser saves the first code change, design answer or diagram edit. Opening a starter or reading hints does not count. |
+| Return | The volunteer reopens that draft on a later local calendar day within 168 hours of the first save. Code must use the same language. |
+| Return action | After reopening, the volunteer edits the draft or runs examples or a custom input within the same window. |
+
+The check-in stores times, question type, the first edited question ID, its language and the return action in this browser.
+It excludes account details, searches and answers. It sends nothing and stays out of work transfers.
+Ask volunteers to share only the outcomes they choose. Leave missing observations blank if storage fails or the volunteer changes profiles.
+Select **Stop and delete check-in** to remove the record and keep the drafts.
+
 ## Moderator script
 
 1. Start at the library in a fresh browser profile. Ask the candidate to find their assigned bank question within one minute.
@@ -45,7 +64,7 @@ Ask permission for one optional check-in. Give each volunteer an anonymous code.
 | Volunteer code | Channel | Build and platform | Found in 60 seconds | Saved attempt date | Return date | Return action | First help needed | Independent follow-up |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-Recruit ten volunteers and observe five first sessions. The first decision threshold is seven saved attempts and at least half of those candidates returning within seven days. Wait seven days after each first session before counting a missing return. Repeat the most difficult task with three new volunteers after a fix.
+Recruit ten volunteers and observe five first sessions. The first decision threshold is seven saved attempts and at least half of those candidates returning within seven days. Wait seven full days after each first save before counting a missing return. Repeat the most difficult task with three new volunteers after a fix.
 
 ## Release tester
 

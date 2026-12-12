@@ -1,3 +1,4 @@
+import { notePilot, showPilot } from "./pilot.mjs";
 import { loadProQuestion, showSavedWork } from "./question-access.mjs";
 import { offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
@@ -73,6 +74,7 @@ function libraryView() {
     <label><span id="status-label">Practice status</span><select id="status" aria-labelledby="status-label">${option("", "Any status")}${["Not started", "In progress", "Examples passed"].map((t) => option(t, t, filters.status)).join("")}</select></label></div>
     <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="variants" hidden></button><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
     <div class="table-wrap" id="matches"></div></div>`;
+  showPilot(main);
   main.querySelector("#transfer-work").onclick = async () => (await import("./work-transfer.mjs")).transferWork();
   const preview = main.querySelector("#preview-work");
   preview.hidden = !hasPreviewWork;
@@ -135,12 +137,13 @@ function currentStorageMessage() {
     : "Session only · browser storage unavailable";
 }
 function persist() {
-  saveSession(active.id, language, draft);
+  const saved = saveSession(active.id, language, draft);
   const action = draft.stale ? "Run edited draft" : draft.prediction && !draft.prediction.answered
     ? "Finish prediction" : draft.report ? "Review example results" : "Continue draft";
   rememberPractice({kind: "coding", id: active.id, title: active.title, language, action});
   const status = main.querySelector("#storage");
   if (status) status.textContent = currentStorageMessage();
+  return saved;
 }
 
 function practiceView(openSolution) {
@@ -184,7 +187,7 @@ function practiceView(openSolution) {
     customCase?.display();
     if (draft.report) draft.stale = true;
     runError = "";
-    persist();
+    if (persist() && text.trim() && text !== p.starters[language]) notePilot("edit", p.id, language);
     feedback();
   }
   function onRun() {
@@ -542,7 +545,7 @@ async function execute(allowRemote) {
       savePredictionOutcome(draft.history, draft.prediction, run.id, run.revision,
         {...result[comparison.index], index: comparison.index});
     }
-    persist();
+    if (persist()) notePilot("run", active.id, language);
   } catch (e) {
     if (request === controller)
       runError = controller.signal.aborted
@@ -576,6 +579,7 @@ async function navigate() {
   const [id, lang] = location.hash.slice(1).split("/");
   active = undefined;
   const listing = catalog.find(p => p.id === id);
+  let restored = false;
   if (listing) {
     if (listing.tier === "pro") {
       main.innerHTML = '<p class="loading" role="status">Checking Pro access…</p>';
@@ -606,6 +610,7 @@ async function navigate() {
     active ??= briefs.get(id);
     language = Object.hasOwn(languages, lang) ? lang : "python";
     draft = loadSession(active, language);
+    restored = draft.opened && draft.code.trim() && draft.code !== active.starters[language];
     persist();
     remember(active.id, language);
   }
@@ -622,6 +627,8 @@ async function navigate() {
     const module = await import("./solution.js").catch(() => null);
     if (version !== navigation) return;
     practiceView(module?.openSolution);
+    notePilot("open", id, language);
+    if (restored) notePilot("reopen", id, language);
   } else libraryView();
   focusTitle();
   window.scrollTo(0, 0);

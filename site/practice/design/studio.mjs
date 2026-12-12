@@ -1,3 +1,4 @@
+import { notePilot, showPilot } from "../pilot.mjs";
 import { loadProQuestion, showSavedWork } from "../question-access.mjs";
 import { offerPreviewImport } from "../preview-import.mjs";
 import { rememberPractice } from "../state.mjs";
@@ -57,6 +58,7 @@ function write(key, value) {
   records.set(key, structuredClone(value));
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     storageFailed = true;
     const status = document.querySelector("#storage-note");
@@ -71,9 +73,9 @@ function rememberDesign() {
   const action = draft.workspace === "studio" ? "Open studio" : draft.guide?.finished ? "Review interview" : stage?.title || "Continue design";
   rememberPractice({kind: "design", id: brief.id, title: brief.title, action});
 }
-function save() {
+function save(edited = false) {
   rememberDesign();
-  write(keyPrefix + brief.id, draft);
+  if (write(keyPrefix + brief.id, draft) && edited) notePilot("edit", brief.id);
 }
 function history() {
   const prefix = keyPrefix + brief.id + ".checkpoint.";
@@ -519,8 +521,11 @@ async function route() {
     draft = structuredClone(records.get(keyPrefix + brief.id) || fresh());
     rememberDesign();
     drawWorkspace();
+    notePilot("open", brief.id);
+    if (records.has(keyPrefix + brief.id)) notePilot("reopen", brief.id);
   } else {
     main.innerHTML = library();
+    showPilot(main);
   }
   document.title = (brief?.title || "System design") + " · Interview Workbench";
   main.focus({ preventScroll: true });
@@ -535,7 +540,7 @@ main.addEventListener("input", (event) => {
   }
   if (event.target.dataset.note) {
     draft.notes[event.target.dataset.note] = event.target.value;
-    save();
+    save(Boolean(event.target.value.trim()));
     if (event.target.id === "stage-answer") {
       syncGuideFeedback();
     }
@@ -602,7 +607,7 @@ main.addEventListener("submit", async (event) => {
         name,
         kind: data.get("kind"),
       });
-    save();
+    save(true);
     refresh("architecture", architecture(), "#component input");
     announce((existing ? "Updated " : "Added ") + name + ".");
   } else if (form.id === "connection") {
@@ -622,7 +627,7 @@ main.addEventListener("submit", async (event) => {
       return;
     }
     draft.edges.push({ id: crypto.randomUUID(), from, to, label });
-    save();
+    save(true);
     refresh("architecture", architecture(), "#connection select");
     announce("Connection added.");
   } else if (form.id === "checkpoint") {
@@ -714,7 +719,7 @@ main.addEventListener("click", (event) => {
       (e) =>
         e.id !== removeEdge && e.from !== removeNode && e.to !== removeNode,
     );
-    save();
+    save(true);
     refresh("architecture", architecture(), "#component input");
     announce(
       removeNode
