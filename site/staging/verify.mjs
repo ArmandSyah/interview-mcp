@@ -30,11 +30,11 @@ assert(releases(html).some((link) => link.endsWith(".zip")));
 assert(releases(html).some((link) => link.endsWith(".deb")));
 const catalog = readCatalog();
 for (const [kind, id, recording] of [
-  ["coding", "0002-peak-signal-window", "coding-prediction"],
-  ["design", "design-link-aliases", "design-revision"],
+  ["coding", "0002-peak-signal-window", "coding-example"],
+  ["design", "design-link-aliases", "design-checkpoint"],
 ]) {
   const enabled = catalog[kind].some(q => q.id === id && q.tier === "free");
-  for (const ext of ["webm", "vtt"]) {
+  for (const ext of ["mp4", "png"]) {
     const file = "demos/" + recording + "." + ext;
     assert.equal(html.includes(file), enabled, file);
     if (enabled) await access("dist-staging/" + file);

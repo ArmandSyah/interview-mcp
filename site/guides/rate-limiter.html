@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design an API rate limiter across multiple servers · Interview Workbench</title>
+  <meta name="description" content="Compare steady traffic with a burst. Trace two simultaneous requests when a customer has one request left across 100 API servers.">
+  <link rel="stylesheet" href="../../appearance.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body>
+  <nav aria-label="Site"><a href="../../">Interview Workbench</a><a href="../../practice/design/">System design</a></nav>
+  <main>
+    <h1>Design an API rate limiter across multiple servers</h1>
+    <p>A customer can send 100 requests per second to an application programming interface (API).
+      This limit applies across all 100 servers.
+      A rate limiter decides whether each request can proceed. How should it handle a sudden burst?</p>
+
+    <h2>Define when the count resets</h2>
+    <p>Suppose you reset each customer’s count at the start of every clock second. Compare two ways to send 100 requests.</p>
+    <table>
+      <caption>One customer with a full allowance</caption>
+      <thead><tr><th scope="col">Traffic</th><th scope="col">What happens in the first second?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Steady</th><td>One request every 10 milliseconds uses the allowance over the full second.</td></tr>
+        <tr><th scope="row">Burst</th><td>All 100 requests can arrive in the last 10 milliseconds.</td></tr>
+      </tbody>
+    </table>
+    <p>After the reset, another 100 requests can arrive in the next 10 milliseconds.
+      That allows <strong>200 requests in 20 milliseconds</strong>. Would that burst be possible if each check counted requests from the past 1,000 milliseconds?</p>
+
+    <h2>Which request can proceed?</h2>
+    <p>Two servers receive requests for the same customer. Each reads a count of 99.
+      If both approve their requests before either updates the count, the customer gets 101 approvals.</p>
+    <p>One option is a shared counter per customer. Make the check and increment one indivisible operation.
+      The first request raises the count to 100. The other receives <code>429 Too Many Requests</code>.</p>
+
+    <aside>
+      <h2>Try a network failure</h2>
+      <p>One server loses access to the counter. Draw what happens to its next request.
+        Save a checkpoint and explain how your choice affects other customers.</p>
+      <a class="open" href="../../practice/design/#design-request-admission">Open the rate limiter question</a>
+    </aside>
+  </main>
+</body>
+</html>

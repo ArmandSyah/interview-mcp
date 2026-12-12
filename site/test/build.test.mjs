@@ -47,7 +47,7 @@ test('retiring a question also removes the screenshot, debrief, recordings and c
     const screen = catalog.coding.find(q => q.id === '0001-category-burst-window');
     coding.tier = design.tier = screen.tier = 'free';
     await publishSamples(output, catalog);
-    assert.equal((await readdir(join(output, 'demos'))).length, 4);
+    assert.equal((await readdir(join(output, 'demos'))).length, 12);
     const home = () => readFile(join(output, 'index.html'), 'utf8');
     assert.match(await home(), /id="sample-comparison"/);
     design.tier = 'pro';
@@ -60,7 +60,7 @@ test('retiring a question also removes the screenshot, debrief, recordings and c
     assert.match(await home(), /id="sample-comparison"/);
     assert.doesNotMatch(await home(), /coding-workbench|sample-debrief|coding-prediction|show-coding/);
     assert.deepEqual((await readdir(output)).sort(), ['demos', 'index.html']);
-    assert.deepEqual((await readdir(join(output, 'demos'))).sort(), ['design-revision.vtt', 'design-revision.webm']);
+    assert.deepEqual((await readdir(join(output, 'demos'))).sort(), ['design-checkpoint.gif', 'design-checkpoint.mp4', 'design-checkpoint.png', 'design-revision.vtt', 'design-revision.webm', 'index.html', 'timestamps.js']);
     design.tier = 'pro';
     await publishSamples(output, catalog);
     assert.deepEqual(await readdir(output), ['index.html']);

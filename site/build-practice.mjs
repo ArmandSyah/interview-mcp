@@ -1,5 +1,7 @@
 import { exampleValues } from "./practice/state.mjs";
 import { parseExactJSON } from "./practice/runner/exact-json.mjs";
+import { anonymousConfig, buildTarget } from "./production/settings.mjs";
+import { publishDiscovery } from "./publish-discovery.mjs";
 import { publishSamples } from "./publish-samples.mjs";
 import { publicDesignAssets, readCatalog } from "../shared/question-plans.mjs";
 import { build } from "esbuild";
@@ -10,16 +12,15 @@ import { join, resolve } from "node:path";
 
 const catalog = readCatalog();
 const source = fileURLToPath(new URL("./practice/", import.meta.url));
-const staging = process.argv.includes("--staging");
-const root = staging ? "dist-staging" : "dist";
+const { staging, production, root } = buildTarget();
 const output = resolve(root,"practice");
 await mkdir(output, { recursive: true });
-const config = validateConfig(JSON.parse(await readFile(staging ? resolve(root,"config.json") : new URL("./public/config.json", import.meta.url), "utf8")));
+const config = validateConfig(production ? anonymousConfig : JSON.parse(await readFile(staging ? resolve(root,"config.json") : new URL("./public/config.json", import.meta.url), "utf8")));
 const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled" || config.hostedInterview === "enabled"
   ? {project:config.supabaseUrl, oauthProviders:config.oauthProviders, oauthCallbackUrl:config.oauthCallbackUrl, publicKey:config.publishableKey, signupMode:config.signupMode, interviewEnabled:config.hostedInterview === "enabled", chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
 await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
 await cp(new URL("./src/hosted-coach.js", import.meta.url), join(output, "hosted-coach.js"));
-await build({entryPoints:[fileURLToPath(new URL("./src/hosted-session.js", import.meta.url))],
+if (!production) await build({entryPoints:[fileURLToPath(new URL("./src/hosted-session.js", import.meta.url))],
   outfile:join(output,"hosted-session.js"), platform:"browser", format:"esm", bundle:true, minify:true, target:"es2022"});
 await build({
   entryPoints: {
@@ -102,14 +103,16 @@ await mkdir(runner, { recursive: true });
 for (const file of ["index.mjs", "exact-json.mjs", "status.mjs", "consent.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
-await publishSamples(root, catalog);
+await publishSamples(root, catalog, { production });
+await publishDiscovery(root, catalog, { staging, publicUrl: production ? process.env.IWB_PUBLIC_URL : undefined });
 
 // Resolve from the old path so bookmarks also work under the GitHub Pages project prefix.
-for (const [path, target] of [
+const previewRedirects = production ? [] : [
   ["", "../../practice/"],
   ["practice", "../../../practice/"],
   ["practice/design", "../../../../practice/design/"],
-]) {
+];
+for (const [path, target] of previewRedirects) {
   const directory = resolve(root,"previews/friends", path);
   await mkdir(directory, {recursive: true});
   await writeFile(join(directory, "index.html"), `<!doctype html>

@@ -8,3 +8,10 @@
 .sample-report a { color: var(--link); }
 .sample-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
 .sample-answers p { margin: 0; padding: 1.25rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.start-guides a, #sample-sessions a { color: var(--link); }
+.start-guides a { display: block; padding-block: .8rem; }
+#sample-sessions summary { cursor: pointer; font-weight: 600; color: var(--link); }
+#sample-sessions video { display: block; }
+@media (max-width: 900px) {
+  header, header nav { flex-wrap: wrap; gap: .85rem; }
+}

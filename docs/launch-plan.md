@@ -7,6 +7,9 @@ The first question to answer is whether people can find their work and continue 
 Use the [free hosting plan](free-tier-hosting.md). Give visitors the regular app with the full library. No separate sample page or account is necessary.
 Offer desktop downloads to people who need offline practice. Do not advertise browser grading or paid coaching while those services are unavailable.
 
+Use the [launch kit](launch/README.md) for the organizer request, article, screenshots and Product Hunt draft.
+Use the [pilot instructions](pilot/README.md) for consent, blank tables and examples. The sample reports use fictional volunteers.
+
 ## What to show
 
 | Audience | First invitation | Demonstration |
@@ -62,12 +65,13 @@ The December 12 check found 370 coding entries and 136 design questions on GitHu
 The rollout has 380 coding entries and 139 design questions. Ten coding entries are variants.
 Publish counts only after comparing them with the live catalog.
 
-1. Preserve the live `/demos/` player, captions, transcripts, shared preview images and both `#download` and `#downloads` anchors.
-2. Compare the Windows builds in the README and homepage. Select the verified installer and checksum before linking it.
-3. Restore the preferred public URL and social preview tags. Leave the staging site out of search results.
-4. Add ordinary HTML headings and links to both libraries. Currently the first HTML response contains a loading message.
-5. Publish two useful guides under stable paths. Link each to a Free question in the regular editor.
-6. Submit [a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) for the verified public host. Exclude account callbacks, personal sessions and private content.
+The [production build](../site/production/README.md) includes both download anchors, the demo player and transcripts.
+The README and homepage point to the same Windows archive. Both libraries have headings and links before JavaScript loads.
+The build adds social previews and lists the public pages in `sitemap.xml`. Staging omits the sitemap and blocks indexing.
+
+After deployment, verify the site address and both task links. Update the launch kit with that address.
+Submit [the sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) for the verified public host.
+The two guides below link to the matching Free questions.
 
 | Search topic | Guide and next action |
 | --- | --- |

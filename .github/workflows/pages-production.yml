@@ -1,0 +1,90 @@
+name: Cloudflare Pages production
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified static website to the production Pages project
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+env:
+  IWB_PUBLIC_URL: ${{ vars.IWB_PUBLIC_URL }}
+  CLOUDFLARE_PRODUCTION_PROJECT: ${{ vars.CLOUDFLARE_PRODUCTION_PROJECT }}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+      artifact: ${{ steps.assets.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:production
+      - run: npx playwright install --with-deps chromium
+      - run: node test/production-browser.mjs
+      - run: node test/work-transfer-browser.mjs dist-production
+      - name: Verify the production origin and static files
+        id: verify
+        run: |
+          digest=$(node production/deploy.mjs --verify)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        id: assets
+        if: inputs.publish
+        with:
+          name: verified-production
+          path: site/dist-production
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: inputs.publish && github.ref == 'refs/heads/main' && needs.verify.outputs.artifact != ''
+    environment: workbench-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /site/production/deploy.mjs
+            /site/production/settings.mjs
+            /site/staging/package.json
+            /site/staging/package-lock.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix site/staging --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+          path: site/dist-production
+      - name: Check the artifact and target before uploading static files
+        env:
+          IWB_VERIFIED_DIGEST: ${{ needs.verify.outputs.digest }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+        run: node site/production/deploy.mjs --publish

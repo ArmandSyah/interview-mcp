@@ -15,7 +15,9 @@ The MCP engine can also supply practice tools to VS Code.
 There is no VS Code whiteboard extension.
 
 Local practice must continue without an account or internet connection after installation.
-The Windows preview at `3637aac` includes a Python runner. Install it, open a Python question, and select **Run tests**. The Linux and Mac previews at `e9f2c5f` use Docker and Piston for grading. [Windows preview](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.3637aac) · [Linux and Mac previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f)
+The [Windows and Linux previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-online-preview.fa34425) at `fa34425` include offline Python tests.
+The [Mac previews](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.e9f2c5f) at `e9f2c5f` need a compatible Piston server for grading.
+Check the [installation notes](windows-install.md) before sharing an installer.
 On first launch, the desktop app selects an installed local Ollama model if it supports chat and tool calls.
 Other users can choose a provider in Settings or use built-in hints.
 The user supplies a local model or an API key for the user's account.

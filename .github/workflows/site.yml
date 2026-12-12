@@ -3,10 +3,10 @@ name: Website
 on:
   pull_request:
     branches: [main]
-    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', 'docs/media/coding-example.*', 'docs/media/design-checkpoint.*', '.github/workflows/site.yml']
   push:
     branches: [main]
-    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', 'docs/media/coding-example.*', 'docs/media/design-checkpoint.*', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,14 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- practice/choice.css
       - run: npx playwright install --with-deps chromium
+      - name: Check the anonymous production site without a Cloudflare account
+        env:
+          IWB_PUBLIC_URL: https://workbench-test.pages.dev/
+          CLOUDFLARE_PRODUCTION_PROJECT: workbench-test
+        run: |
+          npm run build:production
+          node production/deploy.mjs --verify
+          node test/production-browser.mjs
       - name: Test practice, accounts, and interviews in parallel
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/site-preview.log 2>&1 &

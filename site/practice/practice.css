@@ -820,3 +820,12 @@ h1[tabindex="-1"]:focus {
   max-height: 16rem;
   overflow: auto;
 }
+
+.library > .loading {
+  padding: 0;
+}
+@media (scripting: none) {
+  .library > .loading {
+    display: none;
+  }
+}

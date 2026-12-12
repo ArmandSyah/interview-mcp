@@ -160,6 +160,57 @@ try {
   assert.equal(sample.url(), url("practice/design/#" + question.id));
   await sample.close();
 
+  // Use the configured site root for both the domain and the GitHub Pages project path.
+  const gallery = await open("#downloads");
+  for (const hash of ["#downloads", "#download"]) {
+    if (hash === "#download") await gallery.locator('header a[href="#download"]').click();
+    await gallery.locator(hash + ":target").waitFor({state:"attached"});
+    await gallery.waitForFunction(() => {
+      const box = document.querySelector("#download").getBoundingClientRect();
+      return box.top < innerHeight && box.bottom > 0;
+    });
+  }
+  await gallery.getByText("Watch the sample sessions", {exact:true}).click();
+  await gallery.locator('a[href="./demos/"]').click();
+  await gallery.waitForURL(url("demos/"));
+  await gallery.getByRole("heading", {name:"Watch a practice session"}).waitFor();
+  assert.equal(await gallery.locator("header a").evaluate(a => a.href), root.href);
+  for (const [id, file, stamp, seconds, practice, ready] of [
+    ["coding", "coding-example", "1:07", 67, "practice/#" + coding + "/python", "#editor .monaco-editor"],
+    ["design", "design-checkpoint", "0:38", 38, "practice/design/#" + question.id, "#stage-answer"],
+  ]) {
+    await gallery.goto(url("demos/#" + id));
+    await gallery.locator("h2#" + id + ":target").waitFor();
+    const section = gallery.locator('section[aria-labelledby="' + id + '"]');
+    const player = section.locator("video[controls]");
+    const assets = [
+      [await player.evaluate(video => video.poster), "png", "image/png"],
+      [await player.locator("source").evaluate(source => source.src), "mp4", "video/mp4"],
+      [await section.locator('figcaption a[href$=".gif"]').evaluate(link => link.href), "gif", "image/gif"],
+    ];
+    for (const [src, extension, type] of assets) {
+      assert.equal(src, url("demos/" + file + "." + extension));
+      const asset = await gallery.request.head(src);
+      assert.ok(asset.ok(), src);
+      assert.equal(asset.headers()["content-type"]?.split(";")[0], type, src);
+    }
+    await section.locator("summary").click();
+    const step = section.getByRole("button", {name:"Pause at " + stamp, exact:true});
+    await step.click();
+    assert.ok(await player.evaluate(video => video.paused && document.activeElement === video), id);
+    // Chromium builds without an H.264 decoder still support the walkthrough and GIF.
+    if (await player.evaluate(video => video.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+      await gallery.waitForFunction(({id, seconds}) => {
+        const video = document.querySelector('section[aria-labelledby="' + id + '"] video');
+        return video.readyState >= 1 && !video.seeking && video.paused && Math.abs(video.currentTime - seconds) < 0.1;
+      }, {id, seconds}, {timeout:5000});
+    } else console.log("Skipped H.264 seek for " + id + ". This browser lacks the decoder.");
+    await section.getByRole("link", {name:/^Try /}).click();
+    await gallery.locator(ready).waitFor();
+    assert.equal(gallery.url(), url(practice));
+  }
+  await gallery.close();
+
   // Open old invitations with both versions of the same draft in this browser.
   page = await open("previews/friends/?campaign=club");
   await page.getByRole("heading", {name:"Question library"}).waitFor();
@@ -301,5 +352,5 @@ try {
   await later.close();
   assert.deepEqual(errors, []);
   assert.deepEqual(outside, []);
-  console.log("Verified both catalogs, mocked example runs, predictions, optional demos, old links, draft conflicts, imports and resume.");
+  console.log("Verified both catalogs, mocked example runs, predictions, demo gallery, download anchors, old links, draft conflicts, imports and resume.");
 } finally { await context.close(); await browser.close(); }

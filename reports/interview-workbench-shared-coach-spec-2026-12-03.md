@@ -190,6 +190,8 @@ Change one feature or allowance at a time. Record the policy version and measure
 
 The [free hosting plan](../docs/free-tier-hosting.md) covers account setup, capacity, cost controls and rollback.
 The [two-week launch plan](../docs/launch-plan.md) covers recruitment, search visibility, demonstrations and return visits.
+Use the [publication instructions](../site/production/README.md) to verify and publish the anonymous build.
+The [launch kit](../docs/launch/README.md) and [pilot tables](../docs/pilot/README.md) support the first ten volunteers.
 Start on the included Cloudflare address. Move to a custom domain after the transfer and account checks pass.
 
 ### Open the full app directly

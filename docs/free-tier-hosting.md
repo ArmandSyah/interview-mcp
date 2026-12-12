@@ -4,7 +4,8 @@
 Offer anonymous practice. Add Supabase Free for people who want to resume an interview on another device.
 No paid server, domain purchase, model key or advertising account is necessary for this trial.
 
-This is the December 12, 2026 proposal. No deployment or account change has occurred.
+The [production build and publication instructions](../site/production/README.md) cover the anonymous release.
+The manual workflow defaults to verification only. The local rehearsal made no deployment or account change.
 The target is $0 in additional monthly service charges. The plan excludes existing equipment, electricity and staff time.
 Temporary provider credits do not qualify. See the [two-week launch plan](launch-plan.md) for recruitment and return measures.
 
@@ -43,8 +44,9 @@ I measured the build locally on December 12. These figures describe the rollout 
 
 | Check | Result |
 | --- | ---: |
-| Website files | 451 files, 12,537,057 bytes |
-| Staging files | 454 files, 12,537,243 bytes |
+| Production files | 460 files, 15,800,413 bytes |
+| GitHub Pages build | 463 files, 16,278,984 bytes |
+| Staging files | 465 files, 16,274,310 bytes |
 | Largest file, the editor bundle | 3,401,809 bytes |
 | Empty local PostgreSQL 16 database | 7,683,095 bytes |
 | Same database after 43 migrations and test authentication setup | 16,948,247 bytes |
@@ -91,11 +93,14 @@ Leave paid provider keys, AgentCore, live checkout and paid Workers disabled.
 
 ## Rollout order
 
+For anonymous practice, complete steps 1, 2 and 6 through 8. Steps 3 through 5 apply before enabling accounts.
+The production workflow publishes static files only. Adding accounts will require a separate deployment change.
+
 1. **Rehearse locally.** Follow the [staging instructions](../site/staging/README.md) with publication disabled. Run both volunteer tasks and transfer a draft in each direction.
 2. **Check free capacity.** Confirm the actual Cloudflare plan and both [Supabase project slots](https://supabase.com/docs/guides/platform/billing-faq). If no slot remains, use the [local database rehearsal](local-interview-continuity.md).
 3. **Test staging.** Use a separate Supabase project. Preview the complete migration list with `supabase db push --dry-run --include-all`. The [last review](deployments/2026-12-12-staging-review.md) found 24 deployed versions. This branch has 43. One missing migration predates the newest deployed version.
 4. **Verify recovery.** Export and encrypt [database backups](https://supabase.com/docs/guides/platform/backups) before changes. Restore a copy. Free projects can [pause after low activity](https://supabase.com/docs/guides/platform/free-project-pausing). Test local access during an outage.
 5. **Verify sign-in.** Register [exact callbacks](provider-sign-in.md). Link both providers to one test account. Resume one interview across both clients. Confirm a second account cannot read or change it.
-6. **Prepare production.** Create a separate deployment target. Copy route restrictions, cache controls and error pages. Remove the staging indexing block only on the public host. Verify both demo links, downloads and old invitation links.
+6. **Prepare production.** Use the [production workflow](../.github/workflows/pages-production.yml) on a separate project. Verify both demos and downloads. Test old invitation links on GitHub Pages.
 7. **Move traffic after the pilot checks pass.** Leave the old origin available for draft transfers. Explain that changing domains changes browser storage. Point new links to one stable origin. Respect [GitHub Pages restrictions](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) on commercial services.
 8. **Roll back if needed.** Stop invitations if a draft disappears or an account can see another account's work. Disable affected routes and restore the previous website deployment. Preserve both origins and original exports. Recheck saved work before restarting invitations.
