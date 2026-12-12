@@ -128,7 +128,10 @@ Desktop source builds require a configured local Piston sandbox. Existing downlo
 
 Local Piston tests linked compiler or syntax errors to the correct draft line in all eight languages.
 Python, Go, Java, Rust and JavaScript also reported the source line in the runtime tests.
-Piston supplied a line for a failed C++ assertion. It supplied no line for uncaught C++ or C# exceptions.
+Piston reported a line for a failed C++ assertion.
+A C# assertion can also identify the line if it reports the file and line that the compiler supplied.
+The standard Piston runtimes supplied no line for uncaught C++ or C# exceptions.
+Workbench ignores file names in the exception messages that these runtimes produced during the tests.
 A C++ or C# directive such as `#line 2` can change the line number in an error message.
 The editor omits the link when the source contains such a directive.
 
@@ -143,7 +146,7 @@ The guest uses a source map to report the line in your TypeScript draft.
 Piston reports the generated JavaScript line and can show the statement that failed.
 Workbench links the statement only if it matches one complete draft line and occurs once in the program.
 Another statement can compile to the same text after TypeScript removes a type assertion.
-Workbench omits the link if another line contains the same words in order.
+Workbench omits the link if the same words appear in order elsewhere in the draft, even across lines.
 If the statement changed or appears twice, the result shows the error without a link.
 
 ## Debugger work

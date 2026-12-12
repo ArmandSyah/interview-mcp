@@ -153,6 +153,52 @@ _INVALID = {
 }
 
 
+def test_runtime_frames_exclude_quoted_locations() -> None:
+    from server.sandbox.diagnostics import source_line
+
+    code = "\n\nfirst\nsecond"
+    wrapper = code.strip() + "\ndriver"
+    frame = "   at Solution.Check() in /box/submission/file0.code.cs:line 2"
+    assert source_line("csharp", code, wrapper, frame) == 4
+    assert source_line("csharp", code, wrapper, frame.replace("file0.code.cs", "Other.cs")) is None
+    assert source_line("csharp", code, wrapper, frame.replace("line 2", "line 3")) is None
+    quoted = "System.InvalidOperationException: /box/submission/file0.code.cs:line 2"
+    assert source_line("csharp", code, wrapper, quoted) is None
+    no_symbols = "  at Program.Main () [0x00002] in <b1db4d49dd5a48409a4f414e74537d1e>:0"
+    exception = f"Unhandled Exception:\n{quoted}\n{frame}\n{no_symbols}"
+    assert source_line("csharp", code, wrapper, exception) is None
+    assert source_line("csharp", code, wrapper, exception.removesuffix(no_symbols)) is None
+    assert source_line("csharp", code, wrapper, frame + "\n" + exception) == 4
+    debug = (
+        "Unhandled Exception:\nSystem.Exception: invalid value\n"
+        "  at Solution.Check () [0x00002] in /tmp/solution.cs:2\n"
+        "  at Program.Main () [0x00002] in /tmp/solution.cs:3"
+    )
+    assert source_line("csharp", code, wrapper, debug) == 4
+    cpp = (
+        "terminate called after throwing an instance of 'std::logic_error'\n"
+        "  what():  invalid value\nfile0.code.cpp:1: bad value"
+    )
+    assert source_line("cpp", code, wrapper, cpp) is None
+    trace = "solution.cpp:2: program terminated\n"
+    assert source_line("cpp", code, wrapper, trace + cpp) == 4
+
+
+# The assertion reports its caller using the compiler's location attributes.
+_CSHARP_CHECK = """
+static class Guard {
+    public static void Check(bool valid,
+        [System.Runtime.CompilerServices.CallerMemberName] string caller = "",
+        [System.Runtime.CompilerServices.CallerFilePath] string file = "",
+        [System.Runtime.CompilerServices.CallerLineNumber] int line = 0) {
+        if (valid) return;
+        System.Console.Error.WriteLine($"   at Solution.{caller}() in {file}:line {line}");
+        throw new System.InvalidOperationException("invalid maximum");
+    }
+}
+"""
+
+
 @pytest.mark.skipif(
     os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") != "1",
     reason="Requires the local Piston container with all eight runtimes.",
@@ -160,7 +206,7 @@ _INVALID = {
 @pytest.mark.parametrize(
     ("failure", "language"),
     [(failure, language) for failure in ("compile", "runtime") for language in EXTENSIONS]
-    + [("assert", "cpp")],
+    + [(failure, language) for failure in ("assert", "quoted") for language in ("cpp", "csharp")],
 )
 def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
     """Run fixed, failing drafts through the desktop custom input path."""
@@ -181,15 +227,25 @@ def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
     statement = token
     if failure == "compile":
         statement = _INVALID[language]
-    elif failure == "assert":
+    elif failure == "assert" and language == "cpp":
         draft = "#include <cassert>\n" + draft
         statement = "assert(max_per_category < 0); return 0;"
+    elif failure == "assert" and language == "csharp":
+        draft += _CSHARP_CHECK
+        statement = "Guard.Check(max_per_category < 0); return 0;"
+    elif failure == "quoted" and language == "cpp":
+        statement = r'throw std::logic_error("invalid value\nfile0.code.cpp:1: bad value");'
+    elif failure == "quoted" and language == "csharp":
+        statement = (
+            r'throw new System.Exception("invalid value\n'
+            r'   at Solution.Check() in /box/submission/file0.code.cs:line 2");'
+        )
     elif language == "python":
         statement = 'raise ValueError("test error")'
     expected = draft[: draft.index(token)].count("\n") + 1
     draft = draft.replace(token, statement)
     # The default GCC and Mono packages omit locations for uncaught exceptions.
-    if failure == "runtime" and language in {"cpp", "csharp"}:
+    if failure in {"runtime", "quoted"} and language in {"cpp", "csharp"}:
         expected = None
     port = int(os.environ.get("INTERVIEW_TEST_PISTON_PORT", "2000"))
     piston = PistonClient(f"http://127.0.0.1:{port}", timeout_s=25)

@@ -3,6 +3,7 @@
 import re
 
 # Piston uses file0.code when it receives an unnamed source file.
+_CSHARP_FILE = r"(?:/tmp/|/box/submission/)?(?:[Ss]olution|file0\.code)\.cs"
 _LOCATION = {
     "python": r'File "(?:<string>|(?:[^"\n]*/)?(?:solution\.py|file0\.code))", line (\d{1,8})\b',
     "cpp": (
@@ -16,8 +17,8 @@ _LOCATION = {
     "rust": r"(?m)(?:^|[ \t])(?:/tmp/|/box/submission/)?(?:solution\.rs|file0\.code):(\d{1,8}):",
     "java": r"(?m)(?:^|\()(?:Main|[Ss]olution|file0\.code)\.java:(\d{1,8})\b",
     "csharp": (
-        r"(?m)^(?:[ \t]+at [^\n]+ in )?(?:/tmp/|/box/submission/)?"
-        r"(?:[Ss]olution|file0\.code)\.cs[(:](\d{1,8})\b"
+        rf"(?m)^(?:{_CSHARP_FILE}[(:]|"
+        rf"[ \t]+at [^\n]+ in {_CSHARP_FILE}:(?:line[ \t]+)?)(\d{{1,8}})\b"
     ),
     "typescript": (
         r"(?m)^(?:[ \t]+at (?:[^\n(]*\()?)?(?:/tmp/|/box/submission/)?"
@@ -45,17 +46,16 @@ def _piston_typescript_line(wrapper: str, stderr: str) -> int | None:
     words = re.findall(r"[\w$]+", statement)
     if not words or wrapper.count(statement) != 1:
         return None
-    position = None
-    for index, text in enumerate(wrapper.split("\n"), 1):
-        if text.strip() == statement:
-            position = index
-            continue
-        # Both a!.value and (a as T).value can compile to a.value. Reject a
-        # competing line with the same words in order. Never infer a link from it.
-        other = iter(re.findall(r"[\w$]+", text))
+    before, _, after = wrapper.partition(statement)
+    if before.rpartition("\n")[2].strip() or after.partition("\n")[0].strip():
+        return None
+    # TypeScript can erase a multiline assertion and emit the same statement
+    # as an unchanged line. Check both sides of the match across line breaks.
+    for section in (before, after):
+        other = iter(re.findall(r"[\w$]+", section))
         if all(word in other for word in words):
             return None
-    return position
+    return before.count("\n") + 1
 
 
 def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | None:
@@ -78,6 +78,17 @@ def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | No
     offset = wrapper.count("\n", 0, start)
     leading = code.count("\n", 0, code.index(body))
     size = body.count("\n") + 1
+    if language == "cpp":
+        # The guest prints its stack before GCC prints the exception's arbitrary message.
+        stderr = stderr.partition("terminate called after throwing an instance of ")[0]
+    elif language == "csharp":
+        # Mono compiles the driver and solution together. Require a source
+        # location for Main before trusting the trace after the exception text.
+        before, _, failure = stderr.partition("Unhandled Exception:")
+        if failure and not re.search(
+            rf"(?m)^[ \t]+at Program\.Main [^\n]+ in {_CSHARP_FILE}:[1-9]\d*\b", failure
+        ):
+            stderr = before
     # Python shows the innermost frame last. The other runtimes show it first.
     locations = [int(value) for value in re.findall(_LOCATION[language], stderr)]
     if language == "python":
