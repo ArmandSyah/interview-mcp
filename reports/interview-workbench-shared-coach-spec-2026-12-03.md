@@ -29,7 +29,8 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 
 ### Free website and desktop checks on December 12
 
-The [review site](https://review.interview-workbench-staging.pages.dev/practice/) now uses `0894220`. All 399 responses matched the build, including the editor and its worker.
+The [review site](https://review.interview-workbench-staging.pages.dev/practice/) now uses `4575019`. All 400 responses matched the build, including the editor, its worker and the interview controls.
+See the [one-line changes](workbench-changes-2026-12-12.md) for a summary.
 The Windows workflow uses one installer for the preview and all three installed test groups.
 Each group checks the build checksum. The preview job repeats that check after reinstallation.
 The [Intel Mac restart test](https://github.com/ArmandSyah/interview-mcp/actions/runs/49022138967/job/150786216022) timed out during cleanup after all assertions passed.
@@ -112,6 +113,14 @@ The test now waits for that event. It passed twice with a 500 ms delay and faile
 All 45 related source checks and 45 Linux package checks passed. Median coach setup time fell from 2.28 to 1.69 seconds over eight trials.
 
 ### Cross-device checks and CI findings from PR #97
+
+The [catalog checks](../docs/local-interview-continuity.md#check-every-question) matched 856 published examples across 380 coding interviews.
+All 139 design questions passed in guided and mock mode. Each mode covered 834 steps, including revisions and exports.
+These tests used local accounts and PostgreSQL. They did not assess whether a candidate understood the question.
+
+The [mock interview check](../docs/local-interview-continuity.md#check-a-mock-interview) discarded a reply after the database saved an answer.
+The retry returned the same answer. Both apps hid feedback until the candidate finished the interview.
+The browser and Linux app also reopened the same design report after a simulated Pro subscription expired.
 
 The [coding test](../docs/local-interview-continuity.md#run-a-coding-interview) used a local build, simulated sign-in and the real submission handler.
 All 16 coding interviews passed across eight languages with Piston and QEMU.

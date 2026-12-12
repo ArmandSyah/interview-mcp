@@ -1,13 +1,24 @@
 # Interview Workbench changes · 12 December 2026
 
+## Independent review of all 519 questions
+
+These counts cover the [changes after the first reviews](https://github.com/ArmandSyah/interview-mcp/compare/b684cd6...3e91c72).
+
+- Revised 92 coding questions to clarify inputs, examples and hints. The descriptions changed for 41.
+- Revised 127 system design questions or their coaching material to resolve conflicting instructions. The opening text changed for 25.
+- Explained how to check two kettles on one receipt so candidates know why each serial number matters.
+- Specified the data and code versions behind each revenue report so analysts can trace yesterday’s result.
+- Fixed six coding questions so large integer answers no longer lose precision or overflow.
+- Added 26 cases so all 856 worked examples have a matching test.
+
 ## Practice
 
-- Revised 92 coding questions and 127 design questions or their feedback to clarify missing rules and conflicting examples.
-- Explained how to check two kettles on one receipt so candidates know why each serial number matters.
-- Added 26 cases so all 856 worked examples have a matching test.
 - Grouped 12 variants to reduce repetition without breaking links or saved attempts.
 - Added **Flag unclear wording** so candidates can report a question and section without sharing their answer.
 - Shared one LangGraph workflow across both apps so candidates get the same coaching steps.
+- Limited submissions to one per coaching turn so the coach cannot resubmit a draft or ignore a refusal.
+- Labeled saved interviews **Guided** or **Mock** so candidates know when to expect feedback.
+- Added turn numbers so candidates can match each comment to an answer or code run.
 - Added sample answers to all 139 design questions so candidates can compare their decisions with an example.
 - Used Monaco in both apps so Tab indents code and syntax colors stay visible in all eight languages.
 - Fixed completion inside a word so accepting `return` in `retun` no longer produces `returnn`.
@@ -16,13 +27,13 @@
 ## Access and hosting
 
 - Published the [review site](https://review.interview-workbench-staging.pages.dev/practice/) so candidates can try the full catalog in a browser.
-- Checked the editor files after deployment so an older copy cannot pass the website checks.
+- Added deployment checks to catch outdated editors and interview controls.
 - Added plan checks to one catalog so individual questions can change plans later. All 519 remain free.
 - Added Supabase account checks and submission limits so clients cannot bypass quotas by reloading.
 - Required an isolated runner for website submissions so candidate code runs outside the browser.
 - Bundled Python with the desktop app so candidates can run Python tests offline without installing a server.
 
-## Desktop tests and startup
+## Tests and startup
 
 - Split desktop tests across jobs so platforms can run independently. Missing tests fail the check before the 99% threshold applies.
 - Added one retry for score uploads so a network error does not force a full rerun.
@@ -31,6 +42,8 @@
 - Reused one Windows installer and checked its checksum so the preview matches the file under test.
 - Tested the editor with and without bundled Python because the available controls and keyboard focus differ.
 - Removed a duplicate Linux build so the package tests check the same backend that ships.
+- Separated catalog checks so all 519 questions can run without waiting for desktop installers.
+- Simulated a lost reply to check that a retry saves one answer and uses no extra run.
 - Grouped database changes in one transaction to speed up startup and roll back failed schema changes.
 
 ## Still open
