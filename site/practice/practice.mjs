@@ -1,3 +1,4 @@
+import { loadProQuestion, showSavedWork } from "./question-access.mjs";
 import { offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
@@ -97,9 +98,9 @@ function libraryView() {
             const {status, language} = progress.get(p.id);
             const variant = variants.get(p.id);
             const primary = variant && catalog.find(item => item.id === variant.primary);
-            const note = primary ? `<span class="topics">Variant of <a aria-label="Open main question ${esc(primary.title)}" href="${routeFor(primary.id, progress.get(primary.id).language)}">${esc(primary.title)}</a>. ${esc(variant.difference)}</span>` : "";
+            const note = primary ? `<span class="topics">Variant of <a aria-label="Open main question ${esc(primary.title)}" href="${routeFor(primary.id, progress.get(primary.id).language)}">${esc(primary.title)}${primary.tier === "pro" ? " · Pro" : ""}</a>. ${esc(variant.difference)}</span>` : "";
             const lang = last[0] === p.id && Object.hasOwn(languages, last[1]) ? last[1] : language;
-            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a>${note}<span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
+            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}${p.tier === "pro" ? " · Pro" : ""}</a>${note}<span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
           })
           .join("")}</tbody></table>`
       : '<p class="empty">No questions match these filters.</p>';
@@ -454,7 +455,7 @@ function feedback() {
   area.insertAdjacentHTML("beforeend", historyPanel());
   if (step.comparison) {
     const related = relatedQuestion(active, catalog, p => p.topics);
-    if (related) area.insertAdjacentHTML("beforeend", `<p>Related question · <a href="${routeFor(related.id, language)}">${esc(related.title)}</a></p>`);
+    if (related) area.insertAdjacentHTML("beforeend", `<p>Related question · <a href="${routeFor(related.id, language)}">${esc(related.title)}${related.tier === "pro" ? " · Pro" : ""}</a></p>`);
   }
   area.querySelector("#discuss")?.addEventListener("click", () => {
     openPrediction(step);
@@ -551,8 +552,19 @@ async function navigate() {
   document.querySelector("dialog.consent")?.close("cancel");
   const [id, lang] = location.hash.slice(1).split("/");
   active = undefined;
-  if (catalog.some(p => p.id === id)) {
-    if (!briefs.has(id)) {
+  const listing = catalog.find(p => p.id === id);
+  if (listing) {
+    if (listing.tier === "pro") {
+      main.innerHTML = '<p class="loading" role="status">Checking Pro access…</p>';
+      try {
+        const question = await loadProQuestion(new URL("./", import.meta.url), "coding", id);
+        if (version !== navigation) return;
+        active = question;
+      } catch (error) {
+        if (version === navigation) showSavedWork(main, listing, "coding", error.message);
+        return;
+      }
+    } else if (!briefs.has(id)) {
       main.innerHTML = '<p class="loading" role="status">Loading question…</p>';
       try {
         const response = await fetch("./questions/" + encodeURIComponent(id) + ".json");
@@ -568,7 +580,7 @@ async function navigate() {
       }
     }
     if (version !== navigation) return;
-    active = briefs.get(id);
+    active ??= briefs.get(id);
     language = Object.hasOwn(languages, lang) ? lang : "python";
     draft = loadSession(active, language);
     persist();

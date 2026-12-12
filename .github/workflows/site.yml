@@ -3,10 +3,10 @@ name: Website
 on:
   pull_request:
     branches: [main]
-    paths: ['site/**', 'shared/editor/**', 'shared/coaching/**', 'shared/online-interview/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/question-plans.mjs', 'shared/editor/**', 'shared/coaching/**', 'shared/online-interview/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
   push:
     branches: [main]
-    paths: ['site/**', 'shared/editor/**', 'shared/coaching/**', 'shared/online-interview/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/question-plans.mjs', 'shared/editor/**', 'shared/coaching/**', 'shared/online-interview/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:

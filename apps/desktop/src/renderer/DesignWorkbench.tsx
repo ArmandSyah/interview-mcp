@@ -446,10 +446,19 @@ export function DesignWorkbench({
                 <button
                   key={problem.id}
                   className={`problem-card ${session?.problem_id === problem.id ? 'active' : ''}`}
-                  disabled={busy}
-                  onClick={() => void action(() => window.interview.startDesign(problem.id))}
+                  disabled={busy || (offline && problem.tier === 'pro')}
+                  onClick={() =>
+                    void action(() =>
+                      problem.tier === 'pro' && snapshot.settings.connection === 'local'
+                        ? window.interview.openProQuestion(problem.id)
+                        : window.interview.startDesign(problem.id),
+                    )
+                  }
                 >
-                  <span className="problem-title">{problem.title}</span>
+                  <span className="problem-title">
+                    {problem.title}
+                    {problem.tier === 'pro' && ' · Pro'}
+                  </span>
                   <span className={`difficulty ${problem.difficulty}`}>
                     {problem.difficulty} · {problem.time_budget_minutes} min
                   </span>

@@ -518,6 +518,8 @@ function Workbench() {
   const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
+      if (localEngine && snapshot.problems.some((q) => q.id === id && q.tier === 'pro'))
+        return window.interview.openProQuestion(id);
       await window.interview.startProblem(id);
       setShowQuestion(true);
       setTab(view);
@@ -750,7 +752,10 @@ function Workbench() {
                       disabled={busy}
                       onClick={() => openCodingProblem(problem.id, 'solution')}
                     >
-                      <span className="problem-title">{problem.title}</span>
+                      <span className="problem-title">
+                        {problem.title}
+                        {problem.tier === 'pro' && ' · Pro'}
+                      </span>
                       <span className="problem-details">
                         {[problem.difficulty, problem.pattern_tags[0] || problem.tags[0]]
                           .filter(Boolean)

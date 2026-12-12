@@ -1,3 +1,4 @@
+import { loadProQuestion, showSavedWork } from "../question-access.mjs";
 import { offerPreviewImport } from "../preview-import.mjs";
 import { rememberPractice } from "../state.mjs";
 import { mountProviderChat } from "../provider-chat.mjs";
@@ -125,7 +126,7 @@ function cards(questions) {
         "</span> · " +
         p.time_budget_minutes +
         " min</p><h2>" +
-        esc(p.title) +
+        esc(p.title) + (p.tier === "pro" ? " · Pro" : "") +
         '</h2><p class="topics">' +
         p.tags.map(esc).join(" · ") +
         '</p><span class="open">' +
@@ -498,8 +499,22 @@ function drawWorkspace(focus) {
   }));
   if (focus) document.querySelector(focus)?.focus();
 }
-function route() {
-  brief = briefs.find((p) => p.id === location.hash.slice(1));
+let navigation = 0;
+async function route() {
+  const version = ++navigation;
+  const listing = briefs.find(p => p.id === location.hash.slice(1));
+  brief = undefined;
+  if (listing?.tier === "pro") {
+    main.innerHTML = '<p class="loading" role="status">Checking Pro access…</p>';
+    try {
+      const question = await loadProQuestion(new URL("../", import.meta.url), "design", listing.id);
+      if (version !== navigation) return;
+      brief = question;
+    } catch (error) {
+      if (version === navigation) showSavedWork(main, listing, "design", error.message);
+      return;
+    }
+  } else brief = listing;
   if (brief) {
     draft = structuredClone(records.get(keyPrefix + brief.id) || fresh());
     rememberDesign();

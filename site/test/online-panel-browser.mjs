@@ -108,7 +108,10 @@ try {
                 else load();
               });
             if (payload.action === "capabilities")
-              return { languages, modes: ["examples", "tests", "submit"] };
+              return { languages, modes: ["examples", "tests", "submit"], plan:{
+                tier:"free", debrief:false, runs:{limit:100, remaining:13, resetAt:"2030-01-02T08:00:00Z"},
+                reviews:{limit:0, remaining:0, resetAt:"2030-01-02T00:00:00Z"},
+              } };
             if (payload.action === "list")
               return { sessions: owner === "alice" ? [snapshot] : [] };
             if (payload.action === "create")
@@ -150,6 +153,8 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const storage = page.getByRole("checkbox", {name: /Store my shared answers/});
   await storage.waitFor();
+  await page.getByText(/Hosted runs remaining 13 of 100.*Next reset/).waitFor();
+  await page.getByText(/New debriefs require Pro/).waitFor();
   const target = await storage.evaluate(el => el.closest("label").getBoundingClientRect().height);
   assert.ok(target >= 48, "Account consent target height was " + target);
   assert.equal(await storage.isChecked(), false);

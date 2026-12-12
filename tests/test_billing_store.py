@@ -1086,6 +1086,8 @@ def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -
         )
 
     assert compare(owner=BOB) == {"error": "session_not_found"}
+    assert compare() == {"error": "subscription_required"}
+    database.call("apply_event", mode="live", **event(occurred_at="2030-03-01T00:00:00Z"))
     assert compare() == {"error": "consent_required"}
     consent(True)
     claimed = compare()
@@ -1117,6 +1119,9 @@ def test_debrief_preserves_selected_turns_and_charges_once(database: Database) -
         "scenario": review["practiceDecision"],
         "observations": observations,
     }
+    database.call(
+        "apply_event", mode="live", **event(status="canceled", occurred_at="2030-04-01T00:00:00Z")
+    )
     assert compare() == debrief(ALICE, None) == saved
     assert (
         database.sql(
@@ -1169,3 +1174,7 @@ def test_judge_retry_recovers_original_revision_during_outage(database: Database
         database.sql(f"select count(*) from iwb_private.code_runs where owner_id='{ALICE}'") == "1"
     )
     database.sql((ROOT / "docs/design-and-coaching/pilot-metrics.sql").read_text())
+
+
+def test_question_tiers_and_review_refunds(database: Database) -> None:
+    database.sql((ROOT / "supabase/tests/question-access.sql").read_text(encoding="utf-8"))

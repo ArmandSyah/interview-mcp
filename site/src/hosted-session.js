@@ -71,6 +71,12 @@ export function createHostedSession(config) {
     ...social,
     interviewEnabled: config.interviewEnabled === true,
     async identity() { return (await client.auth.getSession()).data.session?.user.id ?? null; },
+    async question(category, question) {
+      const {data, error} = await client.rpc("iwb_question", {category, question});
+      if (error?.code === "42501") throw new Error("This question requires an active Pro plan.");
+      if (error) throw new Error("Could not verify your plan. Try again.");
+      return data;
+    },
     async request(endpoint,userId,payload,signal) {
       if (!config.interviewEnabled || !["interview-session","code-runs"].includes(endpoint)) throw new Error("Online interviews are disabled.");
       return (await post(endpoint,userId,payload,signal,610000)).json();

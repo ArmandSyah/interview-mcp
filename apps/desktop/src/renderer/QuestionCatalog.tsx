@@ -175,6 +175,7 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
                         onClick={() => onSelect(problem.id)}
                       >
                         {problem.title}
+                        {problem.tier === 'pro' && ' · Pro'}
                       </button>
                       {primary && (
                         <small>
@@ -185,6 +186,7 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
                             onClick={() => onSelect(primary.id)}
                           >
                             {primary.title}
+                            {primary.tier === 'pro' && ' · Pro'}
                           </button>
                           . {variant.difference}
                         </small>

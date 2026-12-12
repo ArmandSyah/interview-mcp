@@ -15,6 +15,7 @@ const api: DesktopAPI = {
   onlineRequest: (endpoint, owner, payload) =>
     ipcRenderer.invoke('workbench:online-request', { endpoint, owner, payload }),
   copyCoachExcerpt: (text) => ipcRenderer.invoke('workbench:copy-coach-excerpt', text),
+  openProQuestion: (id) => ipcRenderer.invoke('workbench:open-pro-question', id),
   openProviderChat: (provider) => ipcRenderer.invoke('workbench:open-provider-chat', provider),
   practiceQueue: () => ipcRenderer.invoke('workbench:practice-queue'),
   addPracticeReview: (kind, id, days) =>

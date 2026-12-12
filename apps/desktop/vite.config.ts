@@ -1,3 +1,4 @@
+import plans from '../../problems/access.json' with { type: 'json' };
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFile, readdir } from 'node:fs/promises';
@@ -24,6 +25,23 @@ export default defineConfig(({ command }) => ({
   resolve: { dedupe: ['monaco-editor'] },
   plugins: [
     react(),
+    {
+      name: 'free-question-figures',
+      enforce: 'pre',
+      async load(id) {
+        const path = id.split('?')[0].replaceAll('\\', '/');
+        if (!path.includes('/problems/figures/')) return;
+        const tiers: Record<string, string> = plans.coding;
+        if (path.endsWith('/index.json')) {
+          const figures = JSON.parse(await readFile(path, 'utf8'));
+          return JSON.stringify(
+            Object.fromEntries(Object.entries(figures).filter(([key]) => tiers[key] === 'free')),
+          );
+        }
+        if (path.endsWith('.svg') && tiers[path.split('/').pop()!.slice(0, -4)] !== 'free')
+          return 'export default undefined';
+      },
+    },
     {
       name: 'offline-excalidraw-fonts',
       enforce: 'pre',

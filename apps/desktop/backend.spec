@@ -2,14 +2,16 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
 root = Path(SPECPATH).resolve().parents[1]
+import sys
+sys.path.insert(0, str(root))
+from tools.question_access import desktop_data
+
 a = Analysis(
     [str(root / "server/desktop.py")],
     pathex=[str(root)],
     binaries=collect_dynamic_libs("wasmtime", search_patterns=["*.so", "*.dylib", "*.dll"]),
     datas=[
-        (str(root / "problems/examples"), "problems/examples"),
-        (str(root / "problems/catalog"), "problems/catalog"),
-        (str(root / "server/design/curriculum/*.json"), "server/design/curriculum"),
+        *desktop_data(root, root / "build/desktop/free-questions"),
         (str(root / "server/hints/*.txt"), "server/hints"),
         (str(root / "server/distribution/trust.json"), "server/distribution"),
     ],

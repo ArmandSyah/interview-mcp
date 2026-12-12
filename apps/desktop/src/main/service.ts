@@ -108,6 +108,8 @@ function coachTestEvidence(session: PracticeSession): string {
   }
 }
 
+declare const __PRO_QUESTIONS__: { coding: Problem[]; design: DesignSummary[] };
+
 export class WorkbenchService {
   private apiKey = '';
   private mcpKey = '';
@@ -246,17 +248,30 @@ export class WorkbenchService {
 
   snapshot(): Snapshot {
     const workspace = this.store.workspace(this.scope);
+    const pro =
+      typeof __PRO_QUESTIONS__ !== 'undefined' &&
+      this.connection === 'connected' &&
+      this.connectionSettings.connection === 'local'
+        ? __PRO_QUESTIONS__
+        : undefined;
     return structuredClone({
       workspaceId: this.scope,
       mode: workspace.mode,
       installedPacks: this.installedPacks,
-      designProblems: this.designProblems,
+      designProblems: pro?.design.length
+        ? [
+            ...this.designProblems.filter((q) => !pro.design.some((p) => p.id === q.id)),
+            ...pro.design,
+          ]
+        : this.designProblems,
       designSessions: workspace.designSessions,
       activeDesignSessionId: workspace.activeDesignSessionId,
       designSessionVerified: this.designVerified.has(workspace.activeDesignSessionId ?? ''),
       designStatusRevision: this.designStatusRevision,
       settings: this.settings(),
-      problems: this.problems,
+      problems: pro?.coding.length
+        ? [...this.problems.filter((q) => !pro.coding.some((p) => p.id === q.id)), ...pro.coding]
+        : this.problems,
       sessions: workspace.sessions,
       activeProblemId: workspace.activeProblemId,
       welcomeChat: workspace.chat,

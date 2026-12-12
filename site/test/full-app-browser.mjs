@@ -61,6 +61,7 @@ try {
     const ids = await page.locator(selector).evaluateAll(links => links.map(a => a.hash.slice(1).split("/")[0]));
     assert.deepEqual(ids.sort(), catalog.map(item => item.id).sort());
   }
+  await page.getByRole("button", {name: "Show variants"}).click();
   await verifyCatalog(".question-name", "practice/catalog.json");
   await page.getByRole("link", {name: "Maximum Sum of Consecutive Readings", exact:true}).click();
   const editor = solutionEditor(page);
@@ -82,7 +83,8 @@ try {
   await page.getByRole("button",{name:"Run examples",exact:true}).click();
   await page.getByRole("button",{name:"Run in isolated VM"}).click();
   await page.getByText("3 of 3 examples passed", {exact:true}).waitFor();
-  await page.getByRole("link", {name: "Longest Event Run With a Limit per Category", exact: true}).waitFor();
+  const related = page.locator("p").filter({hasText:/^Related question/}).getByRole("link");
+  assert.match(await related.getAttribute("href"), /^#(?!0002-)\d{4}-[a-z-]+\/python$/);
   await page.locator(".prediction-history summary").click();
   assert.match(await page.locator(".prediction-history").innerText(), /Rerun.*Passed.*-6/);
   await caption("The rerun returns −6. Both results and the prediction stay in the local history.");

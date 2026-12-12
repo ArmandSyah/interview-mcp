@@ -1,9 +1,11 @@
+import { readCatalog } from "../shared/question-plans.mjs";
 import { build } from "esbuild";
 import { validateConfig } from "./src/config.js";
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
+const catalog = readCatalog();
 const source = fileURLToPath(new URL("./practice/", import.meta.url));
 const staging = process.argv.includes("--staging");
 const root = staging ? "dist-staging" : "dist";
@@ -42,7 +44,7 @@ for (const file of [
   "provider-chat.mjs",
   "provider-chat.css",
   "choice.css",
-  "catalog.json",
+  "question-access.mjs",
 ]) {
   await cp(join(source, file), join(output, file));
 }
@@ -52,13 +54,26 @@ await build({entryPoints: [join(source, "coach-turn.mjs")], outfile: join(output
   bundle: true, platform: "browser", format: "esm", minify: true, target: "es2022"});
 await build({entryPoints: [join(source, "work-transfer.mjs")], outfile: join(output, "work-transfer.mjs"),
   bundle: true, platform: "browser", format: "esm", minify: true, target: "es2022"});
-await cp(join(source, "questions"), join(output, "questions"), { recursive: true });
-await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures"), {
-  recursive: true,
-  filter: path => !path.endsWith(".puml") && !path.endsWith(".json"),
-});
+// Remove stale assets during a partial rebuild after a tier change.
+for (const dir of ["figures", "questions"]) {
+  await rm(join(output, dir), {recursive:true, force:true});
+  await mkdir(join(output, dir));
+}
+await writeFile(join(output, "catalog.json"), JSON.stringify(catalog.coding));
+const figures = JSON.parse(await readFile("../problems/figures/index.json", "utf8"));
+for (const {id, tier} of catalog.coding) {
+  if (tier !== "free") continue;
+  const file = join("questions", id + ".json");
+  const content = await readFile(join(source, file), "utf8");
+  if (JSON.parse(content).id !== id) throw Error("Question ID mismatch for " + id);
+  await writeFile(join(output, file), content);
+  if (Object.hasOwn(figures, id)) {
+    await cp(join("../problems/figures", id + ".svg"), join(output, "figures", id + ".svg"));
+  }
+}
 await mkdir(join(output, "design"), { recursive: true });
-for (const file of ["index.html", "studio.css", "briefs.json"]) {
+await writeFile(join(output, "design", "briefs.json"), JSON.stringify(catalog.design));
+for (const file of ["index.html", "studio.css"]) {
   await cp(join(source, "design", file), join(output, "design", file));
 }
 await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),

@@ -147,8 +147,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       }
     }
   }
-  function contact(endpoint, payload) {
-    return account.request(endpoint, owner, payload, lifetime.signal);
+  async function contact(endpoint, payload) {
+    const id = owner;
+    const result = await account.request(endpoint, id, payload, lifetime.signal);
+    if (id === owner && ['create','requestReview','createDebrief','cancel'].includes(payload.action))
+      await loadCapabilities().catch(() => {});
+    return result;
   }
   function choose(s) {
     snap = s;
@@ -642,11 +646,26 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function refreshRun() {
     body.querySelector('[data-online-run]')?.replaceWith(runControls());
   }
+  function showPlan() {
+    body.querySelector('[data-plan]')?.remove();
+    const plan = capabilities?.plan;
+    if (!plan?.runs || !plan.reviews || !owner) return;
+    const section = el('section');
+    section.dataset.plan = '';
+    section.append(el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'));
+    for (const [label, usage] of [['Hosted runs', plan.runs], ['Coach reviews', plan.reviews]]) {
+      const next = usage.resetAt ? ' Next reset ' + new Date(usage.resetAt).toLocaleString() + '.' : '';
+      section.append(el('p', label + ' remaining ' + usage.remaining + ' of ' + usage.limit + '.' + next));
+    }
+    if (!plan.debrief) section.append(el('p', 'New debriefs require Pro. You can still open saved reports.'));
+    body.prepend(section);
+  }
   async function loadCapabilities() {
     const target = owner;
     const result = await contact('code-runs', { action: 'capabilities' });
     if (owner !== target || !dialog.open) return;
     capabilities = result;
+    showPlan();
     refreshRun();
   }
   function startPolling() {
@@ -1005,6 +1024,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       home();
       providerButtons();
     }
+    showPlan();
     body.append(
       button('Sign out', () =>
         perform(async () => {

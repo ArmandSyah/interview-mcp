@@ -232,6 +232,7 @@ void app.whenReady().then(async () => {
     'update-check',
     'update-download',
     'update-install',
+    'open-pro-question',
     'open-provider-chat',
     'checkout',
     'sandbox-enable',
@@ -434,6 +435,17 @@ void app.whenReady().then(async () => {
     if (typeof text !== 'string' || !text.length || text.length > excerptLimit)
       throw new Error('Invalid coaching excerpt');
     return clipboard.writeText(text);
+  });
+  handler('open-pro-question', (id) => {
+    if (typeof id !== 'string') throw new Error('Invalid question ID');
+    const { problems, designProblems } = service.snapshot();
+    const design = designProblems.some((q) => q.id === id && q.tier === 'pro');
+    if (!design && !problems.some((q) => q.id === id && q.tier === 'pro'))
+      throw new Error('Select a Pro question from the library.');
+    const url = new URL('https://armandsyah.github.io/interview-mcp/practice/');
+    if (design) url.pathname += 'design/';
+    url.hash = encodeURIComponent(id);
+    return shell.openExternal(url.href);
   });
   handler('open-provider-chat', (provider) => shell.openExternal(providerChatUrl(provider)));
   handler('checkout', async () => {

@@ -102,8 +102,14 @@ Deno.serve(async (req) => {
       ? languages.includes(body.language)
       : languages.length > 0;
     if (action === 'capabilities') {
+      const { data: plan, error } = await db.rpc('iwb_plan', {
+        account: user.userId,
+        review_cap: Number(Deno.env.get('COACH_DAILY_USER_CAP') ?? '20'),
+      });
+      if (error) throw new Error('database_unavailable');
       return reply(200, {
         languages,
+        plan,
         modes: available ? modes : [],
         runtime: 'Firecracker',
         available,
@@ -151,6 +157,7 @@ Deno.serve(async (req) => {
         revision_conflict: 409,
         request_conflict: 409,
         session_ineligible: 409,
+        subscription_required: 403,
       };
       if (data.error === 'capacity') headers.set('Retry-After', '60');
       return reply(status[data.error] ?? 400, { error: data.error });

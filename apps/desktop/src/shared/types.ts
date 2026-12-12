@@ -1,6 +1,7 @@
 import type { Prediction, PredictionRecord } from '../../../../shared/coaching/harness';
 import type { Language } from './languages';
 export type Problem = {
+  tier?: 'free' | 'pro';
   languages?: Language[];
   id: string;
   title: string;
@@ -158,6 +159,7 @@ export type DesktopAPI = {
   ): Promise<unknown>;
 
   copyCoachExcerpt(text: string): Promise<void>;
+  openProQuestion(id: string): Promise<void>;
   openProviderChat(provider: 'chatgpt' | 'claude'): Promise<void>;
   practiceQueue(): Promise<import('./practice').PracticeQueueState>;
   addPracticeReview(

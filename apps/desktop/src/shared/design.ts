@@ -31,7 +31,7 @@ export type DesignBrief = {
 export type DesignSummary = Pick<
   DesignBrief,
   'id' | 'title' | 'difficulty' | 'tags' | 'time_budget_minutes' | 'revision' | 'pack_id'
->;
+> & { tier?: 'free' | 'pro' };
 export type DiagramElement = {
   id: string;
   type: string;
