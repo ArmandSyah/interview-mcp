@@ -104,6 +104,12 @@ def test_saved_question_requires_compatible_contract(monkeypatch: pytest.MonkeyP
     original = main.get_problem_description(started.attempt_id)
     revised = deepcopy(SAMPLE_PROBLEM)
     revised["description_md"] = "Revised public description."
+    revised["examples"][0]["explanation"] = "The prices at indices 1 and 2 sum to 10."
+    repo.upsert_problem(revised)
+    reworded = main.get_saved_question_display(started.attempt_id)
+    assert reworded is not None
+    assert "The prices at indices 1 and 2 sum to 10." in reworded.description
+    assert not reworded.examples_changed
     revised["examples"].append({"input": "prices=[], budget=0", "output": "[]", "explanation": ""})
     repo.upsert_problem(revised)
     display = main.get_saved_question_display(started.attempt_id)

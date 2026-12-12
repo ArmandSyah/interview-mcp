@@ -523,7 +523,8 @@ def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
         problem_id=pinned.id,
         title=current.title,
         description=_question_markdown(current),
-        examples_changed=current.examples != pinned.examples,
+        examples_changed=[(e.input, e.output) for e in current.examples]
+        != [(e.input, e.output) for e in pinned.examples],
     )
 
 
