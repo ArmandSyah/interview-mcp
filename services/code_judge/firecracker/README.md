@@ -59,7 +59,7 @@ Test a timeout, cancellation, a compiler error, a wrong answer, and a correction
 The WSL test used [QEMU microvm](https://www.qemu.org/docs/master/system/i386/microvm.html) with software emulation in Docker. It booted the guest filesystem and ran the eight startup probes. Each probe returned 42. This check covers the Linux guest, its compilers, and the input and output disks. It leaves the Firecracker launcher, jailer, and host controls untested.
 
 Use a Linux x86-64 development machine with Docker, fakeroot and mkfs.ext4. Run from the repository root.
-The commands use a temporary directory and two local Docker images. Only use repository probes in this test.
+The commands use a temporary directory and two local Docker images. Use only the fixed probes and grading drafts from this repository.
 
 ```bash
 set -eo pipefail
@@ -76,4 +76,6 @@ IWB_QEMU_ROOTFS="$testdir/rootfs" uv run pytest -q tests/test_microvm.py -k qemu
 printf 'Temporary test files are in %s\n' "$testdir"
 ```
 
+The [queue test](../README.md#test-grading-locally) also uses this filesystem to grade incorrect and corrected drafts.
+Both tests mount the current `boot.sh` read-only and start one guest per case.
 The guest has no network interface. QEMU runs without host privileges. The outer test allows more boot time for software emulation. The guest keeps its execution limits.

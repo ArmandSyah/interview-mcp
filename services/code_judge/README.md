@@ -86,6 +86,19 @@ INTERVIEW_TEST_CLOUD_POSTGRES=1 uv run pytest -q tests/test_billing_store.py -k 
 
 For real execution, first start [local Piston](../../compose.desktop.yml) with all eight runtimes at `127.0.0.1:2000`.
 Then add `INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1` to the command.
+
+For a fresh virtual machine per case, first [build the QEMU image and guest filesystem](firecracker/README.md#local-guest-check-without-kvm).
+Use the same shell so that `testdir` points to the guest files. Select only one runner per test.
+
+```sh
+INTERVIEW_TEST_CLOUD_POSTGRES=1 INTERVIEW_TEST_QEMU_GRADING=1 IWB_QEMU_ROOTFS="$testdir/rootfs" \
+  uv run pytest -qs -o faulthandler_timeout=900 tests/test_billing_store.py -k hosted_grading
+```
+
+The full QEMU run boots 96 guests. To test one language, replace `-k hosted_grading` with `-k 'hosted_grading and python'`.
+Each pytest process starts a separate database. On a machine with enough memory, run different languages in parallel.
+The test uses software emulation. Its boot time and resource use differ from a hardware-assisted Firecracker host.
+
 The test submits two fixed solutions for each language.
 It expires the first worker lease after one progress update and retries the same request.
 The replacement worker grades the incorrect solution, then grades the correction on the same attempt.

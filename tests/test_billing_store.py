@@ -1396,8 +1396,14 @@ def test_hosted_grading_reclaims_interrupted_work_once(database, monkeypatch, la
             raise StopIteration  # Exit the worker only after it drains the queue.
         return httpx.Response(200, json=data)
 
-    # Piston runs only the two fixed test solutions, never input from a user.
+    # Both runners receive only fixed repository drafts.
     piston = os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") == "1"
+    qemu = os.environ.get("INTERVIEW_TEST_QEMU_GRADING") == "1"
+    assert not (qemu and piston), "Select one runner per test."
+    if qemu:
+        from tests.qemu_guest import execute as run_guest
+
+        assert os.environ.get("IWB_QEMU_ROOTFS"), "Set IWB_QEMU_ROOTFS to the guest image."
     if piston:
         from server.main import PYTHON_VERSION
         from server.sandbox.client import PistonClient
@@ -1406,13 +1412,18 @@ def test_hosted_grading_reclaims_interrupted_work_once(database, monkeypatch, la
 
         client = PistonClient("http://127.0.0.1:2000", timeout_s=25)
 
-    grader = {**worker.installed_grader(), "runtime": "piston" if piston else "fixture"}
+    runtime = "piston" if piston else "qemu" if qemu else "fixture"
+    grader = {**worker.installed_grader(), "runtime": runtime}
     monkeypatch.setattr(worker, "installed_grader", lambda: grader)
     outputs = iter([3] * 6 + [7, 5, -6, 10, 6, 10])
 
     def execute(lang, program):
         assert lang == language
         expected = next(outputs)
+        if qemu:
+            actual = run_guest(lang, program)
+            assert actual == expected, (lang, program, expected, actual)
+            return {"actual": actual}
         if piston:
             response = client.execute(
                 language=lang, version=PISTON_VERSIONS.get(lang, PYTHON_VERSION), code=program

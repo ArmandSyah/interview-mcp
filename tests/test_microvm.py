@@ -335,60 +335,16 @@ def test_example_admission(asyncio_wakeup, monkeypatch, scenario, status):
 def test_qemu_guest(language):
     """Boot one disposable guest per language with only the checked-in startup probe."""
     import os
-    import subprocess
 
-    from server.sandbox.runner import parse_result
+    from tests.qemu_guest import execute
 
     rootfs = os.environ.get("IWB_QEMU_ROOTFS")
     if not rootfs:
         pytest.skip("Opt-in guest check requires the local QEMU image and guest filesystem")
     signature = signature_from_python("def probe(x: int) -> int: pass")
     program = build_program(signature, language, worker.PROBES[language], [42])
-    result = subprocess.run(
-        [
-            "docker",
-            "run",
-            "-i",
-            "--rm",
-            "--pull=never",
-            "--read-only",
-            "--cap-drop=ALL",
-            "--security-opt",
-            "no-new-privileges",
-            "--network",
-            "none",
-            "--cpus",
-            "1",
-            "--memory",
-            "1536m",
-            "--pids-limit",
-            "48",
-            "--tmpfs",
-            "/tmp:rw,nosuid,nodev,size=8m",
-            "--mount",
-            f"type=bind,src={Path(rootfs).resolve()},dst=/rootfs,readonly",
-            "iw-qemu:local",
-        ],
-        input=json.dumps({"language": language, "program": program}) + "\n",
-        capture_output=True,
-        text=True,
-        timeout=75,
-    )
-    evidence = (
-        language,
-        "probe(42)",
-        42,
-        result.returncode,
-        result.stdout[-500:],
-        result.stderr[-500:],
-    )
-    assert result.returncode == 0 and result.stdout.strip(), evidence
-    line = result.stdout.strip().splitlines()[-1]
-    assert line.startswith("{"), evidence
-    response = json.loads(line)
-    assert response.get("status") == "ok", evidence
-    _, value, error = parse_result(response["stdout"])
-    assert error is None and value == 42, evidence
+    actual = execute(language, program)
+    assert actual == 42, (language, "probe(42)", 42, actual)
 
 
 @pytest.mark.parametrize("keyed", [False, True])
