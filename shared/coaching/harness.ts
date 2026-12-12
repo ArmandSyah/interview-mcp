@@ -179,17 +179,22 @@ function passingQuestion(questionId: string, rows: CoachCase[], context: Passing
   const row = rows[position];
   const input = row.inputText ?? JSON.stringify(row.input);
   const output = row.expectedText ?? JSON.stringify(row.expected);
-  if (questionId === "0008-alert-leaderboard") {
-    if (input === "[[[90,4],[95,2],[95,1]],2]" && output === "[1,2]")
-      return "IDs 2 and 1 both score 95. Why does ID 1 come first even though it arrives last?";
-    if (input === "[[[5,10],[8,3]],5]" && output === "[3,10]")
-      return "With k = 5, ID 10 scores 5 and ID 3 scores 8. Why does the result contain just [3, 10]?";
+  // Use only values from the graded case. Never ship worked answers inside the coach.
+  const [values, size] = row.input;
+  if (questionId === "0008-alert-leaderboard" && Array.isArray(values) && Array.isArray(row.expected)) {
+    const [first, second] = row.expected;
+    const a = values.findIndex(pair => pair?.[1] === first);
+    const b = values.findIndex(pair => pair?.[1] === second);
+    if (a === values.length - 1 && b >= 0 && b < a && values[a][0] === values[b][0])
+      return `IDs ${second} and ${first} both score ${values[a][0]}. Why does ID ${first} come first even though it arrives last?`;
+    if (values.length === 2 && typeof size === "number" && size > values.length && a >= 0 && b >= 0)
+      return `With k = ${size}, ID ${values[0][1]} scores ${values[0][0]} and ID ${values[1][1]} scores ${values[1][0]}. Why does the result contain just [${first}, ${second}]?`;
   }
-  if (questionId === "0002-peak-signal-window") {
-    if (input === "[[2,-1,4,3],2]" && output === "7")
-      return "Which pair in [2, -1, 4, 3] gives the sum 7, and when does your loop check it?";
-    if (input === "[[-4,-2,-7],2]" && output === "-6")
-      return "For [-4, -2, -7], why would a starting maximum of zero miss the best pair?";
+  if (questionId === "0002-peak-signal-window" && size === 2 && Array.isArray(values) && input.length <= 100) {
+    const readings = "[" + values.join(", ") + "]";
+    return Number(output) < 0
+      ? `For ${readings}, why would a starting maximum of zero miss the best pair?`
+      : `Which pair in ${readings} gives the sum ${output}, and when does your loop check it?`;
   }
   const example = input.length <= 100 ? `the input ${input}` : `case ${row.index + 1}`;
   if (output === "[]") return `Why does ${example} produce an empty list?`;

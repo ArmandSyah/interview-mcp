@@ -150,3 +150,16 @@ test("passing each public question rotates through its cases and authored questi
     assert.deepEqual(session, original, id);
   }
 });
+
+test("passing prompts use the current case after the examples change", () => {
+  for (const [id, input, expected, match] of [
+    ["0002-peak-signal-window", [[4, 6, 3], 2], 10, /Which pair in \[4, 6, 3\] gives the sum 10/],
+    ["0008-alert-leaderboard", [[[87, 6], [87, 4]], 2], [4, 6], /IDs 6 and 4 both score 87/],
+  ]) {
+    const current = { ...problem, id, cases: [{ input, expected }] };
+    const session = { ...draft, run: { ...run, questionId: id }, report: [
+      { input, expected, passed: true, actual: expected },
+    ] };
+    assert.match(coachingStep(current, "javascript", session).question, match);
+  }
+});
