@@ -44,3 +44,5 @@ Run `deno task test` in `supabase` to test the hosted adapter.
 Serve `site/dist` on port 4173 at `127.0.0.1`.
 Run `npm run test:coach` in `site` to verify a failed example, a saved prediction, and a corrected result.
 Run `DESIGN_STUDIO_URL=http://127.0.0.1:4173/practice/design/ npm run test:design` there to test design feedback.
+
+[Compare authored and model replies](EVALUATION.md) with independent reviews and an unaided task the next day.
