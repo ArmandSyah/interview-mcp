@@ -51,7 +51,12 @@ jobs:
           path: ${{ runner.temp }}/piston-evidence
           if-no-files-found: warn
 
-  linux:
+  linux-tests:
+    name: Linux ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [services, source, installed]
     if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -72,46 +77,60 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb openbox
       - run: npm ci
       - run: npm run install:electron
-      - run: npm run format:check
-      - run: npm run backend
+      - if: matrix.suite == 'services'
+        run: npm run format:check
+      - if: matrix.suite != 'source'
+        run: npm run backend
       - run: npm run build
-      - run: npm test
+      - if: matrix.suite == 'services'
+        run: npm test
       - name: Check Electron failure traces
+        if: matrix.suite == 'services'
         run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
       - name: Verify Electron trace artifacts
+        if: matrix.suite == 'services'
         run: uv run python scripts/check-desktop-traces.py
       - name: Managed sandbox onboarding and lifecycle
+        if: matrix.suite == 'services'
         run: npm test -- --run tests/managed-sandbox.integration.test.ts
         env:
           INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
       - name: Start the local sandbox
+        if: matrix.suite != 'services'
         working-directory: .
         run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
       - name: Install Python in the sandbox
+        if: matrix.suite != 'services'
         working-directory: .
-        run: uv run python -c "import httpx; r=httpx.post('http://127.0.0.1:2000/api/v2/packages', json={'language':'python','version':'3.12.0'}, timeout=300); r.raise_for_status()"
+        run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
       - name: Desktop UI and real Piston
+        if: matrix.suite == 'source'
         run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --output=test-results-source'
         env:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - name: Remote attempts with local Piston
+        if: matrix.suite == 'source'
         run: npm test -- --run tests/remote-mcp.test.ts
         env:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - name: Build standalone packages
+        if: matrix.suite == 'installed'
         run: npx electron-builder --linux --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Test offline practice with only loopback available
+        if: matrix.suite == 'installed'
         run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
       - name: Test the standalone app
+        if: matrix.suite == 'installed'
         run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci'
         env:
           INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/linux-unpacked/interview-workbench
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
       - uses: actions/upload-artifact@v4
+        if: matrix.suite == 'installed'
         with:
           name: interview-workbench-linux
           path: |
@@ -122,23 +141,63 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-ui-results
+          name: desktop-ui-results-linux-${{ matrix.suite }}
           path: |
             apps/desktop/test-results
             apps/desktop/test-results-source
             apps/desktop/test-results-diagnostics
             apps/desktop/test-results-offline
       - name: Sandbox logs on failure
-        if: failure()
+        if: failure() && matrix.suite != 'services'
         working-directory: .
         run: docker compose -f compose.desktop.yml logs --tail 100
       - name: Stop sandbox
-        if: always()
+        if: always() && matrix.suite != 'services'
         working-directory: .
         run: docker compose -f compose.desktop.yml down
 
+  linux:
+    needs: linux-tests
+    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require services, source and installed suites
+        run: test "${{ needs.linux-tests.result }}" = success
+
+  windows-source:
+    name: Windows source tests
+    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - name: Check first and repeated desktop connections
+        working-directory: .
+        run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run build
+      - name: Test configured Windows source flows
+        run: npm run test:desktop:ci -- tests/e2e/content-stories.spec.ts tests/e2e/signed-update.spec.ts tests/e2e/update-close.spec.ts tests/e2e/design-completion-recovery.spec.ts tests/e2e/startup-recovery.spec.ts tests/e2e/credential-recovery.spec.ts tests/e2e/file-dialog-close.spec.ts tests/e2e/engine-startup-close.spec.ts tests/e2e/workspace-load-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts --output=test-results-source-distribution
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-windows-source
+          path: apps/desktop/test-results-source-distribution
+
   windows-build:
-    name: Windows build and source tests
+    name: Windows build and services
     if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
     runs-on: windows-latest
     timeout-minutes: 60
@@ -174,8 +233,6 @@ jobs:
       - run: npm run build
       - name: Test Windows services without competing backend processes
         run: npm test -- --maxWorkers=1
-      - name: Test configured Windows source flows
-        run: npm run test:desktop:ci -- tests/e2e/content-stories.spec.ts tests/e2e/signed-update.spec.ts tests/e2e/update-close.spec.ts tests/e2e/design-completion-recovery.spec.ts tests/e2e/startup-recovery.spec.ts tests/e2e/credential-recovery.spec.ts tests/e2e/file-dialog-close.spec.ts tests/e2e/engine-startup-close.spec.ts tests/e2e/workspace-load-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts --output=test-results-source-distribution
       - run: npx electron-builder --win --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -190,9 +247,7 @@ jobs:
         if: always()
         with:
           name: desktop-ui-results-windows
-          path: |
-            apps/desktop/test-results-diagnostics
-            apps/desktop/test-results-source-distribution
+          path: apps/desktop/test-results-diagnostics
       - uses: actions/upload-artifact@v4
         with:
           name: interview-workbench-windows
@@ -250,12 +305,12 @@ jobs:
           path: apps/desktop/test-results
 
   windows:
-    needs: [windows-build, windows-packaged]
+    needs: [windows-source, windows-build, windows-packaged]
     if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require the build and both Windows shards
-        run: test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
+      - name: Require source, build and both Windows shards
+        run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
 
   macos-scope:
     if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
@@ -281,107 +336,22 @@ jobs:
           echo "Mac coverage: $mode" >> "$GITHUB_STEP_SUMMARY"
 
   macos-arm64-tests:
-    name: macOS arm64 ${{ matrix.suite }}
+    name: macOS arm64
     needs: macos-scope
     if: needs.macos-scope.outputs.mode != 'docs'
-    runs-on: macos-15
-    timeout-minutes: 120
-    env:
-      MAC_ARCH: arm64
-    strategy: &mac_strategy
-      fail-fast: false
-      matrix:
-        suite: ${{ fromJSON(needs.macos-scope.outputs.mode == 'full' && '["source","installed"]' || '["combined"]') }}
-    defaults: &mac_defaults
-      run:
-        working-directory: apps/desktop
-    steps: &mac_steps
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/desktop/package-lock.json
-      - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12
-        working-directory: .
-      - run: npm ci
-      - run: npm run install:electron
-      - if: matrix.suite != 'source'
-        run: npm run backend
-      - run: npm run build
-      - name: Test macOS services
-        if: matrix.suite != 'source'
-        run: npm test -- --maxWorkers=1
-      - name: Build and install disk image
-        if: matrix.suite != 'source'
-        run: |
-          npx electron-builder --mac dmg --"$MAC_ARCH" --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false
-          mount="$RUNNER_TEMP/mounted-preview"
-          hdiutil attach -readonly -nobrowse -mountpoint "$mount" release/*.dmg
-          ditto "$mount/Interview Workbench.app" "$RUNNER_TEMP/Interview Workbench.app"
-          hdiutil detach "$mount"
-          codesign --verify --deep --strict "$RUNNER_TEMP/Interview Workbench.app"
-        env:
-          # Preview builds use the ad hoc identity (-) without a signing certificate.
-          CSC_FOR_PULL_REQUEST: 'true'
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Test macOS source app
-        if: matrix.suite == 'source'
-        run: npm run test:desktop:ci -- --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
-      - name: Check packaged Electron failure traces
-        if: matrix.suite != 'source'
-        run: npx playwright test --config playwright.diagnostics.config.ts --reporter=dot,json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-diagnostics/timings.json
-          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
-      - name: Verify Electron trace artifacts
-        if: matrix.suite != 'source'
-        run: uv run python scripts/check-desktop-traces.py
-      - name: Test the app installed from the disk image
-        if: matrix.suite != 'source'
-        run: npm run test:desktop:ci -- --reporter=dot,json,./scripts/desktop-pass-rate.ts
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
-          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
-      - name: Test remaining source cases
-        if: matrix.suite == 'combined'
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
-        run: |
-          PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/source-inventory.json" npx playwright test --list --reporter=json > /dev/null
-          node scripts/remaining-source-tests.mjs test-results/timings.json "$RUNNER_TEMP/source-inventory.json" "$RUNNER_TEMP/remaining-source.txt"
-          if grep -q '[^[:space:]]' "$RUNNER_TEMP/remaining-source.txt"; then
-            npm run test:desktop:ci -- --test-list "$RUNNER_TEMP/remaining-source.txt" --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-macos-${{ env.MAC_ARCH }}-${{ matrix.suite }}
-          path: |
-            apps/desktop/test-results-source
-            apps/desktop/test-results-diagnostics
-            apps/desktop/test-results
-      - uses: actions/upload-artifact@v4
-        if: matrix.suite != 'source'
-        with:
-          name: interview-workbench-macos-${{ env.MAC_ARCH }}
-          path: apps/desktop/release/*.dmg
-          if-no-files-found: error
+    uses: ./.github/workflows/desktop-macos.yml
+    with:
+      arch: arm64
+      mode: ${{ needs.macos-scope.outputs.mode }}
 
   macos-x64-tests:
-    name: macOS x64 ${{ matrix.suite }}
+    name: macOS x64
     needs: macos-scope
     if: needs.macos-scope.outputs.mode != 'docs'
-    runs-on: macos-15-intel
-    timeout-minutes: 180
-    env:
-      MAC_ARCH: x64
-    strategy: *mac_strategy
-    defaults: *mac_defaults
-    steps: *mac_steps
+    uses: ./.github/workflows/desktop-macos.yml
+    with:
+      arch: x64
+      mode: ${{ needs.macos-scope.outputs.mode }}
 
   macos-arm64:
     name: macos (arm64)

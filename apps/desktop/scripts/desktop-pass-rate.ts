@@ -1,11 +1,14 @@
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, writeFileSync } from 'node:fs';
 import type { FullConfig, FullResult, Reporter, Suite } from '@playwright/test/reporter';
 
 export default class DesktopPassRate implements Reporter {
   private suite?: Suite;
   private runnerError = false;
 
-  onBegin(_config: FullConfig, suite: Suite) {
+  private shard?: FullConfig['shard'];
+
+  onBegin(config: FullConfig, suite: Suite) {
+    this.shard = config.shard;
     this.suite = suite;
   }
 
@@ -40,19 +43,40 @@ export default class DesktopPassRate implements Reporter {
       }
     }
 
+    const score = process.env.DESKTOP_SHARD_SCORE;
+    const suite = process.env.INTERVIEW_DESKTOP_EXECUTABLE ? 'installed' : 'source';
     const executed = passed + failures.length;
     let status = result.status;
     const complete = !this.runnerError && unfinished.length === 0 && executed > 0;
     if (status === 'passed' || status === 'failed') {
       const scoredRun = status === 'passed' || failures.length > 0;
-      status = complete && scoredRun && passed * 100 >= executed * 99 ? 'passed' : 'failed';
+      // Only a complete shard can defer the threshold to the suite gate.
+      if (score && complete && scoredRun && this.shard) {
+        writeFileSync(
+          score,
+          JSON.stringify({
+            suite,
+            ...this.shard,
+            passed,
+            skipped,
+            failures,
+            tests: this.suite!.allTests().map((test) => test.id),
+          }),
+        );
+        status = 'passed';
+      } else {
+        status =
+          !score && complete && scoredRun && passed * 100 >= executed * 99 ? 'passed' : 'failed';
+      }
     }
 
-    const phase = process.env.INTERVIEW_DESKTOP_EXECUTABLE ? 'installed app' : 'source app';
+    const phase = suite + ' app';
+    const verdict =
+      score && status === 'passed' ? 'Shard complete. Suite gate pending' : `Gate **${status}**`;
     const lines = [
       `### Desktop UI tests (${phase})`,
       '',
-      `Gate **${status}** · ${passed}/${executed} passed · ${failures.length} failed · ${skipped} skipped · ${unfinished.length} unfinished. Required pass rate is 99%.`,
+      `${verdict} · ${passed}/${executed} passed · ${failures.length} failed · ${skipped} skipped · ${unfinished.length} unfinished. Required pass rate is 99%.`,
     ];
     if (this.runnerError) lines.push('', 'Playwright reported a runner error.');
     for (const [label, names] of [

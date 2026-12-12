@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
+      - "shared/editor/**"
       - "!apps/desktop/**/README.md"
       - "!apps/desktop/README.md"
       - "src/**"
@@ -15,6 +16,7 @@ on:
     branches: [main]
     paths:
       - "apps/desktop/**"
+      - "shared/editor/**"
       - "src/**"
       - ".github/workflows/frontend-evidence.yml"
   workflow_dispatch:

@@ -19,6 +19,7 @@ mode = runpy.run_path(
             "ordinary",
         ),
         (["apps/desktop/src/renderer/App.tsx", "docs/notes.md"], "full"),
+        (["shared/editor/languages.ts"], "full"),
         (["server/desktop.py", "problems/catalog/example.json"], "full"),
         (["apps/desktop/tests/installers/windows-installer.spec.ts"], "full"),
         (["apps/desktop/tests/e2e/startup-recovery.spec.ts"], "full"),

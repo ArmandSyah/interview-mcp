@@ -8,6 +8,8 @@ import { expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 it.each([
+  { name: 'defer a complete shard', passes: 40, failures: 1, skips: 4, exit: 0 },
+  { name: 'shard teardown error', passes: 40, failures: 1, skips: 4, exit: 1 },
   { name: 'exactly 99%', passes: 99, failures: 1, skips: 3, exit: 0 },
   { name: 'below 99%', passes: 98, failures: 2, skips: 0, exit: 1 },
   { name: 'small suite with many skips', passes: 98, failures: 1, skips: 100, exit: 1 },
@@ -17,8 +19,11 @@ it.each([
   const dir = mkdtempSync(join(tmpdir(), 'desktop-pass-rate-'));
   try {
     const summary = join(dir, 'summary.md');
+    const score = join(dir, 'score.json');
+    const sharded = name.includes('shard');
     const config = {
       workers: 1,
+      ...(sharded && { shard: { current: 1, total: 2 } }),
       reporter: [[resolve('scripts/desktop-pass-rate.ts')]],
       ...(name.includes('teardown') && { globalTeardown: './teardown.cjs' }),
     };
@@ -36,7 +41,11 @@ it.each([
     );
     const run = spawnSync(process.execPath, [require.resolve('@playwright/test/cli'), 'test'], {
       cwd: dir,
-      env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+      env: {
+        ...process.env,
+        GITHUB_STEP_SUMMARY: summary,
+        DESKTOP_SHARD_SCORE: sharded ? score : '',
+      },
       encoding: 'utf8',
       timeout: 30_000,
     });
@@ -46,7 +55,16 @@ it.each([
     expect(report).toContain(`${passes}/${passes + failures} passed`);
     expect(report).toContain(`${skips} skipped`);
     if (failures) expect(report).toContain('gate.spec.cjs › failure 0');
-    if (name.includes('teardown')) expect(report).toContain('runner error');
+    if (name.includes('teardown')) {
+      expect(report).toContain('runner error');
+      expect(() => readFileSync(score)).toThrow();
+    } else if (sharded) {
+      const result = JSON.parse(readFileSync(score, 'utf8'));
+      expect(result).toMatchObject({ current: 1, total: 2, passed: passes, skipped: skips });
+      expect(result.tests).toHaveLength(passes + failures + skips);
+      expect(result.failures).toHaveLength(failures);
+      expect(report).toContain('Suite gate pending');
+    }
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }

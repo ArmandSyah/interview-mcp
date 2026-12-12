@@ -26,8 +26,7 @@ jobs:
       - name: Start real containers
         run: docker compose -f compose.remote.yml up -d --build --wait --wait-timeout 180
       - name: Install the sandbox Python runtime
-        run: |
-          docker compose -f compose.remote.yml exec -T server python -c "import httpx; r=httpx.post('http://piston:2000/api/v2/packages', json={'language':'python','version':'3.12.0'}, timeout=300); r.raise_for_status()"
+        run: docker compose -f compose.remote.yml exec -T server python - http://piston:2000 < .github/scripts/install-piston-python.py
       - name: Exercise MCP against real Piston
         run: |
           SMOKE_KEY=$(docker compose -f compose.remote.yml exec -T server python -m server.auth create-key ci-smoke)

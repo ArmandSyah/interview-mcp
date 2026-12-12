@@ -1,0 +1,186 @@
+name: Desktop macOS
+
+on:
+  workflow_call:
+    inputs:
+      arch:
+        type: string
+        required: true
+      mode:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  MAC_ARCH: ${{ inputs.arch }}
+
+defaults:
+  run:
+    working-directory: apps/desktop
+
+jobs:
+  source:
+    if: inputs.mode == 'full'
+    name: Source ${{ matrix.shard }}/3
+    runs-on: ${{ inputs.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+      - &node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - &uv
+        uses: astral-sh/setup-uv@v3
+      - &sync
+        run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - name: Check first and repeated desktop connections
+        working-directory: .
+        run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run build
+      - name: Run source tests
+        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
+          DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-macos-${{ inputs.arch }}-source-${{ matrix.shard }}
+          path: apps/desktop/test-results-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-${{ inputs.arch }}-source-${{ matrix.shard }}
+          path: apps/desktop/source-${{ matrix.shard }}.json
+          if-no-files-found: error
+
+  package:
+    name: Services and disk image
+    runs-on: ${{ inputs.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run backend
+      - run: npm run build
+      - name: Test macOS services
+        run: npm test -- --maxWorkers=1
+      - name: Build disk image
+        run: npx electron-builder --mac dmg --"$MAC_ARCH" --publish never -c.mac.identity=- -c.mac.hardenedRuntime=false
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interview-workbench-macos-${{ inputs.arch }}
+          path: apps/desktop/release/*.dmg
+          if-no-files-found: error
+
+  installed:
+    name: Installed ${{ matrix.shard }}/2
+    needs: package
+    runs-on: ${{ inputs.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - *checkout
+      - *node
+      - *uv
+      - *sync
+      - run: npm ci
+      - if: inputs.mode == 'ordinary'
+        run: |
+          npm run install:electron
+          npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: interview-workbench-macos-${{ inputs.arch }}
+          path: apps/desktop/release
+      - name: Install the same disk image for both shards
+        run: |
+          mount="$RUNNER_TEMP/mounted-preview"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" release/*.dmg
+          ditto "$mount/Interview Workbench.app" "$RUNNER_TEMP/Interview Workbench.app"
+          hdiutil detach "$mount"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Interview Workbench.app"
+      - name: Check packaged Electron failure traces
+        if: matrix.shard == 1
+        run: npx playwright test --config playwright.diagnostics.config.ts --reporter=dot,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-diagnostics/timings.json
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
+      - name: Verify Electron trace artifacts
+        if: matrix.shard == 1
+        run: uv run python scripts/check-desktop-traces.py
+      - name: Test the app installed from the disk image
+        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ runner.temp }}/Interview Workbench.app/Contents/MacOS/Interview Workbench
+          DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
+      - name: Test remaining source cases for this shard
+        if: inputs.mode == 'ordinary'
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
+        run: |
+          uv run --frozen --no-sync python scripts/check-source-startup.py
+          PLAYWRIGHT_JSON_OUTPUT_NAME="$RUNNER_TEMP/source-inventory.json" npx playwright test --list --shard=${{ matrix.shard }}/2 --reporter=json > /dev/null
+          node scripts/remaining-source-tests.mjs test-results/timings.json "$RUNNER_TEMP/source-inventory.json" "$RUNNER_TEMP/remaining-source.txt"
+          if grep -q '[^[:space:]]' "$RUNNER_TEMP/remaining-source.txt"; then
+            npm run test:desktop:ci -- --test-list "$RUNNER_TEMP/remaining-source.txt" --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-macos-${{ inputs.arch }}-installed-${{ matrix.shard }}
+          path: |
+            apps/desktop/test-results-source
+            apps/desktop/test-results-diagnostics
+            apps/desktop/test-results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-${{ inputs.arch }}-installed-${{ matrix.shard }}
+          path: apps/desktop/installed-${{ matrix.shard }}.json
+          if-no-files-found: error
+
+  gate:
+    name: Verify complete suites
+    needs: [source, installed]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - name: Check job outcomes
+        env:
+          SOURCE: ${{ needs.source.result }}
+          INSTALLED: ${{ needs.installed.result }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          test "$INSTALLED" = success
+          [[ "$MODE" == full && "$SOURCE" == success ]] || [[ "$MODE" == ordinary && "$SOURCE" == skipped ]]
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-score-${{ inputs.arch }}-*
+          merge-multiple: true
+          path: apps/desktop/scores
+      - name: Apply the 99% gate separately to each suite
+        run: python3 ../../.github/scripts/check-desktop-shards.py scores ${{ inputs.mode }}
