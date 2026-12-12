@@ -108,9 +108,9 @@
   ],
   "id": "0323-minimum-change-zigzag-chain",
   "fallback_hints": [
-    "The future only needs the last chosen value and the direction of the most recent qualifying change.",
-    "Keep separate best lengths for chains ending with an upward change and a downward change.",
-    "A qualifying pair can start either direction even when no earlier change exists."
+    "Which earlier scores can come just before the current one?",
+    "For each position, track the longest subsequences ending with a rise and with a fall.",
+    "A rise can follow a fall or a single score. How does this change for a fall?"
   ],
   "tags": [
     "dynamic-programming",
@@ -118,9 +118,9 @@
     "arrays"
   ],
   "follow_up_questions": [
-    "Why does each state need to be associated with its ending index?",
-    "Under what relaxed threshold rule could a greedy wiggle strategy become sufficient?",
-    "How would reconstruction of one maximum chain change the stored state?"
+    "Why do the lengths depend on the final index?",
+    "Can you solve the problem greedily when min_change is one?",
+    "How would you recover one longest subsequence?"
   ],
   "title": "Longest Alternating Subsequence with a Minimum Step",
   "starter_code": {
@@ -156,5 +156,5 @@
       "description": "Checks every possible chain even though its extendability is summarized by an ending index and direction."
     }
   ],
-  "description_md": "Choose entries from `scores` in their original order. You may skip entries. Consecutive chosen scores must differ by at least `min_change` in absolute value.\n\nAfter the first change, each change must have the opposite sign from the preceding change. The first change may go in either direction, and a single score always qualifies. Return the largest number of chosen scores."
+  "description_md": "An alternating subsequence rises and falls in turn, starting in either direction. You can skip elements but must keep the ones you choose in their original order.\n\nReturn the length of the longest alternating subsequence of `scores` in which consecutive values differ by at least `min_change`. A single value always qualifies."
 }

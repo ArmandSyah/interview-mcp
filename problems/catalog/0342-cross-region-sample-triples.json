@@ -181,9 +181,9 @@
   ],
   "id": "0342-cross-region-sample-triples",
   "fallback_hints": [
-    "Give every triple one unique moment when it is counted, based on its largest item.",
-    "Merge the sorted streams and keep only earlier samples within `tolerance` of the current value.",
-    "For a current sample, the number of new triples is the product of active counts from the other two regions."
+    "How can you use the largest value of a triple to count it exactly once, even if two values tie?",
+    "Merge the sorted arrays one element at a time. Keep earlier elements within tolerance of the current value.",
+    "How many pairs can you make with one remaining element from each of the other two arrays?"
   ],
   "tags": [
     "two-pointers",
@@ -191,11 +191,11 @@
     "sorted-arrays"
   ],
   "follow_up_questions": [
-    "How would you generalize the count to four sorted regions?",
-    "What changes if you can read each list only once, one value at a time?",
-    "How could you report the count after each new sample in one region?"
+    "What changes if you have four sorted arrays?",
+    "What if you can read each array only once?",
+    "Can you update the count as new values arrive in one array?"
   ],
-  "title": "Count Triples Within a Given Range Across Three Regions",
+  "title": "Count Triples Within a Given Range",
   "starter_code": {
     "python": "def count_cross_region_triples(region_a: list[int], region_b: list[int], region_c: list[int], tolerance: int) -> int:\n    'count_cross_region_triples([0, 4], [2, 4], [4], 4) returns 4.'\n    pass\n"
   },
@@ -203,12 +203,12 @@
     {
       "input": "region_a=[0,4], region_b=[2,4], region_c=[4], tolerance=4",
       "output": "4",
-      "explanation": "The third value must be 4. Each of the two choices from the first region works with both choices from the second."
+      "explanation": "The third array contributes 4. Either value from the first array works with either value from the second, giving 2 × 2 = 4 triples."
     },
     {
       "input": "region_a=[1, 1], region_b=[1], region_c=[1, 1], tolerance=0",
       "output": "4",
-      "explanation": "All values are equal. The two choices from the first region and two from the third give four triples."
+      "explanation": "All values are equal. The two choices in the first array and two in the third give 2 × 1 × 2 = 4 triples."
     }
   ],
   "pattern_tags": [
@@ -230,5 +230,5 @@
       "description": "Checks the spread independently for every index choice and ignores sorted order."
     }
   ],
-  "description_md": "Take samples from three sorted lists. The measurements from each region are in its own list: `region_a`, `region_b`, or `region_c`.\n\nChoose one index from each list. A triple qualifies if the largest chosen value minus the smallest is at most `tolerance`.\n\nReturn the number of qualifying index triples. Count equal values at different positions as separate choices."
+  "description_md": "Given three sorted arrays `region_a`, `region_b`, and `region_c`, choose one index from each. Return the number of index triples for which the largest and smallest chosen values differ by at most `tolerance`."
 }

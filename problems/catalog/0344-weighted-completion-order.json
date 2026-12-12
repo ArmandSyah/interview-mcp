@@ -196,8 +196,7 @@
   "constraints": [
     "1 <= len(durations) == len(penalties) <= 200000",
     "1 <= durations[i] <= 1000000000",
-    "1 <= penalties[i] <= 1000000000",
-    "All tasks must be completed exactly once, without preemption or idle time."
+    "1 <= penalties[i] <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -206,5 +205,5 @@
       "description": "Computes the objective for every permutation without deriving the pairwise exchange rule."
     }
   ],
-  "description_md": "Two inputs describe task `i`: its duration is `durations[i]` and its weight is `penalties[i]`. All tasks are ready at time 0.\n\nComplete every task once, one at a time, without interruptions or idle time. A task finishing at time `C` costs its weight multiplied by `C`.\n\nReturn the smallest total cost over all task orders."
+  "description_md": "Run all tasks once, one at a time, starting at time `0` without pauses or gaps. Task `i` takes `durations[i]` time units and costs `penalties[i] * t` if it finishes at time `t`.\n\nReturn the minimum total cost over all possible task orders."
 }

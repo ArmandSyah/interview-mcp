@@ -128,9 +128,9 @@
   ],
   "id": "0316-opposite-charge-compaction",
   "fallback_hints": [
-    "After a prefix is fully compacted, only its final value can conflict with the next charge.",
-    "Store the stable prefix so a replacement can immediately meet its new left neighbor.",
-    "Each time two charges combine, how many entries leave the list? Use this to bound the total number of merges."
+    "After you finish a prefix, which of its elements can pair with the next number?",
+    "Use a stack so each new sum can immediately meet its left neighbor.",
+    "How much does each merge shorten the array? What does this tell you about the total number of merges?"
   ],
   "tags": [
     "stack",
@@ -138,11 +138,11 @@
     "amortized-analysis"
   ],
   "follow_up_questions": [
-    "Why is the final stack identical to the specified leftmost-reduction order?",
-    "What amortized argument rules out quadratic behavior?",
-    "How would the behavior change if the rightmost reducible pair were chosen instead?"
+    "Why does the stack always merge the leftmost eligible pair?",
+    "How many times can an element leave the stack?",
+    "What would happen if you always merged the rightmost pair?"
   ],
-  "title": "Combine Adjacent Charges with Opposite Signs",
+  "title": "Merge Adjacent Numbers with Opposite Signs",
   "starter_code": {
     "python": "def compact_opposite_charges(charges: list[int]) -> list[int]:\n    'compact_opposite_charges([5, 5, -6]) returns [4].'\n    pass\n"
   },
@@ -177,5 +177,5 @@
       "description": "Searches from the beginning after each local replacement and repeatedly shifts list elements."
     }
   ],
-  "description_md": "Read `charges` in order. Each entry is either a positive integer or a negative integer.\n\nFind the leftmost adjacent pair of opposite signs. Replace it with its sum, or delete both entries if their sum is zero. Repeat on the resulting list until no such pair remains.\n\nReturn the remaining charges in order, including `[]` when all charges cancel."
+  "description_md": "Given an array `charges` of nonzero integers, repeatedly replace the leftmost adjacent pair of opposite signs with its sum. If the sum is zero, remove both numbers instead.\n\nReturn the remaining elements in order when no adjacent pair has opposite signs."
 }

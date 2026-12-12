@@ -280,7 +280,7 @@
     "Why is the suffix maximum sufficient even when negative values are allowed?",
     "What output contract would make constant auxiliary space possible?"
   ],
-  "title": "Remove Chain Nodes When a Later Score Is High Enough",
+  "title": "Remove Linked List Nodes with a Larger Value Later",
   "starter_code": {
     "python": "def prune_dominated_chain(values: list[int], next_indices: list[int], head: int, gap: int) -> list:\n    'prune_dominated_chain([5, 1, 4, 2], [1, 2, 3, -1], 0, 3) returns [0, [2, -1, 3, -1]].'\n    pass\n"
   },
@@ -288,12 +288,12 @@
     {
       "input": "values=[5,1,4,2], next_indices=[1,2,3,-1], head=0, gap=3",
       "output": "[0,[2,-1,3,-1]]",
-      "explanation": "At node 1 the score is 1. Node 2 has score 4, which meets the required gap of 3. Remove node 1 and link node 0 to node 2."
+      "explanation": "Node 2 has value 4, exactly 3 more than the value at node 1. Remove node 1 and link node 0 to node 2."
     },
     {
       "input": "values=[9, 7, 5, 3], next_indices=[1, 2, 3, -1], head=0, gap=2",
       "output": "[0, [1, 2, 3, -1]]",
-      "explanation": "Scores decrease along the chain. No later score can exceed an earlier one by 2, so every node stays."
+      "explanation": "The values decrease along the list, so every node stays."
     }
   ],
   "pattern_tags": [
@@ -315,5 +315,5 @@
       "description": "Walks the remaining suffix separately to decide every node."
     }
   ],
-  "description_md": "At node `i`, read the score from `values[i]` and follow the link stored at `next_indices[i]`. Follow the chain from `head` until the successor is `-1`.\n\nRemove a node if any later node in the original chain has a score at least `gap` greater. That later node counts even if it also qualifies for removal.\n\nReturn `[new_head, new_next_indices]`, retaining the original node indices and order of the surviving nodes. Set the successor of each removed node and the final surviving node to `-1`. Create the result without modifying the input lists."
+  "description_md": "A linked list starts at `head`. Node `i` has value `values[i]` and points to `next_indices[i]`, where `-1` marks the end.\n\nRemove node `i` if a later node `j` in the original list satisfies `values[j] >= values[i] + gap`. A later node counts even if you remove it too.\n\nReturn `[new_head, new_next_indices]` without changing the inputs. Keep the original node indices and order, and set the successor of every removed node to `-1`."
 }

@@ -125,20 +125,20 @@
   ],
   "id": "0365-exact-block-portfolio",
   "fallback_hints": [
-    "Use prefix sums so a block of the required length has a constant-time score.",
-    "A state needs both a processed prefix and the exact number of blocks already selected.",
-    "At each boundary, compare skipping the newest element with ending one block there and linking to the earlier prefix."
+    "How can you find the sum of any subarray of the required length in constant time?",
+    "For each prefix, track the best sum for each exact number of subarrays.",
+    "Either skip the last element or end a subarray there. In the second case, where can the previous subarray end?"
   ],
   "tags": [
     "dynamic-programming",
     "prefix-sum"
   ],
   "follow_up_questions": [
-    "How would you reconstruct the selected block endpoints?",
-    "What changes if block lengths may range between two bounds?",
-    "Can the solution be improved when the block count is close to the maximum possible?"
+    "How would you find the endpoints of the chosen subarrays?",
+    "What changes if the lengths can vary between two bounds?",
+    "Can you reduce the work when almost every element must belong to a chosen subarray?"
   ],
-  "title": "Maximum Sum of Nonoverlapping Fixed-Length Blocks",
+  "title": "Maximum Sum of Nonoverlapping Fixed-Length Subarrays",
   "starter_code": {
     "python": "def maximum_exact_block_portfolio(values: list[int], block_length: int, block_count: int) -> int:\n    'maximum_exact_block_portfolio([5, -1, 4, 2, -2, 3], 2, 2) returns 10.'\n    pass\n"
   },
@@ -146,12 +146,12 @@
     {
       "input": "values=[5, -1, 4, 2, -2, 3], block_length=2, block_count=2",
       "output": "10",
-      "explanation": "Choose indices 0–1 and 2–3. These blocks touch without sharing any entry. Their sums are 4 and 6, for a total of 10."
+      "explanation": "The adjacent subarrays [5, −1] and [4, 2] have sums of 4 and 6, for a total of 10."
     },
     {
       "input": "values=[-5, -2, -3], block_length=1, block_count=2",
       "output": "-5",
-      "explanation": "Exactly two blocks of length one are required. Choose −2 and −3, even though their sum is negative."
+      "explanation": "You must choose two elements. The largest two are −2 and −3, so the best sum is −5."
     }
   ],
   "pattern_tags": [
@@ -179,5 +179,5 @@
       "description": "Use a three-dimensional table that separately records block endpoints, which stores information the transition does not need."
     }
   ],
-  "description_md": "When you choose an entry from `values`, add its value to the sum with its original sign.\n\nChoose exactly `block_count` blocks, each with exactly `block_length` consecutive entries. Blocks may touch. Each entry can belong to at most one block.\n\nReturn the largest sum of all selected entries. Choose the required number of blocks even when the best sum is negative."
+  "description_md": "Choose exactly `block_count` nonoverlapping subarrays of `values`, each of length `block_length`. Return the maximum sum of all the elements you choose."
 }

@@ -153,9 +153,9 @@
   ],
   "id": "0340-bounded-hop-score-route",
   "fallback_hints": [
-    "Write the best ending score at each checkpoint before choosing a data structure.",
-    "The eligible predecessors of the current checkpoint form a sliding index range.",
-    "Keep reachable scores in decreasing order. Remove an index when it is too far behind for a valid jump."
+    "What is the best score you can earn on arrival at a given index?",
+    "Which range of previous indices can reach it in one jump?",
+    "Keep the scores at reachable indices in decreasing order. Drop an index when a jump from it would be too long."
   ],
   "tags": [
     "dynamic-programming",
@@ -167,7 +167,7 @@
     "What tie rule would you use if the fewest hops were preferred among maximum scores?",
     "How would changing hop bounds between queries affect the design?"
   ],
-  "title": "Highest Checkpoint Score with Limited Jump Lengths",
+  "title": "Maximum Score with Bounded Jumps",
   "starter_code": {
     "python": "def maximum_bounded_hop_score(scores: list[int], min_hop: int, max_hop: int) -> int | None:\n    'maximum_bounded_hop_score([5, -4, 2, 10], 1, 2) returns 17.'\n    pass\n"
   },
@@ -175,7 +175,7 @@
     {
       "input": "scores=[5,-4,2,10], min_hop=1, max_hop=2",
       "output": "17",
-      "explanation": "Visit indices 0, 2, and 3 for a total of 5+2+10."
+      "explanation": "Jump from index 0 to 2 and then to 3. The total is 5 + 2 + 10 = 17."
     },
     {
       "input": "scores=[1, 2, 3, 4], min_hop=2, max_hop=2",
@@ -192,8 +192,7 @@
   "constraints": [
     "1 <= len(scores) <= 200000",
     "-1000000000 <= scores[i] <= 1000000000",
-    "1 <= min_hop <= max_hop <= 200000",
-    "Only forward hops are allowed."
+    "1 <= min_hop <= max_hop <= 200000"
   ],
   "suboptimal_solutions": [
     {
@@ -202,5 +201,5 @@
       "description": "Evaluates the recurrence directly without reusing the maximum of overlapping predecessor windows."
     }
   ],
-  "description_md": "The entries of `scores` give checkpoint scores in order. Start at index 0 and finish at the last index.\n\nEach hop moves forward by any integer distance from `min_hop` through `max_hop`, inclusive. Count every visited score, including the first and last.\n\nReturn the largest total, or `None` if the last checkpoint is unreachable. A single checkpoint contributes its score once."
+  "description_md": "Start at index `0` of `scores` and jump forward by any integer from `min_hop` to `max_hop`, inclusive, until you reach the last index. You earn the score at each index you visit, including the start.\n\nReturn the maximum total score, or `None` if you cannot reach the last index. If the array has one element, you earn its score once."
 }

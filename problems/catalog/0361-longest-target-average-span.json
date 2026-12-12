@@ -130,9 +130,9 @@
   ],
   "id": "0361-longest-target-average-span",
   "fallback_hints": [
-    "Rewrite the average equation so that the target is moved inside the sum.",
-    "After subtracting the target from each reading, look for two equal prefix states.",
-    "Keep the earliest boundary for every prefix state so a later repeat gives the longest possible span ending there."
+    "What happens to the average if you subtract the target from every element?",
+    "Which subarrays now have a sum of zero?",
+    "For each prefix sum, keep the first index where it occurred. What happens when the same sum appears again?"
   ],
   "tags": [
     "arrays-hashing",
@@ -143,7 +143,7 @@
     "What changes if the target is a rational number represented by a numerator and denominator?",
     "Can the same technique return the longest span for many target queries efficiently?"
   ],
-  "title": "Longest Run of Readings with the Target Average",
+  "title": "Longest Subarray with a Given Average",
   "starter_code": {
     "python": "def longest_target_average_span(readings: list[int], target: int) -> list[int]:\n    'longest_target_average_span([4, 6, 2, 8, 5], 5) returns [0, 4].'\n    pass\n"
   },
@@ -151,12 +151,12 @@
     {
       "input": "readings=[4, 6, 2, 8, 5], target=5",
       "output": "[0, 4]",
-      "explanation": "All five readings sum to 25. Their average is 25 ÷ 5 = 5, so return the indices of the first and last readings."
+      "explanation": "The five elements sum to 25. Their average is 25 ÷ 5 = 5, so the full array qualifies."
     },
     {
       "input": "readings=[8, 0, 5, 3], target=4",
       "output": "[0, 3]",
-      "explanation": "The full list sums to 16 over four entries. Its average is exactly 4, with inclusive endpoints 0 and 3."
+      "explanation": "The full array has average 16 ÷ 4 = 4 and runs from index 0 to index 3."
     }
   ],
   "pattern_tags": [
@@ -183,5 +183,5 @@
       "description": "Compute every candidate average with floating-point division, which is both quadratic and numerically fragile."
     }
   ],
-  "description_md": "`readings` contains integers in time order. Find the longest nonempty run of consecutive readings whose sum equals `target` times the run length. Use exact integer arithmetic.\n\nReturn the first and last indices of that run as `[start, end]`, using zero-based indices. If several longest runs qualify, choose the earliest start. If none qualifies, return `[-1, -1]`."
+  "description_md": "Find the longest nonempty subarray of `readings` whose average is exactly `target`. If several tie, choose the one that starts first.\n\nReturn its first and last zero-based indices as `[start, end]`, or `[-1, -1]` if no such subarray exists."
 }

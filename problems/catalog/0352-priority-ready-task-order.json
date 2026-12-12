@@ -218,9 +218,9 @@
   ],
   "id": "0352-priority-ready-task-order",
   "fallback_hints": [
-    "Separate the dependency requirement from the rule that chooses among tasks that are already eligible.",
-    "Track each task's remaining distinct prerequisites and keep all zero-count tasks in a priority queue with both tie-break keys.",
-    "Use a priority-ordered form of Kahn's topological process, then compare the produced order length with n to detect a cycle."
+    "What makes a task ready, and how do you choose between ready tasks?",
+    "Track how many distinct prerequisites remain for each task. Keep all ready tasks in a priority queue.",
+    "When a task finishes, update its dependents. If the queue empties before you finish all tasks, what does that tell you?"
   ],
   "tags": [
     "Heap / Priority Queue",
@@ -278,5 +278,5 @@
       "description": "Generate every topological ordering and choose the best one, which is exponential and unnecessary because the policy is local and deterministic."
     }
   ],
-  "description_md": "Schedule the tasks numbered from 0 through `n - 1`. Each pair `[before, after]` in `prerequisites` requires task `before` to finish before task `after` starts. Repeated pairs describe one requirement.\n\nAt each step, consider unfinished tasks whose prerequisites have all finished.\n\nChoose the task with the greatest priority, given by `priorities[task ID]`. Break ties by the smaller task ID. Finishing a task can make other tasks ready for the next step.\n\nReturn the task IDs in execution order. If a cycle prevents completion, return `[]`, even if some tasks finished. For zero tasks, return `[]`."
+  "description_md": "You have `n` tasks numbered from `0` to `n - 1`. Each pair `[before, after]` in `prerequisites` means `before` must finish before `after` can start. Repeated pairs impose the same requirement.\n\nAmong tasks whose prerequisites are complete, run the one with the highest `priorities[i]`, breaking ties by the smaller task ID `i`.\n\nReturn the task IDs in execution order. If a cycle prevents you from finishing every task, return `[]` instead of a partial order."
 }

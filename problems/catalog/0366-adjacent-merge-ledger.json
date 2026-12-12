@@ -130,9 +130,9 @@
   ],
   "id": "0366-adjacent-merge-ledger",
   "fallback_hints": [
-    "The expensive part is finding the next minimum pair after adjacency changes.",
-    "Keep current left and right neighbors separately from the priority queue, and treat old queue entries as potentially stale.",
-    "A queue entry is usable only when both segments are still live, still adjacent, and unchanged since that entry was created."
+    "Which sums can change after a merge?",
+    "Keep a min-heap of pairs and record the current neighbors of each element.",
+    "When you take a pair from the heap, check that its elements are still adjacent and their values have not changed."
   ],
   "tags": [
     "heap",
@@ -189,5 +189,5 @@
       "description": "Copy the whole sequence into a new array after every operation, adding unnecessary movement even if pair selection is optimized."
     }
   ],
-  "description_md": "Use the positive values in `segments` in their given order. On each merge, choose two adjacent values with the smallest sum. If several pairs tie, choose the leftmost pair.\n\nReplace both values with their sum at the same position. Choose the next pair from the updated list. After exactly `merge_count` merges, return the values in order. If the count is zero, return the original sequence of values."
+  "description_md": "At each step, find the leftmost adjacent pair in `segments` with the smallest sum and replace it with that sum.\n\nReturn the array after `merge_count` steps."
 }

@@ -189,9 +189,9 @@
   ],
   "id": "0356-nested-scope-overload",
   "fallback_hints": [
-    "Treat the total load seen so far as one global quantity, even though scopes open at different times.",
-    "Rewrite each capacity as an absolute cumulative-load threshold at the moment its scope opens.",
-    "Augment each stack entry with the smallest threshold among all scopes active at that depth."
+    "What total load has arrived since the start of the sequence?",
+    "When a scope opens, add its capacity to the current total. What does that sum tell you?",
+    "On a stack, store the smallest such limit among the open scopes at each level."
   ],
   "tags": [
     "stack",
@@ -243,5 +243,5 @@
       "description": "Store all loads per scope and recompute totals when scopes close, which uses unnecessary memory and detects overload too late."
     }
   ],
-  "description_md": "Process each pair in `operations` before you read the next pair. The pair `['open', capacity]` opens a new scope with zero load.\n\nThe pair `['load', amount]` adds that amount to every currently open scope. The pair `['close', 0]` closes the most recently opened scope that is still open.\n\nReturn the first zero-based operation index at which any open scope has more load than its capacity. A load equal to capacity is valid. If no scope exceeds its capacity, return -1."
+  "description_md": "Process `operations` in order, starting with no open scopes. Each `[\"open\", capacity]` starts a scope with zero load, and `[\"close\", 0]` ends the most recently opened scope that is still active.\n\nEach `[\"load\", amount]` adds `amount` to every open scope. Return the zero-based index of the first operation that causes any scope to exceed its capacity, or `-1` if none does."
 }

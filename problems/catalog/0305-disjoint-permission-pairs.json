@@ -116,9 +116,9 @@
   ],
   "id": "0305-disjoint-permission-pairs",
   "fallback_hints": [
-    "For a fixed mask, every compatible mask must be contained within its bitwise complement.",
-    "Precompute how many input masks are submasks of every possible mask instead of checking profiles pairwise.",
-    "Sum complement-subset totals by exact frequency, remove zero-mask self-counts, and divide by two because distinct compatible pairs were counted in both orders."
+    "Which bits can the second number use if the first number is fixed?",
+    "For each possible mask, count the input numbers whose set bits all belong to that mask.",
+    "Look up the count for each complement. Exclude pairs of a zero with itself, then divide by two to count each pair once."
   ],
   "tags": [
     "bit-manipulation",
@@ -126,11 +126,11 @@
     "counting"
   ],
   "follow_up_questions": [
-    "Why is the zero mask the only mask compatible with itself?",
-    "How would the method change to count pairs sharing at most one enabled bit?",
-    "When would direct pair comparison be preferable to a full mask-universe transform?"
+    "Why is zero the only value that can pair with an equal value?",
+    "How would you count pairs with at most one set bit in common?",
+    "When would it be faster to check every pair directly?"
   ],
-  "title": "Count Pairs with No Shared Permission Bits",
+  "title": "Count Pairs with No Common Set Bits",
   "starter_code": {
     "python": "def count_disjoint_pairs(masks: list[int], bit_width: int) -> int:\n    'count_disjoint_pairs([5, 2, 8, 7], 4) returns 4.'\n    pass\n"
   },
@@ -138,7 +138,7 @@
     {
       "input": "masks=[5,2,8,7], bit_width=4",
       "output": "4",
-      "explanation": "The compatible index pairs have masks (5,2), (5,8), (2,8), and (8,7)."
+      "explanation": "The pairs (5, 2), (5, 8), (2, 8), and (8, 7) have no set bit in common."
     },
     {
       "input": "masks=[0, 0, 0], bit_width=2",
@@ -165,5 +165,5 @@
       "description": "Pairwise bitwise checks ignore the small bounded mask universe and repeat compatibility work for duplicates."
     }
   ],
-  "description_md": "Read a permission profile as an integer mask in `masks`. Each mask uses `bit_width` bits. A set bit grants that permission.\n\nReturn the number of index pairs `i < j` whose masks share no set bit.\n\nEqual masks at different positions represent separate profiles. A zero mask pairs with every other profile. Fewer than two profiles give `0`."
+  "description_md": "Given an array `masks` of `bit_width`-bit integers, return the number of index pairs `i < j` for which `masks[i] & masks[j] == 0`."
 }

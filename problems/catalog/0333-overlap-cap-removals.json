@@ -263,8 +263,7 @@
   "constraints": [
     "1 <= len(intervals) <= 200000",
     "Each interval is [start, end] with -1000000000 <= start < end <= 1000000000.",
-    "1 <= max_overlap <= len(intervals)",
-    "An interval includes its start and excludes its end."
+    "1 <= max_overlap <= len(intervals)"
   ],
   "suboptimal_solutions": [
     {
@@ -273,5 +272,5 @@
       "description": "Enumerates choices even though a local latest-end exchange rule is globally safe."
     }
   ],
-  "description_md": "The ranges in `intervals` use the form `[start, end]`. A range includes `start` and stops just before `end`. Remove whole intervals until at most `max_overlap` remaining intervals cover any coordinate. Intervals that only touch do not overlap.\n\nReturn the fewest removals required, or `0` if the intervals already meet the limit."
+  "description_md": "Each pair `[start, end]` in `intervals` includes its start and excludes its end, so intervals that only touch do not overlap.\n\nReturn the fewest intervals you must remove so that no point lies in more than `max_overlap` remaining intervals."
 }

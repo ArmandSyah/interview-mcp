@@ -210,8 +210,7 @@
   "constraints": [
     "1 <= len(grid), len(grid[0]) <= 70",
     "Every grid row has the same length and each cell is 0 or 1",
-    "0 <= turns <= 100",
-    "The result is computed modulo 1_000_000_007"
+    "0 <= turns <= 100"
   ],
   "suboptimal_solutions": [
     {
@@ -220,5 +219,5 @@
       "description": "Generating complete move strings explores many paths that share the same cell, direction, and turn count."
     }
   ],
-  "description_md": "A path through `grid` may enter cells marked 0. Cells marked 1 are blocked. Start in the top-left cell and move one cell right or down per step through open cells.\n\nA turn occurs whenever a move differs in direction from the preceding move. The first move adds no turn.\n\nReturn the number of routes to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007. A blocked endpoint permits no routes, and a single open cell has one zero-turn route."
+  "description_md": "In `grid`, a `0` marks an open cell and a `1` marks an obstacle. You can move one cell right or down at a time through open cells. A turn is a change from right to down or from down to right.\n\nReturn the number of paths from the top-left cell to the bottom-right cell with exactly `turns` turns, modulo 1,000,000,007.\n\nA blocked endpoint rules out every path. A single open cell has one path with no turns."
 }

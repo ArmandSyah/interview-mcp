@@ -203,9 +203,9 @@
   ],
   "id": "0334-marked-tree-isolation-cost",
   "fallback_hints": [
-    "Inside a processed subtree, only the component still touching the subtree root can interact with its parent.",
-    "Track whether the group that contains the subtree root has zero or one marked node.",
-    "For each child, compare cutting its edge with keeping it and merging the two boundary states."
+    "Which part of a subtree can still connect to its parent after you cut some edges?",
+    "Track the cheapest way to leave the subtree root connected to zero or one marked node, including itself.",
+    "For each child, compare cutting its edge with keeping it. Can you keep the edge if both sides contain a marked node?"
   ],
   "tags": [
     "trees",
@@ -252,5 +252,5 @@
       "description": "Checks global component validity after making independent edge choices without exploiting the tree boundary state."
     }
   ],
-  "description_md": "Use node 0 as the root of the tree. Each other node `i` connects to `parent[i]` by an edge that costs `cut_cost[i]` to remove.\n\nIgnore `cut_cost[0]`. A node `i` is marked when `marked[i]` is true.\n\nReturn the lowest total cost to leave at most one marked node in each connected group. If the tree has at most one marked node, return `0`."
+  "description_md": "In a tree rooted at node `0`, removing the edge between a nonroot node `i` and `parent[i]` costs `cut_cost[i]`. A node `i` is marked if `marked[i]` is true.\n\nReturn the minimum total cost to disconnect every pair of marked nodes. If fewer than two nodes are marked, the cost is `0`."
 }

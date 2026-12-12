@@ -148,7 +148,7 @@
     "Which update order keeps the frequency maps aligned with the current cut?",
     "How would the problem change if exactly one move were required?"
   ],
-  "title": "Find Cuts That Balance After at Most One Move",
+  "title": "Equal Sums After Moving at Most One Element",
   "starter_code": {
     "python": "def one_move_balance_cuts(values: list[int]) -> list[int]:\n    'one_move_balance_cuts([4, 1, 2, 7]) returns [1, 2].'\n    pass\n"
   },
@@ -156,7 +156,7 @@
     {
       "input": "values=[4,1,2,7]",
       "output": "[1,2]",
-      "explanation": "After index 1, move 2 from the right to the left. After index 2, the side sums are already equal."
+      "explanation": "After index 1, moving 2 to the left gives 4 + 1 + 2 = 7 on the left and 7 on the right. After index 2, both sums already equal 7."
     },
     {
       "input": "values=[0, 0, 0]",
@@ -173,8 +173,7 @@
   "constraints": [
     "2 <= len(values) <= 200000",
     "-1000000000 <= values[i] <= 1000000000",
-    "Every reported cut lies between indices 0 and len(values)-2",
-    "Each move transfers one complete array occurrence without changing its value"
+    "Every reported cut lies between indices 0 and len(values)-2"
   ],
   "suboptimal_solutions": [
     {
@@ -183,5 +182,5 @@
       "description": "Recomputes or tests many moves even though algebra identifies the only possible value."
     }
   ],
-  "description_md": "Try each gap between two neighboring entries in `values` as a possible cut. The zero-based index of its last left entry identifies the cut. Test each cut independently.\n\nYou may move one occurrence from either side to the other, or move none. A side may become empty and then has sum zero.\n\nReturn all cut indices where the two sums can be equal, in increasing order."
+  "description_md": "For each index `i` except the last, split `values` just after `i`. Can you make the two sums equal by moving at most one element from either side to the other?\n\nReturn all such indices in increasing order. Start each split with the original array. If a move leaves one side empty, its sum is `0`."
 }

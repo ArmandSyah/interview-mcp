@@ -115,9 +115,9 @@
   ],
   "id": "0367-safe-prefix-cover",
   "fallback_hints": [
-    "Put required and forbidden strings into the same prefix structure.",
-    "Ask what can be concluded when a whole prefix subtree contains required strings but no forbidden string.",
-    "A required terminal with a forbidden descendant cannot be safely covered by any prefix."
+    "Where do the required and forbidden strings share prefixes?",
+    "Build a trie for both arrays. Can one prefix cover a whole subtree with no forbidden strings?",
+    "What happens if a required string is a prefix of a forbidden one?"
   ],
   "tags": [
     "trie",
@@ -129,7 +129,7 @@
     "What changes if selected prefixes have different costs?",
     "How could the trie be compressed when long single-child paths dominate?"
   ],
-  "title": "Fewest Prefixes That Cover Only the Required Names",
+  "title": "Minimum Prefixes to Match Required Strings",
   "starter_code": {
     "python": "class TrieNode:\n    def __init__(self) -> None:\n        self.children: dict[str, 'TrieNode'] = {}\n        self.is_required = False\n        self.is_forbidden = False\n\ndef minimum_safe_prefixes(required: list[str], forbidden: list[str]) -> int:\n    \"minimum_safe_prefixes(['api', 'app', 'bat'], ['ape', 'bar']) returns 3.\"\n    pass\n"
   },
@@ -137,12 +137,12 @@
     {
       "input": "required=['api', 'app', 'bat'], forbidden=['ape', 'bar']",
       "output": "3",
-      "explanation": "The prefix ap also starts ape, and ba also starts bar. Use api, app, and bat to cover all three required names without covering a forbidden name."
+      "explanation": "The prefix \"ap\" also matches \"ape\", and \"ba\" also matches \"bar\". The three full strings \"api\", \"app\", and \"bat\" work."
     },
     {
       "input": "required=[\"a\"], forbidden=[\"ab\"]",
       "output": "-1",
-      "explanation": "The only nonempty prefix of a is a. It also matches the forbidden name ab, so no valid choice covers a."
+      "explanation": "The only nonempty prefix of \"a\" also matches \"ab\", so no choice works."
     }
   ],
   "pattern_tags": [
@@ -171,5 +171,5 @@
       "description": "Enumerate subsets of all possible prefixes, which ignores the laminar structure of trie subtrees."
     }
   ],
-  "description_md": "`required` and `forbidden` contain names. A prefix consists of the first one or more letters of a name.\n\nChoose prefixes so that every required name starts with at least one chosen prefix. No forbidden name may start with any chosen prefix. A prefix can be shorter than every name it covers.\n\nReturn the smallest number of prefixes needed, or -1 if no choice meets both conditions."
+  "description_md": "Given two arrays of strings, `required` and `forbidden`, choose nonempty prefixes that match every string in `required` and no string in `forbidden`. A prefix matches a string if the string starts with it.\n\nReturn the fewest prefixes needed, or `-1` if no such set exists."
 }

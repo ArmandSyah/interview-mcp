@@ -138,9 +138,9 @@
   ],
   "id": "0315-rolling-top-score-sums",
   "fallback_hints": [
-    "Separate each window into the chosen largest occurrences and the remaining occurrences.",
-    "Use indices in heap entries so duplicates can expire independently.",
-    "Maintain the chosen side's size, boundary ordering, and running sum after every arrival and expiration."
+    "How can you separate the largest elements from the rest of the window?",
+    "Use indices to tell equal elements apart when one leaves the window.",
+    "Keep the sum of the largest elements. After each shift, check both the size of this group and its smallest value."
   ],
   "tags": [
     "heap",
@@ -148,11 +148,11 @@
     "lazy-deletion"
   ],
   "follow_up_questions": [
-    "Which invariants make the selected running sum trustworthy?",
-    "How can indexed lazy deletion distinguish equal values across window positions?",
-    "What alternative would you prefer in a language with an ordered multiset?"
+    "Which conditions must hold between the two groups after a shift?",
+    "How do indices help you remove an expired element from a heap?",
+    "How would you solve this with an ordered multiset?"
   ],
-  "title": "Sum of the Largest K Scores in Each Window",
+  "title": "Sum of the K Largest Elements in Each Window",
   "starter_code": {
     "python": "def rolling_top_score_sums(values: list[int], window_size: int, top_count: int) -> list[int]:\n    'rolling_top_score_sums([1, 5, 2, 4], 3, 2) returns [7, 9].'\n    pass\n"
   },
@@ -160,7 +160,7 @@
     {
       "input": "values=[1,5,2,4], window_size=3, top_count=2",
       "output": "[7,9]",
-      "explanation": "The first window contributes 5+2 and the second contributes 5+4."
+      "explanation": "In [1, 5, 2], the two largest elements sum to 5 + 2 = 7. In [5, 2, 4], they sum to 5 + 4 = 9."
     },
     {
       "input": "values=[-3, -1, -2], window_size=2, top_count=1",
@@ -187,5 +187,5 @@
       "description": "Rebuilds the ranking independently after every one-position shift."
     }
   ],
-  "description_md": "Slide a window of exactly `window_size` entries through `values`. At each position, add the `top_count` largest entries inside it. Count repeated values once per occurrence. Include negative values if they rank among the chosen entries.\n\nReturn the sums in order of window start, beginning at index 0."
+  "description_md": "For each subarray of `values` of length `window_size`, find the sum of its `top_count` largest elements. Return these sums in order from left to right."
 }
