@@ -313,8 +313,21 @@ try {
       },
     },
   );
-  const [exit] = await once(child, 'exit');
-  assert.equal(exit, 0, 'Cross-device Playwright journey');
+  // Forward cancellation to Playwright so the parent can stop its private database.
+  const cancel = () => child.kill('SIGTERM');
+  process.once('SIGTERM', cancel);
+  process.once('SIGINT', cancel);
+  try {
+    const [exit, signal] = await once(child, 'exit');
+    assert.equal(
+      exit,
+      0,
+      'Cross-device Playwright journey' + (signal ? ' received ' + signal : ''),
+    );
+  } finally {
+    process.off('SIGTERM', cancel);
+    process.off('SIGINT', cancel);
+  }
   assert.equal(tokens.length, 2);
   for (const [client, revision] of [
     [0, 0],

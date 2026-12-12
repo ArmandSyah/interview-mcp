@@ -273,6 +273,17 @@ jobs:
       - *evidence
       - *logs
       - *stop
+      - name: Resume an interview between the website and the installed app
+        if: matrix.shard == 2
+        run: |
+          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
+            sudo apt-get install -y postgresql-16
+          fi
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          npm --prefix ../../site ci
+          npm --prefix ../../site run build
+          npx playwright install --with-deps chromium
+          xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 & node scripts/check-local-interview.mjs'
 
   linux:
     needs: [desktop-scope, linux-services, linux-source, linux-package, linux-installed]

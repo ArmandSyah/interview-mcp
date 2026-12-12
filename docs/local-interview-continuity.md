@@ -8,6 +8,9 @@ No hosted runner or model is available.
 It simulates password sign-in and supplies two separate tokens for one test account.
 A second account attempts to read and revise the active interview.
 
+The [Desktop workflow](../.github/workflows/desktop.yml) runs this check after the second Linux group finishes.
+It uses the same Debian package that passed the installed tests. The first group checks offline practice.
+
 ## Run on Linux
 
 Use Node 24, PostgreSQL 16 and a graphical session.
