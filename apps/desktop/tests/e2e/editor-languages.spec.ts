@@ -22,7 +22,7 @@ test('all languages retain syntax colors, keyboard navigation and separate draft
     });
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const select = page.getByRole('combobox', { name: 'Solution language' });
-    for (const [id, [label]] of Object.entries(languages)) {
+    for (const [id, [label, extension]] of Object.entries(languages)) {
       await select.selectOption(id);
       const input = page.getByRole('textbox', { name: label + ' solution editor' });
       await input.press('ControlOrMeta+a');
@@ -75,6 +75,19 @@ test('all languages retain syntax colors, keyboard navigation and separate draft
         await expect(page.getByRole('button', { name: 'Run tests', exact: true })).toBeDisabled();
         await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeDisabled();
       }
+      await input.press(process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End');
+      await input.press('Shift+ArrowLeft');
+      await page.getByRole('button', { name: 'problem.md', exact: true }).click();
+      await expect(input).toHaveCount(0);
+      await page.getByRole('button', { name: 'solution.' + extension, exact: true }).click();
+      await input.focus();
+      await expect
+        .poll(() =>
+          input.evaluate((el: HTMLTextAreaElement) =>
+            el.value.slice(el.selectionStart, el.selectionEnd),
+          ),
+        )
+        .toBe(text.slice(-1));
       await input.press('Escape');
       await input.press('Shift+Tab');
       await expect(input).not.toBeFocused();

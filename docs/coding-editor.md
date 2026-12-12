@@ -15,12 +15,18 @@ Open the same question and language to resume. Use **Save file** on the website 
 | Find | Ctrl+F |
 | Find and replace | Ctrl+H |
 | Go to a line | Ctrl+G |
+| Show the next or previous error | F8 or Shift+F8 |
 | Save a draft locally | Ctrl+S |
 | Run examples on the website or tests on desktop | Ctrl+Enter |
 
 Go uses tabs for indentation. The other languages use four spaces. The editor preserves existing indentation when you open a draft.
-The editor highlights unmatched brackets. Compiler and runtime errors appear with the run that produced them.
-If the runner reports a source line, select **Go to line**. A line link applies only to the tested draft.
+When you switch languages in the same window, the editor restores the selection and scroll position for each draft.
+The desktop editor also restores the selection when you return from the question tab.
+
+The editor highlights unmatched brackets. If a compiler or runtime reports an error with a source line, the editor underlines that line.
+Use **Go to line** in the results or press **F8** in the editor to read the error.
+Repeated failures at the same location share a marker when their messages match.
+Editing the code clears these markers. The run still shows its original messages.
 
 If the website cannot load Monaco, it shows a plain text field. You can still edit and save your code.
 Reload the page to try Monaco again.

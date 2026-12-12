@@ -53,6 +53,7 @@ test('result controls preserve the captured draft and display pass, wrong answer
           ...result.tests[0],
           index: 2,
           error: 'Fixture execution error',
+          line: 1,
           user_stderr: 'Fixture stderr',
         },
       ];
@@ -109,6 +110,8 @@ test('result controls preserve the captured draft and display pass, wrong answer
     await expect(
       page.getByText('Local report — not server verified', { exact: true }),
     ).toBeVisible();
+    const marker = page.locator('.monaco-editor .squiggly-error');
+    await expect(marker).toHaveCount(0);
     const cases = page.locator('.test-case');
     await expect(cases).toHaveCount(3);
     const failures = page.getByRole('checkbox', { name: 'Failed cases only' });
@@ -149,6 +152,7 @@ test('result controls preserve the captured draft and display pass, wrong answer
     passing = false;
     await page.getByRole('button', { name: 'Submit', exact: true }).click();
     await expect(page.getByText('1 of 3 tests passed', { exact: true })).toBeVisible();
+    await expect(marker).toBeVisible();
     await expect(page.getByText('Attempt completed', { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {

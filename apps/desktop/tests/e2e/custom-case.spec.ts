@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
-import { languages } from '../../src/shared/languages';
+import { languages, solutionFile } from '../../src/shared/languages';
 import { pistonPackages } from '../../src/shared/piston-runtimes';
 import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
@@ -34,13 +34,18 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
     for await (const chunk of request) body += chunk;
     const payload = JSON.parse(body);
     requests.push(payload);
+    const line = payload.files[0].content.split('\n').indexOf('fixture_error') + 1;
+    const location =
+      payload.language === 'python'
+        ? `File "solution.py", line ${line}, in solve`
+        : `${solutionFile(payload.language)}:${line}:1`;
     response.setHeader('Content-Type', 'application/json');
     response.end(
       JSON.stringify({
         run: {
-          code: 0,
+          code: line ? 1 : 0,
           stdout: payload.language + ' trace\n__INTERVIEW_MCP_RESULT__\n[[123, 456]]\n',
-          stderr: payload.language === 'python' ? 'File "solution.py", line 2, in solve' : '',
+          stderr: line ? location + ' Fixture failure' : '',
           wall_time: 2,
         },
       }),
@@ -60,15 +65,26 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
       await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
       for (const [id, [label]] of Object.entries(languages)) {
         await page.getByRole('combobox', { name: 'Solution language' }).selectOption(id);
-        await expect(page.getByRole('textbox', { name: label + ' solution editor' })).toBeVisible();
+        const input = page.getByRole('textbox', { name: label + ' solution editor' });
+        await input.press('ControlOrMeta+a');
+        await page.keyboard.insertText('first_line\nfixture_error');
         await expect(page.locator('#runner-note')).toContainText('Local Piston · ' + label + ' ');
         await page.getByLabel('Function arguments as a JSON array').fill('[[[123,456]],9]');
         await page.getByRole('button', { name: 'Run custom input' }).click();
         await expect(page.locator('.custom-case .test-detail')).toContainText(id + ' trace');
-        if (id === 'python') {
-          await page.getByRole('button', { name: 'Go to line 2' }).click();
-          await expect(page.getByRole('textbox', { name: 'Python solution editor' })).toBeFocused();
-        }
+        const marker = page.locator('.monaco-editor .squiggly-error');
+        await expect(marker).toBeVisible();
+        await input.press('ArrowUp');
+        await input.press('F8');
+        await expect(page.locator('.monaco-editor .zone-widget')).toContainText('Fixture failure');
+        await expect(page.locator('.monaco-editor .active-line-number')).toHaveText('2');
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Go to line 2' }).click();
+        await expect(input).toBeFocused();
+        await input.press('ControlOrMeta+a');
+        await page.keyboard.insertText('corrected_draft');
+        await expect(marker).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Go to line 2' })).toHaveCount(0);
         expect(requests.at(-1)?.language).toBe(id);
         expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
         const editable = page.getByLabel('Function arguments as a JSON array');
@@ -77,6 +93,7 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
         await page.getByRole('button', { name: 'Rerun saved input' }).click();
         await expect.poll(() => requests.length).toBe(count + 1);
         await expect(page.getByRole('button', { name: 'Run custom input' })).toBeEnabled();
+        await expect(marker).toHaveCount(0);
         await expect(editable).toHaveValue('[[[999,1000]],1]');
         expect(requests.at(-1)?.language).toBe(id);
         expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);

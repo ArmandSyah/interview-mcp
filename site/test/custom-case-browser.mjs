@@ -18,6 +18,7 @@ await page.route("**/runner/index.mjs", route => route.fulfill({
     export async function runSamples({ customInput, code, language, signal, allowRemote }) {
       window.calls.push([customInput, code, language, allowRemote]);
       if (customInput[1] === 4) return new Promise((_, reject) => signal.onabort = () => reject(signal.reason));
+      if (code.startsWith("code in ")) return [{error:"Fixture error in " + language, user_stdout:"debug", line:1}];
       return [{actual: customInput[0][0], user_stdout:"debug", line:1}];
     }
   `,
@@ -55,7 +56,8 @@ try {
   for (const language of ["python","cpp","go","java","csharp","rust","javascript","typescript"]) {
     await page.goto(base+"#"+id+"/"+language);
     await editor.waitFor();
-    await editor.fill("code in " + language);
+    const code = "code in " + language + "\nsecond line";
+    await editor.fill(code);
     await custom.locator("summary").first().click();
     await args.fill("[[1, 2], 1]");
     await click("Run custom input");
@@ -63,14 +65,22 @@ try {
     assert.equal(await page.evaluate(() => window.calls.length), 0);
     await click("Run custom input");
     await click("Run in isolated VM");
-    await custom.getByText("Custom run complete.").waitFor();
-    assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[1,2],1],"code in "+language,language,true]);
-    assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"1");
+    await custom.getByText("The custom run failed.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[1,2],1],code,language,true]);
+    const marker = page.locator("#editor .squiggly-error");
+    await marker.waitFor();
+    await editor.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
+    await editor.press("F8");
+    await page.locator("#editor .zone-widget").filter({hasText:"Fixture error in " + language}).waitFor();
+    await page.locator("#editor .active-line-number").filter({hasText:/^1$/}).waitFor();
+    await page.keyboard.press("Escape");
     await custom.getByText("debug").waitFor();
     await click("Go to line 1");
     assert.ok(await page.locator("#editor textarea.inputarea").evaluate(el => el === document.activeElement));
     const revised = "revised " + language;
     await editor.fill(revised);
+    await marker.waitFor({state:"detached"});
+    assert.equal(await custom.getByText("Go to line 1").count(), 0);
     await args.fill("[[5,6],2]");
     await click("Rerun saved input");
     assert.equal(await page.locator("dialog > form > pre").innerText(), "[[1,2],1]");
@@ -79,6 +89,8 @@ try {
     await custom.getByText("Custom run complete.").waitFor();
     assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[1,2],1],revised,language,true]);
     assert.equal(await args.inputValue(), "[[5,6],2]");
+    assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"1");
+    assert.equal(await marker.count(), 0);
   }
   await args.fill("[");
   await click("Run custom input");
@@ -102,10 +114,11 @@ try {
     const key = "interview-workbench:practice:v1:" + id + "/python";
     const draft = JSON.parse(localStorage.getItem(key));
     draft.run = {id:"saved", code:draft.code, revision:draft.revision};
-    draft.report = Array(3).fill({line:1, user_stdout:"saved output", input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
+    draft.report = Array(3).fill({line:1, error:"Repeated compile error", user_stdout:"saved output", input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
     localStorage.setItem(key, JSON.stringify(draft));
   },id);
   await page.goto(base+"#"+id+"/python");
+  await page.locator("#editor .squiggly-error").waitFor();
   await page.locator("#feedback [data-line]").first().click();
   assert.ok(await page.locator("#editor textarea.inputarea").evaluate(el => el === document.activeElement));
   await page.locator("#feedback").getByText("saved output", {exact:true}).first().waitFor();

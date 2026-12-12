@@ -1029,6 +1029,21 @@ function Workbench() {
                       id={`${snapshot.workspaceId}/${active.problem.id}`}
                       language={activeLanguage}
                       code={active.code}
+                      tests={
+                        activeResult &&
+                        activeResult !== 'unavailable' &&
+                        !active.resultStale &&
+                        active.testedCode === active.code &&
+                        active.testedRevision === active.draftRevision
+                          ? activeResult.tests
+                          : undefined
+                      }
+                      customRun={
+                        active.customRun?.revision === active.draftRevision &&
+                        active.customRun?.code === active.code
+                          ? active.customRun
+                          : undefined
+                      }
                       diagnostic={diagnostic?.attempt === active.attemptId ? diagnostic : null}
                       clearDiagnostic={() => setDiagnostic(null)}
                       onChange={edit}

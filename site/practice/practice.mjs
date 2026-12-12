@@ -346,6 +346,9 @@ function feedback() {
   stopHostedExample();
   const area = main.querySelector("#feedback");
   if (!area) return;
+  const currentRun = !draft.stale && draft.run?.revision === draft.revision &&
+    draft.run?.code === draft.code && draft.report?.length === active.cases.length;
+  editor.setDiagnostics?.("Tests", currentRun ? draft.report : []);
   main
     .querySelector("#results-tab")
     .setAttribute("aria-pressed", String(tab === "results"));
@@ -462,8 +465,7 @@ function feedback() {
   <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre>
   ${r.user_stdout ? `<p>Standard output</p><pre>${esc(r.user_stdout)}</pre>` : ""}
   ${r.user_stderr ? `<p>Standard error</p><pre>${esc(r.user_stderr)}</pre>` : ""}
-  ${editor.reveal && Number.isSafeInteger(r.line) && r.line > 0 && draft.run?.revision === draft.revision &&
-    draft.run?.code === draft.code && !draft.stale ? `<button class="btn" data-line="${r.line}">Go to line ${r.line}</button>` : ""}
+  ${editor.reveal && Number.isSafeInteger(r.line) && r.line > 0 && currentRun ? `<button class="btn" data-line="${r.line}">Go to line ${r.line}</button>` : ""}
   <button class="btn" data-retry="${i}">Rerun this input</button></details>`,
     )
     .join("")}

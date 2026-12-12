@@ -1,4 +1,5 @@
 import { languages, solutionFile, type Language } from '../shared/languages';
+import type { PracticeSession, TestCase } from '../shared/types';
 import { useEffect, useRef } from 'react';
 import { openSolution } from '../../../../shared/editor/solution';
 import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker';
@@ -10,6 +11,8 @@ export function CodeEditor({
   language,
   code,
   diagnostic,
+  tests,
+  customRun,
   clearDiagnostic,
   onChange,
   onRun,
@@ -19,6 +22,8 @@ export function CodeEditor({
   language: Language;
   code: string;
   diagnostic: { line: number } | null;
+  tests?: TestCase[];
+  customRun?: PracticeSession['customRun'];
   clearDiagnostic: () => void;
   onChange: (code: string) => void;
   onRun: () => void;
@@ -48,6 +53,10 @@ export function CodeEditor({
   useEffect(() => {
     editor.current?.replace(code);
   }, [code]);
+  useEffect(() => {
+    editor.current?.setDiagnostics('Tests', tests ?? []);
+    editor.current?.setDiagnostics('Custom input', customRun ? [customRun] : []);
+  }, [id, language, tests, customRun]);
   useEffect(() => {
     if (diagnostic) {
       editor.current?.reveal(diagnostic.line);

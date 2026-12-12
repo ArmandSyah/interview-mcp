@@ -116,6 +116,33 @@ try {
   assert.match(await editor.inputValue(), /^def peak_signal_window/);
   await editor.press("ControlOrMeta+z");
   assert.equal(await editor.inputValue(), samples.python);
+  // A short starter cannot reveal a lost scroll position or selection.
+  const longDraft = Array.from({length: 150}, (_, i) => "line_" + (i + 1)).join("\n");
+  for (const language of Object.keys(samples)) {
+    await page.getByLabel("Language", {exact:true}).selectOption(language);
+    await page.waitForURL(url => url.hash.endsWith("/" + language));
+    await editor.fill(longDraft);
+    await editor.press("Control+g");
+    const goTo = page.locator(".quick-input-widget input");
+    await goTo.fill(":110");
+    await goTo.press("Enter");
+    await page.locator("#editor .active-line-number").filter({hasText:/^110$/}).waitFor();
+    await editor.press(process.platform === "darwin" ? "Meta+Shift+ArrowRight" : "Shift+End");
+  }
+  for (const [language, code] of Object.entries(samples)) {
+    await page.getByLabel("Language", {exact:true}).selectOption(language);
+    await page.waitForURL(url => url.hash.endsWith("/" + language));
+    await page.locator("#editor .active-line-number").filter({hasText:/^110$/}).waitFor();
+    await input.focus();
+    await page.keyboard.insertText("replacement");
+    assert.equal(await editor.inputValue(), longDraft.replace("line_110", "replacement"), language);
+    await editor.press("ControlOrMeta+z");
+    assert.equal(await editor.inputValue(), longDraft, language);
+    await editor.fill(code);
+  }
+  await page.getByLabel("Language", {exact:true}).selectOption("python");
+  await page.waitForURL(url => url.hash.endsWith("/python"));
+  await editor.waitFor();
   await page.route("**/solution.js", route => route.abort());
   await page.reload();
   const fallback = page.locator("textarea#editor");

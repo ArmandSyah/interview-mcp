@@ -238,6 +238,51 @@ export function openSolution(
   });
   return {
     focus: () => editor.focus(),
+    // Keep runner errors separate from local bracket checks. Several tests can
+    // fail at the same source line with the same compiler message.
+    setDiagnostics(
+      source: "Tests" | "Custom input",
+      rows: readonly {
+        line?: number | null;
+        error?: string | null;
+        stderr?: string;
+        user_stderr?: string;
+      }[],
+    ) {
+      const markers: monaco.editor.IMarkerData[] = [];
+      const seen = new Set<string>();
+      for (const row of rows) {
+        const line = row?.line;
+        const error = row?.error;
+        if (
+          !line ||
+          !Number.isSafeInteger(line) ||
+          line < 1 ||
+          line > model.getLineCount() ||
+          typeof error !== "string" ||
+          !error.trim()
+        )
+          continue;
+        const details = row.stderr ?? row.user_stderr;
+        const message = (
+          (typeof details === "string" && details.trim()) ||
+          error.trim()
+        ).slice(0, 2500);
+        const key = line + ":" + message;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        markers.push({
+          severity: monaco.MarkerSeverity.Error,
+          source,
+          message,
+          startLineNumber: line,
+          endLineNumber: line,
+          startColumn: model.getLineFirstNonWhitespaceColumn(line) || 1,
+          endColumn: model.getLineMaxColumn(line),
+        });
+      }
+      monaco.editor.setModelMarkers(model, source, markers);
+    },
     reveal(line: number) {
       editor.setPosition({ lineNumber: line, column: 1 });
       editor.revealLineInCenter(line);

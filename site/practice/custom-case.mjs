@@ -39,6 +39,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       result.append(label, pre);
     }
     const current = saved.revision === draft.revision && saved.code === draft.code;
+    editor.setDiagnostics?.("Custom input", current ? [saved] : []);
     if (!current) {
       const stale = document.createElement("p");
       stale.className = "notice";
