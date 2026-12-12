@@ -222,3 +222,39 @@ Deno.test('model jobs never send answers to a trace or load an operator profile'
   }
   assertEquals(calls, 0);
 });
+
+Deno.test('a feature shared by two requirements reaches the saved interview answer', async () => {
+  const requirements = [
+    'Let people search by model, serial number or receipt number.',
+    'Show a result for each kettle. If the store needs the serial number to give an answer, explain where to find it.',
+    'Record which version of the warning each customer received.',
+  ];
+  const revision = 'f'.repeat(64);
+  const command = {
+    action: 'answer',
+    sessionId: uid,
+    commandId: uid,
+    expectedRevision: 1,
+    answer: 'I will leave out the serial number.',
+  };
+  let received: unknown;
+  const handler = interviewHandler({
+    origins: [],
+    authenticate: () => Promise.resolve({ userId: uid, email: 'a@example.test' }),
+    designContext: () => Promise.resolve({ brief_md: '', constraints: [], requirements, revision }),
+    call: (_owner, payload) => {
+      received = payload;
+      return Promise.resolve({ revision: 2 });
+    },
+    dispatch: () => Promise.resolve(false),
+  });
+  assertEquals((await handler(post(command))).status, 200);
+  assertEquals(received, {
+    ...command,
+    _requirementCheck: {
+      revision,
+      observation: requirements.slice(0, 2).join(' '),
+      question: 'How would you meet these requirements without the serial number?',
+    },
+  });
+});

@@ -218,3 +218,43 @@ test('the coach compares durations for the same decision and names both units', 
   assert.equal(compare(earlierLayer, 'Keep newly unreferenced layers for at least two days.'), null);
   assert.match(compare(earlierLayer, 'Keep newly unreferenced layers for at least 0.5 days.')?.question ?? '', /0.5 days.*24 hours/);
 });
+
+test('an explicit omission can affect more than one requirement', () => {
+  const byId = new Map(questions.map(q => [q.id, q]));
+  const recall = byId.get('design-recall-notices');
+  const model = byId.get('design-model-promotion');
+  for (const [q, answer, affected, feature] of [
+    [recall, 'I will leave out the serial number.', [0, 1], /serial number/],
+    [recall, 'We will omit serial numbers from this design.', [0, 1], /serial numbers/],
+    [recall, 'Serial numbers are out of scope.', [0, 1], /serial numbers/i],
+    [model, 'We will omit the input rules.', [0, 2], /input rules/],
+  ]) {
+    const response = compare(q, answer);
+    assert.equal(response?.observation, affected.map(i => q.requirements[i]).join(' '), answer);
+    assert.match(response.question, feature, answer);
+  }
+  assert.equal(compare(recall, 'I will omit the receipt number.').observation, recall.requirements[0]);
+  assert.deepEqual(compare(recall, 'I will omit receipt number searches.'), {
+    observation: recall.requirements[0],
+    question: 'How would you meet this requirement without receipt number searches?',
+  });
+  for (const answer of [
+    'Do we omit the receipt number?',
+    'We do not omit the receipt number.',
+    'I will leave out the receipt number from logs.',
+    'I will ignore receipt numbers if a record is invalid.',
+    'We will not leave out the serial number.',
+    'We ignore serial numbers in the access log.',
+    'We will defer checking the serial number until a customer asks.',
+    'If I leave out the serial number, I cannot verify the recall.',
+    'I will use the serial number to look up a kettle.',
+  ]) assert.equal(compare(recall, answer), null, answer);
+
+  for (const q of questions) {
+    for (const generic of ['the same time', 'each customer', 'much water', 'this part']) {
+      assert.equal(compare(q, 'I will omit ' + generic + '.'), null, q.id + ': ' + generic);
+    }
+  }
+  const different = { requirements: ['Record the serial code and the model number.', 'Check the serial label and receipt number.'] };
+  assert.equal(compare(different, 'I will leave out the serial number.'), null);
+});

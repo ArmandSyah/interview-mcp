@@ -133,7 +133,7 @@ const ignore = new Set(
 function terms(s) {
   return new Set(
     (s.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !ignore.has(w)).map((w) =>
-      w.replace(/(?:ing|ed|s)$/, '')
+      w.replace(/(?<=ch|sh|ss|x)es$|(?:ing|ed|s)$/, '')
     ),
   );
 }
@@ -226,6 +226,23 @@ function describesSubset(requirement, sentence) {
   return false;
 }
 
+function omittedFeature(sentence) {
+  if (sentence.endsWith('?') || /\bdefer\b.+\buntil\b/i.test(sentence)) return;
+  const claim = sentence.replace(/[.!]+$/, '')
+    .replace(/ (?:from (?:this|our|the) design|for now|in the first release)$/i, '');
+  const direct = claim.match(
+    /^(?:(?:i|we)(?:['’]ll| (?:will|would|plan to|intend to))? )?(?:omit|ignore|leave out|defer|(?:will not|won['’]t) support)\s+(.+)$/i,
+  );
+  if (direct) return direct[1];
+  return claim.match(/^(.+?) (?:is|are) (?:out of scope|outside (?:our |the )?scope)$/i)?.[1];
+}
+
+function featureWords(text) {
+  return ' ' + text.toLowerCase().replace(/['’]s\b/g, '').replace(/([a-z]{3,})s\b/g, '$1')
+    .replace(/[^a-z0-9]+/g, ' ').trim() +
+    ' ';
+}
+
 export function designRequirementFeedback(question, answer) {
   if (!question || !answer?.trim()) return null;
   const statements = [
@@ -316,30 +333,33 @@ export function designRequirementFeedback(question, answer) {
       }
     }
   }
-  // When the candidate explicitly defers a feature, refer to the closest stated
-  // requirement. Do not infer a contradiction from an ordinary architecture choice.
+  // A direct omission can affect several requirements. Shared words alone do not
+  // establish that they describe the same feature.
   for (const sentence of claims) {
-    if (
-      !/\b(?:out of scope|outside (?:our |the )?scope|will not support|won't support|leave out|defer|ignore|omit)\b/i
-        .test(sentence)
-    ) continue;
-    // Waiting until a prerequisite holds specifies execution order.
-    if (
-      /\bdefer\b.+\buntil\b/i.test(sentence) &&
-      !/\b(?:omit|ignore|out of scope|will not support)\b/i.test(sentence)
-    ) continue;
-    // Compare the proposed omission, not unrelated words elsewhere in the sentence.
-    const omission = sentence.match(/\b(?:omit|ignore|leave out|defer)\s+([^,.;]+)/i)?.[1];
-    const candidate = terms(omission ?? sentence);
-    const ranked = (question.requirements || []).map((requirement) => ({
-      requirement,
-      shared: [...terms(requirement)].filter((term) => candidate.has(term)).length,
-    })).sort((a, b) => b.shared - a.shared);
-    if (ranked[0]?.shared >= 2 && ranked[0].shared > (ranked[1]?.shared ?? 0)) {
+    const target = omittedFeature(sentence.trim());
+    if (!target) continue;
+    const candidate = [...terms(target)].filter((word) =>
+      !['same', 'much', 'every', 'their'].includes(word)
+    );
+    if (candidate.length < 2) continue;
+    const matches = (question.requirements || []).filter((requirement) => {
+      const words = terms(requirement);
+      return candidate.every((word) => words.has(word));
+    });
+    if (!matches.length) continue;
+    const feature = target.replace(/^[A-Z](?=[a-z])/, (initial) => initial.toLowerCase());
+    const phrase = featureWords(feature.replace(/^(?:the|an?)\s+/i, ''));
+    const affected = matches.length === 1
+      ? matches
+      : matches.filter((line) => featureWords(line).includes(phrase));
+    if (affected.length) {
       return {
-        observation: ranked[0].requirement,
-        question:
-          'Which part would you still support, and which part would you ask the interviewer to change?',
+        observation: affected.join(' '),
+        question: feature.length <= 120 && !feature.includes(':')
+          ? 'How would you meet ' +
+            (affected.length === 1 ? 'this requirement' : 'these requirements') +
+            ' without ' + feature + '?'
+          : 'What would change for users if you left this out?',
       };
     }
   }
