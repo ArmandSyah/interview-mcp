@@ -37,6 +37,7 @@ export function desktopCoachStep(session: PracticeSession): CoachStep<TestCase> 
     {
       count: session.passingRuns,
       followups: session.followups,
+      history: session.predictionHistory,
     },
   );
 }

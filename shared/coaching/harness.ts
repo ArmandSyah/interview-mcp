@@ -207,28 +207,42 @@ function passingQuestion(questionId: string, rows: CoachCase[], context: Passing
   return `For ${example}, which step determines the final result?`;
 }
 
+// Older predictions can lack a case key. Only the original saved report can supply it.
+function predictionKey(prediction: Prediction, history?: PredictionRecord[]) {
+  if (prediction.caseKey !== undefined) return prediction.caseKey;
+  const saved = history?.find(item => item.runId === prediction.runId &&
+    item.index === prediction.index && item.text === prediction.text);
+  return saved && JSON.stringify([saved.input, saved.expected]);
+}
+
+function matchingCase(rows: CoachCase[], index: number, key?: string) {
+  if (!key) return;
+  const original = rows.find(row => row.index === index);
+  if (original && caseKey(original) === key) return original;
+  // When an update moves the example, compare it only if the match is unique.
+  const matches = rows.filter(row => caseKey(row) === key);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function nextCoachStep<T extends CoachCase>(
   questionId: string,
   runId: string,
   rows: T[],
   prediction?: Prediction | null,
-  passing: PassingContext = {},
+  context: PassingContext & { history?: PredictionRecord[] } = {},
   readValues: (row: T) => { expected: unknown; actual: unknown } = (row) => ({
     expected: row.expectedText === undefined ? row.expected : undefined,
     actual: row.actualText === undefined ? row.actual : undefined,
   }),
 ): CoachStep<T> {
   if (!runId || !rows.length) return { kind: "run", reason: "stale" };
+  const key = prediction ? predictionKey(prediction, context.history) : undefined;
   const previous =
     prediction?.answered === true &&
     typeof prediction.text === "string" &&
     prediction.text.trim() &&
     prediction.runId !== runId
-      ? rows.find(
-          (row) =>
-            row.index === prediction.index &&
-            caseKey(row) === prediction.caseKey,
-        )
+      ? matchingCase(rows, prediction.index, key)
       : undefined;
   const compared =
     previous && prediction
@@ -244,7 +258,7 @@ export function nextCoachStep<T extends CoachCase>(
   if (!row) {
     return {
       kind: "passed",
-      question: passingQuestion(questionId, rows, passing),
+      question: passingQuestion(questionId, rows, context),
       ...compared,
     };
   }
@@ -253,7 +267,7 @@ export function nextCoachStep<T extends CoachCase>(
     prediction?.runId === runId &&
     prediction.index === row.index &&
     typeof prediction.text === "string" &&
-    (prediction.caseKey === undefined || prediction.caseKey === caseKey(row));
+    (key === undefined || key === caseKey(row));
   const readings = questionId === "0002-peak-signal-window" && Array.isArray(row.input);
   const values = readValues(row);
   let prompt: Prompt;
@@ -359,7 +373,8 @@ export type PredictionRecord = {
 export function savePredictionRecord(history: PredictionRecord[], prediction: Prediction | undefined,
   runId: string | undefined, revision: string | undefined, row: CoachCase | undefined): void {
   if (!prediction?.answered || !row || !runId || !revision || prediction.runId !== runId ||
-      history.some(item => item.runId === runId) || prediction.index !== row.index) return;
+      history.some(item => item.runId === runId) || prediction.index !== row.index ||
+      (prediction.caseKey !== undefined && prediction.caseKey !== caseKey(row))) return;
   history.push({runId, revision, index: row.index, text: prediction.text, outcomes: [],
     input: row.inputText ?? JSON.stringify(row.input), expected: row.expectedText ?? JSON.stringify(row.expected),
     original: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
@@ -367,7 +382,9 @@ export function savePredictionRecord(history: PredictionRecord[], prediction: Pr
 export function savePredictionOutcome(history: PredictionRecord[], prediction: Prediction, runId: string,
   revision: string, row: CoachCase): void {
   const item = history.find(item => item.runId === prediction.runId);
-  if (!item || item.index !== row.index || item.outcomes.some(outcome => outcome.runId === runId)) return;
+  if (!item || item.index !== prediction.index || item.text !== prediction.text ||
+      JSON.stringify([item.input, item.expected]) !== caseKey(row) ||
+      item.outcomes.some(outcome => outcome.runId === runId)) return;
   item.outcomes.push({runId, revision, passed: row.passed,
     actual: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
 }

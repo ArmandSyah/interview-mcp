@@ -18,7 +18,7 @@ export function coachingStep(problem, language, session) {
     (row.inputText ?? exactJSONString(row.input)) === exactJSONString(problem.cases[i].input) &&
     (row.expectedText ?? exactJSONString(row.expected)) === exactJSONString(problem.cases[i].expected));
   if (!matches) return { kind: "run", reason: "stale" };
-  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, {count: session.passingRuns, followups: problem.followups}, row => {
+  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, {count: session.passingRuns, followups: problem.followups, history: session.history}, row => {
     try {
       return {
         expected: problem.cases[row.index].expected,

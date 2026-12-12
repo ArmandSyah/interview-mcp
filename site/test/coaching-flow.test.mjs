@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { interviewResult, coachingStep, startPrediction, answerPrediction } from "../practice/coaching-flow.mjs";
+import { interviewResult, coachingStep, startPrediction, answerPrediction, savePredictionRecord, savePredictionOutcome } from "../practice/coaching-flow.mjs";
 import { loadSession } from "../practice/state.mjs";
 
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
@@ -83,6 +83,40 @@ test("compare the predicted example on a later run even when another example now
   assert.equal(decide({ ...next, stale: true }).comparison, undefined);
   const different = { ...next, prediction: { ...prediction, caseKey: "replaced example" } };
   assert.equal(decide(different).comparison, undefined);
+});
+
+test("compare a moved example by input and expected value, including older saved predictions", () => {
+  const prediction = answerPrediction(startPrediction(decide(draft), run.id), "I skipped the final pair.");
+  const history = [];
+  const original = { ...row, index: 0 };
+  const record = example => savePredictionRecord(history, prediction, run.id, run.revision, example);
+  const moved = { ...row, index: 1, actual: row.expected, passed: true };
+  const rerun = (rows, saved = prediction, records = history) => coachingStep(
+    { ...problem, cases: rows }, "javascript",
+    { ...draft, run: { ...run, id: "rerun" }, report: rows, prediction: saved, history: records },
+  );
+  const legacy = { ...prediction, caseKey: undefined };
+  const reordered = [otherRows[0], moved];
+  record(original);
+  for (const saved of [prediction, legacy]) {
+    assert.deepEqual(rerun(reordered, saved).comparison, { index: 1, text: prediction.text, passed: true });
+    for (const changed of [{...row, expected: 8}, {...row, input: [[2, 5], 2]}]) {
+      const step = rerun([changed], saved);
+      assert.equal(step.kind, "offer");
+      assert.equal(step.comparison, undefined);
+      savePredictionOutcome(history, saved, "wrong-case", "edited", {...changed, index: 0});
+      assert.deepEqual(history[0].outcomes, []);
+    }
+    assert.equal(rerun([...reordered, moved], saved).comparison, undefined, "Two moved matches are ambiguous.");
+  }
+  assert.equal(rerun(reordered, legacy, []).comparison, undefined, "An index alone cannot identify a rerun.");
+  savePredictionOutcome(history, prediction, "rerun", "edited", moved);
+  savePredictionOutcome(history, prediction, "rerun", "edited", moved);
+  assert.equal(history[0].index, 0);
+  assert.deepEqual(history[0].outcomes, [{runId:"rerun", revision:"edited", passed:true, actual:"7"}]);
+  const changedHistory = [];
+  savePredictionRecord(changedHistory, prediction, run.id, run.revision, {...original, expected:8});
+  assert.deepEqual(changedHistory, []);
 });
 
 test("use exact browser result types when choosing where to trace an array", () => {

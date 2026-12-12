@@ -1517,7 +1517,7 @@ export class WorkbenchService {
       if (!session.resultStale && session.result.all_passed) session.passingRuns = previous + 1;
       const step = desktopCoachStep(session);
       if (step.kind !== 'run' && step.comparison && session.prediction && session.testedRevision) {
-        const row = session.result.tests.find((row) => row.index === session.prediction?.index);
+        const row = session.result.tests.find((row) => row.index === step.comparison?.index);
         if (row)
           savePredictionOutcome(
             (session.predictionHistory ??= []),

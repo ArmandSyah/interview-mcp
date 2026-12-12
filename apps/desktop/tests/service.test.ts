@@ -2057,6 +2057,56 @@ it('keeps the active connection when it cannot save the offline choice', async (
   await service.close();
 });
 
+it('compares a reordered case after a rerun and restores its original prediction history', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(false);
+    const run = service.snapshot().sessions[0].runId!;
+    const text = 'The second value is missing.';
+    await service.recordPrediction(run);
+    await service.recordPrediction(run, text);
+    const report = testReport('owned-attempt', problem.id, true);
+    const original = report.tests[0];
+    const rerun = async (tests: typeof report.tests) => {
+      mcp.call.mockResolvedValueOnce({
+        ...report,
+        tests,
+        tests_total: tests.length,
+        tests_passed: tests.filter((row) => row.passed).length,
+        all_passed: tests.every((row) => row.passed),
+      });
+      await service.runTests(false);
+      return service.snapshot().sessions[0];
+    };
+    for (const change of [{ input: [3] }, { expected: 3 }]) {
+      const changed = await rerun([{ ...original, ...change, actual: 0, passed: false }]);
+      const step = desktopCoachStep(changed);
+      expect(step.kind).toBe('offer');
+      expect(step).not.toHaveProperty('comparison');
+      expect(changed.predictionHistory?.[0].outcomes).toEqual([]);
+    }
+    const moved = await rerun([
+      { ...original, input: [3], expected: 3, actual: 0, passed: false },
+      { ...original, index: 1 },
+    ]);
+    const comparison = { index: 1, passed: true, text };
+    expect(desktopCoachStep(moved)).toMatchObject({ kind: 'offer', index: 0, comparison });
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    const saved = reopened.workspace(reopened.scope()).sessions[0];
+    expect(saved.predictionHistory).toMatchObject([
+      { index: 0, text, outcomes: [{ runId: moved.runId, actual: '2', passed: true }] },
+    ]);
+    delete saved.prediction!.caseKey;
+    expect(desktopCoachStep(saved)).toMatchObject({ comparison });
+    delete saved.predictionHistory;
+    expect(desktopCoachStep(saved)).not.toHaveProperty('comparison');
+  } finally {
+    await service.close();
+  }
+});
+
 it('saves a prediction locally, rejects stale answers and compares the same case after another run', async () => {
   const { service, store, mcp } = await fixture();
   try {
