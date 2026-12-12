@@ -4,36 +4,29 @@ on:
   workflow_dispatch:
   push:
     branches: [main, feat/interview-desktop]
-    paths:
+    paths: &installer-inputs
       - '.github/workflows/windows-installer.yml'
       - 'apps/desktop/**'
       - 'shared/**'
+      - 'site/public/appearance.*'
       - 'site/public/config.json'
-      - 'site/src/config.js'
+      - 'site/public/fonts/**'
+      - 'site/src/config.*'
       - 'site/practice/catalog.json'
+      - 'site/practice/choice.css'
       - 'site/practice/design/briefs.json'
       - 'site/practice/provider-chat.*'
       - 'server/**'
       - 'problems/**'
+      - 'tools/__init__.py'
+      - 'tools/question_access.py'
+      - 'LICENSE'
       - 'pyproject.toml'
       - 'uv.lock'
       - 'docs/windows-install.md'
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/windows-installer.yml'
-      - 'apps/desktop/**'
-      - 'shared/**'
-      - 'site/public/config.json'
-      - 'site/src/config.js'
-      - 'site/practice/catalog.json'
-      - 'site/practice/design/briefs.json'
-      - 'site/practice/provider-chat.*'
-      - 'server/**'
-      - 'problems/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'docs/windows-install.md'
+    paths: *installer-inputs
 
 permissions:
   contents: read
