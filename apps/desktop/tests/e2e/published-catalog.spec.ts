@@ -30,7 +30,25 @@ test('the default coding library opens its first and last questions and retains 
       if (id === bundledIds[0]) {
         await library.getByRole('button', { name: 'Show variants' }).click();
         await expect(library.getByRole('status')).toHaveText(`${ids.length} questions`);
-        await expect(library.getByRole('button', { name: /Open main question/ })).toHaveCount(10);
+        const links = await library
+          .getByRole('button', { name: /Open main question/ })
+          .evaluateAll((buttons) =>
+            buttons.map((button) => [
+              button.closest('tr')!.querySelector('button')!.textContent,
+              button.parentElement!.textContent,
+            ]),
+          );
+        expect(links).toHaveLength(variants.size);
+        const titleOf = (id: string) => {
+          const { title, tier } = problems.find((problem) => problem.id === id)!;
+          return title + (tier === 'pro' ? ' · Pro' : '');
+        };
+        for (const [id, { primary, difference }] of variants) {
+          expect(links).toContainEqual([
+            titleOf(id),
+            `Variant of ${titleOf(primary)}. ${difference}`,
+          ]);
+        }
       }
       await library.getByRole('textbox', { name: 'Search the question library' }).fill(id);
       await expect(library.getByRole('status')).toHaveText('1 question');

@@ -1233,6 +1233,7 @@ function Workbench() {
                 session={active}
                 busy={busy}
                 record={recordPrediction}
+                attemptedIds={snapshot.sessions.map((item) => item.problem.id)}
                 catalog={
                   offline ? snapshot.problems.filter((p) => p.tier !== 'pro') : snapshot.problems
                 }

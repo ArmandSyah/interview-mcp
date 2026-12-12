@@ -19,6 +19,17 @@ try {
   assert.equal(await page.locator(".question-name").count(), total - variants.size);
   await page.getByRole("button", { name: "Show variants" }).click();
   assert.equal(await page.locator(".question-name").count(), total);
+  const links = await page.locator('a[aria-label^="Open main question"]').evaluateAll(items =>
+    items.map(link => [
+      link.closest("tr").querySelector(".question-name").hash.slice(1).split("/")[0],
+      link.hash.slice(1).split("/")[0],
+      link.parentElement.textContent,
+    ]));
+  assert.equal(links.length, variants.size);
+  for (const [id, primary, note] of links) {
+    assert.equal(primary, variants.get(id).primary, id);
+    assert.ok(note.endsWith(variants.get(id).difference), id);
+  }
   await page.getByRole("button", { name: "Hide variants" }).click();
   assert.equal(await page.locator(".question-name").count(), total - variants.size);
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")

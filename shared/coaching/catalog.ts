@@ -6,21 +6,22 @@ export const variants = new Map<string, Variant>([
     {
       primary: "0001-category-burst-window",
       difference:
-        "Count consecutive lessons. The same limit applies to each category.",
+        "The input lists lesson categories. The counting rule is the same.",
     },
   ],
   [
     "0005-outage-clusters",
     {
       primary: "0015-delivery-hold-clusters",
-      difference: "Merge inclusive intervals using the same gap limit.",
+      difference:
+        "The input contains inclusive intervals. Both questions measure the gap from the earlier end to the later start.",
     },
   ],
   [
     "0054-adjacent-backup-rewards",
     {
       primary: "0010-consultant-schedule",
-      difference: "The array can contain up to 200,000 values.",
+      difference: "The array can contain twice as many values, up to 200,000.",
     },
   ],
   [
@@ -28,7 +29,7 @@ export const variants = new Map<string, Variant>([
     {
       primary: "0134-review-marker-placements",
       difference:
-        "Use a grid of zeros and ones with up to ten rows and columns.",
+        "A 1 marks an available cell. The grid can have ten rows and ten columns.",
     },
   ],
   [
@@ -43,7 +44,8 @@ export const variants = new Map<string, Variant>([
     "0332-unreachable-source-groups",
     {
       primary: "0272-minimum-relay-starts",
-      difference: "Add a link from the start to each new source.",
+      difference:
+        "The starting vertex is fixed. Count the edges you must add from it.",
     },
   ],
   [
@@ -57,21 +59,22 @@ export const variants = new Map<string, Variant>([
     "0369-minimum-audit-checkpoints",
     {
       primary: "0290-checkpoint-spacing-cost",
-      difference: "Choose audits for a nonempty list of checkpoints.",
+      difference: "The cost array must contain at least one value.",
     },
   ],
   [
     "0370-review-mentor-pairs",
     {
       primary: "0291-readiness-gap-pairing",
-      difference: "A gap of zero permits pairs of equal scores.",
+      difference: "The array must contain at least one score.",
     },
   ],
   [
     "0303-adjacent-load-merge-trace",
     {
       primary: "0366-adjacent-merge-ledger",
-      difference: "Merge loads with the same rule for equal sums.",
+      difference:
+        "The merge rule is the same. The first example combines the three middle values.",
     },
   ],
 ]);
@@ -161,12 +164,14 @@ function normalizedTag(tag: string) {
     .replace(/^arrays$/, "array");
 }
 
-// Keep an overlapping topic. Prefer a new reasoning pattern before comparing tag counts.
+// Require a shared topic. Rank by change of pattern, unattempted task, then shared tags.
 export function relatedQuestion<T extends Question>(
   problem: T,
   catalog: T[],
   tags: (p: T) => string[],
+  attemptedIds: string[] = [],
 ): T | undefined {
+  const attempted = new Set(attemptedIds.map(taskId));
   const originalTags = new Set(tags(problem).map(normalizedTag));
   const source = catalog.find((p) => p.id === problem.id) ?? problem;
   let best: T | undefined;
@@ -181,7 +186,8 @@ export function relatedQuestion<T extends Question>(
     if (!commonTags.size) continue;
     const score =
       commonTags.size +
-      (patternOf(candidate) !== patternOf(source) ? originalTags.size : 0);
+      (attempted.has(taskId(candidate.id)) ? 0 : originalTags.size) +
+      (patternOf(candidate) !== patternOf(source) ? 2 * originalTags.size : 0);
     if (
       score > bestCount ||
       (best && score === bestCount && candidate.id < best.id)

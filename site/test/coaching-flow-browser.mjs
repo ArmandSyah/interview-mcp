@@ -61,6 +61,14 @@ try {
   await page.getByRole("button", { name: "Run current draft" }).click();
   await confirmExample(page);
   await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  const related = page.locator("p").filter({hasText:/^Related question/}).getByRole("link");
+  const firstLink = await related.getAttribute("href");
+  const title = await related.innerText();
+  await related.click();
+  await page.getByRole("heading", {name:title, exact:true}).waitFor();
+  await page.goBack();
+  await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  assert.notEqual(await related.getAttribute("href"), firstLink, "Do not suggest the task just opened");
   await page.getByRole("button", { name: "Practice coach" }).click();
   assert.equal(await page.getByRole("button", { name: "Save prediction" }).count(), 0);
 

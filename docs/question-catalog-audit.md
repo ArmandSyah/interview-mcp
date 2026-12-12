@@ -2,11 +2,11 @@
 
 The default coding library shows **370 distinct tasks**. Select **Show variants** to browse all 380 questions.
 Search by ID or title to find any question. Topic and practice status filters include variants.
-Each variant links to its main question in the library. Each question keeps its original ID, drafts, grades and links.
+Each variant links to its main question in the library. The update preserves each question ID and all saved drafts, grades and links.
 The change does not modify a question contract or require a new grading run.
 
 Desktop groups due reviews by task. Use **Show all due reviews** to see every scheduled attempt.
-If only a variant is due, the queue keeps it. Upcoming and paused reviews keep their schedules and order.
+If only a variant is due, the queue shows it. The app does not reschedule or reorder upcoming and paused reviews.
 The displayed order does not change the saved queue.
 
 ## What changed
@@ -18,6 +18,14 @@ Questions can share a pattern and still require different decisions.
 The comparison uses the same 380 starting questions for both recommendation rules.
 The earlier rule counted shared tags and broke ties by question ID.
 The new rule excludes the same task and prefers a different pattern within a shared topic.
+Among those choices, **Related question** prefers a task without a saved attempt in any language.
+A saved variant also counts as an attempt on the main task.
+If all matching tasks have a saved attempt, the app offers one for review.
+
+Starting at each of the 380 questions, the audit followed two recommendations.
+Without saved history, 96 paths returned to the starting task. This includes four paths from a variant to its main question.
+With both attempts saved, all 380 paths visited three distinct tasks.
+For example, the path from 0001 now goes to 0156 and then 0081.
 
 | Path | Adjacent pairs before → after | Same task before → after | Same pattern before → after |
 | --- | ---: | ---: | ---: |
@@ -42,7 +50,7 @@ Each row compares the descriptions, limits, hints and worked cases.
 | --- | --- | --- | --- |
 | 0001 | 0012 | Find the longest consecutive run where no category exceeds its limit. | Track counts in a moving window. Both five-item examples return 4 with a limit of 2. |
 | 0015 | 0005 | Merge inclusive intervals when the gap stays within the limit. | Sort by start and extend the current end. Both merge ranges that meet when the limit is zero. |
-| 0010 | 0054 | Maximize a sum without adjacent selections. | Compare skipping each value with taking it after a gap. Two end values of 10 give 20 in both tasks. |
+| 0010 | 0054 | Maximize a sum without adjacent selections. | Compare skipping each value with taking it after a gap. Selecting the two values of 10 gives 20 in both tasks. |
 | 0134 | 0278 | Count sets of exactly k available cells with distinct rows and columns. | Track occupied columns by row. Both open two-by-two boards have two valid selections of two cells. |
 | 0203 | 0368 | Spell a word with a turn limit and no repeated cell. | Track visited cells and the previous direction. The first example of each counts no turn for the initial move. |
 | 0272 | 0332 | Reach all nodes with the fewest extra starts or links from the original start. | Count unreachable source components. One added start or link can reach a cycle and its descendants. |

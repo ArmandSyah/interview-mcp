@@ -483,7 +483,10 @@ function feedback() {
   }
   area.insertAdjacentHTML("beforeend", historyPanel());
   if (step.comparison) {
-    const related = relatedQuestion(active, catalog, p => p.topics);
+    const attempted = [...catalogProgress(catalog)]
+      .filter(([, item]) => item.status !== "Not started")
+      .map(([id]) => id);
+    const related = relatedQuestion(active, catalog, p => p.topics, attempted);
     if (related) area.insertAdjacentHTML("beforeend", `<p>Related question · <a href="${routeFor(related.id, language)}">${esc(related.title)}${related.tier === "pro" ? " · Pro" : ""}</a></p>`);
   }
   area.querySelector("#discuss")?.addEventListener("click", () => {

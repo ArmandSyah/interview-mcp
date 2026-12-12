@@ -115,7 +115,17 @@ function neighbors(questions) {
 }
 
 console.log("Reviewed duplicate groups", variants.size);
-const current = (p) => relatedQuestion(p, bank, (q) => q.topics);
+const current = (p, attempted = []) => relatedQuestion(p, bank, (q) => q.topics, attempted);
+const returns = [false, true].map((useHistory) => {
+  const count = bank.filter(p => {
+    const next = current(p);
+    if (!next) return false;
+    const third = current(next, useHistory ? [p.id, next.id] : []);
+    return third && taskId(third.id) === taskId(p.id);
+  }).length;
+  return { useHistory, returnsToStartingTask: count };
+});
+console.table(returns);
 console.table(
   [previous, current].map((fn) => ({
     recommendations: fn.name,

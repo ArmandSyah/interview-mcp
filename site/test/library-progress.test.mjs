@@ -93,6 +93,25 @@ test('every coding question has a related recommendation with a new pattern and 
     assert.ok(next && !variants.has(next.id), p.id);
     assert.notEqual(taskId(next.id), taskId(p.id), p.id);
     assert.notEqual(patternOf(next), patternOf(p), p.id + ' → ' + next.id);
+    const third = relatedQuestion(next, bank, item => item.topics, [p.id, next.id]);
+    assert.ok(third && !variants.has(third.id), next.id);
+    const path = [p.id, next.id, third.id];
+    assert.equal(new Set(path.map(taskId)).size, 3, path.join(' → '));
+    assert.notEqual(patternOf(third), patternOf(next), path.join(' → '));
+  }
+});
+
+test('a saved variant counts as an attempt on its main task without removing the last recommendation', () => {
+  for (const [id, {primary}] of variants) {
+    const current = {id:'current', pattern:'current', tags:['a','b']};
+    const main = {id:primary, pattern:'other', tags:['a','b']};
+    const fresh = {id:'fresh', pattern:'other', tags:['a']};
+    const list = [current, main, fresh];
+    const recommend = seen => relatedQuestion(current, list, item => item.tags, seen);
+    assert.equal(recommend([]), main, id);
+    assert.equal(recommend([id]), fresh, id);
+    assert.equal(recommend([primary]), fresh, id);
+    assert.equal(recommend([id, fresh.id]), main, id);
   }
 });
 
@@ -103,8 +122,10 @@ test('due reviews keep their original identity and schedule even if a pattern mu
   const mixed = mixedPractice(rows, row => row.problem);
   assert.deepEqual(mixed.map(row => row.due_at), [1, 0, 2, 4, 3]);
   assert.deepEqual(rows, before);
-  const [id, {primary}] = variants.entries().next().value;
-  const due = [{problem:{id}, due_at:1}, {problem:{id:primary}, due_at:2}];
-  assert.deepEqual(mixedPractice(due, row => row.problem), [due[1]]);
-  assert.deepEqual(mixedPractice(due, row => row.problem, true), due);
+  for (const [id, {primary}] of variants) {
+    const due = [{problem:{id}, due_at:1}, {problem:{id:primary}, due_at:2}];
+    assert.deepEqual(mixedPractice(due, row => row.problem), [due[1]], id);
+    assert.deepEqual(mixedPractice(due.slice(0, 1), row => row.problem), [due[0]], id);
+    assert.deepEqual(mixedPractice(due, row => row.problem, true), due, id);
+  }
 });

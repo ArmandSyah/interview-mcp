@@ -9,11 +9,13 @@ export function CasePrediction({
   busy,
   record,
   catalog,
+  attemptedIds,
   openRelated,
 }: {
   session: PracticeSession;
   busy: boolean;
   catalog: Problem[];
+  attemptedIds: string[];
   openRelated: (id: string) => void;
   record: (runId: string, answer?: string) => void;
 }) {
@@ -49,7 +51,7 @@ export function CasePrediction({
   if (inChat && !step.comparison) return history;
   const related =
     step.comparison &&
-    relatedQuestion(session.problem, catalog, (p) => [...p.tags, ...p.pattern_tags]);
+    relatedQuestion(session.problem, catalog, (p) => [...p.tags, ...p.pattern_tags], attemptedIds);
   const runId = session.runId;
   return (
     <section className="case-prediction" aria-label="Trace a test case">
