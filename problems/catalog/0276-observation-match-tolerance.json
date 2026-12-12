@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Sort both timestamp lists. For a proposed tolerance, process required timestamps from smallest to largest and discard recorded timestamps that are already too small. Pair the current requirement with the earliest remaining timestamp inside its permitted range. This greedy choice leaves every later observation available to later requirements, so feasibility is monotonic as tolerance grows. Search the smallest feasible tolerance between zero and the maximum relevant endpoint difference. Sorting dominates setup, and each feasibility scan is linear.",
+  "canonical_solution_md": "Return zero if there are no expected timestamps. Return `-1` if there are too few observations. Otherwise, sort both arrays.\n\nTo test a tolerance, process expected times in order. Discard observations that are too early even for the current time. Take the earliest remaining observation within tolerance. If none qualifies, the test fails.\n\nThis choice leaves later observations available for later times. If another match gives this observation to a later time, swap the two observations. The larger observation meets the later time’s lower limit because the smaller one does. It meets the upper limit because it fits the earlier time. An unused observation needs no swap.\n\nA match that works at one tolerance also works at every larger tolerance. Use binary search from zero through `R` to find the smallest tolerance that works. Each test scans the sorted arrays once.",
   "test_cases": {
     "python": [
       {
@@ -141,8 +141,8 @@
   ],
   "id": "0276-observation-match-tolerance",
   "fallback_hints": [
-    "A larger tolerance can never invalidate a matching that already works.",
-    "For the smallest unmatched required time, which observations are already too early?",
+    "If a match works at one tolerance, will it also work at every larger tolerance?",
+    "For the earliest unmatched expected time, which observations are already too early?",
     "Sort both arrays. Match each expected time with the earliest unused observation within the tolerance. Use binary search to find the smallest tolerance that works."
   ],
   "tags": [
@@ -183,7 +183,9 @@
     "0 ≤ len(observed) ≤ 200,000",
     "-10⁹ ≤ expected[i], observed[i] ≤ 10⁹",
     "Duplicate timestamps represent distinct positions and may be matched separately.",
-    "The expected running time should be O((n + m) log(n + m) + (n + m) log R), where R is the timestamp range."
+    "Let n = len(expected) and m = len(observed).",
+    "Let R be the largest timestamp minus the smallest across both arrays. If both arrays are empty, use R = 0.",
+    "The expected running time is O((n + m) log(n + m + 2) + (n + m) log(R + 2))."
   ],
   "suboptimal_solutions": [
     {

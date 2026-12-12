@@ -14,7 +14,8 @@
     "0 ≤ len(credits) ≤ 100,000",
     "1 ≤ credits[i] ≤ 10⁹",
     "0 ≤ target ≤ 10¹⁸",
-    "Equal values at different indices can both contribute to the same sum."
+    "Equal values at different indices can both contribute to the same sum.",
+    "In JavaScript and TypeScript, target is a BigInt."
   ],
   "examples": [
     {
@@ -50,8 +51,8 @@
     "java": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // min_credit_patches(new long[]{3L, 1L, 7L}, 12L) returns 1.\n    public static long min_credit_patches(long[] credits, long target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// min_credit_patches(vec![3, 1, 7], 12) returns 1.\nfn min_credit_patches(credits: Vec<i64>, target: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// min_credit_patches([3, 1, 7], 12n) returns 1.\nfunction min_credit_patches(credits: number[], target: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// min_credit_patches([3, 1, 7], BigInt(\"12\")) returns 1.\nfunction min_credit_patches(credits, target) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// min_credit_patches([3, 1, 7], BigInt(\"12\")) returns 1.\nfunction min_credit_patches(credits: number[], target: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

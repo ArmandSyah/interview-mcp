@@ -165,5 +165,5 @@
       "description": "Pairwise bitwise checks ignore the small bounded mask universe and repeat compatibility work for duplicates."
     }
   ],
-  "description_md": "Given an array `masks` of `bit_width`-bit integers, return the number of index pairs `i < j` for which `masks[i] & masks[j] == 0`."
+  "description_md": "Each integer in `masks` uses `bit_width` bits. Count the index pairs `i < j` for which no bit position contains a 1 in both numbers.\n\nReturn the number of such pairs. The condition is `(masks[i] & masks[j]) == 0`, where `&` means bitwise AND."
 }

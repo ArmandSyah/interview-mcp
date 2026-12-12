@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Reverse every stored suffix and place it into a trie whose terminal nodes carry actions. A request can then be scanned from right to left, following trie edges as long as they exist. Whenever a terminal rule is reached, update the best action seen so far; later terminal matches during the same scan represent longer suffixes. If traversal stops without a terminal match, the default action remains allow. The total work is proportional to the characters inserted plus the matched characters scanned across requests.",
+  "canonical_solution_md": "Build a prefix tree, also called a trie, from the reversed suffixes. Store each action where its suffix ends. Start each request with action 1. Follow the letters and dots from right to left until the path ends or you finish the request. Each time you reach a stored action, replace the previous action with it. The last action you found belongs to the longest match. The work takes at most one step per input character plus one step per request.",
   "test_cases": {
     "python": [
       {
@@ -155,7 +155,7 @@
   "fallback_hints": [
     "Suffix matching becomes prefix matching when the strings are read backward.",
     "The longest matching rule should override shorter matching rules.",
-    "Keep the latest terminal action encountered during the backward scan of a request."
+    "Start with action 1. As you read a request backward, remember the action for each complete suffix you match. Keep checking for a longer match."
   ],
   "tags": [
     "trie",
@@ -191,6 +191,7 @@
     "0 ≤ len(suffixes) == len(actions) ≤ 100,000",
     "1 ≤ len(suffixes[i]) ≤ 100",
     "0 ≤ len(requests) ≤ 100,000",
+    "0 ≤ len(requests[i]) ≤ 1,000",
     "Suffixes and requests contain lowercase English letters and dots only.",
     "All suffix rules are unique, and each action is either 0 or 1."
   ],
@@ -206,5 +207,5 @@
       "description": "Misses valid suffix matches from longer request hostnames."
     }
   ],
-  "description_md": "For each string in `requests`, find the longest `suffixes[i]` it ends with. Return the corresponding `actions[i]`, or 1 if no suffix matches.\n\nTreat dots as ordinary characters and return the actions in request order."
+  "description_md": "Each rule pairs a string in `suffixes` with the action at the same index in `actions`. For each string in `requests`, find the longest suffix that matches its ending. A suffix can match the entire string. Treat dots as ordinary characters.\n\nReturn the matching actions in request order. Use 1 for any request with no match, including an empty string."
 }

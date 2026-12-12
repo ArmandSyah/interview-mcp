@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Compare characters from both ends and move inward while they match. The first mismatch is the only point where a deletion can help. At that point, try the two possible repairs in concept: skip the left character or skip the right character, and check whether either remaining inner range is a palindrome. If the scan finishes without a mismatch, the token already qualifies. This keeps the work linear because only one extra palindrome check is needed after the first mismatch.",
+  "canonical_solution_md": "Compare characters from both ends and move inward while they match. If you reach the middle, return True. At the first mismatch, try skipping the left character or the right character. Return True if either remaining range is a palindrome without another deletion. Otherwise, return False. At most two additional scans are needed, so the total time is linear.",
   "test_cases": {
     "python": [
       {
@@ -61,6 +61,18 @@
           "ab"
         ],
         "expected": true
+      },
+      {
+        "input": [
+          "abc"
+        ],
+        "expected": false
+      },
+      {
+        "input": [
+          "aba"
+        ],
+        "expected": true
       }
     ]
   },
@@ -96,8 +108,18 @@
     },
     {
       "input": "token=\"deeee\"",
-      "output": "true",
+      "output": "True",
       "explanation": "Remove the leading d. The four remaining letters are all e, so the result reads the same in both directions."
+    },
+    {
+      "input": "token=\"abc\"",
+      "output": "False",
+      "explanation": "Deleting one letter leaves two different letters. None of the three possible results is a palindrome."
+    },
+    {
+      "input": "token=\"aba\"",
+      "output": "True",
+      "explanation": "The token already reads the same in both directions. No deletion is necessary."
     }
   ],
   "pattern_tags": [
@@ -124,5 +146,5 @@
       "description": "A near-palindrome depends on positions, not just whether characters can be rearranged."
     }
   ],
-  "description_md": "Return `True` if `token` is already a palindrome or can become one by deleting a single character. Otherwise, return `False`. The empty string counts as a palindrome."
+  "description_md": "A palindrome reads the same forward and backward. The empty string also counts as a palindrome. Return `True` if `token` is already a palindrome or can become one by deleting a single character. Otherwise, return `False`."
 }

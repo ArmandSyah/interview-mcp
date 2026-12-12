@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Compute, at every position, the length of the strictly increasing contiguous run ending there and the length of the run starting there. A solution with no deletion is the best left-ending length. For an interior deletion, the left and right runs can join exactly when the value before the deleted position is smaller than the value after it; their lengths then add. Endpoint deletions cannot beat an already counted neighboring run. Taking the best valid join and intact run gives linear time with linear auxiliary space.",
+  "canonical_solution_md": "Return zero for an empty array. For each position, compute the length of the strictly increasing run that ends there. Scan backward to find the length of the run that starts there. The longest original run gives the best result without a deletion.\n\nFor each interior position, compare its two neighbors. If the left value is smaller than the right value, deleting the middle element joins two runs. Add the length ending at the left neighbor to the length starting at the right neighbor. Deleting an endpoint cannot improve on an original run.\n\nReturn the greatest length found. The scans take linear time and use linear extra space.",
   "test_cases": {
     "python": [
       {
@@ -120,9 +120,9 @@
   ],
   "id": "0279-one-drop-quality-run",
   "fallback_hints": [
-    "One deletion can affect only the relationship between the deleted element's two neighbors.",
-    "Summarize the increasing run that reaches each position from the left and from the right.",
-    "For each interior deletion, join the two summaries only when the new neighboring values remain strictly ordered."
+    "Which two elements become neighbors if you delete an interior element?",
+    "For each position, find the lengths of the increasing runs that end there and start there.",
+    "Compare the values on either side of a possible deletion. When can the two runs join?"
   ],
   "tags": [
     "dynamic-programming",
@@ -143,7 +143,7 @@
     {
       "input": "scores=[1, 2, 10, 3, 4, 5]",
       "output": "5",
-      "explanation": "Delete 10 from the full slice to retain [1,2,3,4,5]."
+      "explanation": "Delete 10 to get [1, 2, 3, 4, 5]. All five remaining elements form one strictly increasing subarray."
     },
     {
       "input": "scores=[3, 2, 1]",
@@ -160,9 +160,8 @@
   "constraints": [
     "0 ≤ len(scores) ≤ 200,000",
     "-10⁹ ≤ scores[i] ≤ 10⁹",
-    "Every retained value must exceed the previous retained value.",
-    "At most one element may be deleted from the chosen slice.",
-    "The expected running time should be O(n)."
+    "Inside the chosen subarray, each element after the first must exceed the previous element. Values outside it may appear in any order.",
+    "The expected running time is O(n), where n = len(scores)."
   ],
   "suboptimal_solutions": [
     {
@@ -176,5 +175,5 @@
       "description": "It may skip many elements and does not preserve the repaired contiguous-slice requirement."
     }
   ],
-  "description_md": "You may delete one element from the integer array `scores`, making its former neighbors adjacent. Return the length of the longest strictly increasing subarray you can obtain with or without a deletion. If `scores` is empty, return `0`."
+  "description_md": "You may delete at most one element from `scores`. A deletion makes the former neighbors adjacent.\n\nReturn the length of the longest strictly increasing contiguous subarray you can obtain. Count only the elements left in that subarray. If `scores` is empty, return `0`."
 }

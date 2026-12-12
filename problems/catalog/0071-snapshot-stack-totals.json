@@ -123,6 +123,28 @@
           5,
           2
         ]
+      },
+      {
+        "input": [
+          [
+            "push 1",
+            "snapshot",
+            "pop",
+            "snapshot",
+            "push 2",
+            "restore",
+            "restore"
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0,
+          0,
+          2,
+          0,
+          1
+        ]
       }
     ]
   },
@@ -160,6 +182,11 @@
       "input": "operations=[\"snapshot\", \"push 8\", \"restore\"]",
       "output": "[0, 8, 0]",
       "explanation": "The snapshot saves the empty stack. Restoring it after pushing 8 returns the total to zero."
+    },
+    {
+      "input": "operations=[\"push 1\", \"snapshot\", \"pop\", \"snapshot\", \"push 2\", \"restore\", \"restore\"]",
+      "output": "[1, 1, 0, 0, 2, 0, 1]",
+      "explanation": "The first snapshot saves [1]. The second saves the empty stack after the pop. The first restore removes 2. The next restore brings back 1."
     }
   ],
   "pattern_tags": [
@@ -171,7 +198,7 @@
     "0 ≤ len(operations) ≤ 100,000",
     "The allowed operations are push x, pop, snapshot, and restore.",
     "-10⁹ ≤ x ≤ 10⁹ for every pushed value.",
-    "Every pop and restore operation is valid under the active state at that point.",
+    "Each pop has a value to remove. Each restore has a saved snapshot to use.",
     "The answer after each operation fits in a signed 64-bit integer."
   ],
   "suboptimal_solutions": [

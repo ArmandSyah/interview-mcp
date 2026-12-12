@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build a prefix tree from the command names, storing how many commands terminate at each node. To answer a pattern, walk the tree by pattern position. A literal character follows only that child when present. A wildcard position branches over all children at that node. When the end of the pattern is reached, the number of matching commands is the terminal count at that trie node. The search naturally enforces equal length because only terminal counts at the final pattern depth contribute. The total build cost is proportional to command characters, while each query explores only trie nodes compatible with its literals and wildcards.",
+  "canonical_solution_md": "Build a prefix tree by adding each command one letter at a time. Mark the end of every command. For each pattern, follow the matching branch for a letter and all available branches for a question mark. Count only complete commands when the pattern ends. A pattern with many question marks can visit most of the tree.\n\nTo speed up large searches, group commands by length. Within each group, assign one bit to each command. For each position and letter, store a bit set that marks the commands with that letter at that position. Start each pattern with every command of the same length marked. Apply bitwise AND with the set for each required letter and skip question marks. Count the bits that remain set.",
   "test_cases": {
     "python": [
       {
@@ -154,9 +154,9 @@
   ],
   "id": "0077-masked-command-catalog",
   "fallback_hints": [
-    "A wildcard should branch among existing next letters, not among every possible command string.",
-    "The answer for a completed pattern depends on commands ending at that exact depth.",
-    "Shared prefixes let many commands reuse the same search state until a wildcard forces branching."
+    "Which commands can you rule out just by checking their length?",
+    "In a tree of command prefixes, a letter follows one branch. A question mark can follow every branch. How much work can that cause?",
+    "For each length, record which commands have each letter at each position. Use one bit per command. Combine the sets for the required letters with bitwise AND."
   ],
   "tags": [
     "trie",
@@ -206,5 +206,5 @@
       "description": "Creates many strings that are not present in the catalog."
     }
   ],
-  "description_md": "For each string in `patterns`, count the names in `commands` that match the entire pattern. A letter matches itself and `?` matches exactly one letter."
+  "description_md": "For each string in `patterns`, count the names in `commands` that match the entire pattern. The name and pattern must have the same length. A letter matches itself and `?` matches exactly one letter. Return the counts in pattern order."
 }

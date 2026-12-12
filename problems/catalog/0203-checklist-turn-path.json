@@ -103,6 +103,16 @@
           2
         ],
         "expected": false
+      },
+      {
+        "input": [
+          [
+            "A"
+          ],
+          "a",
+          0
+        ],
+        "expected": false
       }
     ]
   },
@@ -139,13 +149,18 @@
     },
     {
       "input": "board=[\"A\"], target=\"A\", max_turns=0",
-      "output": "true",
+      "output": "True",
       "explanation": "The single A matches the entire word. No move or turn is needed."
     },
     {
       "input": "board=[\"AB\", \"CD\"], target=\"\", max_turns=0",
-      "output": "true",
+      "output": "True",
       "explanation": "An empty word needs no cells or turns. It matches before the first move."
+    },
+    {
+      "input": "board=[\"A\"], target=\"a\", max_turns=0",
+      "output": "False",
+      "explanation": "The only cell contains uppercase A. The target requires lowercase a."
     }
   ],
   "pattern_tags": [
@@ -159,7 +174,7 @@
     "If board is non-empty, all rows have the same length and 0 ≤ len(board[0]) ≤ 6.",
     "0 ≤ len(target) ≤ number of cells on the board",
     "0 ≤ max_turns ≤ len(target)",
-    "Board and target characters are visible ASCII letters."
+    "The board and target contain only English letters, uppercase or lowercase."
   ],
   "suboptimal_solutions": [
     {
@@ -168,5 +183,5 @@
       "description": "Finds many paths that could have been rejected as soon as they exceeded the turn budget."
     }
   ],
-  "description_md": "Given a grid of letters `board`, return whether you can spell `target` along a path with at most `max_turns` changes of direction.\n\nYou can start at any cell and move up, down, left, or right without visiting a cell twice. The first move sets the direction. An empty word matches even on an empty board."
+  "description_md": "Return `True` if a path on the grid `board` spells `target` with at most `max_turns` changes of direction. Otherwise, return `False`. Uppercase and lowercase letters differ.\n\nStart at any cell. Move one cell up, down, left, or right at a time. You cannot visit a cell twice. The first move sets the direction. Each later change of direction counts as one turn. An empty word matches even on an empty board."
 }

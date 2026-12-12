@@ -43,7 +43,11 @@ PUBLIC_PROBLEMS = frozenset(
 
 
 # These exact sums exceed signed 64-bit range within their published input bounds.
-_WIDE_COSTS = {"minimum_balanced_packet_cost", "minimum_weighted_completion_cost"}
+_WIDE_COSTS = {
+    "minimum_balanced_packet_cost",
+    "minimum_weighted_completion_cost",
+    "minimum_adjacent_load_transfers",
+}
 _WIDE_COST_TYPE = {
     "cpp": "__int128",
     "rust": "i128",
@@ -51,9 +55,17 @@ _WIDE_COST_TYPE = {
     "java": "java.math.BigInteger",
     # The largest valid cost is below 2.1e28, within the integer range of decimal.
     "csharp": "decimal",
-    "typescript": "number | bigint",
 }
 
+# JavaScript loses integer precision earlier than languages with 64-bit integers.
+_JS_BIGINT_RESULTS = _WIDE_COSTS | {
+    "count_reachable_toggle_signatures",
+    "max_risk_signal_product",
+    "nested_batch_score",
+    "earliest_replica_threshold_day",
+    "minimum_rightward_spill",
+    "count_schedule_alignments",
+}
 
 # These parameters accept values outside JavaScript's exact Number range.
 # Supply BigInt for every integer in the parameter, including small examples.
@@ -75,7 +87,7 @@ def _js_bigints(value: Any) -> str:
     if isinstance(value, list):
         return "[" + ", ".join(map(_js_bigints, value)) + "]"
     if type(value) is int:
-        return str(value) + "n"
+        return f'BigInt("{value}")'
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -332,7 +344,7 @@ def build_starter(
             f"{imports}{comment}func {name}({args}) {result} {{\n"
             '    panic("Implement this function")\n}\n'
         )
-    if language == "typescript" and signature.name == "count_reachable_toggle_signatures":
+    if language == "typescript" and signature.name in _JS_BIGINT_RESULTS:
         result = "number | bigint"
     annotation = f": {result}" if language == "typescript" else ""
     return (
@@ -465,9 +477,16 @@ def batch_program_parts(
     numeric_result = signature.result in {"int", "list[int]", "list[list[int]]"}
     if language in {"javascript", "typescript"}:
         render = "JSON.stringify(result)"
-        if signature.name in _WIDE_COSTS or signature.name == "count_reachable_toggle_signatures":
+        if signature.name in _JS_BIGINT_RESULTS:
             render = 'typeof result === "bigint" ? result.toString() : JSON.stringify(result)'
-        return "", "".join(
+        # Piston compiles TypeScript with a pre-ES2020 target. Use the runtime
+        # constructor with its type definitions instead of bigint literals.
+        before = ""
+        if language == "typescript" and (
+            signature.name in _JS_BIGINT_RESULTS or signature.name in JS_BIGINT_PARAMETERS
+        ):
+            before = '/// <reference lib="es2020" />\n'
+        return before, "".join(
             f"\n{{ const result = {call};\n  console.log({marker});\n  console.log({render}); }}\n"
             for call in calls
         )

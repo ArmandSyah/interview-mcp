@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Only required bits matter, so first ignore all other bits in each candidate mask. For a candidate mask, identify which required bits it is missing. Any partner whose normalized mask contains all of those missing bits will form a valid pair with it. Count masks by normalized value and build superset totals so this partner count can be answered quickly for every value. After summing partner counts, adjust for self-pairing and double counting to get unordered index pairs. The efficient approach depends on the small bit width of the required mask rather than the number of candidates squared.",
+  "canonical_solution_md": "Keep only the required bits of each mask and count each resulting value. Make a table of these counts. For each required bit, visit each value that lacks that bit. Add the count for the same value with that bit set. After all bits, each entry counts masks that contain every bit of that entry.\n\nFor each index, look up the count for its missing bits. If no bits are missing, subtract one to exclude that index itself. Otherwise the index cannot count itself. Sum the adjusted counts and divide by two because each pair appears in both orders.",
   "test_cases": {
     "python": [
       {
@@ -80,9 +80,9 @@
   ],
   "id": "0120-required-mask-pairs",
   "fallback_hints": [
-    "A candidate only needs help covering the required bits it does not already have.",
-    "Group masks by their relevant required-bit portion before counting pairs.",
-    "Count how many masks supply each set of missing bits. Exclude the current index before dividing the total by two."
+    "For each mask, which required bits must its partner supply?",
+    "Ignore bits outside `required`. Count how often each remaining bit pattern occurs.",
+    "Count partners that supply all missing bits for each index. Subtract one only if the current mask already covers all required bits. Halve the total because each pair appears in both orders."
   ],
   "tags": [
     "bit-manipulation",
@@ -140,5 +140,5 @@
       "description": "Misses pairs where two partial masks complete each other."
     }
   ],
-  "description_md": "Given an array of integers `masks`, count the pairs of indices `i < j` for which the bitwise OR of `masks[i]` and `masks[j]` contains every set bit in `required`.\n\nIf `required` is zero, every pair qualifies."
+  "description_md": "Count the index pairs `i < j` in `masks` that cover every bit set in `required`. A pair covers a bit if either mask has that bit set. Equivalently, the bitwise OR of the masks must include every required bit.\n\nIgnore extra bits. Count equal values at different indices separately. If `required` is zero, every pair qualifies."
 }

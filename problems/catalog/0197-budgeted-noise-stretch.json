@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a sliding window because costs are nonnegative and adding a new right endpoint can only increase total cost and possibly distinct-label count. Track the current cost sum plus a frequency table of labels. Whenever either limit is exceeded, advance the left boundary until both limits hold again. At that moment the current span is the longest valid span ending at the current right boundary, so updating the best length is sound. Each position enters and leaves the window at most once, giving linear runtime and space bounded by the number of labels in the current window.",
+  "canonical_solution_md": "Keep a window of consecutive entries. Track its total cost and the count of each label. Add each new entry on the right. While either limit fails, remove entries from the left. Delete a label from the table when its count reaches zero.\n\nExtending a window cannot reduce its cost or its number of distinct labels. A start that failed earlier still fails at the new right end. The first start that works therefore gives the longest valid window ending there. Keep the largest length seen, starting at zero.\n\nEach entry enters and leaves at most once. With a hash table, the expected time is linear in the number of entries plus the total length of all labels. This includes hashing and comparing their characters. The table needs one count per distinct label in the window.",
   "test_cases": {
     "python": [
       {
@@ -200,7 +200,8 @@
     "0 ≤ costs[i] ≤ 10⁶",
     "0 ≤ max_distinct ≤ len(labels)",
     "0 ≤ budget ≤ 10¹²",
-    "Each label is a non-empty lowercase string."
+    "Each label is a non-empty lowercase string.",
+    "When you estimate the running time, include the cost of reading each label, even repeated labels."
   ],
   "suboptimal_solutions": [
     {

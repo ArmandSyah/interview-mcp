@@ -10,7 +10,7 @@
     "shortest-unweighted-path",
     "bounded-history"
   ],
-  "description": "In a directed graph with `n` nodes, each edge `[u, v, p]` in `edges` goes from `u` to `v` and uses provider `p`. The `provider_count` providers have IDs from `0` to `provider_count - 1`.\n\nStarting at node `0`, you can take an edge only if neither of your previous two edges used its provider. On your second move, only the first edge matters.\n\nReturn the minimum number of edges needed to reach each node in index order, using `-1` for unreachable nodes.",
+  "description": "A directed graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[u, v, p]` in `edges` lets you move from `u` to `v` with provider `p`. Provider IDs range from `0` to `provider_count - 1`.\n\nStart at node `0`. You may revisit nodes. You may use any provider on the first move. On the second move, you must use a different provider. On each later move, you cannot use either of the previous two providers.\n\nReturn a list in node order. For each node, give the fewest moves needed to reach it, or `-1` if you cannot reach it. Node `0` takes zero moves.",
   "constraints": [
     "1 ≤ n ≤ 2,000",
     "1 ≤ provider_count ≤ 6",
@@ -155,7 +155,7 @@
     ]
   },
   "hints": [
-    "Can two paths to the same node allow different next moves?",
+    "If you return to a node with different recent providers, which moves might now be possible?",
     "You only need the two most recent providers to decide which edge you can take.",
     "Use breadth-first search with the current node and those two provider IDs. Every move takes one step."
   ],

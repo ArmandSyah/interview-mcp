@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Treat the previous two provider identifiers as part of the route state. The initial state uses two sentinels, so every provider is available on the first hop. Breadth-first search explores a directed edge only when its provider is absent from both remembered positions, then shifts the history and records the chosen provider as most recent. A service's answer is the first distance observed across any of its history states. There are at most a constant multiple of `n * provider_count^2` states because the provider domain is bounded, and exploration is polynomial in that state space and the edge count.",
+  "canonical_solution_md": "Use breadth-first search. Each state records the current node and the providers of the last two moves, most recent first. Start at node `0` with both provider slots empty.\n\nFor each outgoing edge, skip it if its provider appears in either slot. Otherwise, move to the destination and keep the new provider and the most recent previous provider. Visit each distinct state once. The first visit to a node gives its minimum move count. Keep `-1` for nodes the search never reaches.\n\nEach node has at most `(provider_count + 1)²` possible provider histories, including empty slots. Each history requires at most one scan of that node's outgoing edges.",
   "test_cases": {
     "python": [
       {
@@ -268,7 +268,7 @@
   ],
   "id": "0321-provider-cooldown-hop-counts",
   "fallback_hints": [
-    "Can two paths to the same node allow different next moves?",
+    "If you return to a node with different recent providers, which moves might now be possible?",
     "You only need the two most recent providers to decide which edge you can take.",
     "Use breadth-first search with the current node and those two provider IDs. Every move takes one step."
   ],
@@ -313,10 +313,10 @@
   ],
   "suboptimal_solutions": [
     {
-      "name": "Enumerate simple routes",
-      "complexity": "Exponential in the number of services",
-      "description": "Explores complete route histories even though only two recent providers affect future legality."
+      "name": "Enumerate routes without revisiting nodes",
+      "complexity": "Exponential in the number of nodes even without parallel edges",
+      "description": "A route may need to revisit a node before it can use a provider again. Skipping all revisits can miss the shortest valid route."
     }
   ],
-  "description_md": "In a directed graph with `n` nodes, each edge `[u, v, p]` in `edges` goes from `u` to `v` and uses provider `p`. The `provider_count` providers have IDs from `0` to `provider_count - 1`.\n\nStarting at node `0`, you can take an edge only if neither of your previous two edges used its provider. On your second move, only the first edge matters.\n\nReturn the minimum number of edges needed to reach each node in index order, using `-1` for unreachable nodes."
+  "description_md": "A directed graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[u, v, p]` in `edges` lets you move from `u` to `v` with provider `p`. Provider IDs range from `0` to `provider_count - 1`.\n\nStart at node `0`. You may revisit nodes. You may use any provider on the first move. On the second move, you must use a different provider. On each later move, you cannot use either of the previous two providers.\n\nReturn a list in node order. For each node, give the fewest moves needed to reach it, or `-1` if you cannot reach it. Node `0` takes zero moves."
 }

@@ -60,9 +60,9 @@
     "explanation": "Check which trip used the tag at the time of the scan. If the trip is unclear, set the scan aside for review."
   },
   "design-recall-notices": {
-    "statement": "When the manufacturer adds serial numbers starting with 73, the store may need to contact buyers who never received the first warning.",
+    "statement": "If the K2 recall expands from 71 and 72 to 71, 72 and 73, some buyers may need their first warning.",
     "expected": true,
-    "explanation": "Find buyers whose serial numbers start with 73. Include buyers who received the first email but still need to check their own serial numbers."
+    "explanation": "A buyer with a known K2 serial number starting with 73 had no reason to return it before the change. If the store has the buyer’s email address, it can now send a warning."
   },
   "design-library-loans": {
     "statement": "An expired hold can always be honored, even after its only license was lent to another reader.",
@@ -180,7 +180,7 @@
     "explanation": "List the accepted or rejected rows. If the service accepts rows in order, it can give the last accepted position. Otherwise a count alone is ambiguous."
   },
   "design-dataset-versions": {
-    "statement": "Publishing the new file list before the final file arrives guarantees that readers can open every file in the release.",
+    "statement": "Publishing the new file list before the final file arrives guarantees that readers can open every file in the revision.",
     "expected": false,
     "explanation": "Readers could request the missing file. Verify all the files before switching readers from the old list to the new one in a single update."
   },
@@ -247,7 +247,7 @@
   "design-incident-paging": {
     "statement": "An acknowledgment for last week’s incident can safely silence a new incident that has the same alert title.",
     "expected": false,
-    "explanation": "The same title can describe two outages. Match each response to the incident ID and the current step in the call sequence."
+    "explanation": "The same title can describe two outages. Check that the reply identifies the open incident and comes from someone the service called for that incident."
   },
   "design-distributed-id": {
     "statement": "A tablet combines its device ID with a counter to make event IDs. If it loses the counter and starts over, it can repeat an ID.",
@@ -277,7 +277,7 @@
   "design-blob-dedup": {
     "statement": "When a customer deletes one file, the service can always remove the shared copy immediately.",
     "expected": false,
-    "explanation": "Check that the two videos have the same digest and bytes. Link both names to one stored copy. Delete the copy only when no file still uses it."
+    "explanation": "Two files can share the same bytes. Keep the stored copy while another file or a preservation order still needs it."
   },
   "design-traffic-replay": {
     "statement": "A test creates an order with a new ID. Later requests in that test can safely use the original production order ID.",
@@ -332,7 +332,7 @@
   "design-volume-snapshots": {
     "statement": "Once a snapshot succeeds, the service can immediately free a block that another saved snapshot still uses.",
     "expected": false,
-    "explanation": "Save the snapshot’s list of blocks and all their contents before reporting success. A block can go only when no saved snapshot needs it."
+    "explanation": "Save the snapshot's block map and all referenced data before reporting success. Keep each block while the original disk, any snapshot or any clone still uses it."
   },
   "design-cluster-autoscaling": {
     "statement": "Adding more machines of the wrong type will always let a job run even if it requires specific hardware.",
@@ -352,7 +352,7 @@
   "design-volume-attach": {
     "statement": "Before a new host can write, the disk service must check which connection currently has permission to write.",
     "expected": true,
-    "explanation": "Check the latest connection number at the disk service. Resume the recorded operation using that number and reject writes from earlier connections."
+    "explanation": "Check the session number at each storage location. Resume the recorded change with its saved target number. Require every location to reject older sessions before the new host writes."
   },
   "design-storage-tiering": {
     "statement": "If a user restores a file by name, the older copy should replace any newer version now using that name.",
@@ -367,7 +367,7 @@
   "design-multi-tenant-egress": {
     "statement": "A gateway that translates private addresses to public ones can run out of ports before it reaches the link’s data limit.",
     "expected": true,
-    "explanation": "Each connection needs a port mapping. Estimate simultaneous connections per public address and destination. Add public addresses or reuse connections before the ports run out."
+    "explanation": "Estimate available ports per public address and destination. Reuse existing connections where possible. Only use addresses that partners already permit."
   },
   "design-time-sync": {
     "statement": "If a message takes different times in each direction, half the round-trip time still gives the exact travel time in one direction.",
@@ -392,7 +392,7 @@
   "design-power-capping": {
     "statement": "A rack controller may need to lower its power limit before the central service sends a new allocation.",
     "expected": true,
-    "explanation": "The rack can cut power use in priority order as soon as capacity drops. The central service can divide the remaining capacity among racks later."
+    "explanation": "A local controller can start reducing lower priority work when capacity drops. Until lower limits take effect, the remaining feeds must still cover the old limits."
   },
   "design-multicast-distribution": {
     "statement": "If 4,000 clients miss the same update, sending each a separate copy uses no more shared link capacity than sending one copy to the group.",
@@ -405,7 +405,7 @@
     "explanation": "The players can agree before a server is ready. Reserve a server before confirming, or cancel the offer if none is available and preserve each accepting player’s place in line."
   },
   "design-cold-chain": {
-    "statement": "A correction to one reading can break a period that the first report showed as 12 continuous minutes above the limit.",
+    "statement": "A correction to one reading can break a sequence of high readings that spans 12 minutes.",
     "expected": true,
     "explanation": "A low reading between two high readings can split the period in two. Recalculate the intervals and link the corrected report to the original. Save both reports with their readings."
   },
@@ -422,7 +422,7 @@
   "design-electric-demand": {
     "statement": "When a device agrees to reduce power use, that agreement proves it delivered the promised savings.",
     "expected": false,
-    "explanation": "Compare meter readings with the agreed estimate of normal use. Report the commitment separately from measured savings and flag any missing readings."
+    "explanation": "Compare meter readings with the saved estimate of normal use. Show promised reductions separately from estimated savings and flag missing readings."
   },
   "design-instrument-time": {
     "statement": "An overrun can keep an instrument physically occupied after the next reservation begins.",
@@ -432,7 +432,7 @@
   "design-word-games": {
     "statement": "Players’ scores are always comparable even if one version of a puzzle accepts answers that another version rejects.",
     "expected": false,
-    "explanation": "Record the puzzle and scoring rules for each attempt. If the saved answers allow it, score both attempts under the same rules. Otherwise publish separate standings."
+    "explanation": "Record the version and scoring rules for each attempt. Compare scores only if players faced equivalent challenges and the same scoring rules apply. Otherwise publish separate standings."
   },
   "design-irrigation": {
     "statement": "If there is enough water for the day, the canal can always supply two farms at the same high rate at once.",
@@ -447,17 +447,17 @@
   "design-elevator-dispatch": {
     "statement": "Sending a different elevator to collect waiting passengers does not change who controls the elevator that already has people aboard.",
     "expected": true,
-    "explanation": "After the service loses contact for the specified time, it can reassign calls from people waiting on floors. The original elevator’s controller remains responsible for those inside."
+    "explanation": "When an elevator stops reporting, the dispatcher can reassign requests from passengers who are still waiting. The original elevator’s controller remains responsible for passengers inside."
   },
   "design-grocery-substitutions": {
     "statement": "Approval for one substitute at a stated price authorizes any later price for that item.",
     "expected": false,
-    "explanation": "Record the product, quantity and maximum price the shopper accepted. If the price rises above that limit, ask again or use the shopper’s fallback choice."
+    "explanation": "Approval covers the exact product, quantity and price. A new price needs fresh approval before the deadline, even below the limit. Only the customer can change the limit."
   },
   "design-charger-network": {
-    "statement": "Subtracting a reading before meter replacement from a reading after replacement always yields billable energy.",
+    "statement": "Subtracting the initial meter reading from the final reading always gives the energy delivered, even if the meter reset during the session.",
     "expected": false,
-    "explanation": "Calculate the change separately for each meter while its counter runs without a reset. If any time is missing, check reliable records or flag that period for review."
+    "explanation": "Calculate the change separately on each side of the reset. If any interval is missing, check reliable records or flag that period for review."
   },
   "design-classroom-seating": {
     "statement": "Moving one student can make another assignment invalid if both depend on the same accessible desk.",
@@ -487,12 +487,12 @@
   "design-bike-lane-sensors": {
     "statement": "If a replacement sensor uses the same sequence number as the old sensor, the two readings must be identical.",
     "expected": false,
-    "explanation": "Identify each reading by the sensor, its latest restart and its sequence number. A retry repeats all three. A new sensor has a different ID."
+    "explanation": "Use the sensor ID, the restart ID from the time of measurement and the sequence number. A retry repeats all three. A replacement sensor has a different ID."
   },
   "design-ticket-reservations": {
     "statement": "A late payment approval guarantees a ticket even if the hold expired and another buyer now owns the seat.",
     "expected": false,
-    "explanation": "The approval belongs to the expired hold. Check the current hold before selling a seat. Resolve the late payment separately so the new owner retains the ticket."
+    "explanation": "Check the payment’s hold ID and expiry before selling the seat. Refund a charge for an expired hold without changing the new owner’s ticket."
   },
   "design-webhook-delivery": {
     "statement": "Handling one slow shop’s retries separately can leave enough workers to deliver events to other shops.",
@@ -520,19 +520,19 @@
     "explanation": "Use the time of the measurement to select the period. Update the sum and count for that period and mark the new version so clients can refresh saved results."
   },
   "design-job-queue": {
-    "statement": "A worker whose right to run a job has expired can still save its result if it finishes first.",
+    "statement": "A worker whose lease expired can still publish its result if it finishes first.",
     "expected": false,
-    "explanation": "Each write includes the number of the attempt that produced it. Before saving any change, the receiving service checks that the attempt still owns the job."
+    "explanation": "An old worker may still write a temporary image. Only the current attempt with a valid lease on an unexpired job can publish a result or mark the job complete."
   },
   "design-feature-flags": {
     "statement": "Changing the seed used to select accounts can change who gets a feature even if the percentage stays the same.",
     "expected": true,
-    "explanation": "The seed combines with the account and rollout IDs to give each account a number. Changing the seed can move that number across the cutoff."
+    "explanation": "A seed is a fixed input to the hash, such as the flag ID. Changing it can move an account across the cutoff."
   },
   "design-video-transcoding": {
     "statement": "Two workers producing the same segment must agree on source revision and encoding settings before their results are interchangeable.",
     "expected": true,
-    "explanation": "Identify the segment by the source version, its time range and the encoding settings. Check and publish the finished segment before marking the task complete."
+    "explanation": "Match the source, converter version, settings, resolution and time range. Verify the stored segment before marking the job complete. Publish the manifest once all segments pass."
   },
   "design-ride-dispatch": {
     "statement": "Fresh location data proves that a driver has not already accepted another offer.",
@@ -587,7 +587,7 @@
   "design-inventory-transfer": {
     "statement": "Stock marked in transit can simultaneously be counted as available at both warehouses.",
     "expected": false,
-    "explanation": "Remove the shipped quantity from available stock only if the sender has enough. Count those items separately until the receiving warehouse confirms delivery."
+    "explanation": "Reservation reduces available stock at the source. Shipping moves reserved units into transit. Neither warehouse can sell those units until the destination confirms delivery."
   },
   "design-cold-start-recommendations": {
     "statement": "An undisplayed track at the bottom of a list is evidence that the listener skipped it.",
@@ -602,7 +602,7 @@
   "design-two-sided-discovery": {
     "statement": "A cached search hit can still be visible after the seller pauses, even though a new invitation must be declined.",
     "expected": true,
-    "explanation": "The search list can be older than the seller’s latest decision. Check the seller’s current status and remaining allowance when the buyer sends the invitation."
+    "explanation": "The search list can be older than the seller’s latest decision. Check the seller’s current status and remaining allowance as part of delivery, even for a queued invitation."
   },
   "design-federated-ranking": {
     "statement": "If a search uses only sources that replied before the first page appeared, later pages may omit results from a slow source.",

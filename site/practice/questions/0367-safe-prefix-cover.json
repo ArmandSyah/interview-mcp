@@ -104,8 +104,8 @@
   },
   "hints": [
     "Where do the required and forbidden strings share prefixes?",
-    "Build a trie for both arrays. Can one prefix cover a whole subtree with no forbidden strings?",
-    "What happens if a required string is a prefix of a forbidden one?"
+    "Build a prefix tree (trie) for both lists. The root represents the empty prefix, so start with its children. Which prefixes match only required strings?",
+    "Can one such prefix cover all the required strings below it? What if a required string is a prefix of a forbidden one?"
   ],
   "followups": [
     "How would you reconstruct one minimum prefix set?",

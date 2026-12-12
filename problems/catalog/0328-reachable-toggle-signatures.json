@@ -211,7 +211,9 @@
     "0 ≤ len(masks) ≤ 200,000",
     "1 ≤ bit_width ≤ 60",
     "0 ≤ masks[i] < 2 ** bit_width",
-    "The exact answer is at most 2⁶⁰ and must be returned without a modulus."
+    "The exact answer is at most 2⁶⁰ and must be returned without a modulus.",
+    "In JavaScript and TypeScript, each element of masks is a BigInt.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {

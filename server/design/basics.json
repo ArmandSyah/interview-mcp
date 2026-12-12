@@ -13,7 +13,7 @@
       "Create a short link for a destination URL. Redirect visitors who open that link.",
       "Let owners disable their links. Specify when visitors will see that change.",
       "Define the response for an unknown, expired, or disabled link.",
-      "Only the publisher who owns a link can manage it."
+      "Only the owner can edit or disable a link. The team can block malicious redirects without the owner’s consent."
     ],
     "constraints": [
       "Expect 20 million redirects and 100,000 new links per day. Peak traffic reaches five times the average.",
@@ -23,7 +23,7 @@
     ],
     "scenarios": [
       "One campaign receives 30% of all redirect traffic. What changes in your design?",
-      "The team must disable a malicious link within one minute. What happens to cached redirects?",
+      "The team must block a malicious redirect within one minute. How do you meet that deadline when browsers and servers cache redirects?",
       "The primary data store is unavailable for ten minutes. Which requests can still succeed?"
     ],
     "hints": [
@@ -112,7 +112,7 @@
       "Let a publisher add a post and a reader request one page at a time.",
       "Define what readers see after a deletion, follow, or unfollow.",
       "Specify the order when timestamps match or clocks disagree.",
-      "Keep private posts out of results, including results from a cache."
+      "Define who can see private posts. Check each reader’s current permission even when a page comes from a cache."
     ],
     "constraints": [
       "Expect two million active users per day. Each opens the feed 20 times per day.",

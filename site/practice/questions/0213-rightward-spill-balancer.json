@@ -13,7 +13,8 @@
   "constraints": [
     "0 ≤ len(loads) ≤ 100,000",
     "0 ≤ loads[i] ≤ 10⁹",
-    "0 ≤ capacity ≤ 10⁹"
+    "0 ≤ capacity ≤ 10⁹",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -47,7 +48,7 @@
     "csharp": "class Solution {\n    // minimum_rightward_spill(new long[]{4L, 4L, 0L}, 3L) returns 3.\n    public static long minimum_rightward_spill(long[] loads, long capacity) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_rightward_spill(vec![4, 4, 0], 3) returns 3.\nfn minimum_rightward_spill(loads: Vec<i64>, capacity: i64) -> i64 {\n    todo!()\n}\n",
     "javascript": "// minimum_rightward_spill([4, 4, 0], 3) returns 3.\nfunction minimum_rightward_spill(loads, capacity) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_rightward_spill([4, 4, 0], 3) returns 3.\nfunction minimum_rightward_spill(loads: number[], capacity: number): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "typescript": "// minimum_rightward_spill([4, 4, 0], 3) returns 3.\nfunction minimum_rightward_spill(loads: number[], capacity: number): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

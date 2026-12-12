@@ -94,9 +94,9 @@
     ]
   },
   "hints": [
-    "Absolute letters are less important than how the label moves from one character to the next.",
-    "Use a canonical signature that keeps length separate from adjacent cyclic offsets.",
-    "A frequency table lets each new label add the number of compatible earlier labels."
+    "When all letters shift by the same amount, what happens to the distance from one letter to the next?",
+    "Count forward through the alphabet and wrap from z to a. Both \"az\" and \"ba\" have length 2 and a forward distance of 25.",
+    "Group labels by length and the list of distances. How many new pairs does a label make with earlier labels in its group?"
   ],
   "followups": [
     "How would the signature change for a larger alphabet?",

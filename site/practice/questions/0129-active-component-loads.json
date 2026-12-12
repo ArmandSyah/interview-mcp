@@ -10,10 +10,11 @@
     "node-filtering",
     "component-aggregation"
   ],
-  "description": "Remove the vertices in `offline` and their incident edges from an undirected graph. Return the sums of the vertex weights in the remaining connected components, sorted in increasing order. Keep repeated sums.\n\nThe graph has `n` vertices numbered from `0`. Vertex `i` has weight `loads[i]`, and each pair in `edges` connects two vertices. Repeated removals have no effect. An isolated vertex forms its own component.",
+  "description": "The undirected graph has `n` vertices numbered from `0`. Vertex `i` has load `loads[i]`. Each pair in `edges` connects two vertices.\n\nRemove each vertex in `offline` and all edges that touch it. Repeated removals have no effect. In the remaining graph, vertices connected by paths form a component. An isolated vertex forms its own component.\n\nReturn the total load of each remaining component in increasing order. Keep repeated totals. If no vertices remain, return `[]`.",
   "constraints": [
     "0 ≤ n ≤ 100,000",
-    "len(loads) == n and every load is a nonnegative integer.",
+    "len(loads) == n",
+    "Each load is an integer from 0 through 10⁹.",
     "0 ≤ len(edges) ≤ 200,000 and every edge endpoint is between 0 and n - 1.",
     "Every ID in offline is between 0 and n - 1. An ID may occur more than once."
   ],
@@ -149,9 +150,9 @@
     ]
   },
   "hints": [
-    "Remove offline vertices from consideration before thinking about components.",
-    "A component traversal can carry a running load total.",
-    "The requested output order is by component load, not by vertex index."
+    "Which edges can you still follow after the removals?",
+    "Add each load to the component total when you first visit that vertex.",
+    "Keep one total per component, including equal totals. Sort the totals before you return them."
   ],
   "followups": [
     "How would you report the vertex indexs in each component as well?",

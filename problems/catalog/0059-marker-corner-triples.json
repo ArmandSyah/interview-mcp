@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "For a fixed marker as the corner, the vertical choice can be any other marker with the same x-coordinate, and the horizontal choice can be any other marker with the same y-coordinate. Those choices are independent because coordinates are unique, so the marker contributes the product of those two counts. Precompute how many markers appear in each x-coordinate and each y-coordinate, then sum the local contribution of every marker. This counts each valid corner according to its chosen right-angle marker, exactly matching the prompt. The work and storage are linear in the number of markers. Explicit triple enumeration is unnecessary and too slow.",
+  "canonical_solution_md": "Count the markers in each row and each column. Consider each marker as the right angle of a triangle. Choose one other marker in its row and one other marker in its column. Because each pair of coordinates is unique, the two choices always give different markers.\n\nSubtract one from each count to exclude the corner itself. Multiply the two remaining counts and add the result to the total. Each triangle has only one right angle, so this counts it once. Time and storage grow linearly with the number of markers.",
   "test_cases": {
     "python": [
       {
@@ -182,7 +182,7 @@
     "0 ≤ len(markers) ≤ 200,000",
     "Each marker is a two-item list [x, y].",
     "-10⁹ ≤ x, y ≤ 10⁹",
-    "All marker coordinates are unique.",
+    "No two markers have the same pair [x, y]. Individual x or y values may repeat.",
     "The answer fits in a signed 64-bit integer."
   ],
   "suboptimal_solutions": [

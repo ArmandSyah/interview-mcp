@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Convert each label into a signature made from its length and the cyclic offset between every adjacent character. Compatible labels have exactly the same signature, including the single-character case where the offset list is empty but the length still matters. Maintain a frequency table of signatures already seen; each new label contributes as many pairs as the current count of its signature, then the count increases. This proves correctness because every valid pair is counted exactly when its later index is processed. The runtime is linear in total characters, and the extra space is proportional to the number of distinct signatures.",
+  "canonical_solution_md": "For each label, count the forward steps between each pair of neighboring letters, wrapping from z to a. Use the label length and the list of distances as a key. The length separates empty labels from single letters, since both have no distances.\n\nA shift preserves the key. For two nonempty labels with the same key, the shift that aligns their first letters also aligns each later pair. Two empty labels match with a shift of zero.\n\nKeep a count for each key. Add the current count to the answer before increasing it by one. This counts each pair once, at its later index. With a hash table, the expected time is linear in the number of labels plus their total length. The table stores each distinct key and its count.",
   "test_cases": {
     "python": [
       {
@@ -95,9 +95,9 @@
   ],
   "id": "0196-shift-signature-pairs",
   "fallback_hints": [
-    "Absolute letters are less important than how the label moves from one character to the next.",
-    "Use a canonical signature that keeps length separate from adjacent cyclic offsets.",
-    "A frequency table lets each new label add the number of compatible earlier labels."
+    "When all letters shift by the same amount, what happens to the distance from one letter to the next?",
+    "Count forward through the alphabet and wrap from z to a. Both \"az\" and \"ba\" have length 2 and a forward distance of 25.",
+    "Group labels by length and the list of distances. How many new pairs does a label make with earlier labels in its group?"
   ],
   "tags": [
     "array",

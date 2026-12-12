@@ -22,7 +22,7 @@
       "A rider returns a bike at an offline station. What can a second rider do with that bike?"
     ],
     "hints": [
-      "Which event proves the bike physically left the dock?",
+      "What does a lock opening prove? What separate evidence would show that the bike left the dock?",
       "What must the station record so it can confirm a return after a restart?",
       "Could approval for one bike open a different lock?"
     ],
@@ -41,8 +41,8 @@
     },
     "worked_design": [
       "Save a pending rental before sending approval to the lock. Give the approval a short lifetime and tie it to the rider, bike, lock and rental ID. The station records when the lock uses the approval and when its sensor detects an opening. Save both events so that a restart cannot erase them.",
-      "Start billing when the sensor confirms the opening. Stop billing when the dock confirms the return. Save a signed receipt with the return time. After reconnection, send numbered events until the service confirms each one. Repeated events refer to the same rental.",
-      "Until the service confirms a return or resolves an uncertain opening, block new rentals for that bike. Let the rider use the receipt to dispute a missing return. Staff can check the station records against the account.",
+      "Under one policy, billing starts when the sensor confirms the lock opened. That alone does not prove removal. A dock sensor can report whether the bike is still present. Stop billing when the dock confirms the return. Save a signed receipt with the return time.",
+      "After reconnection, resend numbered events until the service confirms each one. Count each event once. Block new rentals until the service confirms a return or resolves an uncertain opening. Give the rider a receipt and a way to dispute a missing return by rental ID. Staff can compare the account with the station records.",
       "Accepting returns during an outage lets riders finish their trips. Starting new rentals offline requires advance permission and raises the risk that two riders receive approval for the same bike."
     ]
   },
@@ -87,8 +87,8 @@
       "label": "Request floor 47"
     },
     "worked_design": [
-      "The dispatcher records the requested floors and the latest status from each elevator controller. Estimate arrival time, travel time and available space for each elevator. Send the selected elevator or a waiting message to the panel.",
-      "Number each assignment. If an elevator stops reporting, stop assigning new passengers to it. Check who has boarded and reassign only those still waiting. A disconnected panel should remove old assignments after a short delay and direct passengers to staff.",
+      "The dispatcher records the requested floors and the latest status from each elevator controller. Estimate arrival time, travel time and available space for each elevator. Number each assignment. Send the selected elevator or a waiting message to the panel within two seconds. A disconnected panel should hide stale assignments and direct passengers to staff.",
+      "One option lets riders confirm boarding inside the car. Waiting riders can confirm their status at a floor panel. Count a pickup as served only after boarding confirmation. If the car stops reporting, stop assigning new riders to it. Reassign only confirmed waiting riders. If a rider’s status is unknown, ask them to confirm at the panel.",
       "Grouping passengers by destination reduces stops during the morning rush. Give older requests more priority and reserve space for passengers on upper floors. Measure the longest wait as well as the average trip time. The dispatcher never controls doors or movement."
     ]
   },
@@ -134,9 +134,9 @@
     },
     "worked_design": [
       "Give each ordered item an ID. For every offer, save the replacement product, quantity, quoted price, deadline and version number. Include that number in the customer’s reply.",
-      "Apply a reply only if it refers to the current offer and the offer is still open. If the replacement sells out, withdraw it even if the customer approved it. Follow the customer’s instructions to offer another product or remove the item before checkout. Do the same if the deadline passes without a reply.",
+      "Check the offer version and deadline before applying a reply. Accept approval only for an open offer within the customer’s price limit. If the replacement sells out, withdraw it even if the customer approved it. Follow the customer’s instructions to offer another product or remove the item before checkout. Do the same if the deadline passes without a reply.",
       "At checkout, record only the item actually supplied and the price the customer approved. Reject later changes and send the current order to any phone that reconnects.",
-      "A guaranteed price simplifies checkout. If the store checks the price again, request fresh approval for a price above the customer’s limit or omit the item. Explain the final charge on the receipt."
+      "The store can honor the approved price. To charge a different price, send a new offer and get approval before the deadline, even within the limit. Never charge above the limit unless the customer first raises it. If no valid approval remains, follow the customer’s instructions or omit the item."
     ]
   },
   {
@@ -182,7 +182,7 @@
     "worked_design": [
       "Reserve the connector for one driver and save the agreed price with a session ID. If another driver asks to start, report that the connector is busy. Before confirming the start, the station records the ID, initial meter reading and first delivery of energy.",
       "Let the driver stop charging at the station even when offline. Save numbered readings and the final stop event in storage that survives a restart. On reconnection, count each reading once. Apply the agreed price to the measured energy and issue a receipt.",
-      "If the meter resets, calculate the energy before and after the reset separately. Use only readings you can verify. Send unexplained gaps and disputed readings to staff for review.",
+      "If the meter resets, calculate the energy for each uninterrupted part separately. The last periodic reading may miss energy delivered just before the reset. Look for a saved final counter value or an independent record of that interval. Bill only verified energy. Flag gaps for review and let drivers dispute readings by session ID.",
       "Requiring a live payment check before each start reduces the risk of unpaid bills. A limited credit allowance lets some drivers start while offline. Neither choice requires a network connection to stop."
     ]
   },
@@ -228,8 +228,8 @@
     },
     "worked_design": [
       "Record halls, desks, exam sessions and the features each student needs. Give the assignment service only the required desk features. Restrict medical details to authorized staff.",
-      "Match students to suitable desks. If a student has no seat, see whether another student can move to free a suitable desk. Check all possible assignments if local moves fail. Report any remaining unmet need. Never assign a desk twice.",
-      "After a hall closes, move as few students as possible. Check all required features and seat numbers before publishing a new version. Save the old plan for appeals. Notify affected students and staff. If a hall is offline, confirm that staff have the new list before they admit students."
+      "Match each student to one suitable desk in an open hall. Limit each desk to one student and each hall to its capacity, even if it has more desks. If no desk fits, search for a chain of moves that frees one. A maximum flow algorithm can do this across all halls without trying every seating plan.",
+      "After a closure, keep valid assignments where possible. Validate the new plan and publish its number within five minutes. Report every unseated student and distinguish unfinished searches from confirmed shortages. Save the old plan for appeals. Notify affected students and staff. Confirm that offline staff have the new list before they admit students."
     ]
   },
   {
@@ -275,7 +275,7 @@
     "worked_design": [
       "Search calendars for the people, equipment and rooms the patient needs. Exclude times that overlap another visit or leave too little time to travel before or after it. Include cleaning time for rooms. Show each suggested time in the clinic’s time zone.",
       "Before confirming a booking, lock the affected calendars in a consistent order. Check the times again and save all reservations together under one request ID. A repeated request with that ID returns the original confirmation.",
-      "To change a booking, reserve the new time and release the old time in one operation. If any reservation fails, leave the original booking in place and offer alternatives.",
+      "To change a booking, reserve the new time and release the old time in one operation. If any reservation fails, leave the original booking in place and offer alternatives. To cancel, mark the booking canceled and release all its staff, rooms and equipment in one operation.",
       "A shared calendar makes this check simpler. With separate calendars, ask each clinic to hold its part until all clinics confirm. Release partial holds if a clinic cannot accept the booking."
     ]
   },
@@ -369,8 +369,8 @@
     "worked_design": [
       "Publish a signed record that lists compatible models, supported starting versions and a value to verify the downloaded file. The thermostat checks the signature and compatibility. It saves the download separately from its working copy and verifies the contents before trying it.",
       "Save the old settings until the new version works reliably. If power fails during installation or the new version repeatedly fails to start, return to the working copy and its settings.",
-      "For each group, track which version actually starts, how often devices restart and which devices stop reporting. Pause new installations if failures rise. When an offline device returns, check which versions it can install before offering an update.",
-      "A full update for all devices transfers about 80 TB before retries. Sending only the changes saves bandwidth but requires a known starting version. Offer a complete compatible copy when a device has missed too many updates."
+      "Start with a small group. Track which version actually runs, how often devices restart and which devices stop reporting. Require a live approval for each installation as it starts, even for a previously downloaded version. Recheck compatibility and group eligibility then. If failures rise, pause the rollout and deny new approvals. Offline devices keep their working version.",
+      "One complete download per device uses 80 TB. Reserve bytes against the 100 TB daily limit before each transfer, including retries. Defer transfers that would exceed it. Sending only changes saves bandwidth but requires a known starting version. Offer a complete compatible copy when a device has missed too many updates."
     ]
   },
   {
@@ -393,7 +393,7 @@
     ],
     "scenarios": [
       "A meter replacement resets the cumulative value to zero. How do you calculate a valid interval?",
-      "A daylight-saving transition repeats the local hour. Which readings receive the peak tariff?"
+      "The local clock repeats an hour in the peak period. What tariff rule determines whether one or both occurrences cost more?"
     ],
     "hints": [
       "Which readings come from the same installed meter?",
@@ -414,7 +414,7 @@
       "label": "Submit the meter total"
     },
     "worked_design": [
-      "Record the meter ID, installation period, reading time and sequence number. Store a precise time in Coordinated Universal Time (UTC). Use the address’s time zone to find the price in effect. A replacement meter starts a new series of readings.",
+      "Record the household, meter ID, installation period, reading time and sequence number. A replacement meter starts a new series of readings. Store each reading time in Coordinated Universal Time (UTC). Use the address’s time zone and the applicable tariff to price each interval. A repeated hour has two distinct occurrences. Apply the tariff’s rule for each occurrence or flag a missing rule for review.",
       "Subtract consecutive totals from the same installation. Flag a decrease or an unexplained gap for review. If the price changes between readings, document how the service divides the usage and mark the charge as an estimate.",
       "A late reading can divide a period in two. Recalculate both charges and link the correction to the original bill, readings and price schedule. Show the household the old and new amounts.",
       "Recalculating a full month is simple to check. With 480 million readings per day, recalculating only affected charges saves work if you can identify which readings each charge used."
@@ -436,7 +436,7 @@
     ],
     "constraints": [
       "Support 25,000 counters that report totals every five minutes. A counter can store three days of readings while offline.",
-      "Publish preliminary totals within ten minutes and revise them when delayed data arrives."
+      "Publish preliminary totals within ten minutes after each hour ends, even if reports are missing. Revise the totals when delayed data arrives."
     ],
     "scenarios": [
       "A sensor repeatedly reconnects and sends its last three hours again. How do you recognize duplicates?",
@@ -461,9 +461,9 @@
       "label": "Report a five-minute count"
     },
     "worked_design": [
-      "Give each installation an ID. Record its lane, direction and dates of use. The counter saves the ID, time period, sequence number and count before transmission. Ignore an identical report and use a newer correction only once.",
+      "Give each installation an ID. Record the sensor, lane, direction and exact times of use. Save each count with its interval, installation ID, sensor ID, restart ID and sequence number before transmission. Keep those identifiers on retries. Ignore identical reports and apply a newer correction only once.",
       "During a replacement, choose the old or new sensor for each five-minute period. If the change occurs inside a period and individual crossing times are unknown, mark it incomplete or label any estimate. Never add both totals for overlapping coverage.",
-      "Add accepted counts for each hour and show which periods are missing. Revise the published total when late reports arrive. Publish a measured zero only if the sensor actually reports zero.",
+      "Within ten minutes after the hour ends, publish the available counts and show which periods are missing. Revise the total when late reports arrive. Publish a measured zero for the hour only if all 12 periods have measured counts of zero.",
       "Five-minute totals use less space and reveal less about individual trips. Recording each crossing helps resolve overlaps but requires more storage and a policy for removing identifying information."
     ]
   }

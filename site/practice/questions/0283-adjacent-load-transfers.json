@@ -13,7 +13,9 @@
   "description": "In one move, transfer one unit from a positive element of `current` to either adjacent element. Return the fewest moves needed to make `current` equal to `target`, or `-1` if their sums differ.",
   "constraints": [
     "0 ≤ len(current) = len(target) ≤ 200,000",
-    "0 ≤ current[i], target[i] ≤ 10⁹"
+    "0 ≤ current[i], target[i] ≤ 10⁹",
+    "The number of moves can exceed the largest signed 64-bit integer.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -41,13 +43,13 @@
   "returns": "int",
   "starters": {
     "python": "def minimum_adjacent_load_transfers(current: list[int], target: list[int]) -> int:\n    'minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.'\n    pass\n",
-    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_adjacent_load_transfers(std::vector<long long>{1, 0, 3}, std::vector<long long>{0, 2, 2}) returns 2.\nlong long minimum_adjacent_load_transfers(std::vector<long long> current, std::vector<long long> target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
-    "go": "// minimum_adjacent_load_transfers([]int{1, 0, 3}, []int{0, 2, 2}) returns 2.\nfunc minimum_adjacent_load_transfers(current []int, target []int) int {\n    panic(\"Implement this function\")\n}\n",
-    "java": "class Solution {\n    // minimum_adjacent_load_transfers(new long[]{1L, 0L, 3L}, new long[]{0L, 2L, 2L}) returns 2.\n    public static long minimum_adjacent_load_transfers(long[] current, long[] target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
-    "csharp": "class Solution {\n    // minimum_adjacent_load_transfers(new long[]{1L, 0L, 3L}, new long[]{0L, 2L, 2L}) returns 2.\n    public static long minimum_adjacent_load_transfers(long[] current, long[] target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
-    "rust": "// minimum_adjacent_load_transfers(vec![1, 0, 3], vec![0, 2, 2]) returns 2.\nfn minimum_adjacent_load_transfers(current: Vec<i64>, target: Vec<i64>) -> i64 {\n    todo!()\n}\n",
+    "cpp": "#include <vector>\n#include <string>\n#include <stdexcept>\n\n// minimum_adjacent_load_transfers(std::vector<long long>{1, 0, 3}, std::vector<long long>{0, 2, 2}) returns 2.\n__int128 minimum_adjacent_load_transfers(std::vector<long long> current, std::vector<long long> target) {\n    throw std::logic_error(\"Implement this function\");\n}\n",
+    "go": "import \"math/big\"\n\n// minimum_adjacent_load_transfers([]int{1, 0, 3}, []int{0, 2, 2}) returns 2.\nfunc minimum_adjacent_load_transfers(current []int, target []int) *big.Int {\n    panic(\"Implement this function\")\n}\n",
+    "java": "class Solution {\n    // minimum_adjacent_load_transfers(new long[]{1L, 0L, 3L}, new long[]{0L, 2L, 2L}) returns 2.\n    public static java.math.BigInteger minimum_adjacent_load_transfers(long[] current, long[] target) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
+    "csharp": "class Solution {\n    // minimum_adjacent_load_transfers(new long[]{1L, 0L, 3L}, new long[]{0L, 2L, 2L}) returns 2.\n    public static decimal minimum_adjacent_load_transfers(long[] current, long[] target) {\n        throw new System.NotImplementedException();\n    }\n}\n",
+    "rust": "// minimum_adjacent_load_transfers(vec![1, 0, 3], vec![0, 2, 2]) returns 2.\nfn minimum_adjacent_load_transfers(current: Vec<i64>, target: Vec<i64>) -> i128 {\n    todo!()\n}\n",
     "javascript": "// minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.\nfunction minimum_adjacent_load_transfers(current, target) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.\nfunction minimum_adjacent_load_transfers(current: number[], target: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "typescript": "// minimum_adjacent_load_transfers([1, 0, 3], [0, 2, 2]) returns 2.\nfunction minimum_adjacent_load_transfers(current: number[], target: number[]): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -80,7 +82,7 @@
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_adjacent_load_transfers(std::vector<long long>{1, 0, 3}, std::vector<long long>{0, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_adjacent_load_transfers(std::vector<long long>{5}, std::vector<long long>{3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\n\nvoid print(__int128 value) {\n    if (value < 0) std::cout << '-';\n    char digits[40];\n    unsigned int count = 0;\n    do {\n        int digit = static_cast<int>(value % 10);\n        digits[count++] = '0' + (digit < 0 ? -digit : digit);\n        value /= 10;\n    } while (value != 0);\n    while (count != 0) std::cout << digits[--count];\n}\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = minimum_adjacent_load_transfers(std::vector<long long>{1, 0, 3}, std::vector<long long>{0, 2, 2});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = minimum_adjacent_load_transfers(std::vector<long long>{5}, std::vector<long long>{3});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",

@@ -154,9 +154,9 @@
       "explanation": "The five elements sum to 25. Their average is 25 ÷ 5 = 5, so the full array qualifies."
     },
     {
-      "input": "readings=[8, 0, 5, 3], target=4",
-      "output": "[0, 3]",
-      "explanation": "The full array has average 16 ÷ 4 = 4 and runs from index 0 to index 3."
+      "input": "readings=[0, 2, 9, 0, 2], target=1",
+      "output": "[0, 1]",
+      "explanation": "The readings at indices 0 through 1 and 3 through 4 both average 1. Every longer subarray includes 9 and has a higher average. The first match starts earlier."
     }
   ],
   "pattern_tags": [

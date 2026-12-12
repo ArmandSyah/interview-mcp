@@ -132,7 +132,8 @@
     "0 ≤ len(loads) ≤ 100,000",
     "0 ≤ loads[i] ≤ 10⁹",
     "0 ≤ defer_budget ≤ 10¹⁸",
-    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty."
+    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty.",
+    "In JavaScript and TypeScript, defer_budget is a BigInt."
   ],
   "suboptimal_solutions": [
     {

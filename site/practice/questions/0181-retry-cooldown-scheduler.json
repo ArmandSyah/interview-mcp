@@ -10,7 +10,7 @@
     "cooldown-scheduling",
     "frequency-greedy"
   ],
-  "description": "Each entry in `tasks` takes one time slot. You can reorder the tasks, but two tasks with the same code must have at least `cooldown` slots between them.\n\nReturn the minimum number of slots you need to finish all the tasks, including any idle slots.",
+  "description": "Each entry in `tasks` represents one task and gives its code. Each task occupies one full time slot. A slot can hold at most one task.\n\nYou can reorder the tasks. Leave at least `cooldown` slots between two tasks with the same code. These slots can contain other tasks or stay idle.\n\nReturn the minimum number of slots needed to finish all tasks, including any idle slots. If there are no tasks, return `0`.",
   "constraints": [
     "0 ≤ len(tasks) ≤ 100,000",
     "0 ≤ cooldown ≤ 100,000",
@@ -101,7 +101,7 @@
     ]
   },
   "hints": [
-    "The schedule is constrained most by the task codes that appear many times.",
+    "Which task codes occur most often?",
     "Think about how many slots must separate repeated copies of the most common code.",
     "Other task codes can fill time during a cooldown. An idle slot is necessary only when no task can run."
   ],

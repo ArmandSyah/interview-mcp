@@ -264,7 +264,7 @@ function featureWords(text) {
 export function designRequirementFeedback(question, answer) {
   if (!question || !answer?.trim()) return null;
   const statements = [
-    ...split((question.brief_md || '').split(/\n\s*\n/)[0]),
+    ...split(question.brief_md || ''),
     ...(question.requirements || []).flatMap(split),
     ...(question.constraints || []).flatMap(split),
   ];

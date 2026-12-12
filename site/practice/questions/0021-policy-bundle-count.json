@@ -9,7 +9,7 @@
     "choose-one-per-group",
     "constraint-pruning"
   ],
-  "description": "Return the number of ways to choose exactly one option from each list in `groups`.\n\nEach pair `[a, b]` in `conflicts` forbids choosing both options together.\n\nIf there are no groups, return 1 for the empty selection. If any group has no options, return 0.",
+  "description": "Return the number of ways to choose exactly one option from each list in `groups`.\n\nEach pair `[a, b]` in `conflicts` forbids choosing both options together, in either order. Repeated pairs have the same effect as one pair.\n\nIf there are no groups, return 1 for the empty selection. If any group has no options, return 0.",
   "constraints": [
     "0 ≤ len(groups) ≤ 12",
     "0 ≤ len(groups[i]) ≤ 12",
@@ -112,9 +112,9 @@
     ]
   },
   "hints": [
-    "Which earlier choices can rule out a new option?",
-    "How can you quickly check whether two options conflict?",
-    "Choose one option per group. Stop exploring a selection as soon as it contains a forbidden pair."
+    "Which options in later groups become unavailable when you choose an option?",
+    "Skip a choice if it leaves any later group with no options.",
+    "Two selections leave the same options in each remaining group. How can you reuse the number of ways to finish?"
   ],
   "followups": [
     "How would you choose the next group to reduce branching sooner?",

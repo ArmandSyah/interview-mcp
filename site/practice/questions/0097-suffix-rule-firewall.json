@@ -8,11 +8,12 @@
     "reversed-trie",
     "longest-suffix-match"
   ],
-  "description": "For each string in `requests`, find the longest `suffixes[i]` it ends with. Return the corresponding `actions[i]`, or 1 if no suffix matches.\n\nTreat dots as ordinary characters and return the actions in request order.",
+  "description": "Each rule pairs a string in `suffixes` with the action at the same index in `actions`. For each string in `requests`, find the longest suffix that matches its ending. A suffix can match the entire string. Treat dots as ordinary characters.\n\nReturn the matching actions in request order. Use 1 for any request with no match, including an empty string.",
   "constraints": [
     "0 ≤ len(suffixes) == len(actions) ≤ 100,000",
     "1 ≤ len(suffixes[i]) ≤ 100",
     "0 ≤ len(requests) ≤ 100,000",
+    "0 ≤ len(requests[i]) ≤ 1,000",
     "Suffixes and requests contain lowercase English letters and dots only.",
     "All suffix rules are unique, and each action is either 0 or 1."
   ],
@@ -127,7 +128,7 @@
   "hints": [
     "Suffix matching becomes prefix matching when the strings are read backward.",
     "The longest matching rule should override shorter matching rules.",
-    "Keep the latest terminal action encountered during the backward scan of a request."
+    "Start with action 1. As you read a request backward, remember the action for each complete suffix you match. Keep checking for a longer match."
   ],
   "followups": [
     "How would you support deleting a suffix rule?",

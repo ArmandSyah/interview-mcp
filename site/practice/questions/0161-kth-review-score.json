@@ -12,6 +12,7 @@
   ],
   "description": "Each array in `rows` is sorted in nondecreasing order and may be empty. Return the `k`th smallest element across all rows, counting duplicates.",
   "constraints": [
+    "1 ≤ len(rows) ≤ 100,000, including empty rows.",
     "1 ≤ total number of scores across all rows ≤ 100,000",
     "1 ≤ k ≤ total number of scores across all rows",
     "Each row is sorted in nondecreasing order and may be empty.",
@@ -118,7 +119,7 @@
   },
   "hints": [
     "You do not need to build the fully merged list to know whether a value is high enough.",
-    "For a guessed score, ask how many samples are no larger than it.",
+    "For a proposed score, how many entries in each row are less than or equal to it?",
     "Duplicates matter, so count entries rather than distinct values."
   ],
   "followups": [

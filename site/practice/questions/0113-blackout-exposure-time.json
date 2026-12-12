@@ -12,7 +12,9 @@
   "description": "Return the total time when the combined load of all active intervals is at least `threshold`.\n\nEach entry `[start, end, load]` in `windows` adds `load` from `start` up to but excluding `end`. When several intervals overlap, add their loads and count that time only once.",
   "constraints": [
     "0 ≤ len(windows) ≤ 100,000",
-    "Each window has integer start, end, and positive load values, with start ≤ end.",
+    "Each window contains three integers.",
+    "−10⁹ ≤ start ≤ end ≤ 10⁹",
+    "1 ≤ load ≤ 10⁹",
     "1 ≤ threshold ≤ 10⁹",
     "A window ending at time t contributes no load at t."
   ],
@@ -117,7 +119,7 @@
   },
   "hints": [
     "The active load changes only at window starts and ends.",
-    "Think about the time span between two consecutive event times, not just the event times themselves.",
+    "What happens to the active load between two consecutive times when windows start or end?",
     "Combine all changes at the same time before you calculate the load for the next interval."
   ],
   "followups": [

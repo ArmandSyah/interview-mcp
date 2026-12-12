@@ -28,7 +28,8 @@ GRADING_OUTPUT = ROOT / "supabase/migrations/20261212151135_core_question_additi
 LANGUAGE_OUTPUT = ROOT / "supabase/migrations/20261212174915_catalog_language_artifacts.sql"
 FIRST_REVIEW = ROOT / "supabase/migrations/20261212193100_reviewed_questions.sql"
 PREVIOUS_REVIEW = ROOT / "supabase/migrations/20261212195500_design_questions.sql"
-REVIEW_OUTPUT = ROOT / "supabase/migrations/20261212200000_recall_example.sql"
+RECALL_REVIEW = ROOT / "supabase/migrations/20261212200000_recall_example.sql"
+REVIEW_OUTPUT = ROOT / "supabase/migrations/20261212205438_adversarial_question_review.sql"
 
 
 def build_seed(*, grading: bool = False, languages: bool = False) -> str:
@@ -189,7 +190,7 @@ def build_review_update() -> str:
         # The generator emits one statement per line. Each includes the content revision.
         previous = {
             line
-            for path in (*migrations, FIRST_REVIEW, PREVIOUS_REVIEW)
+            for path in (*migrations, FIRST_REVIEW, PREVIOUS_REVIEW, RECALL_REVIEW)
             for line in path.read_text(encoding="utf-8").split("\n")[1:]
         }
         current = build_seed(**options).rstrip("\n").split("\n")[1:]

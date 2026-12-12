@@ -50,9 +50,9 @@
     },
     "worked_design": [
       "Assign each station ID to one cache server. Store the timetable, its expiry time and any request in progress there. When space runs out, remove the entries that have gone unused the longest.",
-      "When no fresh timetable exists, start one request for the station. Let later callers wait for the same reply. Start the five-second clock when the request begins. Check expiry again before replying to each caller.",
+      "When no fresh timetable exists, queue one fetch for the station. Let later callers wait for the same reply. Start the five-second clock when the cache sends the request. Check expiry again before replying to each caller.",
       "The busiest station receives 8,000 × 0.08 = 640 lookups during a typical fetch. One shared fetch can serve all 640. A separate fetch on each app server would use more capacity.",
-      "Only 3,000 of 120,000 lookups can start separate requests each second. That is 2.5%. Enforce that limit across the cache servers. If no fresh timetable is available within 200 milliseconds, tell the caller to try again.",
+      "At most 3,000 of 120,000 lookups per second can start separate fetches. That is 2.5%. For example, use one shared queue that starts at most 3,000 fetches in any second across all servers. Count queue time toward each caller’s 200 milliseconds. If no fresh timetable arrives in time, ask that caller to retry.",
       "Number each assignment of a station to a server. When another server takes over, increase the number and start with an empty entry. Accept only replies for the current assignment and request. Discard the returning server's old copy."
     ]
   },
@@ -123,7 +123,7 @@
       "subscriptions",
       "notifications"
     ],
-    "brief_md": "A shopper wants to know when a $95 camera costs $80 or less. The next prices are $80, $75, $90 and $79. Which changes should trigger alerts?\n\nDesign a service that lets shoppers choose products and target prices, receive alerts when prices fall and cancel those alerts.",
+    "brief_md": "A shopper wants to know when a $95 camera costs $80 or less. The next prices are $80, $75, $90 and $79. Which changes should trigger alerts?\n\nDesign a service that lets shoppers choose products and target prices, receive alerts when prices fall and cancel those alerts. Explain what counts as the current price if updates are missing. When does an alert count as created if delivery must wait?",
     "requirements": [
       "A watch pairs a shopper with a product and a target price in US cents. Let shoppers create and cancel watches.",
       "Start at the current price without sending an alert. Alert only when a price above the target falls to the target or below it.",
@@ -164,11 +164,11 @@
       ]
     },
     "worked_design": [
-      "Process changes for each product in order. When a shopper creates a watch, save the watch ID, target and latest saved price version. Return the ID and starting price. On cancellation, record the latest version before confirming the cancellation.",
+      "Process watch changes and price updates in order for each product. In this design, the current price comes from the last version the service applied without gaps. Save the watch ID, shopper, target and that starting version. Return the ID, price and version. On cancellation, record the last applied version before confirming.",
       "If a price version is missing, hold later updates until the shop resends it. Apply versions in order and ignore repeats. For a price drop, select targets at or above the new price and below the previous price.",
       "The shopper gets alerts at $80 and $79. The drop to $75 stays below the target. The rise to $90 makes another crossing possible. Skipping version 8 would miss the first alert.",
-      "Commit each price and a record of its change together. Index watches by product and target to skip unrelated watches. Include a watch if it started before this version and had no cancellation before it.",
-      "Keep canceled watches until workers finish all earlier changes. Use the watch ID and price version as the delivery ID. Retry a missing receipt with that same ID.",
+      "Index watches by product and target to skip unrelated watches. Save each price change and the IDs of all matching active watches in one transaction. That transaction creates the alerts. A watch qualifies only if it started before this version and was still active when the service applied it.",
+      "Cancellation prevents new alerts. Workers can still deliver alerts saved before cancellation. Use the watch ID and price version as the delivery ID. Retry a missing receipt with that same ID.",
       "Sending 200,000 alerts at 10,000 per second takes at least 20 seconds. Queue them, track the oldest pending alert and reserve delivery capacity for other products."
     ]
   }

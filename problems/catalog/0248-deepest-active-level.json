@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Decode the level-order input into the reachable tree shape or process it with equivalent queue state. Visit nodes by level and replace the saved aggregate whenever a new non-empty level is completed. After the traversal finishes, the saved aggregate belongs to the deepest active level. Missing children never contribute to the frontier, and negative values are summed normally. The algorithm is linear in the number of input entries and stores at most one frontier of nodes.",
+  "canonical_solution_md": "Use a queue of present nodes. If the root is missing, return zero. Otherwise, start with the root in the queue.\n\nAt the start of each level, count the nodes in the queue. Process exactly that many nodes and sum their values. For each node, read its left and right child entries, treating omitted entries as missing. Add only present children to the queue. Save this level’s sum even if it is negative.\n\nWhen the queue is empty, return the last sum. Each entry takes constant time. The queue uses space proportional to the largest number of nodes on any level.",
   "test_cases": {
     "python": [
       {
@@ -93,6 +93,17 @@
           ]
         ],
         "expected": 1
+      },
+      {
+        "input": [
+          [
+            -1,
+            null,
+            -2,
+            -4
+          ]
+        ],
+        "expected": -4
       }
     ]
   },
@@ -105,7 +116,7 @@
   "fallback_hints": [
     "Only the most recent non-empty level matters once a deeper level is discovered.",
     "A queue naturally keeps nodes grouped by distance from the root.",
-    "Null entries represent missing children and should not add values or future children."
+    "A None entry marks a missing child. Read the next pair of child entries only for a present parent."
   ],
   "tags": [
     "tree",
@@ -127,9 +138,9 @@
       "explanation": "The deepest present nodes are 4 and 5."
     },
     {
-      "input": "level_order=[-1, -2, -3, null, -4]",
+      "input": "level_order=[-1, None, -2, -4]",
       "output": "-4",
-      "explanation": "Only the node with value −4 reaches the deepest level. Its negative value is the sum."
+      "explanation": "The root has no left child. The next entry, -4, is the left child of -2. It is the only value at the deepest level."
     }
   ],
   "pattern_tags": [

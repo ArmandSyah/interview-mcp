@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Treat each path as a walk through segment-labeled trie nodes. The maintained invariant is that a terminal marker means an earlier path ends at the full prefix represented by that node. During insertion, encountering such a marker before all segments are consumed proves an earlier path is a prefix of the current path. After all segments are consumed, a conflict exists if the node is already terminal or has children, because the new path equals or prefixes an earlier path. This avoids pairwise comparison across paths and processes total segment count linearly. Edge cases are the root path, duplicate paths, and paths with shared leading segments that diverge safely. A pairwise scan is simpler but can degrade quadratically as the catalog grows.",
+  "canonical_solution_md": "Read the paths in order. Store earlier paths in a tree with one edge per segment. Each node represents the segments on the way from the root to that node. A mark means an earlier path ends there.\n\nStart each path at the root. Before each segment, check for a mark. A mark means an earlier path is a shorter prefix. Follow the edge for the segment and create it if necessary.\n\nAt the end, a mark means the paths are equal. A child means the new path is a prefix of a longer path. For an empty path, perform these checks at the root. Return the current index on the first conflict. Otherwise, mark the final node and continue. Return `-1` if the scan finishes without a conflict.\n\nWith a hash table for each node’s children, the expected time is linear in the number of paths plus the total number of segments.",
   "test_cases": {
     "python": [
       {
@@ -111,9 +111,9 @@
   ],
   "id": "0206-namespace-prefix-conflicts",
   "fallback_hints": [
-    "Compare whole segments in order. What happens when the shorter path ends before the first difference?",
-    "When a path ends inside a longer path, how can you tell which path came first?",
-    "At the last segment, check whether an earlier path ends there or continues beyond it."
+    "Compare whole segments in order. When do two paths stop sharing a prefix?",
+    "Build a tree with one edge per segment. Mark each node where a path ends. An empty path ends at the root.",
+    "Before each step, check whether an earlier path ends at the current node. At the final node, check for a mark or any children."
   ],
   "tags": [
     "trie",

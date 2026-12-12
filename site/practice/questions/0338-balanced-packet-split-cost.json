@@ -15,7 +15,8 @@
     "1 ≤ len(workloads) ≤ 200,000",
     "1 ≤ workloads[i] ≤ 10⁹",
     "0 ≤ extra_packets ≤ 200,000",
-    "extra_packets ≤ sum(workloads[i] - 1), so all requested splits are feasible."
+    "extra_packets ≤ sum(workloads[i] - 1), so all requested splits are feasible.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {

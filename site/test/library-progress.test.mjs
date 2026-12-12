@@ -65,7 +65,9 @@ import bank from '../practice/catalog.json' with { type: 'json' };
 
 test('both clients show one entry per reviewed task and preserve each variant', () => {
   const all = bank.map(p => p.id);
-  assert.equal(variants.size, 10);
+  assert.equal(variants.size, 12);
+  assert.equal(taskId('0097-suffix-rule-firewall'), '0057-prefix-rule-router');
+  assert.equal(taskId('0149-schema-edit-cost'), '0070-milestone-sync-deletions');
   for (const [id, {primary, difference}] of variants) {
     assert.ok(all.includes(id) && all.includes(primary), id + ' → ' + primary);
     assert.ok(!variants.has(primary) && difference.trim(), id);

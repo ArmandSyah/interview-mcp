@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "A reachable cycle can be detected with two positions that move at different speeds through the same next links. If the faster position reaches the end marker, no reachable cycle exists. If the two positions meet, reset one position to the head and then advance both positions at the same speed; their next meeting point is the cycle entry. With the serialized input, each position can be represented by a node index, and the payload values are not part of the cycle decision. The work is linear in the number of reachable nodes and uses constant extra state.",
+  "canonical_solution_md": "Start two pointers at the head. If either pointer is -1 at any time, return -1. Move one pointer by one link and the other by two links, checking for -1 after each link. Compare their indices after both moves. If they differ, repeat.\n\nWhen the pointers meet, reset one pointer to the head. While their indices differ, move each pointer by one link. Return their shared index, which is the first node in the cycle. This also works when the cycle starts at the head. The search uses constant extra space and time proportional to the number of reachable nodes.",
   "test_cases": {
     "python": [
       {
@@ -113,6 +113,20 @@
           0
         ],
         "expected": 2
+      },
+      {
+        "input": [
+          [
+            5,
+            5
+          ],
+          [
+            1,
+            -1
+          ],
+          0
+        ],
+        "expected": -1
       }
     ]
   },
@@ -123,9 +137,9 @@
   ],
   "id": "0083-checkpoint-cycle-entry",
   "fallback_hints": [
-    "A cycle means a traversal can keep moving without ever reaching the end marker.",
-    "Start two pointers at the head. Move one by a single link and the other by two links. Can they meet without a cycle?",
-    "When they meet, move one pointer back to the head. Advance both one link at a time until they meet again."
+    "Which tells you that you visited the same node twice, its index or its value?",
+    "Start two pointers at the head. Move the first pointer one link and the second pointer two links. Stop at -1, even after the first of two links. Compare indices only after both pointers move.",
+    "If the pointers meet, reset one to the head. Check whether they already coincide. Otherwise, advance both one link at a time until they meet. That index is the cycle entry."
   ],
   "tags": [
     "linked-list",
@@ -150,6 +164,11 @@
       "input": "values=[5, 6, 7], next_indices=[1, 2, 2], head=0",
       "output": "2",
       "explanation": "Traversal visits indices 0, 1, 2, and then 2 again. The repeated node is at index 2."
+    },
+    {
+      "input": "values=[5, 5], next_indices=[1, -1], head=0",
+      "output": "-1",
+      "explanation": "Nodes 0 and 1 have the same value. The links reach -1 without visiting either index twice."
     }
   ],
   "pattern_tags": [

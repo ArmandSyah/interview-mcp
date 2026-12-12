@@ -57,6 +57,13 @@
           1024
         ],
         "expected": 0
+      },
+      {
+        "input": [
+          5,
+          7
+        ],
+        "expected": 4
       }
     ]
   },
@@ -93,6 +100,11 @@
       "input": "left=12, right=15",
       "output": "12",
       "explanation": "In binary, the range runs from 1100 through 1111. Only the two highest bits stay set throughout."
+    },
+    {
+      "input": "left=5, right=7",
+      "output": "4",
+      "explanation": "In binary, 5, 6 and 7 are 101, 110 and 111. The last bit of 6 is zero. Only the bit for 4 stays set throughout."
     }
   ],
   "pattern_tags": [

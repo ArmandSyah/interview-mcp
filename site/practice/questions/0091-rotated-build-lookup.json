@@ -9,10 +9,11 @@
     "target-lookup",
     "binary-search-invariant"
   ],
-  "description": "A sorted array of distinct integers may have had a suffix moved to the front. Return the zero-based index of `target` in the resulting array `build_ids`, or -1 if it is absent.",
+  "description": "The array `build_ids` contains distinct integers in increasing order, possibly with a final group moved to the front. Return the zero-based index of `target` in `build_ids`. Return -1 if the target is absent, including when the array is empty.",
   "constraints": [
     "0 ≤ len(build_ids) ≤ 100,000",
     "All values in build_ids are unique integers.",
+    "−10⁹ ≤ build_ids[i], target ≤ 10⁹",
     "build_ids is formed by rotating an ascending sorted list zero or more positions.",
     "The intended solution should run in O(log n) time."
   ],

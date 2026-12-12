@@ -19,7 +19,7 @@
       "Ten percent of daily listeners are new. The catalog adds 80,000 tracks per day."
     ],
     "scenarios": [
-      "The listener skips the first five tracks without scrolling further. Which tracks did they reject?",
+      "The listener skips the first five tracks without scrolling further. How do you tell which tracks played, which the listener skipped and which never appeared?",
       "A song on a saved list becomes unavailable in the listener’s region. What should take its place?"
     ],
     "hints": [
@@ -41,7 +41,7 @@
       "label": "Request first ten tracks"
     },
     "worked_design": [
-      "Start with popular songs in the listener’s chosen genres and region. Mix in a few new releases. Check availability and hidden artists before sending the list. Fill gaps from a varied regional list.",
+      "Start with popular songs in the listener’s chosen genres and region. Mix in a few new releases. Fill gaps from a varied regional list. Check every candidate, including replacements, for regional availability and hidden artists. Continue until ten distinct tracks qualify or no eligible tracks remain.",
       "Record the track ID and position when a row appears on screen. Separate skips during playback from tracks the listener never saw. Link plays, skips and saves to the list that prompted them so you can measure the effect of position.",
       "Local editors can choose songs for listeners with no history. Matching songs by musical style can introduce new tracks sooner. Compare similar groups of new listeners. Measure repeat plays, skips and how often they see new artists."
     ]
@@ -55,7 +55,7 @@
       "frequency-caps",
       "delayed-receipts"
     ],
-    "brief_md": "A signed-in viewer has already seen an ad twice today. Their phone and TV ask to play it again at the same time. Across all devices, the viewer may see ads from that campaign at most three times in any 24 hours. Each display counts as one impression.\n\nA device can download an ad without playing it. If the device never confirms playback, can you show another ad? How many different viewers can you tell the advertiser it reached?",
+    "brief_md": "In the past 24 hours, a signed-in viewer has seen exactly two ads from one campaign. The viewer’s phone and TV request another ad from that campaign at the same time. Across all devices, the viewer may see at most three ads from that campaign in any 24 hours. Each display counts as one impression.\n\nA device can download an ad without playing it. If the device never confirms playback, can you show another ad? How many different viewers can you tell the advertiser it reached?",
     "requirements": [
       "Apply one limit per viewer and campaign across all signed-in devices.",
       "Distinguish downloading the file, obtaining permission to play it and confirming a display.",
@@ -63,7 +63,7 @@
     ],
     "constraints": [
       "Handle 120,000 requests to show ads per second across four regions.",
-      "A permit allows one display before a short deadline. Connected players enforce both rules. Playback confirmations may arrive 20 minutes late or never arrive."
+      "A permit allows one display before a short deadline. Connected players enforce both rules. Explain how to prevent extra displays if a player goes offline. Playback confirmations may arrive 20 minutes late or never arrive."
     ],
     "scenarios": [
       "Both devices ask when the viewer has two recent impressions. What can each display?",
@@ -88,8 +88,8 @@
       "label": "Ask to show an ad"
     },
     "worked_design": [
-      "Process one request at a time for each viewer and campaign. Reserve a slot before issuing a permit with a start time and deadline. Only one device can get the last slot. Before playback, the player must save that it used the permit, even across restarts. It rejects expired or used permits.",
-      "For a confirmed display, reserve the slot for 24 hours after playback. Without confirmation, wait 24 hours after the last moment the permit allowed playback. An expired permit could have been used before it expired.",
+      "Process one request at a time for each viewer and campaign. Reserve a slot before issuing a permit for one device with a start time and deadline. Only one device can get the last slot. In this design, players require a connection to start playback. Check the time and mark the permit used in one operation before playback. Reject used or expired permits even after a restart.",
+      "For a confirmed display, reserve the slot for 24 hours after playback. A player can lose its connection after displaying the ad. Without confirmation, wait 24 hours after the last moment the permit allowed playback. A late receipt replaces the possible display for that permit. It never counts as a second display.",
       "Each region could control separate slots, but one might run out while another has unused slots. For each campaign and reporting period, count distinct viewers with confirmed displays to measure reach. Count all confirmed displays, including repeats, as impressions. Including everyone who might have used a permit gives an upper bound on reach."
     ]
   },
@@ -136,7 +136,7 @@
     },
     "worked_design": [
       "Filter by skill, price and dates. Compare relevant work and availability for the remaining illustrators. Show busy illustrators less often and save some places for qualified newcomers.",
-      "Check the pause and weekly limit again before delivery. In one update, record the invitation ID and use one place in the weekly allowance. If the illustrator no longer accepts invitations, suggest alternatives.",
+      "In this design, delivery occurs when the invitation enters the seller’s inbox. Process deliveries and pauses in order for each seller. Confirm a pause only after saving it. A single transaction checks availability, pause status and the weekly limit. It inserts the invitation once by ID and uses one slot only if all checks pass. Otherwise, suggest alternatives.",
       "A weekly limit is predictable. Changing the order of search results spreads requests more gradually but cannot enforce a pause. Compare reply and acceptance rates for similar jobs and illustrators who appeared equally often."
     ]
   },
@@ -229,8 +229,8 @@
       "label": "Resume control of the character"
     },
     "worked_design": [
-      "The match server records each player’s place and a number for the connection in control. After verifying the returning player’s identity, increase that number. Return the last accepted move and the point from which to update the game.",
-      "Number moves within each connection so a repeated move counts once. Reject moves from earlier connections. The new device uses the server’s record to decide which moves still apply. It must not repeat every move the phone saved.",
+      "The match server records each player’s place and a control number for the active connection. Verify the returning player’s identity and check that the place remains open. Assign a new control number and report the previous number with its last accepted move number.",
+      "Number moves from one on each connection. Accept only the next consecutive number for the active connection. Ignore repeats, request missing moves before accepting later ones and reject moves from old connections. Save each accepted number with the game update. Keep the last accepted number through the reconnect window even if the move history expires. Never replay the phone’s unsent moves on takeover.",
       "Send a recent copy and the changes since then if that takes less work. Send a complete current copy if the change history is missing. After 60 seconds, apply the game’s rules for joining again or watching. Do not restore the expired place."
     ]
   },
@@ -243,7 +243,7 @@
       "ordered-indexes",
       "late-results"
     ],
-    "brief_md": "Ada and Bo both earn 10 points this month. Ada reached 10 first, so she ranks higher. Then a race organizer corrects Ada’s time. Could Bo now lead even if neither score changes?\n\nAll runners start the month at zero. Show the top 100, each runner’s exact position and up to five runners on either side. Rank higher scores first. For equal scores, favor whoever reached the total first. If both times match, use runner ID.",
+    "brief_md": "Ada and Bo both earn 10 points this month. Ada reaches 10 at her recorded finish of 08:00, an hour before Bo. The organizer corrects Ada’s finish to 10:00 on the same day. Neither score changes. Who leads now?\n\nAll runners start the month at zero. Show the top 100, each runner’s exact position and up to five runners on either side. Rank higher scores first. For equal scores, favor whoever reached the total first. If both times match, use runner ID.",
     "requirements": [
       "Apply each version of a race result once.",
       "Show the runner’s exact position and nearby runners using the same rules for ties.",
@@ -276,7 +276,7 @@
       "label": "Correct one runner's result"
     },
     "worked_design": [
-      "Use the latest accepted result for each runner and race. Recalculate the runner’s points in race time order, using race IDs for simultaneous results. Record when the runner first reached the final total. If Ada reaches 10 at 08:00 and Bo at 09:00, Ada leads. Correct Ada’s time to 10:00 and Bo leads.",
+      "Use the latest accepted result for each runner and race. Recalculate the runner’s points in order of finish times, using race IDs for simultaneous results. Record when the runner first reached the final total. Ada initially leads at 08:00. After the correction to 10:00, Bo leads because he reached 10 at 09:00.",
       "Order runners by points from highest to lowest, then by time and runner ID. Replace the old position with the new one in one update. An ordered tree that counts the runners in each branch can find a rank and nearby runners from the same version.",
       "If separate servers handle score ranges, the count for each range must match the same version of the results. The top 100 alone cannot show who is next to a runner in the middle. Save the final version when corrections close."
     ]
@@ -290,7 +290,7 @@
       "budgets",
       "checkout"
     ],
-    "brief_md": "A member has $50 of eligible items in their cart. A $10 coupon applies to eligible subtotals of at least $40. Members can use a 15% discount instead. What is the lowest price you can offer, and how long will you honor it?\n\nThe campaign can fund $100,000 in discounts. When should a price quote reserve some of that money? What if the customer removes an item during payment?",
+    "brief_md": "A member has $50 of eligible items in their cart. A $10 coupon applies to eligible subtotals of at least $40. Members can use a 15% discount instead. What is the lowest price you can offer, and how long will you honor it?\n\nThe campaign can fund $100,000 in discounts. State which discounts the campaign funds. When should a price quote reserve some of that money? What if the customer removes an item during payment?",
     "requirements": [
       "Compare the discounts the customer can use. State how you round amounts.",
       "Count both discounts already used and money set aside for pending discounts against the budget.",
@@ -323,9 +323,9 @@
       "label": "Request a guaranteed price"
     },
     "worked_design": [
-      "Apply 15% once to the eligible subtotal. Round to the nearest cent, rounding half a cent up. On $40.03 this gives $6.00. On $50 the $10 coupon beats $7.50. If only coupons use campaign funds, prefer the member discount on a tie.",
-      "Save the cart and discount rules with each quote. In this example, reserve campaign funds only when the coupon wins. Before payment, check that the cart still matches and the quote is valid. If the cart changes, recalculate the price and ask for approval if it rises. Hold the money while an approved payment is pending.",
-      "If a reply is lost, check the charge using its original payment ID. Do not release the money just because two minutes passed. Giving an estimate instead avoids reserving funds for abandoned carts. Check funds at checkout and confirm a changed price before charging."
+      "In this example, the campaign funds only $10 coupons. A separate budget covers the member discount. Apply 15% once to the eligible subtotal and round to the nearest cent, with half a cent up. On $40.03 this saves $6.00. On $50 the coupon beats $7.50. Prefer the member discount on a tie.",
+      "Count redeemed and reserved coupons against the budget. Reserve $10 in one update only if the coupon wins and funds remain. Guarantee $40 for two minutes on the unchanged $50 cart. With only $8 left, offer the $42.50 member price. Save the cart, rules and price with the quote. Checking funds only at checkout avoids reserving money for abandoned carts.",
+      "Check the quote and freeze the approved order during payment. Later edits create a separate cart and cannot change the pending charge. To change the order, confirm cancellation before repricing and ask for approval if the price rises. Retry with the original payment ID. Hold funds until payment succeeds or the provider rules it out, even after two minutes. If payment settles after an early release, the shop covers any shortfall in this example."
     ]
   },
   {

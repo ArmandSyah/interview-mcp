@@ -85,6 +85,19 @@
           18
         ],
         "expected": 2
+      },
+      {
+        "input": [
+          [
+            1,
+            null,
+            2,
+            3
+          ],
+          6,
+          6
+        ],
+        "expected": 1
       }
     ]
   },
@@ -96,7 +109,7 @@
   "id": "0121-leaf-band-paths",
   "fallback_hints": [
     "A path is complete only when it ends at a leaf.",
-    "Carry the path total as traversal state instead of recomputing sums from scratch.",
+    "Keep the sum from the root to each node as you visit it.",
     "A `None` entry marks a missing child. Only a present node consumes entries for its own children."
   ],
   "tags": [
@@ -110,7 +123,7 @@
   ],
   "title": "Count Root-to-Leaf Paths With Sums in a Range",
   "starter_code": {
-    "python": "class TreeNode:\n    def __init__(self, val: int, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_leaf_band_paths(level_order: list[int | None], low: int, high: int) -> int:\n    'count_leaf_band_paths([6, 2, 9, None, 5, -3, 4], 12, 14) returns 2.'\n    pass\n"
+    "python": "# Optional helper. The function receives the array of node values and missing children.\nclass TreeNode:\n    def __init__(self, val: int, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef count_leaf_band_paths(level_order: list[int | None], low: int, high: int) -> int:\n    'count_leaf_band_paths([6, 2, 9, None, 5, -3, 4], 12, 14) returns 2.'\n    pass\n"
   },
   "examples": [
     {
@@ -122,6 +135,11 @@
       "input": "level_order=[-2, null, -3], low=-5, high=-5",
       "output": "1",
       "explanation": "The only root-to-leaf path sums to −5. It meets both endpoints of the range exactly."
+    },
+    {
+      "input": "level_order=[1, null, 2, 3], low=6, high=6",
+      "output": "1",
+      "explanation": "The missing left child of 1 takes no entries for its own children. The next value, 3, is the left child of 2. The only path sums to 1 + 2 + 3 = 6."
     }
   ],
   "pattern_tags": [
@@ -133,7 +151,7 @@
   "constraints": [
     "0 ≤ len(level_order) ≤ 100,000",
     "Each non-null node value is an integer in the range [−10,000, 10,000].",
-    "The list is decoded in queue order by assigning children only to non-null nodes.",
+    "Only a present node has entries for its children. You can omit trailing missing children.",
     "low and high are integers, and low ≤ high."
   ],
   "suboptimal_solutions": [

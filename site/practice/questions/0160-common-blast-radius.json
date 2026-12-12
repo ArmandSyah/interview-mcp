@@ -130,8 +130,8 @@
   },
   "hints": [
     "Start with the distinct vertices in `sources`. What should you return if there are none?",
-    "Give each source traversal its own visited set, then accumulate how many traversals reached each node.",
-    "For nonempty `sources`, count the vertices reached from every distinct source."
+    "For a few sources, search from each one separately. Count each vertex once per search, including the source itself.",
+    "Sources that reach each other reach the same vertices. For many sources, group mutually reachable vertices. Pass sets of source groups along the edges between groups."
   ],
   "followups": [
     "How would you optimize if the source list were very large?",

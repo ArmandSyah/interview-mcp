@@ -183,6 +183,28 @@
           5,
           0
         ]
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              7,
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          7,
+          1
+        ]
       }
     ]
   },
@@ -222,6 +244,11 @@
       "input": "windows=[[2, 6], [2, 6]]",
       "output": "[4, 0]",
       "explanation": "Removing either interval leaves [2, 6), which has length 4. Choose index 0 to break the tie."
+    },
+    {
+      "input": "windows=[[0, 5], [1, 3], [7, 9]]",
+      "output": "[7, 1]",
+      "explanation": "The interval at index 0 covers all of [1, 3). Removing index 1 preserves 5 + 2 = 7 units of coverage. Either other removal loses coverage."
     }
   ],
   "pattern_tags": [

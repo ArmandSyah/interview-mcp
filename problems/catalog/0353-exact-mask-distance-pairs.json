@@ -120,9 +120,9 @@
   ],
   "id": "0353-exact-mask-distance-pairs",
   "fallback_hints": [
-    "What does a set bit in the XOR of two masks tell you?",
+    "A bitwise exclusive OR (XOR) has a 1 wherever the two inputs differ. How many ones do you need?",
     "How many ways can you choose exactly distance bits to flip?",
-    "For each mask, flip each possible set of bits and count earlier occurrences of the result."
+    "For each mask, try every choice of exactly `distance` bits to flip. How many earlier masks equal the result?"
   ],
   "tags": [
     "Arrays & Hashing",
@@ -166,7 +166,7 @@
     "0 ≤ distance ≤ width",
     "0 ≤ len(masks) ≤ 100,000",
     "Every mask is an integer in the inclusive range 0 to 2**width - 1",
-    "len(masks) multiplied by C(width, distance) is at most 20,000,000"
+    "len(masks) × C(width, distance) ≤ 20,000,000. C(width, distance) counts the ways to choose distance distinct bit positions from width positions. For example, C(3, 2) = 3."
   ],
   "suboptimal_solutions": [
     {

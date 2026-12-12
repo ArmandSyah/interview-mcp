@@ -88,6 +88,16 @@
           2
         ],
         "expected": 0
+      },
+      {
+        "input": [
+          [
+            ".#",
+            ".."
+          ],
+          2
+        ],
+        "expected": 1
       }
     ]
   },
@@ -98,9 +108,9 @@
   ],
   "id": "0134-review-marker-placements",
   "fallback_hints": [
-    "Choose an ordering that prevents the same placement from being counted more than once.",
-    "Used columns are the only cross-row state you need to remember.",
-    "Prune when the remaining rows cannot provide enough markers to reach k."
+    "How can you visit the rows in an order that counts each placement once?",
+    "For each row, keep track of which columns already contain a marker.",
+    "Skip a row or choose one available cell in an unused column. Stop a search if too few rows remain to place the remaining markers."
   ],
   "tags": [
     "backtracking",
@@ -126,6 +136,11 @@
       "input": "board=[\".\"], k=0",
       "output": "1",
       "explanation": "Placing zero markers means leaving the board empty. There is exactly one way to do that."
+    },
+    {
+      "input": "board=[\".#\", \"..\"], k=2",
+      "output": "1",
+      "explanation": "The top row has only one available cell, on the left. The second marker must go in the bottom-right cell."
     }
   ],
   "pattern_tags": [

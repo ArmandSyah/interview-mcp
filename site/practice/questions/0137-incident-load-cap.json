@@ -13,7 +13,8 @@
     "0 ≤ len(loads) ≤ 100,000",
     "0 ≤ loads[i] ≤ 10⁹",
     "0 ≤ defer_budget ≤ 10¹⁸",
-    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty."
+    "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty.",
+    "In JavaScript and TypeScript, defer_budget is a BigInt."
   ],
   "examples": [
     {
@@ -49,8 +50,8 @@
     "java": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // minimum_incident_load_cap(new long[]{10L, 20L, 30L}, 15L) returns 18.\n    public static long minimum_incident_load_cap(long[] loads, long defer_budget) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_incident_load_cap(vec![10, 20, 30], 15) returns 18.\nfn minimum_incident_load_cap(loads: Vec<i64>, defer_budget: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_incident_load_cap([10, 20, 30], 15n) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// minimum_incident_load_cap([10, 20, 30], BigInt(\"15\")) returns 18.\nfunction minimum_incident_load_cap(loads, defer_budget) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_incident_load_cap([10, 20, 30], BigInt(\"15\")) returns 18.\nfunction minimum_incident_load_cap(loads: number[], defer_budget: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

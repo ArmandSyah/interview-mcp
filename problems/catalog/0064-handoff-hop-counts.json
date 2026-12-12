@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build an adjacency list for the directed edges. Initialize a queue with every distinct starting queue and mark each of them at distance zero. Then process the queue in breadth-first order. The first time a queue is reached, the recorded distance is minimal because all edges have equal weight and the traversal expands one hop layer at a time. Duplicate starts or duplicate edges do not change correctness because already-marked queues are ignored. The work is linear in queues plus handoffs, and the distance array is the main extra storage.",
+  "canonical_solution_md": "List each node’s outgoing edges. Set all distances to -1. For each distinct starting node, set its distance to 0 and add it to a queue. Remove nodes from the front and check their outgoing edges. When you first reach a neighbor, set its distance to one more than the current distance. Add that neighbor to the back of the queue.\n\nThe search visits nodes in order of increasing distance, so each first visit gives the shortest path. Nodes the search never reaches keep the value -1. The work grows linearly with the number of nodes, handoffs and entries in `starts`, including repeats.",
   "test_cases": {
     "python": [
       {
@@ -194,7 +194,7 @@
   "fallback_hints": [
     "Which nodes have distance zero?",
     "Each edge adds one to the distance. In what order should you visit nodes?",
-    "Start a breadth-first search with every starting node already in the queue."
+    "Start a breadth-first search with each distinct starting node in the queue once."
   ],
   "tags": [
     "graph",
@@ -229,6 +229,7 @@
   "constraints": [
     "0 ≤ n ≤ 100,000",
     "0 ≤ len(handoffs) ≤ 200,000",
+    "0 ≤ len(starts) ≤ 100,000",
     "Each handoff is a two-item list [a, b] with 0 ≤ a, b < n.",
     "Each starting node has an index between 0 and n - 1.",
     "Edges and starting nodes can repeat."
@@ -245,5 +246,5 @@
       "description": "A depth-first order can visit a node through a longer route before a shorter one is explored."
     }
   ],
-  "description_md": "Each entry `[a, b]` in `handoffs` is a directed edge from node `a` to node `b`. Nodes have indices 0 through `n - 1`.\n\nReturn an array where entry `i` is the fewest edges from any node in `starts` to node `i`. Use 0 for starting nodes and -1 for unreachable nodes."
+  "description_md": "Each entry `[a, b]` in `handoffs` is a directed edge from node `a` to node `b`. Nodes have indices 0 through `n - 1`.\n\nReturn an array where entry `i` is the fewest edges from any node in `starts` to node `i`. Use 0 for starting nodes and -1 for unreachable nodes. If `starts` is empty, every node is unreachable. If `n` is 0, return `[]`."
 }

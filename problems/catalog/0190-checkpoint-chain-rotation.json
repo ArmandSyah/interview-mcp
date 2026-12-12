@@ -162,6 +162,29 @@
           1,
           2
         ]
+      },
+      {
+        "input": [
+          [
+            10,
+            20,
+            30,
+            40
+          ],
+          [
+            3,
+            -1,
+            0,
+            -1
+          ],
+          2,
+          4
+        ],
+        "expected": [
+          40,
+          30,
+          10
+        ]
       }
     ]
   },
@@ -172,9 +195,9 @@
   ],
   "id": "0190-checkpoint-chain-rotation",
   "fallback_hints": [
-    "The array position order can differ from the order reached by following next pointers.",
-    "A very large shift only matters modulo the reachable chain length.",
-    "Once you know the effective shift, which values move to the front?"
+    "What sequence do you get when you follow the links from `head`?",
+    "For a nonempty list, divide `shift` by the number of nodes you reached. How many moves remain after all full rotations?",
+    "Move that many values from the end to the front. Keep their order."
   ],
   "tags": [
     "linked-list",
@@ -200,6 +223,11 @@
       "input": "values=[10, 20, 30], next_indices=[1, 2, -1], head=0, shift=3",
       "output": "[10, 20, 30]",
       "explanation": "Three moves rotate a three-node list through a full turn. The original order returns."
+    },
+    {
+      "input": "values=[10, 20, 30, 40], next_indices=[3, -1, 0, -1], head=2, shift=4",
+      "output": "[40, 30, 10]",
+      "explanation": "The links visit indices 2, 0, and 3, giving [30, 10, 40]. Three moves restore that order. The fourth moves 40 to the front."
     }
   ],
   "pattern_tags": [
@@ -210,10 +238,12 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(values) == len(next_indices) ≤ 100,000",
+    "−10⁹ ≤ values[i] ≤ 10⁹",
     "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain.",
-    "0 ≤ shift ≤ 10¹⁸"
+    "0 ≤ shift ≤ 10¹⁸",
+    "In JavaScript and TypeScript, shift is a BigInt."
   ],
   "suboptimal_solutions": [
     {
@@ -222,5 +252,5 @@
       "description": "Moves one value at a time and fails on very large shifts."
     }
   ],
-  "description_md": "Rotate a linked list `shift` places to the right and return its values in order. Each rotation moves the last node to the front.\n\nStart at index `head`. Node `i` holds `values[i]` and points to `next_indices[i]`, where `-1` marks the end of the list. If `head` is `-1`, return `[]`."
+  "description_md": "Rotate a linked list `shift` places to the right and return its values in order. Each rotation moves the last node to the front.\n\nStart at index `head`. Node `i` holds `values[i]` and points to `next_indices[i]`. Stop at `-1` and ignore nodes you never reach. If `head` is `-1`, return `[]`."
 }

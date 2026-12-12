@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Convert the offline list to a set so duplicate removals collapse. Build adjacency only for the given links, then scan active vertices that have not yet been visited. Starting from each such service, traverse through active neighbors, mark every reached service, and accumulate its load. Collect one total per component and sort those totals before producing the final list.",
+  "canonical_solution_md": "Store the offline vertices in a set. Build a list of neighbors for each vertex. For each active vertex you have yet to visit, start a search that follows edges only to active vertices. Mark each vertex when you first visit it and add its load to the current total. Append that total when the search ends. Sort the list of totals and return it.",
   "test_cases": {
     "python": [
       {
@@ -174,9 +174,9 @@
   ],
   "id": "0129-active-component-loads",
   "fallback_hints": [
-    "Remove offline vertices from consideration before thinking about components.",
-    "A component traversal can carry a running load total.",
-    "The requested output order is by component load, not by vertex index."
+    "Which edges can you still follow after the removals?",
+    "Add each load to the component total when you first visit that vertex.",
+    "Keep one total per component, including equal totals. Sort the totals before you return them."
   ],
   "tags": [
     "graphs",
@@ -212,7 +212,8 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ n ≤ 100,000",
-    "len(loads) == n and every load is a nonnegative integer.",
+    "len(loads) == n",
+    "Each load is an integer from 0 through 10⁹.",
     "0 ≤ len(edges) ≤ 200,000 and every edge endpoint is between 0 and n - 1.",
     "Every ID in offline is between 0 and n - 1. An ID may occur more than once."
   ],
@@ -223,5 +224,5 @@
       "description": "Checking pairwise reachability repeats traversal work that component discovery performs once."
     }
   ],
-  "description_md": "Remove the vertices in `offline` and their incident edges from an undirected graph. Return the sums of the vertex weights in the remaining connected components, sorted in increasing order. Keep repeated sums.\n\nThe graph has `n` vertices numbered from `0`. Vertex `i` has weight `loads[i]`, and each pair in `edges` connects two vertices. Repeated removals have no effect. An isolated vertex forms its own component."
+  "description_md": "The undirected graph has `n` vertices numbered from `0`. Vertex `i` has load `loads[i]`. Each pair in `edges` connects two vertices.\n\nRemove each vertex in `offline` and all edges that touch it. Repeated removals have no effect. In the remaining graph, vertices connected by paths form a component. An isolated vertex forms its own component.\n\nReturn the total load of each remaining component in increasing order. Keep repeated totals. If no vertices remain, return `[]`."
 }

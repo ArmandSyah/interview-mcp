@@ -124,6 +124,21 @@
           0,
           3
         ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          5
+        ],
+        "expected": [
+          1,
+          2
+        ]
       }
     ]
   },
@@ -166,6 +181,11 @@
       "input": "prices=[14, 14], budget=28",
       "output": "[0, 1]",
       "explanation": "The two items have the same price but occupy different positions. Together they cost 28."
+    },
+    {
+      "input": "prices=[1, 2, 3, 4], budget=5",
+      "output": "[1, 2]",
+      "explanation": "Both [1, 2] and [0, 3] identify prices that total 5. The pair [1, 2] wins because its second index is smaller."
     }
   ],
   "pattern_tags": [
@@ -184,5 +204,5 @@
       "description": "Directly checks every pair and does not use complement lookup."
     }
   ],
-  "description_md": "Return a pair of indices `[i, j]` with `i < j` and `prices[i] + prices[j] == budget`, or `[]` if none exists. Minimize `j` first, then `i`."
+  "description_md": "Return two zero-based indices `[i, j]` in `prices` such that `i < j` and `prices[i] + prices[j] == budget`. Choose the smallest possible `j`. If several pairs share that `j`, choose the smallest `i` among them. Return `[]` if no pair qualifies."
 }

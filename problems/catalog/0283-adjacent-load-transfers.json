@@ -184,7 +184,9 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(current) = len(target) ≤ 200,000",
-    "0 ≤ current[i], target[i] ≤ 10⁹"
+    "0 ≤ current[i], target[i] ≤ 10⁹",
+    "The number of moves can exceed the largest signed 64-bit integer.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {

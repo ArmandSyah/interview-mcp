@@ -42,7 +42,7 @@
     },
     "worked_design": [
       "Use a buyer’s account ID and the test ID to calculate two independent scores that stay the same on every visit. The first decides who joins. The second chooses the screen. Raising the first cutoff from 10% to 30% leaves the second decision unchanged.",
-      "For a test that compares accounts, include signed-in buyers only. Record the screen they actually saw when the page displays it. Give each display an ID so a retry counts once. If a buyer saw a different screen before signing in, flag the visit. Decide before the test how to analyze such visits.",
+      "For an account test, include signed-in buyers only. Record assignments by visit, including visits with no display. Compare load failures by assigned screen and distinguish known departures from failures. Record the screen shown and give each display an ID so retries count once. Flag visits where the buyer saw a different screen before signing in. Decide how to analyze them before the test.",
       "Store a copy of the test rules near checkout to meet the five-millisecond limit. Calculating a choice avoids a database lookup if every checkout uses the same rules. Saving choices makes it easier to support exceptions."
     ]
   },
@@ -88,9 +88,9 @@
       "label": "Reserve time to observe a star"
     },
     "worked_design": [
-      "For each object, list the times and sites where a suitable instrument can observe it. Include the time to turn and prepare the telescope. Choose observations within each project’s share of the night. Give each site a numbered plan with a deadline for starting its next few observations.",
+      "For each object, list the times and sites where a suitable instrument can observe it. Include time to turn and prepare the telescope. Choose observations within each project’s share of the night. Give each site a numbered plan with separate deadlines to start and finish each observation.",
       "If clouds interrupt an image, save the partial image and the actual exposure time for the research team. Schedule another attempt if the team still needs one and the object remains visible.",
-      "An offline site can follow only the part of the plan it confirmed before disconnecting. Before moving that work to another site, wait for the first site to give it up or for its deadline to pass. Check what the first site completed when it reconnects.",
+      "An offline site follows only its last confirmed plan. Start an exposure only if it can finish by its deadline. The start deadline can pass during an exposure. In this design, wait for the site to confirm cancellation or report what it completed before reassigning any remaining work. This may cost a visibility window.",
       "Choosing the next available observation helps crews respond quickly to clouds. Revising the whole night can fit more valuable requests when forecasts are reliable and there is time to compare plans."
     ]
   },
@@ -103,7 +103,7 @@
       "offline",
       "accounting"
     ],
-    "brief_md": "A commuter pays for bus and train trips by tapping one card. The day’s fares cannot exceed a set limit. The commuter has already paid $5 toward a $6 limit when an offline bus reader reports a $3 trip.\n\nHow should the service calculate the final fare? What should the commuter see before and after the last trip arrives?",
+    "brief_md": "A commuter pays for bus and train trips by tapping one card. The limit applies to the final total for each travel day. Temporary charges can exceed it until the service checks all trips. The commuter has paid $5 toward a $6 limit. A bus reader reconnects and reports a $3 trip from that same travel day.\n\nHow should the service calculate the final fare? What should the commuter see before and after the last trip arrives?",
     "requirements": [
       "Accept tap records from readers that work offline. Check each reader’s digital signature.",
       "Apply one daily limit per card across buses and trains.",
@@ -137,7 +137,7 @@
     },
     "worked_design": [
       "Give each tap a reader ID, a counter and a record of when the counter last restarted. Check the signature and count each tap once. Use the time of travel and the local 04:00 boundary to find the correct day.",
-      "Recalculate that card’s fares for the day and apply the limit once. Compare the result with the amount already paid. If the reader collected nothing, charge $1. If it collected $3, refund $2. Give each adjustment an ID and show the commuter the trips behind it.",
+      "Recalculate that card’s fares for the travel day and apply the limit once. If the reader collected nothing, charge $1 more to bring $5 to $6. If it collected $3, the temporary total is $8. Refund $2 to bring it back to $6. Give each adjustment an ID and show the commuter the trips behind it.",
       "Storing a running total on the card helps offline readers estimate the next fare. The service still needs to check the final balance if a card goes missing or trips arrive out of order."
     ]
   },
@@ -150,7 +150,7 @@
       "compute",
       "developer-tools"
     ],
-    "brief_md": "A researcher wants to reproduce a chart that a colleague published six months ago. The colleague used a notebook, a document with blocks of code called cells. The author ran some cells out of order before saving the chart.\n\nHow would you let the researcher run the same code with the original data and software? How would they know if an input had changed?",
+    "brief_md": "A researcher wants to reproduce a chart that a colleague published through your service six months ago. The colleague used a notebook, a document with blocks of code called cells. During exploration, the author ran some cells out of order.\n\nWhat should the service save at publication so the researcher can repeat the run with the original data and software? How would the researcher know if an input had changed?",
     "requirements": [
       "Save the exact code, input files and software versions for each published run. Later edits must leave this record intact.",
       "Start each run in a fresh environment and run the cells in a recorded order.",
@@ -183,9 +183,9 @@
       "label": "Reproduce a published chart"
     },
     "worked_design": [
-      "Before publication, rerun the notebook from a fresh environment in the stated cell order. If the chart depends on an earlier interactive edit, ask the author to include that step. Save the exact notebook, package versions, input files, random seeds and results.",
+      "Before publication, rerun the notebook in a fresh environment in the stated cell order. If the chart depends on an earlier interactive edit, ask the author to include that step. Save the exact notebook, package files and versions, input files, random seeds and results.",
       "Record the order and duration of each step. Compare the new files with the originals using checksums. For numerical results, record how much difference the researchers will accept.",
-      "Where permitted, save replies such as the original exchange rate. If a file or package is missing, name it and mark the result as incomplete. A replacement input must start a separate run.",
+      "Where permitted, save replies such as the original exchange rate. If an older chart lacks the original code, inputs or packages, identify what is missing. A fresh run cannot verify reproduction without those materials. Mark the result incomplete and start a separate run for any replacement input.",
       "Saving the whole environment makes it easy to repeat the work but uses more space. Storing identical files once saves space if every run can still find its original copies."
     ]
   },
@@ -278,9 +278,9 @@
       "label": "Start a trial of the new model"
     },
     "worked_design": [
-      "Give the weights, input definitions and preparation code one release ID. Save the test results and approval under that ID. Load the new release alongside the last working version. Check the entire release before directing any requests to it.",
+      "Give the weights, input definitions and preparation code one release ID. Save the test results, approver and routing settings with each release. Compare both models on past trips using each model’s own input rules. Keep the last working version available. Check the entire new release before directing requests to it.",
       "Start with a small group of requests. Record which version answered each one. Wait for the agreed trial period and any required late results. Compare predicted arrival times with actual deliveries before expanding the trial.",
-      "To roll back, direct requests to the previous release with its original input rules. Have each connected server confirm which version answered its requests. After two minutes, check whether at least 99% switched back and list any exceptions.",
+      "Restore the previous release, its input rules and its saved routing settings. Each connected replica reports the active release ID and routing version even when idle. Within two minutes, check that at least 99% of connected replicas confirm both versions. List replicas with missing or incorrect confirmations.",
       "Running both versions while showing only the old estimate lets the team compare predictions without changing what users see. Showing the new estimate to a random group also reveals how people respond, but the team must track who saw each version."
     ]
   },
@@ -326,7 +326,7 @@
       "label": "Read corrected measurements"
     },
     "worked_design": [
-      "Record the original value, unit, sensor serial number and measurement time. Save each approved set of rules under its own version. For example, subtract two degrees only from readings in the affected period. Reject conflicting rules unless the lab specifies which one takes priority.",
+      "Record the original value, unit, sensor serial number, model and measurement time with each reading. Save each approved set of rules under its own version. For example, subtract two degrees only for the affected sensor and period. Reject conflicting rules unless the lab specifies which one takes priority.",
       "Save the list of readings and the rule version with each report. A new chart can include a late reading. An earlier report still shows the values its author used. Flag readings with no applicable rule.",
       "Applying corrections when someone opens a chart makes new rules available immediately. Saving the corrected values speeds up repeated requests, but the service must update affected values whenever a rule changes."
     ]
@@ -373,9 +373,9 @@
       "label": "Send a GPS reading"
     },
     "worked_design": [
-      "Group roads by location so that each request examines only nearby roads. Compare the recent readings for that van with the road connections and the time between readings. Show the best estimate with its version and a measure of confidence.",
+      "Save each position, its measurement time, arrival time and reported accuracy. Group roads by location to limit the search to nearby roads. Compare recent readings and their accuracy with road connections and travel times. Show the best estimate with its version and a measure of confidence.",
       "When a reading arrives late, put it in order by measurement time. Update the affected stretch of the route and mark the change as a correction to the past. Leave the current marker at the latest position. Show a gap where no route has enough evidence.",
-      "For the final route, save the readings, map version and version of the method that chose the roads. Picking the nearest road is fast when roads are far apart. Comparing several readings takes more work but helps distinguish parallel roads."
+      "After the trip, recalculate the route from all readings in measurement order. Use the exit to identify which parallel road the van took earlier. Publish a new route version and save the readings, map version and method version. Comparing several readings costs more than picking the nearest road but can resolve earlier uncertainty."
     ]
   },
   {
@@ -467,8 +467,8 @@
       "label": "Correct a caption"
     },
     "worked_design": [
-      "Give each caption an ID and its position in the recording. Number the edits in each language. Send changes to regional servers that pass them to nearby viewers. Save the current sentence and recent edits so a new viewer can start with the complete text.",
-      "Ignore older edits. Once a caption is final, accept a correction only from an authorized editor who names the current version. Update the transcript and flag translations that used the earlier wording.",
+      "Give each caption an ID and a position in the recording. Number edits in order for each talk and language. Send changes through regional servers. Return the current sentence and its last edit number together. Subscribe from that number to replay all later edits before continuing live. If history expires, fetch a fresh copy and resume from its number.",
+      "Apply edits in order and ignore repeats. Use the caption ID to replace only the corrected text. Once a caption is final, accept a correction only from an authorized editor who names the current version. Update the transcript and flag any translations that used the earlier wording.",
       "Sending the whole caption after each change simplifies recovery if a viewer misses an update. Sending only the words that changed uses less bandwidth, but viewers need a way to detect and recover missing edits."
     ]
   }

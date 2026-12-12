@@ -11,7 +11,7 @@
   "description": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices. An empty array gives a sum of 0.",
   "constraints": [
     "0 ≤ len(fees) ≤ 100,000",
-    "Each value in fees is a nonnegative integer."
+    "Each fee is an integer from 0 through 10⁹."
   ],
   "examples": [
     {
@@ -90,9 +90,9 @@
     ]
   },
   "hints": [
-    "What does choosing one value prevent you from choosing?",
-    "Consider the best sum for each prefix of the list.",
-    "Compare skipping the last value with adding it to the best sum that excludes its neighbor."
+    "If you choose a fee, which other fees must you skip?",
+    "What is the best total for the first few fees? How does it change when you add another fee?",
+    "Compare the previous best total with the new fee plus the best total from two positions earlier."
   ],
   "followups": [
     "How would you recover which projects were selected?",

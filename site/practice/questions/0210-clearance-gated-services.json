@@ -17,7 +17,8 @@
     "0 ≤ len(edges) ≤ 300,000",
     "Each edge is a two-integer list [u, v] with 0 ≤ u, v < n.",
     "Each key is a lowercase string of at most 20 letters.",
-    "Each entry in starts is a valid room number. Repeated starting rooms count once."
+    "Each entry in starts is a valid room number. Repeated starting rooms count once.",
+    "When you estimate the running time, count all entries in starts and initial_keys, including repeats."
   ],
   "examples": [
     {
@@ -168,7 +169,7 @@
   "hints": [
     "Which rooms can you reach but cannot yet enter?",
     "Group locked rooms by their missing key.",
-    "When you find a new key, revisit all the rooms that need it."
+    "When you find a new key, which rooms have you already reached that this key can open?"
   ],
   "followups": [
     "What if each room required several keys?",

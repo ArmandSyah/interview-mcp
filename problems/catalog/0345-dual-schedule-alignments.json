@@ -161,7 +161,9 @@
     "0 ≤ offset_a, offset_b, start, end ≤ 10¹⁸",
     "1 ≤ period_a, period_b ≤ 10¹⁸",
     "start ≤ end",
-    "All firing times and interval boundaries are integers."
+    "All firing times and interval boundaries are integers.",
+    "In JavaScript and TypeScript, all six arguments are BigInt values.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {

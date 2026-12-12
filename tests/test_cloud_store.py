@@ -45,6 +45,7 @@ def test_cloud_seed_matches_public_sources() -> None:
         cloud_catalog.LANGUAGE_OUTPUT,
         cloud_catalog.FIRST_REVIEW,
         cloud_catalog.PREVIOUS_REVIEW,
+        cloud_catalog.RECALL_REVIEW,
     ):
         rows = path.read_text(encoding="utf-8").split("\n")[1:-1]
         assert applied.isdisjoint(rows), path.name

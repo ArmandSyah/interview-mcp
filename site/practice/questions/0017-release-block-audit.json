@@ -8,7 +8,7 @@
     "balanced-nesting",
     "first-invalid-index"
   ],
-  "description": "Each `begin:name` in `steps` opens a block. Each `end:name` must match the name of the most recent block still open. Return the first index where a closing marker has no open block or the names differ.\n\nIf all closing markers match, return `len(steps)` for any unclosed blocks or -1 if none remain.",
+  "description": "Read `steps` in order. Each `begin:name` opens a block. Each `end:name` closes the most recent open block if the names match. If no block is open or the names differ, return the index of that closing marker immediately.\n\nAfter the last step, return `len(steps)` if any blocks remain open. Otherwise, return -1, including when `steps` is empty.",
   "constraints": [
     "0 ≤ len(steps) ≤ 100,000",
     "Every step is exactly begin:name or end:name.",
@@ -30,6 +30,11 @@
       "input": "steps=[\"end:api\"]",
       "output": "0",
       "explanation": "The first marker tries to close api before any block has opened. Its index is zero."
+    },
+    {
+      "input": "steps=[\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"]",
+      "output": "-1",
+      "explanation": "The db block closes first, then the api block closes. Both names match and no blocks remain open."
     }
   ],
   "entrypoint": "first_invalid_release_step",
@@ -76,34 +81,45 @@
         ]
       ],
       "expected": 0
+    },
+    {
+      "input": [
+        [
+          "begin:api",
+          "begin:db",
+          "end:db",
+          "end:api"
+        ]
+      ],
+      "expected": -1
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\", \"begin:db\", \"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\", \"begin:db\", \"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = first_invalid_release_step(std::vector<std::string>{\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"});\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := first_invalid_release_step([]string{\"begin:api\", \"begin:db\", \"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"begin:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := first_invalid_release_step([]string{\"begin:api\", \"begin:db\", \"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"begin:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := first_invalid_release_step([]string{\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"})\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\", \"begin:db\", \"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\", \"begin:db\", \"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(Solution.first_invalid_release_step(new String[]{\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"}));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\", \"begin:db\", \"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\", \"begin:db\", \"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.first_invalid_release_step(new string[]{\"begin:api\", \"begin:db\", \"end:db\", \"end:api\"}); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\"), String::from(\"begin:db\"), String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\"), String::from(\"begin:db\"), String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = first_invalid_release_step(vec![String::from(\"begin:api\"), String::from(\"begin:db\"), String::from(\"end:db\"), String::from(\"end:api\")]); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "The next valid closing marker is determined by the most recently opened block.",
-    "Keep only the still-open block names in their nesting order.",
-    "A mismatch is reported immediately, but leftover openings are reported after the scan ends."
+    "Which open block must close next?",
+    "Keep the names of the open blocks in the order they opened.",
+    "Remove the most recent name after a match. Stop at the first invalid close. Check for unclosed blocks after the last step."
   ],
   "followups": [
     "How would the parser change if step names could contain colons?",

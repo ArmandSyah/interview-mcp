@@ -21,7 +21,7 @@ Temporary provider credits do not qualify. See the [two-week launch plan](launch
 | Visitor requesting a browser run or model reply | Show availability before the action. Offer the desktop download or authored hints while these services are off. | Never run submitted code in the browser or silently send work to another provider. |
 
 All 380 coding entries and 139 system design questions in the rollout remain Free.
-Ten coding entries are variants. Search normally lists 370 distinct coding tasks. Use one [access file](../problems/access.json).
+Twelve coding entries are variants. The default list shows 368 distinct coding tasks. Use one [access file](../problems/access.json).
 Do not charge for questions or advertise hosted grading during this pilot.
 
 ## Service choices and limits

@@ -8,10 +8,13 @@
     "bfs",
     "expanded-state"
   ],
-  "description": "Return the fewest corridor crossings from room `start` to room `target`, or -1 if no route exists. Your initial badge count is `badges`.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. Crossing costs one badge if `locked` is 1 and no badges if it is 0.",
+  "description": "Return the fewest corridor crossings from room `start` to room `target` with `badges` badges available. Return 0 if you start in the target room. Return -1 if you cannot reach it.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. If `locked` is 1, each crossing requires and uses one badge. If `locked` is 0, you can cross without a badge.",
   "constraints": [
     "1 ≤ room_count ≤ 100,000",
-    "0 ≤ badges ≤ 20. Each room index is in the range 0 through room_count - 1."
+    "0 ≤ len(corridors) ≤ 200,000",
+    "0 ≤ badges ≤ 20",
+    "Each room index is between 0 and room_count - 1, inclusive.",
+    "Each locked value is 0 or 1."
   ],
   "examples": [
     {

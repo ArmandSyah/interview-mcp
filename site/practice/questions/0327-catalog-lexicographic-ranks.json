@@ -120,8 +120,8 @@
   },
   "hints": [
     "What determines the order of two words when one is a prefix of the other?",
-    "At each node of a trie, store how many words belong to its subtree.",
-    "As you follow a word, count its shorter prefixes and the words under each earlier letter."
+    "Build a prefix tree (trie). At each node, store how many words start with its prefix and whether the prefix itself is in `words`.",
+    "Before each query letter, count the current prefix only if it is in `words`. Add the word counts for all earlier letters at that node."
   ],
   "followups": [
     "How would duplicate words change the counts?",

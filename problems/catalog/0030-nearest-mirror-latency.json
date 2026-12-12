@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build an adjacency list for the undirected weighted graph. Instead of running a shortest-path search separately from every query, place all mirror services into the priority structure with distance zero. The first finalized distance for any service is its distance to the nearest mirror, because the search expands paths in increasing total latency. After the distances are computed, each query is answered directly, using -1 for services that were never reached. The complexity is the usual weighted-graph shortest-path cost for one run.",
+  "canonical_solution_md": "List each link in both directions. Use Dijkstra’s algorithm with every distinct mirror in a priority queue at distance zero. Take the node with the smallest distance from the queue and skip outdated entries. For each neighbor, add the link latency to the current distance. If this improves the known distance, save it and add the neighbor to the queue with that distance.\n\nAll latencies are nonnegative, so the first visit to each node gives its shortest distance from any mirror. Read the distances in query order and use -1 for nodes the search never reached.",
   "test_cases": {
     "python": [
       {
@@ -245,6 +245,35 @@
         "expected": [
           0
         ]
+      },
+      {
+        "input": [
+          4,
+          [
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          -1
+        ]
       }
     ]
   },
@@ -255,9 +284,9 @@
   ],
   "id": "0030-nearest-mirror-latency",
   "fallback_hints": [
-    "Can you search from the targets instead of repeating a search for each query?",
-    "What initial distance should every target have?",
-    "Start one shortest-path search with all targets at distance zero."
+    "Can you start from the mirrors and find all distances in one search?",
+    "What distance should each mirror have at the start?",
+    "Start with every mirror at distance zero. Visit the nearest remaining node first, using total latency to compare paths."
   ],
   "tags": [
     "graph",
@@ -283,6 +312,11 @@
       "input": "n=3, links=[[0, 1, 0], [1, 2, 5]], mirrors=[1], queries=[0, 2]",
       "output": "[0, 5]",
       "explanation": "The edge from node 0 to the target has weight zero. The distance from node 2 is 5."
+    },
+    {
+      "input": "n=4, links=[[0, 1, 9], [1, 2, 1]], mirrors=[0, 2], queries=[1, 3]",
+      "output": "[1, -1]",
+      "explanation": "Node 1 is at distance 9 from mirror 0 and 1 from mirror 2. Node 3 has no links."
     }
   ],
   "pattern_tags": [
@@ -309,5 +343,5 @@
       "description": "Counts hops rather than total latency."
     }
   ],
-  "description_md": "For each node in `queries`, return the shortest distance to any node in `mirrors`, or -1 if none is reachable.\n\nEach entry `[a, b, latency]` in `links` connects two of the `n` nodes in both directions. The distance along a path is the sum of its latencies."
+  "description_md": "Each entry `[a, b, latency]` in `links` connects two of the `n` nodes in both directions. The distance along a path is the sum of its latencies.\n\nFor each node in `queries`, find the shortest distance to any node in `mirrors`. A mirror has distance 0 to itself. Use -1 if no mirror is reachable, including when `mirrors` is empty. Return the distances in query order."
 }

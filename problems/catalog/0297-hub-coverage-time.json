@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Sort links by activation time and initialize a disjoint-set structure whose roots store component size and whether the component contains a hub. Also track the number of covered nodes. When two roots merge, coverage grows only when exactly one side already contains a hub; the newly covered amount is the size of the other side. Process all links sharing a time before testing whether the covered count equals n. Path compression and union by size keep the connectivity work nearly constant per link, with sorting as the dominant cost.",
+  "canonical_solution_md": "Start with one group per node. Mark each distinct hub as covered and count the covered nodes. If every node is a hub, return `0`.\n\nSort the links by time. Use a disjoint set to track each group's size and whether it contains a hub. When two groups join, check whether exactly one contains a hub. If so, add the size of the other group to the covered count. After each group of links with the same time, return that time if the count equals `n`. Return `-1` if any node remains uncovered.\n\nWith path compression and union by size, each link takes nearly constant time to process after sorting.",
   "test_cases": {
     "python": [
       {
@@ -253,7 +253,9 @@
   "constraints": [
     "1 ≤ n ≤ 200,000",
     "0 ≤ len(links) ≤ 200,000 and each link is [time, u, v] with 1 ≤ time ≤ 10⁹",
-    "0 ≤ u, v < n and 0 ≤ len(hubs) ≤ 200,000",
+    "0 ≤ u, v < n",
+    "0 ≤ len(hubs) ≤ 200,000",
+    "0 ≤ hubs[i] < n",
     "Links with equal timestamps activate as one batch and remain active"
   ],
   "suboptimal_solutions": [
@@ -263,5 +265,5 @@
       "description": "Repeated graph searches ignore the monotone connectivity structure."
     }
   ],
-  "description_md": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. The links can appear in any order. Links with the same time become active together.\n\nReturn the earliest time every node can reach a node in `hubs`. A hub reaches itself, so the answer is `0` if all nodes are hubs. If some node can never reach a hub, return `-1`."
+  "description_md": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. The links can appear in any order. Links with the same time become active together.\n\nThe entries in `hubs` identify the nodes that serve as hubs. Repeated entries refer to the same hub. Each hub can reach itself.\n\nReturn the earliest time when every node can reach a hub. Return `0` if all nodes are hubs. If any node can never reach a hub, return `-1`. This includes the case where `hubs` is empty."
 }

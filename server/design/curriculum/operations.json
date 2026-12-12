@@ -41,10 +41,10 @@
       "label": "Enter the ranked queue"
     },
     "worked_design": [
-      "When a party joins the queue, save its list of players. A player who joins alone forms a party of one. Search by region, skill and party size. As the wait grows, widen the skill range without raising the limit on network delay.",
-      "For each offer, reserve all ten player IDs together. Reject the offer if another match already reserved any of them. Reserve ten places on the game server under the same offer ID. Give the players a deadline to accept.",
-      "Accept only the first valid response from each player for that offer. Tell both devices which response won. A withdrawal before acceptance cancels the offer for everyone. Confirm the match only if everyone accepts and the reservation still holds.",
-      "If the server fails, return the parties to the queue with their original wait times. A single search per region avoids competing offers. Parallel searches can work if they all check the same reservations. At 300 matches per second for 900 seconds, the servers need space for 2.7 million players."
+      "When a party joins the queue, save its list of players. A player who joins alone forms a party of one. Search by region, skill and party size. Form two teams of five without splitting parties. As the wait grows, widen the skill range without raising the limit on network delay.",
+      "For each offer, reserve all ten players together only if none already has a reservation. Reserve ten places on one server under the same offer ID. Set a deadline for replies. Accept only the first valid response from each player for that offer. On either device or after a reconnect, show the recorded response and current offer status. Confirm the match only if everyone accepts before the deadline and the reservation still holds.",
+      "If someone declines, withdraws before accepting or misses the deadline, cancel the offer for everyone. Do the same if the server reservation fails. Notify all players and release all player and server reservations for that offer. One policy removes parties that decline, withdraw or time out. Those parties lose their waiting credit. Return all other parties to the queue with their original wait times.",
+      "A single search per region avoids competing offers. Parallel searches can work if they all check the same reservations. At 300 matches per second for 900 seconds, the servers need space for 2.7 million players."
     ]
   },
   {
@@ -63,10 +63,10 @@
     ],
     "constraints": [
       "Track 400,000 sensors that each take one reading per minute. Each sensor can store up to 48 hours of readings offline.",
-      "Show a preliminary alert within two minutes of receiving enough readings. A missing reading breaks the sequence. If the report estimates a missing value, label it as an estimate."
+      "Define when the readings justify a preliminary alert. Show it within two minutes of receiving the readings that meet your rule. A missing reading breaks the sequence. If the report estimates a missing value, label it as an estimate."
     ],
     "scenarios": [
-      "A delayed correction replaces a high reading with a low reading during a 12-minute period above the temperature limit. What changes in a report already sent?",
+      "All 13 readings from 09:00 through 09:12 exceed the limit. A correction puts the 09:06 reading below the limit. What changes in a report already sent?",
       "Staff move a sensor from one pallet to another while it is offline. Which shipment gets each reading when the sensor reconnects?"
     ],
     "hints": [
@@ -88,9 +88,9 @@
       "label": "Send a temperature reading"
     },
     "worked_design": [
-      "Give each sensor installation an ID and record when it started and ended. Include this ID, the measurement time and a sequence number with every reading. Ignore repeated uploads of the same reading.",
-      "Sort readings by measurement time. Eleven consecutive high readings span ten minutes. The sensor cannot establish the temperature between readings. Show a gap if any reading is missing.",
-      "Give each preliminary alert an ID. When a correction replaces a high reading, check the intervals that include that minute. Shorten or withdraw the alert if necessary. Show the original notice, any staff response and the reason for the change.",
+      "Give each sensor installation an ID and record its shipment, start and end times. Save the installation ID, measurement time and sequence number with every reading. Give each correction a higher revision number. Ignore duplicate uploads of a revision and use the latest revision for calculations. Keep older revisions for review.",
+      "Sort readings by measurement time. Eleven consecutive high readings span ten minutes. The sensor cannot establish the temperature between readings. Show a gap if any reading is missing. Show a preliminary alert within two minutes of receiving enough readings. Give it an ID and record when staff acknowledge it.",
+      "After a correction, check all intervals that include that minute. A low reading at 09:06 leaves six high readings on each side. Neither sequence qualifies, so withdraw the alert. If only the 09:11 reading changes instead, 09:00 through 09:10 still qualifies. Shorten the alert to those 11 readings. Link the updated report to the original and preserve the acknowledgment and reason for the change.",
       "Across all sensors, the service receives 400,000 × 1,440 = 576 million readings per day. Checking them as they arrive lets staff act during the trip. Check the complete sequence again on arrival to include readings the sensor stored offline."
     ]
   },
@@ -110,7 +110,7 @@
     ],
     "constraints": [
       "Support 100,000 rooms with up to 30 guests each. Most rooms receive fewer than two playback commands per minute.",
-      "Once playback settles, aim to keep connected players within 500 milliseconds of each other."
+      "Once playback settles, aim to keep connected players that follow the room within 500 milliseconds of each other. Exclude guests who pause privately until they rejoin."
     ],
     "scenarios": [
       "Two authorized hosts issue play and seek within one round trip. Which timeline do clients follow?",
@@ -184,7 +184,7 @@
     "worked_design": [
       "For each gate, record which aircraft fit, how much time crews need between flights and whether a plane is still there. Planners can try a change without publishing it.",
       "When an operator approves a move, check the versions of all affected gates and flights. Check for overlaps and save the change in the same transaction. If another planner won the gate, return the new schedule to the other planner.",
-      "Give each official change a version number. Send it to affected displays and record which crew tablets confirm receipt. Offline tablets show their last update time. Crews can check with operations until their tablets reconnect and fetch the current plan.",
+      "Give each approved change a version number. Send the assignment to connected crew tablets and passenger displays within 15 seconds. Log each destination, the assignment and version sent, and the send time. Record acknowledgments separately and flag missing replies. Offline tablets show their last update time. Crews can check with operations until their tablets reconnect and fetch the current plan.",
       "Moving a few flights limits disruption. Reworking the whole schedule can reduce delays but may change more assignments. In both cases, wait for the crew to confirm that the previous plane has left before treating a gate as free."
     ]
   },
@@ -229,10 +229,10 @@
       "label": "Ask homes to reduce power use"
     },
     "worked_design": [
-      "For each request, record its ID, start and end times, target and list of eligible devices. Save the method for estimating normal use before the request starts. Reserve each device for only one program at a time.",
-      "Each device checks the household’s current choice before it accepts. It stops when the household opts out or the request ends, even offline. Show operators what the device promised and when it last made contact.",
-      "Compare actual use in each five-minute interval with the estimate for that interval. The difference estimates the reduction. It depends on how accurately the service predicted normal use. Mark missing readings as unknown and revise the estimate when they arrive.",
-      "One service can prevent two programs from reserving the same device. Regions can continue during a network outage if each controls a separate group of devices. Check their records together when connections return."
+      "Record each request’s ID, times, target and eligible devices. For example, choose comparable days with similar weather and no reduction requests. Average the home’s demand for each matching five-minute interval. Save the method and estimates before the request starts. Assign each household to one program per interval to avoid counting its meter twice.",
+      "Check the household’s current consent before acting and store the end time locally. Stop on a local opt-out, receipt of a remote opt-out or the stored deadline, whichever comes first. A disconnected device cannot see a new remote choice. In this design, stop when contact is lost and check consent again before resuming. Show the promise and last contact time separately.",
+      "For each five-minute interval, subtract the home’s measured demand from its estimated normal demand. Sum the differences once per home and compare the result with the 5 MW target. Mark missing readings as unknown and revise the estimate when they arrive.",
+      "One service can prevent two programs from reserving the same household. Regions can make independent decisions if each controls a separate set of homes. Compare their records when connections return."
     ]
   },
   {
@@ -276,8 +276,8 @@
       "label": "Record the start of a run"
     },
     "worked_design": [
-      "Check the instrument’s capabilities and the team’s remaining hours. Reserve time for preparation, the experiment and cleanup. When the run ends, charge the team for the time it actually used. Return any unused hours to the team.",
-      "Use the operator’s start and finish records to decide when the microscope is free. Recording the same start twice must not start a second charge. If the run lasts longer than planned, offer the next team a later time or another suitable instrument.",
+      "Check the instrument’s capabilities and the team’s remaining hours. Reserve time for preparation, the experiment and cleanup. One policy holds the booked hours against the team’s allowance. At completion, record actual use and charge up to the reserved hours. Release unused hours and log any excess separately for operator review.",
+      "Use the operator’s start and finish records to track occupancy. A repeated start must not create a second charge. Let a continuous experiment finish. If a run lasts longer than planned, offer the next team a later time or another suitable instrument. Update availability within 30 seconds of a change. Show each team its revised start estimate and remaining allowance.",
       "Only offer a gap to another team if its work, including setup and cleanup, fits. If an operator can pause a run, include time to stop and resume. Get agreement before moving a confirmed booking.",
       "Fixed slots make it easy for teams to check their hours. Filling gaps can serve more teams, but operators need priority rules and a record of schedule changes."
     ]
@@ -324,9 +324,9 @@
     },
     "worked_design": [
       "Give each day’s puzzle a permanent ID and a release time in one published time zone. Store copies near players to handle the rush. Use the puzzle ID to identify a downloaded game even if the player travels. Label offline results as practice.",
-      "For an official round, record the player, puzzle and start time on the server before sending the challenge. Check the answer and record the finish time on the server. Accept one official score per player and puzzle.",
+      "Check that the puzzle is open. Record the player, version and official start time on the server. Check the answer and record the finish time on the server. Accept only one official score per player and daily puzzle ID across all versions.",
       "Players may already know the answer from a friend or an offline copy. A server timer cannot rule that out. A speed contest could use fresh puzzles of similar difficulty. A casual ranking could label times that players report themselves.",
-      "When a clue changes, publish a new version. Leave earlier results with the version each player solved. Show separate rankings if the valid answer changes. Friends can share the puzzle date and score without showing the answer."
+      "If the publisher withdraws a version, close it to new official scores. Keep each completed version for its player to review. Publish corrections as new versions under the same daily puzzle ID. Label existing results by version and show separate rankings when the answer changes. Friends can share the puzzle date and score without showing the answer."
     ]
   },
   {
@@ -371,8 +371,8 @@
     },
     "worked_design": [
       "For each request, find the sections of canal that carry water to the farm. Add the rates of all deliveries that overlap on each section. If both farms cannot draw water at once, offer a different hour or a lower rate.",
-      "Reserve the expected volume against the farm’s daily allowance. At 10 liters per second for 30 minutes, the farm reserves 18,000 liters. Send the site a numbered schedule with a stop time that its controller can enforce offline.",
-      "After a change, reserve enough capacity for the old schedule until the site confirms the replacement or the old delivery period ends. Offer spare capacity early only after the site confirms it stopped delivery.",
+      "For each day, multiply the maximum flow rate by the delivery time on that day. Reserve that volume against the farm’s daily allowance. At 10 liters per second for 30 minutes, the farm reserves 18,000 liters. Send a numbered schedule with a rate limit and stop time that the site can enforce offline.",
+      "Allow changes until ten minutes before delivery. Check both canal capacity and the daily allowance for any delivery the old or new schedule could permit. Keep the old reservation until the site confirms the replacement or the old delivery period ends. Release spare flow early only after the site confirms it has stopped delivery.",
       "Count each meter reading once and compare actual use with the reserved volume. Mark missing periods as unknown. A fixed rotation is easier to follow offline. Flexible bookings let farms use spare water when sites can confirm changes in time."
     ]
   }

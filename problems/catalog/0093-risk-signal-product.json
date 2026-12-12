@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Scan from left to right while tracking the largest and smallest product for a segment that must end at the current position. The smallest product matters because multiplying by a negative value can make it become the largest product at the next step. For each value, compare starting a new segment at that value with extending the previous maximum and previous minimum products. Zero naturally resets the rolling state because a segment ending at zero has product zero. Track the best maximum seen anywhere during the scan.",
+  "canonical_solution_md": "Scan from left to right while tracking the largest and smallest product for a segment that must end at the current position. The smallest product matters because multiplying by a negative value can make it become the largest product at the next step. For each value, compare starting a new segment at that value with extending the previous maximum and previous minimum products. Zero naturally resets the rolling state because a segment ending at zero has product zero. Track the best maximum seen anywhere during the scan. A negative product can fall below the signed 64-bit minimum, even if the final answer fits. Use a wider integer for intermediate products.",
   "test_cases": {
     "python": [
       {
@@ -96,7 +96,7 @@
   "fallback_hints": [
     "How does multiplication by a negative number change the order of two products?",
     "Which products can you extend at the next index?",
-    "Keep the smallest and largest products of subarrays ending at each index."
+    "Keep the smallest and largest products of subarrays ending at each index. Can a negative product fall below the smallest signed 64-bit integer?"
   ],
   "tags": [
     "array",
@@ -133,7 +133,8 @@
     "1 ≤ len(signals) ≤ 100,000",
     "−1,000 ≤ signals[i] ≤ 1,000",
     "The chosen segment must be contiguous and non-empty.",
-    "The expected answer fits in a signed 64-bit integer."
+    "The expected answer fits in a signed 64-bit integer.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "suboptimal_solutions": [
     {

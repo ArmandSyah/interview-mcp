@@ -147,9 +147,9 @@
   ],
   "id": "0293-prefix-budget-coverage",
   "fallback_hints": [
-    "In a trie, a prefix covers every command in its subtree, including any command that ends at the prefix itself.",
-    "At one trie node, either select that whole prefix or leave it unselected and combine choices from its children.",
-    "Store the best score by exact number of selected prefixes and merge child tables with a small knapsack step."
+    "Each node in a prefix tree (trie) represents a prefix. Its subtree contains every command with that prefix, including any command that ends there.",
+    "At each node, combine choices from its children. If the node is below the root, you can choose its own prefix instead. The root represents the empty prefix.",
+    "For each node, keep the best score for each exact number of chosen prefixes. How can you divide that number among the children?"
   ],
   "tags": [
     "trie",

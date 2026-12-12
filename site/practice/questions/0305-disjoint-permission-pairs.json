@@ -10,7 +10,7 @@
     "complement-mask",
     "unordered-pairs"
   ],
-  "description": "Given an array `masks` of `bit_width`-bit integers, return the number of index pairs `i < j` for which `masks[i] & masks[j] == 0`.",
+  "description": "Each integer in `masks` uses `bit_width` bits. Count the index pairs `i < j` for which no bit position contains a 1 in both numbers.\n\nReturn the number of such pairs. The condition is `(masks[i] & masks[j]) == 0`, where `&` means bitwise AND.",
   "constraints": [
     "0 ≤ len(masks) ≤ 200,000",
     "1 ≤ bit_width ≤ 20",

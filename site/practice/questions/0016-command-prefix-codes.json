@@ -8,11 +8,12 @@
     "prefix-count",
     "trie-lookup"
   ],
-  "description": "For each name in `queries`, return the length of its shortest nonempty prefix that no other name in `commands` shares. Return -1 for a name absent from `commands`, even if it uniquely identifies a command.",
+  "description": "Return one result for each name in `queries`, in order. If the name is absent from `commands`, return -1 for it. Otherwise, return the length of its shortest nonempty prefix that no other command shares. A prefix consists of the first one or more letters of the name.",
   "constraints": [
     "0 ≤ len(commands) ≤ 100,000",
     "1 ≤ len(command) ≤ 100 for every command",
     "0 ≤ len(queries) ≤ 100,000",
+    "0 ≤ len(query) ≤ 100 for every query",
     "Commands and queries contain lowercase English letters only.",
     "All command names are unique, and no command is a prefix of another command."
   ],
@@ -112,9 +113,9 @@
     ]
   },
   "hints": [
-    "Shared prefixes are the only reason a command needs more than one typed character.",
-    "Keep a count of how many commands pass through each prefix, not just whether the prefix exists.",
-    "Check exact command membership before searching for the first prefix with count one."
+    "When can the first letter alone identify a command?",
+    "For each prefix, count how many command names start with it.",
+    "Check that the entire query names a command. Then find its first prefix with a count of one."
   ],
   "followups": [
     "How would the answer change if commands could be prefixes of other commands?",

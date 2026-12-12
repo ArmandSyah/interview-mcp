@@ -235,7 +235,7 @@
     "0 ≤ len(days) ≤ 2,000",
     "days is strictly increasing and each day is between 1 and 10⁶",
     "1 ≤ len(passes) ≤ 30",
-    "Each pass duration and cost is a positive integer"
+    "Each duration and cost is an integer from 1 through 10⁹."
   ],
   "suboptimal_solutions": [
     {
@@ -249,5 +249,5 @@
       "description": "Can miss a more expensive pass that covers a dense cluster more cheaply overall."
     }
   ],
-  "description_md": "Return the minimum cost to cover every date in `days` with passes from `passes`.\n\nEach pass `[duration, cost]` bought on a listed day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same type of pass more than once."
+  "description_md": "Return the minimum cost to cover every date in `days` with passes from `passes`. Return 0 if `days` is empty.\n\nEach pass `[duration, cost]` bought on a listed day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same type of pass more than once."
 }

@@ -142,6 +142,24 @@
           []
         ],
         "expected": 1
+      },
+      {
+        "input": [
+          3,
+          [
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              2
+            ]
+          ]
+        ],
+        "expected": 1
       }
     ]
   },
@@ -180,6 +198,11 @@
       "input": "n=2, prerequisites=[[0, 1], [1, 0]], blocked_pairs=[]",
       "output": "0",
       "explanation": "Each number must follow the other, so neither can come first."
+    },
+    {
+      "input": "n=3, prerequisites=[[0, 1]], blocked_pairs=[[1, 2]]",
+      "output": "1",
+      "explanation": "Only 0 can separate 1 and 2. Since 0 must come before 1, the only valid order is [2, 0, 1]."
     }
   ],
   "pattern_tags": [

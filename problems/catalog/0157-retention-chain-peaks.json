@@ -159,6 +159,29 @@
         "expected": [
           8
         ]
+      },
+      {
+        "input": [
+          [
+            4,
+            99,
+            4,
+            1
+          ],
+          [
+            3,
+            -1,
+            0,
+            -1
+          ],
+          2,
+          1
+        ],
+        "expected": [
+          4,
+          4,
+          1
+        ]
       }
     ]
   },
@@ -169,7 +192,7 @@
   ],
   "id": "0157-retention-chain-peaks",
   "fallback_hints": [
-    "The chain order is the order reached from head, not the order of indices in the arrays.",
+    "What sequence do you get when you follow the links from `head`?",
     "What is the largest value among the next `lookahead` nodes? Compare it with the current value.",
     "Scan the reachable values from right to left. Use a deque to track the largest value in the next window."
   ],
@@ -197,6 +220,11 @@
       "input": "values=[4, 1, 3], next_indices=[1, 2, -1], head=0, lookahead=0",
       "output": "[4, 1, 3]",
       "explanation": "With no following nodes to check, every reachable node qualifies."
+    },
+    {
+      "input": "values=[4, 99, 4, 1], next_indices=[3, -1, 0, -1], head=2, lookahead=1",
+      "output": "[4, 4, 1]",
+      "explanation": "The links visit indices 2, 0, and 3. The first 4 ties the second, and the second 4 exceeds 1. The last value always qualifies. The links skip 99."
     }
   ],
   "pattern_tags": [
@@ -219,5 +247,5 @@
       "description": "Works for short chains but repeatedly scans overlapping windows, where r is the reachable length."
     }
   ],
-  "description_md": "Return the values of the nodes whose value is at least as large as every value in the next `lookahead` nodes. Keep traversal order and compare only with the nodes that remain. The last node always qualifies.\n\nStarting at `head`, node `i` has value `values[i]` and points to `next_indices[i]`. Stop at `-1` and ignore unreachable nodes. A `lookahead` of zero includes every reachable node."
+  "description_md": "Start at index `head` and follow the linked list. Node `i` holds `values[i]` and points to `next_indices[i]`. Stop at `-1` and ignore nodes you never reach. If `head` is `-1`, return `[]`.\n\nCompare each value with the next `lookahead` values in the original list. If fewer values follow, compare with all of them. Keep the current value if none of those values is larger. Keep ties and the last value.\n\nReturn the values you kept in the order you visited them. If `lookahead` is zero, keep every value you visit."
 }

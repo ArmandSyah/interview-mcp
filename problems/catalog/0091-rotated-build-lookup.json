@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use binary search while preserving the invariant that at least one side of the current search range is still sorted. At each midpoint, first check whether the target was found. Otherwise determine whether the left half or right half is ordered. If the target lies inside the ordered half's value range, keep that half; otherwise discard it and search the other half. The distinct-value constraint makes the ordered-half test unambiguous. Empty input returns -1, and the loop ends with -1 when the target is not present.",
+  "canonical_solution_md": "Check the middle value of the current range. If it equals the target, return its index. At least one half of the range is in increasing order. Compare the middle value with the endpoints to find that half. If the target lies within its range of values, search that half. Otherwise, search the other half.\n\nEach step removes half the remaining candidates, so the search takes logarithmic time. Return -1 when the range is empty.",
   "test_cases": {
     "python": [
       {
@@ -148,6 +148,7 @@
   "constraints": [
     "0 ≤ len(build_ids) ≤ 100,000",
     "All values in build_ids are unique integers.",
+    "−10⁹ ≤ build_ids[i], target ≤ 10⁹",
     "build_ids is formed by rotating an ascending sorted list zero or more positions.",
     "The intended solution should run in O(log n) time."
   ],
@@ -163,5 +164,5 @@
       "description": "Destroys the need for binary-search reasoning and uses more work than necessary."
     }
   ],
-  "description_md": "A sorted array of distinct integers may have had a suffix moved to the front. Return the zero-based index of `target` in the resulting array `build_ids`, or -1 if it is absent."
+  "description_md": "The array `build_ids` contains distinct integers in increasing order, possibly with a final group moved to the front. Return the zero-based index of `target` in `build_ids`. Return -1 if the target is absent, including when the array is empty."
 }

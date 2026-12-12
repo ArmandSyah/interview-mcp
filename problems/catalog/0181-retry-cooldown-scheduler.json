@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Count how often each task appears. The most frequent task type creates a set of forced gaps, and other task types can fill those gaps when available. A heap simulation processes the highest remaining count, sets that task aside until its cooldown expires, and advances time through idle slots only when necessary. Equivalently, the same lower bound can be derived from the largest frequency and the number of task types tied at that frequency. The result is the larger of the task count and the cooldown-shaped lower bound. Runtime is linear after counting, or near-linear with a heap simulation, and storage is proportional to the number of distinct task codes.",
+  "canonical_solution_md": "Return zero if there are no tasks. Count how often each code appears. Let `f` be the largest count and `m` the number of codes with that count. Copies of the same code must start at least `cooldown + 1` slots apart. The last copy of each of the `m` codes therefore needs a separate slot after the first `(f - 1) * (cooldown + 1)` slots.\n\nFill the gaps with other tasks where possible. The minimum is the larger of the task count and `(f - 1) * (cooldown + 1) + m`. Counting takes linear time and one entry per distinct code.\n\nYou can also use a heap to choose the available code with the most tasks left. After each task, set its code aside until the cooldown ends. If no code is available, advance to the next available time and count the idle slots.",
   "test_cases": {
     "python": [
       {
@@ -109,7 +109,7 @@
   ],
   "id": "0181-retry-cooldown-scheduler",
   "fallback_hints": [
-    "The schedule is constrained most by the task codes that appear many times.",
+    "Which task codes occur most often?",
     "Think about how many slots must separate repeated copies of the most common code.",
     "Other task codes can fill time during a cooldown. An idle slot is necessary only when no task can run."
   ],
@@ -158,5 +158,5 @@
       "description": "At each slot, scans all task types to find an available task, which is too slow for large inputs."
     }
   ],
-  "description_md": "Each entry in `tasks` takes one time slot. You can reorder the tasks, but two tasks with the same code must have at least `cooldown` slots between them.\n\nReturn the minimum number of slots you need to finish all the tasks, including any idle slots."
+  "description_md": "Each entry in `tasks` represents one task and gives its code. Each task occupies one full time slot. A slot can hold at most one task.\n\nYou can reorder the tasks. Leave at least `cooldown` slots between two tasks with the same code. These slots can contain other tasks or stay idle.\n\nReturn the minimum number of slots needed to finish all tasks, including any idle slots. If there are no tasks, return `0`."
 }

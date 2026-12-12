@@ -14,7 +14,8 @@
     "1 ≤ costs.length ≤ 200,000",
     "1 ≤ costs[i] ≤ 10⁹",
     "1 ≤ min_total ≤ max_total ≤ 10¹⁸",
-    "The sum of costs fits in a signed 64-bit integer"
+    "The sum of costs fits in a signed 64-bit integer",
+    "In JavaScript and TypeScript, min_total and max_total are BigInt values."
   ],
   "examples": [
     {
@@ -55,8 +56,8 @@
     "java": "class Solution {\n    // minimum_budget_band_end_removals(new long[]{4L, 2L, 1L, 7L, 3L}, 6L, 8L) returns 2.\n    public static long minimum_budget_band_end_removals(long[] costs, long min_total, long max_total) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // minimum_budget_band_end_removals(new long[]{4L, 2L, 1L, 7L, 3L}, 6L, 8L) returns 2.\n    public static long minimum_budget_band_end_removals(long[] costs, long min_total, long max_total) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// minimum_budget_band_end_removals(vec![4, 2, 1, 7, 3], 6, 8) returns 2.\nfn minimum_budget_band_end_removals(costs: Vec<i64>, min_total: i64, max_total: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6n, 8n) returns 2.\nfunction minimum_budget_band_end_removals(costs, min_total, max_total) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], 6n, 8n) returns 2.\nfunction minimum_budget_band_end_removals(costs: number[], min_total: bigint, max_total: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], BigInt(\"6\"), BigInt(\"8\")) returns 2.\nfunction minimum_budget_band_end_removals(costs, min_total, max_total) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// minimum_budget_band_end_removals([4, 2, 1, 7, 3], BigInt(\"6\"), BigInt(\"8\")) returns 2.\nfunction minimum_budget_band_end_removals(costs: number[], min_total: bigint, max_total: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

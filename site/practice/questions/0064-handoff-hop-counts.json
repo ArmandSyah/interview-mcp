@@ -8,10 +8,11 @@
     "multi-source-bfs",
     "directed-reachability"
   ],
-  "description": "Each entry `[a, b]` in `handoffs` is a directed edge from node `a` to node `b`. Nodes have indices 0 through `n - 1`.\n\nReturn an array where entry `i` is the fewest edges from any node in `starts` to node `i`. Use 0 for starting nodes and -1 for unreachable nodes.",
+  "description": "Each entry `[a, b]` in `handoffs` is a directed edge from node `a` to node `b`. Nodes have indices 0 through `n - 1`.\n\nReturn an array where entry `i` is the fewest edges from any node in `starts` to node `i`. Use 0 for starting nodes and -1 for unreachable nodes. If `starts` is empty, every node is unreachable. If `n` is 0, return `[]`.",
   "constraints": [
     "0 ≤ n ≤ 100,000",
     "0 ≤ len(handoffs) ≤ 200,000",
+    "0 ≤ len(starts) ≤ 100,000",
     "Each handoff is a two-item list [a, b] with 0 ≤ a, b < n.",
     "Each starting node has an index between 0 and n - 1.",
     "Edges and starting nodes can repeat."
@@ -134,7 +135,7 @@
   "hints": [
     "Which nodes have distance zero?",
     "Each edge adds one to the distance. In what order should you visit nodes?",
-    "Start a breadth-first search with every starting node already in the queue."
+    "Start a breadth-first search with each distinct starting node in the queue once."
   ],
   "followups": [
     "How would the approach change if handoffs had different costs?",

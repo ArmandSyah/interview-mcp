@@ -52,9 +52,9 @@
       ]
     },
     "worked_design": [
-      "Store one record per seat per concert. In one database transaction, claim the seat only if it is free or its hold has expired. Return the hold ID and the expiry time according to the database clock.",
-      "Save the order and payment ID before asking the provider to charge the buyer. Complete the sale only if that buyer’s hold is still valid. Use the provider’s event ID to ignore duplicate notices. A refund has its own event ID, so it can follow a successful payment.",
-      "If the charge arrives too late, record the refund request when you update the order. Retry the refund until the provider confirms it. Show the buyer whether the refund is pending or complete.",
+      "Store one record per seat per concert. In one database transaction, claim the seat only if it is free or its hold has expired. Return the hold ID and the expiry time according to the database clock. A retry with the same request ID returns the original hold and expiry. Another buyer sees the seat as unavailable.",
+      "Save the order, hold ID and payment ID together before requesting payment. In one transaction, check that the seat still has that exact unexpired hold and record the sale. Ignore repeated payment notices by event ID. Let each buyer look up the order, ticket and payment status.",
+      "For a late charge, record one refund ID with the original payment and mark the order as awaiting a refund. Leave any later hold or sale untouched. If a reply is lost, check the provider’s records. Retry with the same refund ID only if the provider prevents duplicate refunds. Otherwise resolve uncertain payments with the provider. Show the final refund status.",
       "One process per concert could handle requests in order so buyers never compete to update the same record. It must recover pending requests after a crash and handle the busiest concert. Either approach must check availability again when a buyer selects a seat."
     ]
   },
@@ -67,7 +67,7 @@
       "retries",
       "tenant-isolation"
     ],
-    "brief_md": "A shop wants to update an order as soon as the warehouse ships it. The shop gives your service a web address. Each time an order ships, your service sends an HTTP request to that address. This notification is called a webhook.\n\nThe shop records the shipment, but the connection drops before it responds. How does the service deliver the news to each shop, and why might one shop receive it twice?",
+    "brief_md": "A warehouse reports each shipment to your service. Several shops may subscribe to the same shipment updates. Each shop provides a web address. Your service sends an HTTP request to each subscribed shop’s address when the order ships. This notification is called a webhook.\n\nThe shop records the shipment, but the connection drops before it responds. How does the service deliver the news to each shop, and why might one shop receive it twice?",
     "requirements": [
       "Accept a shipment once for each combination of sender and event ID. Let each shop confirm receipt separately.",
       "Let a shop inspect and retry failed deliveries for seven days."
@@ -111,8 +111,8 @@
       ]
     },
     "worked_design": [
-      "Before confirming acceptance, save the sender, event ID, shipment details and deliveries due. Within each account, accept each sender’s event ID once. Give each shop’s delivery its own ID and record which version of the shop’s settings it uses.",
-      "Before each attempt, check that the address is still allowed. Sign the request so the shop can verify the sender. The shop saves the delivery ID and shipment change together. It can then confirm a repeated delivery without applying the change twice.",
+      "Before confirming acceptance, save the sender, event ID, shipment details and deliveries due. Accept each combination of sender and event ID once. Give each shop’s delivery its own ID and record which version of the shop’s settings it uses.",
+      "Before each attempt, check that the saved address and signing key are still valid. If either is no longer allowed, pause that delivery and notify the shop. Sign the request so the shop can verify the sender. The shop saves the delivery ID and shipment change together. It can then confirm a repeated delivery without applying the change twice.",
       "If the reply is lost, retry with the same delivery ID and settings. Vary the delay to spread out retries. Limit simultaneous requests to each shop and let shops inspect and retry failed deliveries for seven days.",
       "Separate queues stop an offline shop from delaying others, but each queue needs maintenance. Shops can share queues if the service divides worker time fairly."
     ]
@@ -167,7 +167,7 @@
     "worked_design": [
       "Give each file a permanent ID. Divide the contents into blocks that never change. Store a record with the file path, block list, version and previous version. A rename changes only the path.",
       "The laptop saves unsent edits and its last position in the folder’s change history. It requests changes since that position and uploads missing blocks. The service checks that all blocks exist before it saves a new file version.",
-      "Use the file ID to apply an edit at the new location if only the name changed. If both people edited the same version, show both copies to both users. Record deletions for the 30 days a device can be offline.",
+      "Use the file ID to apply an edit at the new location if only the name changed. If both people edited the same version, show both copies to both users. Record deletions for the 30 days a device can be offline. If a deletion conflicts with an edit, keep the file deleted and show both users the recoverable edit. Let them choose whether to restore it or save it separately.",
       "If the history is too old, compare the full folder with the versions the laptop last saw before applying its unsent edits. Automatic text merging is an option if both users can recover the originals."
     ]
   },
@@ -220,7 +220,7 @@
     },
     "worked_design": [
       "Store messages by conversation. One process assigns each message its position and saves it with the ID chosen by the phone. If the phone retries, return the original position.",
-      "Send updates after saving the message. On reconnect, a device asks for messages after its last saved position. It uses message IDs to avoid adding a second copy.",
+      "Send updates after saving each message. Each device tracks the last position it has saved without gaps since joining. If message 12 arrives before 11, hold 12 and request 11 before showing both in order. On reconnect, fetch everything after the last position with no gaps. Use message IDs to avoid duplicates.",
       "Record where each person joined and left in the message history. Check those boundaries whenever a device requests past messages. Stop sending new messages as soon as a member leaves.",
       "One group history requires only one write per message. Separate inboxes can simplify reading for small groups, but a large group needs many copies. Choose by group size."
     ]
@@ -274,8 +274,8 @@
     },
     "worked_design": [
       "Use the same rules for capitalization and spacing when counting and matching searches. Count recent searches over short periods. Build a new list for each prefix, with extra phrases to replace any that get blocked.",
-      "Each region serves its own copy. Save results for popular prefixes and replace or discard those results when a new ranking takes effect.",
-      "Send blocked phrases to each region more often than rankings. Check every result against the latest list of blocked phrases. If that list is too old, stop showing suggestions until it refreshes.",
+      "Publish new rankings in each region within ten minutes of a trend. Cache results for popular prefixes and replace or discard them when a new ranking takes effect.",
+      "Distribute blocks independently of rankings. Check every result, including cached suggestions, against the block list before returning up to five matches. Track the time through which the source confirms the list is complete. If that time is at least one minute old, return no suggestions until the list is current. Allow for clock error and response time when enforcing the cutoff.",
       "For rare prefixes, search a sorted phrase list for matching entries. Ranking phrases in advance saves time on each request but takes extra memory and time to rebuild."
     ]
   },
@@ -291,7 +291,7 @@
     "brief_md": "An engineer sees checkout errors rise after a release. They want a graph of response times and errors for each region and software version. Each measurement has a time and labels such as region and version.\n\nOne team adds a different request ID to every measurement. What happens to storage, query speed and the other teams’ graphs?",
     "requirements": [
       "Accept measurements with timestamps. Let teams select a time range, measurement and labels.",
-      "Show each team which labels use most of its allowance. Prevent one team’s uploads from slowing others."
+      "Define what each team’s allowance counts and for how long. Show which labels consume most of it. Prevent one team’s uploads from slowing others."
     ],
     "constraints": [
       "Accept 500,000 samples per second. Keep raw data for seven days and hourly totals for a year.",
@@ -299,7 +299,7 @@
     ],
     "scenarios": [
       "Which results change when delayed samples arrive after a dashboard query?",
-      "One team doubles its number of label combinations every hour. Which limit does it reach first?"
+      "One team doubles its number of label combinations every hour. How do your limits affect new combinations and existing measurements?"
     ],
     "hints": [
       "Which measurements belong on the same line of a graph? That group is a time series.",
@@ -327,10 +327,10 @@
       ]
     },
     "worked_design": [
-      "Group measurements by team and time series. Compress each group in blocks by time. For each team, list the series that use each label. Count new series against that team’s allowance.",
-      "Store totals and counts to calculate averages. To estimate the time within which 95% of requests finish, count requests in the same time ranges across all servers. Seven days at this rate produces about 302 billion measurements.",
-      "Allow changes for five minutes after each hour ends. Then finalize the hourly totals. Tell the dashboard which time periods are complete.",
-      "A database that stores each column separately can scan many records for one measurement. A time series database can compress regular readings well. Limit costly queries and new label combinations with either choice."
+      "A time series contains samples for one team, measurement name and combination of label values. For example, limit each team’s distinct series over the last seven days. Show how many series each label adds by comparing the counts with and without that label. A unique request ID can create a series per sample. At the limit, reject new series but keep accepting existing ones.",
+      "Compress each series in blocks by time. Store totals and counts for averages. Count requests in the same response time ranges across all servers. Combine these counts to estimate how quickly 95% of requests finish. Seven days at this rate produces about 302 billion measurements.",
+      "Confirm samples after saving them for queries. Select samples by measurement time, including the start of the requested range and excluding its end. Revise hourly totals for five minutes after each hour ends. Then mark the hour complete. Keep raw data for seven days and hourly totals for a year.",
+      "A database that stores columns separately can scan many records for one measurement. A time series database can compress regular readings well. Divide upload and query capacity among teams so one team cannot consume it all."
     ]
   },
   {
@@ -374,9 +374,9 @@
       "label": "Submit a resize job"
     },
     "worked_design": [
-      "Save the job ID, instructions and initial status before accepting a request. When a worker claims a waiting job, mark it as running, set a deadline and assign a new attempt ID together.",
-      "Renew the lease or accept a result only if the attempt ID still matches and the database clock is before the deadline. Each attempt saves a separate image. Publish the link only when the queue accepts the result. Delete unused copies later.",
-      "Cancel a job only if it is still waiting. Otherwise return its current status. Limit retries and save the last error for the customer.",
+      "Save the job ID, instructions, status and job expiry time before accepting a request. In this design, work starts at the first claim. Cancel only if no worker has ever claimed the waiting job. Check and update its status in one operation. Otherwise return its current status.",
+      "When a worker claims a waiting job, mark it running and assign a new attempt number and lease deadline together. Accept a renewal or result only from the current attempt while the job and lease remain valid. Use the database clock. Each attempt can save a separate temporary image. Publish the link only when the queue accepts the result. Delete unused copies later.",
+      "Check unfinished jobs even if no worker responds. Mark a job expired at its own deadline. If only the lease expires, return the job to the queue for another attempt. If no retries remain, mark it failed and save the reason. Keep the final status and any accepted result for 48 hours.",
       "With a shared queue, limit how many jobs each customer can run at once. Separate queues make it easier to reserve time for each customer. At 4,000 jobs per second and 200 milliseconds per job, short jobs alone could occupy 800 workers. Allow extra capacity for long jobs."
     ]
   },
@@ -389,7 +389,7 @@
       "rollout",
       "consistency"
     ],
-    "brief_md": "A store wants five percent of customers to try a new checkout. A customer who sees it on a phone should also see it on a laptop. A feature flag is a rule that decides which checkout to show.\n\nThe store switches back to the old checkout, but some servers cannot reach the service that distributes the rule. What do their customers see? How can the store tell which servers missed the change?",
+    "brief_md": "A feature flag is a rule that decides which checkout to show. A store wants five percent of customers to try a new checkout. When servers use the same rule, a customer should see the same checkout on every device.\n\nThe store switches back to the old checkout, but some servers cannot reach the service that distributes the rule. What can customers see if their devices reach servers with different rules? How can the store tell which servers missed the change?",
     "requirements": [
       "Let teams publish numbered versions of a rule and restore an earlier rule.",
       "Decide quickly which checkout to show, even when a server has never received a rule."
@@ -399,7 +399,7 @@
       "Connected servers should switch off the new checkout within 30 seconds of an emergency request."
     ],
     "scenarios": [
-      "A customer signs in on another device. What keeps their assignment stable?",
+      "A customer signs in on another device. When do both devices show the same checkout?",
       "A server reconnects after missing three versions. How does it avoid restoring an old rule?"
     ],
     "hints": [
@@ -421,9 +421,9 @@
       "label": "Read a rollout rule"
     },
     "worked_design": [
-      "Give each new rule a higher version number. Store a complete copy on each checkout server. Use a hash function to turn the customer ID and a fixed value for this flag into a repeatable group number.",
-      "Use the same fixed value when expanding the trial so early participants stay in it. Record the version with each decision. Use the old checkout before the first download.",
-      "Send updates immediately. Have servers check periodically for missed versions. To switch back, publish the old rule under a new number. Ignore lower numbers and report which version each server has received.",
+      "Give each rule a higher version number. Keep each version in the flag service and a complete local copy of the active rule on each checkout server. Hash the customer ID with a fixed flag ID to assign a number from 0 to 99. Enable the trial for numbers below five.",
+      "Keep the flag ID fixed as the trial expands. Record the version with each decision. Use the old checkout before the first download. Disconnected servers keep their last rule, so a customer may see different checkouts during a rollback.",
+      "To switch back, publish the old rule under a new number. Push updates immediately and check for missed versions every 10 seconds. Allow up to 20 more seconds to fetch and apply the latest rule. Ignore older versions. Track each server’s last report time and active version. Treat silent servers as unconfirmed.",
       "One central service makes changes easy to apply, but every checkout waits for a network request. Local copies avoid that delay. The store must track which copies are out of date."
     ]
   },
@@ -468,9 +468,9 @@
       "label": "Submit completed upload"
     },
     "worked_design": [
-      "Calculate a fingerprint from the uploaded file so retries identify the same source. Give each job that fingerprint, the conversion settings, the resolution and a segment number. Check the length and format before saving each segment under a unique name.",
-      "Publish the list for one resolution only after every segment passes its checks. Students can play any complete version. Show the teacher which versions still need work.",
-      "Retry a failed segment separately. If conversion settings change, build a separate version. Switch to its list only after verification. Retain old segments for current viewers.",
+      "Calculate a fingerprint from the uploaded file to identify the source. Identify each job by that fingerprint, converter version, settings, resolution and time range. Decode the output and check its format, resolution and time range. Save each segment under a unique name. Compare the stored bytes with the verified output.",
+      "Publish a manifest for a resolution only after verified segments cover the lecture without gaps or overlaps. Students can play any complete version. Show the teacher which resolutions are ready, in progress or awaiting a retry.",
+      "On retry, reuse only a verified segment that matches the entire job. Build a separate version if the converter or settings change. Switch to its manifest only after verification. Retain the old manifest and segments for current viewers.",
       "Processing whole files is simpler for short videos. Splitting long videos reduces repeat work after a failure, but audio and video must line up at each boundary. Three resolutions require 15,000 hours of conversion per day."
     ]
   },
@@ -528,8 +528,8 @@
     },
     "worked_design": [
       "Look up nearby drivers by location. Ignore old positions and give each offer an ID and a short expiry time.",
-      "Before confirming, reserve the driver and trip in one database transaction or process bookings in order for the city. Check the offer ID, deadline and whether the rider canceled. If the driver retries, return the recorded result.",
-      "Send replies to the server that issued the offer even if the driver moves. Release both parties when an offer expires. Send notifications only after saving the assignment. Let users look it up after reconnecting.",
+      "Route replies by offer ID to the original dispatcher, even after a move. Confirm the booking in one transaction. Check that the offer is pending and unexpired, the trip still needs a driver and the driver is free. Save the assignment and result together. Return that result on retry.",
+      "Expire only the matching pending offer. Reject late acceptance and show the current trip status. A waiting rider can cancel in the same booking system, which closes all pending offers for that trip. Notify both sides after each change commits. Let them check the result after reconnecting.",
       "One offer at a time interrupts fewer drivers but takes longer. Asking several drivers at once can be faster if only one can win. The service normally receives 60,000 location updates per second."
     ]
   },
@@ -643,7 +643,7 @@
       "idempotency",
       "reconciliation"
     ],
-    "brief_md": "A shopper places one order with three sellers. The marketplace collects one payment, takes a fee and divides the rest among the sellers. Each seller needs a record of every change to their balance. That record is the ledger.\n\nThe shopper retries after the page times out. The payment provider later confirms the transfer twice. What should the ledger show after those notices and a partial refund?",
+    "brief_md": "A shopper places one order with three sellers. The marketplace collects one payment, takes a fee and divides the rest among the sellers. Each seller needs a record of every change to their balance. That record is the ledger.\n\nThe shopper retries checkout after the page times out. The payment provider sends two notices confirming the same charge. What should the ledger show? For a partial refund, explain which sellers contribute and whether the marketplace returns any of its fee.",
     "requirements": [
       "Split each payment among the sellers and the marketplace. Calculate amounts in whole units such as cents.",
       "Support partial refunds and a statement that explains each balance change."
@@ -658,7 +658,7 @@
     ],
     "hints": [
       "How should the fee and all seller shares compare with the original charge?",
-      "Which ID tells you that two requests refer to the same payment?",
+      "Which ID distinguishes a new partial refund from a retry of an earlier refund?",
       "How can you correct an amount without losing the original record?"
     ],
     "rubric": [
@@ -683,9 +683,9 @@
     },
     "worked_design": [
       "Save the payment ID and all balance changes together. Each entry identifies the account, currency and signed amount in whole cents or the equivalent. The changes must add up to zero. Distribute leftover cents in a fixed seller order.",
-      "Check both the provider’s notice ID and the marketplace’s payment ID for duplicates. Investigate a repeated ID with different details. Record genuine corrections as new entries linked to the original payment.",
-      "Add up each seller’s entries or use a saved total that you can rebuild from them. Reverse the relevant shares for a refund. If the seller withdrew the money, record the debt or deduct it from a future payment according to policy.",
-      "Holding some funds back limits debt but delays payment. Paying immediately requires a way to collect debts and compare the ledger with the provider’s statements."
+      "Reuse the charge ID for checkout retries. Give each refund or correction its own operation ID linked to the charge. Map provider notices to operations. Save the operation ID and its entries together only once, even if notices have different IDs. Return the saved result on retry. Reject conflicting details for the same operation.",
+      "For example, keep a fixed $3 fee on a $30 charge and credit each seller $9. For a $4 refund on seller A’s item, debit A and credit the buyer $4. A keeps $5. The fee and other shares stay unchanged. If A already withdrew the money, record the debt.",
+      "Add up each seller’s entries for the statement. Record late corrections as new entries so the original amounts remain visible. Holding some funds back limits debt but delays payment. Paying immediately requires a way to collect debts and compare the ledger with the provider’s statements."
     ]
   },
   {
@@ -729,10 +729,10 @@
       "label": "Find matching documents"
     },
     "worked_design": [
-      "Give each edit or deletion a higher version number for that document. Ignore older changes and retain a record of each deletion. For each word, list matching documents and the information needed to rank them.",
-      "Ask each part of the index for matches. Before returning any title or preview, check the current permissions. Request more matches to replace those you remove. Hide results if you cannot verify access.",
+      "Give each edit or deletion a higher version number for that document. Ignore older changes and retain a record of each deletion. For each word, list matching documents and where the word occurs. For example, rank exact title matches above body matches and break ties by document ID.",
+      "Ask each part of the index for matches. Check permissions and request more matches to replace any you remove. Hide results if you cannot verify access.",
       "Build a new index from a copy of the documents at a known time. Apply later changes in version order. Switch searches to the new index only after it has caught up with the change log.",
-      "Permissions stored in the index can narrow the search, but may be outdated. A final check against the current permissions prevents a recently restricted document from appearing."
+      "Index permissions can narrow the search but may be outdated. Before sending a response, take shared locks on the relevant permission records. Recheck access and remove restricted results, including titles and previews. Hold the locks until the first response byte leaves the server. Revocations need exclusive locks on those records. They take effect before the check or after the response starts."
     ]
   },
   {
@@ -744,9 +744,9 @@
       "event-time",
       "late-data"
     ],
-    "brief_md": "A warehouse manager wants a daily count of orders that shipped within one hour of purchase. The sales system records each purchase and the warehouse records each shipment. Matching these records by order ID is called a join.\n\nThe warehouse sends its record before the purchase record arrives. How does the report handle that order? What if someone later corrects the shipping time?",
+    "brief_md": "A warehouse manager wants a daily count of orders that shipped within one hour of purchase. The sales system records each purchase and the warehouse records each shipment. Matching these records by order ID is called a join.\n\nThe warehouse sends its record before the purchase record arrives. How does the report handle that order? What if someone later corrects the shipping time? Which date sets the reporting day? When does the 24-hour correction window start, and how late can an original record arrive?",
     "requirements": [
-      "Match each shipment to its order. Measure the hour from the actual purchase and shipment times, regardless of when the records arrive.",
+      "Match each shipment to its order. If an order ships in parts, decide which shipment time counts for that order. Measure the hour from the actual purchase and shipment times, regardless of when the records arrive.",
       "Show which counts can still change and let the manager inspect corrections."
     ],
     "constraints": [
@@ -776,9 +776,9 @@
       "label": "Publish a shipment event"
     },
     "worked_design": [
-      "Send all records for one order to the same process. Save record IDs, versions and the latest purchase and shipment times. For example, count the order once if its earliest valid shipment was within the hour.",
-      "When a correction changes the answer, add or subtract one from the daily count. Give each update a stable ID, or save the change and the last record processed together.",
-      "Show how far the report has caught up using the times of the events it has processed. Specify when the 24 hours for corrections begin. After that, mark the count final. Retain the original records for a week so you can check or rebuild the report.",
+      "Route records by order ID and keep unmatched records until the reporting day is final. Save record IDs and the latest version of each purchase and shipment. For example, group orders by purchase date in the warehouse time zone. Count each order once if its earliest valid shipment left within an hour of purchase.",
+      "An order placed Monday at 23:40 ships Tuesday at 00:20. Its shipment record arrives Tuesday at 15:20, so add one to Monday’s count. For a correction, remove the old contribution and apply the new one. Save each change with its record ID and version to prevent double counting on replay.",
+      "In this example, accept original records and corrections for 24 hours after the purchase day ends. Show provisional counts and a history of changes. Mark a day final only after processing all records that arrived by its cutoff. Retain the source events for a week.",
       "A scheduled query that matches purchases and shipments can produce final totals with less work. Updating one order at a time is useful when managers need estimates within minutes."
     ]
   },
@@ -802,7 +802,7 @@
     ],
     "scenarios": [
       "Two publishers submit different files for the same version. Which one becomes visible?",
-      "A version has a security problem. How can you stop new downloads while mirrors still have copies?"
+      "A security issue leads to a download ban, including exact version requests. When does it take effect at mirrors? What if a mirror cannot verify permission?"
     ],
     "hints": [
       "What must be true of a file before installers can find its version?",
@@ -815,7 +815,7 @@
       "When does a new version become available to everyone?",
       "Estimate download bandwidth before caching.",
       "Compare checking permissions at each mirror with issuing download links that expire.",
-      "How does a mirror handle a request for a withdrawn version it still stores?"
+      "How does a mirror handle a stored copy after withdrawal? What changes after a download ban?"
     ],
     "starter_diagram": {
       "source": "Publisher",
@@ -824,8 +824,8 @@
     },
     "worked_design": [
       "Check the publisher’s identity and permission to use the package name. Store the file under a fingerprint calculated from its contents. After verifying that fingerprint, link the file to the package and version only if no link exists.",
-      "A retry with the same file returns the existing record. Reject a different file for that version. Exclude withdrawn versions from new searches. A project’s saved list of exact versions still identifies the original files.",
-      "If a withdrawal must also stop requests for an exact version, check permission even for copies on mirrors. Set a deadline for mirrors to receive changes. If a mirror cannot verify current permissions, refuse the download.",
+      "Until the link exists, a teammate cannot install that version. A retry with the same file returns the existing record. Reject a different file for that version. In this design, withdrawal prevents automatic selection but still allows requests for that exact version.",
+      "A separate download ban blocks even exact requests. Require each mirror to check current permission before serving any copy. Once the registry records a ban, it denies new requests. A mirror that cannot verify permission refuses the download.",
       "Mirrors reduce repeated traffic to the main server. Serving every download directly makes withdrawals easier but requires more bandwidth. Neither approach can recall files that developers already downloaded."
     ]
   },
@@ -932,8 +932,8 @@
     },
     "worked_design": [
       "Save a consistent copy and the position it reached in the change log. Send later log entries to separate protected storage. For each file, list the entries it covers, a checksum to detect damage and the ID of its encryption key.",
-      "Offer a recovery time only when the service has checked every file needed to reach it. Regularly restore samples and read the data to check consistency. A missing log file prevents recovery across that gap until the next independent snapshot.",
-      "Restore a separate database and apply changes up to the requested time. Agree with the operator on how to handle later changes. If verification fails, leave applications on the original database. Stop writes to the old database before switching applications.",
+      "Offer recovery times with a verified snapshot and an unbroken chain of verified changes. A missing file blocks recovery across that gap until the next independent snapshot. Measure the delay between the latest recoverable time and the current time. Alert before the delay reaches five minutes, about 15 GB of changes. Regularly restore samples to check consistency.",
+      "Restore separately up to the requested time. Agree with the operator on which later changes to preserve. Stop writes to the original before the switch and verify the restored data. If verification fails, report the failure and try another verified recovery point. Use the original only if it remains usable. Otherwise keep applications offline.",
       "Reading 4 TB in two hours takes about 556 MB per second before applying the log. Saving only changes uses less storage but requires more files during recovery. Periodic full copies shorten that process."
     ]
   },
@@ -993,7 +993,7 @@
       "reconciliation",
       "state-machines"
     ],
-    "brief_md": "A warehouse ships ten boxes to another warehouse today. They should arrive tomorrow. How many boxes can each warehouse offer to customers while the truck is on the road?\n\nA worker scans one box twice and another box never arrives. How does each warehouse update its stock count?",
+    "brief_md": "A warehouse ships ten boxes to another warehouse today. They should arrive tomorrow. How many boxes can each warehouse offer to customers while the truck is on the road?\n\nA worker scans one box twice and another box never arrives. How does each warehouse update its stock count? What must a box label identify so staff can distinguish two identical boxes from two scans of one box?",
     "requirements": [
       "Track units available to sell, units set aside for a transfer and units on the road. Count each shipped unit in only one place.",
       "Let staff record part of a delivery and investigate missing units."
@@ -1008,7 +1008,7 @@
     ],
     "hints": [
       "Which warehouse can promise a unit during transit?",
-      "What stable ID can a scanner reuse when it reconnects?",
+      "Which ID stays the same when a worker scans a box twice? Which ID stays the same when the scanner resends a scan?",
       "Which differences need a decision from warehouse staff?"
     ],
     "rubric": [
@@ -1033,7 +1033,7 @@
     },
     "worked_design": [
       "Record both warehouses, the product and the quantity for each transfer. Reserve units only if the available count still covers the request when you update it. At shipment, move the actual quantity from reserved to in transit.",
-      "Use the transfer ID and box ID together to identify a receipt. A second scan of the same box returns the original result, even from a different scanner. Never accept more than the outstanding quantity. Reduce the count in transit and raise the destination’s available count together.",
+      "Give each box a distinct label within its transfer. Use the transfer ID and box ID to count one receipt, even across scanners. Reuse the scan ID on upload retries. Reject conflicting details for the same ID. For each new receipt, check the outstanding quantity and move units from transit to available stock in one update.",
       "Leave missing units in transit or mark them for investigation. Record the reason for any loss and who approved the change. Add only the units staff actually received.",
       "A shared record makes it easier to check totals. With separate records, each warehouse must apply each transfer update once and compare records to find missing updates. Both must exclude stock on the road from sales."
     ]

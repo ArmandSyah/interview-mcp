@@ -198,6 +198,9 @@ test('local examples and sequencing decisions do not change the stated capacity 
   }
   const byId = new Map(questions.map(q => [q.id, q]));
   const workers = byId.get('design-test-scheduling');
+  const points = byId.get('design-loyalty-redemption');
+  assert.equal(compare(points, 'Refunds can restore at most the 100 points spent.'), null);
+  assert.equal(compare(points, 'A shopper has 140 points.').observation, 'A shopper has 130 points.');
   const dataset = byId.get('design-dataset-versions');
   assert.equal(compare(dataset, 'Deleting a file affects the 30 revisions that use it.'), null);
   assert.match(compare(dataset, 'We have capacity for 30 daily revisions.').observation, /200 daily revisions/);

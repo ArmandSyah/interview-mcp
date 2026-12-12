@@ -9,9 +9,10 @@
     "front-back-merge",
     "runner-compatible-encoding"
   ],
-  "description": "Return the values of a linked list by taking nodes alternately from the front and back until none remain.\n\nThe list starts at index `head`. Node `i` has value `values[i]` and points to `next_indices[i]`. An index of `-1` marks the end of the list or an empty list if `head` is `-1`.",
+  "description": "Return the values of a linked list by taking nodes alternately from the front and back until none remain.\n\nThe list starts at index `head`. Node `i` has value `values[i]` and points to `next_indices[i]`. An index of `-1` marks the end of the list or an empty list if `head` is `-1`.\n\nUse only nodes you can reach from `head` by following the links. Return `[]` for an empty list. If one node remains, include its value once.",
   "constraints": [
     "0 ≤ len(values) = len(next_indices) ≤ 100,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
     "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain."
@@ -130,9 +131,9 @@
     ]
   },
   "hints": [
-    "The raw array order may not match the chain order, so start by following links from head.",
-    "Once you have the reachable order, the desired output alternates between the leftmost unused value and the rightmost unused value.",
-    "Odd-length chains have one center value that should appear exactly once at the end of the alternation."
+    "Start at head and follow the links. In what order do you reach the nodes?",
+    "Once you have the values in list order, keep one position at each end. Which position moves after each choice?",
+    "If the two positions meet, take the value there once."
   ],
   "followups": [
     "How would you perform the same reorder by rewiring ListNode objects in place?",

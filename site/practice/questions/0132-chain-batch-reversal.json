@@ -8,7 +8,7 @@
     "group-reversal",
     "pointer-rewiring"
   ],
-  "description": "Return the values of a linked list after reversing each complete group of `k` nodes. Keep a shorter final group in its original order.\n\nStarting at `head`, node `i` has value `values[i]` and points to `next_indices[i]`. Follow only the reachable nodes until you reach `-1`. If `head` is `-1`, return `[]`.",
+  "description": "Return the values of a linked list after you reverse each complete group of `k` nodes. Keep a shorter final group in its original order.\n\nStart at index `head`. Node `i` holds `values[i]` and points to index `next_indices[i]`. Follow the links until you reach `-1`. Ignore nodes you never reach. If `head` is `-1`, return `[]`.",
   "constraints": [
     "0 ≤ len(values) == len(next_indices) ≤ 100,000",
     "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
@@ -26,6 +26,11 @@
       "input": "values=[10, 20, 30, 40, 50], next_indices=[1, 2, 3, 4, -1], head=0, k=3",
       "output": "[30, 20, 10, 40, 50]",
       "explanation": "Reverse the first three nodes. The two remaining nodes do not make a complete group, so they keep their order."
+    },
+    {
+      "input": "values=[10, 20, 30, 40], next_indices=[3, -1, 0, -1], head=2, k=2",
+      "output": "[10, 30, 40]",
+      "explanation": "The links visit indices 2, 0, and 3, so the list is [30, 10, 40]. Reverse the first two values and keep 40 last. The list skips index 1, which holds 20."
     }
   ],
   "entrypoint": "reverse_complete_chain_batches",
@@ -112,34 +117,57 @@
         40,
         50
       ]
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40
+        ],
+        [
+          3,
+          -1,
+          0,
+          -1
+        ],
+        2,
+        2
+      ],
+      "expected": [
+        10,
+        30,
+        40
+      ]
     }
   ],
   "programs": {
     "cpp": [
       "",
-      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = reverse_complete_chain_batches(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = reverse_complete_chain_batches(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
+      "\n#include <iostream>\nnamespace interview_result {\nvoid print(long long n) { std::cout << n; }\ntemplate<class T> void print(const std::vector<T>& values) {\n    std::cout << '[';\n    for (size_t i = 0; i < values.size(); ++i) {\n        if (i) std::cout << ',';\n        print(values[i]);\n    }\n    std::cout << ']';\n}\n}\nint main() {\n    { auto result = reverse_complete_chain_batches(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = reverse_complete_chain_batches(std::vector<long long>{10, 20, 30, 40, 50}, std::vector<long long>{1, 2, 3, 4, -1}, 0, 3);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n    { auto result = reverse_complete_chain_batches(std::vector<long long>{10, 20, 30, 40}, std::vector<long long>{3, -1, 0, -1}, 2, 2);\n        std::cout << \"__INTERVIEW_MCP_RESULT__\" << '\\n';\n        interview_result::print(result); std::cout << '\\n'; }\n}\n"
     ],
     "go": [
       "package main\nimport iwfmt \"fmt\"\nimport iwjson \"encoding/json\"\n",
-      "\nfunc main() {\n    {\n        result := reverse_complete_chain_batches([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := reverse_complete_chain_batches([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
+      "\nfunc main() {\n    {\n        result := reverse_complete_chain_batches([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := reverse_complete_chain_batches([]int{10, 20, 30, 40, 50}, []int{1, 2, 3, 4, -1}, 0, 3)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n    {\n        result := reverse_complete_chain_batches([]int{10, 20, 30, 40}, []int{3, -1, 0, -1}, 2, 2)\n        data, err := iwjson.Marshal(result)\n        if err != nil { panic(err) }\n        iwfmt.Println(\"__INTERVIEW_MCP_RESULT__\")\n        iwfmt.Println(string(data))\n    }\n}\n"
     ],
     "java": [
-      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
+      "import java.util.*;\nclass Main {\n    public static void main(String[] args) {\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 3L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n        { String result = String.valueOf(java.util.Arrays.toString(Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L}, new long[]{3L, -1L, 0L, -1L}, 2L, 2L)));\n          System.out.println(\"__INTERVIEW_MCP_RESULT__\"); System.out.println(result); }\n    }\n}\n",
       "\n"
     ],
     "csharp": [
       "",
-      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
+      "\nclass Program {\n    static string Json(object value) {\n        var array = value as System.Array;\n        if (value == null) return \"null\";\n        if (array == null) return System.Convert.ToString(\n            value, System.Globalization.CultureInfo.InvariantCulture);\n        var values = new System.Collections.Generic.List<string>();\n        foreach (var item in array) values.Add(Json(item));\n        return \"[\" + string.Join(\",\", values) + \"]\";\n    }\n    public static void Main() {\n        { var result = Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L, 50L}, new long[]{1L, 2L, 3L, 4L, -1L}, 0L, 3L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n        { var result = Solution.reverse_complete_chain_batches(new long[]{10L, 20L, 30L, 40L}, new long[]{3L, -1L, 0L, -1L}, 2L, 2L); System.Console.WriteLine(\"__INTERVIEW_MCP_RESULT__\");\n          System.Console.WriteLine(Json(result)); }\n    }\n}\n"
     ],
     "rust": [
       "",
-      "\nfn main() {\n    { let result = reverse_complete_chain_batches(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = reverse_complete_chain_batches(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
+      "\nfn main() {\n    { let result = reverse_complete_chain_batches(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = reverse_complete_chain_batches(vec![10, 20, 30, 40, 50], vec![1, 2, 3, 4, -1], 0, 3); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n    { let result = reverse_complete_chain_batches(vec![10, 20, 30, 40], vec![3, -1, 0, -1], 2, 2); println!(\"__INTERVIEW_MCP_RESULT__\"); println!(\"{:?}\", result); }\n}\n"
     ]
   },
   "hints": [
-    "Separate raw array index order from the order reached by following next pointers.",
-    "Think in fixed-size reachable groups and decide whether each group is complete before changing its order.",
-    "A short tail should be appended exactly as it appears in the original reachable chain."
+    "What order do you get when you follow the links from `head`?",
+    "Collect up to `k` values in that order. Do you have a complete group?",
+    "Reverse each complete group. Keep the remaining values in the order you reached them."
   ],
   "followups": [
     "How would you reverse links in place if the runtime accepted ListNode objects directly?",

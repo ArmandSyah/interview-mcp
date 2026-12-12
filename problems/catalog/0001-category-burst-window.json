@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Keep counts for the active window and move the right edge across the event list. When the current event makes its category exceed the limit, advance the left edge while lowering counts until the invariant is restored. Track the largest valid window length seen after each repair. This uses linear time because each edge moves forward at most once.",
+  "canonical_solution_md": "Count each category in the current run. Add one event at a time to the end. If its category exceeds the limit, remove events from the start until the count fits. Update the counts as you remove events. Record the longest valid run after each addition and any necessary removals. Each event enters and leaves the run at most once, so the work grows linearly with the list length.",
   "test_cases": {
     "python": [
       {
@@ -148,5 +148,5 @@
       "description": "Checks many overlapping ranges and repeats count work."
     }
   ],
-  "description_md": "Given an array of category names `events`, return the length of the longest subarray where each category occurs at most `limit` times."
+  "description_md": "Each entry in `events` names one event category. Return the length of the longest run of consecutive events in which each category occurs at most `limit` times. Return 0 if `events` is empty."
 }

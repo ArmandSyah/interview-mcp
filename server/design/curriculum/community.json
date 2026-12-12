@@ -8,7 +8,7 @@
       "ordering",
       "privacy"
     ],
-    "brief_md": "Design an auction for one item. Bidding starts at $10. Each buyer sets a private maximum bid in whole dollars. The highest bid wins. If buyers tie, the first buyer to reach that amount wins.\n\nA lone bidder pays $10. Otherwise, the winner pays $1 above the highest competing bid, up to their own maximum. Three buyers bid $25, $40 and $40 in that order. Who wins, and how much do they pay?",
+    "brief_md": "Design an auction for one item. Bidding starts at $10. Each buyer sets a private maximum bid in whole dollars. Reject bids below $10. The highest bid wins. If buyers tie, the first buyer to reach that amount wins.\n\nA lone bidder pays $10. Otherwise, the winner pays $1 above the highest competing bid, up to their own maximum. Three buyers bid $25, $40 and $40 in that order. Who wins, and how much do they pay?",
     "requirements": [
       "Accept only increases to a buyer's maximum before close.",
       "Show the current price and announce the winner at close. Do not publish the buyers’ private bids.",
@@ -41,9 +41,9 @@
       "label": "Raise private maximum"
     },
     "worked_design": [
-      "One auction writer sequences bids. Use its commit time for the deadline. Store the buyer's highest accepted maximum and receipt. An identical retry returns its saved receipt even after close. Reject a request ID reused with a different maximum.",
+      "One service orders bids per auction and looks up receipts by auction, buyer and bid ID. Return the original receipt on a retry, even after a raise or after close. Reject a different amount under the same ID. New bids must reach $10 and exceed any earlier maximum from that buyer. Accept each bid only if the service saves the new maximum and receipt together before close. Keep all earlier receipts.",
       "Rank distinct buyers by maximum, then acceptance order for that maximum. With two $40 maxima, the earlier one wins at $40. Publish only the provisional price and final result.",
-      "A transactional table can serialize updates per auction instead. Both designs need one authoritative close and must resist a backlog pushing valid-looking client timestamps past it."
+      "Alternatively, use a database transaction to order the bids for each auction. In either design, use the time the service saves the bid. A time on the buyer’s phone cannot prove that the service accepted a delayed bid before close."
     ]
   },
   {
@@ -63,7 +63,7 @@
     ],
     "constraints": [
       "Handle one million order lines per day and a 30-day return window.",
-      "A mailed parcel may arrive two weeks after authorization. The payment processor accepts a refund request ID."
+      "A mailed parcel may arrive two weeks after authorization. The payment processor accepts a refund request ID. For the same request and ID, it returns the existing refund status without paying again."
     ],
     "scenarios": [
       "Store staff and the mail portal request a return for the last eligible shirt. Which authorization succeeds?",
@@ -88,8 +88,8 @@
       "label": "Return two shirts"
     },
     "worked_design": [
-      "Give each return its own number. When a shopper returns a shirt, check the number still eligible for return and reduce it in one transaction. Record receipt and inspection under the return number so a second scan cannot add another shirt.",
-      "Send a separate refund request for each approved shirt. If the payment service times out, check the original request or retry with the same ID. Show the shopper whether each refund is pending, complete or rejected.",
+      "Give each return a number. In one transaction, check the remaining quantity and reserve the requested shirts. Give each authorized shirt a separate ID under that return number. Label each shirt with its ID and record its arrival and inspection once. Scanning the same label twice still counts as one shirt.",
+      "Send one refund request per approved shirt. Use the shirt’s return number and item ID together as the refund request ID. If the processor times out, repeat the request with that ID to get its status. Show each refund as pending, complete or rejected.",
       "For identical shirts, the store can track counts instead. If a shopper bought three shirts and already returned two, only one remains. A store and a mail return must never both claim that last shirt."
     ]
   },
@@ -149,7 +149,7 @@
       "playback",
       "content-versions"
     ],
-    "brief_md": "You pause a podcast on your phone halfway through an interview. Before you reopen it on your laptop, the publisher removes the first minute and replaces part of the interview.\n\nDesign a player that resumes at the same point in the conversation on either device. Where should it resume if the publisher deleted the part you were listening to?",
+    "brief_md": "You pause a podcast on your phone halfway through an interview. Before you reopen it on your laptop, the publisher removes the first minute and replaces part of the interview.\n\nDesign a player that resumes at the same passage on either device when it can identify that passage. What should it offer if the publisher deleted the passage or the player cannot locate it?",
     "requirements": [
       "Keep an episode's identity across corrections.",
       "Store progress separately for each listener.",
@@ -157,7 +157,7 @@
     ],
     "constraints": [
       "Serve 100,000 shows and 15 million playback updates per day.",
-      "A publisher can provide chapter markers and a mapping for edited passages. Some episodes have no markers."
+      "A publisher can provide chapter markers and a map that shows where passages moved. Some episodes have neither."
     ],
     "scenarios": [
       "A phone reports progress on the old edition after a tablet plays the new one. Where should playback resume?",
@@ -183,8 +183,8 @@
     },
     "worked_design": [
       "Keep a stable episode ID and issue a new edition ID for changed audio. Save the edition, playback session, and offset. Use an edit map or stable chapter markers to translate the position.",
-      "If a passage disappeared, resume at the next surviving anchor and tell the listener. Without anchors, offer the old timestamp or beginning explicitly. A deliberate restart creates a newer playback generation.",
-      "Use per-session increasing sequence numbers. A late update from a superseded generation cannot undo a restart. A system that cannot select between independent offline sessions can offer both positions."
+      "If the saved passage disappeared, resume at the next passage the player can identify and tell the listener. If the player cannot find a match, offer the beginning or the old playback time if it still exists. A deliberate restart gives the listener a new session number.",
+      "Number progress updates in order within each session. After a restart, ignore late updates from the earlier session. If two offline devices report positions and the player cannot tell which came last, offer both positions."
     ]
   },
   {
@@ -200,7 +200,7 @@
     "requirements": [
       "Let translators submit and approve a message revision.",
       "Keep argument names and types compatible with the target app.",
-      "Choose what to display if a translation is missing or covers only one item."
+      "Choose what to show when a translation is missing. What should the app show for two items if the translator supplied wording only for a count of one?"
     ],
     "constraints": [
       "Support 40 combinations of language and region, 25,000 messages and four app versions.",
@@ -255,12 +255,12 @@
     ],
     "scenarios": [
       "A reviewer opens a file that its uploader later replaces. Which version belongs to the decision?",
-      "Two reviewers make different decisions. Which one reaches the payout service?"
+      "Now suppose an approved claim entitles the buyer to one refund. One reviewer approves the claim and another denies it. Which decision counts, and what happens to the refund?"
     ],
     "hints": [
       "What receipt proves a photo arrived on time?",
       "Which event fixes the evidence set?",
-      "Can a dispute be settled while the payout is still pending?"
+      "In the refund scenario, can the reviewer finish the case while the refund is still pending?"
     ],
     "rubric": [
       "Define the evidence visible to each participant.",
@@ -268,7 +268,7 @@
       "Tie the decision to immutable evidence references.",
       "Estimate maximum daily attachment volume.",
       "Compare one assigned reviewer with independent review and reconciliation.",
-      "Prevent a conflicting decision from causing another payout."
+      "Explain how to resolve conflicting decisions and prevent a second refund."
     ],
     "starter_diagram": {
       "source": "Buyer",
@@ -277,8 +277,8 @@
     },
     "worked_design": [
       "Store uploads privately under immutable IDs. Accept an evidence record once its upload is verified and before the case deadline under the service clock. Return its receipt. Later edits create another record.",
-      "Freeze the evidence list and policy revision when deciding. A conditional state change commits one decision. An outbox sends a separate settlement command. Its stable key prevents repeated transfers.",
-      "A second reviewer can record a recommendation before a supervisor resolves disagreement. Never expose unrelated participant files or treat pending settlement as a completed payment."
+      "Save the evidence list and rules with the final decision. In one transaction, check that the case is open, record the decision and close the case. In the refund scenario, include a refund request in that transaction only if the claim succeeds. A worker sends the request to a payment service that returns the same result on retries with the same request ID.",
+      "Alternatively, let both reviewers record recommendations and ask a supervisor to resolve disagreements before closing the case. Keep unrelated files private. Show a pending refund separately from a completed payment."
     ]
   },
   {
@@ -337,18 +337,18 @@
       "notifications",
       "purchase-history"
     ],
-    "brief_md": "Some electric kettles do not switch off when the water boils. A store asks customers to return model K2 kettles whose serial numbers start with 71 or 72. Design a website that lets shoppers and store staff check whether a kettle needs to go back.\n\nA shopper enters a receipt number. The receipt lists two K2 kettles but no serial numbers. The shopper finds 71234 on the bottom of one kettle and 85432 on the other. What should the site show before and after the shopper enters those numbers?\n\nThe manufacturer later finds that the fault affects only K2 kettles with serial numbers starting with 72. How will you update the results and notify shoppers who received the original warning?",
+    "brief_md": "Some electric kettles do not switch off when the water boils. A store asks customers to return model K2 kettles whose serial numbers start with 71 or 72. Design a website that lets shoppers and store staff check whether a kettle needs to go back.\n\nA shopper enters a receipt number. The receipt lists two K2 kettles but no serial numbers. The shopper finds 71234 on the bottom of one kettle and 85432 on the other. What should the site show before and after the shopper enters those numbers?\n\nThe store has email addresses for buyers who gave one at checkout. Other receipts have no contact details. Which buyers should get the first warning by email? What should it say if the receipt has no serial number? Anyone can check a kettle anonymously, including someone who received it as a gift. How can a visitor sign up for corrections?\n\nThe manufacturer later finds that the fault affects only K2 kettles with serial numbers starting with 72. How will you update results and notify people you can reach? What will visitors who stayed anonymous see when they check again?",
     "requirements": [
       "Let people search by model, serial number or receipt number.",
       "Show a result for each kettle. If the store needs the serial number to give an answer, explain where to find it.",
-      "Record which version of the warning each customer received."
+      "Record which version of the warning each recipient received. Allow anonymous searches without requiring contact details."
     ],
     "constraints": [
       "The stores have records for 90 million items sold across 400 locations.",
       "A recall can affect up to four million purchases. Show updated results within 20 minutes of a change."
     ],
     "scenarios": [
-      "After the store sends the first email, the manufacturer adds serial numbers that start with 73. Who needs an email now?",
+      "Consider a separate change after the first email. The manufacturer expands the K2 recall from 71 and 72 to 71, 72 and 73. Who needs an email now?",
       "The store recorded the serial number for only one of two kettles on a receipt. What does the customer see?"
     ],
     "hints": [
@@ -361,7 +361,7 @@
       "What does the site return when a receipt lists two kettles with different serial numbers?",
       "How can you tell which serial numbers the manufacturer recalled on the day the store sent an email?",
       "How many purchases must you read to find serial numbers starting with 72? How would an index change that estimate?",
-      "Should the store contact everyone who bought a K2, or only customers it can match to an affected serial number?",
+      "Which buyers and registered visitors should the store contact if it knows the model but lacks the serial number? What can anonymous visitors see?",
       "If a worker stops halfway through sending corrections, how does it know which messages still need to go out?"
     ],
     "starter_diagram": {
@@ -371,8 +371,8 @@
     },
     "worked_design": [
       "The receipt tells us that both kettles are model K2. Ask for the serial number on the bottom of each one. Under the original warning, the customer should return 71234 and can keep 85432.",
-      "Store each version of the warning with the model and the first digits of the affected serial numbers. Use the latest version for searches. Index purchases by model and serial number so the store can find affected customers without reading every receipt.",
-      "After the change, neither kettle needs to go back. Send a correction to customers who received an earlier warning about numbers starting with 71. Include customers who received the original instructions because their receipts lacked serial numbers. Record each delivery by customer and version so the store can resume after a failure."
+      "Store each warning with its version, model and affected serial prefixes. Use the latest version for all searches, including anonymous ones. Index purchases by model and serial number. Let visitors register an email address for updates about the model and any serial number they supplied.",
+      "When the recall narrows to 72, neither kettle on this receipt needs to go back. Email a correction to buyers and registered visitors who received a warning about 71. Include those who received instructions to check an unknown serial number. Record each delivery by recipient and version so the store can resume after a failure. Visitors who stay anonymous get the correction when they check again."
     ]
   },
   {
@@ -406,7 +406,7 @@
     "rubric": [
       "Clarify the enforcement assumptions of offline reading.",
       "Define loan, renewal, and offer expiry responses.",
-      "Track license capacity by title and branch policy.",
+      "How do active loans and unexpired offers use the ten copies of this title?",
       "Estimate how many concurrent offers one return can create.",
       "Compare server-only borrowing with time-limited local licenses.",
       "Handle an early return from a device that still has a valid license."
@@ -417,7 +417,7 @@
       "label": "Request the next copy"
     },
     "worked_design": [
-      "When a copy becomes available, reserve it for the first eligible reader in line. Record the offer and the reservation in one transaction. Give the reader 24 hours to accept. If someone is waiting, decline renewal requests.",
+      "Process requests for each title in order. If the reader joins the waiting list first, decline the renewal. If nobody is waiting when the renewal arrives, grant another 14 days. The new reader then waits for the next available copy. Offer each available copy to the first eligible reader and reserve it in the same transaction. After 24 hours without acceptance, offer the copy to the next reader.",
       "Include the expiry time in a signed loan record. A reading app can verify the record offline if it can trust the device clock. An early return from one device does not stop a second offline device from opening the book.",
       "Before lending a returned copy again, wait for all authorized devices to confirm the return or for the old loan to expire. Requiring a connection every time someone opens a book would prevent offline reading."
     ]
@@ -466,7 +466,7 @@
     "worked_design": [
       "In one transaction, spend the 80 points that expire tonight and 20 of the 50 that expire next month. Record both amounts and dates under the checkout ID. A retry returns the same receipt.",
       "Suppose the store refunds 30 points tomorrow. One policy restores the most recently spent points first and preserves their original dates. The shopper gets 20 points to spend and sees that the other 10 have expired.",
-      "The store could instead give all 30 refunded points a new expiry date. In either case, record the amount already refunded so a second refund cannot exceed the original purchase."
+      "The store could instead give all 30 refunded points a new expiry date. Under either policy, keep a receipt for each refund ID under the checkout. Return the same receipt for a retry without restoring points again. For a new refund, check the remaining points and record the refund in one transaction. All refunds together can restore at most the 100 points spent."
     ]
   },
   {
@@ -511,9 +511,9 @@
       "label": "Pledge three boxes"
     },
     "worked_design": [
-      "Record changes in order. At noon, stop accepting changes and count only boxes with valid payment authorizations. Use the same payment ID when retrying a charge for a buyer.",
-      "One option is to place the order only if enough buyers pay for at least 100 boxes by the deadline. If the total falls short, cancel the order. Refund buyers who already paid and show them the refund status.",
-      "Another option is for the organizer to cover any shortfall once buyers authorize payment for 100 boxes. In that case, reserve the organizer’s funds and submit the order once."
+      "At noon, stop accepting changes and save each buyer’s final quantity. Wait up to five minutes for the provider to report approvals. Count only boxes with payment approval in effect at noon. Exclude approvals that expired by noon. With exactly 100 boxes, one expired approval takes the group below the minimum.",
+      "Under one policy, cancel if fewer than 100 boxes qualify. Otherwise, charge each qualifying buyer $18 per box. Reuse the same payment ID for retries. If approvals expire before charging or charges fail, count the boxes buyers actually paid for. Place the order only if that count reaches 100. Otherwise, cancel and show each paying buyer the status of their refund.",
+      "Alternatively, the organizer can guarantee payment once approvals cover 100 boxes at noon. Reserve the organizer’s funds to cover any failed charges and submit the order once."
     ]
   },
   {
@@ -558,9 +558,9 @@
       "label": "Verify entry pass"
     },
     "worked_design": [
-      "Freeze ownership before publishing a signed admission list. For strict offline uniqueness, bind each ticket to one scanner authority at its assigned gate. That scanner durably records entry before displaying approval.",
-      "Several scanners can share an authority through a reachable gate controller. If isolated from that controller, only a preassigned owner admits the ticket. Route other guests to its lane or manual review.",
-      "If the venue allows any scanner to admit while disconnected, signatures detect invalid tickets but cannot prevent duplicate use. Record that availability policy, upload signed scan receipts, and surface conflicts on reconnect."
+      "After transfers close, publish a signed list of valid tickets. To guarantee one admission, assign each ticket to one scanner for the entire event. That scanner verifies the ticket and records its first use before approving entry. The record must survive a restart.",
+      "While connected, other scanners can send a request through the gate controller to the assigned scanner. Admit the guest only after that scanner confirms it recorded the use for this request. If the connection fails, direct the guest to the assigned scanner. It can still see earlier admissions.",
+      "If the venue lets any disconnected scanner admit guests, signatures can identify invalid tickets but cannot prevent duplicate use. Explain that risk. After reconnection, upload signed scan receipts and show staff any conflicts."
     ]
   },
   {
@@ -607,7 +607,7 @@
     "worked_design": [
       "Store the removal against immutable post and policy revisions. Provide the author a redacted explanation. A reviewer can read a separately authorized report. Record later policy revisions explicitly.",
       "An appeal closes through a conditional decision that reverses only its specified removal. Recalculate visibility across active restrictions and current post state. A changed post does not automatically regain approval.",
-      "Publish a versioned invalidation after commit. A peer-review workflow can record two recommendations before deciding. Both approaches need an appeal ID and a verifiable decision trail."
+      "After saving the decision, send each cache the new visibility and version number. Ignore older versions. Within two minutes of the last check, verify visibility again or stop serving the cached result. A delayed message cannot restart that clock. If two reviewers participate, save both recommendations with the appeal ID and final decision."
     ]
   },
   {
@@ -666,7 +666,7 @@
       "eligibility",
       "versioning"
     ],
-    "brief_md": "Check course prerequisites during enrollment and explain why a student can or cannot enroll. Returning students may use last year's rules.\n\nA student who completed Robotics I wants to take Robotics II. This year's rules also require a lab. Which rules apply?",
+    "brief_md": "Check course prerequisites during enrollment and explain why a student can or cannot enroll. Returning students may use last year’s rules.\n\nA returning student who completed Robotics I wants to take Robotics II. Last year, Robotics I was the only prerequisite. This year, students must also enroll in a lab alongside Robotics II. Explain how the school chooses the catalog year for this student. How does that choice affect enrollment?",
     "requirements": [
       "Evaluate prerequisites against the applicable catalog and transcript.",
       "Prevent the last seat from being assigned twice.",
@@ -699,8 +699,8 @@
       "label": "Enroll in Robotics II"
     },
     "worked_design": [
-      "Store each rule with the year it applies to. Distinguish courses students must finish first from those they can take together. When a student enrolls, check the rules, completed courses and remaining seats in the same transaction.",
-      "If a lecture requires a lab, reserve both seats or neither. Record the reason for each decision, including any exception a staff member approved. Review later changes to the student’s grades separately.",
+      "Use the catalog year the school recorded for this student. Under last year’s rules, Robotics I is enough. This year, the student also needs a lab seat. At enrollment, check the applicable rules, completed courses and available seats in one transaction.",
+      "If students must take a lecture and lab together, reserve both seats or neither. Record the reason for each decision, including any exception a staff member approved. Review later changes to the student’s grades separately.",
       "Precomputing a student's eligible courses reduces peak reads. Refresh stale entries or verify only the affected dependencies at enrollment. Detect and report invalid prerequisite cycles during catalog publication."
     ]
   },
@@ -747,7 +747,7 @@
     },
     "worked_design": [
       "Create a fixed bracket tree. Each child result fills a named parent slot and records the source result revision. Use a match version to accept one confirmation. Repeated updates return the original receipt.",
-      "A correction recomputes affected future slots until it reaches a started match. Mark that match disputed and request an explicit organizer ruling. Show the correction and ruling as different history entries.",
+      "Record every corrected score. If the winner stays the same, leave later matches alone. If the winner changes, update the affected places in matches that have not started. When an affected match has started, keep the original players and mark it disputed. Record the organizer’s ruling separately from the score correction.",
       "Resolving participants from the tree at read time simplifies recalculation. Persist the participant list when a match starts so a later correction cannot rewrite who actually played."
     ]
   },
@@ -793,7 +793,7 @@
       "label": "Accept the proposed week"
     },
     "worked_design": [
-      "Build a directed candidate graph by dates and destination preferences. Search for short cycles in a narrowed region and week. Persist each proposal with all homes, dates, terms, and a deadline.",
+      "For the requested dates, follow each household’s shortlist. If Ana wants Ben’s home, check whether Ben wants Ana’s. If Ben wants Cam’s home, check whether Cam wants Ana’s. Check that every home is available for the same dates. Save the homes, dates, terms and deadline in the proposal.",
       "Record acceptance against a proposal version. A material change creates a new version requiring fresh acceptance. Once complete, acquire all date ranges in a stable order and confirm the cycle in one transaction.",
       "Temporary exclusive holds can reduce failed votes but remove popular homes from other proposals for up to 48 hours. Nonexclusive proposals allow choice, provided the final commit can reject the entire losing cycle."
     ]
@@ -807,7 +807,7 @@
       "territories",
       "disputes"
     ],
-    "brief_md": "Before playing a song, a music app needs to know which record label owns the streaming rights in the listener’s country on that date. Design a service where labels can submit, correct and dispute these claims.\n\nOne label claims a song in Canada and another claims it in France. A third claims both countries for June. What should the app see in May, June and July?",
+    "brief_md": "Before playing a song, a music app needs to know which record label owns the streaming rights in the listener’s country on that date. Design a service where labels can submit, correct and dispute these claims.\n\nTwo labels claim the same recording from May 1 through July 31. One claims Canada and the other claims France. A third label claims both countries for June only. What should the app see in each country in May, June and July?",
     "requirements": [
       "Preserve the original claim and all revisions.",
       "Report whether playback rights are clear for a recording, country, and effective date.",
@@ -840,7 +840,7 @@
       "label": "Check recording in one country"
     },
     "worked_design": [
-      "Store each claim with an inclusive start and an exclusive end. Adjacent claims can then meet on the same date without sharing a day. Retain source, recording, parties, territory, and submission revision. Evaluate all active claims instead of treating the latest submission as owner.",
+      "Include the start date and exclude the end date. Store August 1 as the end of the first two claims and July 1 as the end of the third. Keep the source, recording, label, country and version of each claim. Check every active claim for that country and date.",
       "Project disputed ranges to explicit review records. A reviewer records a resolution tied to particular claim revisions. New conflicting evidence can reopen the range. Recalculate affected countries and dates on correction.",
       "A lookup can read the intervals directly at lower volume. High-volume clients can use revisioned projections. Preserve the revision on issued reports and publish correction notices for reports whose conclusions change."
     ]
@@ -887,8 +887,8 @@
       "label": "Change credited scorer"
     },
     "worked_design": [
-      "Give the goal a stable event ID and increasing revisions. Store a correction against the prior revision. Replacing player 12 with player 9 removes and adds one player contribution while preserving the team goal.",
-      "Send scoreboard deltas with a game revision. A client that sees a gap requests a snapshot and resumes after that revision. Season projections apply one contribution per game and event version.",
+      "Give the goal a stable play ID and number each revision in order. Record which revision the referee corrected. Subtract one goal from player 12 and add one to player 9. Keep the team score unchanged.",
+      "Number each scoreboard update for the game. If a number is missing, fetch the current scoreboard and resume from that version. For season totals, count each play once by game and play ID. Replace its contribution only when a newer revision arrives. A void removes the contribution. Keep the revision number so a late update cannot restore it.",
       "Replaying a single game's event journal at each correction simplifies verification when games are short. Aggregate many games asynchronously and expose the last processed revision for each affected game."
     ]
   },

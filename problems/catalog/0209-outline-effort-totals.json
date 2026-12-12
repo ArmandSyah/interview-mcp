@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "A stack tracks one cumulative total per active outline depth. Before evaluating a new item, depths deeper than or equal to the item's depth are no longer ancestors and can be discarded. If a requested depth is more than one beyond the active depth, its parent is missing and the outline is invalid. Otherwise the parent cumulative total is the stack entry at the previous depth, or zero for a new root. Add the current effort to that parent total, record it, and store it as the active value at the current depth. Each item enters and leaves the stack at most once, so the scan is linear. A map of all previous levels is tempting but wrong because old sibling branches stop being active ancestors after the outline moves away from them.",
+  "canonical_solution_md": "Keep a stack of totals from the current root to the last item. For each item, let `d` be its depth. If `d < 1`, return `[]`. Remove all stack entries at depths `d` or greater. None can be an ancestor of this item.\n\nIf fewer than `d - 1` entries remain, the item lacks a parent. Return `[]` for the whole outline. Otherwise, the top entry gives the parent’s total. Use zero for a root. Add the item’s effort to that total. Append the result to the answer and push it onto the stack.\n\nEach item enters and leaves the stack at most once, so the scan takes linear time.",
   "test_cases": {
     "python": [
       {
@@ -131,9 +131,9 @@
   ],
   "id": "0209-outline-effort-totals",
   "fallback_hints": [
-    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
-    "A level can only go one deeper than the current active depth because it needs a parent.",
-    "Store cumulative totals on the active depth stack so each answer is available when the item is read."
+    "When the next item has the same or a smaller depth, which earlier items can still be its ancestors?",
+    "A root has depth 1. An item at depth d greater than 1 needs a parent at depth d − 1.",
+    "Keep a stack of totals, one for each depth on the path from the root to the current item."
   ],
   "tags": [
     "stack",
@@ -168,7 +168,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(levels) == len(effort) ≤ 100,000",
-    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
+    "Each levels[i] is an integer from -10⁹ through 10⁹. A value below 1 makes the outline invalid.",
     "-10⁹ ≤ effort[i] ≤ 10⁹",
     "The first item of a valid outline has depth 1."
   ],

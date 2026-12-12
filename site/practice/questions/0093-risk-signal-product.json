@@ -14,7 +14,8 @@
     "1 ≤ len(signals) ≤ 100,000",
     "−1,000 ≤ signals[i] ≤ 1,000",
     "The chosen segment must be contiguous and non-empty.",
-    "The expected answer fits in a signed 64-bit integer."
+    "The expected answer fits in a signed 64-bit integer.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -44,7 +45,7 @@
     "csharp": "class Solution {\n    // max_risk_signal_product(new long[]{-4L, 3L, -2L, 0L, 7L}) returns 24.\n    public static long max_risk_signal_product(long[] signals) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// max_risk_signal_product(vec![-4, 3, -2, 0, 7]) returns 24.\nfn max_risk_signal_product(signals: Vec<i64>) -> i64 {\n    todo!()\n}\n",
     "javascript": "// max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.\nfunction max_risk_signal_product(signals) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.\nfunction max_risk_signal_product(signals: number[]): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "typescript": "// max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.\nfunction max_risk_signal_product(signals: number[]): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {
@@ -95,7 +96,7 @@
   "hints": [
     "How does multiplication by a negative number change the order of two products?",
     "Which products can you extend at the next index?",
-    "Keep the smallest and largest products of subarrays ending at each index."
+    "Keep the smallest and largest products of subarrays ending at each index. Can a negative product fall below the smallest signed 64-bit integer?"
   ],
   "followups": [
     "How would you return the boundaries of one best segment?",

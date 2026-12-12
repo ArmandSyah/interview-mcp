@@ -9,7 +9,7 @@
     "interleaving",
     "prefix-state"
   ],
-  "description": "Given three strings `left`, `right`, and `target`, return the number of ways to interleave `left` and `right` to form `target`, modulo 1,000,000,007.\n\nAn interleaving uses every character from both strings in its original order within that string. Choosing a character from a different string counts as a different way, even if the letters match. There is one way to interleave two empty strings.",
+  "description": "Return the number of ways to interleave `left` and `right` to form `target`, modulo 1,000,000,007.\n\nAn interleaving uses every character from both strings and preserves the order within each string. Choosing a character from a different string counts as a different way, even if the letters match.\n\nReturn `0` if the target length differs from the sum of the two source lengths. Return `1` if all three strings are empty.",
   "constraints": [
     "0 ≤ len(left), len(right) ≤ 1,000",
     "0 ≤ len(target) ≤ 2,000",

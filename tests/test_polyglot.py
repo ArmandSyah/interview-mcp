@@ -26,6 +26,54 @@ from server.sandbox.languages import (
 PUBLIC = sorted((Path(__file__).resolve().parents[1] / "problems/examples").glob("*.json"))
 
 
+@pytest.mark.parametrize(
+    "number, expected",
+    [
+        ("0093", 3**34),  # 34 copies of 3
+        ("0178", 1 + 2**53),  # 1 followed by a 1 inside 53 bracket pairs
+        ("0212", 2**53 + 1),  # base 0, growth 1, target 2**53 + 1
+        ("0213", 5001**2 * 499_999_999),  # 5,001 double loads, then 5,001 empty buckets
+        ("0283", 99_999**2 * 999_999_999),  # Move a full half to the other side.
+        ("0345", 10**18 + 1),  # Both schedules fire at every integer, endpoints included.
+    ],
+)
+def test_exact_integer_result_contract(number: str, expected: int):
+    root = PUBLIC[0].parents[1] / "catalog"
+    problem = json.loads(next(root.glob(f"{number}-*.json")).read_text())
+    signature = signature_from_python(problem["starter_code"]["python"])
+    assert int(float(expected)) != expected
+    starter = build_starter(signature, "typescript")
+    assert "): number | bigint" in starter, (problem["id"], expected, starter)
+    for language in ["javascript", "typescript"]:
+        before, driver = batch_program_parts(
+            signature, language, [problem["test_cases"]["python"][0]["input"]]
+        )
+        if language == "typescript":
+            assert before.startswith('/// <reference lib="es2020" />'), (problem["id"], before)
+        assert "result.toString()" in driver, (problem["id"], language, expected, driver)
+    if expected > 2**63 - 1:
+        for language, typename in [
+            ("cpp", "__int128"),
+            ("java", "java.math.BigInteger"),
+            ("rust", "i128"),
+            ("go", "*big.Int"),
+            ("csharp", "decimal"),
+        ]:
+            starter = build_starter(signature, language)
+            assert typename in starter, (problem["id"], language, expected, starter)
+
+
+def test_typescript_passes_large_arguments_without_bigint_literal_syntax():
+    root = PUBLIC[0].parents[1] / "catalog"
+    problem = json.loads((root / "0212-replica-threshold-day.json").read_text())
+    signature = signature_from_python(problem["starter_code"]["python"])
+    args = [[0], [1], 2**53 + 1, 1]
+    before, driver = batch_program_parts(signature, "typescript", [args])
+    assert 'lib="es2020"' in before
+    assert 'BigInt("9007199254740993")' in driver, (signature.name, args, driver)
+    assert "9007199254740993n" not in driver
+
+
 def test_start_each_language_and_keep_earlier_attempts(tmp_path, monkeypatch):
     engine = create_engine("sqlite:///:memory:")
     base.Base.metadata.create_all(engine)

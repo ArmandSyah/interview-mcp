@@ -15,7 +15,9 @@
     "0 ≤ offset_a, offset_b, start, end ≤ 10¹⁸",
     "1 ≤ period_a, period_b ≤ 10¹⁸",
     "start ≤ end",
-    "All firing times and interval boundaries are integers."
+    "All firing times and interval boundaries are integers.",
+    "In JavaScript and TypeScript, all six arguments are BigInt values.",
+    "In JavaScript and TypeScript, use BigInt for exact results above 9,007,199,254,740,991."
   ],
   "examples": [
     {
@@ -72,8 +74,8 @@
     "java": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new UnsupportedOperationException();\n    }\n}\n",
     "csharp": "class Solution {\n    // count_schedule_alignments(2L, 4L, 4L, 6L, 0L, 30L) returns 2.\n    public static long count_schedule_alignments(long offset_a, long period_a, long offset_b, long period_b, long start, long end) {\n        throw new System.NotImplementedException();\n    }\n}\n",
     "rust": "// count_schedule_alignments(2, 4, 4, 6, 0, 30) returns 2.\nfn count_schedule_alignments(offset_a: i64, period_a: i64, offset_b: i64, period_b: i64, start: i64, end: i64) -> i64 {\n    todo!()\n}\n",
-    "javascript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a, period_a, offset_b, period_b, start, end) {\n    throw new Error(\"Implement this function\");\n}\n",
-    "typescript": "// count_schedule_alignments(2n, 4n, 4n, 6n, 0n, 30n) returns 2.\nfunction count_schedule_alignments(offset_a: bigint, period_a: bigint, offset_b: bigint, period_b: bigint, start: bigint, end: bigint): number {\n    throw new Error(\"Implement this function\");\n}\n"
+    "javascript": "// count_schedule_alignments(BigInt(\"2\"), BigInt(\"4\"), BigInt(\"4\"), BigInt(\"6\"), BigInt(\"0\"), BigInt(\"30\")) returns 2.\nfunction count_schedule_alignments(offset_a, period_a, offset_b, period_b, start, end) {\n    throw new Error(\"Implement this function\");\n}\n",
+    "typescript": "// count_schedule_alignments(BigInt(\"2\"), BigInt(\"4\"), BigInt(\"4\"), BigInt(\"6\"), BigInt(\"0\"), BigInt(\"30\")) returns 2.\nfunction count_schedule_alignments(offset_a: bigint, period_a: bigint, offset_b: bigint, period_b: bigint, start: bigint, end: bigint): number | bigint {\n    throw new Error(\"Implement this function\");\n}\n"
   },
   "cases": [
     {

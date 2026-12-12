@@ -229,7 +229,8 @@
     "1 ≤ operations.length ≤ 200,000",
     "Each kind is open, load, or close. Capacities range from 0 through 10¹⁸. Load amounts range from 1 through 10⁹.",
     "The operations form a valid nesting sequence, every load has an active scope, and every opened scope is eventually closed",
-    "The sum of all load amounts fits in a signed 64-bit integer"
+    "The sum of all load amounts fits in a signed 64-bit integer",
+    "In JavaScript and TypeScript, each capacity and load amount is a BigInt."
   ],
   "suboptimal_solutions": [
     {

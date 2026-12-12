@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "For each prefix, track the best total achievable after considering that prefix. The choice at a project is either skipping it and keeping the prior best, or taking it and adding its fee to the best total before the adjacent project. The larger of those choices becomes the new prefix best. Only the two most recent prefix values are needed.",
+  "canonical_solution_md": "Start with a total of 0 for an empty list. For each fee, compare two choices. If you skip it, keep the previous best total. If you take it, add it to the best total from before the preceding fee. Use 0 when there are no earlier fees to include. Keep the larger total.\n\nOnly the two most recent totals are needed, so one pass uses constant extra space.",
   "test_cases": {
     "python": [
       {
@@ -68,9 +68,9 @@
   ],
   "id": "0010-consultant-schedule",
   "fallback_hints": [
-    "What does choosing one value prevent you from choosing?",
-    "Consider the best sum for each prefix of the list.",
-    "Compare skipping the last value with adding it to the best sum that excludes its neighbor."
+    "If you choose a fee, which other fees must you skip?",
+    "What is the best total for the first few fees? How does it change when you add another fee?",
+    "Compare the previous best total with the new fee plus the best total from two positions earlier."
   ],
   "tags": [
     "array",
@@ -104,7 +104,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(fees) ≤ 100,000",
-    "Each value in fees is a nonnegative integer."
+    "Each fee is an integer from 0 through 10⁹."
   ],
   "suboptimal_solutions": [
     {

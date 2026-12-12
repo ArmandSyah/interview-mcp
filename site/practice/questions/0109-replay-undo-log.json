@@ -95,8 +95,8 @@
   },
   "hints": [
     "Where can you keep an undone event so that a later redo can restore it?",
-    "A new record operation changes the timeline and clears redo availability.",
-    "Each operation only touches the end of one or two stacks."
+    "Which events can you still restore after you record a new event?",
+    "Use one stack for the log and another for undone events. Undo and redo move the top event between stacks. A new record adds an event to the log and clears the entire redo stack."
   ],
   "followups": [
     "How would you support undoing or redoing k operations at once?",

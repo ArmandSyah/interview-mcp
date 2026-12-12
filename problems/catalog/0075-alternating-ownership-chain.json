@@ -141,8 +141,7 @@
     "1 ≤ len(parent) == len(owners) ≤ 200,000",
     "parent[0] == -1",
     "For every i > 0, 0 ≤ parent[i] < len(parent), and the parent list forms a valid rooted tree.",
-    "Count the nodes on the chain.",
-    "The answer counts nodes, not edges."
+    "Each label in owners is one Unicode code point. Count and index code points when you read owners."
   ],
   "suboptimal_solutions": [
     {
@@ -156,5 +155,5 @@
       "description": "Misses paths that pass through an internal node using two child branches."
     }
   ],
-  "description_md": "Return the number of nodes on the longest simple path in the tree where adjacent nodes have different labels.\n\nNode `i` has label `owners[i]` and parent `parent[i]`. The root is node 0. You can follow edges in either direction without visiting any node twice."
+  "description_md": "The array `parent` describes a tree with root 0. Each node `i` has label `owners[i]`. For each node except the root, `parent[i]` gives its parent.\n\nYou can follow edges in either direction without visiting any node twice. Adjacent nodes on the path must have different labels. Return the number of nodes on the longest such path. A single node counts as a path of length 1."
 }

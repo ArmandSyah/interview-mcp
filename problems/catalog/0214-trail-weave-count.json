@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a dynamic table where a state represents how many characters have already been consumed from the two strings. The next target position is determined by the sum of those consumed counts. A state receives contributions from the prior state that used the next left character when it matches, and from the prior state that used the next right character when it matches. Add contributions under the fixed modulus. If the target length is not the sum of the two string lengths, the count is zero. The table has product-sized state space, and it can be compressed to one row.",
+  "canonical_solution_md": "Return zero if the lengths do not add up. Let `ways[i][j]` count ways to form the first `i + j` target letters from `i` left letters and `j` right letters. Start with one way to form the empty target prefix and zero for all other counts.\n\nFor each nonempty prefix, consider its last letter. If `i > 0` and `left[i - 1]` matches that letter, add `ways[i - 1][j]`. If `j > 0` and `right[j - 1]` matches, add `ways[i][j - 1]`. Count both choices when both match. Reduce the sum modulo 1,000,000,007.\n\nThe final entry counts all ways to form the target. Each pair of prefix lengths takes constant time. You can reuse one row of the table.",
   "test_cases": {
     "python": [
       {
@@ -130,5 +130,5 @@
       "description": "Branches on matching characters and repeats the same prefix states many times."
     }
   ],
-  "description_md": "Given three strings `left`, `right`, and `target`, return the number of ways to interleave `left` and `right` to form `target`, modulo 1,000,000,007.\n\nAn interleaving uses every character from both strings in its original order within that string. Choosing a character from a different string counts as a different way, even if the letters match. There is one way to interleave two empty strings."
+  "description_md": "Return the number of ways to interleave `left` and `right` to form `target`, modulo 1,000,000,007.\n\nAn interleaving uses every character from both strings and preserves the order within each string. Choosing a character from a different string counts as a different way, even if the letters match.\n\nReturn `0` if the target length differs from the sum of the two source lengths. Return `1` if all three strings are empty."
 }

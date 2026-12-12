@@ -10,7 +10,7 @@
     "greedy-frontier",
     "minimum-stops"
   ],
-  "description": "A drone starts at position `0` with `start_charge` units of energy and uses one unit per unit of distance. Return the fewest charging stops it needs to reach `target`, or `-1` if it cannot get there.\n\nEach station in `stations` is a pair `[position, charge]`. When the drone reaches a station, even with no energy left, it may stop once to collect the full charge.",
+  "description": "A drone starts at position `0` with `start_charge` units of energy. Each unit of distance costs one unit of energy. Return the fewest charging stops the drone needs to reach `target`, or `-1` if it cannot get there.\n\nEach entry in `stations` is a pair `[position, charge]`. The drone may stop once at each station it reaches, even if it arrives with zero energy. A stop adds `charge` to the energy the drone has left. There is no storage limit.",
   "constraints": [
     "1 ≤ target ≤ 10⁹",
     "0 ≤ start_charge ≤ 10⁹",

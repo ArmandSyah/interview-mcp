@@ -124,6 +124,25 @@
           10
         ],
         "expected": 1
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            4,
+            5
+          ],
+          [
+            1,
+            3,
+            -1,
+            2
+          ],
+          0,
+          5
+        ],
+        "expected": 1
       }
     ]
   },
@@ -161,6 +180,11 @@
       "input": "values=[5, 1], next_indices=[1, -1], head=0, limit=5",
       "output": "1",
       "explanation": "The two end nodes have values 5 and 1. Their sum of 6 exceeds the limit of 5."
+    },
+    {
+      "input": "values=[1, 2, 4, 5], next_indices=[1, 3, -1, 2], head=0, limit=5",
+      "output": "1",
+      "explanation": "The links give the values [1, 2, 5, 4]. The outer pair totals 5, which equals the limit. Only the inner pair, with sum 7, counts."
     }
   ],
   "pattern_tags": [
@@ -188,5 +212,5 @@
       "description": "Finds symmetric partners by rescanning from the head many times."
     }
   ],
-  "description_md": "Count the mirrored pairs in an even-length linked list whose values sum to more than `limit`. Pair the first node with the last, the second with the second last, and continue inward.\n\nFollow the links from `head` until you reach `-1`. Node `i` has value `values[i]` and points to `next_indices[i]`."
+  "description_md": "Start at node `head`. Each node `i` has value `values[i]` and points to `next_indices[i]`. Follow these links until you reach `-1`. The chain has an even number of nodes.\n\nPair the first node with the last, the second with the second last, and continue inward. Count each pair once if its values sum to more than `limit`. Return the count, or 0 for an empty chain."
 }

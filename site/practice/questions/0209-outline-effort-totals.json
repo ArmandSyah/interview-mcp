@@ -12,7 +12,7 @@
   "description": "An outline lists items in order, with depth `levels[i]` and value `effort[i]` for item `i`. Roots have depth `1`. Each other item belongs to the nearest earlier item at a smaller depth, which must be exactly one level above it.\n\nFor each item, return the sum of its value and its ancestors’ values, in input order. Return `[]` for the entire outline if any depth is below `1` or an item lacks a valid parent.",
   "constraints": [
     "0 ≤ len(levels) == len(effort) ≤ 100,000",
-    "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
+    "Each levels[i] is an integer from -10⁹ through 10⁹. A value below 1 makes the outline invalid.",
     "-10⁹ ≤ effort[i] ≤ 10⁹",
     "The first item of a valid outline has depth 1."
   ],
@@ -116,9 +116,9 @@
     ]
   },
   "hints": [
-    "Keep the most recent open item at each depth. Which items can you discard when the depth decreases?",
-    "A level can only go one deeper than the current active depth because it needs a parent.",
-    "Store cumulative totals on the active depth stack so each answer is available when the item is read."
+    "When the next item has the same or a smaller depth, which earlier items can still be its ancestors?",
+    "A root has depth 1. An item at depth d greater than 1 needs a parent at depth d − 1.",
+    "Keep a stack of totals, one for each depth on the path from the root to the current item."
   ],
   "followups": [
     "How would you also output each item's parent index?",

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Represent each window by two boundary events: one that adds load at the start and one that removes load at the end. Sort events by time. As time advances from one distinct boundary to the next, the current active load is constant, so that whole span either contributes to the answer or it does not. After measuring the span, apply all events at the new time.",
+  "canonical_solution_md": "For each window, record a load increase at its start and a decrease at its end. Sort the changes by time. At each distinct time, apply all changes together. If the resulting load reaches the threshold, add the time until the next change to the total. After the final change, the load is zero.",
   "test_cases": {
     "python": [
       {
@@ -137,7 +137,7 @@
   "id": "0113-blackout-exposure-time",
   "fallback_hints": [
     "The active load changes only at window starts and ends.",
-    "Think about the time span between two consecutive event times, not just the event times themselves.",
+    "What happens to the active load between two consecutive times when windows start or end?",
     "Combine all changes at the same time before you calculate the load for the next interval."
   ],
   "tags": [
@@ -173,7 +173,9 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(windows) ≤ 100,000",
-    "Each window has integer start, end, and positive load values, with start ≤ end.",
+    "Each window contains three integers.",
+    "−10⁹ ≤ start ≤ end ≤ 10⁹",
+    "1 ≤ load ≤ 10⁹",
     "1 ≤ threshold ≤ 10⁹",
     "A window ending at time t contributes no load at t."
   ],

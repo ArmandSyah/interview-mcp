@@ -14,7 +14,7 @@ export const variants = new Map<string, Variant>([
     {
       primary: "0015-delivery-hold-clusters",
       difference:
-        "The input contains inclusive intervals. Both questions measure the gap from the earlier end to the later start.",
+        "Use the gap between incidents in place of the grace period between delivery holds.",
     },
   ],
   [
@@ -22,6 +22,20 @@ export const variants = new Map<string, Variant>([
     {
       primary: "0010-consultant-schedule",
       difference: "The array can contain twice as many values, up to 200,000.",
+    },
+  ],
+  [
+    "0097-suffix-rule-firewall",
+    {
+      primary: "0057-prefix-rule-router",
+      difference: "Match the end of each string and return a number for each decision.",
+    },
+  ],
+  [
+    "0149-schema-edit-cost",
+    {
+      primary: "0070-milestone-sync-deletions",
+      difference: "Change one list into the other. A replacement costs as much as a deletion and an insertion.",
     },
   ],
   [

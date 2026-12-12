@@ -14,7 +14,8 @@
     "0 ≤ len(commands) ≤ 100,000",
     "0 ≤ len(prefixes) ≤ 100,000",
     "Each command and prefix contains only lowercase English letters.",
-    "The total length of all commands and prefixes is at most 300,000."
+    "The total length of all commands and prefixes is at most 300,000.",
+    "The test cases return at most 300,000 characters in total per call. Each repeated match counts toward this limit."
   ],
   "examples": [
     {
@@ -118,9 +119,9 @@
     ]
   },
   "hints": [
-    "A command may equal the prefix. Check the command at the prefix node as well as its descendants.",
-    "Store a lexicographic best value while inserting commands into the trie.",
-    "An empty prefix can be answered from metadata stored at the root."
+    "Can a command that equals the prefix come before all longer matches?",
+    "In a prefix tree, also called a trie, store the alphabetically first matching command at each node.",
+    "Store a reference to the command so several nodes can share it. The root gives the first match for an empty prefix."
   ],
   "followups": [
     "How would you support deleting commands from the catalog?",

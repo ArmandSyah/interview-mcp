@@ -248,7 +248,7 @@
   "constraints": [
     "0 ≤ len(primary), len(secondary) ≤ 200,000",
     "1 ≤ min_duration ≤ 10⁹",
-    "Every interval has integer endpoints with start < end.",
+    "Each interval has integer endpoints with −10⁹ ≤ start < end ≤ 10⁹.",
     "Intervals within each input list are sorted by start time and do not overlap."
   ],
   "suboptimal_solutions": [
@@ -263,5 +263,5 @@
       "description": "It is correct but unnecessary when each list is already sorted and internally disjoint."
     }
   ],
-  "description_md": "Given two teams’ availability in `primary` and `secondary`, return the overlaps that last at least `min_duration`. Each list contains intervals in time order, with the start included and the end excluded.\n\nCompare one interval from each team at a time. Return the matching intervals as `[start, end]` pairs in order of start time."
+  "description_md": "The lists `primary` and `secondary` give the times when two teams are available. Each interval `[start, end]` includes its start and excludes its end.\n\nFor each pair of intervals, one from each list, find the time when both teams are available. Keep each overlap that lasts at least `min_duration`. Return these overlaps as `[start, end]` pairs in order of start time. If none qualify, return `[]`."
 }

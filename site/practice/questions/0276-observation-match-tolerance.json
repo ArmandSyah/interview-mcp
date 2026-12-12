@@ -17,7 +17,9 @@
     "0 ≤ len(observed) ≤ 200,000",
     "-10⁹ ≤ expected[i], observed[i] ≤ 10⁹",
     "Duplicate timestamps represent distinct positions and may be matched separately.",
-    "The expected running time should be O((n + m) log(n + m) + (n + m) log R), where R is the timestamp range."
+    "Let n = len(expected) and m = len(observed).",
+    "Let R be the largest timestamp minus the smallest across both arrays. If both arrays are empty, use R = 0.",
+    "The expected running time is O((n + m) log(n + m + 2) + (n + m) log(R + 2))."
   ],
   "examples": [
     {
@@ -108,8 +110,8 @@
     ]
   },
   "hints": [
-    "A larger tolerance can never invalidate a matching that already works.",
-    "For the smallest unmatched required time, which observations are already too early?",
+    "If a match works at one tolerance, will it also work at every larger tolerance?",
+    "For the earliest unmatched expected time, which observations are already too early?",
     "Sort both arrays. Match each expected time with the earliest unused observation within the tolerance. Use binary search to find the smallest tolerance that works."
   ],
   "followups": [

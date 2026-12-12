@@ -10,11 +10,13 @@
     "component-metadata",
     "timestamp-batching"
   ],
-  "description": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. The links can appear in any order. Links with the same time become active together.\n\nReturn the earliest time every node can reach a node in `hubs`. A hub reaches itself, so the answer is `0` if all nodes are hubs. If some node can never reach a hub, return `-1`.",
+  "description": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. The links can appear in any order. Links with the same time become active together.\n\nThe entries in `hubs` identify the nodes that serve as hubs. Repeated entries refer to the same hub. Each hub can reach itself.\n\nReturn the earliest time when every node can reach a hub. Return `0` if all nodes are hubs. If any node can never reach a hub, return `-1`. This includes the case where `hubs` is empty.",
   "constraints": [
     "1 ≤ n ≤ 200,000",
     "0 ≤ len(links) ≤ 200,000 and each link is [time, u, v] with 1 ≤ time ≤ 10⁹",
-    "0 ≤ u, v < n and 0 ≤ len(hubs) ≤ 200,000",
+    "0 ≤ u, v < n",
+    "0 ≤ len(hubs) ≤ 200,000",
+    "0 ≤ hubs[i] < n",
     "Links with equal timestamps activate as one batch and remain active"
   ],
   "examples": [

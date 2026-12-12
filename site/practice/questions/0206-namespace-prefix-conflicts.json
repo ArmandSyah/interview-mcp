@@ -129,9 +129,9 @@
     ]
   },
   "hints": [
-    "Compare whole segments in order. What happens when the shorter path ends before the first difference?",
-    "When a path ends inside a longer path, how can you tell which path came first?",
-    "At the last segment, check whether an earlier path ends there or continues beyond it."
+    "Compare whole segments in order. When do two paths stop sharing a prefix?",
+    "Build a tree with one edge per segment. Mark each node where a path ends. An empty path ends at the root.",
+    "Before each step, check whether an earlier path ends at the current node. At the final node, check for a mark or any children."
   ],
   "followups": [
     "How could you report all earlier paths that conflict with each new path?",

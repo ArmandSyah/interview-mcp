@@ -13,7 +13,7 @@
   "description": "The arrays `before` and `after` contain the same distinct integers. Find the longest subarray of `before` that appears in `after` in either direction.\n\nReturn `[length, before_start, after_start]`, where each start is the leftmost index of the match in that array. If several matches tie, choose the earliest in `before` and then the earliest in `after`.",
   "constraints": [
     "1 ≤ len(before) = len(after) ≤ 200,000",
-    "All identifiers in before are distinct integers",
+    "The integers in both arrays range from −10⁹ through 10⁹, inclusive. Each value occurs once per array.",
     "after is a permutation of before",
     "Indices in the result are zero-based"
   ],

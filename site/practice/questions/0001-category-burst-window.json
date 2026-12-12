@@ -12,7 +12,7 @@
     "sliding-window",
     "frequency-map"
   ],
-  "description": "Given an array of category names `events`, return the length of the longest subarray where each category occurs at most `limit` times.",
+  "description": "Each entry in `events` names one event category. Return the length of the longest run of consecutive events in which each category occurs at most `limit` times. Return 0 if `events` is empty.",
   "constraints": [
     "0 ≤ len(events) ≤ 100,000",
     "1 ≤ limit ≤ 100,000",

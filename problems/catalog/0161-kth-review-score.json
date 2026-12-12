@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Search between the smallest and largest present scores. At a candidate score, count how many entries are less than or equal to that value by using binary search inside each sorted row. If the count reaches k, the answer is no larger than the candidate; otherwise it must be larger. Duplicate scores are naturally included by the count. The value search costs logarithmic steps over the score range, and each step scans the rows with a row-local binary search.",
+  "canonical_solution_md": "Skip empty rows when you find the smallest and largest scores. Use binary search over this range. For each proposed score, use binary search within each row to count the entries at or below it. Count every copy of repeated scores. If the total reaches `k`, the answer is at most the proposed score. Otherwise, the answer is larger.\n\nReturn the smallest score whose count reaches `k`. Each step examines all rows, including any empty rows you did not set aside.",
   "test_cases": {
     "python": [
       {
@@ -147,7 +147,7 @@
   "id": "0161-kth-review-score",
   "fallback_hints": [
     "You do not need to build the fully merged list to know whether a value is high enough.",
-    "For a guessed score, ask how many samples are no larger than it.",
+    "For a proposed score, how many entries in each row are less than or equal to it?",
     "Duplicates matter, so count entries rather than distinct values."
   ],
   "tags": [
@@ -183,6 +183,7 @@
   ],
   "difficulty": "medium",
   "constraints": [
+    "1 ≤ len(rows) ≤ 100,000, including empty rows.",
     "1 ≤ total number of scores across all rows ≤ 100,000",
     "1 ≤ k ≤ total number of scores across all rows",
     "Each row is sorted in nondecreasing order and may be empty.",

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build one trie containing both lists. A postorder pass records whether each subtree contains any required terminal and any forbidden terminal.\n\nWhenever a non-root subtree contains required strings and no forbidden string, its root prefix can cover all required terminals below it with one choice. Selecting that shallow safe prefix is never worse than selecting multiple deeper prefixes. If the current node itself is required while its subtree also contains a forbidden terminal, coverage is impossible because every prefix that covers the required string also covers that longer forbidden string.\n\nSubtrees containing both kinds must be split across their children, and their minimum counts are added. The work and storage are linear in the total input characters.",
+  "canonical_solution_md": "Build a prefix tree (trie) for both lists. Work from the leaves to the root. For each node, record whether any required or forbidden strings end at that node or below it.\n\nStart the count at the children of the root because the root represents the empty prefix. Skip any subtree with no required strings. If a subtree has required strings and no forbidden strings, choose its prefix once. No smaller count can cover those strings.\n\nIf a required string ends at a node with a forbidden string below it, return `-1`. Every prefix of that required string also matches the forbidden string. Otherwise, when a subtree contains both kinds of strings, add the counts from its children.\n\nReturn the sum across the children of the root. Time and space grow linearly with the total number of input characters.",
   "test_cases": {
     "python": [
       {
@@ -116,8 +116,8 @@
   "id": "0367-safe-prefix-cover",
   "fallback_hints": [
     "Where do the required and forbidden strings share prefixes?",
-    "Build a trie for both arrays. Can one prefix cover a whole subtree with no forbidden strings?",
-    "What happens if a required string is a prefix of a forbidden one?"
+    "Build a prefix tree (trie) for both lists. The root represents the empty prefix, so start with its children. Which prefixes match only required strings?",
+    "Can one such prefix cover all the required strings below it? What if a required string is a prefix of a forbidden one?"
   ],
   "tags": [
     "trie",

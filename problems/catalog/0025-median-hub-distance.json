@@ -132,6 +132,21 @@
           ]
         ],
         "expected": 99
+      },
+      {
+        "input": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        ],
+        "expected": 4
       }
     ]
   },
@@ -142,9 +157,9 @@
   ],
   "id": "0025-median-hub-distance",
   "fallback_hints": [
-    "Manhattan distance can be separated into horizontal and vertical contributions.",
-    "In one dimension, the sum of absolute distances is minimized at a median.",
-    "Sort the x coordinates and y coordinates independently, then measure distance to their medians."
+    "Can you minimize the horizontal and vertical distances separately?",
+    "Sort the coordinates along one axis. Which position minimizes the sum of distances on that axis?",
+    "Choose a middle value from each sorted list of coordinates. For an even count, either middle value works in each list."
   ],
   "tags": [
     "math",
@@ -170,6 +185,11 @@
       "input": "points=[[5, -2]]",
       "output": "0",
       "explanation": "Choose the only point in the list. Its distance to itself is zero."
+    },
+    {
+      "input": "points=[[0, 0], [3, 1]]",
+      "output": "4",
+      "explanation": "Choosing [0, 1] gives distances 1 and 3. Choosing [3, 0] gives distances 3 and 1. Both choices give the same minimum total."
     }
   ],
   "pattern_tags": [

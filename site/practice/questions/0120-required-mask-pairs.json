@@ -10,7 +10,7 @@
     "superset-counts",
     "pair-counting"
   ],
-  "description": "Given an array of integers `masks`, count the pairs of indices `i < j` for which the bitwise OR of `masks[i]` and `masks[j]` contains every set bit in `required`.\n\nIf `required` is zero, every pair qualifies.",
+  "description": "Count the index pairs `i < j` in `masks` that cover every bit set in `required`. A pair covers a bit if either mask has that bit set. Equivalently, the bitwise OR of the masks must include every required bit.\n\nIgnore extra bits. Count equal values at different indices separately. If `required` is zero, every pair qualifies.",
   "constraints": [
     "0 ≤ len(masks) ≤ 200,000",
     "0 ≤ masks[i] < 2¹⁵",
@@ -117,9 +117,9 @@
     ]
   },
   "hints": [
-    "A candidate only needs help covering the required bits it does not already have.",
-    "Group masks by their relevant required-bit portion before counting pairs.",
-    "Count how many masks supply each set of missing bits. Exclude the current index before dividing the total by two."
+    "For each mask, which required bits must its partner supply?",
+    "Ignore bits outside `required`. Count how often each remaining bit pattern occurs.",
+    "Count partners that supply all missing bits for each index. Subtract one only if the current mask already covers all required bits. Halve the total because each pair appears in both orders."
   ],
   "followups": [
     "How would the constraints change if required could use 30 bits?",
