@@ -316,6 +316,7 @@ def test_custom_case_preserves_grades_and_wide_values(
     assert result == {
         "output": "9007199254740993",
         "stdout": "trace\n",
+        "line": None,
         "stderr": "",
         "error": None,
     }

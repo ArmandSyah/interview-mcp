@@ -26,7 +26,7 @@ test('the desktop sidecar builds one isolated custom case per language without s
         run: {
           code: 0,
           stdout: payload.language + ' trace\n__INTERVIEW_MCP_RESULT__\n[[123, 456]]\n',
-          stderr: '',
+          stderr: payload.language === 'python' ? 'File "solution.py", line 2, in solve' : '',
           wall_time: 2,
         },
       }),
@@ -50,6 +50,10 @@ test('the desktop sidecar builds one isolated custom case per language without s
         await page.getByLabel('Function arguments as a JSON array').fill('[[[123,456]],9]');
         await page.getByRole('button', { name: 'Run custom input' }).click();
         await expect(page.locator('.custom-case .test-detail')).toContainText(id + ' trace');
+        if (id === 'python') {
+          await page.getByRole('button', { name: 'Go to line 2' }).click();
+          await expect(page.getByRole('textbox', { name: 'Python solution editor' })).toBeFocused();
+        }
         expect(requests.at(-1)?.language).toBe(id);
         expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
         const snapshot = await page.evaluate(() => window.interview.snapshot());

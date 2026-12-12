@@ -90,10 +90,14 @@ try {
   await page.evaluate(id => {
     const key = "interview-workbench:practice:v1:" + id + "/python";
     const draft = JSON.parse(localStorage.getItem(key));
-    draft.report = Array(3).fill({input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
+    draft.run = {id:"saved", code:draft.code, revision:draft.revision};
+    draft.report = Array(3).fill({line:1, user_stdout:"saved output", input:[[2,-1,4,3],2], expected:7, actual:3, passed:false});
     localStorage.setItem(key, JSON.stringify(draft));
   },id);
   await page.goto(base+"#"+id+"/python");
+  await page.locator("#feedback [data-line]").first().click();
+  assert.ok(await page.locator("#editor textarea.inputarea").evaluate(el => el === document.activeElement));
+  await page.locator("#feedback").getByText("saved output", {exact:true}).first().waitFor();
   await page.locator("[data-retry]").first().click();
   await click("Run in isolated VM");
   await custom.getByText("Expected").waitFor();

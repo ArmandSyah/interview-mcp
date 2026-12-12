@@ -20,6 +20,7 @@ const testRunSchema = z
           user_stderr: z.string().default(''),
           error: z.string().nullable().default(null),
           wall_time_ms: count.default(0),
+          line: z.number().int().positive().nullish(),
         })
         .passthrough(),
     ),

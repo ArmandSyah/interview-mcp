@@ -9,6 +9,8 @@ export function CodeEditor({
   id,
   language,
   code,
+  diagnostic,
+  clearDiagnostic,
   onChange,
   onRun,
   onSave,
@@ -16,6 +18,8 @@ export function CodeEditor({
   id: string;
   language: Language;
   code: string;
+  diagnostic: { line: number } | null;
+  clearDiagnostic: () => void;
   onChange: (code: string) => void;
   onRun: () => void;
   onSave: () => void;
@@ -44,5 +48,11 @@ export function CodeEditor({
   useEffect(() => {
     editor.current?.replace(code);
   }, [code]);
+  useEffect(() => {
+    if (diagnostic) {
+      editor.current?.reveal(diagnostic.line);
+      clearDiagnostic();
+    }
+  }, [diagnostic]);
   return <div className="monaco-host" ref={element} data-testid="code-editor" />;
 }

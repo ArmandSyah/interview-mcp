@@ -95,6 +95,10 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
     event.preventDefault();
     if (controller) return controller.abort();
     if (!ready || dialog) return;
+    if (!navigator.onLine) {
+      status.textContent = "Reconnect to run custom input. Your draft is still in the editor.";
+      return;
+    }
     let args;
     try {
       args = parseExactJSON(input.value);

@@ -18,6 +18,7 @@ export type TestCase = {
   user_stderr: string;
   error: string | null;
   wall_time_ms: number;
+  line?: number | null;
 };
 export type TestRun = {
   execution_source?: 'local_report';
@@ -64,6 +65,7 @@ export type PracticeSession = {
     output: string;
     stdout: string;
     stderr: string;
+    line?: number | null;
     error: string | null;
   };
   runId?: string;

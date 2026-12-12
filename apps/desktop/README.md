@@ -1,5 +1,7 @@
 # Interview Workbench desktop guide
 
+[Editor shortcuts, custom inputs, and runner availability](../../docs/coding-editor.md)
+
 This guide covers the desktop app built from this source tree. Use it to solve coding questions, sketch system designs, and return to saved attempts.
 When you open the app, it starts its built-in interview server and loads the question library.
 The Electron main process communicates with the Python server through a private Model Context Protocol (MCP) connection over standard input and output.

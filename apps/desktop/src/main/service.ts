@@ -1262,6 +1262,7 @@ export class WorkbenchService {
           output: z.string(),
           stdout: z.string(),
           stderr: z.string(),
+          line: z.number().int().positive().nullish(),
           error: z.string().nullable(),
         })
         .parse(response);

@@ -385,8 +385,9 @@ function feedback() {
       '<p role="status">Running examples…</p><small>The first run can take longer while the compiler loads.</small>';
     return;
   }
-  if (runError) {
-    area.innerHTML = `<p class="error" role="alert">${esc(runError)}</p>`;
+  const failure = runError ? `<p class="error" role="alert">${esc(runError)}</p>` : "";
+  if (failure && !draft.report) {
+    area.innerHTML = failure;
     return;
   }
   if (!draft.report) {
@@ -397,7 +398,7 @@ function feedback() {
     return;
   }
   if (draft.report.length !== active.cases.length) {
-    area.innerHTML = '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
+    area.innerHTML = failure + '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
     return;
   }
   const step = coachingStep(active, language, draft);
@@ -405,19 +406,28 @@ function feedback() {
   const result = draft.report.length === 1
     ? (pass ? "Example passed" : "Example failed")
     : `${pass} of ${draft.report.length} examples passed`;
-  area.innerHTML = `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
+  area.innerHTML = failure + `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
   ${comparisonPanel(step)}
   ${step.kind === "run" ? `<p class="notice">${draft.stale ? "These results belong to an earlier draft. Run the examples again." : "Run the current draft to discuss this saved result."}</p>` : ""}
+  ${typeof draft.run?.code === "string" ? `<details class="case"><summary>Code used for this run</summary><pre>${esc(draft.run.code)}</pre></details>` : ""}
   ${draft.report
     .map(
       (
         r,
         i,
       ) => `<details class="case" ${i === draft.report.findIndex((x) => !x.passed) ? "open" : ""}><summary>Example ${i + 1} · ${r.passed ? "Passed" : r.error ? "Execution error" : "Wrong answer"}</summary>
-  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre><button class="btn" data-retry="${i}">Rerun this input</button></details>`,
+  <p>Input</p><pre>${esc(r.inputText ?? print(r.input))}</pre><p>Expected</p><pre>${esc(r.expectedText ?? print(r.expected))}</pre><p>${r.error ? "Error" : "Your output"}</p><pre>${esc(r.error || (r.actualText ?? print(r.actual)))}</pre>
+  ${r.user_stdout ? `<p>Standard output</p><pre>${esc(r.user_stdout)}</pre>` : ""}
+  ${r.user_stderr ? `<p>Standard error</p><pre>${esc(r.user_stderr)}</pre>` : ""}
+  ${editor.reveal && Number.isSafeInteger(r.line) && r.line > 0 && draft.run?.revision === draft.revision &&
+    draft.run?.code === draft.code && !draft.stale ? `<button class="btn" data-line="${r.line}">Go to line ${r.line}</button>` : ""}
+  <button class="btn" data-retry="${i}">Rerun this input</button></details>`,
     )
     .join("")}
   ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;
+  for (const jump of area.querySelectorAll("[data-line]")) {
+    jump.onclick = () => editor.reveal(Number(jump.dataset.line));
+  }
   for (const retry of area.querySelectorAll("[data-retry]")) {
     retry.onclick = () => customCase.retry(draft.report[Number(retry.dataset.retry)]);
   }
@@ -463,7 +473,7 @@ async function startRun() {
 async function execute(allowRemote) {
   const controller = new AbortController();
   const code = draft.code;
-  const run = { id: crypto.randomUUID(), questionId: active.id, language, attemptId: draft.attemptId, revision: draft.revision };
+  const run = { id: crypto.randomUUID(), code, questionId: active.id, language, attemptId: draft.attemptId, revision: draft.revision };
   request = controller;
   tab = "results";
   runError = "";

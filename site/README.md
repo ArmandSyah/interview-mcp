@@ -1,5 +1,7 @@
 # Interview Workbench website
 
+[Editor shortcuts, custom inputs, and runner availability](../docs/coding-editor.md)
+
 Choose a coding question, run its worked examples, and resume your draft in the same browser profile. For system design, draw components and save checkpoints.
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 

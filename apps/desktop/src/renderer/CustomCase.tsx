@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PracticeSession, Snapshot } from '../shared/types';
 
 export function CustomCase({
+  reveal,
   session,
   input,
   edit,
@@ -11,6 +12,7 @@ export function CustomCase({
   disabled,
 }: {
   session: PracticeSession;
+  reveal: (line: number) => void;
   input: string;
   edit: (input: string) => void;
   runner: Snapshot['customRunner'];
@@ -110,6 +112,13 @@ export function CustomCase({
               <pre>{result.stderr}</pre>
             </div>
           )}
+          {result.line &&
+            result.code === session.code &&
+            result.revision === session.draftRevision && (
+              <button className="secondary small" onClick={() => reveal(result.line!)}>
+                Go to line {result.line}
+              </button>
+            )}
           <details>
             <summary>Code used for this run</summary>
             <pre>{result.code}</pre>

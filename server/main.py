@@ -50,6 +50,7 @@ from server.practice.schemas import (
 )
 from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
+from server.sandbox.diagnostics import source_line
 from server.sandbox.languages import (
     EXTENSIONS,
     PISTON_VERSIONS,
@@ -645,6 +646,7 @@ def _execute_cases(
             )
             continue
 
+        line = source_line(attempt.language, code, wrapper, execution.stderr)
         user_stdout, actual, parse_error = parse_result(execution.stdout)
         if parse_error is not None:
             case_results.append(
@@ -656,6 +658,7 @@ def _execute_cases(
                     user_stdout=user_stdout,
                     user_stderr=execution.stderr,
                     error=parse_error,
+                    line=line,
                     wall_time_ms=execution.wall_time_ms,
                 )
             )
@@ -668,6 +671,7 @@ def _execute_cases(
                 input=test_input,
                 expected=expected,
                 actual=actual,
+                line=line,
                 user_stdout=user_stdout,
                 user_stderr=execution.stderr,
                 error=(

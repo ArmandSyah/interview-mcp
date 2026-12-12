@@ -21,6 +21,7 @@ class TestCaseResult(BaseModel):
     user_stdout: str = ""
     user_stderr: str = ""
     error: str | None = None
+    line: int | None = None
     wall_time_ms: int = 0
 
 

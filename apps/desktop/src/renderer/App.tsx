@@ -93,6 +93,7 @@ function Workbench() {
   const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
   const [bottomTab, setBottomTab] = useState<'tests' | 'progress' | 'custom'>('tests');
+  const [diagnostic, setDiagnostic] = useState<{ line: number; attempt: string } | null>(null);
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -324,6 +325,11 @@ function Workbench() {
     ?.languages ?? [activeLanguage];
   const activeResult = savedTestReport(active);
   const inputKey = snapshot?.workspaceId + '/' + active?.attemptId;
+  const reveal = (line: number) => {
+    if (!active) return;
+    setTab('solution');
+    setDiagnostic({ line, attempt: active.attemptId });
+  };
   const customInput = customInputs[inputKey] ?? active?.customRun?.input ?? '';
   const changeInput = (value: string) => setCustomInputs((all) => ({ ...all, [inputKey]: value }));
   const retry = (input: unknown[]) => {
@@ -943,6 +949,8 @@ function Workbench() {
                       id={`${snapshot.workspaceId}/${active.problem.id}`}
                       language={activeLanguage}
                       code={active.code}
+                      diagnostic={diagnostic?.attempt === active.attemptId ? diagnostic : null}
+                      clearDiagnostic={() => setDiagnostic(null)}
                       onChange={edit}
                       onRun={run}
                       onSave={() => void flush().catch(() => {})}
@@ -1031,6 +1039,7 @@ function Workbench() {
                 <Markdown text={snapshot.progress || 'Your attempts will appear here.'} />
               ) : bottomTab === 'custom' && active ? (
                 <CustomCase
+                  reveal={reveal}
                   key={inputKey}
                   session={active}
                   input={customInput}
@@ -1042,6 +1051,7 @@ function Workbench() {
                 />
               ) : (
                 <TestResults
+                  reveal={reveal}
                   retry={snapshot.customRunner && connected ? retry : undefined}
                   key={active?.attemptId}
                   session={active}
@@ -1455,6 +1465,7 @@ function savedTestReport(session?: PracticeSession) {
 }
 
 function TestResults({
+  reveal,
   retry,
   session,
   busy,
@@ -1466,6 +1477,7 @@ function TestResults({
   discussFailure?: () => void;
   traceFailure: (runId: string) => void;
   retry?: (input: unknown[]) => void;
+  reveal: (line: number) => void;
 }) {
   const [onlyFailed, setOnlyFailed] = useState(false);
   const result = savedTestReport(session);
@@ -1568,6 +1580,11 @@ function TestResults({
                 <span>Actual</span>
                 <code>{JSON.stringify(test.actual)}</code>
               </div>
+              {test.line && session?.testedCode === session?.code && !session?.resultStale && (
+                <button className="secondary small" onClick={() => reveal(test.line!)}>
+                  Go to line {test.line}
+                </button>
+              )}
               {retry && (
                 <button
                   className="secondary small"

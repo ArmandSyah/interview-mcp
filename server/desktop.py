@@ -28,6 +28,7 @@ def run_custom_case(attempt_id: str, code: str, input_json: str) -> dict[str, ob
         "stdout": case.user_stdout,
         "stderr": case.user_stderr,
         "error": case.error,
+        "line": case.line,
     }
 
 
