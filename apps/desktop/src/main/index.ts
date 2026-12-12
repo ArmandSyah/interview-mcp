@@ -27,6 +27,7 @@ import { WorkbenchService, reflectionDraftSchema } from './service';
 import { findLocalCoach } from './providers';
 import trust from '../../../../server/distribution/trust.json';
 import { ReleaseUpdates } from './updates';
+import { activeProfile, recoverDrafts } from './update-recovery';
 import { ManagedSandbox } from './sandbox';
 import { writeExport } from './export-file';
 
@@ -52,6 +53,10 @@ if (process.env.INTERVIEW_DESKTOP_DATA_DIR)
   app.setPath('userData', resolve(process.env.INTERVIEW_DESKTOP_DATA_DIR));
 const locked = app.requestSingleInstanceLock();
 if (!locked) app.quit();
+else {
+  const profile = activeProfile(app.getPath('userData'));
+  if (profile !== app.getPath('userData')) app.setPath('userData', profile);
+}
 let window: BrowserWindow | null = null;
 let service: WorkbenchService;
 let closing = false;
@@ -713,16 +718,65 @@ void app.whenReady().then(async () => {
     window.show();
     await service.initialize(startupController.signal, findLocalCoach, !net.isOnline());
   } catch (error) {
-    await dialogDecision(() =>
+    const choice = await dialogDecision(() =>
       dialog.showMessageBox(window!, {
         type: 'error',
         title: 'Cannot open workspace',
+        ...(!store.isLoaded && {
+          buttons: ['Close', 'Recover drafts from backup…'],
+          defaultId: 0,
+          cancelId: 0,
+          detail:
+            'Choose your own backup to start a separate offline profile on the next launch. Workbench restores code and designs as new attempts. Grades, chats and checkpoints stay in the backup.',
+        }),
         message:
           error instanceof Error
             ? error.message
             : 'Startup failed. Your saved workspace was not overwritten.',
       }),
     );
+    if (store.isLoaded || !choice) return;
+    if (choice.response === 1) {
+      const file = await dialogDecision(() =>
+        dialog.showOpenDialog(window!, {
+          title: 'Choose your Workbench backup',
+          defaultPath: join(store.root, 'backups'),
+          properties: ['openFile'],
+          filters: [{ name: 'Workbench backup', extensions: ['json'] }],
+        }),
+      );
+      if (file && !file.canceled && file.filePaths[0]) {
+        let message: string;
+        try {
+          const result = await recoverDrafts(
+            store.root,
+            file.filePaths[0],
+            root,
+            backend,
+            vault,
+            startupController.signal,
+          );
+          message = result.destination
+            ? `Reopen Workbench to use the new offline profile.
+${result.destination}
+
+Drafts recovered: ${result.restored}. Drafts unavailable in the local catalog: ${result.skipped}.
+The original profile and backup did not change.`
+            : 'This backup has no drafts or library items available offline. Your profile did not change.';
+        } catch {
+          message =
+            'Cannot recover these drafts. Check your backup, free disk space and local installation. Your original profile and backup did not change.';
+        }
+        await dialogDecision(() =>
+          dialog.showMessageBox(window!, {
+            title: 'Draft recovery',
+            message,
+            buttons: ['Close'],
+          }),
+        );
+      }
+    }
+    if (!closeRequested) window?.close();
   } finally {
     initialized();
   }

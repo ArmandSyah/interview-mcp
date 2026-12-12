@@ -28,6 +28,43 @@ The [desktop test](../apps/desktop/tests/e2e/signed-update.spec.ts) replaces a f
 It uses a temporary signing key and a simulated installer.
 The release still needs a signed upgrade test on each target platform.
 
+## Recover drafts after a failed update
+
+If Workbench cannot read `workspace.json`, the **Cannot open workspace** dialog offers recovery.
+The default **Close** button leaves the original profile in place.
+Recovery creates a separate offline profile inside the damaged profile.
+It keeps the old files, database, and credentials in place.
+
+1. Select **Recover drafts from backup…**.
+2. Select your own `pre-update-*.json` file from the `backups` folder.
+   A manual Workbench export also works. Use a regular version 1 backup file of at most 128 MiB.
+3. Check the number of recovered drafts and the number of unavailable drafts.
+4. Close Workbench. Open it again to use the new **Recovered workspace** profile.
+5. Review each restored draft before you run it. Run the current tests to get a new grade.
+
+Workbench uses the current offline catalog to create new attempts.
+It copies code for each supported language, design notes, diagrams, and reusable diagram items.
+It does not run restored code. The new profile uses default settings and has no account credentials.
+Workbench selects the new profile only after all available drafts save successfully.
+If no drafts or library items are available, Workbench keeps the original profile active.
+
+The backup contains the workspace that was active during export.
+It lacks the account information required to associate old attempts with a signed-in user.
+Keep the backup private. Open it in a local text editor to read these records.
+
+| Backup field | Records that remain in the file |
+| --- | --- |
+| `workspace.sessions` | Code for unavailable questions and languages, prior results, and coding chats |
+| `workspace.designSessions` and `designs` | Design chats, previous checkpoints, and drafts for unavailable questions |
+| `practice` and `workspace.reflectionDrafts` | Grades, practice history, reflections, and review dates |
+
+If recovery fails, verify the backup and available disk space. Reopen Workbench to select another backup.
+Keep any existing **Recovered workspace** folder. Workbench will not overwrite it.
+An older app that predates this feature cannot select the new profile automatically.
+
+The [recovery test](../apps/desktop/tests/e2e/workspace-load-close.spec.ts) exports drafts and a checkpoint before it damages a temporary profile.
+It reopens the drafts in Electron and checks that the original file and backup retain their exact contents.
+
 ## Windows implementation
 
 | Change | Location and required behavior |
