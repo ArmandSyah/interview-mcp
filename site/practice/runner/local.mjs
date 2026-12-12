@@ -24,17 +24,20 @@ function attachWorker() {
         new Blob([event.data.source], { type: "text/javascript" }),
       );
       const worker = new Worker(url);
-      worker.onmessage = (e) => port.postMessage(e.data);
+      // Only the runtime holds the result port. Ignore ordinary worker messages.
+      const results = new MessageChannel();
+      results.port1.onmessage = (e) => port.postMessage(e.data);
       worker.onerror = (e) =>
         port.postMessage({
           type: "fatal",
           error: e.message || "The sample worker stopped.",
         });
       port.onmessage = () => {
+        results.port1.close();
         worker.terminate();
         URL.revokeObjectURL(url);
       };
-      worker.postMessage(event.data.input);
+      worker.postMessage(event.data.input, [results.port2]);
     },
     { once: true },
   );
@@ -75,6 +78,7 @@ export async function runLocal(language, entrypoint, code, cases, signal, bigint
     const results = [];
     let timer;
     let settled = false;
+    let running = false;
     function finish(error) {
       if (settled) return;
       settled = true;
@@ -91,7 +95,9 @@ export async function runLocal(language, entrypoint, code, cases, signal, bigint
     }
     bounded.addEventListener("abort", abort, { once: true });
     pipe.port1.onmessage = ({ data }) => {
-      if (data?.type === "start" && data.index === results.length) {
+      if (settled) return;
+      if (data?.type === "start" && !running && data.index === results.length && results.length < cases.length) {
+        running = true;
         clearTimeout(timer);
         timer = setTimeout(() => {
           const remaining = cases.length - results.length;
@@ -106,19 +112,27 @@ export async function runLocal(language, entrypoint, code, cases, signal, bigint
           finish();
         }, 4000);
       } else if (
-        data?.type === "result" &&
+        running && data?.type === "result" &&
         data.index === results.length &&
         results.length < cases.length
       ) {
-        results.push(
-          Object.hasOwn(data, "error")
-            ? { error: String(data.error) || "The function raised an error." }
-            : { actual: parseExactJSON(data.output) },
-        );
+        clearTimeout(timer);
+        running = false;
+        try {
+          if (typeof data.error === "string" && data.error.length <= 2500)
+            results.push({ error: data.error || "The function raised an error." });
+          else if (typeof data.output === "string" && data.output.length <= 100000)
+            results.push({ actual: parseExactJSON(data.output) });
+          else throw new Error();
+        } catch {
+          finish(new Error("The sample worker returned an invalid result."));
+        }
       } else if (data?.type === "done" && results.length === cases.length) {
         finish();
-      } else if (data?.type === "fatal") {
-        finish(new Error(String(data.error)));
+      } else if (data?.type === "fatal" && typeof data.error === "string") {
+        finish(new Error(data.error.slice(0, 2500)));
+      } else {
+        finish(new Error("The sample worker returned an unexpected message."));
       }
     };
     frame.onload = () => {

@@ -2,9 +2,11 @@
 // Keep dependencies inside the function.
 export function startWorker(stringify) {
   self.onmessage = async ({
+    ports: [resultPort],
     data: { language, code, entrypoint, inputs, assets, bigintParameters },
   }) => {
-    const send = self.postMessage.bind(self);
+    self.onmessage = null;
+    const send = resultPort.postMessage.bind(resultPort);
     const errorText = (value) => String(value?.message ?? value).slice(0, 2500);
     function loadScript(name) {
       const url = URL.createObjectURL(

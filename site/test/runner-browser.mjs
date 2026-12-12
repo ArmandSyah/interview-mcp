@@ -82,20 +82,30 @@ try {
     (await sample("javascript", "function sample(){while(true){}}")).error,
     /Time limit/,
   );
-  const isolated = await sample(
-    "javascript",
-    `async function sample() {
-    try { await fetch('https://example.invalid/'); return false; }
-    catch { return self.origin === 'null' && typeof document === 'undefined'; }
-  }`,
-    [],
-    true,
-  );
-  assert.equal(
-    isolated.passed,
-    true,
-    "worker must have opaque origin and network blocking",
-  );
+  const requests = [];
+  page.on("request", req => {
+    if (req.url().endsWith("/isolation-check")) requests.push(req.url());
+  });
+  const endpoint = JSON.stringify(new URL("isolation-check", url).href);
+  const probe = `async function sample() {
+    if (self.origin !== "null" || typeof document !== "undefined" ||
+        typeof localStorage !== "undefined" || typeof sessionStorage !== "undefined") return false;
+    try { await fetch(${endpoint}); return false; } catch {}
+    return true;
+  }`;
+  for (const language of ["javascript", "typescript", "python"]) {
+    const code = language === "python" ? `def sample():
+    import js
+    return js.self.origin == 'null' and not hasattr(js, 'document') and not hasattr(js, 'localStorage')` : probe;
+    const isolated = await sample(language, code, [], true);
+    assert.equal(isolated.passed, true, language + " must use the sandbox " + JSON.stringify(isolated));
+  }
+  assert.deepEqual(requests, [], "A request reached the app outside the isolated worker");
+  const chatter = await sample("javascript",
+    'function sample() { self.postMessage({type:"fatal",error:"unrelated"}); return 7; }');
+  assert.equal(chatter.passed, true, "Only the runtime can send a case result");
+  const oversized = await sample("javascript", "function sample(){return 'x'.repeat(100001)}");
+  assert.match(oversized.error, /output limit/);
   const aborted = await page.evaluate(async () => {
     const { runSamples } = await import(
       new URL("runner/index.mjs", document.baseURI)
