@@ -40,7 +40,7 @@ import { OnlineInterview } from './OnlineInterview';
 import { SettingsDialog } from './Settings';
 import { PracticeQueueDialog } from './PracticeQueue';
 import { DraftWriter } from './draft-writer';
-import { ActionProvider, useActions } from './actions';
+import { ActionProvider, cleanError, useActions } from './actions';
 import { Modal } from './Modal';
 import { matchesQuestionSearch } from './question-search';
 import { QuestionCatalog } from './QuestionCatalog';
@@ -57,12 +57,6 @@ const DesignWorkbench = lazy(() =>
   import('./DesignWorkbench').then(({ DesignWorkbench }) => ({ default: DesignWorkbench })),
 );
 
-function cleanError(error: unknown): string {
-  return (error instanceof Error ? error.message : 'Operation failed').replace(
-    /^Error invoking remote method '[^']+': Error: /,
-    '',
-  );
-}
 function updateChat(items: ChatItem[], item: ChatItem): ChatItem[] {
   const index = items.findIndex((existing) => existing.id === item.id);
   return index < 0

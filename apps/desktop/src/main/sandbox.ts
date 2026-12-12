@@ -319,11 +319,12 @@ export class ManagedSandbox {
         if (!(error instanceof TemporarySandboxError)) break;
       }
     }
-    this.fail(
-      'error',
-      `Could not install ${name} ${version} for ${languages[language][0]}. Check internet access and Docker disk space, then run tests again.`,
-      true,
-    );
+    const label = languages[language][0];
+    const message =
+      language === 'python'
+        ? `Could not install Python ${version}. Check your internet connection and the disk space available to Docker. Try again.`
+        : `Could not install ${name} ${version} for ${label}. Check internet access and Docker disk space, then run tests again.`;
+    this.fail('error', message, true);
   }
   private async executionCheck(): Promise<void> {
     const result = (await this.json('execute', {

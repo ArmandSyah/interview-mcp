@@ -199,7 +199,11 @@ test('runtime setup failure hides raw errors and permits retry without another i
   try {
     const enable = panel.getByRole('button', { name: 'Enable local execution', exact: true });
     await enable.click();
-    await expect(panel.getByRole('alert')).toContainText('Sandbox setup failed.');
+    await expect(panel.getByRole('alert')).toHaveText(
+      'Could not install Python 3.12.0. Check your internet connection and the disk space available to Docker. Try again.',
+    );
+    await expect(panel.getByText(/Could not install Python/)).toHaveCount(1);
+    await expect(panel).not.toContainText('workbench:sandbox-enable');
     await expect(enable).toBeEnabled();
     expect(await panel.textContent()).not.toContain(sandboxRawError);
     const failed = await page.evaluate(() => window.interview.snapshot());
@@ -259,7 +263,9 @@ test('repair reuses Python, owned stop permits retry, and opt-out survives resta
     expect((await state(app)).running).toBe(true);
     await expect(stop).toBeEnabled();
     await stop.click();
-    await expect(panel.getByRole('status')).toContainText('App-owned sandbox stopped.');
+    await expect(panel.getByRole('status')).toHaveText(
+      'The sandbox stopped. Your installed runtimes and practice files remain on this device.',
+    );
     await expect(stop).toBeDisabled();
     await expect(panel.getByRole('alert')).toHaveCount(0);
     expect((await state(app)).python).toBe(true);
