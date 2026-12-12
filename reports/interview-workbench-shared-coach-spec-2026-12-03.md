@@ -5,24 +5,46 @@
 
 ### What works and what remains
 
-Sections 1 to 10 retain the original requirements and starting counts.
-Linux package tests used `4b4c847`. Browser tests used `2489f3a`. Pilot and queue reports entered the branch at `312897c` and `95cac6e`.
+Sections 1 to 10 describe the original requirements and starting counts.
+The complete Linux test run used `23eedd7`. The browser and package checks for result recovery used `a3ecdc1`.
+The [local interview test](../docs/local-interview-continuity.md) used the package from `a3ecdc1` with the test script from `2eb785b`.
+See the [deployment comparison](../docs/deployments/2026-12-12-staging-review.md) before any hosted change.
 Both [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) and [PR #96](https://github.com/ArmandSyah/interview-mcp/pull/96) are in the local history.
 The branch has no new public release.
 
 | Feature | Local result | Next check |
 | --- | --- | --- |
-| Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). After a pass, the coach asks about different cases across restarts. Browser tests used simulated results. | Resume one live interview across both clients. Compare the saved replies and hold each feedback screen for 30 seconds. |
-| Offline practice, section 1 | The Linux package grades Python offline. All eight editors retained drafts. [Upgrade and rollback](../apps/desktop/tests/installers/linux-upgrade.spec.ts) preserved results and design checkpoints. | Repeat with signed Windows installers and both Mac architectures. |
-| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. The desktop waits for the saved workspace before it shows Online interview. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
+| Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). After each pass, the coach asks about a different test case. In a local design interview, six retries returned six original replies without duplicate writes. | Resume one live interview across both clients. Compare the saved replies and hold each feedback screen for 30 seconds. |
+| Offline practice, section 1 | The Linux package grades Python offline. All eight editors reopened their saved drafts. A failed run leaves the previous report available with its original input and code. After the [upgrade and rollback](../apps/desktop/tests/installers/linux-upgrade.spec.ts), the app reopened results and design checkpoints. | Repeat with signed Windows installers and both Mac architectures. |
+| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. The browser and Linux app resumed one interview. A second account could neither read nor change it. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
 | Free and Pro, section 6 | [One catalog](../problems/access.json) assigns plans. All 519 entries remain Free. A temporary Pro assignment excluded restricted questions, answers and media from public builds. | Choose existing IDs for Pro. Verify billing, renewal and cancellation with live test accounts before charging anyone. |
 | Full website, section 7 | The [local Pages test](../site/staging/README.md) checked callbacks, old links, drafts and design links. Both routes rejected anonymous and cross-origin writes. | Confirm callbacks and draft transfers on the staging domain before moving public traffic. |
 | Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
 | Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. | Verify the hosted runner. C++ and C# omitted runtime lines. TypeScript reported generated JavaScript. Breakpoints, stepping and variable inspection still require debugger support. |
 | Grading, section 10 | All eight local QEMU guests passed with the clock fix in `0e0093d`. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
-| Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses two source jobs on Linux and Windows. Installed checks use two jobs on Linux and three on Windows. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Run GitHub Actions. Compare elapsed times and verify the Python download fix and both Mac builds. Local discovery checked 285 tests and 57 Windows source tests. |
-| Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. Linux tests simulated file selection. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
+| Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses two source jobs on Linux and Windows. Installed checks use two jobs on Linux and three on Windows. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Verify Windows and both Mac architectures in GitHub Actions. Compare the times with the local Linux run below. |
+| Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. The [release verifier](../apps/desktop/scripts/verify-release.ts) checks file sizes and checksums against a signed manifest. At `9c400c2`, all 15 updater tests passed. When both files exist, AppImage users receive the AppImage. Other Linux users receive the Debian package. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
 | Pilot and feedback, section 10 | The [pilot report](../docs/friends-pilot.md#summarize-voluntary-results-offline) separates incomplete weeks and unknown outcomes. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded reviews. Tests used synthetic data. | Recruit ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
+
+### Linux test results on December 12
+
+All four groups used separate displays on the same Linux machine. Each group ran one Playwright worker.
+The elapsed time excludes the build, the package download and the wait for a GitHub runner.
+
+| Group | Passed | Skipped | Failed | Time |
+| --- | ---: | ---: | ---: | ---: |
+| Source 1 | 139 | 4 | 0 | 14 min 29 s |
+| Source 2 | 142 | 0 | 0 | 12 min 14 s |
+| Installed 1 | 125 | 18 | 0 | 13 min 53 s |
+| Installed 2 | 119 | 23 | 0 | 11 min 5 s |
+
+The two suites share tests. Of 285 distinct tests, 284 ran in at least one group. None required a retry.
+The remaining test requires a Linux network namespace with only loopback access. It passed in the separate offline suite.
+The complete run used an unpacked app. The interview test also passed after extraction from a Debian package.
+CI now reports the five slowest tests in each job and lists tests that passed on retry.
+
+After the installer fix at `9c400c2`, 386 unit tests and seven Electron tests passed in the Linux source build.
+Three unit tests and one package test skipped. The signed update test used temporary keys and simulated downloads.
 
 ## 1. Outcome
 
@@ -187,7 +209,7 @@ In Chromium, Tab moved focus from the public website editor to **Save file** and
 
 ### Research and acceptance
 
-Use VS Code’s documented indentation and focus behavior as a reference. NeetCode kept editor focus on Tab in Python and JavaScript. Shift+Tab removed one indent in Python. Selection kept colors visible in both languages. LeetCode documents tab size and themes. Its editor did not load for the direct check. [VS Code indentation](https://code.visualstudio.com/docs/editing/codebasics#_indentation) · [LeetCode editor guide](https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice) · [NeetCode editor exercise](https://neetcode.io/problems/duplicate-integer/question)
+Use VS Code’s documented indentation and focus behavior as a reference. In NeetCode, Tab indented Python and JavaScript code. The cursor stayed in the editor. Shift+Tab removed one indent in Python. Selection kept colors visible in both languages. LeetCode documents tab size and themes. Its editor did not load for the direct check. [VS Code indentation](https://code.visualstudio.com/docs/editing/codebasics#_indentation) · [LeetCode editor guide](https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice) · [NeetCode editor exercise](https://neetcode.io/problems/duplicate-integer/question)
 
 Use real keypresses in the browser and packaged desktop app for all eight languages. Verify indent, outdent, block indentation, undo, paste, and keyboard access to the toolbar. Click a token and select several lines. Verify colors, contrast, and caret alignment in both themes. Switch languages and reopen saved drafts. Run the desktop editor checks offline, including for languages that cannot grade offline.
 
