@@ -1,3 +1,4 @@
+import { hasVariants, mixedPractice, variants } from '../../../../shared/coaching/catalog';
 import { matchesQuestionSearch } from './question-search';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
@@ -20,6 +21,7 @@ function topicLabel(value: string) {
 export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Props) {
   const searchInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => searchInput.current?.focus(), []);
+  const [includeVariants, setIncludeVariants] = useState(false);
   const [search, setSearch] = useState('');
   const [topic, setTopic] = useState('');
   const [level, setLevel] = useState('');
@@ -38,12 +40,14 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
   });
   const topics = [...new Set(rows.flatMap((row) => row.topics))].sort();
   const topicRows = topic ? rows.filter((row) => row.topics.includes(topic)) : rows;
-  const visible = topicRows.filter(
+  const matches = topicRows.filter(
     ({ problem, status }) =>
       (!level || problem.difficulty === level) &&
       (!progress || status === progress) &&
       matchesQuestionSearch(problem, search),
   );
+  const focused = Boolean(search.trim() || topic || progress);
+  const visible = focused ? matches : mixedPractice(matches, (row) => row.problem, includeVariants);
   const reset = () => {
     setSearch('');
     setTopic('');
@@ -137,6 +141,11 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
         <span role="status">
           {visible.length} {visible.length === 1 ? 'question' : 'questions'}
         </span>
+        {!focused && hasVariants(matches.map((row) => row.problem)) && (
+          <button className="catalog-clear" onClick={() => setIncludeVariants(!includeVariants)}>
+            {includeVariants ? 'Hide variants' : 'Show variants'}
+          </button>
+        )}
         {(search || topic || level || progress) && (
           <button className="catalog-clear" onClick={reset}>
             Clear filters
@@ -155,23 +164,42 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
               </tr>
             </thead>
             <tbody>
-              {visible.map(({ problem, status }) => (
-                <tr key={problem.id}>
-                  <td>
-                    <button
-                      disabled={busy || snapshot.connection !== 'connected'}
-                      onClick={() => onSelect(problem.id)}
-                    >
-                      {problem.title}
-                    </button>
-                    <small>{topics.map(topicLabel).join(' · ')}</small>
-                  </td>
-                  <td>
-                    <span className={`difficulty ${problem.difficulty}`}>{problem.difficulty}</span>
-                  </td>
-                  <td>{status}</td>
-                </tr>
-              ))}
+              {visible.map(({ problem, status, topics }) => {
+                const variant = variants.get(problem.id);
+                const primary = variant && snapshot.problems.find((p) => p.id === variant.primary);
+                return (
+                  <tr key={problem.id}>
+                    <td>
+                      <button
+                        disabled={busy || snapshot.connection !== 'connected'}
+                        onClick={() => onSelect(problem.id)}
+                      >
+                        {problem.title}
+                      </button>
+                      {primary && (
+                        <small>
+                          Variant of{' '}
+                          <button
+                            disabled={busy || snapshot.connection !== 'connected'}
+                            aria-label={`Open main question ${primary.title}`}
+                            onClick={() => onSelect(primary.id)}
+                          >
+                            {primary.title}
+                          </button>
+                          . {variant.difference}
+                        </small>
+                      )}
+                      <small>{topics.map(topicLabel).join(' · ')}</small>
+                    </td>
+                    <td>
+                      <span className={`difficulty ${problem.difficulty}`}>
+                        {problem.difficulty}
+                      </span>
+                    </td>
+                    <td>{status}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         ) : (

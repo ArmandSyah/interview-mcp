@@ -1,3 +1,4 @@
+import { hasVariants, mixedPractice } from '../../../../shared/coaching/catalog';
 import { CustomCase } from './CustomCase';
 import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
@@ -122,6 +123,7 @@ function Workbench() {
   const [closeError, setCloseError] = useState('');
   const chatStop = useChatStop(snapshot?.chatId ?? null, setError);
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [includeVariants, setIncludeVariants] = useState(false);
   const [sidebar, setSidebar] = useState<'problems' | 'files'>('problems');
   const [coachVisible, setCoachVisible] = useState(true);
   const [chatWidth, setChatWidth] = useState(360);
@@ -503,14 +505,16 @@ function Workbench() {
       ? 'The app could not start the built-in interview server.'
       : 'The remote practice server is unavailable.';
   const filtersApplied = Boolean(query) || difficulty !== 'all';
-  const filtered = snapshot.problems.filter(
+  const matches = snapshot.problems.filter(
     (problem) =>
       (difficulty === 'all' || problem.difficulty === difficulty) &&
       matchesQuestionSearch(problem, query),
   );
-  const problemCount = filtersApplied
-    ? `${filtered.length} of ${snapshot.problems.length}`
-    : snapshot.problems.length;
+  const filtered = query.trim() ? matches : mixedPractice(matches, (p) => p, includeVariants);
+  const problemCount =
+    filtersApplied || filtered.length !== snapshot.problems.length
+      ? `${filtered.length} of ${snapshot.problems.length}`
+      : snapshot.problems.length;
   const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
@@ -712,6 +716,14 @@ function Workbench() {
                   </button>
                 ))}
               </div>
+              {!query.trim() && hasVariants(matches) && (
+                <button
+                  className="reset-filters"
+                  onClick={() => setIncludeVariants(!includeVariants)}
+                >
+                  {includeVariants ? 'Hide variants' : 'Show variants'}
+                </button>
+              )}
               {filtersApplied && (
                 <button
                   className="reset-filters"

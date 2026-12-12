@@ -58,3 +58,53 @@ test('the complete catalog is discoverable through familiar topics and raw tag a
   }
   assert.ok(labels.size < 30);
 });
+
+import { hasVariants, mixedPractice, patternOf, relatedQuestion, taskId, variants } from '../../shared/coaching/catalog.ts';
+import bank from '../practice/catalog.json' with { type: 'json' };
+
+test('both clients show one entry per reviewed task and preserve each variant', () => {
+  const all = bank.map(p => p.id);
+  assert.equal(variants.size, 10);
+  for (const [id, {primary, difference}] of variants) {
+    assert.ok(all.includes(id) && all.includes(primary), id + ' → ' + primary);
+    assert.ok(!variants.has(primary) && difference.trim(), id);
+    const alone = bank.filter(p => p.id === id);
+    assert.equal(hasVariants(alone), false);
+    assert.deepEqual(mixedPractice(alone, p => p), alone, id);
+  }
+  const main = mixedPractice(bank, p => p);
+  assert.equal(main.length, 360);
+  assert.equal(hasVariants(main), false);
+  assert.equal(new Set(main.map(p => taskId(p.id))).size, main.length);
+  assert.deepEqual(mixedPractice(bank, p => p, true).map(p => p.id).sort(), all);
+  const desktop = bank.map(({id, pattern}) => ({id, pattern_tags: [pattern]}));
+  assert.deepEqual(mixedPractice(desktop, p => p).map(p => p.id), main.map(p => p.id));
+  for (const rows of [main, ...['Easy','Medium','Hard'].map(level =>
+    mixedPractice(bank.filter(p => p.difficulty === level), p => p))]) {
+    for (let i = 1; i < rows.length; i++) {
+      assert.notEqual(patternOf(rows[i-1]), patternOf(rows[i]), rows[i-1].id + ' → ' + rows[i].id);
+    }
+  }
+});
+
+test('every coding question has a related recommendation with a new pattern and task', () => {
+  for (const p of bank) {
+    const next = relatedQuestion(p, bank, item => item.topics);
+    assert.ok(next && !variants.has(next.id), p.id);
+    assert.notEqual(taskId(next.id), taskId(p.id), p.id);
+    assert.notEqual(patternOf(next), patternOf(p), p.id + ' → ' + next.id);
+  }
+});
+
+test('due reviews keep their original identity and schedule even if a pattern must move first', () => {
+  const rows = ['b', 'a', 'a', 'a', 'c'].map((pattern, i) =>
+    ({problem: {id: String(i), pattern}, due_at: i}));
+  const before = structuredClone(rows);
+  const mixed = mixedPractice(rows, row => row.problem);
+  assert.deepEqual(mixed.map(row => row.due_at), [1, 0, 2, 4, 3]);
+  assert.deepEqual(rows, before);
+  const [id, {primary}] = variants.entries().next().value;
+  const due = [{problem:{id}, due_at:1}, {problem:{id:primary}, due_at:2}];
+  assert.deepEqual(mixedPractice(due, row => row.problem), [due[1]]);
+  assert.deepEqual(mixedPractice(due, row => row.problem, true), due);
+});

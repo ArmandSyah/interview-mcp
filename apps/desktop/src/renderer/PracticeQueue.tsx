@@ -1,3 +1,4 @@
+import { mixedPractice } from '../../../../shared/coaching/catalog';
 import { sessionKey } from '../shared/languages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -43,6 +44,7 @@ export function PracticeQueueDialog({
   const [state, setState] = useState<PracticeQueueState | null>(null);
   const [filter, setFilter] = useState<'due' | 'upcoming' | 'paused'>('due');
   const [kind, setKind] = useState<'all' | 'coding' | 'design'>('all');
+  const [allDue, setAllDue] = useState(false);
   const [source, setSource] = useState('');
   const [delay, setDelay] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
@@ -159,7 +161,7 @@ export function PracticeQueueDialog({
       : snapshot.designSessions.some((value) => value.id === item?.source_id);
   const dueCount =
     state?.items.filter((value) => !value.paused && Date.parse(value.due_at) <= now).length ?? 0;
-  const visible =
+  const matches =
     state?.items.filter(
       (value) =>
         (kind === 'all' || value.source_kind === kind) &&
@@ -168,6 +170,19 @@ export function PracticeQueueDialog({
           : !value.paused &&
             (filter === 'due' ? Date.parse(value.due_at) <= now : Date.parse(value.due_at) > now)),
     ) ?? [];
+  // Upcoming and paused items keep their scheduled order. Never change a stored due date.
+  const problems = new Map(snapshot.problems.map((p) => [p.id, p]));
+  const due =
+    filter === 'due'
+      ? mixedPractice(
+          matches,
+          (value) =>
+            (value.source_kind === 'coding' && problems.get(value.problem_id)) || {
+              id: value.problem_id,
+            },
+        )
+      : matches;
+  const visible = allDue ? matches : due;
   return (
     <Modal
       className="settings-modal practice-queue-modal"
@@ -321,6 +336,11 @@ export function PracticeQueueDialog({
                 Refresh queue
               </button>
             </div>
+            {due.length < matches.length && (
+              <button className="secondary small" onClick={() => setAllDue(!allDue)}>
+                {allDue ? 'Show distinct questions' : `Show all ${matches.length} due reviews`}
+              </button>
+            )}
             <div className="practice-queue-list">
               {!visible.length && (
                 <p className="form-note">

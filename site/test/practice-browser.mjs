@@ -13,7 +13,11 @@ await exampleFixture(context);
 try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
+  assert.equal(await page.locator(".question-name").count(), 360);
+  await page.getByRole("button", { name: "Show variants" }).click();
   assert.equal(await page.locator(".question-name").count(), 370);
+  await page.getByRole("button", { name: "Hide variants" }).click();
+  assert.equal(await page.locator(".question-name").count(), 360);
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
     .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");

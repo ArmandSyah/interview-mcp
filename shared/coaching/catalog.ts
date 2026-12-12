@@ -1,0 +1,194 @@
+// Each pair was checked against the prompts and worked cases. Keep original IDs for saved work.
+type Variant = { primary: string; difference: string };
+export const variants = new Map<string, Variant>([
+  [
+    "0012-training-mix-segment",
+    {
+      primary: "0001-category-burst-window",
+      difference:
+        "Count consecutive lessons. The same limit applies to each category.",
+    },
+  ],
+  [
+    "0005-outage-clusters",
+    {
+      primary: "0015-delivery-hold-clusters",
+      difference: "Merge outage times with the same gap rule as delivery days.",
+    },
+  ],
+  [
+    "0054-adjacent-backup-rewards",
+    {
+      primary: "0010-consultant-schedule",
+      difference: "Choose backup slots. The list can contain 200,000 rewards.",
+    },
+  ],
+  [
+    "0278-blocked-seat-assignments",
+    {
+      primary: "0134-review-marker-placements",
+      difference:
+        "Use a grid of zeros and ones with up to ten rows and columns.",
+    },
+  ],
+  [
+    "0368-turn-limited-grid-trace",
+    {
+      primary: "0203-checklist-turn-path",
+      difference:
+        "Trace a nonempty word on a nonempty grid of uppercase letters.",
+    },
+  ],
+  [
+    "0332-unreachable-source-groups",
+    {
+      primary: "0272-minimum-relay-starts",
+      difference: "Add a link from the start to each new source.",
+    },
+  ],
+  [
+    "0333-overlap-cap-removals",
+    {
+      primary: "0282-overlap-cap-suppressions",
+      difference: "The list is nonempty and the overlap limit is positive.",
+    },
+  ],
+  [
+    "0369-minimum-audit-checkpoints",
+    {
+      primary: "0290-checkpoint-spacing-cost",
+      difference: "Choose audits for a nonempty list of checkpoints.",
+    },
+  ],
+  [
+    "0370-review-mentor-pairs",
+    {
+      primary: "0291-readiness-gap-pairing",
+      difference: "Pair people by score. A gap of zero permits equal scores.",
+    },
+  ],
+  [
+    "0303-adjacent-load-merge-trace",
+    {
+      primary: "0366-adjacent-merge-ledger",
+      difference: "Merge loads with the same rule for equal sums.",
+    },
+  ],
+]);
+
+type Question = { id: string; pattern?: string; pattern_tags?: string[] };
+const aliases = new Map([
+  ["fixed-window", "sliding-window"],
+  ["variable-window", "sliding-window"],
+  ["positive-sum-window", "sliding-window"],
+  ["bit-count-window", "sliding-window"],
+  ["binary-search-on-answer", "binary-search"],
+  ["1d-dynamic-programming", "1d-dp"],
+  ["2d-dynamic-programming", "2d-dp"],
+  ["prefix-dp", "1d-dp"],
+  ["heap-priority-queue", "priority-queue"],
+  ["min-heap", "priority-queue"],
+]);
+
+export function patternOf(problem: Question) {
+  const pattern = problem.pattern ?? problem.pattern_tags?.[0] ?? problem.id;
+  return aliases.get(pattern) ?? pattern;
+}
+
+export function taskId(id: string) {
+  return variants.get(id)?.primary ?? id;
+}
+
+export function hasVariants(questions: Question[]) {
+  const ids = new Set(questions.map((question) => question.id));
+  for (const [id, { primary }] of variants)
+    if (ids.has(id) && ids.has(primary)) return true;
+  return false;
+}
+
+// The primary can be absent from a filtered catalog or a list of due reviews.
+function distinct<T>(items: T[], question: (item: T) => Question) {
+  const ids = new Set(items.map((item) => question(item).id));
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const { id } = question(item);
+    const task = taskId(id);
+    if (seen.has(task) || (task !== id && ids.has(task))) return false;
+    seen.add(task);
+    return true;
+  });
+}
+
+// Preserve order where possible. Start with the majority pattern when every other
+// question is needed to separate its remaining entries.
+export function mixedPractice<T>(
+  items: T[],
+  question: (item: T) => Question,
+  includeVariants = false,
+): T[] {
+  const entries = includeVariants ? items : distinct(items, question);
+  const counts = new Map<string, number>();
+  const pending = entries.map((item) => {
+    const pattern = patternOf(question(item));
+    counts.set(pattern, (counts.get(pattern) ?? 0) + 1);
+    return { item, pattern };
+  });
+  const ordered = [];
+  let previous = "";
+  while (pending.length) {
+    const mustStart = pending.findIndex(
+      ({ pattern }) =>
+        pattern !== previous && counts.get(pattern)! * 2 > pending.length,
+    );
+    const index =
+      mustStart >= 0
+        ? mustStart
+        : pending.findIndex((row) => row.pattern !== previous);
+    const [{ item, pattern }] = pending.splice(Math.max(index, 0), 1);
+    ordered.push(item);
+    counts.set(pattern, counts.get(pattern)! - 1);
+    previous = pattern;
+  }
+  return ordered;
+}
+
+// The bank uses both "Arrays" and "array", as well as spaces and hyphens.
+function normalizedTag(tag: string) {
+  return tag
+    .toLowerCase()
+    .trim()
+    .replace(/[-_\s]+/g, " ")
+    .replace(/^arrays$/, "array");
+}
+
+// Keep an overlapping topic. Prefer a new reasoning pattern before comparing tag counts.
+export function relatedQuestion<T extends Question>(
+  problem: T,
+  catalog: T[],
+  tags: (p: T) => string[],
+): T | undefined {
+  const originalTags = new Set(tags(problem).map(normalizedTag));
+  const source = catalog.find((p) => p.id === problem.id) ?? problem;
+  let best: T | undefined;
+  let bestCount = 0;
+  for (const candidate of distinct(catalog, (p) => p)) {
+    if (taskId(candidate.id) === taskId(problem.id)) continue;
+    const commonTags = new Set(
+      tags(candidate)
+        .map(normalizedTag)
+        .filter((tag) => originalTags.has(tag)),
+    );
+    if (!commonTags.size) continue;
+    const score =
+      commonTags.size +
+      (patternOf(candidate) !== patternOf(source) ? originalTags.size : 0);
+    if (
+      score > bestCount ||
+      (best && score === bestCount && candidate.id < best.id)
+    ) {
+      best = candidate;
+      bestCount = score;
+    }
+  }
+  return best;
+}

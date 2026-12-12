@@ -3,6 +3,7 @@ import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
 import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
+import { mixedPractice, variants } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
@@ -29,6 +30,7 @@ const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
 let editor, customCase, hasPreviewWork;
+let includeVariants = false;
 let catalog = [],
   active,
   language,
@@ -66,7 +68,7 @@ function libraryView() {
     <div class="filters"><label>Search questions<input id="search" type="search" placeholder="Title, topic, or question ID" value="${esc(filters.search)}"></label>
     <label><span id="topic-label">Topic</span><select id="topic" aria-labelledby="topic-label">${option("", "All topics")}${topics.map((t) => option(t, displayText(t), filters.topic)).join("")}</select></label>
     <label><span id="status-label">Practice status</span><select id="status" aria-labelledby="status-label">${option("", "Any status")}${["Not started", "In progress", "Examples passed"].map((t) => option(t, t, filters.status)).join("")}</select></label></div>
-    <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
+    <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="variants" hidden></button><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
     <div class="table-wrap" id="matches"></div></div>`;
   const preview = main.querySelector("#preview-work");
   preview.hidden = !hasPreviewWork;
@@ -74,12 +76,17 @@ function libraryView() {
     await offerPreviewImport(true);
     libraryView();
   };
+  const toggle = main.querySelector("#variants");
   const update = () => {
     const term = searchTerm(filters.search);
-    const rows = catalog.filter(p =>
+    const matches = catalog.filter(p =>
       (!filters.topic || index.get(p.id).labels.has(filters.topic)) &&
       (!filters.status || progress.get(p.id).status === filters.status) &&
       index.get(p.id).searchText.includes(term));
+    const focused = Boolean(term || filters.topic || filters.status);
+    const rows = focused ? matches : mixedPractice(matches, p => p, includeVariants);
+    toggle.hidden = focused || !catalog.some(p => variants.has(p.id));
+    toggle.textContent = includeVariants ? "Hide variants" : "Show variants";
     main.querySelector("#count").textContent =
       rows.length + (rows.length === 1 ? " question" : " questions");
     main.querySelector("#clear").hidden = !Object.values(filters).some(Boolean);
@@ -87,11 +94,18 @@ function libraryView() {
       ? `<table class="catalog" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Question</th><th scope="col">Difficulty</th><th scope="col">Practice status</th></tr></thead><tbody role="rowgroup">${rows
           .map((p) => {
             const {status, language} = progress.get(p.id);
+            const variant = variants.get(p.id);
+            const primary = variant && catalog.find(item => item.id === variant.primary);
+            const note = primary ? `<span class="topics">Variant of <a aria-label="Open main question ${esc(primary.title)}" href="${routeFor(primary.id, progress.get(primary.id).language)}">${esc(primary.title)}</a>. ${esc(variant.difference)}</span>` : "";
             const lang = last[0] === p.id && Object.hasOwn(languages, last[1]) ? last[1] : language;
-            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a><span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
+            return `<tr role="row"><td><a class="question-name" href="${routeFor(p.id, lang)}">${esc(p.title)}</a>${note}<span class="topics">${esc(p.topics.map(displayText).join(" · "))}</span></td><td class="difficulty">${esc(p.difficulty)}</td><td class="status ${status === "Examples passed" ? "pass" : ""}">${status}</td></tr>`;
           })
           .join("")}</tbody></table>`
       : '<p class="empty">No questions match these filters.</p>';
+  };
+  toggle.onclick = () => {
+    includeVariants = !includeVariants;
+    update();
   };
   for (const key of Object.keys(filters))
     main

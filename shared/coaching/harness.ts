@@ -327,24 +327,3 @@ export function savePredictionOutcome(history: PredictionRecord[], prediction: P
   item.outcomes.push({runId, revision, passed: row.passed,
     actual: row.error || (row.actualText ?? JSON.stringify(row.actual) ?? "No value")});
 }
-
-// Prefer questions that share the most distinct bank tags. Break ties by question ID.
-export function relatedQuestion<T extends { id: string }>(
-  problem: T,
-  catalog: T[],
-  tags: (p: T) => string[],
-): T | undefined {
-  const originalTags = new Set(tags(problem));
-  let best: T | undefined;
-  let bestCount = 0;
-  for (const candidate of catalog) {
-    if (candidate.id === problem.id) continue;
-    const commonTags = new Set(tags(candidate).filter(tag => originalTags.has(tag)));
-    if (commonTags.size > bestCount ||
-        (best && commonTags.size === bestCount && candidate.id < best.id)) {
-      best = candidate;
-      bestCount = commonTags.size;
-    }
-  }
-  return best;
-}

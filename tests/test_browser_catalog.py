@@ -1,4 +1,4 @@
-"""The first page lists every published question. Details load on demand."""
+"""The browser index includes every published question. Details load on demand."""
 
 import json
 
@@ -23,6 +23,7 @@ def test_browser_export_matches_the_public_exercises() -> None:
         )
         assert entry == {
             **{key: row[key] for key in ("id", "title", "difficulty", "topics")},
+            "pattern": source["pattern_tags"][0],
             "caseCount": len(source["examples"]),
         }
         assert "canonical_solution_md" not in row

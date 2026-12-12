@@ -16,11 +16,21 @@ test('the default coding library opens its first and last questions and retains 
     await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
     const problems = await page.evaluate(async () => (await window.interview.snapshot()).problems);
     expect(problems.map((problem) => problem.id).sort()).toEqual(ids);
+    await expect(page.locator('.problem-card')).toHaveCount(360);
+    await page.getByRole('button', { name: 'Show variants', exact: true }).click();
+    await expect(page.locator('.problem-card')).toHaveCount(370);
+    await page.getByRole('button', { name: 'Hide variants', exact: true }).click();
     const drafts = [];
     for (const id of [ids[0], ids.at(-1)!]) {
       const title = problems.find((problem) => problem.id === id)!.title;
       await page.getByRole('button', { name: 'Browse questions' }).click();
       const library = page.getByRole('dialog', { name: 'Question library' });
+      await expect(library.getByRole('status')).toHaveText('360 questions');
+      if (id === ids[0]) {
+        await library.getByRole('button', { name: 'Show variants' }).click();
+        await expect(library.getByRole('status')).toHaveText('370 questions');
+        await expect(library.getByRole('button', { name: /Open main question/ })).toHaveCount(10);
+      }
       await library.getByRole('textbox', { name: 'Search the question library' }).fill(id);
       await expect(library.getByRole('status')).toHaveText('1 question');
       await library.getByRole('button', { name: title, exact: true }).click();

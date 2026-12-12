@@ -130,12 +130,14 @@ def main() -> None:
 
     index = []
     for path in source_paths():
-        row = public_question(json.loads(path.read_text(encoding="utf-8")))
+        source = json.loads(path.read_text(encoding="utf-8"))
+        row = public_question(source)
         expected_files.add(path.name)
         publish(details / path.name, row)
         index.append(
             {
                 **{key: row[key] for key in ("id", "title", "difficulty", "topics")},
+                "pattern": source["pattern_tags"][0],
                 "caseCount": len(row["cases"]),
             }
         )

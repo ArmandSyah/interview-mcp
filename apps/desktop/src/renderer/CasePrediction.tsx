@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { relatedQuestion, predictionLimit } from '../../../../shared/coaching/harness';
+import { relatedQuestion } from '../../../../shared/coaching/catalog';
+import { predictionLimit } from '../../../../shared/coaching/harness';
 import { desktopCoachStep } from '../shared/coach';
 import type { PracticeSession, Problem } from '../shared/types';
 
