@@ -1,7 +1,27 @@
 # Interview Workbench shared coach and rollout plan
 
 **Date:** December 3, 2026
-**Status:** Proposed design
+**Status:** Local implementation under test as of December 12, 2026
+
+### What works and what remains
+
+The table records local checks at `c6a190d`. Sections 1 to 10 retain the original requirements and starting counts.
+Both [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) and [PR #96](https://github.com/ArmandSyah/interview-mcp/pull/96) are in the local history.
+The branch has no new public release.
+
+| Feature | Local result | Next check |
+| --- | --- | --- |
+| Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). Tests cover cancellation, late results and invalid replies. Only desktop provides tools. | Record a complete website, desktop and website session. Compare the hosted receipts and hold each feedback screen for 30 seconds. |
+| Offline practice, section 1 | The Linux package grades Python without a network or model. [Upgrade and rollback](../apps/desktop/tests/installers/linux-upgrade.spec.ts) retained code, results and design work. | Repeat with signed installers on Windows and both Mac architectures. Verify backup recovery separately. |
+| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. Pending answers stay with the selected design stage. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
+| Free and Pro, section 6 | [One access file](../problems/access.json) assigns each question a plan. All 519 entries remain Free. Local tests cover account limits and access after expiry. | Decide which existing IDs require Pro. Test billing events, renewal and cancellation before charging anyone. |
+| Full website, section 7 | Chromium tests cover old links, draft transfer, conflicts and rollback. The [staging build](../site/staging/README.md) passed local checks. | Verify Cloudflare redirects, provider callbacks and draft transfers on the staging domain before moving public traffic. |
+| Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
+| Editors, section 9 | [Both editors](../docs/coding-editor.md) support indentation, syntax colors, draft recovery and error navigation in eight languages. Tests supplied diagnostic locations. | Confirm line numbers with each live runner. Breakpoints, stepping and variable inspection still need debugger support. |
+| Grading, section 10 | [Local worker tests](../tests/test_billing_store.py) used PostgreSQL and Piston. All eight languages rejected stale results and counted each completed run once. | Measure queue time and cost with the isolated worker. This machine lacks `/dev/kvm`. Agree on a spending limit before starting a paid host. |
+| Release checks, section 10 | [Linux](../.github/workflows/desktop.yml) splits source and installed tests into two jobs each. The [gate](../.github/scripts/check-desktop-shards.py) checks coverage before applying 99% to each complete suite. | Run the branch on GitHub. Compare elapsed times and verify the Python download fix and both Mac builds. |
+| Desktop updates, section 10 | [Update checks](../docs/desktop-updates.md) cover the selected package and workspace backup. The local upgrade used extracted builds. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
+| Pilot and feedback, section 10 | The [pilot](../site/practice/pilot.mjs) records voluntary local activity. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded feedback review. | Invite ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
 
 ## 1. Outcome
 
@@ -9,7 +29,7 @@ The website and desktop app must run the same coaching workflow. The workflow mu
 
 The desktop app must support practice without a network connection or a local model. The website must keep anonymous practice available. Existing drafts, attempts, predictions, hints, interview events, and exports must stay readable.
 
-Today, the clients share a test-result helper. The website calls its model from the conversation view. Desktop has its own model and tool loop. Supabase also has an interview review worker. The AWS prototype selects an authored question from a list. [Shared test-result helper](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/shared/coaching/harness.ts) · [Desktop agent](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/apps/desktop/src/main/agent.ts) · [Supabase review worker](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/supabase/functions/interview-session/review.ts) · [AgentCore prototype](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/services/coach_flow/app.py)
+At the December 3 baseline, the clients shared a test-result helper. The website called its model from the conversation view. Desktop had its own model and tool loop. Supabase had an interview review worker. The AWS prototype selected an authored question from a list. [Shared test-result helper](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/shared/coaching/harness.ts) · [Desktop agent](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/apps/desktop/src/main/agent.ts) · [Supabase review worker](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/supabase/functions/interview-session/review.ts) · [AgentCore prototype](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/services/coach_flow/app.py)
 
 ## 2. Framework and ownership
 
