@@ -337,7 +337,7 @@
       "notifications",
       "purchase-history"
     ],
-    "brief_md": "Some electric kettles fail to switch off when the water boils. The store asks customers to return any model K2 kettle with a serial number that starts with 71 or 72. Design a website where customers and store staff can check which kettles to return.\n\nA customer enters a receipt number. The receipt shows two K2 kettles but gives no serial numbers. The customer can read those numbers on the bottom of each kettle. One reads 71234 and the other reads 85432. What should the site show before and after the customer enters those numbers?\n\nThe manufacturer later confirms that only numbers starting with 72 have the fault. How will you correct the results and tell customers who received the first warning?",
+    "brief_md": "Some electric kettles do not switch off when the water boils. A store asks customers to return model K2 kettles whose serial numbers start with 71 or 72. Design a website that lets shoppers and store staff check whether a kettle needs to go back.\n\nA shopper enters a receipt number. The receipt lists two K2 kettles but no serial numbers. The shopper finds 71234 on the bottom of one kettle and 85432 on the other. What should the site show before and after the shopper enters those numbers?\n\nThe manufacturer later finds that the fault affects only K2 kettles with serial numbers starting with 72. How will you update the results and notify shoppers who received the original warning?",
     "requirements": [
       "Let people search by model, serial number or receipt number.",
       "Show a result for each kettle. If the store needs the serial number to give an answer, explain where to find it.",
@@ -357,7 +357,7 @@
       "How can someone who received a kettle as a gift check it without the original receipt?"
     ],
     "rubric": [
-      "When can the site tell the customer to return a kettle? When does it need more information?",
+      "What can you tell the shopper from the receipt alone? Which kettle should they return under the original warning?",
       "What does the site return when a receipt lists two kettles with different serial numbers?",
       "How can you tell which serial numbers the manufacturer recalled on the day the store sent an email?",
       "How many purchases must you read to find serial numbers starting with 72? How would an index change that estimate?",

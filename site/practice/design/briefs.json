@@ -854,7 +854,7 @@
       "notifications",
       "purchase-history"
     ],
-    "brief_md": "Some electric kettles fail to switch off when the water boils. The store asks customers to return any model K2 kettle with a serial number that starts with 71 or 72. Design a website where customers and store staff can check which kettles to return.\n\nA customer enters a receipt number. The receipt shows two K2 kettles but gives no serial numbers. The customer can read those numbers on the bottom of each kettle. One reads 71234 and the other reads 85432. What should the site show before and after the customer enters those numbers?\n\nThe manufacturer later confirms that only numbers starting with 72 have the fault. How will you correct the results and tell customers who received the first warning?",
+    "brief_md": "Some electric kettles do not switch off when the water boils. A store asks customers to return model K2 kettles whose serial numbers start with 71 or 72. Design a website that lets shoppers and store staff check whether a kettle needs to go back.\n\nA shopper enters a receipt number. The receipt lists two K2 kettles but no serial numbers. The shopper finds 71234 on the bottom of one kettle and 85432 on the other. What should the site show before and after the shopper enters those numbers?\n\nThe manufacturer later finds that the fault affects only K2 kettles with serial numbers starting with 72. How will you update the results and notify shoppers who received the original warning?",
     "requirements": [
       "Let people search by model, serial number or receipt number.",
       "Show a result for each kettle. If the store needs the serial number to give an answer, explain where to find it.",
@@ -877,7 +877,7 @@
       {
         "key": "requirements",
         "title": "Requirements",
-        "prompt": "When can the site tell the customer to return a kettle? When does it need more information?"
+        "prompt": "What can you tell the shopper from the receipt alone? Which kettle should they return under the original warning?"
       },
       {
         "key": "api",
@@ -906,7 +906,7 @@
       }
     ],
     "time_budget_minutes": 40,
-    "revision": "d55796f8fd15daa4c147a33b8d62c8ca961ee296e13463ef78eb06464a28b2fc",
+    "revision": "8a732b29e52ab456b230f0bd0ae5234a07eac1133adbbf2385058d316f6c8ef1",
     "worked_design": [
       "The receipt tells us that both kettles are model K2. Ask for the serial number on the bottom of each one. Under the original warning, the customer should return 71234 and can keep 85432.",
       "Store each version of the warning with the model and the first digits of the affected serial numbers. Use the latest version for searches. Index purchases by model and serial number so the store can find affected customers without reading every receipt.",

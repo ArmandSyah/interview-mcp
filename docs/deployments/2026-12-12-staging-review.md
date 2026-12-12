@@ -9,7 +9,7 @@ The [review site](https://review.interview-workbench-staging.pages.dev/) uses a 
 Public registration, social providers, hosted grading, billing and paid model calls are off.
 Visitors can still edit and save drafts in their browser. Only invited accounts can share interview answers.
 
-The staging database has all 46 migrations. All 139 active design revisions match the website.
+The staging database has all 48 migrations. All 139 active design revisions match the website.
 The daily cleanup job runs at 04:17 UTC and removes interviews after 30 days of inactivity.
 Two temporary users signed in. A retry saved one answer per command for coding and system design.
 The second account received HTTP 404 on read and export. The test removed both accounts and their interviews.
@@ -21,7 +21,7 @@ At 07:53 Pacific time, the project in `site/public/config.json` reported `ACTIVE
 The review read migration history and function metadata. It did not inspect account data, change project settings or deploy code.
 All 24 recorded versions and names matched files in [the repository](../../supabase/migrations).
 
-The branch now has 46 files. The same export leaves 22 missing versions.
+The branch now has 48 files. The same export leaves 24 missing versions.
 One missing file, `20261202141856_interview_debriefs_and_run_allowance.sql`, predates the latest recorded version, `20261202145618`.
 A check for newer timestamps alone would miss this file.
 
@@ -63,11 +63,11 @@ version
 CSV
 ```
 
-This example exits with code 1. It lists one file out of order and 21 newer files.
+This example exits with code 1. It lists one file out of order and 23 newer files.
 The first two lines identify the gap.
 
 ```text
-46 local files, 24 exported rows. 24 matched, 22 missing, 0 unknown.
+48 local files, 24 exported rows. 24 matched, 24 missing, 0 unknown.
 Out of order: 20261202141856_interview_debriefs_and_run_allowance.sql
 ```
 
@@ -129,13 +129,15 @@ Use only the staging target. Do not apply this historical list or repair history
 - [Publish corrected questions and corresponding starters](../../supabase/migrations/20261212193100_reviewed_questions.sql)
 - [Schedule daily cleanup](../../supabase/migrations/20261212195000_interview_retention.sql)
 - [Update 132 system design questions](../../supabase/migrations/20261212195500_design_questions.sql)
+- [Clarify the product recall example](../../supabase/migrations/20261212200000_recall_example.sql)
+- [Show the complete question in online interviews](../../supabase/migrations/20261212200200_show_complete_design_prompt.sql)
 
 ## Upgrade test
 
 The [PostgreSQL test](../../tests/test_cloud_store.py) built a temporary database from the 24 matching files.
 It submitted a coding result and saved a rate limiter answer for a synthetic account. The first run applied the 15 missing files in order.
 A later run passed with 17 pending files after the report recovery and language changes.
-The current test selects all 22 pending files. The offline comparison does not run this database test.
+The current test selects all 24 pending files. The offline comparison does not run this database test.
 
 The original attempt showed the same description and grading cases. Replaying the report returned the same result.
 A new attempt showed *Maximum Sum of Consecutive Readings*. The original design answer and receipt still matched.

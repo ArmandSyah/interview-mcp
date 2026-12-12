@@ -43,6 +43,7 @@ def test_cloud_seed_matches_public_sources() -> None:
         cloud_catalog.GRADING_BASE,
         GRADING_OUTPUT,
         cloud_catalog.LANGUAGE_OUTPUT,
+        cloud_catalog.FIRST_REVIEW,
         cloud_catalog.PREVIOUS_REVIEW,
     ):
         rows = path.read_text(encoding="utf-8").split("\n")[1:-1]
@@ -449,6 +450,15 @@ def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
     old = database.call("get_local_execution_plan", {"attempt_id": old_id})
     assert old["language"] == "python" and old["python_version"] == "3.12.0"
     assert "harnesses" not in old and old["test_cases"]
+
+
+def test_online_scope_includes_every_design_paragraph(database: Database) -> None:
+    missing = database.sql(
+        "select problem_id from public.iwb_content where available and kind='design' "
+        "and position((payload->>'brief_md') in "
+        "iwb_private.interview_prompt(kind, 'scope', payload)) is distinct from 1"
+    )
+    assert not missing, f"Scope must start with the complete question. Check {missing}"
 
 
 def test_design_evidence_review_finish_and_ownership(database: Database) -> None:

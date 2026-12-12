@@ -161,7 +161,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       if (original === epoch) {
         working = false;
         body.inert = false;
-        // The dialog keeps its transcript scroll position when its contents change.
+        // Show the new prompt on a stage change, or the new reply after an answer or hint.
         if (
           dialog.open &&
           snap?.kind === 'design' &&
@@ -171,6 +171,18 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
           const prompt = body.querySelector('#online-stage-prompt');
           prompt?.focus({ preventScroll: true });
           prompt?.scrollIntoView({ block: 'center' });
+        } else if (
+          dialog.open && snap?.status === 'active' &&
+          previous?.sessionId === snap.sessionId &&
+          snap.events?.length > (previous.events?.length ?? 0) &&
+          snap.events.at(-1).feedback
+        ) {
+          const feedback = body.querySelector('.online-event:last-child h4');
+          if (feedback) {
+            feedback.tabIndex = -1;
+            feedback.focus({ preventScroll: true });
+            feedback.scrollIntoView({ block: 'center' });
+          }
         }
       }
     }
@@ -772,7 +784,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     if (plan) {
       section.append(
         el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'),
-        ...(getContext()?.hasSubmissionRoute === false ? [] : [el('p', allowanceText(plan, 'runs'))]),
+        ...(getContext()?.hasSubmissionRoute === false || capabilities.available === false
+          ? [] : [el('p', allowanceText(plan, 'runs'))]),
         el('p', allowanceText(plan, 'reviews')),
       );
       if (!plan.debrief) section.append(el('p', 'New debriefs require Pro. You can still open saved reports.'));

@@ -17,6 +17,9 @@ test('every published system design revision has six usable stages and a reviewe
     assert.equal(question.revision, checks[id].revision, id);
     assert.ok(question.scenarios.includes(checks[id].scenario), id);
     const stages = guidedStages(question);
+    for (const [index, key] of ['requirements', 'data', 'api'].entries()) {
+      assert.equal(stages[index].prompt, question.rubric.find(item => item.key === key).prompt, id + ' ' + key);
+    }
     assert.deepEqual(stages.map(s => s.key), ['scope', 'data', 'interfaces', 'path', 'capacity', 'review'], id);
     for (const s of stages) {
       for (const field of ['title', 'prompt', 'context', 'check', 'reference']) {

@@ -603,6 +603,10 @@ async function verifyDesignQuestions(page, click) {
       );
       await click("Ask for a hint");
       await page.getByText("Which counter has the current value?", { exact: true }).waitFor();
+      assert.ok(await page.locator(".online-event").last().locator("h4").evaluate((node) => {
+        const heading = node.getBoundingClientRect(), dialog = node.closest("dialog").getBoundingClientRect();
+        return document.activeElement === node && heading.top >= dialog.top && heading.bottom <= dialog.bottom;
+      }), designQuestion.id + " did not bring the new hint into view");
       assert.equal(
         await prompt.evaluate((node) => document.activeElement === node),
         false,

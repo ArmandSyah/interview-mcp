@@ -41,15 +41,15 @@ export function guidedStages(question) {
   const start = trace ? trace[0] + ' → ' + trace[1] + ': ' + trace[2] : firstGoal;
   const followup = scenarios[1] || scenarios[0] || 'One dependency misses its deadline. What can the caller observe?';
   const stages = [
-    stage('scope', 'Scope', 'Who uses this system, what must they accomplish, and what would you leave out?',
+    stage('scope', 'Scope', rubric.requirements || 'What should a user be able to do?',
       question.brief_md?.split(/\n\s*\n/)[0] || question.title,
-      rubric.requirements || 'Which outcome does your design promise?',
+      'Does your answer cover these requirements?',
       requirements.join('\n') || firstGoal),
-    stage('data', 'Data', 'Which records do you need? Describe who may change them and what must stay true.',
-      firstGoal, rubric.data || 'Which record decides the outcome when two updates compete?',
+    stage('data', 'Data', rubric.data || 'Which records do you need?',
+      firstGoal, 'Who can change each record? What must stay true when two updates compete?',
       reference?.data || rubric.data || firstGoal),
-    stage('interfaces', 'Interfaces', 'Give one concrete request, command, or event. What does the caller learn from the response?',
-      requirements[1] || firstGoal, rubric.api || 'What can the caller rely on after success?',
+    stage('interfaces', 'Interfaces', rubric.api || 'What request does the caller send?',
+      requirements[1] || firstGoal, 'What can the caller rely on after success?',
       reference?.interfaces || rubric.api || requirements[1] || firstGoal),
     stage('path', 'Request path', 'Trace this operation from start to finish. Use the board or describe the steps in order.',
       start, 'Where does the system make the decision, and what does the caller observe?',
