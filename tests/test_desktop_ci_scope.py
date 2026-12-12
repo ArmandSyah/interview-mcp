@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 mode = runpy.run_path(
-    str(Path(__file__).resolve().parents[1] / ".github/scripts/mac-test-mode.py")
+    str(Path(__file__).resolve().parents[1] / ".github/scripts/desktop-test-mode.py")
 )["mode"]
 
 
@@ -26,8 +26,13 @@ mode = runpy.run_path(
         ([".github/workflows/desktop.yml", "README.md"], "full"),
         (["apps/desktop/package-lock.json"], "full"),
         (["docs/deployments/migration.sql"], "full"),
+        (["docs/notes.md", "shared/coaching/turn.ts"], "full"),
+        (["docs/media/video.mp4", "apps/desktop/src/main/service.ts"], "full"),
+        (["apps/desktop/resources/README.md"], "full"),
+        (["README.md", "site/practice/practice.mjs"], "ordinary"),
+        (["reports/review.md", "docs/media/sample.png"], "docs"),
         ([], "full"),
     ],
 )
-def test_mac_coverage_for_changed_paths(paths: list[str], expected: str) -> None:
+def test_desktop_coverage_for_changed_paths(paths: list[str], expected: str) -> None:
     assert mode(paths) == expected

@@ -477,7 +477,11 @@ npm run test:desktop
 npm run dist -- --publish never
 ```
 
-Desktop CI temporarily requires at least 99% of executed UI tests to pass in each source or installed app invocation.
+The Desktop workflow checks the entire pull request before it starts native builds.
+It skips those builds for documentation-only changes. Changes to release branches and pushes still get full coverage.
+Each platform checks a complete list of test IDs before it applies the temporary 99% threshold.
+The threshold applies separately to the source and installed suites. On ordinary Mac pull requests, matching installed passes count toward source coverage.
+Full Mac runs execute both suites independently.
 For example, 99 passes and one failure meet the threshold. Skipped tests do not count toward the total.
 An interrupted run, a runner error, or a run with no executed tests fails the gate.
 Each job summary lists failed tests even when the gate passes. Each platform keeps its failure traces.

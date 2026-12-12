@@ -1,4 +1,4 @@
-"""Choose the Mac suites for the full pull request diff. Unknown paths get full coverage."""
+"""Choose the desktop suites for the full pull request diff. Unknown paths get full coverage."""
 
 import os
 import subprocess
@@ -12,7 +12,7 @@ def mode(paths: list[str]) -> str:
         path = PurePosixPath(name)
         if (
             (len(path.parts) == 1 and path.suffix == ".md")
-            or path.name == "README.md"
+            or name in {"apps/desktop/README.md", "apps/desktop/tests/README.md"}
             or (name.startswith(("docs/", "reports/")) and path.suffix == ".md")
         ):
             continue
