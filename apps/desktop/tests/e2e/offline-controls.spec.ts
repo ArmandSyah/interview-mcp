@@ -11,8 +11,19 @@ test('offline practice keeps drafts, hints, appearance, and backups available', 
   try {
     const page = await app.firstWindow();
     await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+    // Delay the switch reply after the server has sent its offline snapshot.
+    const change = await gateIpc(app, 'offline-mode', 'response');
+    try {
+      await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
+      await expect.poll(change.calls, { timeout: 20_000 }).toHaveLength(1);
+      await expect(page.getByText('Return to previous connection', { exact: true })).toBeVisible();
+      await expect(page.locator('.workbench[inert]')).toBeVisible();
+      await expect(page.locator('.statusbar')).toContainText('Switching connection…');
+    } finally {
+      await change.restore();
+    }
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
+    await expect(page.locator('.workbench[inert]')).toHaveCount(0);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const run = page.getByRole('button', { name: 'Run tests', exact: true });
     if (process.env.INTERVIEW_DESKTOP_EXECUTABLE) {

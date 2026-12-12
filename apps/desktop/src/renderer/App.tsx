@@ -535,6 +535,12 @@ function Workbench() {
     </button>
   );
   const startingEngine = snapshot.connection === 'connecting';
+  let connectionStatus = 'MCP disconnected';
+  if (draftsFrozen() && !actions.closing) connectionStatus = 'Switching connection…';
+  else if (offline)
+    connectionStatus = startingEngine ? 'Opening offline practice…' : 'Practicing offline';
+  else if (startingEngine) connectionStatus = 'Connecting MCP…';
+  else if (connected) connectionStatus = `MCP connected · ${snapshot.problems.length} problems`;
   const engineMessage = startingEngine
     ? localEngine
       ? 'Loading questions from the built-in interview server…'
@@ -1417,15 +1423,7 @@ function Workbench() {
       <footer className="statusbar">
         <div>
           {connected && !offline ? <Wifi size={12} /> : <WifiOff size={12} />}
-          <span>
-            {offline
-              ? 'Practicing offline'
-              : snapshot.connection === 'connecting'
-                ? 'Connecting MCP…'
-                : connected
-                  ? `MCP connected · ${snapshot.problems.length} problems`
-                  : 'MCP disconnected'}
-          </span>
+          <span>{connectionStatus}</span>
         </div>
         <div>
           <span>

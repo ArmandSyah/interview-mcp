@@ -132,6 +132,9 @@ test('the Windows installer preserves practice after removal and reinstallation'
     if (runtime.systemOnline) {
       await page.getByRole('button', { name: 'Practice offline', exact: true }).click();
     }
+    await expect(
+      page.getByRole('button', { name: 'Return to previous connection', exact: true }),
+    ).toBeEnabled({ timeout: 20_000 });
     await expect(page.getByText('Practicing offline', { exact: true })).toBeVisible();
     const saved = await savePractice(page, code);
     const selected = await page.evaluate(() => window.interview.snapshot());
