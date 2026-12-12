@@ -15,11 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  # Finish the active test run. Each new commit replaces the pending run for this PR.
-  cancel-in-progress: false
-
 jobs:
   piston-languages:
     if: github.event_name == 'workflow_dispatch' && inputs.piston_languages
@@ -85,472 +80,56 @@ jobs:
             echo "Full Linux and Windows checks. Mac coverage is $mode." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  linux-services:
-    name: Linux services
+  # Queue the entire suite for each platform so later builds cannot displace individual shards.
+  linux-tests:
+    name: Linux
     needs: desktop-scope
-    if: &normal-run needs.desktop-scope.outputs.mode != 'docs'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults: &desktop-dir
-      run:
-        working-directory: apps/desktop
-    steps:
-      - &checkout
-        uses: actions/checkout@v4
-      - &node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/desktop/package-lock.json
-      - &uv
-        uses: astral-sh/setup-uv@v3
-      - &sync
-        run: uv sync --frozen --dev --python 3.12
-        working-directory: .
-      - &linux-windows
-        name: Native window dependencies
-        run: sudo apt-get update && sudo apt-get install -y libnss3 libasound2t64 xvfb openbox
-      - &dependencies
-        run: npm ci
-      - &electron
-        run: npm run install:electron
-      - run: npm run format:check
-      - run: npm run backend
-      - run: npm run build
-      - run: npm test
-      - name: Check Electron failure traces
-        run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
-      - name: Verify Electron trace artifacts
-        run: uv run python scripts/check-desktop-traces.py
-      - name: Managed sandbox onboarding and lifecycle
-        run: npm test -- --run tests/managed-sandbox.integration.test.ts
-        env:
-          INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX: '1'
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-linux-services
-          path: apps/desktop/test-results-diagnostics
+    if: needs.desktop-scope.outputs.mode != 'docs'
+    concurrency:
+      group: ${{ github.workflow }}-linux-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/desktop-linux.yml
 
-  linux-package:
-    name: Linux packages
+  windows-tests:
+    name: Windows
     needs: desktop-scope
-    if: *normal-run
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults: *desktop-dir
-    steps:
-      - *checkout
-      - *node
-      - *uv
-      - *sync
-      - *dependencies
-      - *electron
-      - run: npm run backend
-      - run: npm run build
-      - name: Build standalone packages
-        run: npx electron-builder --linux --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: interview-workbench-linux
-          path: |
-            apps/desktop/release/*.AppImage
-            apps/desktop/release/*.deb
-            compose.desktop.yml
-          if-no-files-found: error
-          compression-level: 0
-
-  linux-source:
-    name: Linux source (${{ matrix.shard }}/3)
-    needs: desktop-scope
-    if: *normal-run
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults: *desktop-dir
-    strategy: &linux-shards
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    env:
-      SUITE: source
-    steps:
-      - *checkout
-      - *node
-      - *uv
-      - *sync
-      - *linux-windows
-      - *dependencies
-      - *electron
-      - run: npm run build
-      - &sandbox
-        name: Start the local sandbox
-        working-directory: .
-        run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
-      - &python
-        id: runtime
-        name: Install Python in the sandbox
-        working-directory: .
-        run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
-      - &inventory
-        name: List the complete UI suite before sharding
-        if: matrix.shard == 1
-        run: npx playwright test --list --reporter=json > /dev/null
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ env.SUITE }}-inventory.json
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
-      - &ui
-        name: Test the desktop app and real Piston
-        run: xvfb-run -a sh -c 'openbox --sm-disable > /tmp/interview-openbox.log 2>&1 & npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --reporter=dot,json,./scripts/desktop-pass-rate.ts'
-        env:
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
-          DESKTOP_SHARD_SCORE: ${{ env.SUITE }}-${{ matrix.shard }}.json
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
-      - name: Remote attempts with local Piston
-        if: matrix.shard == 1
-        run: npm test -- --run tests/remote-mcp.test.ts
-        env:
-          INTERVIEW_DESKTOP_TEST_PISTON: '1'
-      - &scores
-        uses: actions/upload-artifact@v4
-        with:
-          name: desktop-score-linux-${{ env.SUITE }}-${{ matrix.shard }}
-          path: |
-            apps/desktop/${{ env.SUITE }}-${{ matrix.shard }}.json
-            apps/desktop/${{ env.SUITE }}-inventory.json
-          if-no-files-found: error
-      - &evidence
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-linux-${{ env.SUITE }}-${{ matrix.shard }}
-          path: apps/desktop/test-results
-      - &logs
-        name: Sandbox logs on failure
-        if: failure()
-        working-directory: .
-        run: docker compose -f compose.desktop.yml logs --tail 100
-      - &stop
-        name: Stop sandbox
-        if: always()
-        working-directory: .
-        run: docker compose -f compose.desktop.yml down
-
-  linux-installed:
-    name: Linux installed (${{ matrix.shard }}/3)
-    needs: linux-package
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    defaults: *desktop-dir
-    strategy: *linux-shards
-    env:
-      SUITE: installed
-    steps:
-      - *checkout
-      - *node
-      - *uv
-      - *sync
-      - *linux-windows
-      - &installed-deps
-        run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - &linux-download
-        uses: actions/download-artifact@v4
-        with:
-          name: interview-workbench-linux
-          path: ${{ runner.temp }}/linux-package
-      - &linux-extract
-        name: Extract the shared Debian package
-        run: |
-          packages=("$RUNNER_TEMP"/linux-package/apps/desktop/release/*.deb)
-          test "${#packages[@]}" = 1
-          dpkg-deb --extract "${packages[0]}" "$RUNNER_TEMP/installed"
-          app="$RUNNER_TEMP/installed/opt/Interview Workbench/interview-workbench"
-          test -x "$app"
-          echo "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> "$GITHUB_ENV"
-      - *sandbox
-      - *python
-      - *inventory
-      - *ui
-      - *scores
-      - *evidence
-      - name: Resume design and coding interviews between the website and the installed app
-        # The third group has the shortest measured UI time. Report interview
-        # failures even if the earlier UI test command failed.
-        if: "!cancelled() && matrix.shard == 3 && steps.runtime.outcome == 'success'"
-        run: |
-          if ! test -x /usr/lib/postgresql/16/bin/initdb; then
-            sudo apt-get install -y postgresql-16
-          fi
-          export PATH="/usr/lib/postgresql/16/bin:$PATH"
-          npm --prefix ../../site ci
-          npm --prefix ../../site run build
-          npx playwright install --with-deps chromium
-          export INTERVIEW_DESKTOP_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python"
-          xvfb-run -a sh -c '
-            openbox --sm-disable > /tmp/interview-resume-openbox.log 2>&1 &
-            failed=0
-            node scripts/check-local-interview.mjs || failed=1
-            node scripts/check-local-interview.mjs --debrief || failed=1
-            node scripts/check-local-interview.mjs --coding python --runner piston || failed=1
-            exit "$failed"
-          '
-      - *logs
-      - *stop
-
-  # A failure in the network namespace must not skip the installed Piston suite.
-  linux-offline:
-    name: Linux offline practice
-    needs: linux-package
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    defaults: *desktop-dir
-    steps:
-      - *checkout
-      - *node
-      - *linux-windows
-      - *installed-deps
-      - *linux-download
-      - *linux-extract
-      - name: Test offline practice with only loopback available
-        run: bash scripts/test-offline-linux.sh --workers=1 --output=test-results-offline
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-linux-offline
-          path: apps/desktop/test-results-offline
+    if: needs.desktop-scope.outputs.mode != 'docs'
+    concurrency:
+      group: ${{ github.workflow }}-windows-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/desktop-windows.yml
 
   linux:
-    needs: [desktop-scope, linux-services, linux-source, linux-package, linux-installed, linux-offline]
-    if: >-
-      !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) &&
-      (needs.desktop-scope.result != 'success' || needs.desktop-scope.outputs.mode != 'docs')
+    needs: [desktop-scope, linux-tests]
+    if: &platform-gate ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require services, packages and all UI shards
-        run: test "${{ needs.linux-services.result }}" = success && test "${{ needs.linux-package.result }}" = success && test "${{ needs.linux-source.result }}" = success && test "${{ needs.linux-installed.result }}" = success
-      - *checkout
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: desktop-score-linux-*
-          merge-multiple: true
-          path: scores
-      - name: Verify discovery and apply the 99% gate separately to each suite
-        run: python3 .github/scripts/check-desktop-shards.py scores --source 3 --installed 3
-      - name: Require the offline checks
-        if: "!cancelled()"
-        run: test "${{ needs.linux-offline.result }}" = success
-
-  windows-source:
-    name: Windows source tests (${{ matrix.shard }}/2)
-    needs: desktop-scope
-    if: *normal-run
-    runs-on: windows-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    defaults: *desktop-dir
-    steps:
-      - *checkout
-      - *node
-      - *uv
-      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
-        working-directory: .
-      - name: Check first and repeated desktop connections
-        if: matrix.shard == 1
-        working-directory: .
-        run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
-      - *dependencies
-      - *electron
-      - id: build
-        run: npm run build
-      - name: Verify the complete Windows source list before sharding
-        if: matrix.shard == 1
-        shell: pwsh
+      - name: Require the Linux checks
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: source-inventory.json
-        run: |
-          npx playwright test --test-list tests/windows-source.txt --list --reporter=json > $null
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $files = (Get-Content source-inventory.json -Raw | ConvertFrom-Json).suites.file
-          $diff = Compare-Object (Get-Content tests/windows-source.txt) $files
-          if ($diff) { throw "Source discovery differs from tests/windows-source.txt: $diff" }
-      - name: Test configured Windows source flows
-        run: npm run test:desktop:ci -- --test-list tests/windows-source.txt --shard=${{ matrix.shard }}/2 --output=test-results-source-distribution '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
-        env:
-          DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source-distribution/timings.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: desktop-score-windows-source-${{ matrix.shard }}
-          path: |
-            apps/desktop/source-${{ matrix.shard }}.json
-            apps/desktop/source-inventory.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-windows-source-${{ matrix.shard }}
-          path: apps/desktop/test-results-source-distribution
-      # Run the other service tests once across the source jobs. A failed
-      # UI test must not suppress service checks or lose the UI report.
-      - name: Test services with one worker per source job
-        if: "!cancelled() && steps.build.outcome == 'success'"
-        run: >-
-          npm test -- --maxWorkers=1 --shard=${{ matrix.shard }}/2
-          --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
-
-  windows-build:
-    name: Windows build and services
-    needs: desktop-scope
-    if: *normal-run
-    runs-on: windows-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: apps/desktop
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/desktop/package-lock.json
-      - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
-        working-directory: .
-      - name: Measure first and repeated Python server imports
-        working-directory: .
-        env:
-          INTERVIEW_MCP_MODE: remote
-          LLM_PROVIDER: fallback
-        run: |
-          foreach ($attempt in 1..2) {
-            $duration = Measure-Command {
-              .\.venv\Scripts\python.exe -c "from server.main import mcp"
-              if ($LASTEXITCODE -ne 0) { throw "Server import failed" }
-            }
-            Write-Host "Windows server import $attempt took $($duration.TotalSeconds) seconds"
-          }
-      - run: npm ci
-      - run: npm run install:electron
-      - run: npm run backend
-      - run: npm run build
-      - name: Test the bundled backend
-        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
-      - run: npx electron-builder --win --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Check packaged Electron failure traces
-        run: npx playwright test --config playwright.diagnostics.config.ts
-        env:
-          INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/win-unpacked/Interview Workbench.exe
-      - name: Verify Electron trace artifacts
-        run: uv run python scripts/check-desktop-traces.py
-      - name: Keep Windows UI test results
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-windows
-          path: apps/desktop/test-results-diagnostics
-      - uses: actions/upload-artifact@v4
-        with:
-          name: interview-workbench-windows
-          path: |
-            apps/desktop/release/*.exe
-            compose.desktop.yml
-          if-no-files-found: error
-          compression-level: 0
-
-  windows-packaged:
-    needs: windows-build
-    name: Windows packaged tests (${{ matrix.shard }}/3)
-    runs-on: windows-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
-    defaults:
-      run:
-        working-directory: apps/desktop
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/desktop/package-lock.json
-      - uses: astral-sh/setup-uv@v3
-      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
-        working-directory: .
-      - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - uses: actions/download-artifact@v4
-        with:
-          name: interview-workbench-windows
-          path: ${{ runner.temp }}/interview-nsis-shard
-      - name: Install the shared Windows package
-        shell: pwsh
-        run: |
-          $root = Join-Path $env:RUNNER_TEMP 'interview-nsis-shard'
-          $setup = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.exe')
-          if ($setup.Count -ne 1) { throw "Expected one installer, found $($setup.Count)" }
-          $destination = Join-Path $root 'Installed Workbench'
-          ./scripts/windows-installer-action.ps1 -Action install -Executable $setup[0].FullName -Destination $destination -TestRoot $root
-          $app = Join-Path $destination 'Interview Workbench.exe'
-          if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw "Installer did not create $app" }
-          "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> $env:GITHUB_ENV
-      - name: List the complete Windows suite
-        if: matrix.shard == 1
-        run: npx playwright test --list --reporter=json > $null
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: installed-inventory.json
-      - name: Test the installed app
-        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
-        env:
-          DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: desktop-score-windows-installed-${{ matrix.shard }}
-          path: |
-            apps/desktop/installed-${{ matrix.shard }}.json
-            apps/desktop/installed-inventory.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: desktop-ui-results-windows-shard-${{ matrix.shard }}
-          path: apps/desktop/test-results
+          SCOPE_RESULT: ${{ needs.desktop-scope.result }}
+          MODE: ${{ needs.desktop-scope.outputs.mode }}
+          TEST_RESULT: ${{ needs.linux-tests.result }}
+        run: &require-platform |
+          [[ "$SCOPE_RESULT" == success ]] &&
+            { [[ "$TEST_RESULT" == success ]] || [[ "$MODE" == docs && "$TEST_RESULT" == skipped ]]; }
 
   windows:
-    needs: [desktop-scope, windows-source, windows-build, windows-packaged]
-    if: >-
-      !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) &&
-      (needs.desktop-scope.result != 'success' || needs.desktop-scope.outputs.mode != 'docs')
+    needs: [desktop-scope, windows-tests]
+    if: *platform-gate
     runs-on: ubuntu-latest
     steps:
-      - name: Require the build and all Windows test shards
-        run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
-
-      - *checkout
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: desktop-score-windows-*
-          merge-multiple: true
-          path: scores
-      - name: Verify discovery and apply the 99% gate separately to each suite
-        run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 3
+      - name: Require the Windows checks
+        env:
+          SCOPE_RESULT: ${{ needs.desktop-scope.result }}
+          MODE: ${{ needs.desktop-scope.outputs.mode }}
+          TEST_RESULT: ${{ needs.windows-tests.result }}
+        run: *require-platform
 
   macos-arm64-tests:
     name: macOS arm64
+    concurrency:
+      group: ${{ github.workflow }}-macos-arm64-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
     needs: desktop-scope
     if: needs.desktop-scope.outputs.mode != 'docs'
     uses: ./.github/workflows/desktop-macos.yml
@@ -560,6 +139,9 @@ jobs:
 
   macos-x64-tests:
     name: macOS x64
+    concurrency:
+      group: ${{ github.workflow }}-macos-x64-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
     needs: desktop-scope
     if: needs.desktop-scope.outputs.mode != 'docs'
     uses: ./.github/workflows/desktop-macos.yml
@@ -570,7 +152,7 @@ jobs:
   macos-arm64:
     name: macos (arm64)
     needs: [desktop-scope, macos-arm64-tests]
-    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
+    if: *platform-gate
     runs-on: ubuntu-latest
     steps:
       - name: Require the source and installed macOS suites
@@ -578,14 +160,12 @@ jobs:
           SCOPE_RESULT: ${{ needs.desktop-scope.result }}
           MODE: ${{ needs.desktop-scope.outputs.mode }}
           TEST_RESULT: ${{ needs.macos-arm64-tests.result }}
-        run: |
-          [[ "$SCOPE_RESULT" == success ]] &&
-            { [[ "$TEST_RESULT" == success ]] || [[ "$MODE" == docs && "$TEST_RESULT" == skipped ]]; }
+        run: *require-platform
 
   macos-x64:
     name: macos (x64)
     needs: [desktop-scope, macos-x64-tests]
-    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
+    if: *platform-gate
     runs-on: ubuntu-latest
     steps:
       - name: Require the source and installed macOS suites
@@ -593,6 +173,4 @@ jobs:
           SCOPE_RESULT: ${{ needs.desktop-scope.result }}
           MODE: ${{ needs.desktop-scope.outputs.mode }}
           TEST_RESULT: ${{ needs.macos-x64-tests.result }}
-        run: |
-          [[ "$SCOPE_RESULT" == success ]] &&
-            { [[ "$TEST_RESULT" == success ]] || [[ "$MODE" == docs && "$TEST_RESULT" == skipped ]]; }
+        run: *require-platform

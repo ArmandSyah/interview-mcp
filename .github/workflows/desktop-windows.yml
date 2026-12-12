@@ -1,0 +1,214 @@
+name: Desktop Windows
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-source:
+    name: Windows source tests (${{ matrix.shard }}/2)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - name: Check first and repeated desktop connections
+        if: matrix.shard == 1
+        working-directory: .
+        run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
+      - run: npm ci
+      - run: npm run install:electron
+      - id: build
+        run: npm run build
+      - name: Verify the complete Windows source list before sharding
+        if: matrix.shard == 1
+        shell: pwsh
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: source-inventory.json
+        run: |
+          npx playwright test --test-list tests/windows-source.txt --list --reporter=json > $null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = (Get-Content source-inventory.json -Raw | ConvertFrom-Json).suites.file
+          $diff = Compare-Object (Get-Content tests/windows-source.txt) $files
+          if ($diff) { throw "Source discovery differs from tests/windows-source.txt: $diff" }
+      - name: Test configured Windows source flows
+        run: npm run test:desktop:ci -- --test-list tests/windows-source.txt --shard=${{ matrix.shard }}/2 --output=test-results-source-distribution '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        env:
+          DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source-distribution/timings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-windows-source-${{ matrix.shard }}
+          path: |
+            apps/desktop/source-${{ matrix.shard }}.json
+            apps/desktop/source-inventory.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-windows-source-${{ matrix.shard }}
+          path: apps/desktop/test-results-source-distribution
+      # Run the other service tests once across the source jobs. A failed
+      # UI test must not suppress service checks or lose the UI report.
+      - name: Test services with one worker per source job
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: >-
+          npm test -- --maxWorkers=1 --shard=${{ matrix.shard }}/2
+          --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
+
+  windows-build:
+    name: Windows build and services
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - name: Measure first and repeated Python server imports
+        working-directory: .
+        env:
+          INTERVIEW_MCP_MODE: remote
+          LLM_PROVIDER: fallback
+        run: |
+          foreach ($attempt in 1..2) {
+            $duration = Measure-Command {
+              .\.venv\Scripts\python.exe -c "from server.main import mcp"
+              if ($LASTEXITCODE -ne 0) { throw "Server import failed" }
+            }
+            Write-Host "Windows server import $attempt took $($duration.TotalSeconds) seconds"
+          }
+      - run: npm ci
+      - run: npm run install:electron
+      - run: npm run backend
+      - run: npm run build
+      - name: Test the bundled backend
+        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
+      - run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Check packaged Electron failure traces
+        run: npx playwright test --config playwright.diagnostics.config.ts
+        env:
+          INTERVIEW_DESKTOP_EXECUTABLE: ${{ github.workspace }}/apps/desktop/release/win-unpacked/Interview Workbench.exe
+      - name: Verify Electron trace artifacts
+        run: uv run python scripts/check-desktop-traces.py
+      - name: Keep Windows UI test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-windows
+          path: apps/desktop/test-results-diagnostics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interview-workbench-windows
+          path: |
+            apps/desktop/release/*.exe
+            compose.desktop.yml
+          if-no-files-found: error
+          compression-level: 0
+
+  windows-packaged:
+    needs: windows-build
+    name: Windows packaged tests (${{ matrix.shard }}/3)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
+        working-directory: .
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: interview-workbench-windows
+          path: ${{ runner.temp }}/interview-nsis-shard
+      - name: Install the shared Windows package
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'interview-nsis-shard'
+          $setup = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.exe')
+          if ($setup.Count -ne 1) { throw "Expected one installer, found $($setup.Count)" }
+          $destination = Join-Path $root 'Installed Workbench'
+          ./scripts/windows-installer-action.ps1 -Action install -Executable $setup[0].FullName -Destination $destination -TestRoot $root
+          $app = Join-Path $destination 'Interview Workbench.exe'
+          if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw "Installer did not create $app" }
+          "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> $env:GITHUB_ENV
+      - name: List the complete Windows suite
+        if: matrix.shard == 1
+        run: npx playwright test --list --reporter=json > $null
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: installed-inventory.json
+      - name: Test the installed app
+        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        env:
+          DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-windows-installed-${{ matrix.shard }}
+          path: |
+            apps/desktop/installed-${{ matrix.shard }}.json
+            apps/desktop/installed-inventory.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-ui-results-windows-shard-${{ matrix.shard }}
+          path: apps/desktop/test-results
+
+  windows:
+    needs: [windows-source, windows-build, windows-packaged]
+    if: "!cancelled()"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the build and all Windows test shards
+        run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
+
+      - *checkout
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-score-windows-*
+          merge-multiple: true
+          path: scores
+      - name: Verify discovery and apply the 99% gate separately to each suite
+        run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 3

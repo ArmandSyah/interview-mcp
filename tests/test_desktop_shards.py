@@ -148,7 +148,7 @@ def test_ordinary_mac_checks_installed_and_combined_coverage(tmp_path, other, ex
 @pytest.mark.parametrize(
     ("workflow", "source_job", "build_job"),
     [
-        ("desktop.yml", "windows-source", "windows-build"),
+        ("desktop-windows.yml", "windows-source", "windows-build"),
         ("desktop-macos.yml", "source", "package"),
     ],
 )
@@ -203,7 +203,7 @@ def test_service_shards_cover_every_file_except_the_two_package_checks(
 def test_linux_offline_failure_cannot_skip_installed_shards_or_pass_the_gate():
     import yaml
 
-    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop.yml"
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop-linux.yml"
     jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
     offline = jobs["linux-offline"]
     installed = jobs["linux-installed"]
@@ -219,7 +219,7 @@ def test_linux_offline_failure_cannot_skip_installed_shards_or_pass_the_gate():
 def test_linux_coverage_uses_every_shard_and_runs_interviews_after_ui_failures():
     import yaml
 
-    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop.yml"
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/desktop-linux.yml"
     jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
     gate = next(
         step["run"]
@@ -244,13 +244,54 @@ def test_linux_coverage_uses_every_shard_and_runs_interviews_after_ui_failures()
         assert f"node scripts/check-local-interview.mjs{args} || failed=1" in resume[0]["run"]
 
 
-@pytest.mark.parametrize("name", ["desktop", "frontend-evidence", "windows-installer"])
-def test_new_commits_queue_behind_running_desktop_checks(name):
+def workflow_config(name):
     import yaml
 
     workflow = Path(__file__).resolve().parents[1] / ".github/workflows" / f"{name}.yml"
-    config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["concurrency"]
+    return yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)
+
+
+def assert_queue(config):
     assert config["cancel-in-progress"] == "false"
     assert config.get("queue", "single") == "single"
     assert "github.workflow" in config["group"]
     assert "github.event.pull_request.number || github.run_id" in config["group"]
+
+
+def test_platforms_queue_independently_without_canceling_active_suites():
+    desktop = workflow_config("desktop")
+    assert "concurrency" not in desktop
+    jobs = desktop["jobs"]
+    groups = set()
+    for platform in ("linux", "windows", "macos-arm64", "macos-x64"):
+        suite = jobs[f"{platform}-tests"]
+        assert suite["needs"] == "desktop-scope"
+        assert suite["if"] == "needs.desktop-scope.outputs.mode != 'docs'"
+        assert_queue(suite["concurrency"])
+        groups.add(suite["concurrency"]["group"])
+        name = "desktop-" + platform.split("-")[0]
+        assert suite["uses"] == f"./.github/workflows/{name}.yml"
+        workflow = workflow_config(name)
+        assert "workflow_call" in workflow["on"]
+        assert all("concurrency" not in job for job in workflow["jobs"].values())
+        assert jobs[platform]["needs"] == ["desktop-scope", f"{platform}-tests"]
+    assert len(groups) == 4
+
+
+def test_recordings_queue_by_os_and_installer_has_its_own_queue():
+    recordings = workflow_config("frontend-evidence")
+    assert "concurrency" not in recordings
+    job = recordings["jobs"]["walkthroughs"]
+    queue = job["concurrency"]
+    assert_queue(queue)
+    assert "matrix.os" in queue["group"] and "matrix.shard" in queue["group"]
+    assert job["strategy"]["matrix"]["shard"] == ["1", "2"]
+    assert job["strategy"]["fail-fast"] == "false"
+    commands = [s["run"] for s in job["steps"] if s.get("name", "").startswith("Record ")]
+    assert len(commands) == 2
+    assert all("--shard=${{ matrix.shard }}/2" in cmd for cmd in commands)
+    uploads = [s for s in job["steps"] if s.get("uses", "").startswith("actions/upload-artifact")]
+    assert len(uploads) == 2
+    for step in uploads:
+        assert "${{ runner.os }}-${{ matrix.shard }}" in step["with"]["name"]
+    assert_queue(workflow_config("windows-installer")["concurrency"])

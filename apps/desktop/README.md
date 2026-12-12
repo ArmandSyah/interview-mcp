@@ -479,6 +479,9 @@ npm run dist -- --publish never
 
 The Desktop workflow checks the entire pull request before it starts native builds.
 It skips those builds for documentation-only changes. Changes to release branches and pushes still get full coverage.
+Linux, Windows and each Mac architecture have separate queues for each pull request.
+A new commit can start Linux checks while an earlier Mac job runs.
+Each queue finishes its active suite and accepts one pending revision. A newer revision replaces the pending revision.
 Each platform checks a complete list of test IDs before it applies the temporary 99% threshold.
 The threshold applies separately to the source and installed suites. On ordinary Mac pull requests, matching installed passes count toward source coverage.
 Full Mac runs execute both suites independently.
