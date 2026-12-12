@@ -1,6 +1,7 @@
 import { solutionEditor } from "./solution-editor.mjs";
 // Exercise the shipping SDK and browser client. Intercept every external request.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { chromium } from "playwright";
 
 const base = process.env.PRACTICE_QA_URL || "http://127.0.0.1:4173/practice/";
@@ -57,6 +58,18 @@ await context.route("**/*", async (route) => {
   if (url.origin === new URL(base).origin) {
     if (url.pathname.endsWith("/coach-config.json"))
       return reply(route, 200, configuration);
+    if (url.pathname.endsWith("/api/code-runs") && url.search === "?status")
+      return reply(route, 200, { examples: true, submissions: false });
+    if (url.pathname.endsWith("/api/examples")) {
+      assert.equal(request.headers().authorization, "Bearer " + session.access_token);
+      const { questionId, language } = request.postDataJSON();
+      assert.equal(questionId, "0002-peak-signal-window");
+      assert.equal(language, "javascript");
+      return reply(route, 200, {
+        questionId, language,
+        cases: [{ actual: 7 }, { actual: 0, user_stdout: "private debug output" }, { actual: 10 }],
+      });
+    }
     return route.continue();
   }
   if (url.origin === project) {
@@ -72,7 +85,7 @@ await context.route("**/*", async (route) => {
       assert.equal(request.headers().authorization, "Bearer " + session.access_token);
       assert.deepEqual(request.postDataJSON(), { action: "capabilities" });
       return reply(route, 200, { plan: { reviews: {
-        remaining: 8 - payloads.length, limit: 12, resetAt: "2030-01-02T00:00:00Z",
+        remaining: Math.max(0, 8 - payloads.length), limit: 12, resetAt: "2030-01-02T00:00:00Z",
       } } });
     }
     if (url.pathname === "/functions/v1/coach" && request.method() === "POST") {
@@ -217,6 +230,97 @@ try {
   assert.notEqual(payloads[10].turnId, payloads[11].turnId);
   assert.deepEqual(payloads[11].messages, [{ role: "user", content: "A changed question" }]);
 
+  for (const payload of payloads) {
+    assert.equal(payload.language, "python");
+    assert(!Object.hasOwn(payload, "example"));
+  }
+
+  // Before language and example sharing, a pending turn used this exact JSON fingerprint.
+  const { question: prompt, messages, turnId } = payloads[11];
+  const legacy = { question: prompt, messages };
+  const fingerprint = createHash("sha256").update(JSON.stringify(legacy)).digest("hex");
+  await page.evaluate(({ owner, turnId, fingerprint }) => {
+    const key = "interview-workbench:practice:v1:0015-delivery-hold-clusters/python";
+    const saved = JSON.parse(localStorage.getItem(key));
+    saved.pendingChats = [{ owner, turnId, fingerprint }];
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, { owner: session.user.id, turnId, fingerprint });
+  configuration.interviewEnabled = true;
+  await page.reload();
+  await click("Practice coach");
+  response = { status: 200, data: { reply: "Recovered the earlier turn." } };
+  await click("Ask coach");
+  await page.getByText(response.data.reply, { exact: true }).waitFor();
+  assert.deepEqual(payloads.at(-1), { ...legacy, turnId });
+
+  // Run a real editor draft against simulated public examples. Only example 2 fails.
+  await page.goto(base + "#0002-peak-signal-window/javascript");
+  await page.getByRole("heading", { name: "Maximum Sum of Consecutive Readings" }).waitFor();
+  const editor = solutionEditor(page);
+  const draft = `function peak_signal_window(signals, size) {
+    let best = 0;
+    for (let i = size; i <= signals.length; i++)
+        best = Math.max(best, signals.slice(i - size, i).reduce((a, b) => a + b));
+    return best;
+}`;
+  await editor.fill(draft);
+  await click("Run examples");
+  await click("Run in isolated VM");
+  await page.getByText("2 of 3 examples passed", { exact: true }).waitFor();
+  await click("Practice coach");
+  const include = page.getByRole("checkbox", { name: /^Include example 2\b/ });
+  const shareDraft = page.getByLabel("Include my code draft");
+  const preview = page.locator(".coach-sharing dl");
+  const send = async (text, language = "javascript") => {
+    await ask(text);
+    await page.locator(".transcript").getByText(text, { exact: true }).waitFor();
+    const payload = payloads.at(-1);
+    assert.equal(payload.language, language);
+    assert(!JSON.stringify(payload).includes("private debug output"));
+    return payload;
+  };
+  response = { status: 200, data: { reply: "Which initial value do you use?" } };
+  assert.equal(await include.isChecked(), false);
+  assert.equal(await shareDraft.isChecked(), false);
+  assert.equal(await preview.isVisible(), false);
+  const neither = await send("How should I start?");
+  assert(!Object.hasOwn(neither, "example"));
+  assert(!Object.hasOwn(neither, "draft"));
+
+  await include.check();
+  await preview.waitFor();
+  assert.deepEqual(await preview.locator("dd").allTextContents(), ["signals=[-4, -2, -7], size=2", "-6", "0"]);
+  const exampleOnly = await send("Why does my second example fail?");
+  assert.deepEqual(exampleOnly.example, {
+    caseIndex: 1, input: "signals=[-4, -2, -7], size=2", expected: "-6", actual: "0", outcome: "wrong_answer",
+  });
+  assert(!Object.hasOwn(exampleOnly, "draft"));
+  assert(!JSON.stringify(exampleOnly).includes("let best = 0"));
+
+  await shareDraft.check();
+  assert.equal(await preview.isVisible(), false);
+  const codeOnly = await send("Which line sets the initial value?");
+  assert.equal(codeOnly.draft, draft);
+  assert(!Object.hasOwn(codeOnly, "example"));
+
+  // An edit invalidates the result even if the user already checked the box.
+  await include.check();
+  await editor.fill(draft.replace("best = 0", "best = -Infinity"));
+  await page.getByText("Run the current draft to discuss its result.", { exact: true }).waitFor();
+  assert.equal(await include.count(), 0);
+  const stale = await send("What should I test after this change?");
+  assert(!Object.hasOwn(stale, "example"));
+  assert(!Object.hasOwn(stale, "draft"));
+
+  for (const language of ["typescript", "cpp", "csharp", "go", "java", "rust"]) {
+    await page.getByLabel("Language", { exact: true }).selectOption(language);
+    await page.waitForURL("**/*" + language);
+    await click("Practice coach");
+    const payload = await send("Which edge case should I consider?", language);
+    assert(!Object.hasOwn(payload, "example"));
+    assert(!Object.hasOwn(payload, "draft"));
+  }
+
   configuration = { project: "https://invalid.example", publicKey };
   await page.reload();
   await click("Practice coach");
@@ -239,7 +343,7 @@ try {
   assert.deepEqual(unexpected, []);
   assert.deepEqual(errors, []);
   console.log(
-    "Hosted coach passed mocked authentication, retries, reload, account isolation, code opt-in, cancellation, and project validation.",
+    "Hosted coach passed mocked authentication, retries, reload, account isolation, legacy replay, all eight languages, draft and example consent, stale results, cancellation, and project validation.",
   );
 } finally {
   await browser.close();

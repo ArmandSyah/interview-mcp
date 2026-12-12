@@ -23,7 +23,7 @@ export type Prediction = {
 export type Comparison = { index: number; text: string; passed: boolean };
 export type CoachStep<T extends CoachCase> =
   | { kind: "run"; reason: "missing" | "stale" }
-  | { kind: "passed"; question: string; comparison?: Comparison }
+  | { kind: "passed"; question: string; index?: number; comparison?: Comparison }
   | {
       kind: "offer" | "predict" | "review";
       index: number;
@@ -172,11 +172,15 @@ export function passingRuns(count: unknown, previousPassed: boolean): number {
 
 type PassingContext = { count?: number; followups?: string[] };
 
-function passingQuestion(questionId: string, rows: CoachCase[], context: PassingContext): string {
+function passingStep(questionId: string, rows: CoachCase[], context: PassingContext) {
   const prompts = context.followups ?? [];
   const position = (passingRuns(context.count, true) - 1) % (rows.length + prompts.length);
-  if (position >= rows.length) return prompts[position - rows.length];
+  if (position >= rows.length) return { question: prompts[position - rows.length] };
   const row = rows[position];
+  return { question: passingQuestion(questionId, row), index: row.index };
+}
+
+function passingQuestion(questionId: string, row: CoachCase): string {
   const input = row.inputText ?? JSON.stringify(row.input);
   const output = row.expectedText ?? JSON.stringify(row.expected);
   // Use only values from the graded case. Never ship worked answers inside the coach.
@@ -258,7 +262,7 @@ export function nextCoachStep<T extends CoachCase>(
   if (!row) {
     return {
       kind: "passed",
-      question: passingQuestion(questionId, rows, context),
+      ...passingStep(questionId, rows, context),
       ...compared,
     };
   }

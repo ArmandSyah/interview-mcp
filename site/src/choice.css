@@ -26,7 +26,7 @@ SOFTWARE. */
   strategy: "class";
 }
 
-:is(.provider-chat-body, .online-interview, .settings-modal, .test-summary) label.iw-choice {
+:is(.provider-chat-body, .online-interview, .settings-modal, .test-summary, .conversation) label.iw-choice {
   @apply iw:inline-flex iw:w-fit iw:max-w-full iw:min-h-12 iw:cursor-pointer iw:items-center iw:gap-2;
   justify-self: start;
 }

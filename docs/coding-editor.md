@@ -36,6 +36,19 @@ Reload the page to try Monaco again.
 
 ## Share an example with the interview coach
 
+### Ask a follow-up on the website
+
+If hosted coaching is available, open **Practice coach**. Sign in and enter your question under **Ask a follow-up**.
+The coach receives the problem, editor language, your question and recent chat for this account.
+Select **Include my code draft** to share code. Select **Include example** to share the displayed input, expected output and result.
+Check the preview before you select **Ask coach**. An error message can contain part of your code.
+
+The example follows the question from the coach. After a failure, the coach selects the first failed example.
+After a pass, the coach selects successive examples. Some follow-up questions have no specific example.
+If you edit the solution, run it again before you share a result.
+
+### Share a result in an online interview
+
 Open **Online interview** for the question. Select **Share an example result**.
 Select **Use saved result** to fill in the first failed public example.
 If every public example passed, the form shows the first one.

@@ -10,6 +10,15 @@ const inputSchema = z.strictObject({
   draft: z.string().max(10000).optional(),
   messages: z.array(z.strictObject({ role: z.enum(['user', 'assistant']), content: text(2500) }))
     .min(1).max(12),
+  language: z.enum(['python', 'cpp', 'go', 'java', 'csharp', 'rust', 'javascript', 'typescript'])
+    .optional(),
+  example: z.strictObject({
+    caseIndex: z.number().int().nonnegative(),
+    input: text(2048),
+    expected: text(2048),
+    actual: text(2048),
+    outcome: z.enum(['wrong_answer', 'passed', 'execution_error']),
+  }).optional(),
 }).refine(({ messages }) => messages.at(-1)?.role === 'user');
 export type CoachInput = Omit<z.infer<typeof inputSchema>, 'turnId'>;
 

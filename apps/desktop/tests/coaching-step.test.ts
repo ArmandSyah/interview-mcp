@@ -99,7 +99,7 @@ it('asks different questions after two passing runs for every coding problem', (
     const original = structuredClone(current);
     const questions = tests.map(({ index }) => {
       const step = desktopCoachStep({ ...current, passingRuns: index + 1 });
-      expect(step.kind, id).toBe('passed');
+      expect(step, id).toMatchObject({ kind: 'passed', index });
       if (step.kind === 'passed') return step.question;
     });
     expect(questions[0], id).not.toEqual(questions[1]);

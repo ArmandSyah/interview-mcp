@@ -691,6 +691,29 @@ textarea.editor { padding: 1rem; white-space: pre; }
 .conversation form label {
   display: block;
 }
+.coach-account summary {
+  cursor: pointer;
+  color: var(--link);
+  padding-block: 0.4rem;
+}
+.coach-sharing {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.25rem;
+}
+.coach-sharing .example-values {
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  max-height: 16rem;
+  overflow: auto;
+}
+.coach-sharing code {
+  font: 0.88rem/1.5 var(--mono);
+}
 .conversation textarea {
   width: 100%;
   resize: vertical;

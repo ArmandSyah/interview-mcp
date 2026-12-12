@@ -1,4 +1,4 @@
-import { coachingStep, coachGuidance } from "./coaching-flow.mjs";
+import { coachingStep, coachGuidance, coachExample } from "./coaching-flow.mjs";
 import { escapeHTML as esc } from "./state.mjs";
 
 const preferences = {
@@ -17,6 +17,23 @@ const hex = (bytes) =>
 async function chatFingerprint(payload) {
   const data = new TextEncoder().encode(JSON.stringify(payload));
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", data)));
+}
+
+function sharingChoices(example) {
+  const group = document.createElement("div");
+  group.className = "coach-sharing";
+  group.innerHTML = '<label class="iw-choice"><input type="checkbox" class="send-draft"> Include my code draft</label>';
+  if (!example) return group;
+  const result = example.outcome === "execution_error" ? "Error" : "Your output";
+  group.insertAdjacentHTML("beforeend", `<label class="iw-choice"><input type="checkbox" class="send-example"> Include example ${example.caseIndex + 1} and my result</label>
+    <dl class="example-values" hidden>
+      <dt>Input</dt><dd><code>${esc(example.input)}</code></dd>
+      <dt>Expected output</dt><dd><code>${esc(example.expected)}</code></dd>
+      <dt>${result}</dt><dd><code>${esc(example.actual)}</code></dd>
+    </dl>`);
+  const checkbox = group.querySelector(".send-example");
+  checkbox.onchange = () => { group.querySelector("dl").hidden = !checkbox.checked; };
+  return group;
 }
 
 async function support() {
@@ -94,6 +111,7 @@ export function renderConversation(
           .join("");
         hosted = userId && account.chatEnabled !== false ? account : null;
         form.querySelector(".coach-account")?.remove();
+        form.querySelector(".coach-sharing")?.remove();
         form.querySelector(".review-allowance")?.remove();
         status.textContent = "";
         controls.hidden = !hosted && state === "unavailable";
@@ -107,7 +125,9 @@ export function renderConversation(
             () => { allowance.textContent = "Review allowance unavailable."; },
           );
           label.textContent =
-            "Signed in. When you ask, the hosted coach checks your subscription and receives your question. It also receives recent chat from this account. You can recover the encrypted reply for 24 hours.";
+            "Signed in. When you ask, the hosted coach checks your subscription. It receives the problem, language, your question and recent chat from this account. You can recover the encrypted reply for 24 hours.";
+          const example = coachExample(problem, language, session);
+          form.insertBefore(sharingChoices(example), controls);
         } else if (state === "unavailable") {
           label.innerHTML =
             'This browser does not offer an on-device language model. Use the hints above or <a href="../">open the desktop coach</a>.';
@@ -122,8 +142,7 @@ export function renderConversation(
         accountControls.className = "coach-account";
         if (userId) {
           accountControls.innerHTML =
-            '<summary>Coaching account</summary><label><input type="checkbox" class="send-draft"> Include my code draft</label><button class="btn" type="button">Sign out</button>';
-          if (!hosted) accountControls.querySelector("label").remove();
+            '<summary>Coaching account</summary><button class="btn" type="button">Sign out</button>';
           accountControls.querySelector("button").onclick = async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
@@ -186,7 +205,7 @@ export function renderConversation(
           };
           accountControls.append(button);
         }
-        form.insertBefore(accountControls, controls);
+        form.insertBefore(accountControls, form.querySelector(".coach-sharing") ?? controls);
       };
       if (account) unsubscribe = account.observeIdentity(updateAccount);
       else updateAccount(null);
@@ -215,6 +234,9 @@ export function renderConversation(
     const account = hosted;
     const userId = identity;
     const includeDraft = account && form.querySelector(".send-draft").checked;
+    const example = account && form.querySelector(".send-example")?.checked
+      ? coachExample(problem, language, session)
+      : undefined;
     function forgetPending() {
       session.pendingChats = (session.pendingChats || []).filter(
         (item) => item.owner !== userId,
@@ -234,7 +256,7 @@ export function renderConversation(
       });
       async function replyWithModel(message) {
         if (account) {
-          const payload = {
+          const chat = {
             question: `${problem.title}\n${problem.description}`.slice(0, 5000),
             ...(includeDraft ? { draft: context.draft.slice(0, 8000) } : {}),
             messages: [
@@ -248,16 +270,20 @@ export function renderConversation(
               { role: "user", content: message },
             ],
           };
+          const previous = session.pendingChats?.find((item) => item.owner === userId);
+          // A retry from an older site must reproduce its exact request to recover the reply.
+          const legacy = previous && !example && !previous.language &&
+            previous.fingerprint === await chatFingerprint(chat);
+          const payload = legacy ? chat : { ...chat, language, ...(example && { example }) };
           const fingerprint = await chatFingerprint(payload);
           controller.signal.throwIfAborted();
-          const previous = session.pendingChats?.find((item) => item.owner === userId);
           const turnId =
             previous?.fingerprint === fingerprint
               ? previous.turnId
               : hex(crypto.getRandomValues(new Uint8Array(32)));
           // Save before dispatch. If the response is lost, a reload can recover this turn.
           forgetPending();
-          session.pendingChats.push({ owner: userId, turnId, fingerprint });
+          session.pendingChats.push({ owner: userId, turnId, fingerprint, language: payload.language });
           save();
           return account.reply(userId, { ...payload, turnId }, controller.signal);
         } else {

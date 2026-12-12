@@ -27,16 +27,25 @@ export function coachingStep(problem, language, session) {
   });
 }
 
-// Use the same public case as the coach. A candidate must still confirm sharing.
+// The interview form defaults to the first public example after a pass.
 export function interviewResult(problem, language, session) {
-  if (typeof session.code !== "string" || session.run?.code !== session.code) return;
   const step = coachingStep(problem, language, session);
-  if (step.kind === "run") return;
-  const caseIndex = step.kind === "passed" ? 0 : step.index;
+  return publicResult(problem, session, step.kind === "passed" ? 0 : step.index);
+}
+
+// Chat follows the selected example. An author follow-up can refer to no particular input.
+export function coachExample(problem, language, session) {
+  return publicResult(problem, session, coachingStep(problem, language, session).index);
+}
+
+function publicResult(problem, session, caseIndex) {
+  if (caseIndex === undefined || typeof session.code !== "string" || session.run?.code !== session.code) return;
   const row = session.report[caseIndex];
   const example = problem.examples[caseIndex];
   const actual = row.error || (row.actualText ?? JSON.stringify(row.actual));
-  if (!example || !actual || actual.length > 2048) return;
+  if (!example || ![example.input, example.output, actual].every(
+    value => typeof value === "string" && value.trim() && value.length <= 2048,
+  )) return;
   return {
     caseIndex, input: example.input, expected: example.output, actual,
     outcome: row.error ? "execution_error" : row.passed ? "passed" : "wrong_answer",

@@ -33,8 +33,22 @@ Configure these server variables. Deploy the function before the updated website
 The function also needs the project's standard Supabase URL, anonymous key, and service-role key.
 Only a confirmed, signed-in account with a current live entitlement can use the coach. Sandbox subscriptions do not qualify.
 The site sends `POST /functions/v1/coach` with its publishable key and the user's bearer token.
-The JSON body accepts a question, an optional draft, and up to 12 messages with user or assistant roles.
+The JSON body accepts a question and up to 12 messages with user or assistant roles.
 The final message must come from the user. The function returns `{"reply": "..."}` on success.
+
+The website includes the editor language in new requests. The draft and one public example require separate choices.
+The browser shows the exact example before the candidate sends it. Editing the draft removes that choice until the next run.
+The model receives the result as a candidate report. This action cannot change a grade.
+
+| Optional field | Contents |
+| --- | --- |
+| `language` | One of `python`, `cpp`, `go`, `java`, `csharp`, `rust`, `javascript` or `typescript` |
+| `draft` | The solution text. The website sends up to 8,000 characters. |
+| `example.caseIndex` | The public example number minus one |
+| `example.input`, `example.expected`, `example.actual` | Nonblank strings of up to 2,048 UTF-16 code units each. For an error, `actual` contains the error message. |
+| `example.outcome` | One of `passed`, `wrong_answer` or `execution_error` |
+
+If a request includes `example`, all five fields are required. Earlier requests can omit both `language` and `example`.
 
 Each request accepts up to 32,768 UTF-8 bytes, including JSON syntax.
 The question can contain up to 8,000 UTF-16 code units. The draft can contain up to 10,000.
@@ -53,6 +67,8 @@ Keep it out of logs. The function uses the key to encrypt the reply with AES-GCM
 It binds the reply to the verified account and the original request. Older clients without a key consume one reservation per accepted request.
 
 For a lost response, repeat the same request with the same key. A retry never calls the provider again.
+When a previous site version saved a pending request, the website retries its original payload without adding the language.
+After a reload, select the same sharing options to recover the same reply. Different content starts a new request.
 An unfinished turn returns 409 with `turn_in_progress`. Changed content returns 409 with `turn_conflict`.
 A failed provider call or a turn unfinished after 40 seconds returns 502 on retry.
 A completed turn returns its reply for 24 hours from admission. After that, it returns 410.

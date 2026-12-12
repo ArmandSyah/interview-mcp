@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { interviewResult, coachingStep, startPrediction, answerPrediction, savePredictionRecord, savePredictionOutcome } from "../practice/coaching-flow.mjs";
+import { coachExample, interviewResult, coachingStep, startPrediction, answerPrediction, savePredictionRecord, savePredictionOutcome } from "../practice/coaching-flow.mjs";
 import { loadSession } from "../practice/state.mjs";
 
 const problem = JSON.parse(readFileSync(new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url)));
@@ -55,7 +55,25 @@ test("a changed draft at the same revision cannot reuse a prediction or a passin
 test("execution errors ask about an operation and passing examples use the authored follow-up", () => {
   assert.equal(decide({ ...draft, report: [{ ...row, error: "TypeError" }, ...otherRows] }).promptId, "first-failing-operation");
   assert.deepEqual(decide({ ...draft, report: [{ ...row, actual: 7, passed: true }, ...otherRows] }),
-    { kind: "passed", question: "Which pair in [2, -1, 4, 3] gives the sum 7, and when does your loop check it?" });
+    { kind: "passed", index: 0, question: "Which pair in [2, -1, 4, 3] gives the sum 7, and when does your loop check it?" });
+});
+
+test("chat offers the example in the passing question and excludes unrelated reports", () => {
+  const task = { ...problem, followups: ["How much extra space does your solution use?"] };
+  const code = "return maximum";
+  const session = {
+    ...draft, code, run: { ...run, code },
+    report: [{ ...row, actual: 7, passed: true }, ...otherRows],
+  };
+  for (const [i, index] of [0, 1, 2, undefined, 0].entries()) {
+    const passed = { ...session, passingRuns: i + 1 };
+    const example = coachExample(task, "javascript", passed);
+    assert.equal(example?.caseIndex, index, "pass " + (i + 1));
+    assert.equal(example?.input, task.examples[index]?.input);
+    assert.equal(interviewResult(task, "javascript", passed).caseIndex, 0);
+  }
+  assert.equal(coachExample(task, "python", session), undefined);
+  assert.equal(coachExample(task, "javascript", { ...session, code: "edited" }), undefined);
 });
 
 test("opening an earlier draft preserves its code, chat, hints, and public result", () => {
@@ -228,6 +246,13 @@ test("share the first failed public example only for the current draft", () => {
   assert.equal(second({passed: true, actual: -6}).caseIndex, 0);
   assert.equal(second({expected: 21}), undefined);
   assert.equal(second({error: "x".repeat(2049)}), undefined);
+  assert.equal(second({error: "  "}), undefined);
+  assert.equal(second({actualText: 3}), undefined);
+  for (const field of ["input", "output"]) {
+    const oversized = structuredClone(problem);
+    oversized.examples[1][field] = "x".repeat(2049);
+    assert.equal(interviewResult(oversized, "javascript", session), undefined);
+  }
   for (const change of [{code: "return 42"}, {revision: "edited"}, {stale: true}, {run: null},
     {attemptId: "new"}, {report: null}, {report: [row]}]) assert.equal(pick(change), undefined);
 });
