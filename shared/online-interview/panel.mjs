@@ -362,7 +362,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         ['mock', 'Mock interview'],
       ]);
       body.append(consent.node, model.node);
-      if (c.kind === 'coding') body.append(execution.node);
+      if (c.kind === 'coding' && c.hasSubmissionRoute !== false) body.append(execution.node);
       body.append(
         field('Interview mode', mode),
         button('Start online interview', () =>
@@ -515,11 +515,11 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     const section = el('section');
     section.dataset.onlineRun = '';
     section.append(el('h3', 'Online code run'));
-    if (s && !s.consent.execution) {
-      section.append(el('p', 'Enable code execution in Sharing to use the online judge.'));
+    if (!s || s.consent.execution) showResult(section, s, local);
+    if (local?.hasSubmissionRoute === false) {
+      section.append(el('p', 'Online grading is unavailable. You can still save answers in this interview.'));
       return section;
     }
-    showResult(section, s, local);
     if (
       !local ||
       local.kind !== 'coding' ||
@@ -529,6 +529,10 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       section.append(
         el('p', 'Open the matching coding draft on this device to share it with the judge.'),
       );
+      return section;
+    }
+    if (s && !s.consent.execution) {
+      section.append(el('p', 'Enable code execution in Sharing to use the online judge.'));
       return section;
     }
     if (!capabilities?.languages) {
@@ -664,7 +668,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     void sourceRevision(code).then(value => {
       if (value !== sourceDigest || (language && language !== local.language)) {
         if (!previous) revision.textContent = (language ? language + ' · ' : '') + revision.textContent +
-          '. This result is for an earlier draft. Run the current draft to update it.';
+          '. This result is for an earlier draft.' +
+          (local?.hasSubmissionRoute === false ? '' : ' Run the current draft to update it.');
         return;
       }
       if (!local.revealLine || !language || !locations.length) return;
@@ -767,7 +772,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     if (plan) {
       section.append(
         el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'),
-        el('p', allowanceText(plan, 'runs')),
+        ...(getContext()?.hasSubmissionRoute === false ? [] : [el('p', allowanceText(plan, 'runs'))]),
         el('p', allowanceText(plan, 'reviews')),
       );
       if (!plan.debrief) section.append(el('p', 'New debriefs require Pro. You can still open saved reports.'));
@@ -1094,7 +1099,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       const model = check('Allow model review of shared answers', s.consent.model),
         execution = check('Allow code execution', s.consent.execution);
       sharing.append(model.node);
-      if (s.kind === 'coding') sharing.append(execution.node);
+      const canSubmit = context?.kind === 'coding' && context.questionId === s.questionId && context.hasSubmissionRoute !== false;
+      if (s.kind === 'coding' && (canSubmit || s.consent.execution))
+        sharing.append(execution.node);
       sharing.append(
         button('Save sharing choices', () =>
           perform(() =>

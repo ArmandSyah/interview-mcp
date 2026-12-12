@@ -17,8 +17,11 @@ for (const file of ['styles.css', 'appearance.css', 'appearance.js', 'fonts/robo
 if (!production) await cp('public/auth-callback.html', output + '/auth-callback.html');
 await writeFile(output + '/config.json', JSON.stringify(config, null, 2) + '\n');
 if (staging) {
-  for (const file of ['_headers', '_routes.json', '404.html'])
+  for (const file of ['_routes.json', '404.html'])
     await cp('staging/' + file, output + '/' + file);
+  const headers = await readFile('staging/_headers', 'utf8');
+  const project = config.supabaseUrl ? ' ' + new URL(config.supabaseUrl).origin : '';
+  await writeFile(output + '/_headers', headers.replace("connect-src 'self'", "connect-src 'self'" + project));
 }
 if (production) {
   for (const file of ['_headers', '404.html'])

@@ -2,17 +2,26 @@ import { runCoachTurn } from '../../../shared/coaching/turn.ts';
 import { z } from 'zod';
 import { createOpenAiCoach } from '../coach/provider.ts';
 
-// The edge worker has no home directory. Never read a personal tracing profile.
-Deno.env.set('LANGSMITH_CONFIG_FILE', '/dev/null');
-for (
-  const name of [
-    'LANGCHAIN_TRACING',
-    'LANGCHAIN_TRACING_V2',
-    'LANGSMITH_TRACING',
-    'LANGSMITH_TRACING_V2',
-  ]
-) {
-  Deno.env.delete(name);
+// Supabase provides a read-only environment. Skip the graph if it could log candidate answers.
+function privateCoachTurn(turn: Parameters<typeof runCoachTurn>[0]) {
+  // LangSmith looks up a home directory even with tracing off. Edge workers have none.
+  if (Deno.env.get('LANGSMITH_CONFIG_FILE') !== '/dev/null') {
+    throw new Error('Interview reviews require LANGSMITH_CONFIG_FILE=/dev/null.');
+  }
+  for (
+    const name of [
+      'LANGCHAIN_TRACING',
+      'LANGCHAIN_TRACING_V2',
+      'LANGSMITH_TRACING',
+      'LANGSMITH_TRACING_V2',
+      'LANGCHAIN_VERBOSE',
+    ]
+  ) {
+    if (Deno.env.get(name)?.trim().toLowerCase() === 'true') {
+      throw new Error('Tracing must be disabled for interview reviews.');
+    }
+  }
+  return runCoachTurn(turn);
 }
 
 export type ReviewJob = {
@@ -56,7 +65,7 @@ export async function runReview(
   let result: Result | undefined;
   const provider = job.attempt <= 3 && job.answer.trim() ? review : undefined;
   try {
-    await runCoachTurn({
+    await privateCoachTurn({
       step: { kind: 'review-job', question: job.criterion },
       signal: new AbortController().signal,
       complete: provider ? async () => ({ text: await provider(job), calls: [] }) : undefined,
@@ -166,7 +175,7 @@ export async function compareDecisions(
   answers: { turn: number; answer: string }[],
 ) {
   const results = await Promise.allSettled(answers.map(async ({ turn, answer }) => {
-    const receipt = await runCoachTurn({
+    const receipt = await privateCoachTurn({
       step: { kind: 'review-job', question: scenario },
       signal: new AbortController().signal,
       complete: async () => ({

@@ -115,16 +115,15 @@ const previewRedirects = production ? [] : [
 for (const [path, target] of previewRedirects) {
   const directory = resolve(root,"previews/friends", path);
   await mkdir(directory, {recursive: true});
-  await writeFile(join(directory, "index.html"), `<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
-<title>Open Interview Workbench</title>
-<a href="${target}">Open Interview Workbench</a>
-<script>
-let hash = location.hash;
+  await writeFile(join(directory, "redirect.js"), `let hash = location.hash;
 try {
   const decoded = decodeURIComponent(hash);
   if (/^#(?:[0-9]{4}-[a-z0-9-]+(?:[/][a-z]+)?|design-[a-z0-9-]+)$/.test(decoded)) hash = decoded;
 } catch { /* A malformed fragment must not prevent the redirect. */ }
-location.replace("${target}" + location.search + hash);
-</script></html>`);
+location.replace("${target}" + location.search + hash);`);
+  await writeFile(join(directory, "index.html"), `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Open Interview Workbench</title>
+<a href="${target}">Open Interview Workbench</a>
+<script src="./redirect.js"></script></html>`);
 }

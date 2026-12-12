@@ -5,6 +5,7 @@ export type InterviewContext = {
   questionRevision?: string;
   language?: string;
   code?: string;
+  hasSubmissionRoute?: boolean;
   revealLine?: (line: number) => void;
   answerStage?: string;
   answer?: string;

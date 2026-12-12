@@ -6,6 +6,8 @@ import { stagingConfig } from "./settings.mjs";
 const get = (path) => readFile("dist-staging/" + path, "utf8");
 const published = JSON.parse(await readFile("public/config.json", "utf8"));
 const settings = stagingConfig(published, process.env.IWB_STAGING_CONFIG);
+const allowed = settings.supabaseUrl ? " " + new URL(settings.supabaseUrl).origin : "";
+assert.equal((await get("_headers")).match(/connect-src [^;\n]+/)?.[0], "connect-src 'self'" + allowed);
 assert.deepEqual(JSON.parse(await get("config.json")), settings);
 const account = JSON.parse(await get("practice/coach-config.json"));
 if (account.project) {

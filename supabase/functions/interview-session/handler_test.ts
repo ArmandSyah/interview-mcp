@@ -1,6 +1,8 @@
-import { assertEquals } from '@std/assert';
+import { assertEquals, assertRejects } from '@std/assert';
 import { interviewHandler } from './handler.ts';
 import { compareDecisions, type ReviewJob, runReview } from './review.ts';
+// Local test fixture only. Hosted functions receive read-only settings from the operator.
+Deno.env.set('LANGSMITH_CONFIG_FILE', '/dev/null');
 const uid = '8d6630ef-be30-43e7-84e8-ef0629dd6692';
 const post = (body: unknown, url = 'http://localhost/interview-session') =>
   new Request(url, {
@@ -183,4 +185,40 @@ Deno.test('only server checks from the owner and pinned question reach the answe
         'You used 0.02 seconds where the question specifies 10 milliseconds. How would your design meet the stated requirement?',
     },
   });
+});
+
+Deno.test('model jobs never send answers to a trace or load an operator profile', async () => {
+  let calls = 0;
+  const provider = () => {
+    calls++;
+    return Promise.resolve('unreachable');
+  };
+  for (
+    const name of [
+      'LANGSMITH_TRACING',
+      'LANGSMITH_TRACING_V2',
+      'LANGCHAIN_TRACING',
+      'LANGCHAIN_TRACING_V2',
+      'LANGCHAIN_VERBOSE',
+      'LANGSMITH_CONFIG_FILE',
+    ]
+  ) {
+    const previous = Deno.env.get(name);
+    try {
+      Deno.env.set(name, 'true');
+      await assertRejects(
+        () =>
+          compareDecisions(provider, 'A question', 'A scenario', [{
+            turn: 1,
+            answer: 'Private answer',
+          }]),
+        Error,
+        name === 'LANGSMITH_CONFIG_FILE' ? 'LANGSMITH_CONFIG_FILE' : 'Tracing must be disabled',
+      );
+    } finally {
+      if (previous === undefined) Deno.env.delete(name);
+      else Deno.env.set(name, previous);
+    }
+  }
+  assertEquals(calls, 0);
 });

@@ -59,6 +59,7 @@ export function watchRunner(online, language, pro, show) {
             : "Direct examples are unavailable.";
         if (!owner) {
           show({
+            submissionRoute: submissions,
             message:
               "Sign in to run code online." + (examples ? "" : " " + detail),
             label: "Sign in to run",

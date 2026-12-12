@@ -40,6 +40,11 @@ entitled test account and a configured model.
 
 ## Model reviews
 
+Before you enable a model, set `LANGSMITH_CONFIG_FILE=/dev/null` in the function environment.
+Disable LangChain and LangSmith tracing. The hosted worker cannot change its environment at startup.
+If the privacy check fails, the worker skips the model and uses the written follow-up. Interviews
+without a model need no tracing configuration.
+
 Set `OPENAI_API_KEY` and `COACH_MODEL` for the existing Responses integration. To select a private
 Ollama service instead, configure `INTERVIEW_OLLAMA_ORIGIN` and `INTERVIEW_OLLAMA_MODEL`. Use HTTPS,
 or a loopback HTTP address for a local installation. These are private operator settings. A
@@ -55,6 +60,10 @@ submitted answer. If the provider fails, times out, or supplies unsupported evid
 saves an authored follow-up.
 
 ## Scheduled recovery and retention
+
+The retention migration schedules daily cleanup at 04:17 UTC on Supabase. Verify that
+`iwb-expire-online-interviews` is active in `cron.job`. Only model reviews need the additional
+worker setup below.
 
 Enable Supabase Cron, pg_net and Vault for scheduled Edge calls. Create a cryptographically random
 worker secret. Set `INTERVIEW_REVIEW_WORKER_SECRET` in the function secret store. Store that same

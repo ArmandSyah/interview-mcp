@@ -26,6 +26,8 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const queued = [];
+  const interviews = new Map();
+  let gateway = true;
   const requests = [], retries = [], errors = [], modules = new Set();
   let status = 200, denial = "admission_denied", signIns = 0, examples = true, latest = null;
   page.on("pageerror", error => errors.push(error.stack));
@@ -41,7 +43,7 @@ try {
         assert.equal(request.method(), "GET");
         assert.equal(request.postData(), null);
         assert.equal(request.headers().authorization, undefined);
-        return json({examples, submissions:true});
+        return gateway ? json({examples, submissions:true}) : json({error:"gateway_unavailable"},503);
       }
       if (url.href === new URL("api/code-runs", root).href) {
         queued.push({authorization:request.headers().authorization, apiKey:request.headers().apikey, body:request.postDataJSON()});
@@ -73,8 +75,27 @@ try {
         const payload = request.postDataJSON();
         if (request.headers().authorization !== "Bearer " + token || "source" in payload)
           errors.push("Opening the account panel must use the signed-in session without sharing code.");
-        if (url.pathname.endsWith("/interview-session") && payload.action === "list")
-          return json({sessions:[]});
+        if (url.pathname.endsWith("/interview-session")) {
+          if (payload.action === "list") return json({sessions:[...interviews.values()]});
+          if (payload.action === "start") {
+            assert.deepEqual(payload.consent,{storage:true,model:false,execution:false});
+            const session = {sessionId:payload.kind, kind:payload.kind, questionId:payload.questionId,
+              status:"active", stage:payload.kind === "coding" ? "intake" : "scope",
+              revision:1, events:[], consent:payload.consent};
+            interviews.set(session.sessionId, session);
+            return json(session);
+          }
+          const session = interviews.get(payload.sessionId);
+          if (session && payload.action === "read") return json(session);
+          if (session && payload.action === "answer") {
+            assert.equal(payload.expectedRevision,session.revision);
+            session.events.push({action:"answer",seq:session.revision++,stage:session.stage,answer:payload.answer});
+            return json(session);
+          }
+        }
+        // After the first save, also simulate a missing Supabase code-runs function.
+        if (!gateway && interviews.size && url.pathname.endsWith("/code-runs"))
+          return json({error:"not_found"},404);
         if (url.pathname.endsWith("/code-runs") && payload.action === "latest") return json({run:latest});
         if (url.pathname.endsWith("/code-runs") && payload.action === "capabilities")
           return json({languages:["python"], modes:["examples","tests","submit"],
@@ -263,6 +284,72 @@ try {
   await results.getByText(/earlier draft/).waitFor();
   assert.equal(await results.getByRole("button", {name:/Go to line/}).count(), 0);
   assert.equal(queued.length, 1, "Viewing a saved error must not resubmit code");
+  // Supabase can report available languages even when Pages has no submission gateway.
+  gateway = false;
+  latest = null;
+  const review = await browser.newContext({serviceWorkers:"block"});
+  await review.route("**/*", respond);
+  const client = await review.newPage();
+  client.setDefaultTimeout(10000);
+  client.on("pageerror", error => errors.push(error.stack));
+  const dialog = client.getByRole("dialog", {name:"Online interview"});
+  const click = name => dialog.getByRole("button", {name,exact:true}).click();
+  const open = () => client.locator("#online-interview").click();
+  const runCount = requests.length;
+  for (const [id, path, answer] of [
+    [questionId, "practice/#" + questionId + "/python", "Compare sums of consecutive windows."],
+    ["design-request-admission", "practice/design/#design-request-admission", "Limit requests per account."],
+  ]) {
+    const coding = id === questionId;
+    await client.goto(new URL(path,root).href);
+    if (coding) {
+      await solutionEditor(client).fill(code);
+      await client.getByText(/Online runs are unavailable/).waitFor();
+      for (const selector of ["#run", "#submit-code", "#custom-case form button"])
+        assert.ok(await client.locator(selector).isDisabled(), selector);
+    } else await client.locator("#stage-answer").fill(answer);
+    await open();
+    if (coding) {
+      await dialog.getByLabel("Email").fill(user.email);
+      await dialog.getByLabel("Password").fill("local-test-password");
+      await click("Sign in");
+    }
+    await dialog.locator("[data-plan]").waitFor();
+    if (coding) await dialog.getByText(/Online grading is unavailable/).waitFor();
+    else await dialog.getByText("Account limits are unavailable.").waitFor();
+    assert.equal(await dialog.getByLabel("Allow code execution").count(),0);
+    assert.equal(await dialog.getByLabel("Run mode").count(),0);
+    assert.equal(await dialog.getByText("Share code and run").count(),0);
+    await dialog.getByLabel(/Store my shared answers/).check();
+    await click("Start online interview");
+    if (coding) await dialog.getByLabel("Your answer").fill(answer);
+    else await click("Use current stage notes");
+    await click("Share answer");
+    await dialog.getByText(answer,{exact:true}).waitFor();
+    await click("Close");
+    await client.reload();
+    if (coding) {
+      await solutionEditor(client).waitFor();
+      assert.equal(await solutionEditor(client).inputValue(),code);
+    } else assert.equal(await client.locator("#stage-answer").inputValue(),answer);
+    await open();
+    await click("Resume " + id);
+    await dialog.getByText(answer,{exact:true}).waitFor();
+    assert.equal(await dialog.getByLabel("Allow code execution").count(),0);
+    assert.equal(await dialog.getByText(/Enable code execution|Share code and run/).count(),0);
+    await click("Close");
+  }
+  // The design workspace can also reopen a saved coding interview.
+  await open();
+  await click("Resume " + questionId);
+  await dialog.getByText("Compare sums of consecutive windows.",{exact:true}).waitFor();
+  assert.equal(await dialog.getByLabel("Allow code execution").count(),0);
+  assert.equal(await dialog.getByText(/Enable code execution|Share code and run/).count(),0);
+  await click("Close");
+  assert.equal(signIns, 2);
+  assert.equal(requests.length,runCount);
+  assert.equal(queued.length,1);
+  console.log("With the gateway offline, sign-in, local drafts and saved interview answers passed for coding and system design.");
   assert.deepEqual(errors, []);
   console.log("Signed-out denial, SDK sign-in, bearer token, repeat guard, 401/403, retry across reload, and saved work after question access expires passed.");
 } finally {

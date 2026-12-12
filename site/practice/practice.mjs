@@ -36,6 +36,7 @@ const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
 let editor, customCase, hasPreviewWork, stopRunner;
 let examplesEnabled = false;
+let hasSubmissionRoute = false;
 let includeVariants = false;
 let catalog = [],
   active,
@@ -230,12 +231,13 @@ function practiceView(openSolution) {
   const action = main.querySelector("#runner-action");
   stopRunner = watchRunner(online, languages[language][0],
     catalog.find(item => item.id === p.id)?.tier === "pro",
-    ({ message, examples = false, submissions = false, label, onClick }) => {
+    ({ message, examples = false, submissions = false, submissionRoute = submissions, label, onClick }) => {
       note.textContent = message;
       action.hidden = !label;
       action.textContent = label ?? "";
       action.onclick = onClick ?? null;
       examplesEnabled = examples;
+      hasSubmissionRoute = submissionRoute;
       submit.disabled = !submissions;
       main.querySelector("#run").disabled = !request && !examples;
       syncRunActions();
@@ -686,6 +688,6 @@ const onlineBase = new URL('./', import.meta.url);
 if (document.querySelector('#online-interview:not([hidden])')) {
   void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
   onlineBase, () => active && draft ? { kind:'coding', questionId:active.id, title:active.title, language,
-    code:draft.code, revealLine:editor?.reveal,
+    code:draft.code, revealLine:editor?.reveal, hasSubmissionRoute,
     localResult: interviewResult(active, language, draft) } : null)).catch(() => {});
 }
