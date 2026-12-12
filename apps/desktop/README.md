@@ -123,14 +123,14 @@ The desktop workflow also builds a Linux AppImage.
 For a local Linux preview, enter these commands from `apps/desktop` after the package build:
 
 ```bash
-chmod +x "release/Interview Workbench-0.2.0.AppImage"
-"./release/Interview Workbench-0.2.0.AppImage"
+chmod +x "release/interview-workbench-0.2.0-x86_64.AppImage"
+"./release/interview-workbench-0.2.0-x86_64.AppImage"
 ```
 
 If FUSE is not available, start the AppImage with `--appimage-extract-and-run`:
 
 ```bash
-"./release/Interview Workbench-0.2.0.AppImage" --appimage-extract-and-run
+"./release/interview-workbench-0.2.0-x86_64.AppImage" --appimage-extract-and-run
 ```
 
 This method extracts the package to a temporary directory before startup.

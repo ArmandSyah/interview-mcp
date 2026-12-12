@@ -75,6 +75,10 @@
   "build": {
     "appId": "io.github.armandsyah.interview-workbench",
     "productName": "Interview Workbench",
+    "artifactName": "${name}-${version}-${arch}.${ext}",
+    "deb": {
+      "artifactName": "${name}_${version}_${arch}.${ext}"
+    },
     "directories": {
       "output": "release"
     },

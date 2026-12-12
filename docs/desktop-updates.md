@@ -50,6 +50,12 @@ When a Linux release includes both formats for one architecture, the updater che
 If `APPIMAGE` contains a path, the updater selects the AppImage. Otherwise, it selects the Debian package.
 If only one format matches the platform and architecture, the updater offers that file.
 
+Use the name from the build for the installer, checksum and release URL.
+The updater rejects encoded spaces in installer URLs.
+New builds use the package name `interview-workbench`, the version and the processor architecture.
+For example, the Linux x64 build produces `interview-workbench-0.2.0-x86_64.AppImage` and `interview-workbench_0.2.0_amd64.deb`.
+Existing download links, installed executable names and profile paths do not change.
+
 The command returns zero and reports the number of distinct installers when all checks pass.
 It fails if the updater rejects the signature or metadata, or if an installer is missing or unlisted.
 It compares each file's byte count and checksum with the signed manifest and checks the checksum list.
