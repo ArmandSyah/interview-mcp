@@ -1,0 +1,195 @@
+# Interview Workbench shared coach and rollout plan
+
+**Date:** December 3, 2026  
+**Status:** Proposed design
+
+## 1. Outcome
+
+The website and desktop app must run the same coaching workflow. The workflow must use one model call path and one definition of the next coaching step. Both clients must show the same result given the same evidence, available tools, and model response.
+
+The desktop app must support practice without a network connection or a local model. The website must keep anonymous practice available. Existing drafts, attempts, predictions, hints, interview events, and exports must stay readable.
+
+Today, the clients share a test-result helper. The website calls its model from the conversation view. Desktop has its own model and tool loop. Supabase also has an interview review worker. The AWS prototype selects an authored question from a list. [Shared test-result helper](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/shared/coaching/harness.ts) · [Desktop agent](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/apps/desktop/src/main/agent.ts) · [Supabase review worker](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/supabase/functions/interview-session/review.ts) · [AgentCore prototype](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/services/coach_flow/app.py)
+
+## 2. Framework and ownership
+
+Use **LangGraph for TypeScript** for the first implementation. The website and Electron can load the same workflow package. Keep Python for grading and the existing Model Context Protocol (MCP) server. Use a test model to learn how nodes, conditional edges, and tool feedback work before connecting a paid provider. [LangGraph workflow guide](https://docs.langchain.com/oss/javascript/langgraph/thinking-in-langgraph)
+
+| Component | Owns |
+| --- | --- |
+| Shared coaching package | Turn state, evidence checks, coaching prompt, model invocation, tool budget, result checks, and authored fallback |
+| Website and desktop | Capture inputs and sharing choices, display responses, adapt platform capabilities, and save local state |
+| Supabase | Authentication, ownership, account history, receipt replay, review allowances, and the hosted model connection |
+| MCP server and judge | Question facts, hints, and code execution. The judge supplies the grade for the submitted revision. |
+
+Platform adapters tell the shared workflow which model and tools are available. A hosted adapter keeps provider credentials on the server. A local adapter can call a configured model on the device. Both clients pass only the evidence permitted for that turn.
+
+## 3. Flow for one turn
+
+1. **Capture.** Read the question version, candidate message, sharing choice, and current draft or design checkpoint.
+2. **Check evidence.** Match each test result to its draft and question. Offer a new run if the result is missing or stale.
+3. **Choose the coaching step.** Select one failed case, passing boundary case, or system design decision. Keep authored guidance available.
+4. **Ask the model when available.** Give it the current step, permitted evidence, and the tools available for that turn.
+5. **Handle a tool request.** Validate its name and arguments. Bind it to the captured attempt or checkpoint. Return its result to the model.
+6. **Check the reply.** Require a usable reply tied to the evidence. Use the authored question when the model is unavailable or returns an unusable reply.
+7. **Save and wait.** Save the result once. The next candidate answer, hint request, or rerun starts another turn.
+
+The model and tool steps may repeat within a turn. Keep the current upper limits of six model rounds, ten tool calls, and one hint. Require candidate approval before a tool submits a solution. Stop the turn on cancellation, account change, or a switch to another attempt.
+
+### Turn input and result
+
+- **Input.** Each turn has an ID, question ID and revision, mode, and candidate action. A coding turn can include a run and case. A design turn can include a checkpoint. Both can include consent, selected history, and a model choice.
+- **Result.** Each turn returns a reply or an action for the candidate, such as running the current draft. It can include evidence references and a prediction prompt.
+- **Retry.** A duplicate request returns the existing receipt. It cannot spend another allowance, advance a hint, or write another grade.
+- **Resume.** An older record keeps its original prompt and answer. On rerun, compare a saved prediction with the same case. If the case changed, ask for a new prediction.
+
+### Coding and system design
+
+For coding, keep the prediction, submitted revision, expected return, and actual return linked. A model reply cannot change a test result. For design, compare the proposed decision with the pinned question requirements. Accept equivalent units and ask about meaningful differences. Apply this flow to all system design questions. Guided mode can show feedback during the interview. Mock mode keeps it until Finish.
+
+## 4. Implementation order
+
+1. **Agree on examples and expected results.** Trace one failing coding case from first run to corrected rerun. Trace one design interview from changed quota to revision and finish. Identify the records and published tests each path must preserve.
+2. **Build the shared graph.** Start with an authored response, followed by a model adapter and the bounded tool cycle. Test the same input with the same test model from both clients.
+3. **Connect real client entry points.** Route new practice turns and model chat through the shared graph. Keep each client’s evidence capture, provider settings, and storage behind adapters. Verify desktop without a network connection and the website without an account.
+4. **Migrate hosted coaching.** Use the graph for new hosted reviews through Supabase. Retain existing consent, deferred mock feedback, account checks, and receipts. Verify old and new clients during rollout.
+5. **Remove superseded control flow.** Remove the separate model loops when their callers use the shared graph. Keep the AWS prototype out of the normal path until it can invoke the same workflow.
+6. **Watch one full test.** Record the public website, packaged desktop app, and return to the website at a readable pace. Hold feedback for at least 30 seconds. Confirm ordered, single writes in Supabase.
+
+## 5. Social sign-in and account access
+
+Use Supabase Auth for federated sign-in. Start with Google and GitHub on web and desktop. Retain email sign-in for existing users. On desktop, open the operating system browser and reuse the loopback callback. Use OAuth code exchange with Proof Key for Code Exchange (PKCE). Allow only configured callback URLs for each environment. [Supabase social sign-in](https://supabase.com/docs/guides/auth/social-sign-in) · [Native app OAuth](https://www.rfc-editor.org/rfc/rfc8252.html)
+
+Keep the same Supabase user ID, subscriptions, and interview history when users link identities. Use Supabase identity linking for verified identities. Require the user to sign in before linking a provider with a different email. Ask before sending locally saved work to the account. [Supabase identity linking](https://supabase.com/docs/guides/auth/auth-identity-linking)
+
+Supabase verifies who signed in. The server checks who owns the interview and which actions the account can take. Apply PostgreSQL row-level security to exposed account tables. Keep billing records, usage counts, and service credentials private. Test first and returning sign-in, conflicting identities, cancellation, expiry, and account changes on both clients. Verify that a second account cannot read or modify the first account’s work. [Supabase production checklist](https://supabase.com/docs/guides/security/production-checklist)
+
+## 6. Free and premium plan
+
+Start with one optional Pro plan. Use one subscription and the same allowances across web and desktop. Treat the earlier **$10/month** idea as a pricing hypothesis. Test checkout and subscription changes with Paddle sandbox and the existing Supabase billing integration. [Billing integration](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/docs/paddle-integration.md)
+
+| Feature | Proposed starting access |
+| --- | --- |
+| Free coding and system design questions, worked examples, authored hints, local drafts, and design tools | Free without an account on the website and desktop |
+| Desktop offline grading and optional local model use | Free with the app. Candidates supply any optional model. |
+| Account history and cross-device resume | Free with an account. Set storage limits after the pilot measures use. |
+| Export of saved work and earned reports | Available to the owner after cancellation or expiry |
+| Hosted grading for all eight languages | Test a small free allowance after staging verification. Pro adds a larger allowance if costs support it. |
+| Hosted model coaching | Offer a limited free preview. Include more reviews in Pro. Ask before sharing evidence with the model. |
+| Mock debriefs and design revision comparisons | Show a free sample. Include generated debriefs in Pro with a clear allowance. |
+| Advanced interview formats | Decide after the pilot. Set access to each question separately. |
+
+Use one catalog for both plans. Assign Free or Pro to each coding and system design question by its stable ID. Review the existing questions for both tiers later. Require an explicit choice for new questions. Until the review, preserve current access. Keep existing grades, drafts, and exports readable after a change of plan or question tier.
+
+Show both tiers in search. Label Pro questions before the candidate opens one. Authorize access to Pro content on the server. Exclude restricted prompts, hints, and cases from anonymous downloads and public builds. Previously published copies can remain on user devices. Keep Free practice available offline.
+
+Keep feature eligibility, limits, and reset periods in a server-side plan policy. Use it to show access on both clients and to enforce access at the API. Update subscriptions from verified billing events. Reserve usage once for each run or review. Count a completed result once. Release the reservation when the service fails. Show the remaining allowance and its next reset before the user starts a paid action.
+
+Change one feature or allowance at a time. Record the policy version and measure completion, repeat use, conversion, refunds, and cost per result. Test checkout, renewal, cancellation, expiry, and duplicate events. After expiry, the account can still read and export its work. New paid actions use the current policy.
+
+## 7. Website hosting
+
+### Open the full app directly
+
+Share the [web app](https://armandsyah.github.io/interview-mcp/practice/) or the desktop download with volunteers. Remove the separate friends preview page. Point the main website action, README, and invitations to the regular app. Keep the two sample sessions as optional demonstrations.
+
+Let anyone browse and search the full catalog. Allow anonymous practice on all Free questions. Show both categories in the library. Let people switch questions, save work locally, and resume later. Apply hosted service limits only when someone requests that service.
+
+Redirect `/previews/friends/` to the library. Preserve the question ID, language, and query parameters in old question links. The preview stores work separately. Offer to import its drafts, notes, and progress before retiring that storage. Keep both copies if a draft conflicts.
+
+**Acceptance.** Compare both libraries with the full catalog. Verify access for anonymous, Free, Pro, and expired accounts by question ID. Verify that new questions appear without a separate preview update. On each client, choose any coding and design question outside the two demos. Save work on each, restart, and resume both. Test old links with existing preview and app drafts in the same browser.
+
+### Hosting and domain migration
+
+Evaluate **Cloudflare Pages on a custom domain** as the first public host. Publish the existing static build from continuous integration. Keep Supabase as the account and interview backend. Serve desktop installers and checksums from GitHub Releases during the first cutover. [Cloudflare custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
+
+Deploy a preview with staging settings before connecting the production domain. Allow only approved origins for sign-in, checkout, and API requests. Review links and assets that depend on the GitHub Pages repository path. Verify examples in every supported language, direct question links, refresh, demos, installer downloads, and web-to-desktop sign-in. [Cloudflare preview deployments](https://developers.cloudflare.com/pages/configuration/preview-deployments/)
+
+The browser stores drafts under the current website origin. Keep that page available during cutover. Test export and import from the old site, and explain which data transfers. Rehearse rollback to the last working deployment before switching the main links.
+
+## 8. Repair and expand the question bank
+
+Use LeetCode and NeetCode to find recognizable coding questions and gaps in topic coverage. Use Hello Interview and system design educators for familiar design questions. Review the existing 370 coding and 136 design questions while adding new ones. Prioritize confusing titles, mismatched openings, and rules candidates can only find in tests.
+
+Record the source link and reuse terms for each addition. Use a verbatim prompt when its license or permission allows redistribution. Otherwise, use the familiar task and write a clear prompt, original examples, and hints. Link to the source. [LeetCode terms](https://leetcode.com/terms/) · [NeetCode practice](https://neetcode.io/practice) · [Hello Interview question breakdowns](https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns)
+
+Start coding questions with what the function must return. Define the inputs, rules, and constraints. Separate example input, output, and explanation. Put a concrete call and expected return in the function docstring. Start system design questions with a familiar title, required behavior, and a concrete follow-up. Use PlantUML diagrams when they help explain the scenario.
+
+Review each question by ID before publishing. Check the examples against the grader and the description and hints against the task. Preserve question IDs and saved attempts. Publish contract changes under a new revision. Ask candidates to rerun affected examples. Verify the website and desktop, including narrow layouts and offline desktop.
+
+### Reduce repetition in the library and practice queue
+
+Audit the bank for questions that change the story but ask for the same behavior and use the same reasoning. Record the question IDs, required behavior, main constraint, and expected reasoning for each group. Use exact and approximate text matches to find candidates. Confirm each group by reading the question and its worked cases. A shared topic alone does not make two questions duplicates.
+
+Keep one clear entry as the default for each group. Keep variants when they change the contract, add a meaningful constraint, or teach a different decision. Label related variants and link them to the default entry. Preserve existing links, drafts, and grades if a variant leaves the default library or queue.
+
+Compare representative topic lists and study paths with LeetCode and NeetCode. Use them to find gaps in problem types, difficulty, and reasoning. Add questions that fill those gaps before adding more variants. In the default queue, switch reasoning patterns between consecutive recommendations when suitable questions are available. A learner can still choose focused practice within one pattern. [LeetCode study plans](https://leetcode.com/studyplan/) · [NeetCode roadmap](https://neetcode.io/roadmap)
+
+Record a baseline of confirmed duplicate groups and the proportion of adjacent recommendations from the same group. Compare the same topic filters and practice paths after the changes. Count distinct tasks as well as question totals. Before publishing, verify that every default queue avoids offering two entries from a confirmed duplicate group and that retained variants explain what changes.
+
+## 9. Coding IDE on the website and desktop
+
+Candidates must be able to open a question, write code, reproduce a failure, debug it, rerun, submit, and resume in either client. Apply these requirements to Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript. Workbench adds guided diagnosis tied to an actual test result, and desktop supports practice offline with its bundled runner.
+
+### Build, run, and debug
+
+| Area | Required behavior |
+| --- | --- |
+| Editing and navigation | Show line numbers and matching brackets. Support find and replace, go to line, comment and uncomment, undo and redo, and copy and paste. Preserve the draft, caret, and scroll position when switching between the question and results. |
+| Language support | Provide starter code, syntax colors, automatic indentation, completion, and diagnostics for the selected language. Keep a separate saved draft for each language. Verify the supported editing features on both clients. |
+| Test and submit | Run worked examples and candidate-supplied input. Show expected and actual values, output, and compiler or runtime errors. Link diagnostics to source lines when the runner supplies locations. Preserve the code revision and input for each result. Run graded cases when the candidate submits. |
+| Debug | Let the candidate rerun the exact failed case and inspect it without losing the draft. Add breakpoints, step controls, and variable inspection where the runner supports them. For each remaining language, record the debugger work and provide its diagnostics and exact-case rerun during rollout. |
+| Save and recover | Autosave, reopen, and export drafts. Confirm before replacing a draft with starter code. A failed or canceled run leaves the draft and prior results available. |
+| Runner availability | Show before Run or Submit whether a language uses local or hosted execution. Show an actionable state if its runner is unavailable. Keep editing, draft recovery, and export available offline across all languages. |
+
+Start with the editing and run workflow for all eight languages. Then test debugger support per runner on both clients. Publish the supported features by language and platform, with a tracked task for each missing capability. Keep shared editor behavior and language defaults in one implementation where the two clients can use it.
+
+### Code execution and isolation
+
+Use the same test matrix for Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript. Test examples, grading, timeouts, cancellation, recovery, and failed installations for each runtime. Show each runtime’s availability before the candidate sends code. Keep saved work available when a runtime stops.
+
+Run browser examples inside an isolated worker with a separate origin and blocked network access. Treat all client results as unverified. Never give candidate code access to credentials, the application document, or a host process. Require consent before remote execution. Run hosted submissions in isolated runtimes with resource limits. Check each runtime before the worker accepts jobs for that language.
+
+### Keyboard and indentation
+
+- In any editable solution, Tab inserts one indent or advances to the next indentation stop. Focus stays in the editor. With multiple lines selected, Tab indents those lines and preserves their text.
+- Shift+Tab removes one level of indentation where possible. Preserve the selection and caret. Undo reverses the indentation in one step.
+- Share one set of language defaults across both editors. Match indentation to the language and starter file. Use four spaces in Python and tabs for Go indentation. Preserve existing draft text on load. [Python indentation](https://peps.python.org/pep-0008/#indentation) · [Go formatting](https://go.dev/doc/effective_go#formatting)
+- Enter preserves the current indentation and adds a level after a block opener. Test Python colon blocks and brace-delimited blocks. Paste preserves the indentation of the pasted text.
+- Provide one documented keyboard method to leave the editor. Propose Escape followed by Tab or Shift+Tab. Outside the editor, Tab follows the usual focus order. Use fixed defaults for these actions. [VS Code keyboard and Tab behavior](https://code.visualstudio.com/docs/configure/accessibility/accessibility#tab-trapping)
+
+### Syntax colors
+
+Use distinct colors for keywords, strings, numbers, comments, and function names in each language. Preserve these colors on click, during typing, while code is selected, and after focus moves away. Keep the caret and selection readable in light and dark themes. Honor the operating system’s forced-color settings. When a candidate changes language, use that language’s syntax and restore its saved draft.
+
+In Chromium, Tab moved focus from the public website editor to **Save file** and left the code unchanged. Select All hid syntax colors. The website highlighter switches to plain text during selection, text composition, or while colors catch up with an edit. Verify the reported plain click and check the packaged desktop editor separately. [Website keyboard handler](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/site/practice/practice.mjs#L146) · [Website highlighting](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/site/practice/syntax-editor.mjs#L12-L56) · [Desktop editor](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/apps/desktop/src/renderer/Editor.tsx)
+
+### Research and acceptance
+
+Use VS Code’s documented indentation and focus behavior as a reference. NeetCode kept editor focus on Tab in Python and JavaScript. Shift+Tab removed one indent in Python. Selection kept colors visible in both languages. LeetCode documents tab size and themes. Its editor did not load for the direct check. [VS Code indentation](https://code.visualstudio.com/docs/editing/codebasics#_indentation) · [LeetCode editor guide](https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice) · [NeetCode editor exercise](https://neetcode.io/problems/duplicate-integer/question)
+
+Use real keypresses in the browser and packaged desktop app for all eight languages. Verify indent, outdent, block indentation, undo, paste, and keyboard access to the toolbar. Click a token and select several lines. Verify colors, contrast, and caret alignment in both themes. Switch languages and reopen saved drafts. Run the desktop editor checks offline, including for languages that cannot grade offline.
+
+For the full workflow, open a question, write a draft that fails, run it, follow the diagnostic, and rerun the same input after a fix. Submit the corrected draft, reopen it, and verify that the saved result identifies the code that produced it. Exercise compiler errors, wrong answers, canceled runs, and unavailable runners. Test each supported debugger with a breakpoint and a variable change.
+
+## 10. Combined task list
+
+| Order | Task | Done when |
+| --- | --- | --- |
+| 1 | Publish verified desktop updates from PR #96 | Each download serves the tested build with its checksum. Resolve the canceled Apple silicon installed check and diagnose the remote sandbox Python installation failure. [Desktop CI](https://github.com/ArmandSyah/interview-mcp/actions/runs/46913243577) · [Remote CI](https://github.com/ArmandSyah/interview-mcp/actions/runs/46913242968) |
+| 2 | Review draft PR #95 with PR #96 integrated | Topic search, resume, mobile answers, prediction history, and export pass. Check the Online interview button at cold startup and investigate the Apple silicon source failure. [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) |
+| 3 | Run the pilot in the full app | Verify the access and migration checks in section 7. Let ten volunteers choose any question. Observe five sessions and measure question discovery, saved attempts, and seven-day returns. |
+| 4 | Implement and validate the shared coach | The two clients exercise the same graph. Existing attempts, offline grading, and account history pass regression tests. |
+| 5 | Test hosted grading for all eight languages before launch | For each language, verify a wrong answer, a correction, and a retry after interruption. Check each grade and usage charge. Record queue time, idle cost, and cost per completed grade. Select a cost ceiling and request approval before starting paid infrastructure. [AWS worker proposal](https://github.com/ArmandSyah/interview-mcp/pull/92) |
+| 6 | Review the catalog and measure the coach | Track issues by question ID across 370 coding and 136 design questions. Compare authored and model feedback for accuracy, answer disclosure, and next-day unaided performance. Use real bank prompts in demos. [Product review](interview-workbench-product-review-2026-12-02.md) |
+| 7 | Decide on paid debriefs and automatic updates | Use pilot data and actual costs before setting a price or allowance. Verify package signing, update manifests, rollback, and saved practice after an update before enabling automatic updates. |
+| Parallel with 1–3 | Repair and diversify the question bank | Publish the duplicate review, topic coverage, and queue results. Preserve old links and attempts. Fill confirmed gaps with distinct tasks. |
+| Parallel with release checks | Build the coding IDE on web and desktop | All eight languages pass the editing and run workflow. Verify debugging per supported runner and track missing capabilities by language. |
+| Before public social login | Stage the new website and verify account access | Both clients sign in and resume the same account. The cutover preserves direct links and gives users a way to move local drafts. |
+| Before the paid pilot | Enforce and test Free and Pro policies | Both clients show the same allowance. Usage, cancellations, and renewals pass the tests in section 6. |
+
+AgentCore deployment requires test results and an approved cost ceiling. The judge and coach have separate availability and cost measurements.
+
+Share the regular app with one coding group and one design group before buying traffic. Include a phone user and a keyboard or screen-reader user. Let each person choose a different question the next day.
+
+Before removing older integrations, list what the website, desktop app, and Supabase each call today. Mark the active entry points and their replacements in the change that switches them over. Use the resulting map to update the README and demo links.
