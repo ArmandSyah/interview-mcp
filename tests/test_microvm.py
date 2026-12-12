@@ -39,7 +39,7 @@ def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
     assert worker.grade(job, source, lambda n: False) is None
     assert len(seen) == 3
     body = {"questionId": question, "language": language, "code": source}
-    client = TestClient(examples.app)
+    client = TestClient(examples.app, headers={"Authorization": "Bearer fixture"})
     response = client.post("/api/examples", json=body)
     assert response.status_code == 200, response.text
     assert response.json()["cases"] == [{"actual": 7}] * 3
@@ -50,7 +50,7 @@ def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
 
 
 def test_validation_and_unavailable_vm(monkeypatch):
-    client = TestClient(examples.app)
+    client = TestClient(examples.app, headers={"Authorization": "Bearer fixture"})
     body = {"questionId": "0002-peak-signal-window", "language": "python", "code": "pass"}
     for override in (
         {"language": "unknown"},
@@ -70,7 +70,7 @@ def test_validation_and_unavailable_vm(monkeypatch):
     def missing(*args):
         raise FileNotFoundError
 
-    assert client.post("/api/examples", json=body).status_code == 401
+    assert TestClient(examples.app).post("/api/examples", json=body).status_code == 401
     monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
     monkeypatch.setattr(examples, "run_program", missing)
     assert client.post("/api/examples", json=body).status_code == 503
@@ -211,3 +211,63 @@ def test_example_admission(monkeypatch, scenario, status):
         ]
     else:
         assert "guest" not in calls
+
+
+@pytest.mark.parametrize("language", worker.PROBES)
+def test_qemu_guest(language):
+    """Boot one disposable guest per language with only the checked-in startup probe."""
+    import os
+    import subprocess
+
+    from server.sandbox.runner import parse_result
+
+    rootfs = os.environ.get("IWB_QEMU_ROOTFS")
+    if not rootfs:
+        pytest.skip("Opt-in guest check requires the local QEMU image and guest filesystem")
+    signature = signature_from_python("def probe(x: int) -> int: pass")
+    program = build_program(signature, language, worker.PROBES[language], [42])
+    result = subprocess.run(
+        [
+            "docker",
+            "run",
+            "-i",
+            "--rm",
+            "--pull=never",
+            "--read-only",
+            "--cap-drop=ALL",
+            "--security-opt",
+            "no-new-privileges",
+            "--network",
+            "none",
+            "--cpus",
+            "1",
+            "--memory",
+            "1536m",
+            "--pids-limit",
+            "48",
+            "--tmpfs",
+            "/tmp:rw,nosuid,nodev,size=8m",
+            "--mount",
+            f"type=bind,src={Path(rootfs).resolve()},dst=/rootfs,readonly",
+            "iw-qemu:local",
+        ],
+        input=json.dumps({"language": language, "program": program}) + "\n",
+        capture_output=True,
+        text=True,
+        timeout=75,
+    )
+    evidence = (
+        language,
+        "probe(42)",
+        42,
+        result.returncode,
+        result.stdout[-500:],
+        result.stderr[-500:],
+    )
+    assert result.returncode == 0 and result.stdout.strip(), evidence
+    line = result.stdout.strip().splitlines()[-1]
+    assert line.startswith("{"), evidence
+    response = json.loads(line)
+    assert response.get("status") == "ok", evidence
+    _, value, error = parse_result(response["stdout"])
+    assert error is None and value == 42, evidence

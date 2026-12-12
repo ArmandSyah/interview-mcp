@@ -2,6 +2,8 @@
 
 The website sends examples to the same site's `/api/examples` route after confirmation. The example API loads the inputs for that question. It accepts custom inputs separately. It never records a grade. Serve this route from `uvicorn services.code_judge.examples:app` behind a reverse proxy with request and rate limits.
 
+The example service uses Supabase Auth to check the session. Configure the service with the project URL, public key and server key listed below. Keep these values outside the guest. Only confirmed accounts can start a run. The service accepts Free questions only. The [shared limits](../../docs/question-access.md) apply to examples, custom inputs, tests and submissions. The service returns HTTP 429 when it cannot reserve capacity.
+
 Authenticated submissions use the Supabase `code-runs` function. A worker leases each job from Postgres. Both paths use the [Firecracker case runner](firecracker/README.md). The worker compares results with expected values outside the guest. It advertises each of the eight languages only after its startup check passes. The browser has no local execution fallback.
 
 Docker Piston remains available for local development and desktop execution. Its integration tests verify the same language drivers, independently of Firecracker isolation.

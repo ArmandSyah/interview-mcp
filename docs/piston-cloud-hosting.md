@@ -3,7 +3,7 @@
 **Test Piston inside a fresh Linux virtual machine (VM) per case on one dedicated Firecracker host.**
 Start one execution slot during scheduled staging sessions. Never let a submission start a billable host.
 
-Desktop and development use Piston. The hosted judge already runs compilers directly in Firecracker guests for all eight languages.
+Desktop and development use Piston. The proposed Firecracker guest contains compilers for all eight languages. Its startup checks passed under QEMU software emulation. Firecracker still needs a host test.
 Compare both images on the same judge. Adopt hosted Piston only if it improves runtime compatibility within the same limits.
 Require a confirmed, signed-in account for every hosted run, including examples and custom inputs.
 Visitors can browse, edit, and save locally without signing in. Keep hosted execution disabled until live isolation tests pass.

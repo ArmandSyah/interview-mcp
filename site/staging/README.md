@@ -20,7 +20,7 @@ node test/work-transfer-browser.mjs dist-staging
 ```
 
 The staging build writes to `dist-staging`. The normal build still uses `dist`.
-The default staging site supports anonymous practice. It contains no project credentials.
+The default staging site supports anonymous editing. Code execution requires a confirmed account. It contains no project credentials.
 The migration test serves those files on two simulated website origins inside Chromium.
 
 To inspect the site, run the local Pages server.
@@ -68,13 +68,13 @@ The build rejects the published project, its key, and checkout settings. Keep pr
 
 The only [Function route](https://developers.cloudflare.com/pages/functions/routing/) is `POST /api/examples`.
 The browser asks before sending code. The Function checks the origin, request type, and 150,000-byte limit.
-It sends the request body without cookies or authorization headers to the `WORKBENCH_EXAMPLES` [service binding](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings).
+It sends the request body and the Supabase access token without cookies to the `WORKBENCH_EXAMPLES` [service binding](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings).
 The Function never evaluates code or follows a redirect.
 
 This binding requires a separately operated Workbench gateway Worker.
 Bind only a Worker that forwards the fixed path to the private [Workbench example service](../../services/code_judge/README.md).
 That service runs `services.code_judge.examples:app` on a prepared Firecracker host.
-Keep gateway credentials in server secrets. Apply rate limits at the gateway. Exclude request bodies from logs.
+Keep gateway credentials in server secrets. Apply rate limits at the gateway. Exclude request bodies and authorization headers from logs.
 Leave the binding absent until this service exists and passes isolation tests.
 Neither the deployment nor the local tests create a host or send a real submission.
 

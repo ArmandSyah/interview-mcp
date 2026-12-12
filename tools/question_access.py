@@ -4,16 +4,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def read(path: Path):
+def read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def registry(root: Path) -> dict[str, dict[str, str]]:
-    choices = read(root / "problems/access.json")
+    choices: dict[str, dict[str, str]] = read(root / "problems/access.json")
     for kind, source in (("coding", "catalog.json"), ("design", "design/briefs.json")):
         items = read(root / "site/practice" / source)
         ids = {item["id"] for item in items}

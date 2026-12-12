@@ -23,6 +23,10 @@ try {
           },
     ),
   );
+  await page.route("https://client.test/submission.mjs", route => route.fulfill({
+    contentType: "application/javascript",
+    path: new URL("../../shared/online-interview/submission.mjs", import.meta.url).pathname,
+  }));
   await page.goto("https://client.test/");
   for (const stylesheet of [
     "../practice/practice.css",

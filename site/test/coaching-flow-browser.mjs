@@ -80,8 +80,10 @@ try {
   // Keep the response pending until the edits have reached the draft.
   await solutionEditor(page).fill(incorrect);
   const release = pauseExample();
+  const pendingRequest = page.waitForRequest("**/api/examples");
   await page.locator("#run").click();
   await confirmExample(page);
+  await pendingRequest;
   await solutionEditor(page).fill(incorrect + " ");
   await solutionEditor(page).fill(incorrect);
   release();

@@ -415,7 +415,7 @@ function feedback() {
     const instruction = active.cases.length === 1
       ? "Run the example to compare your output with the expected value."
       : `Run the ${active.cases.length} worked examples to compare your output with the expected values.`;
-    area.innerHTML = `<p>${instruction}</p><small>Interview Workbench runs your code in a temporary virtual machine on the server. You choose when to send it.</small>`;
+    area.innerHTML = `<p>${instruction}</p><small>Sign in to run code in a temporary virtual machine. Each run counts toward your account limit.</small>`;
     return;
   }
   if (draft.report.length !== active.cases.length) {

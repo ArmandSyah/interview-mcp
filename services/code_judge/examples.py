@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -41,6 +42,9 @@ async def examples(request: Request) -> JSONResponse:
         return reply({"error": "invalid_origin"}, 403)
     if capacity.locked():
         return reply({"error": "busy"}, 429)
+    authorization = request.headers.get("authorization", "")
+    if not re.fullmatch(r"Bearer [^,\s]+", authorization):
+        return reply({"error": "sign_in_required"}, 401)
     raw = bytearray()
     async for chunk in request.stream():
         if len(raw) + len(chunk) > 150000:
@@ -61,7 +65,6 @@ async def examples(request: Request) -> JSONResponse:
             if not isinstance(args, list) or len(args) != len(signature.parameters):
                 return reply({"error": "invalid_arguments"}, 422)
             inputs = [args]
-        programs = [build_program(signature, language, code, args) for args in inputs]
     except (
         KeyError,
         TypeError,
@@ -76,7 +79,11 @@ async def examples(request: Request) -> JSONResponse:
         return reply({"error": "busy"}, 429)
     async with capacity:
         try:
-            async with admission(request.headers.get("authorization", "")):
+            async with admission(authorization):
+                try:
+                    programs = [build_program(signature, language, code, args) for args in inputs]
+                except (ValueError, TypeError, KeyError, RecursionError, IndexError, OverflowError):
+                    return reply({"error": "invalid_arguments"}, 422)
                 return await execute_cases(request, programs, language, code, question)
         except HTTPException as error:
             return reply({"error": "admission_denied"}, error.status_code)

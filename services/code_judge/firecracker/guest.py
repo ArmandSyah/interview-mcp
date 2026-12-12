@@ -18,7 +18,8 @@ COMMANDS = {
     "javascript": ("solution.js", "node solution.js"),
     "typescript": (
         "solution.ts",
-        "tsc --target es2020 --skipLibCheck solution.ts && node solution.js",
+        "node --jitless /usr/bin/tsc --target es2020 --lib es2020 --skipLibCheck "
+        "console.d.ts solution.ts && node solution.js",
     ),
 }
 
@@ -40,6 +41,12 @@ def run():
     filename, command = COMMANDS[payload["language"]]
     os.chdir("/tmp")
     Path(filename).write_text(payload["program"])
+    if payload["language"] == "typescript":
+        # Load the server runtime types without the browser DOM library.
+        Path("console.d.ts").write_text(
+            "declare const console: { log(...args: unknown[]): void; "
+            "warn(...args: unknown[]): void; error(...args: unknown[]): void };"
+        )
     with open("stdout", "w+b") as out, open("stderr", "w+b") as err:
         try:
             proc = subprocess.run(

@@ -81,7 +81,7 @@ def test_public_diagnostic(language: str, monkeypatch, tmp_path: Path) -> None:
 )
 @pytest.mark.parametrize("language", EXTENSIONS)
 def test_workbench_runner_against_piston(language, monkeypatch):
-    """Run real public cases with the same drivers as the hosted judge and anonymous API."""
+    """Run real public cases with the same drivers as the hosted judge and example API."""
     from starlette.testclient import TestClient
 
     from server.sandbox.client import PistonClient
@@ -115,7 +115,7 @@ def test_workbench_runner_against_piston(language, monkeypatch):
         published = json.loads((examples.QUESTIONS / (question + ".json")).read_text())
         code = published["starters"][language].replace(*RETURN_CAP[language])
         assert code != published["starters"][language]
-        client = TestClient(examples.app)
+        client = TestClient(examples.app, headers={"Authorization": "Bearer fixture"})
         body = {"questionId": question, "language": language, "code": code}
         public = client.post("/api/examples", json=body)
         assert public.status_code == 200, public.text

@@ -30,3 +30,27 @@ Use a fresh target path. Keep the kernel and filesystem read-only, owned by root
 ## Verify before serving traffic
 
 Run `uv run python -c 'from services.code_judge.worker import check_languages, PROBES; assert set(check_languages()) == set(PROBES)'` from the project root as the worker user. Test a timeout, cancellation, a compiler error, a wrong answer, and a correction for each language. Check that the jail disappears and no input survives each run. Enforce request and rate limits at the reverse proxy. Do not expose the socket or a container control interface to a browser.
+
+## Local guest check without KVM
+
+The WSL test used [QEMU microvm](https://www.qemu.org/docs/master/system/i386/microvm.html) with software emulation in Docker. It booted the guest filesystem and ran the eight startup probes. Each probe returned 42. This check covers the Linux guest, its compilers, and the input and output disks. It leaves the Firecracker launcher, jailer, and host controls untested.
+
+Use a Linux x86-64 development machine with Docker, fakeroot and mkfs.ext4. Run from the repository root.
+The commands use a temporary directory and two local Docker images. Only use repository probes in this test.
+
+```bash
+set -eo pipefail
+dir=services/code_judge/firecracker
+docker build -f "$dir/Guest.Dockerfile" -t iw-guest:local "$dir"
+docker build -f "$dir/Qemu.Dockerfile" -t iw-qemu:local "$dir"
+testdir=$(mktemp -d)
+mkdir "$testdir/tree"
+container=$(docker create iw-guest:local)
+docker export "$container" | (cd "$testdir" && fakeroot sh -ec 'tar -xpf - -C tree; mkfs.ext4 -q -d tree -L iw-guest rootfs 3G')
+docker rm "$container"
+chmod 644 "$testdir/rootfs"
+IWB_QEMU_ROOTFS="$testdir/rootfs" uv run pytest -q tests/test_microvm.py -k qemu
+printf 'Temporary test files are in %s\n' "$testdir"
+```
+
+The guest has no network interface. QEMU runs without host privileges. The outer test allows more boot time for software emulation. The guest keeps its execution limits.
