@@ -409,7 +409,7 @@ function guideFeedback(stage, index) {
          <p>${esc(feedback?.observation ?? stage.check)}</p><p>${esc(feedback?.question ?? stage.reference)}</p>
          <button class="linkbtn" id="revise-answer">Revise answer</button>
        </section>`
-    : '<p class="meta">Your answer changed. Check this version when you are ready.</p>';
+    : '<p class="meta">Your answer changed. Compare this version when you are ready.</p>';
 }
 
 function syncGuideFeedback() {
@@ -422,7 +422,7 @@ function syncGuideFeedback() {
   const outline = main.querySelector('[aria-current="step"]');
   const current = reviewed(stage, index);
   const badge = outline.querySelector("small");
-  if (current && !badge) outline.insertAdjacentHTML("beforeend", " <small>Checked</small>");
+  if (current && !badge) outline.insertAdjacentHTML("beforeend", " <small>Compared</small>");
   if (!current) badge?.remove();
 }
 function predictionControls(stage) {
@@ -467,7 +467,7 @@ function renderGuide() {
     <form id="guide-check" class="guide-answer">
       <label for="stage-answer">Your answer</label>
       <textarea id="stage-answer" aria-describedby="stage-prompt" data-note="${stageNotes[index]}" rows="5">${esc(guideAnswer(index))}</textarea>
-      <div class="guide-controls"><button class="btn primary" type="submit">Check answer</button>
+      <div class="guide-controls"><button class="btn primary" type="submit">Compare answer</button>
         <span class="meta" id="storage-note">${storageFailed ? "Draft held in this tab" : "Saved in this browser"}</span></div>
     </form>
     <div id="stage-feedback">${guideFeedback(stage, index)}</div>
@@ -487,7 +487,7 @@ function renderGuide() {
     <label class="guide-mobile-step">Interview step<select id="guide-step">
     ${stages.map((step, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${i + 1}. ${esc(step.title)}</option>`).join("")}
     </select></label><nav aria-label="Interview steps">
-    ${stages.map((step, i) => `<button data-step="${i}" ${i === index && !complete ? 'aria-current="step"' : ''}><span>${i + 1}.</span> ${esc(step.title)}${reviewed(step, i) ? ' <small>Checked</small>' : ''}</button>`).join("")}
+    ${stages.map((step, i) => `<button data-step="${i}" ${i === index && !complete ? 'aria-current="step"' : ''}><span>${i + 1}.</span> ${esc(step.title)}${reviewed(step, i) ? ' <small>Compared</small>' : ''}</button>`).join("")}
     </nav></aside><div class="studio">
     <section class="panel guide-situation">${renderParagraphs(paragraphs.slice(0, visible))}<details><summary>Question details</summary>
     ${renderParagraphs(paragraphs.slice(visible))}
@@ -574,7 +574,7 @@ main.addEventListener("submit", async (event) => {
     const stage = guidedStages(brief)[state.index];
     const answer = guideAnswer(state.index);
     if (!answer.trim() && !(state.index === 3 && draft.nodes.length)) {
-      announce(state.index === 3 ? "Write an answer or add a component first." : "Write an answer before checking it.");
+      announce(state.index === 3 ? "Write an answer or add a component first." : "Write an answer before you compare it.");
       document.querySelector("#stage-answer").focus();
       return;
     }

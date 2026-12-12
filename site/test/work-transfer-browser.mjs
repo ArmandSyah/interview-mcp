@@ -10,7 +10,6 @@ const oldSite = "https://old.example/interview-mcp/";
 const newSite = "https://review.interview-workbench-staging.pages.dev/";
 const browser = await chromium.launch();
 try {
-  const context = await browser.newContext();
   const types = {
     ".mjs": "application/javascript",
     ".js": "application/javascript",
@@ -19,7 +18,7 @@ try {
     ".html": "text/html",
   };
   const unexpected = [];
-  await context.route("**/*", async (route) => {
+  const serve = async (route) => {
     const url = route.request().url();
     const base = [oldSite, newSite].find((prefix) => url.startsWith(prefix));
     if (!base) {
@@ -32,14 +31,20 @@ try {
     const file = resolve(root, path + (path.endsWith("/") ? "index.html" : ""));
     assert(file.startsWith(root + sep));
     await route.fulfill({ path: file, contentType: types[extname(file)] });
-  });
-  const page = await context.newPage();
-  page.setDefaultTimeout(8000);
-  page.on("pageerror", (err) => unexpected.push(err.message));
-  const transfer = () => page.getByRole("button", { name: "Transfer saved work" }).click();
+  };
+  async function freshPage() {
+    const context = await browser.newContext();
+    await context.route("**/*", serve);
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (err) => unexpected.push(err.message));
+    return page;
+  }
+  const page = await freshPage();
+  const transfer = (page) => page.getByRole("button", { name: "Transfer saved work" }).click();
   const fileFrom = async (url) => {
     await page.goto(url);
-    await transfer();
+    await transfer(page);
     const event = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download saved work" }).click();
     const file = await event;
@@ -48,9 +53,14 @@ try {
     assert(!buffer.includes("fake-secret"));
     return { name: file.suggestedFilename(), mimeType: "application/json", buffer };
   };
-  const sendTo = async (url, file) => {
+  const sendTo = async (page, url, file) => {
     await page.goto(url);
-    await transfer();
+    await transfer(page);
+    const fallback = page.locator("dialog[open] details");
+    await fallback.locator("summary").click();
+    assert.match(await fallback.innerText(), /Save file.*same question and language/s);
+    assert.match(await fallback.innerText(), /only code and notes/);
+    await fallback.locator("summary").click();
     // A direct file assignment can bypass the disabled input while the catalogs load.
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"),
@@ -105,7 +115,7 @@ try {
   }, { key: python, cases });
   await page.goto(oldSite + design);
   await page.locator("#stage-answer").fill("Resolve an alias to its original URL.");
-  await page.getByRole("button", { name: "Check answer", exact: true }).click();
+  await page.getByRole("button", { name: "Compare answer", exact: true }).click();
   await page.locator("#feedback-title").waitFor();
   const button = name => page.getByRole("button", { name, exact: true }).click();
   async function checkpoint(label) {
@@ -119,7 +129,7 @@ try {
   await checkpoint("First design");
   await button("Guided interview");
   const file = await fileFrom(oldSite + "practice/design/");
-  assert.match(await sendTo(newSite + "practice/", file), /Copied 5 records/);
+  assert.match(await sendTo(page, newSite + "practice/", file), /Copied 5 records/);
   await page.goto(newSite + design);
   assert.equal(await page.locator("#stage-answer").inputValue(), "Resolve an alias to its original URL.");
   await page.locator("#feedback-title").waitFor();
@@ -156,7 +166,7 @@ try {
   assert.equal(updated.previousCustomRun.output, "9");
   assert.equal(updated.previousRun.run.code, "# earlier code");
   assert.equal(updated.history[0].outcomes[0].actual, "-6");
-  assert.match(await sendTo(oldSite + "practice/design/", reverse), /Copied [1-9] records.*[1-9] records? differed.*opens your local work.*other version is in the import file/);
+  assert.match(await sendTo(page, oldSite + "practice/design/", reverse), /Copied [1-9] records.*[1-9] records? differed.*opens your local work.*other version is in the import file.*new browser profile/);
   await page.goto(oldSite + design);
   assert.equal(await page.locator("#stage-answer").inputValue(), "Resolve an alias to its original URL.");
   await button("Open studio");
@@ -167,6 +177,14 @@ try {
   assert.equal(await page.locator("#custom-arguments").inputValue(), "[[1,2],1]");
   await page.goto(oldSite + coding.replace("python", "go"));
   assert.equal(await editor.inputValue(), "// second language");
+  // A separate browser profile can open the conflicting version without replacing the original.
+  const recoveryPage = await freshPage();
+  assert.match(await sendTo(recoveryPage, oldSite + "practice/", reverse), /Copied [1-9] records/);
+  await recoveryPage.goto(oldSite + coding);
+  assert.equal(await solutionEditor(recoveryPage).inputValue(), "# newer draft");
+  assert.equal(await recoveryPage.locator("#custom-arguments").inputValue(), "[[5,8],2]");
+  await page.goto(oldSite + coding);
+  assert.equal(await editor.inputValue(), "# original draft");
   assert.deepEqual(unexpected, []);
   console.log(
     "PASS Transfer and rollback covered code, custom input, earlier results, predictions, design checkpoints and conflicts.",

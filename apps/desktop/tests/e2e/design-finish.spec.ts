@@ -66,7 +66,12 @@ test('finish failure permits retry, rejects duplicate clicks, and preserves the 
     const record = completed.designSessions.find((item) => item.id === original.id)!;
     expect(record.status).toBe('completed');
     await page.getByText('Worked design', { exact: true }).click();
-    await expect(page.getByText(/Keep one row per event and seat/)).toBeVisible();
+    expect(record.worked_design?.length).toBeGreaterThan(0);
+    const example = page.locator('details[open]').filter({
+      has: page.getByText('Worked design', { exact: true }),
+    });
+    await expect(example).toBeVisible();
+    await expect(example.locator('p')).toHaveText(record.worked_design!);
     expect(originalDraft.scene.elements.filter((item) => item.type === 'arrow')).toHaveLength(3);
     expect(record.review).toEqual(original.review);
     expect(record.completed_at).toBeTruthy();

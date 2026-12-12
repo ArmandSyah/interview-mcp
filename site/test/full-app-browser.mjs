@@ -128,7 +128,7 @@ try {
   await page.getByText("Question details",{exact:true}).click();
   await page.getByText("Question details",{exact:true}).click();
   await answer.fill("The redirect service caches popular destinations so a campaign spike does not overload the database.");
-  await page.getByRole("button",{name:"Check answer",exact:true}).click();
+  await page.getByRole("button",{name:"Compare answer",exact:true}).click();
   await caption("Revise the decision after considering a popular link. Check the answer and reopen it.");
   await page.reload();
   assert.match(await answer.inputValue(), /caches popular destinations/);

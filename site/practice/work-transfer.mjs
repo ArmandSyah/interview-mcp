@@ -218,6 +218,12 @@ export async function transferWork() {
     <button class="btn" id="export-work" disabled>Download saved work</button>
     <label>Import saved work<input type="file" accept=".json,application/json" disabled></label>
     <p role="status">Reading the question library…</p>
+    <details>
+      <summary>No transfer button on the old site?</summary>
+      <p>On the old site, select <strong>Save file</strong> for each solution. Open the file and copy its code into the same question and language here.</p>
+      <p>Copy design notes into the matching question separately. Use a new browser profile if you already have a draft here.</p>
+      <p>This method transfers only code and notes. Leave the original browser data in place for diagrams, checkpoints and results.</p>
+    </details>
     <form method="dialog"><button class="btn" type="submit">Close</button></form>`;
   document.body.append(dialog);
   dialog.showModal();
@@ -277,7 +283,7 @@ export async function transferWork() {
         status.textContent = [
           `Copied ${describe(copied)}.`,
           unchanged && `${describe(unchanged)} already matched.`,
-          conflicts && `${describe(conflicts)} differed. This browser opens your local work. The other version is in the import file.`,
+          conflicts && `${describe(conflicts)} differed. This browser opens your local work. The other version is in the import file. To view it, open this site in a new browser profile and import the file there.`,
           unavailable && `Skipped ${describe(unavailable)} for questions outside this library.`,
           failed && `Could not save ${describe(failed)}.`,
           changed && "Close to refresh the library.",
