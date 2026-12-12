@@ -9,7 +9,23 @@ The [review site](https://review.interview-workbench-staging.pages.dev/) uses a 
 Public registration, social providers, hosted grading, billing and paid model calls are off.
 Visitors can still edit and save drafts in their browser. Only invited accounts can share interview answers.
 
-The staging database has all 48 migrations. All 139 active design revisions match the website.
+The staging database has 50 migrations after the review at `2c871d1`.
+The [review deployment](https://58284d4b.interview-workbench-staging.pages.dev/) includes 856 worked examples.
+The 380 coding revisions and 139 design revisions match the local build.
+All 380 coding questions have starters for eight languages.
+The 11 source files in version 5 of `interview-session` match the tested commit.
+The function still checks the signed-in account. The release did not enable public registration.
+
+The preview returned the expected content and headers for 396 paths, including the missing page.
+The review alias also served an older cached sitemap and crawler instructions. Neither file belongs to this preview build.
+The new deployment address returned HTTP 404 for the sitemap. The preview pages specify `noindex, nofollow`.
+
+The [next deployment](https://cab84616.interview-workbench-staging.pages.dev/) added **Flag unclear wording** at `f30d05d`.
+Only four files changed. The new check matched 397 responses against the staging build, including all 380 coding files.
+The test covered the sign-in callback files. It did not sign in with Google or GitHub.
+
+### Earlier account tests
+
 The daily cleanup job runs at 04:17 UTC and removes interviews after 30 days of inactivity.
 Two temporary users signed in. A retry saved one answer per command for coding and system design.
 The second account received HTTP 404 on read and export. The test removed both accounts and their interviews.
@@ -35,7 +51,7 @@ At 07:53 Pacific time, the project in `site/public/config.json` reported `ACTIVE
 The review read migration history and function metadata. It did not inspect account data, change project settings or deploy code.
 All 24 recorded versions and names matched files in [the repository](../../supabase/migrations).
 
-The branch now has 48 files. The same export leaves 24 missing versions.
+At the time of that comparison, the branch had 48 files. The same export left 24 missing versions.
 One missing file, `20261202141856_interview_debriefs_and_run_allowance.sql`, predates the latest recorded version, `20261202145618`.
 A check for newer timestamps alone would miss this file.
 
@@ -77,11 +93,11 @@ version
 CSV
 ```
 
-This example exits with code 1. It lists one file out of order and 23 newer files.
+This example exits with code 1. It lists one file out of order and 25 newer files.
 The first two lines identify the gap.
 
 ```text
-48 local files, 24 exported rows. 24 matched, 24 missing, 0 unknown.
+50 local files, 24 exported rows. 24 matched, 26 missing, 0 unknown.
 Out of order: 20261202141856_interview_debriefs_and_run_allowance.sql
 ```
 

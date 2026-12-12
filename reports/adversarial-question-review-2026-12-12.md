@@ -35,4 +35,14 @@ They flagged 218 questions at `b684cd6`. Other reviewers checked their findings 
 - Checked editor behavior in eight languages and restored saved drafts after imports and conflicting edits.
 - Verified three flagged revision hashes so the secret scanner can ignore only those exact matches.
 
-Browser tests used simulated online services. The database tests ran locally. This review did not change the live site.
+## Staging and follow-up changes
+
+- Published the revised questions on the [review site](https://review.interview-workbench-staging.pages.dev/practice/) so candidates can try them before release.
+- Matched all 519 revisions against Supabase staging so the website and interview service use the same questions.
+- Recorded three answer comparisons with 32 seconds per result so reviewers can read the feedback.
+- Added **Flag unclear wording** to both apps so candidates can copy the question ID and section without sharing an answer.
+- Verified 397 responses against the preview build to detect outdated questions or a broken sign-in callback.
+- Restored TypeScript error links when the compiler adds a semicolon and the statement matches one source line.
+- Added one retry for Linux and Windows score uploads so a transfer error does not require another full test run.
+
+The preview still requires an invitation for account features. Public registration, paid services and hosted grading remain off.
