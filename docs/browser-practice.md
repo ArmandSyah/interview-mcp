@@ -1,6 +1,6 @@
 # Browser practice and hosting
 
-Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Search the 380-question library for **Merge Nearby Delivery Holds**. Select a language and edit the starter. Select **Run examples**, then open **Practice coach** for a hint. Return in the same browser profile to resume. **Save file** downloads your code.
+Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Search the 380-question library for **Merge Nearby Delivery Holds**. Select a language and edit the starter. Open **Practice coach** for a hint. If the runner is available, sign in and select **Run examples**. Return in the same browser profile to resume. **Save file** downloads your code.
 
 The browser stores a separate draft, visible hints, and public example results for each question and language. Clearing site data removes these records. Passing the worked examples is a practice result. The desktop app also supports its graded test suite, full whiteboard, and optional model providers.
 
@@ -35,7 +35,7 @@ The web app uses one hosted runner for Python, C++, Go, Java, C#, Rust, JavaScri
 A microVM is a temporary virtual machine that separates the run from the web app.
 A static site alone cannot execute code. The hosted service must be available for a run.
 
-Before a run, review the code and the inputs. Confirm the run to send the selected draft, question ID and language to Interview Workbench.
+Sign in before you run code. Review the code and inputs. Confirm the run to send the selected draft, question ID and language to Interview Workbench.
 The service loads the worked inputs for the question. A custom run also sends the arguments you enter.
 If the service is unavailable, you can still edit and export your draft.
 Canceling a request does not recall data that the server already received.
@@ -51,7 +51,7 @@ A custom run does not change your grade. Use the desktop download to practice Py
 | --- | --- | --- |
 | Existing GitHub Pages | Free public project demo and installer links. Browser practice needs no account, database, or backend secret. | Published site limit of 1 GB and a soft 100 GB monthly traffic limit. GitHub restricts use as hosting for a commercial SaaS. [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) |
 | Cloudflare Pages | Alternative static host for a public product. Static asset requests are free. Use the same build directory. | Free plan allows 500 builds per month and 25 MiB per asset. Functions share the Workers quota. [Platform limits](https://developers.cloudflare.com/pages/platform/limits/) · [Functions pricing](https://developers.cloudflare.com/pages/functions/pricing/) |
-| Supabase plus an isolated runner | Add opt-in accounts, cloud sync, and server-verified submissions. Keep compiler jobs outside the database and web request process. | The Free plan includes 500 MB database space and may pause after inactivity. Pro starts at $25 per month. The previously configured project was inactive when checked. Restore and test it before enabling accounts. [Supabase pricing](https://supabase.com/pricing) |
+| Supabase plus an isolated runner | Add opt-in accounts, cloud sync, and server-verified submissions. Keep compiler jobs outside the database and web request process. | The Free plan includes 500 MB database space and may pause after inactivity. Pro starts at $25 per month. Check the [deployment comparison](deployments/2026-12-12-staging-review.md) before a staging test. [Supabase pricing](https://supabase.com/pricing) |
 
 For paid production use, move the frontend to a commercial-compatible host. Use a dedicated execution service with per-user quotas, deadlines, output limits, and disabled runner network access. Budget model usage separately. Keep the current free browser path available during outages. No paid resources are required for the public demo.
 

@@ -6,21 +6,28 @@ An operator configures one Supabase project for both apps. A candidate can use l
 
 1. Configure Supabase Auth for your candidate accounts. Enable email and password sign-in to run the test below.
 2. Enable Cron, Vault, and pg_net for scheduled review recovery and data retention.
-3. From the repository root, link the Supabase CLI to the intended project.
-4. Check the migration list and apply the pending migrations.
-5. Deploy both functions from the same checkout.
+3. Set `PROJECT_REF` to the staging project reference. Run the following commands from the repository root with Supabase CLI v3.
 
 ```sh
-supabase link --project-ref "$PROJECT_REF"
-supabase migration list
-supabase db push
-supabase functions deploy interview-session
-supabase functions deploy code-runs
+supabase migration list --remote="${PROJECT_REF:?Set the staging project reference}"
+supabase db push --remote="$PROJECT_REF" --dry-run --include-all
+```
+
+Confirm that the target is the staging project. Compare the preview with its current migration history.
+The [December 12 review](../deployments/2026-12-12-staging-review.md) found a missing migration that preceded the latest deployed version.
+The [preview](https://supabase.com/docs/reference/cli/supabase-db-push) lists missing migrations without applying them.
+
+After you verify the target and pending files, apply the migrations. Deploy both functions from the same checkout.
+
+```sh
+supabase db push --remote="${PROJECT_REF:?Set the staging project reference}" --include-all
+supabase functions deploy interview-session --remote="$PROJECT_REF"
+supabase functions deploy code-runs --remote="$PROJECT_REF"
 ```
 
 Set `COACH_ALLOWED_ORIGINS` to the exact website origin. Configure the review schedule and check both jobs in Postgres. Each function verifies candidate access tokens with Supabase Auth. [Review configuration and recovery](../../supabase/functions/interview-session/README.md) · [Supabase migration guide](https://supabase.com/docs/guides/deployment/database-migrations) · [Function deployment](https://supabase.com/docs/guides/functions/deploy)
 
-For hosted Python, install the separate judge worker and configure its encryption key. The website and desktop app discover supported languages from a live worker. When the worker goes offline, the apps can still save interview answers. The same worker serves all published Python questions. [Worker deployment and verification](../../services/code_judge/README.md)
+For hosted grading, configure the [gateway](../../site/staging/README.md#connect-the-judge), judge worker and encryption key. The website and desktop app discover supported languages from a live worker. When the worker goes offline, the apps can still save interview answers. The worker advertises each language after its startup check passes. [Worker deployment and verification](../../services/code_judge/README.md)
 
 For model feedback, configure a supported provider and set spending limits. The candidate must have a coaching entitlement and request a review. Authored follow-ups work without a model. [Model and quota settings](../../supabase/functions/interview-session/README.md#model-reviews)
 

@@ -37,17 +37,20 @@ The table describes the browser and the desktop build with offline Python. The L
 | | Browser | Desktop |
 | --- | --- | --- |
 | Get started | Open a coding or system design question. Public practice works without an account. | Download the app for Windows x64, Linux x64, Apple silicon, or Intel Mac. |
-| Run code | All eight languages require an isolated server. Each run asks permission to send your draft. You can still edit and save when the server is unavailable. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
+| Run code | All eight languages require sign-in and an isolated server. Each run asks permission to send your draft. You can still edit and save when the server is unavailable. | Run graded Python tests offline after installation. Other languages use the local Docker sandbox. |
 | Save practice | This browser profile keeps drafts, example results, design notes, and checkpoints. | The local workspace keeps attempts, drawings, checkpoints, and reflections across restarts. |
 | Get a hint | Use the built-in prompts. You can copy a selected excerpt to your own ChatGPT or Claude chat. | Use curated hints, an installed Ollama model, or your Claude API account. |
 
 Passing a browser example confirms the result for that input. A desktop submission uses the question’s graded cases. See the [browser guide](docs/browser-practice.md), [desktop guide](apps/desktop/README.md), and [sandbox requirements](apps/desktop/README.md#enable-code-execution).
 
-The website and desktop app can share an online interview through Supabase. Candidates can run Python, share a verified result, and resume from either device. See [setup and verification](docs/design-and-coaching/deployment.md).
+The website and desktop app can share an online interview through Supabase. After sign-in, candidates can submit in any language the worker reports as available. They can resume the interview on either device. See [setup and verification](docs/design-and-coaching/deployment.md).
 
 See [what runs Interview Workbench](docs/runtime-stack.md) for the public site, desktop app, optional cloud services, and coaching experiments.
 
-## How the desktop coach works
+## How the coach works
+
+The website and desktop app use [one LangGraph workflow](shared/coaching/README.md) for coding and system design.
+It selects a follow-up from the current test result or design answer. Built-in questions work without a model.
 
 The app starts its built-in interview server when you open it. The server loads the catalog, keeps attempts, and supplies hints. It gives the coach access to these tools through the Model Context Protocol (MCP).
 

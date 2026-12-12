@@ -10,18 +10,18 @@ The complete Linux test run used `23eedd7`. The browser and package checks for r
 The [local interview test](../docs/local-interview-continuity.md) used the package from `a3ecdc1` with the test script from `2eb785b`.
 See the [deployment comparison](../docs/deployments/2026-12-12-staging-review.md) before any hosted change.
 Both [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) and [PR #96](https://github.com/ArmandSyah/interview-mcp/pull/96) are in the local history.
-The branch has no new public release.
+The branch has no new public release. The [runtime guide](../docs/runtime-stack.md) compares this source with the earlier browser runner.
 
 | Feature | Local result | Next check |
 | --- | --- | --- |
 | Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). After each pass, the coach asks about a different test case. In a local design interview, six retries returned six original replies without duplicate writes. | Resume one live interview across both clients. Compare the saved replies and hold each feedback screen for 30 seconds. |
 | Offline practice, section 1 | The Linux package grades Python offline. All eight editors reopened their saved drafts. A failed run leaves the previous report available with its original input and code. After the [upgrade and rollback](../apps/desktop/tests/installers/linux-upgrade.spec.ts), the app reopened results and design checkpoints. | Repeat with signed Windows installers and both Mac architectures. |
-| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. The browser and Linux app resumed one interview. A second account could neither read nor change it. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
+| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. Both clients check that a linked identity belongs to the original user. The browser and Linux app resumed one interview. A second account could neither read nor change it. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
 | Free and Pro, section 6 | [One catalog](../problems/access.json) assigns plans. All 519 entries remain Free. A temporary Pro assignment excluded restricted questions, answers and media from public builds. | Choose existing IDs for Pro. Verify billing, renewal and cancellation with live test accounts before charging anyone. |
 | Full website, section 7 | The [local Pages test](../site/staging/README.md) checked callbacks, old links, drafts and design links. Both routes rejected anonymous and cross-origin writes. | Confirm callbacks and draft transfers on the staging domain before moving public traffic. |
 | Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
-| Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. | Verify the hosted runner. C++ and C# omitted runtime lines. TypeScript reported generated JavaScript. Breakpoints, stepping and variable inspection still require debugger support. |
-| Grading, section 10 | All eight local QEMU guests passed with the clock fix in `0e0093d`. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
+| Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. Piston can also link a unique, unchanged TypeScript statement. | Verify the hosted runner. C++ and C# omitted runtime lines. TypeScript errors without a unique draft statement still need a source map. Breakpoints, stepping and variable inspection still require debugger support. |
+| Grading, section 10 | The [local grading test](../services/code_judge/README.md#test-grading-locally) ran 96 cases in separate QEMU guests and repeated them through Piston. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
 | Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses two source jobs on Linux and Windows. Installed checks use two jobs on Linux and three on Windows. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Verify Windows and both Mac architectures in GitHub Actions. Compare the times with the local Linux run below. |
 | Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. The [release verifier](../apps/desktop/scripts/verify-release.ts) checks file sizes and checksums against a signed manifest. At `9c400c2`, all 15 updater tests passed. When both files exist, AppImage users receive the AppImage. Other Linux users receive the Debian package. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
 | Pilot and feedback, section 10 | The [pilot report](../docs/friends-pilot.md#summarize-voluntary-results-offline) separates incomplete weeks and unknown outcomes. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded reviews. Tests used synthetic data. | Recruit ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
@@ -45,6 +45,30 @@ CI now reports the five slowest tests in each job and lists tests that passed on
 
 After the installer fix at `9c400c2`, 386 unit tests and seven Electron tests passed in the Linux source build.
 Three unit tests and one package test skipped. The signed update test used temporary keys and simulated downloads.
+
+### Grading and CI checks on December 12
+
+For each language, the test submitted a wrong answer to *Maximum Sum of Consecutive Readings*.
+The test expired the first worker lease after one progress update and repeated the request.
+The next worker ran the first draft. It failed all six cases. The corrected draft passed all six and completed the original attempt.
+Each language used two submission credits and three guest reservations. Each reservation covered six cases.
+The replacement worker reserved compute time again. Repeating the original request did not deduct another submission credit.
+
+The QEMU tests used the changes in `192da53`. All eight tests ran in parallel against separate PostgreSQL databases.
+They took 4 minutes 46 seconds to 8 minutes 29 seconds. The eight Piston queue checks also passed at `7f692e0`.
+Local timings cannot establish hosted cost or capacity. Both tests simulated the HTTP connection to PostgreSQL.
+
+At `a990ebf`, 666 backend tests passed and 133 skipped. Separate runs covered 82 compiler tests, 32 Piston checks and eight guest probes.
+That gives 788 distinct passes. Ten paid model tests and one optional document test did not run.
+The updated desktop build passed 403 unit tests and 16 Electron tests. Three unit tests skipped.
+
+The [manual Piston workflow](../.github/workflows/desktop.yml) assigns two languages to each of four jobs.
+The [database workflow](../.github/workflows/supabase.yml) runs practice and billing checks in parallel.
+All 37 practice checks and 136 billing checks passed locally. GitHub has yet to run these changes.
+
+A delayed HTTP close event reproduced a failure in `chat-cancellation.spec.ts`.
+The test now waits for that event. It passed twice with a 500 ms delay and failed when the event never arrived.
+All 45 related source checks and 45 Linux package checks passed. Median coach setup time fell from 2.28 to 1.69 seconds over eight trials.
 
 ## 1. Outcome
 
@@ -209,7 +233,7 @@ In Chromium, Tab moved focus from the public website editor to **Save file** and
 
 ### Research and acceptance
 
-Use VS Code’s documented indentation and focus behavior as a reference. In NeetCode, Tab indented Python and JavaScript code. The cursor stayed in the editor. Shift+Tab removed one indent in Python. Selection kept colors visible in both languages. LeetCode documents tab size and themes. Its editor did not load for the direct check. [VS Code indentation](https://code.visualstudio.com/docs/editing/codebasics#_indentation) · [LeetCode editor guide](https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice) · [NeetCode editor exercise](https://neetcode.io/problems/duplicate-integer/question)
+Use VS Code’s documented indentation and focus behavior as a reference. In NeetCode, Tab indented Python and JavaScript code. The cursor stayed in the editor. Shift+Tab removed one indent in Python. The selected text showed the syntax colors in both languages. LeetCode documents tab size and themes. Its editor did not load for the direct check. [VS Code indentation](https://code.visualstudio.com/docs/editing/codebasics#_indentation) · [LeetCode editor guide](https://support.leetcode.com/hc/en-us/articles/360012016874-Start-your-Coding-Practice) · [NeetCode editor exercise](https://neetcode.io/problems/duplicate-integer/question)
 
 Use real keypresses in the browser and packaged desktop app for all eight languages. Verify indent, outdent, block indentation, undo, paste, and keyboard access to the toolbar. Click a token and select several lines. Verify colors, contrast, and caret alignment in both themes. Switch languages and reopen saved drafts. Run the desktop editor checks offline, including for languages that cannot grade offline.
 

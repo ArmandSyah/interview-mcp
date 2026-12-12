@@ -5,7 +5,7 @@
 Choose a coding question, run its worked examples, and resume your draft in the same browser profile. For system design, draw components and save checkpoints.
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-The browser sends code to the Workbench server only after confirmation. Each case requires a fresh microVM. Static hosting alone supports browsing, editing, and saving drafts. [Runner setup](practice/runner/README.md)
+Sign in and confirm the run before the browser sends code to the Workbench server. Each case requires a fresh microVM. Static hosting alone supports browsing, editing, and saving drafts. [Runner setup](practice/runner/README.md)
 The source catalog contains 380 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
 [Browser and hosting guide](../docs/browser-practice.md)
 

@@ -1,50 +1,49 @@
 # What runs Interview Workbench
 
-Source layout checked on December 2, 2026. Browser practice runs on the user's device. The desktop app starts a local Python process. Neither needs a cloud account. The two apps have different editors, storage, and code runners.
+This guide describes the rollout branch on December 12. The website and desktop app share the Monaco editor and one LangGraph workflow.
+You can browse Free questions, write drafts and use the built-in hints without an account.
+Both clients require sign-in for hosted code execution.
 
-| User action | What runs | Where the work goes |
+The [earlier browser runner at 982dfa9](https://github.com/ArmandSyah/interview-mcp/blob/982dfa9/site/practice/runner/index.mjs) ran Python, JavaScript and TypeScript on the device.
+It sent the other five languages to Wandbox. The rollout branch replaces both paths with the Workbench service.
+An existing download or website can still run the earlier code. Check its build before you troubleshoot it.
+
+## Where your work goes
+
+| Action | What runs | What the app saves or sends |
 | --- | --- | --- |
-| Open public practice | GitHub Pages serves HTML, CSS, JavaScript, questions, diagrams, and runtime files. | The browser stores drafts, results, and design checkpoints in local storage for that origin. |
-| Run a browser example | Python uses Pyodide. JavaScript runs in a browser worker. The TypeScript compiler converts TypeScript to JavaScript before execution. | These three languages run on the device. For C++, C#, Go, Java, and Rust, the browser asks before sending the draft and example inputs to Wandbox. |
-| Ask the browser coach about a failed example | JavaScript selects a question from the test result, records a prediction, and asks the learner to trace it. | The decision and prediction stay in the browser. ChatGPT and Claude links let the learner copy an excerpt into their own chat. |
-| Open the installed desktop app | Electron starts the React interface and a packaged Python server. They use the Model Context Protocol (MCP) over a local process pipe. | SQLite stores attempts and grades. Local workspace files keep drafts and interface state. Monaco provides the desktop editor. Excalidraw provides the desktop whiteboard. |
-| Grade a desktop answer | The Windows preview at `07fb0e3` runs Python through Wasmtime, a WebAssembly runtime. Other languages use Piston with Docker. | Grading runs on the user's computer in the default setup. The published Linux and Mac previews at `e9f2c5f` also use Piston for Python. |
-| Use a model in the desktop coach | The desktop app controls tool calls. It can use an installed Ollama model or a configured Anthropic API account. | Ollama uses the local service. With the Claude API, the selected provider receives the message and relevant practice context. Built-in hints work without either provider. |
+| Open the [website](../site/README.md) | A static host serves the library, editor and design tools. | The browser saves drafts, results and design checkpoints for this website address. [Transfer saved work](../site/README.md#move-saved-work) moves a copy between websites. |
+| Open the [desktop app](../apps/desktop/README.md) | Electron starts the React interface and a Python server. The app uses the Model Context Protocol (MCP) to call the server over a local pipe. | The server stores attempts and grades in SQLite. Your workspace stores drafts and interface settings on this device. |
+| Edit a solution | Both clients use the [shared editor](../shared/editor/solution.ts). | Each question and language has a separate draft. Switching languages restores the earlier draft. |
+| Run a [browser example](../site/practice/runner/index.mjs) | After confirmation, the website sends your draft to [`/api/examples`](../site/functions/api/examples.js). The [example service](../services/code_judge/examples.py) runs each case in a separate virtual machine. | The service receives the question ID, language, code and any custom input. The browser shows practice results. This action does not submit a grade. |
+| Run desktop tests | The current package includes a Python sandbox for offline practice. Source builds and other languages use a [local Piston installation](../apps/desktop/src/main/sandbox.ts). | Local practice uses this device. Offline mode allows editing, saving and export in every language. Only Python runs offline. |
+| Start an [online interview](../shared/online-interview/panel.mjs) | Supabase Auth identifies the account. The [interview service](../supabase/functions/interview-session) records the answers you share. | Sign in with the same account on another device to resume. Signing in alone does not upload local drafts. |
+| Submit online | The [submission route](../site/functions/api/code-runs.js) forwards the request to [code-runs](../supabase/functions/code-runs). A [worker](../services/code_judge/worker.py) takes the job from PostgreSQL and grades it. | The worker compares each guest result with the expected answer. The database records the grade against the submitted revision and clears the encrypted source when the job ends. |
 
-Some browsers also expose an on-device language model. The optional follow-up chat checks for that model. The failed-example flow works on devices without it. [Browser follow-up implementation](https://armandsyah.github.io/interview-mcp/practice/conversation.mjs)
+GitHub Pages serves static files. Hosted execution also requires the [gateway and private runner](../site/staging/README.md#connect-the-judge).
+If a runner is unavailable, you can still edit and export your solution. See [availability by language](coding-editor.md#runner-availability).
 
-The desktop keeps submitted grades separate from browser examples. A database backup and a browser draft belong to different stores. Downloading a desktop update does not move a browser draft into the app. [Desktop storage](../apps/desktop/README.md#local-storage-and-backups) · [Browser runner](../site/practice/runner/README.md) · [Current downloads](https://armandsyah.github.io/interview-mcp/#downloads)
+## How the coach responds
 
-## Supabase, Strands, and AWS
+1. The client identifies the draft, test result or design answer for this turn.
+2. The [shared workflow](../shared/coaching/README.md) selects a question about a specific result or decision.
+3. If you request model help, the client sends the information you agreed to share to the selected model.
+4. The [desktop adapter](../apps/desktop/src/main/agent.ts) checks tool requests. You must approve a submission before the tool runs.
+5. The workflow checks the reply. The client saves it with the attempt.
 
-| Component | Its current role | Evidence |
-| --- | --- | --- |
-| Supabase | Auth identifies the candidate. Postgres stores shared interview history, grading jobs, and completed results. Two Edge Functions handle online interviews and code runs. The operator enables this separately when building the clients. | [Deployment](design-and-coaching/deployment.md) · [Interview service](../supabase/functions/interview-session/README.md) · [Python judge](../services/code_judge/README.md) |
-| Paddle | A private website tested checkout, subscriptions, and cancellation in Paddle's sandbox. Public practice has no paid checkout. | [Recorded sandbox payment](deployments/2026-11-06-billing.md) |
-| Hosted OpenAI coach | The repository contains a Supabase `coach` function that calls the OpenAI Responses API. This is a separate integration from the desktop Claude API and the browser's copy-to-chat links. Public practice has this feature disabled. | [Function source](../supabase/functions/coach/index.ts) · [Provider call](../supabase/functions/coach/provider.ts) |
-| Strands | The optional Python lab uses Strands to coordinate an Ollama model and MCP tool calls. It has its own installation, tests, and lockfile. The public browser and desktop use their own coaching code. | [Lab](../experiments/strands-coach/README.md) · [Desktop coach](../apps/desktop/src/main/agent.ts) · [Published browser coach](https://armandsyah.github.io/interview-mcp/practice/coaching-flow.mjs) |
-| Amazon Bedrock AgentCore | The optional hosted service selects a follow-up for one explicitly shared failed example. Operators deploy it separately. Local practice uses the shared coaching workflow. | [Hosted service and deployment](../services/coach_flow/README.md) · [Pilot template](../infra/agentcore/pilot.yaml) · [Local experiment](../experiments/strands-coach/AGENTCORE.md) |
-| Self-hosted MCP | A separate Docker image serves MCP over HTTP. Operators can configure an endpoint in desktop settings. Building an image does not establish that a server is running. | [Container definition](../Dockerfile) · [MCP setup](mcp-server.md) |
+The [browser adapter](../site/practice/conversation.mjs) can use a supported browser model or a configured hosted provider.
+The desktop adapter can use Ollama or the Anthropic API. The authored questions work without a model.
+The ChatGPT and Claude links let you copy an excerpt into a separate chat. Replies stay in that chat.
 
-The public browser coach needs neither Strands nor a model. For example, it can ask which adjacent pair the learner missed in *Maximum Sum of Consecutive Readings*. It selects that question from the failed example and the saved run. The separate Strands lab can ask a model for a hint. [Browser decision](https://armandsyah.github.io/interview-mcp/practice/coaching-flow.mjs) · [Lab entry point](../experiments/strands-coach/coach.py)
+## Optional services and experiments
 
-## Source directories
-
-| Change | Start here |
+| Component | When the app uses it |
 | --- | --- |
-| Run or change the interview server | `server/` owns MCP tools, sessions, grading and catalogs. Run `uv run python -m server.main` from the repository root. |
-| Edit a public question | `problems/examples/` and `problems/catalog/` contain coding questions. `server/design/` owns system design questions and review criteria. |
-| Change how the coach responds to a result | `shared/coaching/harness.ts` selects the next step for both apps. `site/practice/` and `apps/desktop/src/` connect the step to each app's saved attempts. |
-| Change a cloud integration | `supabase/functions/` checks account requests. `services/coach_flow/` contains the deployable AWS runtime. `infra/agentcore/` defines its AWS resources. |
-| Try a model or platform in isolation | `experiments/strands-coach/` has its own dependencies. The website and desktop builds use their own lockfiles. |
+| [Supabase](design-and-coaching/deployment.md) | Shared interviews, accounts and grading use the configured project. [Hosted reviews](../supabase/functions/interview-session/review.ts) also use the shared graph. See the [deployment comparison](deployments/2026-12-12-staging-review.md) for the last project check. |
+| [Paddle](deployments/2026-11-06-billing.md) | The sandbox simulates checkout and subscription changes. The [billing function](../supabase/functions/billing) updates account access. |
+| [Hosted chat](../site/src/hosted-session.js) | The website can call [coach](../supabase/functions/coach) for model replies or [coach-turn](../supabase/functions/coach-turn) for shared examples. Each requires its own setting. Both default to off. |
+| [Strands](../experiments/strands-coach/README.md) | This Python experiment runs separately. Neither client needs it. |
+| [Amazon Bedrock AgentCore](../services/coach_flow/README.md) | The prototype selects a follow-up for a shared example. It requires a separate deployment. Neither client needs it for ordinary practice. |
+| [Remote MCP server](mcp-server.md) | Desktop users can configure a remote endpoint instead of the local server. |
 
-For the development plan and the earlier launch study, see the [December roadmap](../reports/interview-workbench-product-roadmap-2026-12-01.md) and [November launch plan](../reports/interview-workbench-next-steps-2026-11-30.md).
-
-## Cleanup order
-
-1. Keep the browser and desktop paths in the release tests. Both store real user work.
-2. Keep the Strands and AgentCore experiments together under `experiments/`. Their separate dependency file lets developers install the lab independently.
-3. Before retiring the hosted preview, identify any operator or desktop client that still uses it. Check data retention and billing history with its owner.
-4. Keep hosted chat behind its existing configuration switch until a provider and account flow have been selected. Public practice can ship independently.
-
-GitHub Actions builds and tests the software. GitHub Pages serves the browser site. GitHub Releases distributes installers. These roles are separate from hosting an MCP server or paying for model inference. [Public practice](https://armandsyah.github.io/interview-mcp/practice/) · [Desktop releases](https://github.com/ArmandSyah/interview-mcp/releases)
+For the next release, see the [rollout plan](../reports/interview-workbench-shared-coach-spec-2026-12-03.md).
