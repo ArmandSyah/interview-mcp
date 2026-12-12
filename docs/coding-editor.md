@@ -1,0 +1,72 @@
+# Write, run, and recover a solution
+
+The web app and desktop app use Monaco for all eight languages. Each question keeps a separate draft for each language.
+Open the same question and language to resume. Use **Save file** on the website or **Export solution** on desktop for a separate copy.
+
+## Edit and navigate
+
+| Action | Shortcut |
+| --- | --- |
+| Indent or outdent a line or selection | Tab or Shift+Tab |
+| Leave the editor with the keyboard | Press Escape, then Tab or Shift+Tab |
+| Open suggestions for keywords and words in the file | Ctrl+Space |
+| Accept a suggestion | Enter |
+| Toggle comments | Ctrl+/ |
+| Find | Ctrl+F |
+| Find and replace | Ctrl+H |
+| Go to a line | Ctrl+G |
+| Save a draft locally | Ctrl+S |
+| Run examples on the website or tests on desktop | Ctrl+Enter |
+
+Go uses tabs for indentation. The other languages use four spaces. The editor preserves existing indentation when you open a draft.
+The editor highlights unmatched brackets. Compiler and runtime errors appear with the run that produced them.
+If the runner reports a source line, select **Go to line**. A line link applies only to the tested draft.
+
+If the website cannot load Monaco, it shows a plain text field. You can still edit and save your code.
+Reload the page to try Monaco again.
+
+## Reproduce a failure
+
+1. Open a failed example or test.
+2. Select **Rerun this input**.
+3. On the website, review the code and arguments before you confirm the run.
+4. Compare the output with the expected value.
+5. Edit the solution and run the same input again.
+6. Run the full tests before you submit.
+
+For a new case, open **Custom input**. Enter one JSON array with the function arguments in order.
+For example, enter `[[2, -1, 4, 3], 2]` for the readings and the window size.
+A custom run does not change your grade or complete an attempt. An input without a known answer has no expected value.
+If you edit during a run, the result identifies the earlier draft. Canceling a custom run retains the last completed result.
+
+## Runner availability
+
+The website needs a connection to the hosted runner for examples and custom input.
+Check the available languages in **Online interview** before you submit. The judge reports which languages are available for your account.
+The desktop app uses a local sandbox for custom input. A remote workspace cannot send a custom case to the local runner.
+Desktop offline mode always permits editing, saving, and export.
+
+| Language | Website examples and custom input | Desktop local execution | Desktop offline mode |
+| --- | --- | --- | --- |
+| Python | Hosted microVM when available | Bundled Python in the download, Piston in source builds | Bundled Python |
+| C++ | Hosted microVM when available | Piston with C++ | Edit and save |
+| Go | Hosted microVM when available | Piston with Go | Edit and save |
+| Java | Hosted microVM when available | Piston with Java | Edit and save |
+| C# | Hosted microVM when available | Piston with C# | Edit and save |
+| Rust | Hosted microVM when available | Piston with Rust | Edit and save |
+| JavaScript | Hosted microVM when available | Piston with JavaScript | Edit and save |
+| TypeScript | Hosted microVM when available | Piston with TypeScript | Edit and save |
+
+A microVM is a temporary virtual machine for one execution. The website asks before sending your solution and inputs.
+Desktop source builds require a configured local Piston sandbox. Existing downloads can have different capabilities from this source tree.
+
+## Debugger work
+
+The current runners return results after execution. They do not expose a live debugger.
+Keep the following items open until the corresponding runner supports breakpoints, step controls, and variable inspection.
+
+- [ ] Verify Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript in hosted microVMs.
+- [ ] Verify each of the eight desktop Piston runtimes.
+- [ ] Verify Python in the bundled offline runner.
+- [ ] For each runtime, stop on a selected line and inspect a variable before and after one step.
+- [ ] Close or cancel the run. Verify that the next attempt has no access to prior variables.
