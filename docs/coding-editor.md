@@ -189,6 +189,10 @@ For example, suppose line 3 adds 15 to a variable named `end`.
 If `end` is 450 before line 3, the next step shows 465.
 Use the same breakpoint again to compare different iterations of a loop.
 
+![The offline editor highlights line 4. The local variables show end at 465 after adding 15.](media/offline-debugger.png)
+
+This Linux test used a five-question library and a short draft to demonstrate the assignment.
+
 The app displays at most 200 steps and 12 variables per step. The recording can occupy up to 24 KiB.
 Long values and collections can appear in shortened form. Custom objects appear as `<object>`.
 A Python exception can leave earlier steps available. A timeout can leave no recording.

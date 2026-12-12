@@ -29,7 +29,7 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 
 ### Free website and desktop checks on December 12
 
-The [review site](https://review.interview-workbench-staging.pages.dev/practice/) now uses `4575019`. All 400 responses matched the build, including the editor, its worker and the interview controls.
+The [review site](https://review.interview-workbench-staging.pages.dev/practice/) now uses `0448123`. All 400 responses matched the build, including the editor, its worker and the interview controls.
 See the [one-line changes](workbench-changes-2026-12-12.md) for a summary.
 The Windows workflow uses one installer for the preview and all three installed test groups.
 Each group checks the build checksum. The preview job repeats that check after reinstallation.
@@ -65,6 +65,14 @@ A cancellation on the current commit still fails the check.
 
 ### Linux test results on December 12
 
+At `0448123`, 614 backend tests passed and 350 skipped. The desktop suite passed 420 tests and skipped three.
+The [recorded Python run](../docs/coding-editor.md#step-through-a-desktop-python-run) showed `end` changing from 450 to 465.
+The packaged Linux app moved forward, back and to a breakpoint after one run. Closing the debugger preserved the grade and last custom result.
+Local Piston also recorded the assignment and a division error. Live pause and recordings for the other seven languages remain open.
+
+The TypeScript test read the source map helper as the solution. It now checks the draft file.
+All four applicable source tests passed. The installed checks covered offline Python, saved arguments and all 12 variant links.
+
 The table shows the earlier split into two groups per suite.
 The new split assigns 98, 92 and 95 tests to each suite’s three groups.
 The longest group includes 10 minutes 37 seconds of tests at the earlier measured speeds.
@@ -84,6 +92,10 @@ The two suites share tests. Of 285 distinct tests, 284 ran in at least one group
 The remaining test requires a Linux network namespace with only loopback access. It passed in the separate offline suite.
 The complete run used an unpacked app. The interview test also passed after extraction from a Debian package.
 CI now reports the five slowest tests in each job and lists tests that passed on retry.
+
+The [slow Intel Mac job](https://github.com/ArmandSyah/interview-mcp/actions/runs/49022138967) spent 34 minutes 53 seconds in Playwright.
+Two backend connections took 10.3 and 8.9 seconds. No three-way split improved all three historical timing reports.
+The next comparison needs the corrected Intel timing reports.
 
 After the installer fix at `9c400c2`, 386 unit tests and seven Electron tests passed in the Linux source build.
 Three unit tests and one package test skipped. The signed update test used temporary keys and simulated downloads.

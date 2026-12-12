@@ -14,6 +14,7 @@ These counts cover the [changes after the first reviews](https://github.com/Arma
 ## Practice
 
 - Grouped 12 variants to reduce repetition without breaking links or saved attempts.
+- Linked each variant to its main question in the desktop sidebar so candidates can compare the tasks.
 - Added **Flag unclear wording** so candidates can report a question and section without sharing their answer.
 - Shared one LangGraph workflow across both apps so candidates get the same coaching steps.
 - Limited submissions to one per coaching turn so the coach cannot resubmit a draft or ignore a refusal.
@@ -23,6 +24,7 @@ These counts cover the [changes after the first reviews](https://github.com/Arma
 - Used Monaco in both apps so Tab indents code and syntax colors stay visible in all eight languages.
 - Fixed completion inside a word so accepting `return` in `retun` no longer produces `returnn`.
 - Added source maps to local TypeScript custom runs so errors can distinguish two identical statements.
+- Added [recorded Python steps](https://github.com/ArmandSyah/interview-mcp/blob/feat/workbench-rollout/docs/media/offline-debugger.png) on desktop so candidates can inspect variables without rerunning code.
 
 ## Access and hosting
 
@@ -30,6 +32,9 @@ These counts cover the [changes after the first reviews](https://github.com/Arma
 - Added deployment checks to catch outdated editors and interview controls.
 - Added plan checks to one catalog so individual questions can change plans later. All 519 remain free.
 - Added Supabase account checks and submission limits so clients cannot bypass quotas by reloading.
+- Added a usage estimate and remaining allowance so candidates can decide whether to start a run or review.
+- Disabled new runs after a failed limit check so an old balance cannot authorize a new request.
+- Fixed delayed sign-out replies so switching accounts no longer closes the next account’s interview.
 - Required an isolated runner for website submissions so candidate code runs outside the browser.
 - Bundled Python with the desktop app so candidates can run Python tests offline without installing a server.
 
@@ -44,6 +49,7 @@ These counts cover the [changes after the first reviews](https://github.com/Arma
 - Removed a duplicate Linux build so the package tests check the same backend that ships.
 - Separated catalog checks so all 519 questions can run without waiting for desktop installers.
 - Simulated a lost reply to check that a retry saves one answer and uses no extra run.
+- Corrected the TypeScript test so it checks the submitted solution instead of the source map helper.
 - Grouped database changes in one transaction to speed up startup and roll back failed schema changes.
 
 ## Still open
