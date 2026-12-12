@@ -7,7 +7,8 @@
 
 Sections 1 to 10 describe the original requirements and starting counts.
 The complete Linux test run used `23eedd7`. The browser and package checks for result recovery used `a3ecdc1`.
-The [local interview test](../docs/local-interview-continuity.md) used the package from `a3ecdc1` with the test script from `2eb785b`.
+The [local design interview](../docs/local-interview-continuity.md) used the package from `a3ecdc1` with the test script from `2eb785b`.
+[Draft PR #97](https://github.com/ArmandSyah/interview-mcp/pull/97) contains the changes under review.
 See the [deployment comparison](../docs/deployments/2026-12-12-staging-review.md) before any hosted change.
 Both [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) and [PR #96](https://github.com/ArmandSyah/interview-mcp/pull/96) are in the local history.
 The branch has no new public release. The [runtime guide](../docs/runtime-stack.md) compares this source with the earlier browser runner.
@@ -20,8 +21,8 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 | Free and Pro, section 6 | [One catalog](../problems/access.json) assigns plans. All 519 entries remain Free. A temporary Pro assignment excluded restricted questions, answers and media from public builds. | Choose existing IDs for Pro. Verify billing, renewal and cancellation with live test accounts before charging anyone. |
 | Full website, section 7 | The [local Pages test](../site/staging/README.md) checked callbacks, old links, drafts and design links. Both routes rejected anonymous and cross-origin writes. | Confirm callbacks and draft transfers on the staging domain before moving public traffic. |
 | Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
-| Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. Piston can also link a unique, unchanged TypeScript statement. | Verify the hosted runner. C++ and C# omitted runtime lines. TypeScript errors without a unique draft statement still need a source map. Breakpoints, stepping and variable inspection still require debugger support. |
-| Grading, section 10 | The [local grading test](../services/code_judge/README.md#test-grading-locally) ran 96 cases in separate QEMU guests and repeated them through Piston. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
+| Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. Piston can also link a unique, unchanged TypeScript statement. | Verify the hosted runner. Piston omitted C++ and C# runtime lines. TypeScript errors without a unique draft statement still need a source map. Breakpoints, stepping and variable inspection still require debugger support. |
+| Grading, section 10 | The [local grading test](../services/code_judge/README.md#test-grading-locally) ran 96 cases in separate QEMU guests and repeated them through Piston. All 32 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. All eight languages also passed the browser and desktop interview with Piston. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
 | Release checks, section 10 | The [workflow](../.github/workflows/desktop.yml) uses two source jobs on Linux and Windows. Installed checks use two jobs on Linux and three on Windows. Full Mac runs use three source and two installed jobs. The [99% gate](../.github/scripts/check-desktop-shards.py) checks coverage first. | Verify Windows and both Mac architectures in GitHub Actions. Compare the times with the local Linux run below. |
 | Desktop updates, section 10 | [Recovery](../docs/desktop-updates.md) imports drafts into a new offline profile and preserves the damaged file. Grades and chat stay in the backup. The [release verifier](../apps/desktop/scripts/verify-release.ts) checks file sizes and checksums against a signed manifest. At `9c400c2`, all 15 updater tests passed. When both files exist, AppImage users receive the AppImage. Other Linux users receive the Debian package. | Verify signatures, checksums, installer replacement and recovery before enabling automatic updates. |
 | Pilot and feedback, section 10 | The [pilot report](../docs/friends-pilot.md#summarize-voluntary-results-offline) separates incomplete weeks and unknown outcomes. The [comparison tool](../shared/coaching/EVALUATION.md) supports blinded reviews. Tests used synthetic data. | Recruit ten volunteers and observe five sessions. Measure next-day performance and seven-day returns before choosing prices or allowances. |
@@ -64,11 +65,27 @@ The updated desktop build passed 403 unit tests and 16 Electron tests. Three uni
 
 The [manual Piston workflow](../.github/workflows/desktop.yml) assigns two languages to each of four jobs.
 The [database workflow](../.github/workflows/supabase.yml) runs practice and billing checks in parallel.
-All 37 practice checks and 136 billing checks passed locally. GitHub has yet to run these changes.
+All 37 practice checks and 136 billing checks passed locally and in [GitHub Actions](https://github.com/ArmandSyah/interview-mcp/actions/runs/48998896914).
 
 A delayed HTTP close event reproduced a failure in `chat-cancellation.spec.ts`.
 The test now waits for that event. It passed twice with a 500 ms delay and failed when the event never arrived.
 All 45 related source checks and 45 Linux package checks passed. Median coach setup time fell from 2.28 to 1.69 seconds over eight trials.
+
+### Cross-device checks and CI findings from PR #97
+
+The [coding test](../docs/local-interview-continuity.md#run-a-coding-interview) used a local build, simulated sign-in and the real submission handler.
+All eight Piston interviews passed. Each used its own PostgreSQL database.
+The browser sent three drafts through the gateway. Two runs tested the same incorrect solution. The third submitted the correction.
+Both clients showed 97 of 100 starts remaining. Six retries created no extra events or receipts.
+The [guest checks](../tests/test_diagnostics.py) identified the draft line for one compiler or syntax error and one runtime error in each language.
+
+Two assertions in `sandbox-setup.spec.ts` expected old messages on [Windows](https://github.com/ArmandSyah/interview-mcp/actions/runs/48998896989/job/150710815189) and [Linux](https://github.com/ArmandSyah/interview-mcp/actions/runs/48998896989/job/150710815219).
+The new tests check the message, successful retry and saved work. All 14 sandbox scenarios passed locally on Linux without a retry.
+The revised reporter identifies failed tests and retries in GitHub warnings, including when the overall suite reaches 99%.
+
+The [backend log](https://github.com/ArmandSyah/interview-mcp/actions/runs/48998368219/job/150708892547) contained a test name over 524,000 characters long.
+The timestamps around that line spanned eight minutes and 37 seconds. Pytest reported 13.71 seconds for the suite.
+Short test names replace the long input strings. The workflow saves individual test results in `backend.xml`.
 
 ## 1. Outcome
 
