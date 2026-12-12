@@ -1,5 +1,5 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
@@ -305,3 +305,44 @@ it('checks all staged installers against a trusted key, expected tag, and checks
   await rm(last);
   await expect(run()).rejects.toThrow('Missing regular installer file: mac.dmg');
 });
+
+it.each([
+  { appImage: '/home/candidate/Workbench.AppImage', preferred: 'fixture.AppImage' },
+  { appImage: undefined, preferred: 'fixture.deb' },
+])(
+  'selects $preferred even if the other Linux format appears first',
+  async ({ appImage, preferred }) => {
+    const root = await mkdtemp(join(tmpdir(), 'interview-installer-choice-'));
+    vi.stubEnv('APPIMAGE', appImage);
+    try {
+      const release = manifest();
+      const image = release.artifacts[0];
+      const deb = { ...image, url: image.url.replace('.AppImage', '.deb') };
+      release.artifacts = appImage ? [deb, image] : [image, deb];
+      const base = image.url.slice(0, image.url.lastIndexOf('/') + 1);
+      const request = vi.fn(async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url.includes('api.github.com')) {
+          return Response.json({
+            draft: false,
+            prerelease: false,
+            tag_name: 'v0.3.0',
+            assets: [
+              { name: 'signed-release.json', browser_download_url: base + 'signed-release.json' },
+            ],
+          });
+        }
+        if (url.endsWith('signed-release.json')) return Response.json(envelope(release));
+        expect(url).toBe(base + preferred);
+        return new Response(bytes);
+      });
+      const updates = new ReleaseUpdates(root, '0.2.0', publicKey, 'linux', 'x64', request);
+      expect((await updates.check('stable')).state).toBe('available');
+      expect((await updates.download()).state).toBe('ready');
+      expect(await readFile(join(root, 'updates', '0.3.0', preferred))).toEqual(bytes);
+    } finally {
+      vi.unstubAllEnvs();
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);

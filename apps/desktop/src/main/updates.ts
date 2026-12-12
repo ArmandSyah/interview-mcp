@@ -247,9 +247,14 @@ export class ReleaseUpdates {
       );
       if (release.tag_name !== 'v' + manifest.version)
         throw new Error('Signed version does not match the release tag');
-      const artifact = manifest.artifacts.find(
+      const candidates = manifest.artifacts.filter(
         (item) => item.platform === this.platform && item.arch === this.arch,
       );
+      const linuxFormat = process.env.APPIMAGE ? '.AppImage' : '.deb';
+      const artifact =
+        this.platform === 'linux' && candidates.length > 1
+          ? candidates.find((item) => item.url.endsWith(linuxFormat))
+          : candidates[0];
       if (!artifact) throw new Error('This release has no installer for your platform');
       this.abort.signal.throwIfAborted();
       this.manifest = manifest;

@@ -46,6 +46,9 @@ Each checksum line must contain the lowercase SHA-256 digest, two spaces, and th
 The manifest must link directly to a GitHub release asset for the expected tag.
 It can specify one installer per platform, architecture, and format.
 Windows uses `.exe`, macOS uses `.dmg`, and Linux supports both `.deb` and `.AppImage`.
+When a Linux release includes both formats for one architecture, the updater checks the [AppImage runtime variable](https://docs.appimage.org/packaging-guide/environment-variables.html).
+If `APPIMAGE` contains a path, the updater selects the AppImage. Otherwise, it selects the Debian package.
+If only one format matches the platform and architecture, the updater offers that file.
 
 The command returns zero and reports the number of distinct installers when all checks pass.
 It fails if the updater rejects the signature or metadata, or if an installer is missing or unlisted.
