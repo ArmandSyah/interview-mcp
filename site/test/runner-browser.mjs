@@ -19,9 +19,7 @@ try {
   });
   for (const language of ["python","javascript","typescript","java","cpp","rust","csharp","go"]) {
     await page.goto(base+"#"+id+"/"+language);
-    await page.locator("#language").evaluate((el,lang) => {
-      if(el.value!==lang) throw Error("Expected "+lang+" got "+el.value);
-    },language);
+    await page.waitForFunction(lang => document.querySelector("#language")?.value === lang, language);
     const editor = solutionEditor(page);
     const code = "draft for "+language;
     await editor.fill(code);
