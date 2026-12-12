@@ -15,6 +15,8 @@ export async function checkDeployment(directory, origin, request, { staging = fa
     "/practice/coach-config.json",
     "/practice/catalog.json",
     "/practice/practice.mjs",
+    "/practice/solution.js",
+    "/practice/editor-worker.js",
     "/practice/design/",
     "/practice/design/briefs.json",
     "/practice/design/studio.mjs",

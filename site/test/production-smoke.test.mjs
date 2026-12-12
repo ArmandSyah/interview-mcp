@@ -23,6 +23,8 @@ function fixture(t) {
     "/app.js": "home",
     "/practice/": "coding",
     "/practice/practice.mjs": "editor",
+    "/practice/solution.js": "Monaco",
+    "/practice/editor-worker.js": "worker",
     "/practice/catalog.json": "[]",
     "/practice/design/": "design",
     "/practice/design/briefs.json": "[]",
@@ -109,6 +111,9 @@ test("preview checks the callback and each coding file without sign-in or produc
     "/iwb-missing-page-check",
   ].sort());
   await assert.rejects(checkPreview(directory, request), /X-Robots-Tag/);
+  files["/practice/solution.js"] = "old editor";
+  await assert.rejects(checkPreview(directory, preview), /solution\.js.*local staging build/);
+  files["/practice/solution.js"] = "Monaco";
   files[second] = "old question";
   await assert.rejects(checkPreview(directory, preview), /0002-second\.json.*local staging build/);
 });
@@ -130,6 +135,11 @@ test("stop on a redirect, wrong bytes, unsafe headers, or a missing page served 
       /nosniff|X-Content-Type-Options/,
     ],
     ["/practice/coach-config.json", (reply) => reply.headers.delete("Cache-Control"), /no-store/],
+    [
+      "/practice/editor-worker.js",
+      (reply) => new Response("old worker", { headers: reply.headers }),
+      /editor-worker\.js.*local production build/,
+    ],
     [
       "/practice/practice.mjs",
       (reply) => reply.headers.set("Content-Type", "text/html"),

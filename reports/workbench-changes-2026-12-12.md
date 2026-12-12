@@ -10,10 +10,13 @@
 - Shared one LangGraph workflow across both apps so candidates get the same coaching steps.
 - Added sample answers to all 139 design questions so candidates can compare their decisions with an example.
 - Used Monaco in both apps so Tab indents code and syntax colors stay visible in all eight languages.
+- Fixed completion inside a word so accepting `return` in `retun` no longer produces `returnn`.
+- Added source maps to local TypeScript custom runs so errors can distinguish two identical statements.
 
 ## Access and hosting
 
 - Published the [review site](https://review.interview-workbench-staging.pages.dev/practice/) so candidates can try the full catalog in a browser.
+- Checked the editor files after deployment so an older copy cannot pass the website checks.
 - Added plan checks to one catalog so individual questions can change plans later. All 519 remain free.
 - Added Supabase account checks and submission limits so clients cannot bypass quotas by reloading.
 - Required an isolated runner for website submissions so candidate code runs outside the browser.
@@ -24,6 +27,8 @@
 - Split desktop tests across jobs so platforms can run independently. Missing tests fail the check before the 99% threshold applies.
 - Added one retry for score uploads so a network error does not force a full rerun.
 - Corrected the Intel Mac report path so GitHub can save individual test times.
+- Gave the sandbox restart test time to close its second window after all assertions pass.
+- Reused one Windows installer and checked its checksum so the preview matches the file under test.
 - Tested the editor with and without bundled Python because the available controls and keyboard focus differ.
 - Removed a duplicate Linux build so the package tests check the same backend that ships.
 - Grouped database changes in one transaction to speed up startup and roll back failed schema changes.
