@@ -98,6 +98,7 @@ try {
   }
   const signInError = page.getByText("Sign in from Online interview to run code.", {exact:true});
   await button("Sign in to run").waitFor();
+  assert.doesNotMatch(await page.locator("#feedback").innerText(), /Run the/);
   for (const id of ["#run", "#custom-case form button", "#submit-code"])
     assert.equal(await page.locator(id).isEnabled(), false, id);
   assert.equal(requests.length, 0, "A signed-out run must not transmit the draft.");
@@ -111,9 +112,12 @@ try {
   await account.getByRole("button", {name:"Sign out"}).waitFor();
   await account.getByRole("button", {name:"Close"}).click();
   await page.getByText(/Python · Hosted examples/).waitFor();
+  assert.match(await page.locator("#feedback").innerText(), /Run the 3 worked examples/);
+  assert.doesNotMatch(await page.locator("#feedback").innerText(), /Sign in/);
   examples = false;
   await page.reload();
   await page.getByText(/Direct examples are unavailable/).waitFor();
+  assert.doesNotMatch(await page.locator("#feedback").innerText(), /Sign in|Run the/);
   for (const id of ["#run", "#custom-case form button"])
     assert.equal(await page.locator(id).isEnabled(), false, id);
   assert.equal(await button("Submit").isEnabled(), true);

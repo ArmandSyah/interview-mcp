@@ -9,16 +9,16 @@ export function watchRunner(online, language, pro, show) {
   }
   async function check() {
     stop();
-    if (!navigator.onLine) {
-      show({
-        message: "Offline. Reconnect to run code. You can still edit and save.",
-      });
-      return;
-    }
     if (!online || online.hidden) {
       show({
         message:
           "Online runs are disabled on this site. Save your file to run it elsewhere.",
+      });
+      return;
+    }
+    if (!navigator.onLine) {
+      show({
+        message: "Offline. Reconnect to run code. You can still edit and save.",
       });
       return;
     }

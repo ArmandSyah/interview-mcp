@@ -315,12 +315,12 @@ export function openSolution(
     },
     replace(text: string) {
       if (model.getValue() === text) return;
-      const selection = editor.getSelection();
+      const selections = editor.getSelections();
       editor.pushUndoStop();
       model.pushEditOperations(
-        [],
+        selections,
         [{ range: model.getFullModelRange(), text }],
-        () => (selection ? [selection] : []),
+        () => selections,
       );
       editor.pushUndoStop();
     },
@@ -333,6 +333,9 @@ export function openSolution(
       const view = editor.saveViewState();
       if (view) views.set(path, view);
       listener.dispose();
+      // Monaco retains file markers after disposal. A later draft can reuse the same path.
+      for (const owner of ["brackets", "Tests", "Custom input"])
+        monaco.editor.setModelMarkers(model, owner, []);
       editor.dispose();
       model.dispose();
     },

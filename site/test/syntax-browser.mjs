@@ -159,6 +159,14 @@ try {
     await page.getByLabel("Language", {exact:true}).selectOption(language);
     await page.waitForURL(url => url.hash.endsWith("/" + language));
     await page.locator("#editor .active-line-number").filter({hasText:/^110$/}).waitFor();
+    await page.locator("#coach-tab").click();
+    await page.locator("#results-tab").click();
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", {name:"Reset code"}).click();
+    assert.notEqual(await editor.inputValue(), longDraft, language + " reset");
+    await editor.press("ControlOrMeta+z");
+    assert.equal(await editor.inputValue(), longDraft, language + " undo reset");
+    await page.locator("#editor .active-line-number").filter({hasText:/^110$/}).waitFor();
     await input.focus();
     await page.keyboard.insertText("replacement");
     assert.equal(await editor.inputValue(), longDraft.replace("line_110", "replacement"), language);
@@ -168,9 +176,30 @@ try {
     await editor.press("ControlOrMeta+z");
     assert.equal(await editor.inputValue(), code, language + " undo after switching languages");
   }
-  await page.getByLabel("Language", {exact:true}).selectOption("python");
-  await page.waitForURL(url => url.hash.endsWith("/python"));
-  await editor.waitFor();
+  // A draft can change while the user works on another question.
+  const other = "0001-category-burst-window";
+  async function saveOtherDraft(code, failed) {
+    await page.evaluate(async ({id, code, failed}) => {
+      const {saveSession} = await import("./state.mjs?catalog=2");
+      const revision = crypto.randomUUID();
+      const customRun = failed
+        ? {code, revision, line:1, error:"Previous run failed", input:"[[],1]"}
+        : undefined;
+      saveSession(id, "python", {code, revision, customRun});
+    }, {id:other, code, failed});
+  }
+  await saveOtherDraft("broken", true);
+  await page.goto(base + "#" + other + "/python");
+  const marker = page.locator("#editor .squiggly-error").first();
+  await marker.waitFor();
+  await page.goto(base + "#0002-peak-signal-window/python");
+  await page.locator("#editor .view-line").filter({hasText:"trace"}).first().waitFor();
+  await saveOtherDraft("updated", false);
+  await page.goto(base + "#" + other + "/python");
+  await page.locator("#editor .view-line").filter({hasText:"updated"}).first().waitFor();
+  assert.equal(await marker.count(), 0, "A replacement draft must not inherit old diagnostics");
+  await page.goto(base + "#0002-peak-signal-window/python");
+  await page.locator("#editor .view-line").filter({hasText:"trace"}).first().waitFor();
   await page.route("**/solution.js", route => route.abort());
   await page.reload();
   const fallback = page.locator("textarea#editor");

@@ -155,15 +155,13 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       rerun.disabled = !!controller || !enabled;
     },
     retry(row) {
+      if (!ready || dialog) return;
       host.open = true;
-      if (controller || dialog) {
+      if (controller) {
         run.focus();
         return;
       }
-      input.value = row.inputText ?? exactJSONString(row.input);
-      input.oninput();
-      input.focus();
-      if (ready) form.requestSubmit();
+      confirmRun(row.inputText ?? exactJSONString(row.input));
     },
     dispose() {
       controller?.abort();

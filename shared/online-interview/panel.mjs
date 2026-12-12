@@ -458,7 +458,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         for (const [key, label] of [
           ['input', 'Input'],
           ['expected', 'Expected'],
-          ['actual', 'Returned'],
+          ['actual', v.outcome === 'execution_error' ? 'Error ·' : 'Returned'],
         ]) {
           if (Object.hasOwn(v, key)) row.append(el('p', label + ' ' + display(v[key])));
         }
@@ -627,7 +627,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       );
     return section;
   }
-  function showCases(section, report, locations) {
+  function showCases(section, report) {
+    const locations = [];
     section.append(el('p', report.passed + ' of ' + report.total + ' tests passed.'));
     for (const item of report.cases || []) {
       const row = el('article');
@@ -640,10 +641,55 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         row.append(el('p', label + ' ' + output));
       }
       if (item.error) row.append(el('p', item.error));
-      if (item.status === 'error' && Number.isSafeInteger(item.line) && item.line > 0)
-        locations?.push({line: item.line, row});
+      if (item.status === 'error' && Number.isSafeInteger(item.line) && item.line > 0) {
+        const location = el('span', 'Line ' + item.line + ' in the tested draft');
+        row.append(location);
+        locations.push({line: item.line, location});
+      }
       section.append(row);
     }
+    return locations;
+  }
+  function showDraft(section, result, local, previous = false) {
+    const {sourceDigest, language, report} = result;
+    const digest = sourceDigest?.slice(0, 12);
+    const revision = el('p', previous
+      ? [language, digest && 'Draft ' + digest].filter(Boolean).join(' · ')
+      : 'Tested draft ' + digest);
+    const sameQuestion = local?.kind === 'coding' && local.questionId === result.problemId && typeof local.code === 'string';
+    if (previous || (digest && sameQuestion)) section.append(revision);
+    const locations = report ? showCases(section, report) : [];
+    if (!sameQuestion || !sourceDigest || (previous && !locations.length)) return;
+    const {code, questionId} = local;
+    void sourceRevision(code).then(value => {
+      if (value !== sourceDigest || (language && language !== local.language)) {
+        if (!previous) revision.textContent = (language ? language + ' · ' : '') + revision.textContent +
+          '. This result is for an earlier draft. Run the current draft to update it.';
+        return;
+      }
+      if (!local.revealLine || !language || !locations.length) return;
+      const lines = code.split(/\r?\n/);
+      for (const {line, location} of locations) {
+        if (line > lines.length) {
+          location.remove();
+          continue;
+        }
+        location.replaceWith(button('Go to line ' + line, () => {
+          const current = getContext();
+          if (current?.questionId !== questionId || current.language !== language ||
+              current.code !== code || !current.revealLine) {
+            message('The draft changed. Run the current draft to update the result.');
+            return;
+          }
+          if ([...drafts.values()].some(stages => stages.size)) {
+            message('An unsent answer is still open. Copy it before closing the interview. The error is on line ' + line + '.');
+            return;
+          }
+          dialog.close();
+          current.revealLine(line);
+        }));
+      }
+    });
   }
   function showResult(section, s, local) {
     if (run) {
@@ -654,47 +700,12 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
       if (previousRun?.report) {
         const previous = el('details');
-        const digest = previousRun.sourceDigest?.slice(0, 12);
-        const label = [previousRun.language, digest && 'Draft ' + digest].filter(Boolean).join(' · ');
-        previous.append(el('summary', 'Previous results'), el('p', label));
-        showCases(previous, previousRun.report);
+        previous.append(el('summary', 'Previous results'));
+        showDraft(previous, previousRun, local, true);
         section.append(previous);
       }
-      const locations = [];
-      if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
-        const {sourceDigest, language} = run;
-        const {code, questionId} = local;
-        const revision = el('p', 'Tested draft ' + sourceDigest.slice(0, 12));
-        section.append(revision);
-        void sourceRevision(code).then((value) => {
-          if (value !== sourceDigest || (language && language !== local.language)) {
-            revision.textContent = (language ? language + ' · ' : '') + revision.textContent +
-              '. This result is for an earlier draft. Run the current draft to update it.';
-            return;
-          }
-          if (!local.revealLine || !language || !locations.length) return;
-          const lines = code.split(/\r?\n/);
-          for (const {line, row} of locations) {
-            if (line > lines.length) continue;
-            row.append(button('Go to line ' + line, () => {
-              const current = getContext();
-              if (current?.questionId !== questionId || current.language !== language ||
-                  current.code !== code || !current.revealLine) {
-                message('The draft changed. Run the current draft to update the result.');
-                return;
-              }
-              if ([...drafts.values()].some(stages => stages.size)) {
-                message('An unsent answer is still open. Copy it before closing the interview. The error is on line ' + line + '.');
-                return;
-              }
-              dialog.close();
-              current.revealLine(line);
-            }));
-          }
-        });
-      }
+      showDraft(section, run, local);
       if (run.report) {
-        showCases(section, run.report, locations);
         if (s && !(s.events || []).some((e) => e.evidence?.runId === run.runId))
           section.append(
             button('Share verified result with coach', () =>
@@ -915,7 +926,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         if (turn.diagram) section.append(el('p', [...turn.diagram.nodes, ...turn.diagram.connections].join(' · ')));
         if (turn.run) {
           section.append(el('p', turn.run.source === 'judge-verified' ? 'Verified judge run' : 'Candidate-reported run'));
-          for (const [key, label] of [['input','Input'],['expected','Expected'],['actual','Returned'],['outcome','Result']])
+          const output = turn.run.outcome === 'execution_error' ? 'Error' : 'Returned';
+          for (const [key, label] of [['input','Input'],['expected','Expected'],['actual',output],['outcome','Result']])
             if (Object.hasOwn(turn.run, key)) {
               const value = turn.run[key];
               section.append(el('p', label + ' · ' + (key === 'outcome' ? outcomeNames[value] || value : display(value))));

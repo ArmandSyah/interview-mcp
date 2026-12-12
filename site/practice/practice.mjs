@@ -141,7 +141,7 @@ function currentStorageMessage() {
 function persist() {
   const saved = saveSession(active.id, language, draft);
   if (lastSession() !== active.id + "/" + language) remember(active.id, language);
-  const action = draft.stale ? "Run examples again" : draft.prediction && !draft.prediction.answered
+  const action = draft.stale ? "Review updated draft" : draft.prediction && !draft.prediction.answered
     ? "Finish prediction" : draft.report ? "Review example results" : "Continue draft";
   rememberPractice({kind: "coding", id: active.id, title: active.title, language, action});
   const status = main.querySelector("#storage");
@@ -238,8 +238,7 @@ function practiceView(openSolution) {
       examplesEnabled = examples;
       submit.disabled = !submissions;
       main.querySelector("#run").disabled = !request && !examples;
-      const coachRun = main.querySelector("#coach-run");
-      if (coachRun) coachRun.disabled = !!request || !examples;
+      syncRunActions();
       customCase.setEnabled(examples);
       document.querySelector("dialog.run-consent")?.close("cancel");
     });
@@ -334,7 +333,7 @@ function predictionPanel(step) {
   if (step.kind === "run") {
     const message = step.reason === "missing"
       ? "Before coding, walk through the first example. Which inputs affect the return value?"
-      : "Run the current draft to discuss its result.";
+      : '<span data-run-ready>Run the current draft to discuss its result.</span><span data-run-disabled>Compare your current draft with the first worked example.</span>';
     return `<p>${message}</p><button class="btn" id="coach-run">Run current draft</button>`;
   }
   const row = step.row;
@@ -364,7 +363,32 @@ function reportDetails({ run, report }, currentRun, previous = false) {
     .join("")}`;
 }
 
+// An account or connection change must not replace a prediction or question being typed.
+function syncRunActions() {
+  for (const item of main.querySelectorAll("#feedback [data-run-ready], #coach-run, #feedback [data-retry]"))
+    item.hidden = !examplesEnabled;
+  for (const item of main.querySelectorAll("#feedback [data-run-disabled]"))
+    item.hidden = examplesEnabled;
+  const notice = main.querySelector("#feedback [data-report-notice]");
+  if (!notice) return;
+  if (notice.dataset.reportNotice === "changed") {
+    notice.textContent = "This question now has different worked examples. " + (examplesEnabled
+      ? "Run the examples again."
+      : "Check your saved solution against the new examples. Rerun them when grading is available.");
+  } else if (draft.stale) {
+    notice.textContent = "These results belong to an earlier draft." + (examplesEnabled ? " Run the examples again." : "");
+  } else {
+    notice.textContent = examplesEnabled ? "Run the current draft to discuss this saved result."
+      : "These saved results do not identify the current draft.";
+  }
+}
+
 function feedback() {
+  renderFeedback();
+  syncRunActions();
+}
+
+function renderFeedback() {
   stopHostedExample();
   const area = main.querySelector("#feedback");
   if (!area) return;
@@ -397,7 +421,7 @@ function feedback() {
     area.querySelector("#discuss")?.addEventListener("click", () => openPrediction(step));
     const rerun = area.querySelector("#coach-run");
     if (rerun) {
-      rerun.disabled = Boolean(request) || !examplesEnabled;
+      rerun.disabled = Boolean(request);
       rerun.onclick = startRun;
     }
     const prediction = area.querySelector("#prediction");
@@ -462,11 +486,17 @@ function feedback() {
     const instruction = active.cases.length === 1
       ? "Run the example to compare your output with the expected value."
       : `Run the ${active.cases.length} worked examples to compare your output with the expected values.`;
-    area.innerHTML = `<p>${instruction}</p><small>Sign in to run code in a temporary virtual machine. Each run counts toward your account limit.</small>`;
+    const desktop = document.getElementById("online-interview")?.hidden
+      ? `<small><a href="../#downloads">Desktop downloads</a> · ${language === "python"
+        ? "The Windows and Linux previews include offline Python tests."
+        : `To run ${esc(languages[language][0])} tests on desktop, connect a Piston server with that language installed.`}</small>`
+      : "";
+    area.innerHTML = `<div data-run-ready><p>${instruction}</p><small>Each new run counts toward your account limit.</small></div>
+      <div data-run-disabled><p>Trace the first worked example with your code. Compare your result with the expected output or open Practice coach for a hint.</p>${desktop}</div>`;
     return;
   }
   if (!matchesExamples(active, draft.report)) {
-    area.innerHTML = failure + '<p class="notice">This question now has different worked examples. Run the examples again.</p>';
+    area.innerHTML = failure + '<p class="notice" data-report-notice="changed"></p>';
     return;
   }
   const step = coachingStep(active, language, draft);
@@ -476,7 +506,7 @@ function feedback() {
     : `${pass} of ${draft.report.length} examples passed`;
   area.innerHTML = failure + `<p role="status" class="${pass === draft.report.length ? "pass" : "fail"}"><strong>${result}</strong></p>
   ${comparisonPanel(step)}
-  ${step.kind === "run" ? `<p class="notice">${draft.stale ? "These results belong to an earlier draft. Run the examples again." : "Run the current draft to discuss this saved result."}</p>` : ""}
+  ${step.kind === "run" ? '<p class="notice" data-report-notice="previous"></p>' : ""}
   ${reportDetails(draft, currentRun)}
   ${draft.previousRun ? `<details class="case"><summary>Previous results</summary>${reportDetails(draft.previousRun, false, true)}</details>` : ""}
   ${step.kind !== "run" && step.kind !== "passed" ? '<button class="btn" id="discuss">Discuss failed example</button>' : ""}`;

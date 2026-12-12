@@ -1,5 +1,6 @@
 // Exercise shared browser and Electron controls under deterministic account and network changes.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
@@ -289,6 +290,7 @@ try {
   assert.equal(await page.getByLabel("Password").inputValue(), "");
   assert.equal(await page.getByLabel("Password").getAttribute("autocomplete"), "current-password");
   await click("Close");
+  await verifyRunDiagnostics(page, click);
   await verifyExampleSharing(page, click);
   await verifyAccountContinuity(page, click);
   await verifyReviewAccess(page, click);
@@ -297,7 +299,7 @@ try {
   await verifyPolling(page);
   assert.deepEqual(errors, []);
   console.log(
-    "Shared online interview controls passed standalone grading, capabilities, conflicting edits, account changes, and design question visibility.",
+    "Shared online interview controls passed standalone grading, diagnostics in eight languages, capabilities, conflicting edits, account changes, and design question visibility.",
   );
 } finally {
   await browser.close();
@@ -617,11 +619,64 @@ async function verifyDesignQuestions(page, click) {
 }
 
 
+async function verifyRunDiagnostics(page, click) {
+  const {id, starters} = JSON.parse(await readFile(
+    new URL("../practice/questions/0002-peak-signal-window.json", import.meta.url), "utf8",
+  ));
+  for (const language of ["python", "cpp", "go", "java", "csharp", "rust", "javascript", "typescript"]) {
+    const code = starters[language];
+    const line = code.split("\n").findIndex(s => /^\s*(pass|throw|panic|todo!)/.test(s)) + 1;
+    assert.ok(line > 0, language + " starter needs a test location");
+    const sourceDigest = createHash("sha256").update(code).digest("hex");
+    await page.evaluate(async ({id, language, code, line, sourceDigest}) => {
+      const {openInterview} = await import("./panel.mjs");
+      window.revealed = [];
+      const draft = {kind:"coding", questionId:id, language, code,
+        revealLine: n => window.revealed.push(n)};
+      window.changeCode = value => { draft.code = value; };
+      const previous = {runId:"failed", status:"finished", problemId:id, language, sourceDigest,
+        report:{passed:0, total:2, cases:[
+          {index:0, input:[[2,-1,4,3],2], expected:7, actual:null, error:"The program failed.", status:"error", line},
+          {index:1, input:[[-4,-2,-7],2], expected:-6, actual:9007199254740992,
+           actualText:"9007199254740993", status:"wrong_answer"},
+        ]}};
+      const run = {...previous, runId:"canceled", status:"canceled", report:null};
+      openInterview({
+        identity: async () => "diagnostics",
+        request: async (_, owner, {action}) => {
+          if (action === "list") return {sessions:[]};
+          if (action === "capabilities") return {languages:[language], modes:["submit"]};
+          if (action === "latest") return {run, previous};
+          throw Error("Unexpected diagnostic request " + action);
+        },
+      }, () => draft);
+    }, {id, language, code, line, sourceDigest});
+    const prior = page.locator("[data-online-run] details").filter({hasText:"Previous results"});
+    await prior.locator("summary").click();
+    const result = await prior.innerText();
+    assert.match(result, /The program failed[.]/, language);
+    assert.doesNotMatch(result, /Returned null/, language);
+    assert.match(result, /Returned 9007199254740993/, language);
+    if (language === "python") {
+      await page.evaluate(() => window.changeCode("new draft"));
+      await click("Go to line " + line);
+      await page.getByText(/The draft changed/).waitFor();
+      assert.deepEqual(await page.evaluate(() => window.revealed), []);
+      await page.evaluate(code => window.changeCode(code), code);
+    }
+    await click("Go to line " + line);
+    assert.deepEqual(await page.evaluate(() => window.revealed), [line], language);
+  }
+}
+
 async function verifyRunRecovery(page, click) {
   await page.evaluate(async () => {
     const {openInterview} = await import("./panel.mjs");
     const context = {kind:"coding", questionId:"0002-peak-signal-window", code:"return 1", language:"rust"};
-    const report = {passed:1,total:2,cases:[{index:1, input:[-4,-2,-7], expected:-6, actual:7, status:"wrong_answer"}]};
+    const report = {passed:0,total:2,cases:[
+      {index:0, input:[[2,-1,4,3],2], expected:7, error:"The program failed.", status:"error", line:2},
+      {index:1, input:[[-4,-2,-7],2], expected:-6, actual:7, status:"wrong_answer"},
+    ]};
     const previous = {runId:"graded", problemId:context.questionId, language:"python", attemptId:"py",
       sourceDigest:"b".repeat(64), status:"finished", report};
     const canceled = {...previous, runId:"canceled", status:"canceled", report:null};
@@ -649,6 +704,7 @@ async function verifyRunRecovery(page, click) {
   await prior.locator("summary").click();
   assert.match(await prior.innerText(), /python.*bbbbbbbbbbbb/i);
   await prior.getByText("Returned 7").waitFor();
+  await prior.getByText("Line 2 in the tested draft").waitFor();
   assert.equal(await prior.getByRole("button").count(), 0);
   await click("Share code and run");
   await page.getByText("Run status: queued").waitFor();
@@ -712,8 +768,10 @@ async function verifyExampleSharing(page, click) {
   await page.evaluate(async () => {
     const {openInterview} = await import("./panel.mjs");
     const examples = [{input: "values=[1]", output: "1"}, {input: "values=[-1]", output: "-1"}];
+    const evidence = {source:"candidate-reported", caseIndex:0, outcome:"execution_error", actual:"Division by zero"};
     const session = {sessionId:"test", questionId:"question", kind:"coding", stage:"intake",
-      status:"active", consent:{storage:true}, publicExamples:examples, revision:1, events:[]};
+      status:"active", consent:{storage:true}, publicExamples:examples, revision:1,
+      events:[{seq:1, stage:"debugging", action:"shareRun", evidence}]};
     const context = {kind:"coding", questionId:"question", language:"python", code:"return 0",
       localResult: {caseIndex:1, input:examples[1].input, expected:examples[1].output, actual:"0", outcome:"wrong_answer"}};
     window.shared = [];
@@ -725,6 +783,8 @@ async function verifyExampleSharing(page, click) {
         if (payload.action === "list") return {sessions:[session]};
         if (payload.action === "capabilities") return {languages:["python"], modes:["examples"]};
         if (payload.action === "latest") return {run:null};
+        if (payload.action === "finish") session.status = "finished";
+        if (payload.action === "readDebrief") return {debrief:{turns:[{turn:1, stage:"debugging", run:evidence}]}};
         if (payload.action === "shareRun") window.shared.push(payload);
         return structuredClone(session);
       },
@@ -757,5 +817,11 @@ async function verifyExampleSharing(page, click) {
   await click("Refresh interview");
   await toggle.click();
   assert.equal(await page.getByRole("button", {name:"Use saved result"}).count(), 0);
+  await page.locator(".online-event").getByText("Error · Division by zero", {exact:true}).waitFor();
+  await click("Finish interview");
+  await click("Open interview debrief");
+  const debrief = page.locator("section").filter({has:page.getByRole("heading", {name:"Interview debrief"})});
+  await debrief.getByText("Error · Division by zero", {exact:true}).waitFor();
+  assert.equal(await page.getByText(/^Returned .*Division by zero/).count(), 0);
   await click("Close");
 }

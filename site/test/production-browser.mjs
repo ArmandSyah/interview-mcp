@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { chromium } from "playwright";
+import { languages } from "../practice/state.mjs";
 import { publicOrigin } from "../production/settings.mjs";
 
 const origin = publicOrigin(process.env.IWB_PUBLIC_URL);
@@ -66,8 +67,26 @@ try {
       assert.ok(await page.locator("#run").isDisabled());
       assert.ok(await page.locator("#submit-code").isDisabled());
       assert.match(await page.locator("#runner-note").innerText(), /Online runs are disabled/);
+      assert.doesNotMatch(await page.locator("#feedback").innerText(), /Sign in|Run the/);
+      await page.locator("#coach-tab").click();
+      await page.locator("#hint").click();
+      assert.equal(await page.locator(".coach-list li").count(), 1);
+      assert.equal(await page.locator("#coach-run").isVisible(), false);
+      await page.locator("#results-tab").click();
     }
     await check(slug + "-question");
+    if (slug === "sliding-window") {
+      for (const [language, [, extension]] of Object.entries(languages)) {
+        await page.locator("#language").selectOption(language);
+        await page.locator(".filename").filter({hasText:"solution." + extension}).waitFor();
+        const feedback = page.locator("#feedback");
+        assert.doesNotMatch(await feedback.innerText(), /Sign in|Run the/);
+        assert.match(await feedback.innerText(), language === "python" ? /offline Python/ : /Piston server/);
+        assert.equal(await feedback.getByRole("link", {name:"Desktop downloads"}).evaluate(link => link.href), origin + "/#downloads");
+        for (const selector of ["#run", "#submit-code", "#custom-case form button"])
+          assert.ok(await page.locator(selector).isDisabled(), language + " " + selector);
+      }
+    }
   }
   await page.goto(origin + "/404.html");
   await page.getByRole("link", { name: "coding question" }).click();

@@ -22,6 +22,7 @@ Open the same question and language to resume. Use **Save file** on the website 
 Go uses tabs for indentation. The other languages use four spaces. The editor preserves existing indentation when you open a draft.
 When you switch languages in the same window, the editor restores the selection and scroll position for each draft.
 The desktop editor also restores the selection when you return from the question tab.
+After **Reset code**, use Undo to restore your text and selection. Reopening a replaced draft clears its old error markers.
 
 The editor highlights unmatched brackets. If a compiler or runtime reports an error with a source line, the editor underlines that line.
 Use **Go to line** in the results or press **F8** in the editor to read the error.
@@ -70,7 +71,10 @@ Older reports can lack the data for automatic selection. You can still enter the
 6. Run the full tests before you submit.
 
 **Rerun saved input** uses the arguments from the last completed custom run with your current solution.
-It leaves any new arguments in the text field. On the website, confirm each run before it starts.
+Both rerun buttons leave your edits in **Custom input**. On the website, confirm each run before it starts.
+Canceling the confirmation leaves your arguments and previous result unchanged.
+Both apps save the argument text separately for each solution, including unfinished JSON and an empty field.
+On desktop, older attempts without a separate argument draft show the last custom input if it exists.
 
 For a new case, open **Custom input**. Enter one JSON array with the function arguments in order.
 For example, enter `[[2, -1, 4, 3], 2]` for the readings and the window size.
@@ -91,6 +95,8 @@ When the matching question is open, the report belongs to the language in your e
 If you resume an interview without that question open, the panel shows the latest run across languages.
 Each account and interview has separate results. Runs outside an interview have their own history.
 Opening a report uses no additional allowance. A passing run removes the earlier report from this panel.
+If an earlier report identifies the current code, select **Go to line** to inspect the reported error.
+If the code or language changed, use the displayed line number with the original draft.
 
 When you switch languages, the judge starts a separate attempt or resumes one for that language.
 Your earlier draft stays in its original language.
@@ -98,6 +104,8 @@ Your earlier draft stays in its original language.
 ## Runner availability
 
 The website needs a connection to the hosted runner for examples and custom input.
+When online runs are disabled, use the worked examples and the hints in **Practice coach**.
+Select **Save file** to download a copy of your code.
 Check the available languages in **Online interview** before you submit. The judge reports which languages are available for your account.
 The desktop app uses a local sandbox for custom input. A remote workspace cannot send a custom case to the local runner.
 Desktop offline mode always permits editing, saving, and export.
@@ -134,6 +142,8 @@ The TypeScript compiler can remove type declarations and change line numbers.
 The guest uses a source map to report the line in your TypeScript draft.
 Piston reports the generated JavaScript line and can show the statement that failed.
 Workbench links the statement only if it matches one complete draft line and occurs once in the program.
+Another statement can compile to the same text after TypeScript removes a type assertion.
+Workbench omits the link if another line contains the same words in order.
 If the statement changed or appears twice, the result shows the error without a link.
 
 ## Debugger work
