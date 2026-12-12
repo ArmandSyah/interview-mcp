@@ -14,7 +14,7 @@ _LOCATION = {
         r"(?:solution|main|file0\.code)\.go:(\d{1,8})\b"
     ),
     "rust": r"(?m)(?:^|[ \t])(?:/tmp/|/box/submission/)?(?:solution\.rs|file0\.code):(\d{1,8}):",
-    "java": r"(?m)(?:^|\()(?:Main|Solution|file0\.code)\.java:(\d{1,8})\b",
+    "java": r"(?m)(?:^|\()(?:Main|[Ss]olution|file0\.code)\.java:(\d{1,8})\b",
     "csharp": (
         r"(?m)^(?:[ \t]+at [^\n]+ in )?(?:/tmp/|/box/submission/)?"
         r"(?:[Ss]olution|file0\.code)\.cs[(:](\d{1,8})\b"

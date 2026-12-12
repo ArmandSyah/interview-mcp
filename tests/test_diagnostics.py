@@ -11,6 +11,7 @@ from server.sandbox.diagnostics import source_line
         ("go", "./main.go:4:7: undefined"),
         ("rust", "--> solution.rs:4:7"),
         ("java", "Solution.java:4: error"),
+        ("java", "solution.java:4:1: error"),
         ("csharp", "Solution.cs(4,7): error"),
         ("typescript", "solution.ts(4,7): error"),
         ("javascript", "at solve (solution.js:4:7)"),
