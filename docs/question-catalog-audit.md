@@ -26,7 +26,7 @@ The new rule excludes the same task and prefers a different pattern within a sha
 | Easy | 20 → 20 | 0 → 0 | 0 → 0 |
 | Medium | 328 → 319 | 0 → 0 | 0 → 0 |
 | Hard | 29 → 28 | 0 → 0 | 0 → 0 |
-| Focused sliding windows | 28 → 28 | 0 → 0 | 9 → 9 |
+| Focused sliding windows | 29 → 29 | 0 → 0 | 9 → 9 |
 | Focused linked lists | 14 → 14 | 0 → 0 | 7 → 7 |
 | Focused binary search | 27 → 27 | 0 → 0 | 11 → 11 |
 
