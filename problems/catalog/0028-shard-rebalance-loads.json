@@ -129,9 +129,9 @@
   ],
   "id": "0028-shard-rebalance-loads",
   "fallback_hints": [
-    "The worker that receives the next job changes after every assignment.",
-    "The priority is a pair: current load first, worker index second.",
-    "After assigning a job, update that worker's load and make it eligible for later jobs again."
+    "Which worker should receive the next job after a load changes?",
+    "Compare workers by load first and index second.",
+    "Which structure lets you remove the smallest pair and insert the updated pair?"
   ],
   "tags": [
     "heap",
@@ -183,5 +183,5 @@
       "description": "Does not follow the least-loaded rule and fails skewed job sizes."
     }
   ],
-  "description_md": "`job_loads` lists the load of each job in arrival order. Workers have indices from 0 through `workers - 1`. Each worker starts with zero load.\n\nAssign each job to the worker with the smallest current total load. Break ties by choosing the smallest worker index. Add the job's load to that worker's total.\n\nReturn one final total per worker, in worker index order. If there are no jobs, each total is 0."
+  "description_md": "Start with `workers` workers at zero load. Assign each job in `job_loads` in order to the worker with the smallest total load, breaking ties by the smallest index. Return the final loads in worker index order."
 }

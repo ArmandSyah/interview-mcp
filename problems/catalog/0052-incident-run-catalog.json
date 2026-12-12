@@ -113,7 +113,7 @@
     "How would you output the start and end of one longest run?",
     "What are the tradeoffs between expected linear hashing and sorting?"
   ],
-  "title": "Longest Run of Consecutive Ticket IDs",
+  "title": "Longest Consecutive Sequence",
   "starter_code": {
     "python": "def longest_incident_run(ticket_ids: list[int]) -> int:\n    'longest_incident_run([42, -2, 7, 0, -1, 7, 1]) returns 4.'\n    pass\n"
   },
@@ -142,8 +142,8 @@
   "constraints": [
     "0 <= len(ticket_ids) <= 200000",
     "-1000000000 <= ticket_ids[i] <= 1000000000",
-    "Duplicate ticket IDs may appear.",
-    "The answer is the number of distinct IDs in the longest consecutive run."
+    "The array can contain duplicates.",
+    "Count each distinct value once."
   ],
   "suboptimal_solutions": [
     {
@@ -157,5 +157,5 @@
       "description": "Repeats the same run measurement from many interior values."
     }
   ],
-  "description_md": "`ticket_ids` contains integer ticket IDs in any order. A run consists of consecutive integers that all appear in the list. Their positions can be far apart.\n\nReturn the number of distinct IDs in the longest run. Repeated copies of an ID count once. If the list is empty, return `0`."
+  "description_md": "Return the length of the longest sequence of consecutive integers present in `ticket_ids`. The values can appear in any order, and each distinct value counts once. Return 0 for an empty array."
 }

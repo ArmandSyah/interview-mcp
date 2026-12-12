@@ -235,7 +235,7 @@
     "How would you support many inserted windows efficiently?",
     "What checks would you add if the existing list might not be sorted or disjoint?"
   ],
-  "title": "Insert and Merge a Rollback Window",
+  "title": "Insert and Merge an Interval",
   "starter_code": {
     "python": "def stitch_rollback_window(windows: list[list[int]], new_window: list[int]) -> list[list[int]]:\n    'stitch_rollback_window([[-4, 0], [3, 6], [8, 11]], [-1, 4]) returns [[-4, 6], [8, 11]].'\n    pass\n"
   },
@@ -280,5 +280,5 @@
       "description": "A new window may bridge many existing windows, especially when touching windows stitch together."
     }
   ],
-  "description_md": "A rollback window `[start, end]` in `windows` starts at `start` and stops just before `end`.\n\nThe windows are sorted by start. Existing windows have gaps between them. The pair `new_window` describes a window to add.\n\nReturn the sorted list of windows after the addition. Merge overlapping windows and windows that share an endpoint. A new window can connect several existing windows.\n\nIf the original list is empty, return a list containing only `new_window`."
+  "description_md": "Insert `new_window` into the sorted, disjoint intervals in `windows`. Merge all intervals that overlap or touch at an endpoint, then return the intervals in increasing start order.\n\nEach interval `[start, end]` includes its start and excludes its end. A new interval may bridge several gaps."
 }

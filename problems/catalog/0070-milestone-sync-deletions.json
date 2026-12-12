@@ -120,9 +120,9 @@
   ],
   "id": "0070-milestone-sync-deletions",
   "fallback_hints": [
-    "Focus on what can be kept in both tracks rather than which items to delete first.",
-    "The kept milestones must appear in the same relative order in both tracks.",
-    "Find the longest shared ordered sequence, then translate its length into total deletions."
+    "Which entries could you keep in both sequences?",
+    "How does the length of the common subsequence affect the number of deletions?",
+    "If you keep k entries from each sequence, how many entries do you delete in total?"
   ],
   "tags": [
     "dynamic-programming",
@@ -141,7 +141,7 @@
     {
       "input": "track_a=[\"auth\", \"cache\", \"db\", \"api\"], track_b=[\"cache\", \"auth\", \"db\", \"api\"]",
       "output": "2",
-      "explanation": "Both teams can keep auth, db, api or cache, db, api. That preserves 3 milestones in each track and deletes 2 total milestones."
+      "explanation": "Delete cache from each sequence to keep auth, db, api in both. Deleting auth from each works too."
     },
     {
       "input": "track_a=[\"a\", \"b\"], track_b=[\"c\", \"d\"]",
@@ -157,7 +157,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(track_a), len(track_b) <= 1000",
-    "Milestone labels are non-empty lowercase English strings with length at most 30.",
+    "Each label contains 1 to 30 lowercase English letters.",
     "Duplicate labels may appear in either track.",
     "The remaining sequence may be empty."
   ],
@@ -173,5 +173,5 @@
       "description": "Directly enumerating kept sequences is too expensive for length 1000."
     }
   ],
-  "description_md": "`track_a` and `track_b` contain milestone labels in order. Deleting a milestone removes one occurrence from one track. The surviving labels keep their order.\n\nReturn the fewest deletions across both tracks that leave identical label sequences. The final sequence can be empty. If either track starts empty, delete every milestone from the other track."
+  "description_md": "Return the fewest entries you must delete in total from `track_a` and `track_b` to make the two sequences equal. Keep the remaining entries in their original order. Both sequences can become empty."
 }

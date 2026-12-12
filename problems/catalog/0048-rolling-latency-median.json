@@ -129,9 +129,9 @@
   ],
   "id": "0048-rolling-latency-median",
   "fallback_hints": [
-    "The dashboard only needs the boundary between the lower half and upper half of the seen values.",
-    "Keep the lower half at least as large as the upper half, but never more than one item larger.",
-    "A pair of heaps lets you quickly move the largest lower-half value or smallest upper-half value when balancing."
+    "Which value separates the lower half of the sorted prefix from the upper half?",
+    "Keep the lower half the same size as the upper half or one element larger.",
+    "Which two heaps would let you move values between the halves?"
   ],
   "tags": [
     "heap",
@@ -143,7 +143,7 @@
     "How would you support deleting old samples outside a rolling time window?",
     "What extra state would be needed to report percentile values other than the median?"
   ],
-  "title": "Lower Median After Each Request",
+  "title": "Lower Median of Each Prefix",
   "starter_code": {
     "python": "def rolling_latency_medians(latencies: list[int]) -> list[int]:\n    'rolling_latency_medians([12, 4, 5, 20, 3]) returns [12, 4, 5, 5, 5].'\n    pass\n"
   },
@@ -156,7 +156,7 @@
     {
       "input": "latencies=[1, 2, 3, 4]",
       "output": "[1, 1, 2, 2]",
-      "explanation": "After the first two requests, the lower median is 1. After all four requests, it is 2."
+      "explanation": "The first two values have lower median 1. All four values have lower median 2."
     }
   ],
   "pattern_tags": [
@@ -183,5 +183,5 @@
       "description": "Correct on small inputs but each insertion can shift many values."
     }
   ],
-  "description_md": "`latencies` contains request times in arrival order. After each arrival, consider all samples from the first through the current sample, including duplicates.\n\nWith an odd number of samples, the lower median is the middle value in sorted order. With an even number of samples, it is the smaller of the two middle values.\n\nReturn the lower median after each arrival, in arrival order. If the list is empty, return `[]`."
+  "description_md": "Return the lower median of each nonempty prefix of `latencies`, from shortest to longest.\n\nTo find the lower median, sort the values including duplicates. Take the middle value, or the smaller of the two middle values for an even length."
 }

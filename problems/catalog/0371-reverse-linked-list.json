@@ -10,7 +10,7 @@
     "linked-list",
     "pointer-rewiring"
   ],
-  "description_md": "Return the new head and links after you reverse a singly linked list.\n\nEach node has a zero-based index. Start at node `head`. From node `i`, go to node `next_indices[i]`. A link of `-1` marks the end.\n\nKeep each node's index. Reverse every link so that each node points to its former predecessor. The old head becomes the last node.\n\nReturn `[new_head, new_next_indices]`. Store each new link at the index of the node it leaves. For an empty list, return `[-1, []]`.",
+  "description_md": "Reverse the singly linked list starting at `head`. Return `[new_head, new_next_indices]`, keeping each node’s original index.\n\nNode `i` points to `next_indices[i]`, where `-1` marks the end. Store each reversed link at the index of the node it leaves. For an empty list, return `[-1, []]`.",
   "constraints": [
     "0 <= len(next_indices) <= 100000",
     "For an empty list, head is -1. Otherwise, head is a valid node index.",

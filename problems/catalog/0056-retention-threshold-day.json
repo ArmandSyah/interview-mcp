@@ -190,5 +190,5 @@
       "description": "Efficient but adds ordering bookkeeping; lower-bound keeps each answer independent and simpler."
     }
   ],
-  "description_md": "Count days from 0, so the first entry belongs to day 0. The value `daily_gains[i]` gives the gain on day `i`. The total on day `i` includes all gains from day 0 through that day.\n\nFor each value in `targets`, find the first day when the total is at least that value.\n\nReturn the day numbers in target order. Use `-1` for each target you never reach. An empty target list gives `[]`."
+  "description_md": "For each value in `targets`, return the first zero-based day `i` when the sum of `daily_gains[0]` through `daily_gains[i]` reaches or exceeds that value. Use -1 for any target you never reach."
 }

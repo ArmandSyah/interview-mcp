@@ -68,9 +68,9 @@
   ],
   "id": "0010-consultant-schedule",
   "fallback_hints": [
-    "A locally large fee can block a better later combination.",
-    "Think about the best total after considering the first few projects.",
-    "At each project, compare skipping it with taking it plus the best compatible earlier total."
+    "What does choosing one value prevent you from choosing?",
+    "Consider the best sum for each prefix of the list.",
+    "Compare skipping the last value with adding it to the best sum that excludes its neighbor."
   ],
   "tags": [
     "array",
@@ -81,7 +81,7 @@
     "What if accepting a project blocks the next two projects?",
     "What if fees can be negative?"
   ],
-  "title": "Maximum Fee From Nonconsecutive Projects",
+  "title": "Maximum Sum of Nonadjacent Values",
   "starter_code": {
     "python": "def max_consulting_fee(fees: list[int]) -> int:\n    'max_consulting_fee([6, 2, 8, 4]) returns 14.'\n    pass\n"
   },
@@ -89,12 +89,12 @@
     {
       "input": "fees=[6, 2, 8, 4]",
       "output": "14",
-      "explanation": "Taking projects with fees 6 and 8 gives the best total."
+      "explanation": "The values 6 and 8 are at nonadjacent positions. Their sum is 14."
     },
     {
       "input": "fees=[10, 1, 1, 10]",
       "output": "20",
-      "explanation": "The first and last projects pay 10 each. They are far enough apart to take both."
+      "explanation": "The first and last values are both 10. Choosing both gives 20."
     }
   ],
   "pattern_tags": [
@@ -113,5 +113,5 @@
       "description": "Branches on every project without remembering repeated prefix results."
     }
   ],
-  "description_md": "`fees` lists the project fees in schedule order. Choose projects so that no two are consecutive.\n\nReturn the largest total fee you can earn. If there are no projects, return 0."
+  "description_md": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices."
 }

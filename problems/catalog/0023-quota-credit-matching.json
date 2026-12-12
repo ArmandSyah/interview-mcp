@@ -131,7 +131,7 @@
     "What changes if credits can be split across requirements?",
     "How would you handle credits arriving as a stream after requirements are fixed?"
   ],
-  "title": "Match Credits to the Most Quotas",
+  "title": "Match Credits to Requirements",
   "starter_code": {
     "python": "def max_satisfied_quotas(requirements: list[int], credits: list[int]) -> int:\n    'max_satisfied_quotas([2, 4, 8], [1, 3, 5, 9]) returns 3.'\n    pass\n"
   },
@@ -144,7 +144,7 @@
     {
       "input": "requirements=[4, 4, 4], credits=[4, 4]",
       "output": "2",
-      "explanation": "Two quotas can each use one credit of 4. The third credit has no remaining quota to fill."
+      "explanation": "Two requirements can each use a credit of 4. The third credit has no remaining match."
     }
   ],
   "pattern_tags": [
@@ -170,5 +170,5 @@
       "description": "A naive version often wastes oversized credits on easy requirements."
     }
   ],
-  "description_md": "`requirements` lists quota values. Each entry in `credits` can satisfy one quota whose value is at most that credit. Each quota can use only one credit, and each credit can serve only one quota.\n\nReturn the largest number of quotas you can satisfy. If either list is empty, return 0."
+  "description_md": "Return the maximum number of requirements you can satisfy by assigning each a single credit at least as large. Use each entry in `credits` and `requirements` at most once."
 }

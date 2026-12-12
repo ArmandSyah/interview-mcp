@@ -100,9 +100,9 @@
   ],
   "id": "0031-retry-budget-window",
   "fallback_hints": [
-    "A window is judged by its total cost and by the largest single cost inside it.",
-    "The left edge only needs to move when the current charged cost is above budget.",
-    "Keep the current maximum available as the window changes instead of rescanning the whole window."
+    "Which two quantities determine the cost of a segment?",
+    "When the cost exceeds the budget, which end can you shorten?",
+    "How can you track the maximum when a value leaves the segment?"
   ],
   "tags": [
     "array",
@@ -114,7 +114,7 @@
     "What if costs could be negative as credits?",
     "How would you return one actual optimal window in addition to its length?"
   ],
-  "title": "Longest Affordable Run With One Free Retry",
+  "title": "Longest Segment Within Budget With One Free Entry",
   "starter_code": {
     "python": "def longest_retry_budget_window(costs: list[int], budget: int) -> int:\n    'longest_retry_budget_window([4, 2, 8, 3, 5], 7) returns 3.'\n    pass\n"
   },
@@ -122,12 +122,12 @@
     {
       "input": "costs=[4, 2, 8, 3, 5], budget=7",
       "output": "3",
-      "explanation": "The window [4, 2, 8] has charged cost 6 after waiving 8. No window of length 4 fits within the budget."
+      "explanation": "Subtracting 8 from the sum of [4, 2, 8] leaves 6. No segment of length 4 fits."
     },
     {
       "input": "costs=[9], budget=0",
       "output": "1",
-      "explanation": "The single retry is free. The run fits even with a budget of zero."
+      "explanation": "The only entry is free. Its segment fits even with a budget of zero."
     }
   ],
   "pattern_tags": [
@@ -140,7 +140,7 @@
     "0 <= len(costs) <= 100000",
     "0 <= costs[i] <= 1000000000",
     "0 <= budget <= 100000000000000",
-    "The waived cost is chosen independently for each candidate window."
+    "Each segment has its own maximum cost."
   ],
   "suboptimal_solutions": [
     {
@@ -154,5 +154,5 @@
       "description": "It loses the waived maximum and rejects windows that should fit."
     }
   ],
-  "description_md": "Each entry in `costs` is the retry cost for one minute. Choose a nonempty run of consecutive minutes. The most expensive minute in that run is free. If several minutes tie, only one is free.\n\nReturn the largest number of minutes you can choose while paying at most `budget` for the rest. If `costs` is empty, return 0."
+  "description_md": "Return the length of the longest subarray of `costs` whose sum minus its largest entry is at most `budget`. Subtract the largest entry only once, even in a tie. Return 0 for an empty array."
 }

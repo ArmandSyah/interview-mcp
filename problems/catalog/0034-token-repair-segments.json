@@ -205,5 +205,5 @@
       "description": "A cheap local piece can block a valid or cheaper full segmentation."
     }
   ],
-  "description_md": "Spell `target` by joining strings from `pieces`. You may choose their order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once.\n\nReturn the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0."
+  "description_md": "Return the minimum cost to form `target` by joining strings from `pieces` in any order, or -1 if impossible. You can reuse each `pieces[i]` at a cost of `costs[i]` per use."
 }

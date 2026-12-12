@@ -97,9 +97,9 @@
   ],
   "id": "0026-ledger-balance-windows",
   "fallback_hints": [
-    "A contiguous window total can be expressed as the difference between two running totals.",
-    "Keep counts of running totals you have already seen, not just the latest one.",
-    "Initialize the state so a matching window can begin at the first ledger entry."
+    "How can you express a subarray sum as the difference of two prefix sums?",
+    "For each prefix sum, which earlier sums would give the target difference?",
+    "Include the empty prefix so a subarray can start at index 0. Count repeated prefix sums separately."
   ],
   "tags": [
     "array",
@@ -111,7 +111,7 @@
     "How would you output one matching window instead of the count?",
     "How would you process the deltas as a stream and emit a running count?"
   ],
-  "title": "Count Consecutive Changes With a Target Sum",
+  "title": "Count Subarrays With a Target Sum",
   "starter_code": {
     "python": "def count_balance_windows(deltas: list[int], target: int) -> int:\n    'count_balance_windows([7, -4, 3, 0], 3) returns 3.'\n    pass\n"
   },
@@ -124,7 +124,7 @@
     {
       "input": "deltas=[0, 0, 0], target=0",
       "output": "6",
-      "explanation": "All six nonempty spans sum to zero: three of length one, two of length two, and one of length three."
+      "explanation": "All six nonempty subarrays sum to zero. Three have length one, two have length two, and one has length three."
     },
     {
       "input": "deltas=[-1, 1, -1, 1], target=0",
@@ -156,5 +156,5 @@
       "description": "Negative deltas allow the total to move in either direction, so the usual monotonic invariant fails."
     }
   ],
-  "description_md": "Read `deltas` from left to right. Each value is a change in the balance.\n\nReturn the number of nonempty runs of consecutive changes whose sum equals `target`. Count each matching pair of start and end positions once, even when runs overlap. If no run qualifies, return 0."
+  "description_md": "Given an integer array `deltas`, return the number of nonempty subarrays whose sum equals `target`."
 }

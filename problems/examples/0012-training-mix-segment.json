@@ -21,12 +21,12 @@
   ],
   "interview_signal": "Candidate can repair a moving window without recomputing frequency counts from scratch.",
   "expected_time_minutes": 25,
-  "description_md": "`lessons` contains one category name for each completed lesson, in completion order. A segment consists of consecutive lessons. Within one segment, each distinct category can appear at most `max_per_category` times.\n\nReturn the largest number of lessons in any permitted segment. Count each occurrence, including repeated categories. Return 0 for an empty list.",
+  "description_md": "Each entry in `lessons` is a category name. Return the length of the longest consecutive segment in which each category appears at most `max_per_category` times.",
   "examples": [
     {
       "input": "lessons=[\"sql\", \"api\", \"sql\", \"sql\", \"testing\"], max_per_category=2",
       "output": "4",
-      "explanation": "The segment [\"api\", \"sql\", \"sql\", \"testing\"] is balanced and has length 4."
+      "explanation": "The four consecutive lessons [\"api\", \"sql\", \"sql\", \"testing\"] contain at most two of each category."
     },
     {
       "input": "lessons=[\"a\",\"b\",\"b\",\"c\"], max_per_category=1",

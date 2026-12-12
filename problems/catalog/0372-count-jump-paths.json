@@ -11,7 +11,7 @@
     "1d-dp",
     "rolling-sum"
   ],
-  "description_md": "Return the number of paths from position `0` to position `target`, modulo `1,000,000,007`.\n\nEach jump moves forward by an integer from `1` through `max_jump`. You can jump over positions in `blocked`, but you cannot land on them. You must land exactly on `target`.\n\nCount different orders of jump lengths separately. Return `0` if the target is blocked or no path reaches it.",
+  "description_md": "Count the paths from 0 to `target` using forward jumps of length 1 through `max_jump`. You can jump over positions in `blocked` but cannot land on them. Different orders of jump lengths count as different paths. Return the count modulo `1,000,000,007`.",
   "constraints": [
     "1 <= max_jump <= target <= 100000",
     "Each entry in blocked is a distinct integer from 1 through target.",

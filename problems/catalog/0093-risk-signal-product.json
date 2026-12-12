@@ -94,9 +94,9 @@
   ],
   "id": "0093-risk-signal-product",
   "fallback_hints": [
-    "A negative value can make a previously bad product become very good.",
-    "For each index, summarize only segments that end exactly there.",
-    "Keep both extremes of the product ending at the current index, then update the global best."
+    "How does multiplication by a negative number change the order of two products?",
+    "Which products can you extend at the next index?",
+    "Keep the smallest and largest products of subarrays ending at each index."
   ],
   "tags": [
     "array",
@@ -107,7 +107,7 @@
     "How would floating point multipliers change the edge cases?",
     "How would you solve a circular version where the segment may wrap around?"
   ],
-  "title": "Maximum Product of Consecutive Multipliers",
+  "title": "Maximum Product of a Subarray",
   "starter_code": {
     "python": "def max_risk_signal_product(signals: list[int]) -> int:\n    'max_risk_signal_product([-4, 3, -2, 0, 7]) returns 24.'\n    pass\n"
   },
@@ -115,7 +115,7 @@
     {
       "input": "signals=[-4, 3, -2, 0, 7]",
       "output": "24",
-      "explanation": "The first three multipliers give (−4) × 3 × (−2) = 24. Any segment that crosses the zero has product 0."
+      "explanation": "The first three values give (−4) × 3 × (−2) = 24. Any subarray that crosses zero has product 0."
     },
     {
       "input": "signals=[-2, 0, -1]",
@@ -147,5 +147,5 @@
       "description": "Addition and multiplication behave differently around negatives and zeros."
     }
   ],
-  "description_md": "`signals` contains signed risk multipliers in time order. Choose one or more consecutive multipliers.\n\nReturn the largest product you can obtain by multiplying all values in your choice. A single multiplier counts as its own product, even if it is negative."
+  "description_md": "Return the largest product of the values in any nonempty subarray of `signals`. A single value can form a subarray."
 }

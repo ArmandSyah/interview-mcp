@@ -225,7 +225,7 @@
     {
       "input": "points=[[0,0],[0,1],[1,0],[1,1]]",
       "output": "1",
-      "explanation": "The four sensors form exactly one rectangle."
+      "explanation": "The four points form one rectangle."
     },
     {
       "input": "points=[[0, 0], [1, 1], [2, 2]]",
@@ -257,5 +257,5 @@
       "description": "Wastes work on x and y combinations that do not exist in the sensor set."
     }
   ],
-  "description_md": "Each `[x, y]` in `points` represents a distinct sensor location. Find rectangles with horizontal and vertical sides, positive area, and a sensor at each of the four corners.\n\nReturn the number of distinct rectangles. Count each set of four corners once. If no four sensors form such a rectangle, return 0."
+  "description_md": "Given distinct points `[x, y]` in `points`, count the rectangles with horizontal and vertical sides and all four corners in the list. Count each rectangle of positive area once."
 }

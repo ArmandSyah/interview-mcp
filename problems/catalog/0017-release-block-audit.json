@@ -144,5 +144,5 @@
       "description": "Eventually validates many logs but repeats scans and still needs careful first-index reporting."
     }
   ],
-  "description_md": "Read the markers in `steps` from left to right. A marker `begin:name` opens a block. A marker `end:name` must close the most recently opened block that is still open. Its name must match.\n\nIf an end marker breaks this rule, return its zero-based index. If you reach the end with an open block, return `len(steps)`. If all blocks close correctly, return -1. An empty log also returns -1."
+  "description_md": "Each `begin:name` in `steps` opens a block. Each `end:name` must match the name of the most recent block still open. Return the first index where a closing marker has no open block or the names differ.\n\nIf all closing markers match, return `len(steps)` for any unclosed blocks or -1 if none remain."
 }

@@ -99,9 +99,9 @@
   ],
   "id": "0004-maintenance-overlap",
   "fallback_hints": [
-    "The hard part is avoiding comparison of every pair.",
-    "Sorting by start time makes possible conflicts local.",
-    "With half-open intervals, an end equal to the next start is not a conflict."
+    "Which two intervals would you check first if the list were in start order?",
+    "Compare each start with the previous interval’s end.",
+    "If one interval starts exactly when the other ends, is the comparison strict?"
   ],
   "tags": [
     "array",
@@ -113,7 +113,7 @@
     "How would closed intervals change the overlap check?",
     "How would you find the maximum number of simultaneous windows?"
   ],
-  "title": "Do Two Maintenance Windows Overlap?",
+  "title": "Do Any Two Intervals Overlap?",
   "starter_code": {
     "python": "def has_maintenance_overlap(windows: list[list[int]]) -> bool:\n    'has_maintenance_overlap([[1, 4], [4, 6], [3, 5]]) returns True.'\n    pass\n"
   },
@@ -150,5 +150,5 @@
       "description": "Checks every pair even though sorting makes adjacent checks enough."
     }
   ],
-  "description_md": "Each entry in `windows` is a maintenance window `[start, end]`. A window includes its start time and excludes its end time. One window can start exactly when another ends.\n\nReturn `True` if any two windows are active at the same time. Otherwise, return `False`. A list with fewer than two windows cannot have an overlap."
+  "description_md": "Return whether any two intervals in `windows` overlap. Each interval `[start, end]` excludes its end, so intervals that only touch do not overlap."
 }

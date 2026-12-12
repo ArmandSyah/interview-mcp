@@ -142,9 +142,9 @@
   ],
   "id": "0098-redundant-cable-alert",
   "fallback_hints": [
-    "A new undirected link is redundant exactly when its endpoints are already connected.",
-    "You only need connectivity information from earlier links, not full path reconstruction.",
-    "A disjoint-set structure is designed for repeated connected-or-merge decisions."
+    "Which paths exist before you add the next edge?",
+    "Do you need the path itself, or only whether one exists?",
+    "Use a disjoint-set structure to track which nodes already belong to the same component."
   ],
   "tags": [
     "graph",
@@ -155,7 +155,7 @@
     "How would the answer change for directed links?",
     "How would you maintain the result if links can later be removed?"
   ],
-  "title": "Find the First Redundant Cable",
+  "title": "First Redundant Edge",
   "starter_code": {
     "python": "def first_redundant_cable(n: int, edges: list[list[int]]) -> int:\n    'first_redundant_cable(4, [[0, 1], [1, 2], [2, 0], [2, 3]]) returns 2.'\n    pass\n"
   },
@@ -163,12 +163,12 @@
     {
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 0], [2, 3]]",
       "output": "2",
-      "explanation": "At index 2, the proposed cable joins racks 2 and 0. They already connect through rack 1."
+      "explanation": "At index 2, nodes 2 and 0 already connect through node 1."
     },
     {
       "input": "n=5, edges=[[0, 1], [0, 1]]",
       "output": "1",
-      "explanation": "The first cable already connects 0 and 1. The second copy is redundant at index 1."
+      "explanation": "The first edge connects 0 and 1. The second copy is redundant at index 1."
     }
   ],
   "pattern_tags": [
@@ -195,5 +195,5 @@
       "description": "High degree does not necessarily imply a cycle, and low degree can still be part of one."
     }
   ],
-  "description_md": "The cables connect `n` racks, numbered from 0 through `n - 1`. Each pair `[u, v]` in `edges` proposes a two-way cable. Consider the cables in list order.\n\nReturn the zero-based index of the first cable whose endpoints already share a connection through earlier cables. A cable from a rack to itself qualifies immediately. Return `-1` if no cable qualifies."
+  "description_md": "Given `n` nodes and undirected edges `[u, v]` in `edges`, return the first zero-based index where the endpoints are already connected by earlier edges.\n\nA self-loop always qualifies. If no edge qualifies, return -1."
 }

@@ -117,9 +117,9 @@
   ],
   "id": "0020-unpaired-device-codes",
   "fallback_hints": [
-    "Pairs can cancel each other under a bitwise operation that is its own inverse.",
-    "After all pairs cancel, the remaining combined value tells you where the two answers differ.",
-    "Use one differing bit to separate the input into two groups that each contain one unpaired code."
+    "Which bitwise operation cancels two equal values?",
+    "After all pairs cancel, which bits distinguish the two remaining values?",
+    "Use a bit where the two values differ to split the list into two groups."
   ],
   "tags": [
     "bit-manipulation",
@@ -130,7 +130,7 @@
     "How would you handle a streaming version with bounded memory?",
     "Why does bitwise exclusive OR cancel two equal codes even when both codes are negative?"
   ],
-  "title": "Unpaired Device Codes",
+  "title": "Find the Two Values That Appear Once",
   "starter_code": {
     "python": "def find_unpaired_device_codes(codes: list[int]) -> list[int]:\n    'find_unpaired_device_codes([5, 1, 2, 1, 3, 2]) returns [3, 5].'\n    pass\n"
   },
@@ -169,5 +169,5 @@
       "description": "Avoids extra hash space but changes the time bound and does not exercise bit reasoning."
     }
   ],
-  "description_md": "`codes` contains exactly two device codes that each occur once. Every other code occurs twice.\n\nReturn the two codes that occur once, in increasing order. Use constant extra space beyond the result."
+  "description_md": "Return the two values that appear once in `codes`, in increasing order. Every other value appears exactly twice.\n\nUse constant extra space."
 }

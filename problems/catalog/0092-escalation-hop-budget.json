@@ -229,9 +229,9 @@
   ],
   "id": "0092-escalation-hop-budget",
   "fallback_hints": [
-    "A normal shortest path is not enough because the number of handoffs is part of the state.",
-    "Think of each extra allowed handoff as one more relaxation layer.",
-    "Keep updates from the current layer separate from the previous layer so one iteration adds only one handoff."
+    "Could a cheaper path to an intermediate node use too many edges?",
+    "Track the minimum cost to each node for a fixed edge limit.",
+    "When you allow one more edge, read costs from the previous round so you cannot add two edges at once."
   ],
   "tags": [
     "graph",
@@ -242,7 +242,7 @@
     "How would the approach change if max_hops were very large compared with n?",
     "How would negative handoff costs affect the algorithm and constraints?"
   ],
-  "title": "Cheapest Route With a Limit on Transfers",
+  "title": "Minimum Path Cost With an Edge Limit",
   "starter_code": {
     "python": "def min_escalation_cost(n: int, handoffs: list[list[int]], source: int, target: int, max_hops: int) -> int:\n    'min_escalation_cost(4, [[0, 1, 80], [1, 3, 90], [0, 2, 300], [2, 3, 40], [0, 3, 500]], 0, 3, 2) returns 170.'\n    pass\n"
   },
@@ -250,12 +250,12 @@
     {
       "input": "n=4, handoffs=[[0,1,80],[1,3,90],[0,2,300],[2,3,40],[0,3,500]], source=0, target=3, max_hops=2",
       "output": "170",
-      "explanation": "The route 0 → 1 → 3 uses two transfers and costs 80 + 90 = 170. The direct transfer costs 500."
+      "explanation": "The path 0 → 1 → 3 costs 80 + 90 = 170. The direct edge costs 500."
     },
     {
       "input": "n=4, handoffs=[[0, 1, 80], [1, 3, 90], [0, 2, 300], [2, 3, 40], [0, 3, 500]], source=0, target=3, max_hops=1",
       "output": "500",
-      "explanation": "The cheaper routes need two links. With a limit of one, the only eligible route is the direct link costing 500."
+      "explanation": "The cheaper paths need two edges. With a limit of one edge, only the direct path qualifies."
     }
   ],
   "pattern_tags": [
@@ -268,8 +268,8 @@
     "1 <= n <= 500",
     "0 <= len(handoffs) <= 10000",
     "0 <= max_hops <= 1000",
-    "Each handoff endpoint is between 0 and n - 1, and each cost is between 0 and 1000000.",
-    "Parallel directed handoffs may appear and should be handled normally."
+    "Each endpoint is between 0 and n - 1. Each cost is between 0 and 1000000.",
+    "Multiple directed edges can have the same endpoints."
   ],
   "suboptimal_solutions": [
     {
@@ -283,5 +283,5 @@
       "description": "May choose the cheapest route overall even when it exceeds the hop budget."
     }
   ],
-  "description_md": "Plan travel between teams numbered from 0 through `n - 1`. There are `n` teams in total. Each entry `[a, b, cost]` in `handoffs` offers a one-way transfer from team `a` to team `b`. A route costs the sum of its transfer costs.\n\nReturn the lowest cost from `source` to `target` using at most `max_hops` transfers. If the teams are the same, return `0`. If no route meets the limit, return `-1`."
+  "description_md": "Return the minimum cost of a path from `source` to `target` that uses at most `max_hops` edges. Return -1 if no such path exists.\n\nEach entry `[a, b, cost]` in `handoffs` is a directed edge from `a` to `b`. The graph has `n` nodes numbered from 0 to `n - 1`. A path from a node to itself costs 0."
 }

@@ -209,5 +209,5 @@
       "description": "Linear but reverses one or both partitions unless handled carefully."
     }
   ],
-  "description_md": "Read the value of node `i` from `values[i]`. Use `next_indices[i]` to find the next node. Start at `head` and follow the next indices until -1.\n\nReturn a single list of the values you visit. First include the values below `pivot`.\n\nThen include the values greater than or equal to `pivot`. Keep chain order within each part of the list.\n\nIf `head` is -1, return `[]`."
+  "description_md": "Return the values of the linked list with all values below `pivot` first. Preserve the original order within each of the two groups.\n\nStart at `head`. Node `i` has value `values[i]` and points to `next_indices[i]`. Follow the links until `-1` and ignore unreachable nodes."
 }

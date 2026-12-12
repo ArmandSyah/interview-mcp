@@ -196,9 +196,9 @@
   ],
   "id": "0080-review-pass-cost",
   "fallback_hints": [
-    "Once you decide which pass covers the current first uncovered day, the remaining problem starts at the next uncovered day.",
-    "A pass duration is based on calendar day values, not on how many review days it covers.",
-    "Use the sorted days to jump directly to the first day after a pass expires."
+    "Which passes could cover the first uncovered day?",
+    "A pass covers consecutive calendar days, including dates absent from the list.",
+    "For each choice, find the next listed date after the pass expires."
   ],
   "tags": [
     "dynamic-programming",
@@ -210,7 +210,7 @@
     "How would the solution change if pass options had limited quantities?",
     "Can you optimize next-state lookup when pass durations are fixed and few?"
   ],
-  "title": "Minimum Pass Cost to Cover Every Review Day",
+  "title": "Minimum Cost to Cover All Listed Days",
   "starter_code": {
     "python": "def minimum_review_pass_cost(days: list[int], passes: list[list[int]]) -> int:\n    'minimum_review_pass_cost([2, 3, 8, 10, 12], [[1, 4], [3, 7], [6, 9]]) returns 16.'\n    pass\n"
   },
@@ -249,5 +249,5 @@
       "description": "Can miss a more expensive pass that covers a dense cluster more cheaply overall."
     }
   ],
-  "description_md": "The sorted list `days` contains the days that require review access. Each `[duration, cost]` in `passes` represents one purchase option.\n\nA pass bought on review day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same option more than once.\n\nReturn the lowest total cost that covers every review day. If there are no review days, return `0`."
+  "description_md": "Return the minimum cost to cover every date in `days` with passes from `passes`.\n\nEach pass `[duration, cost]` bought on a listed day `d` covers days `d` through `d + duration - 1`, inclusive. You can buy the same type of pass more than once."
 }

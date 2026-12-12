@@ -20,7 +20,7 @@
   ],
   "interview_signal": "Candidate can maintain a bounded candidate set and apply tie-breakers before eviction.",
   "expected_time_minutes": 25,
-  "description_md": "Each entry in `signals` has the form `[severity, timestamp, signal_id]`. Each signal has a unique ID. Rank the most severe signal first.\n\nIf two signals have the same severity, put the earlier timestamp first. If their timestamps also match, put the smaller ID first.\n\nReturn up to `k` IDs in rank order. If there are fewer than `k` signals, return all their IDs. If the list is empty or `k` is zero, return `[]`.",
+  "description_md": "Given `[severity, timestamp, signal_id]` entries in `signals`, return the first `k` IDs by decreasing severity. Break ties by earlier timestamp, then by smaller ID. If fewer than `k` signals exist, return all IDs in rank order.",
   "examples": [
     {
       "input": "signals=[[5,10,8],[7,12,3],[7,9,4]], k=2",
@@ -246,9 +246,9 @@
   },
   "canonical_solution_md": "Maintain a bounded set of the current best k signals while scanning the stream. The comparison must encode severity, timestamp, and signal_id so the weakest kept signal can be evicted correctly. After all signals are processed, order the kept candidates by the final ranking and use their ids as the answer. This keeps memory proportional to k rather than the full stream.",
   "fallback_hints": [
-    "Only the best k signals need to survive the full scan.",
-    "The tie-breakers need to be part of the ranking before anything is discarded.",
-    "Keep a bounded structure whose easiest item to remove is the weakest currently kept signal."
+    "Which three values decide whether one entry ranks above another?",
+    "If you already have k entries, which one could you discard?",
+    "Keep the lowest-ranked of your k candidates easy to remove."
   ],
   "common_mistakes": [
     "Sorting the entire stream after each signal arrives.",

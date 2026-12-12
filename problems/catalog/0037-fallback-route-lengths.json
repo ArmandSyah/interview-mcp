@@ -183,5 +183,5 @@
       "description": "Fast for strings but accepts matches that cross path-segment boundaries."
     }
   ],
-  "description_md": "`routes` contains stored paths. Each slash separates whole path segments.\n\nA route matches a request if the request starts with all the route's segments in order. For example, `/api` matches `/api/users` but does not match `/apiary`.\n\nThe root path `/` has zero segments. It matches every request when present in `routes`.\n\nFor each path in `requests`, return the segment count of its longest matching route. Keep the original request order.\n\nUse -1 for a request with no match. Duplicate routes do not change the result."
+  "description_md": "For each path in `requests`, return the number of segments in its longest matching prefix from `routes`. Use -1 if no route matches.\n\nMatch whole segments separated by slashes. For example, `/api` matches `/api/users` but not `/apiary`. The route `/` matches every path and has zero segments."
 }

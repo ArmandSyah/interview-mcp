@@ -111,9 +111,9 @@
   ],
   "id": "0032-incident-cooldown-waits",
   "fallback_hints": [
-    "A minute can only be answered when you encounter a later lower value.",
-    "Keep unresolved minutes whose answer has not been discovered yet.",
-    "Equal severity does not resolve a previous minute because the comparison is strict."
+    "Which earlier indices can you answer when you reach a smaller value?",
+    "Keep the indices that still need an answer.",
+    "Should an equal value remove any earlier index from the stack?"
   ],
   "tags": [
     "array",
@@ -125,7 +125,7 @@
     "How would you return the index of the next lower severity instead of the wait length?",
     "If you scan from the last minute to the first, which later scores can you discard?"
   ],
-  "title": "Minutes Until a Lower Severity",
+  "title": "Distance to the Next Smaller Value",
   "starter_code": {
     "python": "def minutes_until_lower_severity(severities: list[int]) -> list[int]:\n    'minutes_until_lower_severity([5, 4, 4, 2, 3]) returns [1, 2, 1, 0, 0].'\n    pass\n"
   },
@@ -133,12 +133,12 @@
     {
       "input": "severities=[5, 4, 4, 2, 3]",
       "output": "[1, 2, 1, 0, 0]",
-      "explanation": "Minute 1 and minute 2 both wait until the severity 2 at index 3. The final two minutes never see a lower later severity."
+      "explanation": "The first smaller value for indices 1 and 2 is at index 3. The final two entries have no smaller value to their right."
     },
     {
       "input": "severities=[2, 2, 1]",
       "output": "[2, 1, 0]",
-      "explanation": "The second reading equals the first, so it does not end the wait. Both first see a lower value at index 2."
+      "explanation": "The first two values are equal. Both have their next smaller value at index 2."
     }
   ],
   "pattern_tags": [
@@ -149,7 +149,7 @@
   "constraints": [
     "0 <= len(severities) <= 100000",
     "0 <= severities[i] <= 1000000000",
-    "A later severity must be strictly lower to resolve a minute.",
+    "Equal values do not qualify.",
     "The output length must equal len(severities)."
   ],
   "suboptimal_solutions": [
@@ -164,5 +164,5 @@
       "description": "Sorting destroys the time-order requirement needed to compute wait lengths."
     }
   ],
-  "description_md": "`severities` lists one severity score per minute, in time order. For each minute, find the first later minute with a strictly lower score.\n\nReturn the number of minutes between them, in the original minute order. Use 0 when no later score is lower. An empty list gives `[]`."
+  "description_md": "For each index `i` in `severities`, find the first later index `j` with `severities[j] < severities[i]`. Return an array of distances `j - i`, using 0 wherever no smaller value follows."
 }

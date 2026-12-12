@@ -109,7 +109,7 @@
     {
       "input": "signals=[1, 2, 3, 4], size=4",
       "output": "10",
-      "explanation": "The window size equals the list length. There is only one possible sum: 1 + 2 + 3 + 4."
+      "explanation": "Only one group has four values. Its sum is 1 + 2 + 3 + 4 = 10."
     }
   ],
   "pattern_tags": [
@@ -128,5 +128,5 @@
       "description": "Works on small inputs but repeats nearly all addition work."
     }
   ],
-  "description_md": "The list `signals` contains readings in time order. Choose exactly `size` consecutive readings and add them together.\n\nReturn the largest sum you can get. If every possible sum is negative, return the one closest to zero."
+  "description_md": "Given an integer array `signals`, return the largest sum of exactly `size` consecutive values."
 }

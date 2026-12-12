@@ -136,9 +136,9 @@
   ],
   "id": "0063-refresh-queue-order",
   "fallback_hints": [
-    "At any moment, each shard only needs to expose its next due time.",
-    "The next refresh is always the minimum pair of due time and shard index.",
-    "After refreshing one shard, only that shard's next due time changes."
+    "How many future times do you need to store per event?",
+    "Which pair of values determines the next occurrence?",
+    "After you take the earliest occurrence, only that event needs a new time."
   ],
   "tags": [
     "heap",
@@ -149,7 +149,7 @@
     "How would you support temporarily disabling a shard?",
     "How would the output change if ties were broken by longest-waiting shard instead of index?"
   ],
-  "title": "Order of the First K Shard Refreshes",
+  "title": "First K Occurrences of Repeating Events",
   "starter_code": {
     "python": "def refresh_order(first_due: list[int], periods: list[int], k: int) -> list[int]:\n    'refresh_order([2, 1, 2], [3, 2, 4], 6) returns [1, 0, 2, 1, 0, 1].'\n    pass\n"
   },
@@ -157,12 +157,12 @@
     {
       "input": "first_due=[2,1,2], periods=[3,2,4], k=6",
       "output": "[1,0,2,1,0,1]",
-      "explanation": "The first six refresh times are 1, 2, 2, 3, 5, and 5. Shard 0 wins the index tie at times 2 and 5."
+      "explanation": "The first six times are 1, 2, 2, 3, 5, and 5. Event 0 comes first in the ties at times 2 and 5."
     },
     {
       "input": "first_due=[5], periods=[2], k=4",
       "output": "[0, 0, 0, 0]",
-      "explanation": "Shard 0 is the only shard. Each of the four refreshes therefore belongs to it."
+      "explanation": "Event 0 is the only event, so it occurs four times."
     }
   ],
   "pattern_tags": [
@@ -175,7 +175,7 @@
     "0 <= first_due[i] <= 1000000000",
     "1 <= periods[i] <= 1000000000",
     "0 <= k <= 200000",
-    "Tie-breaking by shard index is part of the required output."
+    "At equal times, use increasing index order."
   ],
   "suboptimal_solutions": [
     {
@@ -189,5 +189,5 @@
       "description": "Creates far more events than needed before the first k outputs are known."
     }
   ],
-  "description_md": "Shards use their array index `i` as their ID. Its first refresh is due at time `first_due[i]`. A refresh at time `t` sets its next due time to `t + periods[i]`.\n\nAlways refresh the shard with the earliest due time. When shards tie, choose the smallest index.\n\nReturn the shard indices for the first `k` refreshes, in order. If there are no shards or `k` is zero, return `[]`."
+  "description_md": "Event `i` first occurs at `first_due[i]` and repeats every `periods[i]` time units. Return the indices of the first `k` occurrences in time order.\n\nWhen several events occur at the same time, put the smaller index first. Return `[]` if there are no events."
 }

@@ -131,9 +131,9 @@
   ],
   "id": "0008-alert-leaderboard",
   "fallback_hints": [
-    "If you already hold k alerts, which one would you replace when a higher-ranked alert arrives?",
-    "Keep the lowest-ranked of the retained alerts easy to find.",
-    "For equal scores, the larger ID ranks lower. Apply that rule when you compare two alerts."
+    "If you already have k candidates, which one would you remove first?",
+    "Which candidate ranks last when two scores tie?",
+    "Choose a structure that lets you find and remove the lowest-ranked candidate quickly."
   ],
   "tags": [
     "heap",
@@ -144,7 +144,7 @@
     "How would this work for an unbounded live stream?",
     "What changes if ties prefer later arrival order?"
   ],
-  "title": "Top Alerts by Score",
+  "title": "Top K IDs by Score",
   "starter_code": {
     "python": "def top_alert_ids(alerts: list[list[int]], k: int) -> list[int]:\n    'top_alert_ids([[90, 4], [95, 2], [95, 1]], 2) returns [1, 2].'\n    pass\n"
   },
@@ -152,17 +152,17 @@
     {
       "input": "alerts=[[90,4],[95,2],[95,1]], k=2",
       "output": "[1, 2]",
-      "explanation": "The two highest alerts both have score 95, and id 1 wins the tie."
+      "explanation": "IDs 1 and 2 both score 95. ID 1 comes first because it is smaller."
     },
     {
       "input": "alerts=[[5, 10], [8, 3]], k=5",
       "output": "[3, 10]",
-      "explanation": "Only two alerts arrive. ID 3 scores 8 and ID 10 scores 5, so return both IDs in that order."
+      "explanation": "ID 3 scores 8 and ID 10 scores 5. Return both IDs because k exceeds the number of pairs."
     },
     {
       "input": "alerts=[[1, 1], [2, 2], [3, 3]], k=0",
       "output": "[]",
-      "explanation": "A limit of zero asks for no IDs, even when alerts arrive."
+      "explanation": "A limit of zero gives an empty list."
     }
   ],
   "pattern_tags": [
@@ -173,7 +173,7 @@
   "constraints": [
     "0 <= len(alerts) <= 100000",
     "0 <= k <= 100000 and each id is unique.",
-    "The intended approach should not require retaining more than k ranked candidates after each stream record."
+    "Keep at most k candidates after each input pair."
   ],
   "suboptimal_solutions": [
     {
@@ -182,5 +182,5 @@
       "description": "May be acceptable once, but it does not show bounded top-k maintenance."
     }
   ],
-  "description_md": "Alerts arrive one at a time. Each entry in `alerts` is a pair `[score, id]`. Rank alerts from highest score to lowest. When two scores are equal, put the smaller ID first.\n\nReturn the first `k` IDs in that order. If fewer than `k` alerts arrive, return all their IDs. If `k` is zero, return `[]`.\n\nAfter each alert, keep at most `k` candidates for the result."
+  "description_md": "Given `[score, id]` pairs in `alerts`, return the top `k` IDs by decreasing score, with smaller IDs first for ties. If there are fewer than `k` pairs, return all IDs in rank order. Keep at most `k` candidates after each pair."
 }

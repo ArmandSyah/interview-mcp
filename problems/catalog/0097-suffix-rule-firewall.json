@@ -166,7 +166,7 @@
     "How would memory usage change if suffixes were very long but heavily shared?",
     "What changes if rules also have priorities that can override length?"
   ],
-  "title": "Apply the Longest Matching Hostname Suffix",
+  "title": "Longest Matching Suffix",
   "starter_code": {
     "python": "def suffix_firewall_actions(suffixes: list[str], actions: list[int], requests: list[str]) -> list[int]:\n    \"suffix_firewall_actions(['.internal', 'api.internal', '.beta'], [0, 1, 0], ['pay.api.internal', 'jobs.internal', 'shop.beta', 'public.com']) returns [1, 0, 0, 1].\"\n    pass\n"
   },
@@ -174,7 +174,7 @@
     {
       "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
       "output": "[1, 0, 0, 1]",
-      "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+      "explanation": "The first string ends with both .internal and api.internal. The longer match gives 1. The next two matches give 0. The last string has no match, so it gets 1."
     },
     {
       "input": "suffixes=[\"service\"], actions=[0], requests=[\"service\", \"myservice\", \"services\"]",
@@ -206,5 +206,5 @@
       "description": "Misses valid suffix matches from longer request hostnames."
     }
   ],
-  "description_md": "A rule matches a hostname if the hostname ends with the exact text in `suffixes[i]`. Dots count as ordinary characters. The matching rule's action is `actions[i]`: 1 allows the request and 0 blocks it.\n\nFor each hostname in `requests`, use the longest matching suffix. If none matches, allow the request. Return one action per request, in order, including repeated hostnames."
+  "description_md": "For each string in `requests`, find the longest `suffixes[i]` it ends with. Return the corresponding `actions[i]`, or 1 if no suffix matches.\n\nTreat dots as ordinary characters and return the actions in request order."
 }

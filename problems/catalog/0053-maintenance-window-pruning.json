@@ -170,9 +170,9 @@
   ],
   "id": "0053-maintenance-window-pruning",
   "fallback_hints": [
-    "Minimizing removals is equivalent to maximizing how many windows remain.",
-    "A window that ends earlier leaves more room for future compatible windows.",
-    "Endpoint-touching half-open windows are allowed to both remain."
+    "How many intervals could you keep instead?",
+    "Which interval leaves more room for the next one?",
+    "Try keeping intervals in order of increasing end time. When can you keep the next interval?"
   ],
   "tags": [
     "greedy",
@@ -183,7 +183,7 @@
     "How would you recover the actual windows to remove?",
     "What changes if each window has a different removal cost?"
   ],
-  "title": "Fewest Maintenance Windows to Remove",
+  "title": "Minimum Removals for Nonoverlapping Intervals",
   "starter_code": {
     "python": "def min_removed_maintenance_windows(windows: list[list[int]]) -> int:\n    'min_removed_maintenance_windows([[1, 3], [2, 4], [4, 6]]) returns 1.'\n    pass\n"
   },
@@ -228,5 +228,5 @@
       "description": "Length alone does not capture how a window's end time affects future compatibility."
     }
   ],
-  "description_md": "A maintenance window is one entry `[start, end]` in `windows`. The list can have any order.\n\nA window includes its start time and excludes its end time. Windows can meet at an endpoint without overlap.\n\nReturn the fewest windows to remove so that no two remaining windows overlap. Each list entry counts as one window, including repeated entries. If there is no overlap, return `0`."
+  "description_md": "Return the fewest intervals you must remove from `windows` so that no two remaining intervals overlap. Intervals that meet only at an endpoint can both stay. Count duplicate entries separately."
 }

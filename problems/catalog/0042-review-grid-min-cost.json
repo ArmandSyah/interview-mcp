@@ -210,5 +210,5 @@
       "description": "A locally cheap cell may force an expensive or blocked suffix."
     }
   ],
-  "description_md": "Each cell in `grid` gives the cost to enter it. A value of `-1` marks a blocked cell.\n\nTravel from the top-left cell to the bottom-right cell. Move only right or down and enter only open cells.\n\nReturn the lowest total cost, including the starting cell and the destination. When they are the same cell, count its cost once. Return -1 if the grid has no cells or no route reaches the destination."
+  "description_md": "Return the minimum sum of cell values on a path from the top left of `grid` to the bottom right, including both endpoints.\n\nYou can move only right or down. Cells with value `-1` are blocked. Return -1 if the grid is empty or no path exists."
 }

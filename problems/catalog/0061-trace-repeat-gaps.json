@@ -94,9 +94,9 @@
   ],
   "id": "0061-trace-repeat-gaps",
   "fallback_hints": [
-    "Repeated IDs do not interact with other IDs, so group the accounting by value.",
-    "When a new occurrence appears, only its distances to earlier occurrences of the same ID are newly added.",
-    "Keep both an occurrence count and a sum of earlier indices for each ID."
+    "Which earlier values pair with the current entry?",
+    "If a value has appeared three times, how many new distances do you add?",
+    "Keep the count and the sum of earlier indices for each value."
   ],
   "tags": [
     "array",
@@ -107,7 +107,7 @@
     "How would you maintain the total after appending one new ID to a live stream?",
     "How would you find the single ID with the largest contribution?"
   ],
-  "title": "Sum the Distances Between Equal IDs",
+  "title": "Sum of Distances Between Equal Values",
   "starter_code": {
     "python": "def total_repeat_gap(ids: list[int]) -> int:\n    'total_repeat_gap([4, 7, 4, 4, 7]) returns 9.'\n    pass\n"
   },
@@ -146,5 +146,5 @@
       "description": "Avoids cross-ID work but can still degrade to quadratic for one heavily repeated ID."
     }
   ],
-  "description_md": "`ids` contains trace IDs in time order. Two positions `i < j` with the same ID contribute a gap of `j - i`.\n\nReturn the sum of the gaps for all such pairs. Count every pair, including pairs with another matching ID between them. If no ID repeats, return `0`."
+  "description_md": "Return the sum of `j - i` over all pairs of indices `i < j` for which `ids[i] == ids[j]`."
 }

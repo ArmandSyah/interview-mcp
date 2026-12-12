@@ -115,7 +115,7 @@
     {
       "input": "masks=[5, 5, 4], bits=3",
       "output": "2",
-      "explanation": "The 4 differs from each copy of 5 in one bit. The two equal copies of 5 do not form a qualifying pair."
+      "explanation": "Each copy of 5 differs from 4 in one bit. The copies of 5 are equal, so they do not form a pair."
     }
   ],
   "pattern_tags": [
@@ -141,5 +141,5 @@
       "description": "Masks with adjacent popcounts do not necessarily differ by exactly one bit."
     }
   ],
-  "description_md": "Read every record in `masks` as a binary number of width `bits`. Include leading zeros up to that width. Two records qualify as a pair if their masks differ in exactly one position.\n\nReturn the number of index pairs `i < j` that qualify. Identical masks never form a qualifying pair with each other.\n\nSeparate occurrences can each pair with a third record. If fewer than two records exist, return `0`."
+  "description_md": "Count the index pairs `i < j` for which `masks[i]` and `masks[j]` differ in exactly one bit. Use exactly `bits` binary digits per value, including leading zeros."
 }

@@ -131,9 +131,9 @@
   ],
   "id": "0045-escalation-drill-orders",
   "fallback_hints": [
-    "The only constraint that matters when placing the next step is its relationship with the previous step.",
-    "If a pair forbids step A next to step B, how can you recognize either order?",
-    "Use backtracking over unused steps, pruning immediately when the next adjacency would be blocked."
+    "When you append a name, which earlier name can create a new conflict?",
+    "How would you check a forbidden pair in either order?",
+    "Try each unused name and stop as soon as it would create a forbidden pair."
   ],
   "tags": [
     "backtracking",
@@ -144,7 +144,7 @@
     "How would memoization change the runtime when labels are mapped to bit positions?",
     "What changes if only some steps, rather than all steps, must be included?"
   ],
-  "title": "Count Drill Orders Without Forbidden Neighbors",
+  "title": "Count Permutations Without Forbidden Neighbors",
   "starter_code": {
     "python": "def count_escalation_drill_orders(steps: list[str], blocked_pairs: list[list[str]]) -> int:\n    \"count_escalation_drill_orders(['a', 'b', 'c'], [['a', 'b']]) returns 2.\"\n    pass\n"
   },
@@ -157,7 +157,7 @@
     {
       "input": "steps=[\"solo\"], blocked_pairs=[]",
       "output": "1",
-      "explanation": "There is one order for a single drill. It has no neighboring pair."
+      "explanation": "A single name has just one order and no neighbors."
     }
   ],
   "pattern_tags": [
@@ -184,5 +184,5 @@
       "description": "A locally allowed next step can block all completions even when another choice would work."
     }
   ],
-  "description_md": "The drill consists of the steps named in `steps`. Each name occurs once. A drill order uses every step exactly once.\n\nEach pair in `blocked_pairs` forbids its two steps from appearing next to each other in either order. A repeated pair imposes the same restriction.\n\nReturn the number of valid orders. If no order satisfies all restrictions, return 0."
+  "description_md": "Count the permutations of `steps` that contain no adjacent pair from `blocked_pairs` in either order."
 }

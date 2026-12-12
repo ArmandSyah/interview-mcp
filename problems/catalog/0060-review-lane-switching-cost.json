@@ -134,9 +134,9 @@
   ],
   "id": "0060-review-lane-switching-cost",
   "fallback_hints": [
-    "Think of the best total cost ending at each lane after each stage.",
-    "For a current lane, the previous stage may use any lane except the same one.",
-    "Track the smallest and second-smallest previous totals so each lane can choose a valid predecessor quickly."
+    "How much would it cost to end a row at each column?",
+    "For each column, which previous total must you exclude?",
+    "Keep the two smallest totals from different columns of the previous row. When do you need the second one?"
   ],
   "tags": [
     "dynamic-programming",
@@ -147,7 +147,7 @@
     "How would the recurrence change if a lane could not repeat within the previous two stages?",
     "How would you support blocked lanes with unavailable entries?"
   ],
-  "title": "Minimum Cost With Different Lanes at Consecutive Stages",
+  "title": "Minimum Sum With Different Columns in Adjacent Rows",
   "starter_code": {
     "python": "def min_review_lane_cost(costs: list[list[int]]) -> int:\n    'min_review_lane_cost([[5, 1, 4], [2, 9, 3], [8, 2, 6]]) returns 5.'\n    pass\n"
   },
@@ -155,12 +155,12 @@
     {
       "input": "costs=[[5,1,4],[2,9,3],[8,2,6]]",
       "output": "5",
-      "explanation": "One optimal assignment uses lane 1, then lane 0, then lane 1 for total cost 1+2+2."
+      "explanation": "Choose columns 1, 0, and 1 for a total of 1 + 2 + 2 = 5."
     },
     {
       "input": "costs=[[1], [2]]",
       "output": "-1",
-      "explanation": "There is only one lane at each stage. Two consecutive stages would have to use the same lane."
+      "explanation": "There is only one column, so two consecutive rows cannot use different columns."
     }
   ],
   "pattern_tags": [
@@ -171,9 +171,9 @@
   "constraints": [
     "0 <= len(costs) <= 500",
     "When costs is non-empty, 1 <= len(costs[0]) <= 500",
-    "All rows have the same number of lanes.",
+    "All rows have the same length.",
     "0 <= costs[r][c] <= 1000000000",
-    "Adjacent stages may not use the same lane."
+    "Adjacent rows must use different columns."
   ],
   "suboptimal_solutions": [
     {
@@ -187,5 +187,5 @@
       "description": "Can violate the adjacency rule and miss global trade-offs."
     }
   ],
-  "description_md": "Work through the review stages in order, one row of `costs` per stage. The columns represent lanes. The value `costs[r][c]` gives the cost of using lane `c` at stage `r`.\n\nChoose one lane for each stage. Consecutive stages must use different lanes.\n\nReturn the lowest total cost. If there are no stages, return `0`. If the stages have no valid assignment, return `-1`."
+  "description_md": "Choose one entry from each row of `costs` so that consecutive rows use different columns. Return the minimum possible sum, or -1 if no such choice exists. An empty matrix gives 0."
 }

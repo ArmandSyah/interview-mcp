@@ -154,9 +154,9 @@
   ],
   "id": "0039-milestone-deadline-selector",
   "fallback_hints": [
-    "Processing earlier deadlines first makes each overflow decision local to the tightest deadline seen so far.",
-    "When the selected set takes too long, compare which single selected milestone gives back the most time if skipped.",
-    "A heap can keep track of the selected milestone that is most useful to remove after an overflow."
+    "Which deadlines should you check first?",
+    "If the selected tasks take too long, which single task would free the most time?",
+    "Use a heap to find the longest selected task whenever the total exceeds a deadline."
   ],
   "tags": [
     "greedy",
@@ -168,7 +168,7 @@
     "What changes if some milestones have prerequisites?",
     "How would weights or business value change the greedy choice?"
   ],
-  "title": "Most Milestones Before Their Deadlines",
+  "title": "Most Tasks You Can Finish on Time",
   "starter_code": {
     "python": "def max_on_time_milestones(milestones: list[list[int]]) -> int:\n    'max_on_time_milestones([[5, 5], [4, 6], [2, 6]]) returns 2.'\n    pass\n"
   },
@@ -176,12 +176,12 @@
     {
       "input": "milestones=[[5,5],[4,6],[2,6]]",
       "output": "2",
-      "explanation": "Choosing the milestones with durations 4 and 2 finishes exactly by day 6, while doing all three is impossible."
+      "explanation": "Tasks of length 4 and 2 finish exactly at time 6. All three tasks cannot finish on time."
     },
     {
       "input": "milestones=[[3, 2]]",
       "output": "0",
-      "explanation": "The milestone needs three units of time, but its deadline is 2. It cannot finish on time."
+      "explanation": "A task of length 3 cannot finish by time 2."
     }
   ],
   "pattern_tags": [
@@ -192,10 +192,10 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(milestones) <= 100000",
-    "Each milestone is a two-item list [duration, deadline].",
+    "Each task is [duration, deadline].",
     "1 <= duration <= 1000000000",
     "1 <= deadline <= 1000000000",
-    "Milestones are independent and may be reordered or skipped."
+    "You can skip tasks or change their order."
   ],
   "suboptimal_solutions": [
     {
@@ -209,5 +209,5 @@
       "description": "Ignores deadlines and can spend early time on work that was not urgent."
     }
   ],
-  "description_md": "Each milestone can run independently. Its entry in `milestones` gives its duration first and its deadline second. Start at time 0 and work on one milestone at a time.\n\nEach takes `duration` whole days and must finish by time `deadline`, inclusive. You may skip milestones or change their order.\n\nReturn the largest number you can finish on time. If none can finish on time, return 0."
+  "description_md": "Each entry in `milestones` is a task `[duration, deadline]`. Starting at time 0, you can do one task at a time in any order.\n\nReturn the maximum number of tasks you can finish by their deadlines. You can skip tasks and finish exactly at a deadline."
 }

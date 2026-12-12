@@ -96,9 +96,9 @@
   ],
   "id": "0072-canary-slot-spacing",
   "fallback_hints": [
-    "Try deciding whether a proposed minimum distance is possible before trying to construct the optimum directly.",
-    "Once the slots are sorted, placing a canary as early as possible leaves the most room for later choices.",
-    "The set of feasible distances has a clean boundary between possible and impossible values."
+    "Can you test whether a proposed minimum distance works?",
+    "Sort the positions and pick the earliest position that leaves the required gap.",
+    "If a distance works, which smaller distances also work?"
   ],
   "tags": [
     "array",
@@ -110,7 +110,7 @@
     "What changes if duplicate slot positions are allowed?",
     "How would the answer change if every slot had a different reliability score and only high-score slots could be chosen?"
   ],
-  "title": "Maximize the Minimum Gap Between Selected Slots",
+  "title": "Maximize the Minimum Distance Between Positions",
   "starter_code": {
     "python": "def max_canary_slot_gap(slots: list[int], canaries: int) -> int:\n    'max_canary_slot_gap([16, 3, 11, 7, 20], 3) returns 8.'\n    pass\n"
   },
@@ -123,7 +123,7 @@
     {
       "input": "slots=[10, 1, 2, 7, 14], canaries=2",
       "output": "13",
-      "explanation": "For two slots, the largest gap comes from the endpoints: 14 minus 1 is 13."
+      "explanation": "With two positions, choose the endpoints. Their distance is 14 − 1 = 13."
     }
   ],
   "pattern_tags": [
@@ -150,5 +150,5 @@
       "description": "The candidate slots may be clustered, so an ideal arithmetic spacing may not exist."
     }
   ],
-  "description_md": "`slots` contains distinct integer positions for canary checks, in any order. Choose exactly `canaries` positions. For two or more chosen positions, the gap is the smallest distance between any two of them.\n\nReturn the largest gap you can achieve. If `canaries` is one, return `0`."
+  "description_md": "Choose exactly `canaries` distinct positions from `slots`. Return the largest possible distance between the two closest selected positions, or 0 if you select just one."
 }

@@ -98,9 +98,9 @@
   ],
   "id": "0096-audit-balance-span",
   "fallback_hints": [
-    "A balanced span has no net difference between the two event types.",
-    "The same running balance appearing twice means the events between those positions cancel out.",
-    "Keep the earliest position for each balance so later matches produce the longest span."
+    "How would you measure the difference between the counts of zeros and ones?",
+    "What does it mean if the same difference occurs at two prefix lengths?",
+    "Remember the earliest position for each difference to find the longest matching subarray."
   ],
   "tags": [
     "array",
@@ -112,7 +112,7 @@
     "How would you output one longest span's start and end positions?",
     "What changes if the stream arrives online and only the best length so far is needed?"
   ],
-  "title": "Longest Run With Equal Counts of Zeros and Ones",
+  "title": "Longest Subarray With Equal Zeros and Ones",
   "starter_code": {
     "python": "def longest_audit_balance_span(events: list[int]) -> int:\n    'longest_audit_balance_span([0, 1, 1, 0, 1, 1, 0]) returns 4.'\n    pass\n"
   },
@@ -120,12 +120,12 @@
     {
       "input": "events=[0, 1, 1, 0, 1, 1, 0]",
       "output": "4",
-      "explanation": "The first four events contain two resolutions and two escalations. Neither span of six events has equal counts."
+      "explanation": "The first four values contain two zeros and two ones. Neither subarray of length six has equal counts."
     },
     {
       "input": "events=[0]",
       "output": "0",
-      "explanation": "The one-element input has one zero and no ones. No nonempty run has equal counts."
+      "explanation": "The only value is zero, so there is no nonempty match."
     }
   ],
   "pattern_tags": [
@@ -137,7 +137,7 @@
     "0 <= len(events) <= 100000",
     "Each events[i] is either 0 or 1.",
     "The chosen span must be contiguous.",
-    "Measure length in events."
+    "Count the entries in the subarray."
   ],
   "suboptimal_solutions": [
     {
@@ -151,5 +151,5 @@
       "description": "Destroys contiguity, which is the core requirement."
     }
   ],
-  "description_md": "Read each entry in `events` as one of two event types: 0 for a resolution or 1 for an escalation.\n\nReturn the length of the longest consecutive sequence with equal counts of 0 and 1. If no nonempty sequence qualifies, return `0`. This includes an empty input."
+  "description_md": "Given a binary array `events`, return the length of the longest subarray with equal numbers of zeros and ones. Return 0 if no nonempty subarray qualifies."
 }

@@ -102,9 +102,9 @@
   ],
   "id": "0067-parity-drift-spans",
   "fallback_hints": [
-    "The actual counts are less important than whether each count is currently odd or even.",
-    "Compare prefix states: a span is nearly balanced when two states are equal or differ in one feature bit.",
-    "Count how many earlier prefix states could pair with the current state instead of enumerating spans."
+    "Do you need each frequency or just its parity?",
+    "Use one bit per value to record whether its count is odd. How do two prefix masks describe a subarray?",
+    "Count earlier masks that match the current mask or differ by exactly one bit."
   ],
   "tags": [
     "array",
@@ -116,7 +116,7 @@
     "How would you count spans with at most two odd-count features?",
     "How would you maintain the count over a sliding time horizon?"
   ],
-  "title": "Count Spans With at Most One Odd Frequency",
+  "title": "Count Subarrays With at Most One Odd Frequency",
   "starter_code": {
     "python": "def count_parity_drift_spans(events: list[int], feature_count: int) -> int:\n    'count_parity_drift_spans([0, 1, 0], 2) returns 4.'\n    pass\n"
   },
@@ -156,5 +156,5 @@
       "description": "Recomputes the parity state instead of reusing prefix information."
     }
   ],
-  "description_md": "`events` records feature IDs in arrival order. The possible IDs range from `0` through `feature_count - 1`. A span contains one or more consecutive events.\n\nCount the occurrences of each feature within a span.\n\nReturn the number of spans where at most one feature has an odd count. Count different positions separately, even when their events match. An empty list gives `0`."
+  "description_md": "Return the number of nonempty subarrays of `events` in which at most one distinct value occurs an odd number of times. Each value is an integer from 0 through `feature_count - 1`."
 }

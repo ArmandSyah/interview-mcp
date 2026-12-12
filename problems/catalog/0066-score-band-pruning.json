@@ -113,9 +113,9 @@
   ],
   "id": "0066-score-band-pruning",
   "fallback_hints": [
-    "The order of the original scores is not important after you decide which values remain.",
-    "After sorting, any valid kept set can be viewed as one contiguous value band.",
-    "Keep the widest sorted band whose largest and smallest values differ by at most the limit."
+    "Does the original order affect the range?",
+    "After sorting, could keeping a value between the two extremes increase the range?",
+    "Find the longest consecutive part of the sorted array that fits the limit."
   ],
   "tags": [
     "array",
@@ -167,5 +167,5 @@
       "description": "Local choices can discard values that belong to a larger feasible band."
     }
   ],
-  "description_md": "`scores` lists one risk score per item. You can remove items at any positions. Among the remaining items, the largest and smallest scores must differ by at most `limit`.\n\nReturn the fewest items to remove. Equal scores on different items count separately. If the list is empty or already fits the limit, return `0`."
+  "description_md": "Return the fewest entries to remove from `scores` so that the largest and smallest remaining values differ by at most `limit`. You can remove entries at any positions. Return 0 for an empty list."
 }
