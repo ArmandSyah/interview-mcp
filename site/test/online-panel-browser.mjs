@@ -300,12 +300,13 @@ try {
   await verifyExampleSharing(page, click);
   await verifyAccountContinuity(page, click);
   await verifyReviewAccess(page, click);
+  await verifyMockResume(page, click);
   await verifyDesignQuestions(page, click);
   await verifyRunRecovery(page, click);
   await verifyPolling(page);
   assert.deepEqual(errors, []);
   console.log(
-    "Shared online interview controls passed standalone grading, diagnostics in eight languages, capabilities, conflicting edits, account changes, and design question visibility.",
+    "Shared online interview controls passed standalone grading, diagnostics in eight languages, capabilities, conflicting edits, account changes, mock feedback on resume, and design question visibility.",
   );
 } finally {
   await browser.close();
@@ -488,6 +489,92 @@ async function verifyReviewAccess(page, click) {
   assert.deepEqual(JSON.parse(await readFile(file, "utf8")), await page.evaluate(() => window.report));
   assert.deepEqual(await page.evaluate(() => window.paidActions), []);
   await click("Close");
+}
+
+async function verifyMockResume(page, click) {
+  for (const [kind, questionId, stage] of [
+    ["coding", "0002-peak-signal-window", "Intake"],
+    ["design", "design-request-admission", "Scope"],
+  ]) {
+    await page.evaluate(async ({kind, questionId, stage}) => {
+      const {openInterview} = await import("./panel.mjs");
+      const header = {kind, questionId, stage, status: "active", consent: {storage: true, model: true, execution: false}};
+      const events = [
+        {seq: 1, stage, action: "start"},
+        {seq: 2, stage, action: "answer", answer: "My original answer"},
+        {seq: 3, stage, action: "requestReview", answerSeq: 2, state: "pending"},
+        {seq: 4, stage, action: "revise", answer: "My revised answer", replacesSeq: 2},
+        {seq: 5, stage, action: "reviewReady", answerSeq: 2},
+        {seq: 6, stage, action: "hint", feedback: {source: "authored", observation: "Requested hint"}},
+      ];
+      const deferredFeedback = [
+        {stage, source: "authored", evidenceSeq: 2, observation: "Original observation", question: "Which assumption matters?"},
+        {stage, source: "authored", evidenceSeq: 4, observation: "Revised observation", question: "What changed?"},
+        {stage, source: "model", evidenceSeq: 2, quote: "original", observation: "Model observation", question: "Which case is missing?"},
+      ];
+      if (kind === "coding") {
+        events.push({seq: 7, stage, action: "shareRun", evidence: {source: "candidate-reported", caseIndex: 0, expected: 7, actual: 3}});
+        deferredFeedback.push({stage, source: "authored", evidenceSeq: 7, observation: "Run observation", question: "Which pair did you inspect?"});
+        header.stage = "debugging";
+      }
+      const mock = {...header, sessionId: "mock-session", mode: "mock", revision: events.length};
+      const guided = {...header, sessionId: "guided-session", mode: "guided", revision: 2};
+      openInterview({
+        identity: async () => "candidate",
+        async request(endpoint, owner, {action, sessionId}) {
+          if (action === "capabilities") return {};
+          if (action === "list") return {sessions: [guided, mock]};
+          if (action === "read" && sessionId === guided.sessionId)
+            return {...guided, events: [events[0], {...events[1], feedback: deferredFeedback[0]}]};
+          if (sessionId !== mock.sessionId) throw Error("Wrong interview");
+          if (action === "finish") {
+            mock.status = "finished";
+            events.push({seq: ++mock.revision, stage: mock.stage, action, summary: {deferredFeedback}});
+          } else if (action !== "read") throw Error("Unexpected action " + action);
+          return structuredClone({...mock, events});
+        },
+      }, () => null);
+    }, {kind, questionId, stage: stage.toLowerCase()});
+    const resume = mode => page.locator(".online-session").filter({hasText: mode + " · "})
+      .getByRole("button", {name: "Resume " + questionId, exact: true}).click();
+    await resume("Guided");
+    await page.getByText("Original observation", {exact:true}).waitFor();
+    await click("All interviews");
+    await resume("Mock");
+    const history = page.locator(".online-event");
+    const notice = page.getByText(/Mock interview. You will see feedback/);
+    for (const state of ["resumed", "refreshed"]) {
+      if (state === "refreshed") await click("Refresh interview");
+      await notice.waitFor();
+      await page.getByText("Requested hint").waitFor();
+      const hidden = /observation|Which assumption matters|What changed|Which case is missing|Which pair|Interview summary/i;
+      assert.equal(await page.getByText(hidden).count(), 0, kind + " active mock " + state);
+    }
+    for (const [turn, text] of [[2, "My original answer"], [4, "My revised answer"]])
+      await history.filter({hasText: text}).getByText("Turn " + turn, {exact:true}).waitFor();
+    if (kind === "coding") await history.filter({hasText:"Expected 7"}).getByText("Turn 7", {exact:true}).waitFor();
+    await click("Finish interview");
+    for (const state of ["finished", "resumed"]) {
+      if (state === "resumed") {
+        await click("All interviews");
+        await resume("Mock");
+      }
+      await page.getByText("Interview summary", {exact:true}).waitFor();
+      assert.equal(await notice.count(), 0, kind + " finished mock " + state);
+      const feedback = await history.locator("h5").evaluateAll(headings => headings.map(heading => {
+        const next = heading.nextElementSibling;
+        const observation = next.tagName === "BLOCKQUOTE" ? next.nextElementSibling : next;
+        return [heading.textContent, observation.textContent];
+      }));
+      assert.deepEqual(feedback, [
+        [stage + " · authored feedback · Turn 2", "Original observation"],
+        [stage + " · authored feedback · Turn 4", "Revised observation"],
+        [stage + " · model feedback · Turn 2", "Model observation"],
+        ...(kind === "coding" ? [[stage + " · authored feedback · Turn 7", "Run observation"]] : []),
+      ], kind + " " + state);
+    }
+    await click("Close");
+  }
 }
 
 async function verifyDesignQuestions(page, click) {

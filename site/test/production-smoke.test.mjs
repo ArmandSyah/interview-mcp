@@ -25,6 +25,7 @@ function fixture(t) {
     "/practice/practice.mjs": "editor",
     "/practice/solution.js": "Monaco",
     "/practice/editor-worker.js": "worker",
+    "/practice/online-panel.mjs": "interview controls",
     "/practice/catalog.json": "[]",
     "/practice/design/": "design",
     "/practice/design/briefs.json": "[]",
@@ -135,6 +136,11 @@ test("stop on a redirect, wrong bytes, unsafe headers, or a missing page served 
       /nosniff|X-Content-Type-Options/,
     ],
     ["/practice/coach-config.json", (reply) => reply.headers.delete("Cache-Control"), /no-store/],
+    [
+      "/practice/online-panel.mjs",
+      (reply) => new Response("old interview controls", { headers: reply.headers }),
+      /online-panel\.mjs.*local production build/,
+    ],
     [
       "/practice/editor-worker.js",
       (reply) => new Response("old worker", { headers: reply.headers }),

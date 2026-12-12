@@ -415,22 +415,24 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     for (const s of sessions) {
       const row = el('div');
       row.className = 'online-session';
-      row.append(
-        button('Resume ' + (s.title || s.questionId), () =>
-          perform(async () => {
-            const current = epoch,
-              data = await contact('interview-session', {
-                action: 'read',
-                sessionId: s.sessionId,
-              });
-            if (current !== epoch || !dialog.open) return;
-            choose(data);
-            render();
-            recoverRun();
-          }),
-        ),
-        el('span', (stageNames[s.stage] || s.stage) + ' · ' + s.status),
+      const resume = button('Resume ' + (s.title || s.questionId), () =>
+        perform(async () => {
+          const current = epoch,
+            data = await contact('interview-session', {
+              action: 'read',
+              sessionId: s.sessionId,
+            });
+          if (current !== epoch || !dialog.open) return;
+          choose(data);
+          render();
+          recoverRun();
+        }),
       );
+      const mode = s.mode === 'mock' ? 'Mock' : s.mode === 'guided' ? 'Guided' : '';
+      const info = el('span', [mode, stageNames[s.stage] || s.stage, s.status].filter(Boolean).join(' · '));
+      info.id = 'online-session-info-' + s.sessionId;
+      resume.setAttribute('aria-describedby', info.id);
+      row.append(resume, info);
       section.append(row);
     }
     if (!sessions.length) section.append(el('p', 'No interviews on this page.'));
@@ -450,6 +452,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       const row = el('article');
       row.className = 'online-event';
       row.append(el('strong', [stageNames[e.stage] || e.stage, actionNames[e.action] || e.action].filter(Boolean).join(' · ')));
+      if (snap.mode === 'mock' && Number.isInteger(e.seq) && (e.answer || e.evidence || e.diagram))
+        row.append(' ', el('small', 'Turn ' + e.seq));
       if (e.state) row.append(el('p', 'Review status: ' + e.state));
       if (e.answer) row.append(el('p', e.answer));
       if (e.feedback?.observation || e.feedback?.question)
@@ -516,7 +520,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         }
         for (const feedback of e.summary.deferredFeedback || []) {
           const label = feedback.source === 'model' ? 'model feedback' : 'authored feedback';
-          row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label));
+          const turn = Number.isInteger(feedback.evidenceSeq) ? ' · Turn ' + feedback.evidenceSeq : '';
+          row.append(el('h5', (stageNames[feedback.stage] || feedback.stage) + ' · ' + label + turn));
           if (showModelQuote(feedback)) row.append(el('blockquote', feedback.quote));
           row.append(el('p', feedback.observation), el('p', feedback.question));
         }
@@ -1049,6 +1054,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       body.append(el('p', 'Copy any unsent answers you want to keep before closing this window or switching accounts.'));
     if (s.status === 'finished') body.append(debriefControls(s));
     if (s.status === 'active') {
+      if (s.mode === 'mock')
+        body.append(el('p', 'Mock interview. You will see feedback on your work after you finish. You can still request hints and clarifications.'));
       const prompt = el('p', s.prompt || 'Describe your reasoning.');
       prompt.id = 'online-stage-prompt';
       prompt.tabIndex = -1;
