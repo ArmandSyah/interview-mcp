@@ -1,22 +1,43 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdtemp } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { ManagedSandbox } from '../src/main/sandbox';
-import { isLanguage, languages } from '../src/shared/languages';
+import { isLanguage, languages, type Language } from '../src/shared/languages';
 import type { SandboxStatus } from '../src/shared/sandbox';
 
 const execute = promisify(execFile);
 const selection = process.env.INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES ?? '';
 const selected =
   selection === 'all' ? Object.keys(languages) : selection.split(',').filter(Boolean);
+const debuggerUI = process.env.INTERVIEW_TEST_DEBUGGER_UI === '1';
+
+function traceTests(language: Language) {
+  if (language === 'python') return [];
+  if (language === 'cpp' || language === 'rust') {
+    return ['200-False', '201-False', '300-True'].map(
+      (size) =>
+        `tests/test_trace_native.py::test_native_trace_limits_and_borrowed_values[${size}-${language}]`,
+    );
+  }
+  const name =
+    language === 'java' || language === 'csharp'
+      ? 'tests/test_trace_managed.py::test_managed_trace'
+      : 'tests/test_trace_script.py::test_trace_script';
+  const tests = [1, 200].map((size) => `${name}[${size}-${language}]`);
+  if (language === 'go')
+    tests.push('tests/test_trace_script.py::test_go_trace_large_array_and_empty_string');
+  return tests;
+}
 
 // Opt-in CI integration. Never starts Docker during ordinary unit tests.
 it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
   'real app-managed Piston: setup, isolated execution, stop, and cached-runtime restart',
   async () => {
+    if (debuggerUI && !selected.length) throw new Error('Select languages for the debugger tests.');
     const directory = await mkdtemp(join(tmpdir(), 'interview-managed-piston-'));
     const statuses: SandboxStatus[] = [];
     const manager = new ManagedSandbox(directory, resolve('resources/compose.sandbox.yml'), {
@@ -60,7 +81,24 @@ it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
         if (!isLanguage(language)) throw new Error(`Unknown smoke-test language: ${language}`);
         try {
           await manager.withExecution(async () => {
-            const result = await execute(
+            const env = {
+              ...process.env,
+              INTERVIEW_TEST_REAL_PISTON_LANGUAGES: '1',
+              INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES: language,
+            };
+            // Run both checks even when the first one fails. Keep the runtime active for both.
+            const check = async (program: string, args: string[], cwd = process.cwd()) => {
+              try {
+                const result = await execute(program, args, { cwd, timeout: 300_000, env });
+                console.info(result.stdout);
+              } catch (error) {
+                const details = error as { message: string; stdout?: string; stderr?: string };
+                failures.push(
+                  `${language}: ${details.message} ${details.stdout ?? ''} ${details.stderr ?? ''}`,
+                );
+              }
+            };
+            await check(
               resolve(root, python),
               [
                 '-m',
@@ -70,20 +108,22 @@ it.skipIf(process.env.INTERVIEW_DESKTOP_TEST_MANAGED_SANDBOX !== '1')(
                 `tests/test_piston_languages.py::test_workbench_runner_against_piston[${language}]`,
                 `tests/test_piston_languages.py::test_desktop_diagnostic_location[compile-${language}]`,
                 `tests/test_piston_languages.py::test_desktop_diagnostic_location[runtime-${language}]`,
+                ...traceTests(language),
               ],
-              {
-                cwd: root,
-                timeout: 300_000,
-                env: { ...process.env, INTERVIEW_TEST_REAL_PISTON_LANGUAGES: '1' },
-              },
+              root,
             );
-            console.info(result.stdout);
+            if (debuggerUI) {
+              await check(process.execPath, [
+                createRequire(import.meta.url).resolve('@playwright/test/cli'),
+                'test',
+                '--config=playwright.debug.config.ts',
+                `--output=test-results/piston-debugger/${language}`,
+                '--reporter=dot,./scripts/desktop-pass-rate.ts',
+              ]);
+            }
           }, language);
         } catch (error) {
-          const details = error as { message: string; stdout?: string; stderr?: string };
-          failures.push(
-            `${language}: ${details.message} ${details.stdout ?? ''} ${details.stderr ?? ''}`,
-          );
+          failures.push(`${language}: ${error}`);
         }
       }
       expect(failures).toEqual([]);

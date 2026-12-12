@@ -63,6 +63,35 @@ Two earlier GitHub runs reported failed checks after newer commits replaced queu
 The workflow now checks the current pull request commit before it skips a cancelled suite.
 A cancellation on the current commit still fails the check.
 
+### Desktop test changes on December 12
+
+The Linux groups now include 101, 93 and 96 tests. All 290 IDs match the previous list.
+[Playwright tags](../apps/desktop/scripts/needs-piston.mjs) identify groups that need a live Piston service.
+The first source group and third installed group also use it for checks outside Playwright.
+With Piston stopped, group two passed 92 source checks and 81 installed checks. One source test and 12 installed tests skipped.
+Source took 526 seconds. The unpacked Linux build took 479 seconds. Neither group needed a retry.
+Only the offline editor test skipped in both groups. It passed on a private display in a separate network namespace with only loopback.
+With Piston running, both tagged source tests and all eight debugger checks passed.
+The [eight-language workflow](../.github/workflows/desktop.yml) now includes 17 runtime checks and eight debugger tests.
+It runs only when an operator selects the Docker integration.
+
+The first run of 254 desktop tests passed 249, skipped three and failed two.
+The two Piston tests passed separately with the service running.
+The third skipped test requires the Linux package. It checks error recovery and debugging in offline Python.
+An older local package lacked the **Debug custom input** button. The test timed out after 30 seconds at that step.
+The same test passed in 10.4 seconds on the current package.
+
+Two [approval tests](../apps/desktop/tests/e2e/approval-stories.spec.ts) expected a second dialog after a refusal in one turn.
+Both failed because the coach returned the original refusal to the model.
+The tests now check both refusals and hold the original reply until the next user message opens a fresh dialog.
+Each test passed three times in the Linux source app and three times in the unpacked build.
+
+Five paired Linux launches compared the old catalog check with the [shared check](../apps/desktop/tests/e2e/desktop.ts).
+The new check detected the catalog a median 263 ms sooner. One launch took 9 ms longer.
+This comparison measures the check only. It does not establish a reduction in total CI time.
+Tests of the Windows package now allow 30 seconds for the catalog and 20 seconds to open a question.
+The overall test deadline still applies. Windows verification remains open.
+
 ### Linux test results on December 12
 
 At `0448123`, 614 backend tests passed and 350 skipped. The desktop suite passed 420 tests and skipped three.
@@ -73,14 +102,14 @@ All eight debugger tests passed in the source app and the unpacked Linux build.
 Source used local Piston for all eight. The Linux package used bundled Python and local Piston for the other seven.
 The focused suite passed 95 checks, including the local Piston runs.
 The starter check compares the entry arguments for 380 questions across the seven new languages.
-The backend suite passed 656 tests and skipped 367. The desktop suite passed 420 tests and skipped three.
+After the workflow changes, the backend suite passed 658 tests and skipped 367. The desktop suite passed 421 tests and skipped three.
 
 The TypeScript test read the source map helper as the solution. It now checks the draft file.
 All four applicable source tests passed. The installed checks covered offline Python, saved arguments and all 12 variant links.
 
 The table shows the earlier split into two groups per suite.
-The new split assigns 98, 92 and 95 tests to each suite’s three groups.
-The longest group includes 10 minutes 37 seconds of tests at the earlier measured speeds.
+The first three-way split assigned 98, 92 and 95 tests to each suite’s three groups.
+The longest group included 10 minutes 37 seconds of tests at the earlier measured speeds.
 That estimate excludes setup, queue time and the interview checks in the third group.
 
 All four original groups used separate displays on the same Linux machine. Each group ran one Playwright worker.

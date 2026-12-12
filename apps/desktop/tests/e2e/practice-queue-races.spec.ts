@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { codingReminder, openPracticeQueue, repeatedClick } from './practice-queue-fixture';
 
@@ -122,7 +122,7 @@ for (const recovery of ['unchanged', 'edited', 'restart'] as const) {
         await app.close();
         app = await launch(data);
         page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         dialog = await openPracticeQueue(page);
         await dialog.getByRole('button', { name: 'Upcoming', exact: true }).click();
         await dialog.getByRole('button', { name: 'Recall & reflect', exact: true }).click();

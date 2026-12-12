@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 for (const credential of ['model', 'mcp'] as const) {
@@ -10,7 +10,7 @@ for (const credential of ['model', 'mcp'] as const) {
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-settings-credential-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: 'Open settings' }).click();
       const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
       // Open settings before any editor or diagram loads its lazy bundle.
@@ -87,7 +87,7 @@ test('directory picker cancellation and failure keep settings editable and prese
     const page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await app.evaluate(({ dialog }) => {
       dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] });
     });
@@ -125,7 +125,7 @@ for (const operation of [
     let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: 'Open settings' }).click();
       const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
       gate = await gateIpc(app, operation.method);
@@ -152,7 +152,7 @@ test('invalid settings keep the dialog open and do not change the stored connect
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-settings-validation-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await dialog.getByLabel('Connection').selectOption('remote');

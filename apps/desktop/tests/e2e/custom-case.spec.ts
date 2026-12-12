@@ -8,7 +8,7 @@ import { LocalStore } from '../../src/main/storage';
 import { languages, solutionFile } from '../../src/shared/languages';
 import { pistonPackages } from '../../src/shared/piston-runtimes';
 import { pasteAccountDraft } from './account-fixture';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 type Program = { language: string; files: { name?: string; content: string }[] };
@@ -79,7 +79,7 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
     const app = await launch(data);
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
       for (const [id, [label]] of Object.entries(languages)) {
@@ -139,7 +139,7 @@ test('rerunning a graded case preserves the separate argument draft in all eight
   try {
     app = await launch(data);
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
     const editable = page.getByLabel('Function arguments as a JSON array');
@@ -183,7 +183,7 @@ test('rerunning a graded case preserves the separate argument draft in all eight
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
     for (const [language, draft] of drafts) {
       await page.getByRole('combobox', { name: 'Solution language' }).selectOption(language);
@@ -376,7 +376,7 @@ test('an online failure reruns locally with the current solution in all eight la
   try {
     app = await launch(data);
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
     await app.evaluate(({ ipcMain }) => {

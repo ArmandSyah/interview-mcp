@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { connectionEvidence } from '../connection-evidence';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { observeWindowsClose } from './windows-close';
 
 type StartupFixture = {
@@ -167,7 +167,7 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
         if (action === 'retry')
           await app.evaluate(() => (globalThis as FixtureHost).startupFixture.respond!(0));
         const page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         expect(await app.evaluate(() => (globalThis as FixtureHost).startupFixture.attempts)).toBe(
           failedLoads + 1,
         );
@@ -276,7 +276,7 @@ require(${JSON.stringify(resolve('dist/main/index.cjs'))});
   const app = await launch(data, '', entry);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const evidence = await connectionEvidence(app);
     expect(evidence?.entries.filter((entry) => entry.event === 'document-load-failed')).toEqual([]);
   } finally {

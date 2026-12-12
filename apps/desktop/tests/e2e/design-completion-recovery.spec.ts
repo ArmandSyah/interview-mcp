@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function review(page: Page) {
-  await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+  await waitForExampleCatalog(page);
   await page.getByRole('button', { name: 'System design', exact: true }).click();
   await page
     .getByRole('button', { name: /Design a URL Shortener/ })
@@ -48,7 +48,7 @@ test('restart reconciles an older local status before it displays editable desig
     await writeFile(path, JSON.stringify(state));
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     gate = await gateIpc(app, 'design-load');
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await expect.poll(gate.calls).toEqual([[id]]);

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { accountServer, connectAccount } from './account-fixture';
 import { gateIpc } from './ipc-gate';
 
@@ -33,7 +33,7 @@ test('design notes and canvas stay with their account across token replacement, 
   let app = await launch(data);
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-alice');
     await openDesign(page);
     await page
@@ -89,7 +89,7 @@ test('unsent design questions stay with their account through token replacement,
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-design-composer-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await connectAccount(page, server.url, 'fixture-bob', 'ollama');
     await openDesign(page);
     await connectAccount(page, server.url, 'fixture-alice', 'ollama');
@@ -140,7 +140,7 @@ for (const failure of ['identity', 'catalog'] as const) {
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-design-account-failure-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await connectAccount(page, server.url, 'fixture-alice');
       await openDesign(page);
       await page
@@ -219,7 +219,7 @@ for (const result of ['success', 'failure'] as const) {
       const page = await app.firstWindow();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await connectAccount(page, server.url, 'fixture-alice');
       await openDesign(page);
       await page

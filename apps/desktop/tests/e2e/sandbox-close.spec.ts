@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { chmod, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 for (const phase of [
@@ -30,7 +30,7 @@ for (const phase of [
     const consent = phase === 'pending consent' || phase === 'unanswered consent';
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: 'Open settings' }).click();
       if (phase === 'before command') gate = await gateIpc(app, 'sandbox-inspect');
       if (consent)

@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import type { DesignScene } from '../../src/shared/design';
 
 test('native design: local image paste, checkpoint restore, all export formats and a read-only checkpoint coach', async () => {
@@ -18,7 +18,7 @@ test('native design: local image paste, checkpoint restore, all export formats a
     page.on('request', (request) => {
       if (/^https?:/.test(request.url())) external.push(request.url());
     });
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })

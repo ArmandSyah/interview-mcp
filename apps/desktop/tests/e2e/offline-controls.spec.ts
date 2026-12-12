@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('offline practice keeps drafts, hints, appearance, and backups available', async () => {
@@ -10,7 +10,7 @@ test('offline practice keeps drafts, hints, appearance, and backups available', 
   let runs: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     // Delay the switch reply after the server has sent its offline snapshot.
     const change = await gateIpc(app, 'offline-mode', 'response');
     try {

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
 import { connectionEvidence } from '../connection-evidence';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import { contentFixture } from './content-fixture';
 
@@ -19,7 +19,7 @@ test('test cleanup records the connection and stops the backend with a pending f
   const app = await launch(data);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await app.evaluate(({ dialog }) => {
       const fixture = ((globalThis as FixtureHost).fileDialogFixture = { calls: 0 });
@@ -67,7 +67,7 @@ for (const kind of ['solution', 'design', 'backup', 'corpus', 'pack'] as const) 
       const app = await launch(data, '', fixture?.entry);
       try {
         const page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
         const code = '# Keep this draft when the file dialog closes.\n';
         await pasteAccountDraft(page, code);
@@ -164,9 +164,7 @@ for (const kind of ['solution', 'design', 'backup', 'corpus', 'pack'] as const) 
           const reopened = await launch(data, '', fixture.entry);
           try {
             const restored = await reopened.firstWindow();
-            await expect(restored.getByText('MCP connected · 5 problems')).toBeVisible({
-              timeout: 20_000,
-            });
+            await waitForExampleCatalog(restored);
             const snapshot = await restored.evaluate(() => window.interview.snapshot());
             expect(snapshot.installedPacks).toEqual(before.installedPacks);
             expect(snapshot.problems).toEqual(before.problems);

@@ -7,7 +7,7 @@
 - Revised 127 system design questions or coaching notes to resolve conflicting instructions.
 - Explained how to check two kettles on one receipt so readers know why each serial number matters.
 - Fixed six coding questions so large integer answers no longer lose precision or overflow.
-- Added 26 test cases so all 856 worked examples have a matching answer.
+- Added 26 tests so the test suite checks all 856 worked examples.
 - Grouped 12 variants to reduce repetition without breaking links or saved attempts.
 - Added **Flag unclear wording** so candidates can identify a confusing passage without sharing their work.
 
@@ -24,7 +24,7 @@
 ## Desktop debugging
 
 - Added [recorded steps](https://github.com/ArmandSyah/interview-mcp/blob/feat/workbench-rollout/docs/coding-editor.md#step-through-a-desktop-run) in eight languages so you can inspect variables without repeating a run.
-- Bundled Python for offline practice and used local Piston for the other seven languages.
+- Bundled Python for offline practice. The other seven languages need a local Piston server.
 - Separated debugging from grading so experiments cannot replace a saved result.
 - Limited recordings to 200 steps and 24 KiB to bound memory use during long loops.
 - Checked 2,660 starters and fixed six C# cases where the debugger missed argument names.
@@ -41,6 +41,11 @@
 
 ## Tests and startup
 
+- Fixed two approval tests to check that a repeated request cannot override a refusal.
+- Changed startup tests to continue as soon as the question list appears.
+- Gave slow Windows launches more time to open the first question without extending the test deadline.
+- Skipped Piston setup in two Linux groups because none of their tests use it.
+- Added eight debugger tests to catch failures specific to each language.
 - Split desktop tests by platform so one slow installer does not delay unrelated checks.
 - Required every test group to report results so missing tests cannot pass the 99% check.
 - Added one upload retry so a network error does not force a full rerun.

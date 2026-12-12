@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { codingReminder, repeatedClick, secondCodingSource } from './practice-queue-fixture';
 import { accountServer, connectAccount } from './account-fixture';
@@ -176,7 +176,7 @@ test('a server without queue support does not expose local recall and local mode
       0,
       { timeout: 20_000 },
     );
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Practice queue', exact: true }).click();
     await dialog.getByRole('button', { name: 'Recall & reflect', exact: true }).click();
     await expect(dialog.getByLabel('Your recall answer')).toHaveValue(

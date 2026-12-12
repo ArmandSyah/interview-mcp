@@ -3,14 +3,14 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { contentFixture, type ContentFixtureState } from './content-fixture';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('preview disables pack installation and hides checkout', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-content-preview-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await expect(dialog.getByText(/Paid packs are not configured in this preview/)).toBeVisible();
@@ -31,7 +31,7 @@ test('pack errors permit retry and verified installation refreshes both catalogs
   const app = await launch(join(directory, 'data'), '', fixture.entry);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page
       .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()
@@ -126,7 +126,7 @@ test('configured checkout shows shell errors and retries the exact URL', async (
   const app = await launch(join(directory, 'data'), '', fixture.entry);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     const checkout = dialog.getByRole('button', { name: 'Open hosted checkout' });

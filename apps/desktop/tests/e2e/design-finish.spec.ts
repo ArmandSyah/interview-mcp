@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('finish failure permits retry, rejects duplicate clicks, and preserves the completed attempt after restart', async () => {
@@ -10,7 +10,7 @@ test('finish failure permits retry, rejects duplicate clicks, and preserves the 
   let app = await launch(data);
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a Ticket Reservation Service/ })

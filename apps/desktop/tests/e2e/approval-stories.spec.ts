@@ -186,7 +186,8 @@ test('approval expiry closes the dialog before the coach finishes and never subm
 
 for (const failure of [false, true]) {
   test(`a late approval ${failure ? 'error' : 'response'} does not dismiss the next approval`, async () => {
-    const coach = await controlledCoach([1, 2]);
+    // The model retries in the same turn and requests a fresh approval on the next user message.
+    const coach = await controlledCoach([1, 2, 4]);
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-approval-late-')));
     let approve: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
@@ -201,7 +202,20 @@ for (const failure of [false, true]) {
       approve = await gateIpc(app, 'approve', 'response');
       await dialog.getByRole('button', { name: 'Keep practicing', exact: true }).click();
       await expect.poll(() => approve!.calls()).toHaveLength(1);
-      await expect.poll(() => coach.requests).toHaveLength(2);
+      await expect.poll(() => coach.requests).toHaveLength(3);
+      const denials = coach.requests[2].messages.filter((message) => message.role === 'tool');
+      expect(denials).toHaveLength(2);
+      expect(denials[0].content).toContain('Submission approval is necessary');
+      expect(denials[1].content).toBe(denials[0].content);
+      await expect(dialog).toHaveCount(0);
+      expect(await approve.calls()).toHaveLength(1);
+      coach.finish(2, ' The first draft was not submitted.');
+      await expect(page.getByRole('button', { name: 'Stop coach', exact: true })).toHaveCount(0);
+
+      // The service has settled the first decision, but its IPC reply is still pending.
+      await composer.fill('Ask me again before submitting.');
+      await send.click();
+      await expect.poll(() => coach.requests).toHaveLength(4);
       await expect(dialog).toBeVisible();
       await expect(
         dialog.getByRole('button', { name: 'Keep practicing', exact: true }),
@@ -218,8 +232,8 @@ for (const failure of [false, true]) {
       expect(calls[0][0], 'Each approval must have its own ID').not.toBe(calls[1][0]);
       await approve.release(1);
       await expect(dialog).toHaveCount(0);
-      await expect.poll(() => coach.requests).toHaveLength(3);
-      coach.finish(2, ' Both requests were denied.');
+      await expect.poll(() => coach.requests).toHaveLength(5);
+      coach.finish(4, ' Both requests were denied.');
       await expect(page.getByRole('button', { name: 'Stop coach', exact: true })).toHaveCount(0);
       expect((await page.evaluate(() => window.interview.snapshot())).sessions[0].submitted).toBe(
         false,
@@ -274,7 +288,8 @@ test('an approval request received after expiry cannot submit or restore the old
   }
 });
 
-test('explicit approval submits the captured draft to real Piston once', async () => {
+const submitOnce = 'explicit approval submits the captured draft to real Piston once';
+test(submitOnce, { tag: '@piston' }, async () => {
   test.skip(process.env.INTERVIEW_DESKTOP_TEST_PISTON !== '1', 'This story requires local Piston');
   const coach = await controlledCoach(true);
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-approval-piston-')));

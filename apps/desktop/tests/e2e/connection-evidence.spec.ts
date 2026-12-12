@@ -3,14 +3,14 @@ import { mkdir, mkdtemp, readdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { connectionEvidence } from '../connection-evidence';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 
 test('settings reconnection records backend phases without practice text or workspace paths', async () => {
   const data = await mkdtemp(join(tmpdir(), 'interview-connection-evidence-'));
   const app = await launch(data);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const privateText = '# fixture-private-practice-must-not-enter-connection-records';
@@ -68,7 +68,7 @@ test('a connection artifact write error keeps the Electron context trace availab
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-connection-artifact-error-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const info = test.info();
     const raw = (await readdir(info.outputDir)).find((name) => /^electron-.+-raw$/.test(name));
     expect(raw).toBeDefined();

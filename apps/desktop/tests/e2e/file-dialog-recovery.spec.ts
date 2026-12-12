@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import { gateIpc } from './ipc-gate';
 
@@ -96,7 +96,7 @@ test('native close waits for an accepted export write and preserves the latest d
   let close: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const exported = '# Complete export captured before close\n';
     await pasteAccountDraft(page, exported);
@@ -151,7 +151,7 @@ test('a failed final save cannot revive an old selection and permits a fresh exp
   const app = await launch(data);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const code = '# Keep this practice through the failed close\n';
     await pasteAccountDraft(page, code);

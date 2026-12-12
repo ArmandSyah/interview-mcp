@@ -459,3 +459,45 @@ def test_recordings_queue_by_os_and_installer_has_its_own_queue():
     for step in uploads:
         assert "${{ runner.os }}-${{ matrix.shard }}" in step["with"]["name"]
     assert_queue(workflow_config("windows-installer")["concurrency"])
+
+
+def test_linux_selects_the_sandbox_from_the_same_ui_group_without_filtering_tests():
+    jobs = workflow_config("desktop-linux")["jobs"]
+    for suite in ("source", "installed"):
+        job = jobs[f"linux-{suite}"]
+        assert job["env"]["SUITE"] == suite
+        steps = job["steps"]
+        ids = {step["id"]: step for step in steps if "id" in step}
+        selection = ids["selection"]
+        assert "--list --shard=${{ matrix.shard }}/3 --reporter=json" in selection["run"]
+        assert "scripts/needs-piston.mjs" in selection["run"]
+        assert ids["sandbox"]["if"] == "steps.selection.outputs.piston != 'false'"
+        assert ids["runtime"]["if"] == "steps.sandbox.outcome == 'success'"
+        ui = next(step for step in steps if "test:desktop:ci" in step.get("run", ""))
+        assert "if" not in ui
+        assert ui["env"]["INTERVIEW_DESKTOP_TEST_PISTON"] == "1"
+        assert selection["env"]["INTERVIEW_DESKTOP_TEST_PISTON"] == "1"
+
+
+def test_optional_piston_debugger_jobs_build_the_editor_and_cover_each_language_once():
+    job = workflow_config("desktop")["jobs"]["piston-languages"]
+    groups = job["strategy"]["matrix"]["languages"]
+    languages = [lang for group in groups for lang in group.split(",")]
+    assert sorted(languages) == [
+        "cpp",
+        "csharp",
+        "go",
+        "java",
+        "javascript",
+        "python",
+        "rust",
+        "typescript",
+    ]
+    steps = job["steps"]
+    setup = next(s for s in steps if "npm run build" in s.get("run", ""))
+    tests = next(s for s in steps if "managed-sandbox.integration" in s.get("run", ""))
+    assert steps.index(setup) < steps.index(tests)
+    assert "npm run install:electron" in setup["run"]
+    assert "xvfb-run" in tests["run"]
+    assert tests["env"]["INTERVIEW_TEST_DEBUGGER_UI"] == "1"
+    assert tests["env"]["INTERVIEW_DESKTOP_TEST_SANDBOX_LANGUAGES"] == "${{ matrix.languages }}"

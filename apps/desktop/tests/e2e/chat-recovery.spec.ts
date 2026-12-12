@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 import { controlledCoach, openCoach } from './chat-fixture';
 
@@ -162,7 +162,7 @@ for (const mode of ['welcome', 'coding'] as const) {
       await app.close();
       app = await launch(data);
       page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       const reopened = await page.evaluate(() => window.interview.snapshot());
       expect(mode === 'coding' ? reopened.sessions[0].chat : reopened.welcomeChat).toEqual([]);
       if (mode === 'coding') expect(reopened.welcomeChat).toEqual(before.welcomeChat);

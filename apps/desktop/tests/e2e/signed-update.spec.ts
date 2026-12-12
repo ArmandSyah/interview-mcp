@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { signedUpdateFixture, type UpdateFixture } from './signed-update-fixture';
 
 test('signed update rejects tampering, retries downloads, and requires confirmation and backup before installer opening', async () => {
@@ -22,7 +22,7 @@ test('signed update rejects tampering, retries downloads, and requires confirmat
     });
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page
       .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()

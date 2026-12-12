@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 
 test('read a complete question beside the editor and recover the same draft at minimum width', async () => {
@@ -10,7 +10,7 @@ test('read a complete question beside the editor and recover the same draft at m
   try {
     const page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const panel = page.getByRole('article', { name: 'Merge Nearby Delivery Holds' });
     await expect(panel.getByRole('heading', { name: 'Constraints' })).toBeAttached();

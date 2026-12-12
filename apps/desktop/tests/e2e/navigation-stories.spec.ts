@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 
 test('problem search includes titles, IDs, tags, and patterns and combines with difficulty', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-catalog-ui-')));
   try {
     const page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const lastFilter = await page.getByRole('button', { name: 'hard', exact: true }).boundingBox();
     const sidebar = await page.locator('.sidebar').boundingBox();
     if (!lastFilter || !sidebar) throw new Error('Cannot measure the difficulty filters');
@@ -94,7 +94,7 @@ for (const operation of [
       let page = await app.firstWindow();
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
       await page
         .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })

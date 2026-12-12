@@ -3,7 +3,12 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import {
+  launchFullDesignWorkspace as launch,
+  openCodingExample,
+  openExampleTimeout,
+  waitForExampleCatalog,
+} from './desktop';
 import { desktopEnvironment } from '../desktop-environment';
 import { pasteAccountDraft } from './account-fixture';
 import { gateIpc } from './ipc-gate';
@@ -40,8 +45,8 @@ test('native window size, maximize, full screen, and menu zoom preserve practice
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-window-controls-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await pasteAccountDraft(page, '# Preserve this practice through window changes.\n');
     const before = await page.evaluate(() => window.interview.snapshot());
     const native = () =>
@@ -101,15 +106,17 @@ for (const mode of ['coding', 'design'] as const) {
     let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+      await waitForExampleCatalog(page);
+      await openCodingExample(page);
       if (mode === 'design') {
         await page.getByRole('button', { name: 'System design', exact: true }).click();
         await page
           .getByRole('button', { name: /Design a URL Shortener/ })
           .first()
           .click();
-        await expect(page.getByText(/Saved locally/)).toBeVisible();
+        await expect(page.getByText(/Saved locally/)).toBeVisible({
+          timeout: openExampleTimeout,
+        });
       }
       const before = await page.evaluate(() => window.interview.snapshot());
       gate = await gateIpc(app, mode === 'coding' ? 'save' : 'design-save');
@@ -199,8 +206,8 @@ loaded._compile(fs.readFileSync(original, 'utf8'), original);
     let second: ReturnType<typeof spawn> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-      await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+      await waitForExampleCatalog(page);
+      await openCodingExample(page);
       await pasteAccountDraft(page, '# Preserve the first instance draft.\n');
       const before = await page.evaluate(() => window.interview.snapshot());
       const spawned = await readFile(record, 'utf8');

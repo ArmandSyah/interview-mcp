@@ -4,7 +4,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LocalStore } from '../../src/main/storage';
-import { launch } from './desktop';
+import { launch, openCodingExample, waitForExampleCatalog } from './desktop';
 import { pasteAccountDraft } from './account-fixture';
 import {
   sandboxContainerId,
@@ -24,8 +24,8 @@ async function openSandbox(initial: Parameters<typeof sandboxSetupFixture>[1] = 
   const app = await launch(data, '', fixture.entry);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await pasteAccountDraft(page, code);
     const before = await page.evaluate(() => window.interview.snapshot());
     await page.getByRole('button', { name: 'Open settings' }).click();
@@ -90,8 +90,8 @@ test('an unavailable judge offers setup before a run and preserves the draft wit
   const app = await launch(data);
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await waitForExampleCatalog(page);
+    await openCodingExample(page);
     await page.getByRole('combobox', { name: 'Solution language' }).selectOption('cpp');
     const editor = page.getByRole('textbox', { name: 'C++ solution editor' });
     await expect(editor).toBeVisible();
@@ -289,7 +289,7 @@ test('repair reuses Python, owned stop permits retry, and opt-out survives resta
     expectOwnedCommands(evidence);
     reopened = await launch(current.data, '', current.fixture.entry);
     const restored = await reopened.firstWindow();
-    await expect(restored.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(restored);
     const saved = await restored.evaluate(() => window.interview.snapshot());
     expect(saved.settings.managedSandbox).toBe(false);
     expect(saved.sessions).toEqual(current.before.sessions);

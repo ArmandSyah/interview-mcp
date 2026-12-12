@@ -2,6 +2,18 @@
 
 Run these commands from `apps/desktop/`. The [desktop build guide](../README.md#build-and-check) lists prerequisites. The [manual coaching check](../../../docs/coaching-workflows.md#run-the-coaching-checks-locally) runs against the packaged app.
 
+## Linux test groups
+
+Playwright divides the source tests and the packaged tests into three groups each.
+Add `{ tag: '@piston' }` to each test that requires a real Piston server.
+The [selection script](../scripts/needs-piston.mjs) checks the tags after Playwright assigns tests to a group.
+It also starts Piston for the remote attempt tests and the interview recovery tests.
+All groups run the same assigned tests whether they need Piston or not.
+
+The catalog check waits for the connection status and verifies that the user can see it.
+The installed Windows tests allow 30 seconds for the catalog and 20 seconds for the first editor.
+The overall test deadline still applies.
+
 ## Save regression tests
 
 The app keeps each draft until its disk write completes without an error.
@@ -135,11 +147,10 @@ The tests do not run a model.
 
 ## Submission approval tests
 
-Each submission request from the coach must have a different approval.
-Each approval has an ID and one related chat.
-A chat can have no approval or a sequence of approvals.
-Only one approval can be pending at a time.
-The app keeps approvals in memory, not in practice files.
+Each user message starts a coaching turn. The coach can request one submission per turn.
+If the model repeats the request, the coach reuses the first decision and result, including a refusal.
+A new message can lead to a new approval with a different ID.
+Only one approval can be pending at a time. The app stores these decisions in memory.
 
 Submit this draft starts tests on the code captured when you sent the message.
 The tests must all pass before the service completes the attempt.
@@ -187,6 +198,10 @@ To check all eight languages on GitHub, run the **Desktop** workflow with **Run 
 Four jobs each check two languages in a separate sandbox. Each job also installs Python for its startup check.
 A failure in one job does not cancel the other three.
 Each language runs the public exercise, the example and grading drivers, a compiler error and a runtime error.
+Before the sandbox stops, Playwright checks recorded steps, breakpoints and variable changes for each language.
+The seven non-Python runtimes also run 17 checks for recording limits and variable previews.
+The workflow saves failed UI traces in `piston-debugger-failures-*`.
+To include the UI checks locally, build the desktop app and set `INTERVIEW_TEST_DEBUGGER_UI=1` on a graphical display.
 Download the four `public-piston-language-results-*` archives for the installed runtimes, inputs, outputs and errors from the public exercise.
 
 For the Piston execution test, first start the sandbox.

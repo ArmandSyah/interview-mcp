@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 
 for (const panel of ['coach', 'results'] as const) {
   for (const ending of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'] as const) {
@@ -10,7 +10,7 @@ for (const panel of ['coach', 'results'] as const) {
       const app = await launch(await mkdtemp(join(tmpdir(), 'interview-panel-resize-')));
       try {
         const page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         const separator = page.getByRole('separator', { name: `Resize ${panel} panel` });
         const area = page.locator(`.${panel === 'coach' ? 'coach' : 'results'}-panel`);
         const dimension = async () => {
@@ -85,7 +85,7 @@ for (const panel of ['coach', 'results'] as const) {
     const app = await launch(await mkdtemp(join(tmpdir(), 'interview-panel-bounds-')));
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       const separator = page.getByRole('separator', { name: `Resize ${panel} panel` });
       const area = page.locator(`.${panel}-panel`);
       const dimension = async () => {
@@ -122,7 +122,7 @@ test('hide and restore the coach while practicing in the minimum window', async 
   try {
     const page = await app.firstWindow();
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1040, 660));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     const editor = page.getByTestId('code-editor');
     await expect(editor).toBeVisible();

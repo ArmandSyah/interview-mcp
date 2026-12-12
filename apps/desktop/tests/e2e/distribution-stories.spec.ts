@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('configured update controls retain the channel and permit check, download, and installer retries', async () => {
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-update-controls-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     // Protocol fixtures exercise renderer state. Signature and artifact checks have separate unit tests.
     await app.evaluate(({ ipcMain }) => {
       const idle = {
@@ -90,7 +90,7 @@ test('notices display and backup picker cancellation preserve practice data', as
   const app = await launch(await mkdtemp(join(tmpdir(), 'interview-distribution-cancel-')));
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page
       .getByRole('button', { name: /Longest Lesson Run With a Limit per Category/ })
       .first()
@@ -123,7 +123,7 @@ test('initial distribution read failure permits close and reopen', async () => {
   const gate = await gateIpc(app, 'distribution-info');
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     await expect.poll(async () => (await gate.calls()).length).toBe(1);

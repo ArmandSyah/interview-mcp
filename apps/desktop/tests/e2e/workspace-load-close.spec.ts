@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { emptyDesignDraft } from '../../src/shared/design';
 import { LocalStore } from '../../src/main/storage';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { observeWindowsClose } from './windows-close';
 
 type LoadFailureHost = typeof globalThis & {
@@ -122,7 +122,7 @@ test('a damaged profile recovers an exported solution and design as fresh offlin
   const original = await launch(root);
   try {
     const page = await original.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await original.evaluate(({ dialog }, filePath) => {
       dialog.showSaveDialog = async () => ({ canceled: false, filePath });
     }, file);

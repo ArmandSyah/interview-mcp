@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { codingReminder, openPracticeQueue } from './practice-queue-fixture';
 
 test('queue date and practice filters preserve reminders at the exact due time', async () => {
@@ -78,7 +78,7 @@ test('an attempt without a local draft permits recall but cannot open a differen
     await writeFile(path, JSON.stringify(state));
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     const dialog = await openPracticeQueue(page);
     await expect(dialog.locator('.practice-queue-card')).toContainText(item.title);
     await dialog.getByRole('button', { name: 'Recall & reflect', exact: true }).click();

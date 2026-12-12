@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 test('a failed design mode change shows an error and a new action clears it', async () => {
@@ -10,7 +10,7 @@ test('a failed design mode change shows an error and a new action clears it', as
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     gate = await gateIpc(app, 'mode');
     await page.getByRole('button', { name: 'Coding', exact: true }).click();
@@ -41,7 +41,7 @@ for (const mode of ['coding', 'design'] as const) {
     let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       if (mode === 'coding') {
         await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
         await expect(page.getByTestId('code-editor')).toBeVisible();
@@ -90,7 +90,7 @@ test('settings lock all controls and accept one submit while the connection requ
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Workbench settings' });
     gate = await gateIpc(app, 'settings');
@@ -128,7 +128,7 @@ for (const mode of ['coding', 'design'] as const) {
       let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
       try {
         const page = await app.firstWindow();
-        await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+        await waitForExampleCatalog(page);
         await page.getByRole('button', { name: 'Open settings' }).click();
         await page.getByLabel('Provider').selectOption('ollama');
         await page.getByRole('button', { name: 'Save & connect' }).click();

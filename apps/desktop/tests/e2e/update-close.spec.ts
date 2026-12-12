@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { signedUpdateFixture, type UpdateFixture } from './signed-update-fixture';
 
 for (const stage of ['metadata', 'download', 'consent', 'unanswered consent', 'hash'] as const) {
@@ -16,7 +16,7 @@ for (const stage of ['metadata', 'download', 'consent', 'unanswered consent', 'h
     const app = await launch(data, '', fixture.entry);
     try {
       const page = await app.firstWindow();
-      await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+      await waitForExampleCatalog(page);
       await app.evaluate(() => {
         const state = (globalThis as typeof globalThis & { updateFixture: UpdateFixture })
           .updateFixture;

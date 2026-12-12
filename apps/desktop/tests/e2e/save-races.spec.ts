@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launchFullDesignWorkspace as launch } from './desktop';
+import { launchFullDesignWorkspace as launch, waitForExampleCatalog } from './desktop';
 import { gateIpc } from './ipc-gate';
 
 async function pasteCode(page: Page, text: string) {
@@ -24,7 +24,7 @@ test('coding draft stays visible when an older snapshot arrives during a save', 
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const older = await page.evaluate(() => window.interview.snapshot());
@@ -62,7 +62,7 @@ test('a mode change waits for notes edited during an earlier save', async () => 
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'System design', exact: true }).click();
     await page
       .getByRole('button', { name: /Design a URL Shortener/ })
@@ -104,7 +104,7 @@ test('a failed coding save prevents navigation and a retry keeps the latest edit
     const page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     gate = await gateIpc(app, 'save');
@@ -140,7 +140,7 @@ test('window close waits for a newer code edit and restores it after restart', a
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     let page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     gate = await gateIpc(app, 'save');
@@ -162,7 +162,7 @@ test('window close waits for a newer code edit and restores it after restart', a
     await app.close();
     app = await launch(data);
     page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     expect((await page.evaluate(() => window.interview.snapshot())).sessions[0].code).toBe(latest);
     await expect(page.locator('.monaco-editor .view-lines')).toContainText(
       'edit entered while the window waits',
@@ -179,7 +179,7 @@ test('a failed recall save keeps the dialog open and retains the latest answer o
   let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
   try {
     const page = await app.firstWindow();
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
     const initial = await page.evaluate(() => window.interview.snapshot());

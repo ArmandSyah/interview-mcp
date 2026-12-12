@@ -119,3 +119,37 @@ it('assigns every desktop spec to exactly one Intel source shard', async () => {
     vi.resetModules();
   }
 });
+
+it('requires local Piston for tagged tests and both commands outside Playwright', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'desktop-piston-'));
+  try {
+    const file = join(dir, 'group.json');
+    function select(suite: string, current: number, tags: string[], errors: string[] = []) {
+      const report = {
+        config: { shard: { current, total: 3 } },
+        suites: [{ suites: [{ specs: [{ tags }] }] }],
+        errors,
+      };
+      writeFileSync(file, JSON.stringify(report));
+      const result = spawnSync(process.execPath, [resolve('scripts/needs-piston.mjs'), file], {
+        env: { ...process.env, SUITE: suite },
+        encoding: 'utf8',
+      });
+      expect(result.error).toBeUndefined();
+      if (!errors.length) expect(result.status, result.stderr).toBe(0);
+      return result;
+    }
+    for (const suite of ['source', 'installed']) {
+      for (const group of [1, 2, 3]) {
+        const otherCommand = suite === 'source' ? group === 1 : group === 3;
+        expect(select(suite, group, []).stdout.trim()).toBe('piston=' + otherCommand);
+        expect(select(suite, group, ['piston']).stdout.trim()).toBe('piston=true');
+      }
+      const failed = select(suite, 2, [], ['Could not list tests']);
+      expect(failed.status).not.toBe(0);
+      expect(failed.stdout).toBe('');
+    }
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});

@@ -114,8 +114,19 @@ jobs:
       - *dependencies
       - *electron
       - run: npm run build
+      - &select-runtime
+        name: Check whether this group needs Piston
+        id: selection
+        env:
+          INTERVIEW_DESKTOP_TEST_PISTON: '1'
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/desktop-group.json
+        run: |
+          npx playwright test --list --shard=${{ matrix.shard }}/3 --reporter=json > /dev/null
+          node scripts/needs-piston.mjs "$PLAYWRIGHT_JSON_OUTPUT_NAME" >> "$GITHUB_OUTPUT"
       - &sandbox
         name: Start the local sandbox
+        if: steps.selection.outputs.piston != 'false'
+        id: sandbox
         working-directory: .
         run: |
           compose=(docker compose -f compose.desktop.yml)
@@ -136,6 +147,7 @@ jobs:
           "${compose[@]}" up -d --pull never --wait --wait-timeout 180
       - &python
         id: runtime
+        if: steps.sandbox.outcome == 'success'
         name: Install Python in the sandbox
         working-directory: .
         run: uv run --frozen --no-sync python .github/scripts/install-piston-python.py http://127.0.0.1:2000
@@ -186,12 +198,12 @@ jobs:
           path: apps/desktop/test-results
       - &logs
         name: Sandbox logs on failure
-        if: failure()
+        if: failure() && steps.sandbox.outcome != 'skipped'
         working-directory: .
         run: docker compose -f compose.desktop.yml logs --tail 100
       - &stop
         name: Stop sandbox
-        if: always()
+        if: always() && steps.sandbox.outcome != 'skipped'
         working-directory: .
         run: docker compose -f compose.desktop.yml down
 
@@ -230,6 +242,7 @@ jobs:
           app="$RUNNER_TEMP/installed/opt/Interview Workbench/interview-workbench"
           test -x "$app"
           echo "INTERVIEW_DESKTOP_EXECUTABLE=$app" >> "$GITHUB_ENV"
+      - *select-runtime
       - *sandbox
       - *python
       - *inventory

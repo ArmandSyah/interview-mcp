@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { launch } from './desktop';
+import { launch, waitForExampleCatalog } from './desktop';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { LocalStore } from '../../src/main/storage';
@@ -43,7 +43,7 @@ test('editor save and test shortcuts serialize requests and preserve drafts thro
     const page = await app.firstWindow();
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await waitForExampleCatalog(page);
     await page.getByRole('button', { name: 'Files explorer' }).click();
     await expect(page.getByText('Open a problem to create a practice workspace.')).toBeVisible();
     await page.getByRole('button', { name: 'Problem explorer' }).click();
