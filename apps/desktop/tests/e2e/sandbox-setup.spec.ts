@@ -230,6 +230,8 @@ test('runtime setup failure hides raw errors and permits retry without another i
 });
 
 test('repair reuses Python, owned stop permits retry, and opt-out survives restart', async () => {
+  // Allow time to start and close both Electron sessions, including the second trace.
+  test.setTimeout(Math.max(test.info().timeout, 120_000));
   const current = await openSandbox({ owned: true, running: true, python: true });
   const { app, page, panel, dialog } = current;
   let reopened: ElectronApplication | undefined;
