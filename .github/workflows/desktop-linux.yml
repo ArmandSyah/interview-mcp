@@ -36,9 +36,8 @@ jobs:
       - &electron
         run: npm run install:electron
       - run: npm run format:check
-      - run: npm run backend
       - run: npm run build
-      - run: npm test
+      - run: npm test -- --exclude tests/bundled-python.test.ts --exclude tests/packaged-mcp.test.ts
       - name: Check Electron failure traces
         run: xvfb-run -a npx playwright test --config playwright.diagnostics.config.ts
       - name: Verify Electron trace artifacts
@@ -57,6 +56,8 @@ jobs:
     name: Linux packages
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:
+      uploaded: ${{ steps.upload.outcome }}
     defaults: *desktop-dir
     steps:
       - *checkout
@@ -65,13 +66,15 @@ jobs:
       - *sync
       - *dependencies
       - *electron
-      - run: npm run backend
+      - id: backend
+        run: npm run backend
       - run: npm run build
       - name: Build standalone packages
         run: npx electron-builder --linux --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
+      - id: upload
+        uses: actions/upload-artifact@v4
         with:
           name: interview-workbench-linux
           path: |
@@ -80,6 +83,9 @@ jobs:
             compose.desktop.yml
           if-no-files-found: error
           compression-level: 0
+      - name: Test the bundled backend even if packaging failed
+        if: "!cancelled() && steps.backend.outcome == 'success'"
+        run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
 
   linux-source:
     name: Linux source (${{ matrix.shard }}/3)
@@ -185,6 +191,8 @@ jobs:
   linux-installed:
     name: Linux installed (${{ matrix.shard }}/3)
     needs: linux-package
+    # Test any uploaded package even if the bundled backend checks failed.
+    if: "!cancelled() && needs.linux-package.outputs.uploaded == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults: *desktop-dir
@@ -250,6 +258,7 @@ jobs:
   linux-offline:
     name: Linux offline practice
     needs: linux-package
+    if: "!cancelled() && needs.linux-package.outputs.uploaded == 'success'"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults: *desktop-dir
