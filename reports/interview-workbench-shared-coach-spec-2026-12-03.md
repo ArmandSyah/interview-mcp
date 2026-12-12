@@ -188,6 +188,10 @@ Change one feature or allowance at a time. Record the policy version and measure
 
 ## 7. Website hosting
 
+The [free hosting plan](../docs/free-tier-hosting.md) covers account setup, capacity, cost controls and rollback.
+The [two-week launch plan](../docs/launch-plan.md) covers recruitment, search visibility, demonstrations and return visits.
+Start on the included Cloudflare address. Move to a custom domain after the transfer and account checks pass.
+
 ### Open the full app directly
 
 Share the [web app](https://armandsyah.github.io/interview-mcp/practice/) or the desktop download with volunteers. Remove the separate friends preview page. Point the main website action, README, and invitations to the regular app. Keep the two sample sessions as optional demonstrations.

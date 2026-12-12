@@ -1,59 +1,107 @@
-# Interview Workbench launch plan
+# Find the first returning users for Interview Workbench
 
-Recruit ten engineers preparing for a Python or system design interview in the next six weeks. Test whether candidates can **start a problem today and pick up their reasoning tomorrow.** Lead with free, anonymous browser practice. Offer a desktop download to candidates who want a local workspace.
+**Spend $0 on ads. Start with ten people who have an interview in the next six weeks.**
+Invite five coding candidates and five system design candidates. Observe five first sessions with permission.
+The first question to answer is whether people can find their work and continue it the next day.
 
-## What candidates will see
+Use the [free hosting plan](free-tier-hosting.md). Give visitors the regular app with the full library. No separate sample page or account is necessary.
+Offer desktop downloads to people who need offline practice. Do not advertise browser grading or paid coaching while those services are unavailable.
 
-**Landing headline**
-“Pick up your interview practice where you left off.”
+## What to show
 
-**Browser copy**
-“Try a free Python problem. Write your first approach, open a hint, and come back tomorrow. This browser saves your draft on this device.”
-
-**Desktop copy**
-“Practice coding and system design in a local workspace. Sketch a system, save a checkpoint, and return to explain one tradeoff.”
-
-Point **Try a Python problem** at the public browser sample. The browser campaign shows authored coaching and saves drafts in the same browser profile. A learner who clears site data can lose that work. Link **Download for desktop** to the available builds and show the version and setup requirements. [Browser practice](https://armandsyah.github.io/interview-mcp/practice/) · [Desktop downloads](https://armandsyah.github.io/interview-mcp/)
-
-Lead the first demonstration with Python or JavaScript, which run on the device. Show the compiler consent step when demonstrating a compiled language.
-
-| Asset | What to produce |
-| --- | --- |
-| A 45-second recording with captions | Open a public problem, write a first draft, open an authored hint, close the browser tab, then reopen the attempt. Identify the platform and release. |
-| Three screenshots | Show the question beside the draft, an actual hint, and the reopened draft. Use a public design checkpoint in the design invitation. |
-| One page per entry path | The browser link opens a playable sample. The desktop page includes a release link, supported systems, installer warnings, and any prerequisites for running code. |
-| One feedback prompt | After a return visit, ask “What did you need to see before you could continue?” Give volunteers an optional way to reply. |
-
-[Captioned browser demo](media/browser-practice-demo.webm) · [Question library](media/browser-question-library.png) · [Coding workspace](media/browser-workspace.png) · [Phone layout](media/browser-phone.png)
-
-The published desktop preview has a separate release history. Record the build used for each asset. Show code execution only on a platform with a verified runner. Label scripted demonstrations. Use public starter material for all campaign assets. [Desktop preview release](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-preview.b69c5ef)
-
-## First two weeks
-
-| When | Owner | Action and decision |
+| Audience | First invitation | Demonstration |
 | --- | --- | --- |
-| Days −3 to −1 | Release owner | Open the browser link in a clean profile and reopen a saved attempt. Install each advertised desktop build from its public link. If browser practice is unavailable, lead with the verified desktop download and defer the browser campaign. |
-| Days 1–3 | Founder | Ask one alumni or interview-club organizer to share an invitation. Recruit ten volunteers and observe five first sessions. Record the first point where each volunteer needs help. |
-| Days 4–6 | Product owner | Fix the most frequent first-session failure. Repeat that task with three fresh volunteers. Send one optional reminder to pilot members who requested it. |
-| Days 7–10 | Founder | Once a new visitor can try the product directly, submit the working sample to Show HN. Answer setup and coaching questions that day. Use a distinct campaign link. |
-| Days 11–14 | Founder | Review each pilot member after seven full days. If the return target is met, reuse the recording and screenshots for a Product Hunt listing. If the target is missed, interview three people who stopped and revise the first session. |
+| Candidates who practice algorithms | [Maximum Sum of Consecutive Readings](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python). Predict the best pair when all readings are negative. Write your approach. Reopen it tomorrow. | [Coding GIF](media/coding-example.gif) shows a different failure. The loop misses the last pair and returns 3 instead of 7. |
+| Engineers preparing for system design | [Design a URL Shortener](https://armandsyah.github.io/interview-mcp/practice/design/#design-link-aliases). Draw one redirect. Save a checkpoint. Tomorrow, revise the design for a link that gets 30% of traffic. | [Design GIF](media/design-checkpoint.gif) shows a redirect service, a database and a cache decision. |
+| Candidates with limited connectivity | Offer the [desktop download](https://armandsyah.github.io/interview-mcp/). Show the verified platform, build ID, checksum and installer warnings first. | Demonstrate Python grading with the network disconnected. Explain which other languages need a local sandbox. |
+
+For captions and playback controls, use the [public demo player](https://armandsyah.github.io/interview-mcp/demos/).
+Leave at least 30 seconds to read feedback in new recordings. Label simulated runs and show the platform and version.
+For timed discovery, start at the [library](https://armandsyah.github.io/interview-mcp/practice/) and show the demo after the task.
+A direct question link skips the search step.
+
+## Two weeks of free distribution
+
+| Days | Owner and channel | Action | Evidence |
+| --- | --- | --- | --- |
+| 1 | Release owner, website and README | Test both invitation links signed out. Save, close and reopen each task. Check keyboard navigation and video captions. | Record the exact site, build and browser. Pause invitations if work disappears. |
+| 2 | Founder, alumni group and interview club | Ask one organizer in each group for permission. Offer five places per group. Accept people who decline recording. | Count volunteers by source. Record invitation totals only when known. |
+| 3–4 | Facilitator, five observed sessions | Use the [25-minute script](friends-pilot.md). Ask which control first caused confusion. Include a keyboard or screen-reader user. | Record discovery time, first saved edit and first request for help. |
+| 5–6 | Product owner, remaining volunteers | Complete enrollment. Fix the most frequent obstacle. Repeat that task with three new testers outside the original ten. | Record the release and result of each retest. Send a reminder only on request. |
+| 7 | Maker, engineering article | Write a [DEV tutorial](https://dev.to/t/showdev) about a redirect that still works after its owner disables it. Include the checkpoint and a link to the task. | Disclose authorship. [DEV terms](https://dev.to/terms) require useful content beyond promotion. Count voluntary trials separately. |
+| 8–9 | Maker, developer communities | If anonymous practice works, submit one [Show HN](https://news.ycombinator.com/showhn.html) link to a working task. Answer questions personally. | The maker must write the post and comments unaided. [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html) prohibit generated text. Never request votes or comments. |
+| 10–12 | Facilitator, volunteers | Ask how people recognized their draft or checkpoint when they returned. Separate spontaneous and requested reminders. | Count revisits and new work separately. Leave incomplete weeks open. |
+| 13–14 | Founder, launch decision | Review completed weeks. If the group meets both targets, prepare a [free Product Hunt launch](https://help.producthunt.com/en/articles/17734306-1-how-product-hunt-works). Otherwise, invite three people who stopped to discuss the obstacle. | Use the candidate task, a screenshot and the reopened checkpoint. Follow the [promotion rules](https://help.producthunt.com/en/articles/17734384-5-how-to-promote-your-launch-and-what-to-avoid). |
+
+Use Reddit only where moderators allow the format. Avoid repetitive links and unsolicited direct messages. [Reddit spam policy](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam)
+
+## Copy for the organizer and the website
 
 **Organizer invitation**
-“Would your interview group try a 15-minute Python exercise? I would like to see where people get stuck and whether they can resume their draft the next day.”
 
-**Show HN title**
-“Show HN: Interview Workbench – save and revisit a coding interview attempt.” Link directly to a usable sample or download. The maker should be available to discuss the project. Show HN excludes signup-only pages and prohibits asking friends to vote or comment. [Show HN guidelines](https://news.ycombinator.com/showhn.html)
+> I built a free coding and system design workbench. Could five people from your group try it for 25 minutes?
+> They can choose a question, save an attempt and reopen it tomorrow. No account is required.
+> I would like to learn where people need help. Sharing an answer or recording the session is optional.
 
-**Product Hunt tagline**
-“Practice coding and system design, then revisit your work.” Include the logo, a product screenshot, launch tags, a direct product link, and a maker comment. Ask which part of resuming felt hardest. Product Hunt prohibits vote requests and mass direct messages. [Product page requirements](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) · [Promotion rules](https://help.producthunt.com/en/articles/17734384-5-how-to-promote-your-launch-and-what-to-avoid)
+**Website headline**
 
-## How to decide whether to expand
+> Start an interview question today. Pick up your answer tomorrow.
 
-Track the path from campaign visit to sample start, first saved attempt, and return. A browser sample starts when the learner opens the question. For desktop, count a start when the learner opens a question after installation. Report download clicks separately. GitHub reports release downloads, which can include repeat downloads. [GitHub release asset metrics](https://docs.github.com/en/rest/releases/assets)
+**Website description**
 
-For the pilot, aim for **at least seven of ten volunteers saving a first attempt**. Aim for **at least half of those participants reopening it on another day within seven days**. Seven activations would require four returns. Report exact counts by platform and exclude staff tests. Use a voluntary check-in for local sessions. Keep learner code, diagrams, and chat text out of the measurement record.
+> Write code in eight languages or sketch a system design. Save your work in this browser without an account.
+> Open the question library to start.
 
-Start with **$0 in paid media**. These small-cohort targets guide the next release. They do not establish retention or demand at scale. If volunteers activate but rarely return, change the resume experience before purchasing traffic. Consider paid acquisition only after a paid offer produces observed conversion, retained revenue, and variable costs.
+**Follow-up question**
+
+> When you came back, what did you need to see before you could continue?
+
+## Help people find the app
+
+The December 12 check found 370 coding entries and 136 design questions on GitHub Pages.
+The rollout has 380 coding entries and 139 design questions. Ten coding entries are variants.
+Publish counts only after comparing them with the live catalog.
+
+1. Preserve the live `/demos/` player, captions, transcripts, shared preview images and both `#download` and `#downloads` anchors.
+2. Compare the Windows builds in the README and homepage. Select the verified installer and checksum before linking it.
+3. Restore the preferred public URL and social preview tags. Leave the staging site out of search results.
+4. Add ordinary HTML headings and links to both libraries. Currently the first HTML response contains a loading message.
+5. Publish two useful guides under stable paths. Link each to a Free question in the regular editor.
+6. Submit [a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) for the verified public host. Exclude account callbacks, personal sessions and private content.
+
+| Search topic | Guide and next action |
+| --- | --- |
+| Maximum sum of a fixed window with negative numbers | Trace the two sums for `[-4, -2, -7]`. Ask what changes when the initial maximum is zero. Link to [the coding task](https://armandsyah.github.io/interview-mcp/practice/#0002-peak-signal-window/python). |
+| API rate limiter system design | Compare a steady request rate and a short burst. Ask what happens when two servers accept the last request. Link to [the rate limiter](https://armandsyah.github.io/interview-mcp/practice/design/#design-request-admission). |
+
+Keep existing question links and saved work intact. A URL fragment follows the `#` character.
+[Google's JavaScript guidance](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) explains why fragments make poor substitutes for distinct pages.
+Publish original guides with useful examples. Avoid hundreds of nearly identical pages.
+Remove links and media for any future restricted question during the build.
+
+## Decide whether to expand
+
+For each volunteer, record the first task only. Exclude staff. Keep the same site, browser profile and coding language for the full week.
+
+| Measure | Definition | Decision |
+| --- | --- | --- |
+| Discovery | The volunteer opens the requested question within 60 seconds from the library. | If discovery is slow, improve titles, search or filters. Exclude direct links. |
+| First save | The app saves a code edit, design answer or diagram change. Opening a starter or a hint does not count. | Aim for at least seven saves from ten volunteers. |
+| Seven-day return | The volunteer reopens that draft on a later local day within 168 hours of the first save. | Aim for at least half of those who saved. Seven saves require four returns. |
+| Further work | The returning volunteer edits the draft, runs code or revises the design. | Report this separately. A page view does not show that practice continued. |
+
+The public check-in script returned HTTP 404 on December 12. Start with voluntary feedback and a stopwatch.
+After deployment, verify that `?pilot=1` shows **Start check-in** on both libraries. Consent starts the timer.
+The [local check-in](friends-pilot.md) sends no information. Use the observer table and offline summary script for voluntary reports.
+Exclude names, account IDs, code, diagrams and chat. Report unknown outcomes and incomplete weeks separately.
+
+For each channel, record the number of volunteers, saves, returns and further actions. Track public visitors separately from the original ten.
+Compare search impressions and clicks over 28 complete days in [Search Console](https://support.google.com/webmasters/answer/7576553).
+A search click, campaign URL or download cannot prove that somebody saved a draft.
+
+If both targets hold, repeat the channel that produced the most confirmed returns with further work.
+If saves are low, fix the first session. If returns are low, improve how people reopen their work.
+The pilot cannot establish demand for a paid plan. Evaluate actual usage and service costs before setting a price.
 
 ## What to observe in the first five sessions
 

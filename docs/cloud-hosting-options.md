@@ -1,5 +1,7 @@
 # MCP hosting options
 
+For the December pilot, use the [free hosting plan](free-tier-hosting.md). This November comparison describes the earlier deployment.
+
 Reviewed: 5 November 2026.
 Implementation status updated: 6 November 2026.
 Status: comparison and implementation proposal. This document does not provision resources.
