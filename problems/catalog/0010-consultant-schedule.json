@@ -104,7 +104,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 ≤ len(fees) ≤ 100,000",
-    "Project fees are non-negative integers."
+    "Each value in fees is a nonnegative integer."
   ],
   "suboptimal_solutions": [
     {
@@ -113,5 +113,5 @@
       "description": "Branches on every project without remembering repeated prefix results."
     }
   ],
-  "description_md": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices."
+  "description_md": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices. An empty array gives a sum of 0."
 }

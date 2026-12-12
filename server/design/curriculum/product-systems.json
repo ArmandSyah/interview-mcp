@@ -77,7 +77,7 @@
       "A receiver can be offline for six hours. No ordering guarantee is required."
     ],
     "scenarios": [
-      "One receiver times out for every event. How do other shops keep receiving shipments?",
+      "One shop never responds. How do other shops receive shipment notifications on time?",
       "A customer changes the callback address before redelivery. Which address and signing key should you use?"
     ],
     "hints": [
@@ -344,7 +344,7 @@
     ],
     "brief_md": "Design a queue for image resizing jobs. Clients can submit a job, check its status or cancel it before it starts.\n\nA worker crashes after it writes the image but before it reports success. What status should the client see, and how should the queue recover?",
     "requirements": [
-      "Retain each accepted job until it succeeds, expires or enters a visible failure state.",
+      "Track each accepted job until it succeeds, expires, fails or the client cancels it. Show the outcome to the client.",
       "Allow several workers. Prevent an older worker from marking a newer attempt complete."
     ],
     "constraints": [
@@ -754,7 +754,7 @@
       "Most events arrive in two minutes. Accept corrections for 24 hours and retain source events for a week."
     ],
     "scenarios": [
-      "A shipment arrives 15 hours after its order. Which daily count changes?",
+      "An order ships 40 minutes after purchase. Its shipment record arrives 15 hours later, after midnight. Which daily count changes?",
       "A consumer restarts from an earlier offset. How do you avoid counting the same transition twice?"
     ],
     "hints": [
@@ -791,7 +791,7 @@
       "dependency-resolution",
       "distribution"
     ],
-    "brief_md": "Publish and distribute versioned software packages. A build that requests the same package and version next week must receive the same bytes.\n\nA publisher disconnects after uploading a package but before receiving confirmation. What happens if another machine tries to install that version immediately?",
+    "brief_md": "Publish and distribute versioned software packages. Every successful download of the same package and version must return identical bytes.\n\nA publisher disconnects after uploading a package but before receiving confirmation. What happens if another machine tries to install that version immediately?",
     "requirements": [
       "Publish immutable versions inside an owned package namespace. Serve metadata and a verified artifact.",
       "Let owners withdraw a bad version from new resolution. State how pinned installations behave."

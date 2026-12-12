@@ -96,11 +96,11 @@
   "hints": [
     "Count how many times each label occurs. Which counts repeat?",
     "A collision between two positive frequencies can only be fixed by lowering one of them.",
-    "Track which positive frequencies have already been kept, and spend deletions until a colliding count becomes available."
+    "Record the positive counts already in use. Reduce each repeated count until it reaches an unused count or zero."
   ],
   "followups": [
     "How would the algorithm change if each deletion had a label-specific cost?",
-    "Can the sorting step be avoided when the maximum frequency is small?",
+    "If the largest frequency is small, how could you replace the set with an array?",
     "How would you produce one possible remaining frequency assignment?"
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "First follow next indices from the head to recover the logical reachable order. Unreachable array entries are ignored because they are not part of the chain. Normalize the shift by the reachable length; a zero normalized shift leaves the order unchanged. Otherwise, the suffix of that length moves before the remaining prefix. The traversal and output construction are linear in the number of reachable nodes, with storage for the produced value order.",
+  "canonical_solution_md": "First follow next indices from the head to recover the logical reachable order. Unreachable array entries are ignored because they are not part of the chain. Return an empty list if there are no reachable nodes. Otherwise, take the shift modulo the reachable length. A remainder of zero leaves the order unchanged. Otherwise, the suffix of that length moves before the remaining prefix. The traversal and output construction are linear in the number of reachable nodes, with storage for the produced value order.",
   "test_cases": {
     "python": [
       {

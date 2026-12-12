@@ -17,7 +17,7 @@
     "0 ≤ len(operations) ≤ 100,000",
     "Each operation is exactly one of [\"push\"], [\"pop\"], [\"set\", key, value], or [\"get\", key].",
     "All pop operations are valid and never close the root scope.",
-    "Keys and values are non-empty lowercase strings of length at most 20."
+    "Keys contain 1 to 20 lowercase letters. Values contain 1 to 20 lowercase letters or digits."
   ],
   "examples": [
     {
@@ -153,7 +153,7 @@
   },
   "hints": [
     "Think about what information is needed to undo a scope when it closes.",
-    "A stack can store the keys changed inside each open scope, along with what was visible before.",
+    "If you set a key twice in the same scope, which value should you restore when the scope closes?",
     "Keep one map for the current visible values and restore only the keys recorded by the closing scope."
   ],
   "followups": [

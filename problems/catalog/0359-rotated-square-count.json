@@ -217,8 +217,8 @@
   "id": "0359-rotated-square-count",
   "fallback_hints": [
     "A pair of opposite vertices determines a square uniquely.",
-    "Use the diagonal midpoint and a quarter-turn of the diagonal vector to reconstruct the other vertices.",
-    "A diagonal can have a midpoint halfway between grid points. How could you check both missing corners using only integers?"
+    "Rotate the segment from the midpoint to one corner by 90 degrees in each direction. Where are the other two corners?",
+    "Double the coordinates to avoid fractions. If you check every pair of opposite corners, how often do you count each square?"
   ],
   "tags": [
     "math",

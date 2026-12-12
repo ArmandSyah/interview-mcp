@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Sort the existing credits and maintain the largest fully covered prefix of positive amounts. If coverage currently reaches some value, any credit no larger than the next uncovered amount extends that prefix without leaving a gap. If the next available credit is larger, the next uncovered amount itself must be added; that choice extends coverage as far as any single patch can. Repeating this invariant gives the minimum patch count. Sorting costs logarithmic-factor time, and the scan plus patch loop is proportional to the number of consumed credits and added patches.",
+  "canonical_solution_md": "Sort the existing credits and maintain the largest fully covered prefix of positive amounts. If coverage currently reaches some value, any credit no larger than the next uncovered amount extends that prefix without leaving a gap. If no such credit remains, add the smallest uncovered sum. Smaller additions cover less, and larger ones leave a gap. Repeating this invariant gives the minimum patch count. Sorting costs logarithmic-factor time, and the scan plus patch loop is proportional to the number of consumed credits and added patches.",
   "test_cases": {
     "python": [
       {
@@ -118,9 +118,9 @@
   ],
   "id": "0187-credit-coverage-patches",
   "fallback_hints": [
-    "Track the smallest positive amount that is not yet representable.",
+    "Sort the credits and track the smallest positive sum you cannot make with the credits you have used so far.",
     "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
-    "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
+    "If the smallest unused credit exceeds the missing sum, adding that sum extends coverage as far as possible."
   ],
   "tags": [
     "array",

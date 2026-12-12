@@ -113,8 +113,8 @@
   },
   "hints": [
     "When you add one event at the right, which label could start violating its cooldown?",
-    "Only the latest occurrence of the arriving label can be its consecutive predecessor inside the current window.",
-    "If that predecessor is too close, move the left boundary just beyond it and keep the best half-open bounds seen so far."
+    "Check how far the new event is from the last event with the same label in the window.",
+    "If the gap is too small, move the left edge past that previous event. Update the answer only for a longer window."
   ],
   "followups": [
     "How would the method change if cooldown were measured by timestamps instead of indices?",

@@ -9,7 +9,7 @@
     "manhattan-median",
     "coordinate-separation"
   ],
-  "description": "Choose an integer point `[h, k]` that minimizes the total Manhattan distance to all entries in `points`. Return this total, where each point `[x, y]` contributes `abs(x - h) + abs(y - k)`.",
+  "description": "Choose an integer point `[h, k]` that minimizes the total Manhattan distance to all entries in `points`. Return this total, where each point `[x, y]` contributes `abs(x - h) + abs(y - k)`. If `points` is empty, return 0.",
   "constraints": [
     "0 ≤ len(points) ≤ 200,000",
     "Each point has exactly two integer coordinates.",

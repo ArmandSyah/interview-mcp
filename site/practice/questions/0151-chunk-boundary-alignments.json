@@ -14,13 +14,13 @@
     "1 ≤ len(left_chunks), len(right_chunks) ≤ 200,000",
     "1 ≤ left_chunks[i], right_chunks[j] ≤ 10⁹",
     "The total byte count of either list fits in a signed 64-bit integer.",
-    "Keep the original chunk order. Only adjacent chunks from the same list can form a group."
+    "Use the original chunk order. The start of the stream at byte zero does not count."
   ],
   "examples": [
     {
       "input": "left_chunks=[2, 3, 1, 4], right_chunks=[5, 5]",
       "output": "2",
-      "explanation": "The first segment is 2+3 bytes on the left and 5 bytes on the right. The second segment is 1+4 bytes on the left and 5 bytes on the right."
+      "explanation": "The left chunks end at bytes 2, 5, 6, and 10. The right chunks end at bytes 5 and 10. Both sequences share those two boundaries."
     },
     {
       "input": "left_chunks=[3], right_chunks=[1, 1]",

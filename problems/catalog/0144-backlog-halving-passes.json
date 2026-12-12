@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Each pass reduces a chosen entry by the amount lost when it is replaced by its ceiling half. Larger entries always offer a reduction at least as large as smaller entries under this operation, so an optimal plan can be rearranged to process a current maximum entry first. A max-priority queue supports repeatedly selecting that entry, updating the running total by the reduction, and pushing the reduced value back if it remains above one. The algorithm performs one heap operation per useful pass and handles empty inputs or all-one entries naturally.",
+  "canonical_solution_md": "Each pass reduces a chosen entry by the amount lost when it is replaced by its ceiling half. Larger entries always offer a reduction at least as large as smaller entries under this operation, so an optimal plan can be rearranged to process a current maximum entry first. A max-priority queue supports repeatedly selecting that entry, updating the running total by the reduction, and pushing the reduced value back if it remains above one. Each useful pass removes one value and inserts at most one value. Stop if the heap is empty or the largest value is 1.",
   "test_cases": {
     "python": [
       {
@@ -83,15 +83,15 @@
     ]
   },
   "common_mistakes": [
-    "Sorting once and never updating the order after a entry changes.",
+    "Sorting once and never updating the order after an entry changes.",
     "Using floor instead of ceiling for the remaining entry size.",
     "Forcing passes on entries of size one even though they cannot reduce the total."
   ],
   "id": "0144-backlog-halving-passes",
   "fallback_hints": [
     "Look at how much total backlog disappears when one entry is halved.",
-    "The entry with the largest current size gives a reduction no smaller than any smaller entry.",
-    "After reducing a entry, it may still need to be considered again against the other entries."
+    "Halving the largest current value gives the greatest possible reduction for that operation.",
+    "Use a max-heap. Put the rounded result back before you choose the next value."
   ],
   "tags": [
     "heap",

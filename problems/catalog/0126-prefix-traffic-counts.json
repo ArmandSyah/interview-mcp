@@ -135,7 +135,7 @@
   "fallback_hints": [
     "Think about which work repeats across many prefix queries.",
     "Each prefix can store how many catalog entries share it.",
-    "Remember that duplicate catalog entries and the empty query prefix both need explicit semantics."
+    "If you use a prefix tree, count every insertion along its path, including at the root. Which prefix does the root represent?"
   ],
   "tags": [
     "tries",

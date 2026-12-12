@@ -167,9 +167,9 @@
   ],
   "id": "0286-balanced-experiment-windows",
   "fallback_hints": [
-    "Describe both requirements using measurements of prefixes rather than inspecting every window.",
-    "Equal counts can be represented by one signed balance, while divisible cost can be represented by a remainder.",
-    "Two matching prefix states mark a valid window. Count earlier occurrences of each state."
+    "For each prefix, subtract the number of zeros from the number of ones. When do two prefixes give the same difference?",
+    "Also track the remainder when you divide the total cost of each prefix by modulus.",
+    "When both numbers match those of an earlier prefix, the subarray between them meets both conditions. Include the empty prefix."
   ],
   "tags": [
     "arrays",

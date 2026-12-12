@@ -170,5 +170,5 @@
       "description": "Generates many duplicate and structurally invalid sequences before checking them."
     }
   ],
-  "description_md": "The array `pair_counts` gives the required numbers of `()`, `[]`, and `{}` pairs, in that order. Return the number of distinct balanced bracket sequences that use exactly those pairs.\n\nAt most `max_depth` pairs can be open at once. A pair cannot directly enclose another pair of its own type. With no pairs, the empty sequence counts once."
+  "description_md": "The array `pair_counts` gives the required numbers of `()`, `[]`, and `{}` pairs, in that order. Return the number of distinct balanced bracket sequences that use exactly those pairs.\n\nAt most `max_depth` pairs can be open at once. Each nested pair must differ in type from the nearest pair around it. For example, `(())` breaks this rule, but `([()])` follows it. With no pairs, the empty sequence counts once."
 }

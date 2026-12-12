@@ -129,9 +129,9 @@
     ]
   },
   "hints": [
-    "A node must be reached from every distinct starting service, not just from one of them.",
+    "Start with the distinct vertices in `sources`. What should you return if there are none?",
     "Give each source traversal its own visited set, then accumulate how many traversals reached each node.",
-    "After all traversals, compare each node's reach count with the number of distinct sources."
+    "For nonempty `sources`, count the vertices reached from every distinct source."
   ],
   "followups": [
     "How would you optimize if the source list were very large?",

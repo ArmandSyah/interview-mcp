@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Run BFS from each start service and record the distance and parent that first reached each service. Tree edges extend shortest paths from the start. If an explored link connects two already reached vertices and neither is the other's parent, the two BFS paths plus that link form a simple candidate loop. The shortest such candidate over all BFS starts is the answer. The parent check prevents treating the same undirected edge as a two-node loop. Disconnected components need no special handling because each BFS only reaches its own component. The runtime is O(n times n plus edges), acceptable under the given limits, with linear graph storage.",
+  "canonical_solution_md": "Run a breadth-first search from each vertex. Record the distance to every vertex you reach and the edge that first reached it. For each edge outside the search tree, add the distances to its two ends and one for the edge.\n\nThe two paths can share an initial segment. Removing that segment from both paths leaves a cycle no longer than the sum. If you start on a shortest cycle, at least one edge of that cycle lies outside the search tree. The distances to its ends sum to at most the cycle length minus one. Thus the smallest sum including the extra edge is the shortest cycle length. Return -1 if every search finds only tree edges.\n\nFor n vertices and m edges, the searches take O(n * (n + m)) time and O(n + m) space.",
   "test_cases": {
     "python": [
       {
@@ -223,8 +223,8 @@
   "id": "0198-shortest-feedback-loop",
   "fallback_hints": [
     "A breadth-first search visits nodes in order of distance from the start. How could a search reveal a loop?",
-    "A non-parent link between two already reached vertices closes a candidate loop.",
-    "Try every start service and keep the smallest loop length discovered."
+    "During the search, what does an edge between two vertices tell you if it lies outside the search tree?",
+    "Start a breadth-first search at each vertex. How can the distances to the two ends of an extra edge help you find the shortest cycle?"
   ],
   "tags": [
     "graph",

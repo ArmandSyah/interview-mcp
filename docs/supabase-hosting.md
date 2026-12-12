@@ -215,8 +215,7 @@ From the repository root, compare the migrations with the question files.
 
 ```bash
 uv run python -m tools.cloud_catalog --check
-uv run python -m tools.cloud_catalog --grading --check
-uv run python -m tools.cloud_catalog --languages --check
+uv run python -m tools.cloud_catalog --review --check
 ```
 
 The local catalog contains 380 coding questions and 139 system design questions.
@@ -224,6 +223,9 @@ Five coding questions already had starter files for all eight languages.
 The [language update](../supabase/migrations/20261212174915_catalog_language_artifacts.sql) adds the other seven languages to each of the remaining 375 questions.
 It fills only empty entries on matching revisions. Existing attempts, grades and earlier revisions remain unchanged.
 
+The [question review](../reports/question-review-2026-12-12.md) changed 142 coding questions and 103 system design questions.
+The [new migration](../supabase/migrations/20261212193100_reviewed_questions.sql) publishes the revised content, examples and language files together.
+Both commands above check all three parts. The earlier `--grading --check` and `--languages --check` commands also check the complete update.
 Each new starter uses the first example from the question. Test cases run in their original order.
 The database test compares each starter with its website file and each test program with its arguments.
 A starter can exist even when the corresponding runtime is offline.

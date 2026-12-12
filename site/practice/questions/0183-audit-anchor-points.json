@@ -106,8 +106,8 @@
   },
   "hints": [
     "Focus on the uncovered window that ends earliest.",
-    "An anchor at that earliest end is at least as useful as any earlier anchor inside the same window.",
-    "After placing an anchor, skip every later window whose start is at or before that anchor."
+    "Choose the right endpoint of that interval. Which other intervals contain that point?",
+    "Process intervals in order of increasing end. Skip any interval whose start is at or before the last chosen point."
   ],
   "followups": [
     "How would the answer change if windows were half-open instead of inclusive?",

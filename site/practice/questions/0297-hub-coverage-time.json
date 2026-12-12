@@ -10,7 +10,7 @@
     "component-metadata",
     "timestamp-batching"
   ],
-  "description": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. Edges with the same time appear together.\n\nReturn the earliest time every node can reach a node in `hubs`. A hub reaches itself, so the answer is `0` if all nodes are hubs. If some node can never reach a hub, return `-1`.",
+  "description": "A graph has `n` nodes numbered from `0` to `n - 1`. Each entry `[time, u, v]` in `links` adds a permanent undirected edge between `u` and `v` at `time`. The links can appear in any order. Links with the same time become active together.\n\nReturn the earliest time every node can reach a node in `hubs`. A hub reaches itself, so the answer is `0` if all nodes are hubs. If some node can never reach a hub, return `-1`.",
   "constraints": [
     "1 ≤ n ≤ 200,000",
     "0 ≤ len(links) ≤ 200,000 and each link is [time, u, v] with 1 ≤ time ≤ 10⁹",
@@ -117,7 +117,7 @@
     ]
   },
   "hints": [
-    "Active connectivity only grows, so process link activations offline in timestamp order.",
+    "Sort the links by time. Each new link can join two groups of nodes.",
     "A connected component needs only its size and whether it already contains a hub.",
     "When covered and uncovered groups join, add the uncovered group's size to the covered count. Check the count after processing each timestamp."
   ],

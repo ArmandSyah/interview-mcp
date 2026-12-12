@@ -8,7 +8,7 @@
       "connection-pooling",
       "multi-tenancy"
     ],
-    "brief_md": "Design a database connection pool. Application servers open thousands of short connections, but the database can accept far fewer.\n\nOne client sends two statements in a transaction. Another uses a temporary table for an entire session. When can the proxy reuse each connection?",
+    "brief_md": "Design a proxy that shares a pool of database connections across application servers. The servers open thousands of short connections, but the database can accept far fewer.\n\nOne client sends two statements in a transaction. Another uses a temporary table for an entire session. When can the proxy reuse each connection?",
     "requirements": [
       "Keep each transaction on one database connection.",
       "Preserve supported session state or explain when the proxy rejects it.",
@@ -20,7 +20,7 @@
     ],
     "scenarios": [
       "The primary fails during COMMIT. What can the client learn about the transaction?",
-      "One customer leaves hundreds of transactions open. Which limits and signals help another customer?"
+      "One customer leaves hundreds of transactions open. How can you spot the problem and reserve connections for other customers?"
     ],
     "hints": [
       "Separate a client connection from its database connection.",
@@ -63,7 +63,7 @@
     ],
     "constraints": [
       "Manage 500 routing domains, each with its own stock of address ranges.",
-      "Handle 300 allocations per second. Requests range from a 256-address block to a 16-address block."
+      "Handle 300 allocations per second. Each request needs a block of 16 to 256 addresses."
     ],
     "scenarios": [
       "The allocator has 256 free addresses in separate gaps. Can it grant a single 256-address block?",
@@ -104,7 +104,7 @@
     ],
     "brief_md": "Give one process at a time control of a shared laboratory instrument so that only the current owner can change an experiment.\n\nA process loses contact with the lock service and pauses. If another process takes control before the first resumes, which commands should the instrument accept?",
     "requirements": [
-      "Grant one current control generation per instrument.",
+      "Give only one process control of an instrument at a time. Assign a new generation number each time control changes.",
       "Reject commands from earlier owners after a handoff.",
       "Make a repeated acquire or release safe for the caller."
     ],
@@ -119,7 +119,7 @@
     "hints": [
       "Separate agreeing on an owner from enforcing ownership.",
       "Put a generation on every command.",
-      "Decide who can fence an unreachable controller."
+      "If the controller loses contact with the lock service, how can it tell when to stop accepting commands?"
     ],
     "rubric": [
       "Which event completes the handoff?",
@@ -153,7 +153,7 @@
     "requirements": [
       "Check named source, destination and port combinations.",
       "Report the device and rule that explain a rejected change.",
-      "Keep an operator recovery path during the rollout."
+      "Ensure an operator can still reach the devices to undo a failed change."
     ],
     "constraints": [
       "Model 6,000 routers and 2 million rules.",
@@ -200,7 +200,7 @@
     "requirements": [
       "Invalidate one URL or a group of related objects.",
       "Show which active sites have applied the request.",
-      "Prevent an old fill from restoring invalidated content."
+      "Prevent an earlier request from putting the old content back into the cache."
     ],
     "constraints": [
       "Operate 240 edge sites with up to one million cached objects each.",
@@ -212,7 +212,7 @@
     ],
     "hints": [
       "Separate a purge request from its acknowledgment.",
-      "Include the generation that a fill observed.",
+      "How can the cache tell that a download started before the removal request?",
       "Give a disconnected site an explicit serving policy."
     ],
     "rubric": [
@@ -254,13 +254,13 @@
       "Instances report health every ten seconds. Once the directory accepts a membership change, connected callers should receive it within five seconds."
     ],
     "scenarios": [
-      "A reconnecting watcher missed events after the directory compacted its log. What should it fetch?",
+      "A client reconnects after the directory has discarded the updates it missed. How can it find the current instances?",
       "A zone loses its registry connection while local instances still answer. Which requests continue?"
     ],
     "hints": [
       "Give each registration its own lifetime and identity.",
       "Separate membership from a caller's current health observations.",
-      "Decide what a watcher stores between updates."
+      "What does a client need to save to resume updates after a disconnection?"
     ],
     "rubric": [
       "How does a fresh caller bootstrap?",
@@ -302,10 +302,10 @@
     ],
     "scenarios": [
       "A region withdraws 40% of its capacity while every router still sees the old report. What absorbs the burst?",
-      "Two permitted regions are full. Should the router wait, reject, or send traffic elsewhere?"
+      "Both regions that a customer allows are full. Should the router queue the request or reject it immediately? Why?"
     ],
     "hints": [
-      "Separate region eligibility from scoring.",
+      "Which regions can serve this customer? Of those, which can take another request?",
       "Leave room for measurement delay.",
       "Estimate capacity before inviting retries."
     ],
@@ -340,7 +340,7 @@
     "brief_md": "Balance TCP connections for a messaging service. Connections stay open for hours. A deployment changes the available servers while clients continue to exchange data.\n\nHow do you handle existing connections and new ones? After a failure, a client can reconnect but cannot transfer an open socket itself.",
     "requirements": [
       "Choose a backend for each new connection.",
-      "Keep both directions of an established connection on a compatible path.",
+      "Route data in both directions so each open connection continues to reach the same backend.",
       "Drain a backend without sending its open connections to a different server."
     ],
     "constraints": [
@@ -354,7 +354,7 @@
     "hints": [
       "Identify the connection by more than its client IP.",
       "Distinguish a new connection from an existing flow.",
-      "Define the last step of a drain."
+      "What happens to a connection that is still open after the 15-minute drain period?"
     ],
     "rubric": [
       "What state binds a connection to a backend?",
@@ -395,7 +395,7 @@
       "Limit repair reads to 15% of rack bandwidth during business hours."
     ],
     "scenarios": [
-      "A rack returns after a replacement was written in another rack. Which fragment becomes authoritative?",
+      "A rack comes back online after a repair created a replacement fragment elsewhere. Which copy should readers use?",
       "An object is deleted during repair. How do you prevent the repair from recreating it?"
     ],
     "hints": [
@@ -442,7 +442,7 @@
       "Create a snapshot in under two seconds and allow chains of up to 100 clones."
     ],
     "scenarios": [
-      "A power loss follows acknowledgment of a snapshot but precedes cleanup of old metadata. What must restart recover?",
+      "The service confirms a snapshot and then loses power before it removes old metadata. What must it recover on restart?",
       "An operator deletes the middle snapshot while a descendant clone is writing. Which references remain?"
     ],
     "hints": [
@@ -493,7 +493,7 @@
       "A machine begins draining and then a placement rule changes. Should removal proceed?"
     ],
     "hints": [
-      "Test placement on an actual machine shape.",
+      "Would a machine of the proposed size and type meet all the requirements of a waiting job?",
       "Count requested machines that have not registered yet.",
       "Recheck drain conditions at removal time."
     ],
@@ -542,7 +542,7 @@
     "hints": [
       "Separate uploaded pieces from a committed checkpoint.",
       "Give each simulation attempt a generation.",
-      "Compare periodic upload time with expected recomputation."
+      "How much work would the job repeat after a failure? How does that compare with the time spent saving checkpoints?"
     ],
     "rubric": [
       "What defines a complete checkpoint?",
@@ -584,7 +584,7 @@
     ],
     "scenarios": [
       "One customer adds a default route to its export list. How do you prevent accidental transit?",
-      "One owner deletes and recreates its network under the same display name. Which approvals survive?"
+      "One owner deletes a network and creates another with the same name. Do the original approvals apply to the new network?"
     ],
     "hints": [
       "Bind approval to the immutable network identity.",
@@ -630,8 +630,8 @@
       "The storage service can reject sessions by generation. A failed host can rejoin hours later."
     ],
     "scenarios": [
-      "The storage service fences the old host, but the controller crashes before updating the attachment record. What should retry do?",
-      "A live host requests graceful detach while writes remain buffered. What can the service promise on forced detach?"
+      "Storage blocks writes from the old host, but the controller stops before it records the change. What should happen when the caller retries?",
+      "A running host asks to detach a disk while writes are still buffered. What can the service guarantee if it forces the detach?"
     ],
     "hints": [
       "Draw both control and data paths.",
@@ -674,7 +674,7 @@
     ],
     "constraints": [
       "Manage 600 million objects. A recall may take four hours.",
-      "Billing limits allow 200 TB of recall per customer per day. The hot access window is 48 hours after readiness."
+      "Each customer can retrieve up to 200 TB per day. The temporary copy must stay available for 48 hours after it becomes ready."
     ],
     "scenarios": [
       "A newer object replaces the archived one before retrieval finishes. Which bytes may a request return?",
@@ -683,7 +683,7 @@
     "hints": [
       "Name the requested version before starting retrieval.",
       "Reserve recall budget before issuing a costly request.",
-      "Measure the hot window from the promised event."
+      "If retrieval takes four hours, when can the service remove the temporary copy?"
     ],
     "rubric": [
       "How does a caller distinguish pending from a missing object?",
@@ -721,7 +721,7 @@
     ],
     "constraints": [
       "The sum of minimum guarantees is 80 Gbit/s.",
-      "Packets range from 64 to 9,000 bytes. Keep per-tenant queue delay below 50 milliseconds or start dropping."
+      "Packets range from 64 to 9,000 bytes. Start dropping packets if you cannot keep each tenant’s queue delay below 50 milliseconds."
     ],
     "scenarios": [
       "A tenant sends millions of tiny packets. Should fairness count packets, bytes or CPU time?",
@@ -764,7 +764,7 @@
     "requirements": [
       "Share public addresses among private workloads.",
       "Deliver replies to the correct connection.",
-      "Limit the harm from one tenant exhausting connection resources."
+      "If one customer uses all its available connections, limit the impact on other customers."
     ],
     "constraints": [
       "Support two million simultaneous TCP connections through 128 public IPv4 addresses.",
@@ -772,7 +772,7 @@
     ],
     "scenarios": [
       "A single partner receives most connections. How do source port limits affect capacity?",
-      "The active gateway loses its mapping table during failover. What do existing connections observe?"
+      "The standby gateway takes over without a copy of the connection table. What happens to open connections?"
     ],
     "hints": [
       "List the fields that distinguish translated connections.",
@@ -824,7 +824,7 @@
     "hints": [
       "Record round-trip timing and the time source.",
       "Separate duration from wall-clock time.",
-      "Keep the host's boot identity with monotonic timestamps."
+      "How can you tell whether two readings from a monotonic clock came from the same boot?"
     ],
     "rubric": [
       "What assumptions produce an error bound?",
@@ -870,7 +870,7 @@
     ],
     "hints": [
       "Use actual replica placement rather than only counting hosts.",
-      "Treat a reserved maintenance slot as unavailable during admission.",
+      "Which replicas will still be available if all scheduled reboots begin together?",
       "Include catch-up time after a reboot."
     ],
     "rubric": [
@@ -918,7 +918,7 @@
     "hints": [
       "Separate a map attempt from its committed map output.",
       "Track which accepted outputs each reducer consumed.",
-      "Measure object count as well as bytes."
+      "How many partitions can 20,000 map tasks produce for 2,000 reducers? How much data do they hold?"
     ],
     "rubric": [
       "What identifies a complete map output?",
@@ -960,7 +960,7 @@
     ],
     "scenarios": [
       "A workload moves to another host halfway through capture. What gap or duplicate can the operator see?",
-      "A tenant withdraws capture permission while a host is disconnected. How long can collection continue?"
+      "A customer withdraws permission while a host is offline. How can the host meet the five-second deadline if the stop message never arrives?"
     ],
     "hints": [
       "Bind the capture to a tenant and interface generation.",
@@ -1006,13 +1006,13 @@
       "Meter samples arrive once per second. Applying a server limit can take five seconds."
     ],
     "scenarios": [
-      "A feed fails and available capacity falls by one third. Which load must shed first?",
+      "A power feed fails and available capacity falls by one third. Which workloads should the controller reduce or stop first?",
       "A rack reports implausibly low draw while its independent feed meter rises. Which observation should the controller trust?"
     ],
     "hints": [
       "Map each rack to the feeds it can draw from.",
       "Distinguish a measured value from a hard cap.",
-      "Keep headroom for actuation delay and failed meters."
+      "How much spare capacity do you need while a new limit takes effect or a meter is unavailable?"
     ],
     "rubric": [
       "What makes a minimum power promise feasible?",
@@ -1054,7 +1054,7 @@
     ],
     "scenarios": [
       "An outage causes 4,000 clients to request the same missing range at once. How does recovery avoid overwhelming live delivery?",
-      "A client's gap predates replay retention. How can it rejoin correctly?"
+      "A client missed updates more than ten minutes ago. How can it recover once those updates are no longer available for replay?"
     ],
     "hints": [
       "Assign sequence numbers at the publisher.",

@@ -8,7 +8,7 @@
     "top-k",
     "streaming"
   ],
-  "description": "Given `[score, id]` pairs in `alerts`, return the top `k` IDs by decreasing score, with smaller IDs first for ties. If there are fewer than `k` pairs, return all IDs in rank order. Keep at most `k` candidates after each pair.",
+  "description": "Given `[score, id]` pairs in `alerts`, return the top `k` IDs by decreasing score, with smaller IDs first for ties. If there are fewer than `k` pairs, return all IDs in rank order.",
   "constraints": [
     "0 ≤ len(alerts) ≤ 100,000",
     "0 ≤ k ≤ 100,000 and each id is unique.",

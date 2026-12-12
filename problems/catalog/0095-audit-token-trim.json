@@ -72,7 +72,7 @@
   "id": "0095-audit-token-trim",
   "fallback_hints": [
     "Matching characters at the ends never need to be deleted first.",
-    "When the first mismatch appears, only one of those two mismatched characters can be the deletion.",
+    "At the first mismatch, it is enough to try skipping the left character or the right character.",
     "After trying one skip, the rest must be an ordinary palindrome with no more deletions."
   ],
   "tags": [

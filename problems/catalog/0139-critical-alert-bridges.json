@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Run depth-first search across every connected component and assign each vertex a discovery order. For each DFS subtree, track the earliest discovery order reachable from that subtree using zero or more tree edges plus at most one back edge. A tree link is critical exactly when the child subtree cannot reach the parent or any ancestor without that tree link. Normalize every reported link so the smaller endpoint appears first, then sort the final list for deterministic equality checks. The runtime is linear in vertices plus links.",
+  "canonical_solution_md": "Run depth-first search across every connected component and assign each vertex a discovery order. For each DFS subtree, track the earliest discovery order reachable from that subtree using zero or more tree edges plus at most one back edge. A tree link is critical exactly when the child subtree cannot reach the parent or any ancestor without that tree link. Normalize every reported link so the smaller endpoint appears first, then sort the final list for deterministic equality checks. The search takes linear time in the number of vertices and edges. Sorting the b reported edges adds O(b log b) time.",
   "test_cases": {
     "python": [
       {

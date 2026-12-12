@@ -10,7 +10,7 @@
     "prefix-sums",
     "monotonic-search"
   ],
-  "description": "For each value in `targets`, return the first zero-based day `i` when the sum of `daily_gains[0]` through `daily_gains[i]` reaches or exceeds that value. Use -1 for any target you never reach.",
+  "description": "Each entry `daily_gains[i]` adds to the total on day `i`, starting on day 0.\n\nFor each value in `targets`, return the first day the total reaches or exceeds that value. Return the answers in the order of `targets`, using -1 for each target you never reach.",
   "constraints": [
     "0 ≤ len(daily_gains) ≤ 100,000",
     "0 ≤ daily_gains[i] ≤ 10⁹",

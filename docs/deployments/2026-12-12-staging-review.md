@@ -10,7 +10,7 @@ At 07:53 Pacific time, the project in `site/public/config.json` reported `ACTIVE
 The review read migration history and function metadata. It did not inspect account data, change project settings or deploy code.
 All 24 recorded versions and names matched files in [the repository](../../supabase/migrations).
 
-The branch now has 43 files. The same export leaves 19 missing versions.
+The branch now has 44 files. The same export leaves 20 missing versions.
 One missing file, `20261202141856_interview_debriefs_and_run_allowance.sql`, predates the latest recorded version, `20261202145618`.
 A check for newer timestamps alone would miss this file.
 
@@ -52,11 +52,11 @@ version
 CSV
 ```
 
-This example exits with code 1. It lists one file out of order and 18 newer files.
+This example exits with code 1. It lists one file out of order and 19 newer files.
 The first two lines identify the gap.
 
 ```text
-43 local files, 24 exported rows. 24 matched, 19 missing, 0 unknown.
+44 local files, 24 exported rows. 24 matched, 20 missing, 0 unknown.
 Out of order: 20261202141856_interview_debriefs_and_run_allowance.sql
 ```
 
@@ -109,19 +109,20 @@ Use only the staging target. Do not apply this historical list or repair history
 - [`20261212151135_core_question_additions.sql`](../../supabase/migrations/20261212151135_core_question_additions.sql)
 - [`20261212151230_core_question_access.sql`](../../supabase/migrations/20261212151230_core_question_access.sql)
 
-### Four files added after the review
+### Five files added after the review
 
 - [Recover previous reports](../../supabase/migrations/20261212173514_recover_previous_report.sql)
 - [Add starter files and test programs](../../supabase/migrations/20261212174915_catalog_language_artifacts.sql)
 - [Check question access for example runs](../../supabase/migrations/20261212183130_example_question_access.sql)
 - [Restore reviews after failed chat requests](../../supabase/migrations/20261212185054_restore_failed_chat_reviews.sql)
+- [Publish corrected questions and corresponding starters](../../supabase/migrations/20261212193100_reviewed_questions.sql)
 
 ## Upgrade test
 
 The [PostgreSQL test](../../tests/test_cloud_store.py) built a temporary database from the 24 matching files.
 It submitted a coding result and saved a rate limiter answer for a synthetic account. The first run applied the 15 missing files in order.
 A later run passed with 17 pending files after the report recovery and language changes.
-The current test selects all 19 pending files. The offline comparison does not run this database test.
+The current test selects all 20 pending files. The offline comparison does not run this database test.
 
 The original attempt showed the same description and grading cases. Replaying the report returned the same result.
 A new attempt showed *Maximum Sum of Consecutive Readings*. The original design answer and receipt still matched.

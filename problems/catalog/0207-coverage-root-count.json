@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build child lists from the parent array and aggregate each subtree after its children have contributed. The key state can be the set of required labels seen in a subtree, often represented compactly because only labels from the required set affect qualification. A node qualifies exactly when its aggregate covers the full required set. This reasoning handles a forest by starting aggregation at every root, and it handles an empty required set as a direct all-nodes result. The time is linear in the number of nodes plus relevant label characters, with space for the child structure and aggregate summaries. Re-scanning each subtree separately is easier to imagine but can become quadratic on a tall tree.",
+  "canonical_solution_md": "Build a list of children for each node. For each root, visit every node after its children. Record which required letters occur in the node’s own string or in any of its child subtrees. Count the node if this set contains every required letter.\n\nEach set fits in 26 bits because the strings use lowercase English letters. When no letters are required, every node qualifies. Each node and character needs one visit. The sets and child lists use space proportional to the number of nodes.",
   "test_cases": {
     "python": [
       {
@@ -112,15 +112,15 @@
   },
   "common_mistakes": [
     "Counting only labels on the current node instead of the full subtree.",
-    "Treating repeated labels in required as multiple required copies.",
+    "Counting a repeated letter in required more than once.",
     "Assuming there is exactly one root even though the input is a forest.",
     "Recursing deeply without considering Python recursion depth on a chain-shaped forest."
   ],
   "id": "0207-coverage-root-count",
   "fallback_hints": [
     "What letters can a parent collect from its children?",
-    "Only labels that appear in the required set matter for qualification.",
-    "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
+    "A node can hold several letters. Which of them appear in the required string?",
+    "Combine the required letters at a node with those in its child subtrees. Does the result include every required letter?"
   ],
   "tags": [
     "trees",
@@ -129,7 +129,7 @@
     "aggregation"
   ],
   "follow_up_questions": [
-    "How would you adapt the solution if labels were arbitrary strings rather than lowercase letters?",
+    "How would you represent the sets of letters if the alphabet included all Unicode characters?",
     "What changes if updates add or remove labels after preprocessing?",
     "How would you list the qualifying node ids instead of just counting them?"
   ],

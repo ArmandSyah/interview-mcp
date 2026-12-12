@@ -111,7 +111,7 @@
   "fallback_hints": [
     "It is easier to count pairs with sum at most a bound than to count the whole band directly.",
     "After sorting, one pointer can represent the smallest remaining score and the other the largest.",
-    "Use two inclusive at-most counts to isolate the closed range."
+    "Count pairs with a sum at most high. Subtract the count for sums at most low − 1."
   ],
   "tags": [
     "array",

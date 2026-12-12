@@ -10,7 +10,7 @@
     "online-assignment",
     "tie-breaking"
   ],
-  "description": "Start with `workers` workers at zero load. Assign each job in `job_loads` in order to the worker with the smallest total load, breaking ties by the smallest index. Return the final loads in worker index order.",
+  "description": "Workers have indices 0 through `workers - 1`. Each starts with a load of zero. Assign each job in `job_loads` in order to the worker with the smallest total load, breaking ties by the smallest index. Return the final loads in worker index order.",
   "constraints": [
     "1 ≤ workers ≤ 100,000",
     "0 ≤ len(job_loads) ≤ 200,000",

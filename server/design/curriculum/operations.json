@@ -8,7 +8,7 @@
       "latency",
       "fairness"
     ],
-    "brief_md": "Form two teams of five and assign a game server. How can you match a party of four with individual players while keeping the party together?\n\nA player accepts a match on a phone while their desktop withdraws from the queue. Decide which state their teammates see.",
+    "brief_md": "Form two teams of five and assign a game server. How can you match a party of four with individual players while keeping the party together?\n\nA player accepts a match on a phone at the same time they leave the queue on a desktop. Which action takes effect, and what do their teammates see?",
     "requirements": [
       "Keep a party together and assign each player to at most one match. Match within a stated latency bound.",
       "Let a party decline, time out or reconnect. Explain when its previous waiting time carries over."
@@ -24,7 +24,7 @@
     "hints": [
       "What can change between finding a candidate group and confirming it?",
       "Which restrictions can widen with time?",
-      "How can an accept from an expired offer be recognized?"
+      "How can the service tell that a player accepted an offer after it expired?"
     ],
     "rubric": [
       "State which team and latency restrictions are mandatory.",
@@ -55,9 +55,9 @@
       "thresholds",
       "reporting"
     ],
-    "brief_md": "Track the temperature of each shipment from readings taken once per minute. Detect when a box exceeds its limit at every minute boundary over a ten-minute span.\n\nA sensor loses contact in transit and the receiving warehouse later uploads its stored readings. What can staff conclude before and after that upload?",
+    "brief_md": "Design a service that checks a shipment’s temperature against its limit over ten-minute intervals. A sensor records the temperature once per minute. To confirm an alert, all 11 readings from the start through the end of the interval must exceed the limit.\n\nA sensor loses contact in transit. At the warehouse, it uploads readings from 09:00 through 09:10. What can staff conclude before and after the upload?",
     "requirements": [
-      "Distinguish a measured excursion from a gap with unknown temperature. Associate each measurement with the correct shipment.",
+      "Match each reading to its shipment. Distinguish an interval with high readings from a gap in the data.",
       "Keep alert acknowledgements and later corrections in the shipment report."
     ],
     "constraints": [
@@ -109,7 +109,7 @@
     ],
     "constraints": [
       "Support 100,000 rooms with up to 30 guests each. Most rooms issue fewer than two control commands per minute.",
-      "Aim for playback within 500 milliseconds between connected players after a short settling period."
+      "After playback settles, aim for a difference of at most 500 milliseconds between connected players."
     ],
     "scenarios": [
       "Two authorized hosts issue play and seek within one round trip. Which timeline do clients follow?",
@@ -149,7 +149,7 @@
       "resource-allocation",
       "change-propagation"
     ],
-    "brief_md": "Assign airport gates to arriving flights and publish changes. Each gate must fit the aircraft. The previous flight may still occupy the gate after its scheduled departure.\n\nPassengers at a departure board see a new gate while the ground crew still sees an earlier assignment. Explain how both groups discover and resolve the disagreement.",
+    "brief_md": "Assign airport gates to arriving flights and publish changes. Each gate must fit the aircraft. The previous flight may still occupy the gate after its scheduled departure.\n\nThe departure board shows a new gate, but the ground crew’s tablet still shows the old one. How can the crew identify the official assignment and get both displays to agree?",
     "requirements": [
       "Keep incompatible or overlapping uses off the same gate. Reserve arrival, service and departure intervals.",
       "Distinguish a proposed move from the official assignment. Keep a history for crew and passenger displays."
@@ -196,10 +196,10 @@
       "measurement",
       "deadlines"
     ],
-    "brief_md": "Ask households to reduce electricity use for 30 minutes and measure the resulting change. Each household can decline.\n\nA utility asks for 5 MW of savings. If some devices acknowledge the request without reducing consumption, how will the utility compare commitments with actual savings?",
+    "brief_md": "Ask households to reduce electricity use for 30 minutes and estimate the resulting reduction. Each household can decline.\n\nA utility asks for a 5 MW reduction in demand. Some devices accept the request but use as much electricity as before. How can the utility estimate the reduction from meter readings?",
     "requirements": [
       "Honor each household's consent and current opt-out setting. Bound the duration of each instruction.",
-      "Report committed capacity, measured use and estimated avoided use separately. State which reference baseline you use."
+      "Report committed capacity, measured use and estimated savings separately. Explain how you estimate what a household would have used without the request."
     ],
     "constraints": [
       "Track 250,000 enrolled devices. A request can target 50,000 homes within two minutes.",
@@ -254,7 +254,7 @@
     ],
     "scenarios": [
       "A high-priority request arrives while a noninterruptible experiment is running. What can the service promise?",
-      "A run finishes early while the next team is offline. How can a standby team use the time without losing the confirmed reservation?"
+      "A run ends early while the next team is offline. How can a standby team use the gap without displacing the next booking?"
     ],
     "hints": [
       "What resource does the setup interval consume?",
@@ -290,7 +290,7 @@
       "verification",
       "offline"
     ],
-    "brief_md": "Release a daily word puzzle so players can submit and share their scores after finishing.\n\nA player downloads tomorrow's puzzle before going offline and opens it after midnight in a different time zone. Which daily leaderboard should include the score?",
+    "brief_md": "Release a daily word puzzle so players can submit and share their scores after finishing.\n\nA player downloads tomorrow's puzzle before going offline and finishes it after midnight in a different time zone. Which edition did the player complete? Does the score qualify for a leaderboard?",
     "requirements": [
       "Show the correct edition under a stated release clock. Accept at most one official result per player and edition.",
       "Allow offline practice. Explain which offline scores can qualify for the official ranking."
@@ -304,7 +304,7 @@
       "An offline device changes its clock and submits a very fast score later. What evidence can the server verify?"
     ],
     "hints": [
-      "What is one puzzle edition's identity?",
+      "How do you distinguish a corrected puzzle from an earlier version for the same day?",
       "Which time claims can an offline client prove?",
       "How can friends share a result without revealing the answer?"
     ],
@@ -340,7 +340,7 @@
     "brief_md": "Schedule water use and report meter readings for farms sharing one canal. Each farm requests a start time, duration and maximum flow.\n\nTwo farms request the same hour. Their combined flow would exceed the canal limit even though each has enough daily allowance. How should the operator resolve the conflict?",
     "requirements": [
       "Check both the canal's simultaneous flow limit and each farm's daily volume allowance.",
-      "Track scheduled water separately from metered delivery. An offline site must close its timed allocation locally."
+      "Record each reservation and the volume actually delivered. Each site must stop its water allocation on time even if it loses its network connection."
     ],
     "constraints": [
       "Schedule 600 farms on 40 canal segments. Each meter reports a reading every minute.",
@@ -352,7 +352,7 @@
     ],
     "hints": [
       "How do flow rate and delivered volume differ?",
-      "Which conduit segments does a farm's allocation occupy?",
+      "Which canal segments carry water to this farm?",
       "What expires without a network connection?"
     ],
     "rubric": [

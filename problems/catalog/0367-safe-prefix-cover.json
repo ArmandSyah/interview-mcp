@@ -171,5 +171,5 @@
       "description": "Enumerate subsets of all possible prefixes, which ignores the laminar structure of trie subtrees."
     }
   ],
-  "description_md": "Given two arrays of strings, `required` and `forbidden`, choose nonempty prefixes that match every string in `required` and no string in `forbidden`. A prefix matches a string if the string starts with it.\n\nReturn the fewest prefixes needed, or `-1` if no such set exists."
+  "description_md": "Choose a set of nonempty prefixes so that each string in `required` starts with at least one of them. No string in `forbidden` can start with any chosen prefix.\n\nReturn the minimum number of prefixes, or `-1` if no such set exists."
 }

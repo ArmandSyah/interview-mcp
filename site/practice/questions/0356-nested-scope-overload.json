@@ -129,8 +129,8 @@
   },
   "hints": [
     "What total load has arrived since the start of the sequence?",
-    "When a scope opens, add its capacity to the current total. What does that sum tell you?",
-    "On a stack, store the smallest such limit among the open scopes at each level."
+    "A scope opens after 10 units of load and has capacity 5. How high can the total rise before this scope exceeds its capacity?",
+    "When a scope opens, its limit is the total load so far plus its capacity. Store the smallest active limit at each stack level."
   ],
   "followups": [
     "How would the design change if negative load adjustments were allowed?",

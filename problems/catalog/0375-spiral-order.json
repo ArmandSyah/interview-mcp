@@ -9,7 +9,7 @@
   "pattern_tags": [
     "shrinking-boundaries"
   ],
-  "description_md": "Return the elements of `matrix` in a clockwise spiral. Start in the top-left corner and move right along the first row. Each time you reach an edge or a cell you already visited, turn clockwise.",
+  "description_md": "Return the elements of `matrix` in a clockwise spiral. Start in the top-left corner facing right. Turn clockwise when the next step would leave the matrix or revisit a cell. Stop after you read every cell once.",
   "constraints": [
     "1 ≤ rows, columns ≤ 100",
     "Every row has the same number of columns.",

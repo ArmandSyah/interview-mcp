@@ -177,9 +177,9 @@
   ],
   "id": "0296-nested-counter-replay",
   "fallback_hints": [
-    "Separate what is currently visible from what has been permanently committed.",
-    "When a transaction opens, which counter value would you need to restore if it rolls back?",
-    "A commit keeps the visible changes. A rollback undoes changes in the current frame. Check the peak after additions and rollbacks."
+    "Which value do you need to remember for each open transaction?",
+    "If you commit an inner transaction, which value must an outer rollback restore?",
+    "Use a stack of saved values. Both commit and rollback remove the top value, but only rollback restores it. Track the highest counter value separately."
   ],
   "tags": [
     "stack",

@@ -167,8 +167,8 @@
   "id": "0328-reachable-toggle-signatures",
   "fallback_hints": [
     "When does a new mask produce a value that no earlier subset could make?",
-    "Use masks you have kept to clear the highest set bit of the new mask whenever possible.",
-    "If a bit remains that you cannot clear, the new mask doubles the number of distinct results."
+    "If a stored mask has the same highest set bit as the new mask, XOR the two. Repeat until you cannot clear another bit.",
+    "If the result is nonzero and no stored mask has the same highest bit, store the result. Why does this double the count?"
   ],
   "tags": [
     "bit-manipulation",

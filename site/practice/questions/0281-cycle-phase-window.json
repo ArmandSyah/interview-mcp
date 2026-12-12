@@ -10,7 +10,7 @@
     "cyclic-phase",
     "small-mode-enumeration"
   ],
-  "description": "The array `cycle` repeats indefinitely. You may start anywhere in this repeating pattern and change up to `max_changes` elements of `events`.\n\nReturn the length of the longest subarray of `events` that can match consecutive elements of the pattern.",
+  "description": "The array `cycle` repeats indefinitely. You may start anywhere in this repeating pattern and change up to `max_changes` elements of `events`.\n\nReturn the length of the longest subarray of `events` that can match consecutive elements of the pattern. If no nonempty subarray matches, return `0`.",
   "constraints": [
     "0 ≤ len(events) ≤ 200,000",
     "1 ≤ len(cycle) ≤ 20",

@@ -25,7 +25,7 @@
     "hints": [
       "Separate a name from the bytes it identifies.",
       "Choose the point at which a tag becomes visible.",
-      "List every reference a cleanup job must honor."
+      "If two teams use the same layer, what must the cleanup job check before deleting it?"
     ],
     "rubric": [
       "What can a successful pull return during a push?",
@@ -63,11 +63,11 @@
     ],
     "constraints": [
       "Use 400 workers. Each runs one test at a time.",
-      "Start 95% of interactive checks within 20 seconds under the stated normal load of 5 arrivals per minute."
+      "When five interactive checks arrive per minute, start at least 95% within 20 seconds."
     ],
     "scenarios": [
       "One release fills the queue with two-hour jobs. How does a new check start?",
-      "A worker returns after its lease expires. How do you handle two different results?"
+      "A worker reports a result after its assignment expires and another worker reruns the test. Which result counts?"
     ],
     "hints": [
       "Distinguish a suite from one execution.",
@@ -114,10 +114,10 @@
     ],
     "scenarios": [
       "A team force-pushes a branch. Which matches still belong to that branch?",
-      "A common identifier matches two million files. How do you bound the query?"
+      "A common identifier matches two million files. How can the search return the first page without reading every matching file?"
     ],
     "hints": [
-      "Decide what an indexed document names.",
+      "Which repository, file and revision does each search result identify?",
       "Check access before showing paths or snippets.",
       "Limit candidate files before reading complete blobs."
     ],
@@ -164,7 +164,7 @@
       "A publisher restarts after sending a transaction but before saving its position. What can repeat?"
     ],
     "hints": [
-      "Identify a repeatable snapshot and a log position.",
+      "How do you choose the position in the change log that corresponds to the initial copy?",
       "Do not confuse event time with commit order.",
       "Decide where to remember the last applied transaction."
     ],
@@ -213,7 +213,7 @@
     "hints": [
       "Record the chosen inputs before work starts.",
       "Keep temporary output separate from visible results.",
-      "Make publication a small operation."
+      "Once the new results are ready, how can you publish them without copying all 365 partitions again?"
     ],
     "rubric": [
       "Which changes count toward the rebuilt total?",
@@ -246,7 +246,7 @@
     "brief_md": "Delete a user's data from profile storage, search and analytics. Explain how the service tracks completion and what confirmation the user receives.\n\nAfter the user receives confirmation, an operator restores an old backup. How do you keep the deleted records unavailable?",
     "requirements": [
       "Authenticate the deletion request.",
-      "Track each storage owner's result.",
+      "Track the outcome of each deletion request in every storage system.",
       "Prevent restoration from exposing previously deleted records."
     ],
     "constraints": [
@@ -254,13 +254,13 @@
       "Finish live-store deletions within 30 days. Offline backups expire after 90 days."
     ],
     "scenarios": [
-      "A storage owner is unavailable for four days. What status does the user see?",
+      "One of the 12 storage systems is offline for four days. What status does the user see?",
       "A user creates a new account with the old email address. Which records does the request cover?"
     ],
     "hints": [
-      "Use an account generation independent of an email address.",
-      "Keep evidence of completion small.",
-      "Include restore procedures in the deletion contract."
+      "If someone reuses an email address, how will you distinguish the old account from the new one?",
+      "What evidence do you need to confirm completion without retaining personal details?",
+      "What must happen before users can read data from a restored backup?"
     ],
     "rubric": [
       "Which records and backup copies does completion cover?",
@@ -301,11 +301,11 @@
       "Consumers must continue decoding known schemas during a ten-minute registry outage."
     ],
     "scenarios": [
-      "Two teams submit different changes against version 7. Which versions can publish?",
+      "Two teams submit different changes based on version 7. If the registry accepts the first change, how should it check the second?",
       "A producer reuses a field name with a different unit. What can automated checks detect?"
     ],
     "hints": [
-      "Separate a schema ID from a mutable latest pointer.",
+      "If a producer sends an event under version 7, how can a consumer decode it after version 8 becomes available?",
       "Choose the set of readers covered by compatibility.",
       "Consider defaults and semantic changes."
     ],
@@ -354,7 +354,7 @@
     "hints": [
       "Find the boundary of the permission transaction.",
       "Keep a stable change ID.",
-      "Put verification material outside the writer's authority."
+      "What evidence could an auditor check even if an administrator can edit the audit log?"
     ],
     "rubric": [
       "What evidence must accompany a permission change?",
@@ -396,7 +396,7 @@
     ],
     "scenarios": [
       "A job publishes output but fails to report its inputs. How do you show that gap?",
-      "A workflow loops through intermediate tables with the same names. How does a trace stop?"
+      "A job repeatedly reads and writes a table with the same name. How can you trace each version without following a loop?"
     ],
     "hints": [
       "Separate dataset names from dataset versions.",
@@ -442,11 +442,11 @@
       "During normal operation dispatch 99% of due jobs within 30 seconds."
     ],
     "scenarios": [
-      "A local clock hour occurs twice during a time change. How many reports run?",
+      "A customer schedules a report for 01:30. The clocks go back and 01:30 occurs twice. How many reports should run?",
       "The service is down for two hours. How do you prevent catch-up work from delaying current jobs?"
     ],
     "hints": [
-      "Define occurrence identity before choosing a lock.",
+      "How can two schedulers tell whether they are about to start the same report?",
       "Separate scheduling from execution.",
       "Keep the customer's time zone with the rule."
     ],
@@ -495,7 +495,7 @@
     "hints": [
       "Separate arrival time from event time.",
       "Use an identifier that survives a retry.",
-      "Give each customer a measurable share of capacity."
+      "If one customer sends a burst of events, how much capacity remains for the others?"
     ],
     "rubric": [
       "Which totals can still change?",
@@ -532,7 +532,7 @@
       "Record when a revision becomes unavailable."
     ],
     "constraints": [
-      "Manage 50 TB in 200 daily revisions.",
+      "Manage 50 TB of data across 200 daily revisions.",
       "Most revisions replace less than 1% of the data."
     ],
     "scenarios": [
@@ -542,7 +542,7 @@
     "hints": [
       "Give a name to an immutable manifest.",
       "Distinguish integrity from permission to read.",
-      "Count physical bytes as well as logical dataset size."
+      "How do you distinguish the size of each revision from the space all revisions use together?"
     ],
     "rubric": [
       "When is a run reproducible?",
@@ -589,7 +589,7 @@
     "hints": [
       "Keep publication separate from download progress.",
       "Account for temporary and retained bytes.",
-      "Agree on a boundary policy for routes."
+      "What happens when a route crosses into a region that still uses the old map?"
     ],
     "rubric": [
       "Which offline actions must work?",
@@ -634,9 +634,9 @@
       "An evacuation zone shrinks before every initial message is sent. How do you prioritize corrections?"
     ],
     "hints": [
-      "Use a cheap candidate search before an exact geometry check.",
+      "How can you narrow the list of locations before you check which ones lie inside the polygon?",
       "Distinguish a location from a recipient.",
-      "Consider slow delivery after supersession."
+      "What if a subscriber receives an old warning after the correction?"
     ],
     "rubric": [
       "Which points count as inside the boundary?",
@@ -673,12 +673,12 @@
       "Version the calculation used by a model."
     ],
     "constraints": [
-      "Serve 40,000 lookups per second with a 15 millisecond service budget.",
+      "Serve 40,000 lookups per second. Allow 15 milliseconds for each lookup.",
       "Input events can arrive 20 minutes late."
     ],
     "scenarios": [
-      "A stream restore replays an hour of transactions. How do totals avoid growth?",
-      "A new definition counts refunds differently. How do two model versions serve together?"
+      "A stream processor restarts and replays an hour of transactions. How do you avoid counting them twice?",
+      "A new model counts refunds differently. How can both models get the counts they need during the rollout?"
     ],
     "hints": [
       "Track event time and availability time.",
@@ -713,7 +713,7 @@
       "operations",
       "availability"
     ],
-    "brief_md": "Rotate database credentials for 600 services without interrupting routine use. Some clients still have open connections that use the old credential.\n\nHow does the plan change if the old credential must stop working immediately?",
+    "brief_md": "Rotate database credentials for 600 services without interrupting routine use. Some clients still have open connections that use the old credential.\n\nIn an emergency, how do you block new connections that use the old credential? What happens to existing connections?",
     "requirements": [
       "Issue a new credential version.",
       "Show which services have adopted it.",
@@ -721,14 +721,14 @@
     ],
     "constraints": [
       "Manage 50,000 service credentials.",
-      "For a routine change, allow 30 minutes of overlap. For an emergency, stop new old-key sessions within 60 seconds."
+      "During routine changes, allow both versions for 30 minutes. In an emergency, reject new connections that use the old credential within 60 seconds."
     ],
     "scenarios": [
       "One service is offline throughout the overlap. How does it reconnect?",
       "The database has cached authentication decisions. How can the operator verify revocation?"
     ],
     "hints": [
-      "Model accepted versions at the verifier.",
+      "How can you tell which credential versions the database still accepts?",
       "Distinguish new authentication from existing sessions.",
       "Avoid putting credential values in telemetry."
     ],
@@ -768,14 +768,14 @@
     ],
     "constraints": [
       "Serve 200,000 queries per second at peak.",
-      "The normal cached-response target is 10 milliseconds for the 99th percentile."
+      "Return 99% of cached answers within 10 milliseconds under normal load."
     ],
     "scenarios": [
       "A popular record expires across the fleet at once. What keeps refreshes bounded?",
       "A zone contains a circular alias. How do you end the lookup and report the failure?"
     ],
     "hints": [
-      "Identify which authority supplies each lifetime.",
+      "Which name server determines how long you can reuse each answer?",
       "Combine concurrent refreshes for the same key.",
       "Budget both recursion depth and elapsed time."
     ],
@@ -822,9 +822,9 @@
       "Validation expires while an order is queued. Can the signer proceed?"
     ],
     "hints": [
-      "Separate domain ownership from possession of the signing key.",
+      "What proves control of the domain? What proves possession of the private key that matches the applicant’s public key?",
       "Record the authorized names and expiry.",
-      "Give the signing operation a recoverable identity."
+      "If the reply is lost, how can the service find the certificate it already signed?"
     ],
     "rubric": [
       "Which proof permits issuance for which names?",
@@ -869,7 +869,7 @@
       "A signing key is retired while some clients are offline. How do they learn which metadata to trust?"
     ],
     "hints": [
-      "Use artifact identity that survives a rename.",
+      "If a file keeps the same name but its contents change, how will the signer detect the change?",
       "Separate signing authority from build permissions.",
       "Track metadata versions as well as artifact versions."
     ],
@@ -918,7 +918,7 @@
     "hints": [
       "Keep the calculation policy distinct from the ledger.",
       "Choose a boundary for revealing results.",
-      "A refund is safe only under a stated condition."
+      "What must you prove about an unfinished query before returning its reserved units to the budget?"
     ],
     "rubric": [
       "What does the budget protect across retries?",
@@ -948,7 +948,7 @@
       "migration",
       "consistency"
     ],
-    "brief_md": "Move half of a shard's customer keys to another shard without stopping reads or writes. The original shard has outgrown its server.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
+    "brief_md": "Move half of a shard's customer keys to another shard while the database continues to serve traffic. The original shard has outgrown its server.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
     "requirements": [
       "Copy selected key ranges online.",
       "Handle writes during the copy.",
@@ -965,7 +965,7 @@
     "hints": [
       "Tie the copy to a log position.",
       "Version the owner map.",
-      "Separate rollback before cutover from recovery after cutover."
+      "What changes if the new shard has already accepted a write when it fails?"
     ],
     "rubric": [
       "Which read guarantees apply during migration?",
@@ -1006,7 +1006,7 @@
       "Connections average 2 megabits per second while available. Keep incomplete sessions for ten days after their last accepted segment."
     ],
     "scenarios": [
-      "The same segment number arrives with different bytes. What response should it receive?",
+      "The uploader retries a segment with different bytes under the same segment number. How should the server respond?",
       "A cleanup job and a completion request act on the same session. Which one succeeds?"
     ],
     "hints": [
@@ -1053,7 +1053,7 @@
       "Return the first matching page within three seconds for a one-hour search on indexed fields."
     ],
     "scenarios": [
-      "A team logs a unique value in every field. What prevents runaway index growth?",
+      "A team logs a different value for every field in each request. How do you limit the size of the index?",
       "A tenant reduces retention from 30 days to three. Which old results can still appear?"
     ],
     "hints": [
@@ -1106,7 +1106,7 @@
     "hints": [
       "Separate failure detection from authority to write.",
       "Keep a stable client operation ID.",
-      "Identify an independent source for reconciliation."
+      "If a charge is missing from the backup, where else could you verify it?"
     ],
     "rubric": [
       "What loss and recovery targets does the user observe?",
@@ -1136,7 +1136,7 @@
       "time",
       "operations"
     ],
-    "brief_md": "Route incident alerts across an on-call shift change. If an outage starts at 01:58 and the shift changes at 02:00, who gets called and who can acknowledge it?\n\nTwo monitors report the same outage. What status should callers see when an acknowledgment arrives after the incident has escalated?",
+    "brief_md": "Route incident alerts across an on-call shift change. If an outage starts at 01:58 and the shift changes at 02:00, who gets called and who can acknowledge it?\n\nTwo monitors report the same outage. What status should responders see if someone acknowledges the incident after it escalates?",
     "requirements": [
       "Group repeated alerts for an open incident.",
       "Route pages through a time-zone-aware roster.",
@@ -1151,7 +1151,7 @@
       "A phone provider times out after accepting a page. Which deliveries can repeat?"
     ],
     "hints": [
-      "Choose an incident correlation key.",
+      "How can the service tell whether two alerts describe the same outage?",
       "Record a roster version when assigning a responder.",
       "Distinguish delivered from acknowledged."
     ],
@@ -1195,7 +1195,7 @@
     ],
     "scenarios": [
       "A tablet clock moves backward during a shift. Which ID comes next?",
-      "A device backup is restored onto two tablets. How do you avoid assigning the same IDs?"
+      "An operator restores the same backup to two tablets. How do you prevent them from assigning identical IDs?"
     ],
     "hints": [
       "Separate uniqueness from clock accuracy.",
@@ -1241,13 +1241,13 @@
       "Limit any workspace to 5,000 pending uploads. Objects range from 1 KB to 20 GB."
     ],
     "scenarios": [
-      "A client promises 50 MB and sends 60 MB. Where should the extra bytes stop?",
-      "Completion races with expiration. Which transition can increase visible usage?"
+      "A client reserves 50 MB and sends 60 MB. When does the service reject the excess data?",
+      "An upload finishes just as its reservation expires. When do the bytes count toward the workspace’s stored files?"
     ],
     "hints": [
       "Define what quota measures.",
       "Track reservations independently of object bytes.",
-      "Choose one transaction for final charging."
+      "Which changes must happen together when an upload finishes?"
     ],
     "rubric": [
       "Which bytes count against the limit?",
@@ -1285,14 +1285,14 @@
     ],
     "constraints": [
       "Accept 10,000 ledger entries per second.",
-      "Answer a one-account point-in-time query over seven years of history within two seconds."
+      "A balance query can cover any date in the past seven years. Return the balance for one account within two seconds."
     ],
     "scenarios": [
       "Two transfers arrive with the same effective timestamp. How are results ordered?",
       "A correction predates six monthly snapshots. Which snapshots can a query reuse?"
     ],
     "hints": [
-      "Name both time coordinates in the request.",
+      "Which date describes when the balance applies? Which date limits the information available to the query?",
       "Use stable entries for each side of a transfer.",
       "Treat a cached balance as a result with a cutoff."
     ],
@@ -1328,7 +1328,7 @@
     "requirements": [
       "Ingest linked spans by trace ID.",
       "Show partial traces and missing spans.",
-      "Retain every observed error trace within the stated load."
+      "Save every trace that contains a reported error at the stated event rate."
     ],
     "constraints": [
       "Receive 1 million spans per second.",
@@ -1341,7 +1341,7 @@
     "hints": [
       "Route related spans to the same sampling decision.",
       "Separate local duration from global wall time.",
-      "Estimate the buffer needed for late errors."
+      "How much data must the collector hold while it waits for late errors?"
     ],
     "rubric": [
       "When does an observed trace qualify as failed?",
@@ -1388,7 +1388,7 @@
     "hints": [
       "Distinguish a desired version from an applied one.",
       "Version the rollout decision as well as the payload.",
-      "Choose a local signal of a healthy start."
+      "How can the terminal tell that it started successfully with the new configuration?"
     ],
     "rubric": [
       "What can a rollout stop promise to offline devices?",
@@ -1435,7 +1435,7 @@
     "hints": [
       "Separate file metadata from content storage.",
       "Choose the identity and scope of a deduplication key.",
-      "Check reachability before removing shared data."
+      "Which other files could still need the same bytes after one owner deletes a file?"
     ],
     "rubric": [
       "What is an identical file for this service?",
@@ -1480,7 +1480,7 @@
       "One target slows down and queues grow. Which original traffic property do you preserve?"
     ],
     "hints": [
-      "Separate open-loop arrivals from response-paced actors.",
+      "Which requests must wait for an earlier reply? Which can start at their recorded times?",
       "Mark fields that carry identity or secrets.",
       "Make destinations part of the approved run definition."
     ],

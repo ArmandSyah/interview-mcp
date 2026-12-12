@@ -103,9 +103,9 @@
     ]
   },
   "hints": [
-    "Moving a cut by one position changes the side counts of only one event code.",
-    "Consider tracking how many codes violate the balance rule instead of comparing two complete maps.",
-    "Remove the moving code's old validity contribution, change its left count, then add its new contribution."
+    "When you move the split one position to the right, which value changes sides?",
+    "Count how many values have frequencies that differ by more than one.",
+    "Compare the frequencies of the value that changed sides before and after the move. Does it now meet the rule?"
   ],
   "followups": [
     "How would the invariant change if the allowed difference were a parameter k?",

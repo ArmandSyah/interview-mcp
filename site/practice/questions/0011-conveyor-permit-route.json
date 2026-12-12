@@ -13,7 +13,7 @@
     "expanded-state",
     "resource-state"
   ],
-  "description": "Return the fewest steps from `start` to `target` among `station_count` stations, or -1 if no route exists. Each entry `[source, destination, permit_delta]` in `links` is a one-way link that takes one step.\n\nStart with `permits` permits. Each time you cross a link, add `permit_delta` to your count and discard any excess above `permit_cap`. You cannot cross if the count would become negative. You may revisit stations and reuse links.",
+  "description": "Return the fewest steps from `start` to `target` among `station_count` stations, or -1 if no route exists. Each entry `[source, destination, permit_delta]` in `links` is a one-way link that takes one step.\n\nYour initial permit count is `permits`. Each time you cross a link, add `permit_delta` to your count and discard any excess above `permit_cap`. You cannot cross if the count would become negative. You may revisit stations and reuse links.",
   "constraints": [
     "1 ≤ station_count ≤ 100,000",
     "0 ≤ len(links) ≤ 200,000",

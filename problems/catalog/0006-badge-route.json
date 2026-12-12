@@ -252,5 +252,5 @@
       "description": "Explores many repeated states and does not naturally guarantee shortest distance."
     }
   ],
-  "description_md": "Return the fewest corridor crossings from room `start` to room `target`, or -1 if no route exists. You have `badges` badges.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. Crossing costs one badge if `locked` is 1 and no badges if it is 0."
+  "description_md": "Return the fewest corridor crossings from room `start` to room `target`, or -1 if no route exists. Your initial badge count is `badges`.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. Crossing costs one badge if `locked` is 1 and no badges if it is 0."
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Scan from right to left and maintain a stack of readings that can still block or be seen by earlier readings. Lower readings on top are visible from the current reading and can be removed because the current reading dominates them for anything farther left. After those lower readings are removed, one remaining equal-or-higher reading is also visible and acts as the blocker. Each reading enters and leaves the stack at most once, giving linear runtime and linear worst-case storage.",
+  "canonical_solution_md": "Scan from right to left. Pop and count every smaller value from the top of the stack. If a value remains, count it once because it blocks the view beyond it. If that value equals the current one, pop it too. The nearer copy hides the farther copy from every position to the left. Push the current value. Each value enters and leaves the stack at most once, so time and space are linear.",
   "test_cases": {
     "python": [
       {
@@ -111,9 +111,9 @@
   ],
   "id": "0138-latency-sightline-counts",
   "fallback_hints": [
-    "A lower reading immediately to the right can be seen, but it may be hidden from earlier positions after a taller reading appears.",
-    "Equal or higher readings block the view beyond themselves.",
-    "A monotonic stack from the right can summarize which future readings are still relevant."
+    "From position `i`, how far can you see after the first value greater than or equal to `latencies[i]`?",
+    "Of two equal values to your right, only the nearer one can be visible.",
+    "Scan from right to left with a monotonic stack. After counting an equal value, replace it with the current one."
   ],
   "tags": [
     "array",

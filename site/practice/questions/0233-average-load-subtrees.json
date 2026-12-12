@@ -20,7 +20,7 @@
     {
       "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
       "output": "3",
-      "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+      "explanation": "The subtree at the root has an average of 32 / 6. The subtree at 8 averages 9, and the leaf at 10 averages 10. All three meet the threshold."
     },
     {
       "input": "level_order=[4, 4, 4], minimum_average=4",

@@ -99,9 +99,9 @@
     ]
   },
   "hints": [
-    "The consumed prefix lengths do not fully determine the cost of appending the next score.",
-    "Distinguish states by which input supplied the current final score.",
-    "From each state, either continue with the same source or switch to the next item of the other source."
+    "Suppose you have used two elements from each array. Do you know which value comes last in the merged array?",
+    "For each pair of prefix lengths, track the lowest cost for each possible source of the last element.",
+    "Try appending the next unused element from either array. How much does the last pair add to the cost?"
   ],
   "followups": [
     "How can the space usage be reduced without changing the time bound?",

@@ -191,7 +191,7 @@
   ],
   "id": "0050-escalation-distance-queries",
   "fallback_hints": [
-    "Distances in a tree become easy once you know where the two paths first meet.",
+    "Follow the path from each node to the root. Where do the paths first meet?",
     "Precompute ancestors at jump lengths that double each time.",
     "Equalize depths first, then move both nodes upward until their lowest shared ancestor is identified."
   ],

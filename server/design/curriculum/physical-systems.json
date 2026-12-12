@@ -23,7 +23,7 @@
     ],
     "hints": [
       "Which event proves the bike physically left the dock?",
-      "What durable state belongs at the station?",
+      "What must the station record so it can confirm a return after a restart?",
       "Can an unlock token be replayed on a different bike?"
     ],
     "rubric": [
@@ -69,7 +69,7 @@
       "Most riders start in the lobby, but one person on floor 47 has waited two minutes. How do you bound that wait?"
     ],
     "hints": [
-      "Which assignments have passengers already boarded?",
+      "Which passengers have already boarded, and which can still take a different car?",
       "How can a dispatch score account for waiting time as well as distance?",
       "What information can a panel use if it loses contact?"
     ],
@@ -102,23 +102,23 @@
       "concurrency",
       "pricing"
     ],
-    "brief_md": "Let a grocery shopper propose a substitute for a missing item. The customer can accept or reject the change before the shopper finishes the order.\n\nThe customer approves from their phone at the same moment the shopper marks the item unavailable. Decide which change the receipt shows.",
+    "brief_md": "Design a service that lets a store employee suggest a substitute when an item is out of stock. The customer can accept or reject it before the employee finishes the order.\n\nThe customer approves a substitute just as the employee reports that the substitute has sold out. Which item, if any, appears on the receipt?",
     "requirements": [
       "Keep each substitute linked to one original order line. Record quantity, price and customer approval.",
       "Apply a customer-selected deadline and price limit. Preserve the final receipt after checkout."
     ],
     "constraints": [
       "Handle 150,000 open orders with up to 80 lines each. Customer decisions peak at 2,500 per second.",
-      "A shopper can lose connectivity for five minutes. An order may have several open proposals."
+      "An employee’s phone can lose its connection for five minutes. An order may have several open proposals."
     ],
     "scenarios": [
       "A product price changes after approval but before checkout. What must be approved again?",
-      "The shopper's app submits an old proposal after the customer has chosen a different item. How does it recover?"
+      "An employee’s phone resends an old proposal after the customer has chosen another item. How should the app handle it?"
     ],
     "hints": [
       "What did the customer approve exactly?",
       "Can a line have two final substitutions?",
-      "How does the shopper learn that an offline update lost a race?"
+      "How does the employee learn that the customer made a different choice while the phone was offline?"
     ],
     "rubric": [
       "Specify what happens when the customer never replies.",
@@ -159,7 +159,7 @@
       "Stations can be offline for two hours. Do not depend on a remote response to end a session physically."
     ],
     "scenarios": [
-      "A charger reboots and its reported cumulative meter drops to zero. How do you determine the bill?",
+      "The charger restarts and its cumulative meter reading drops to zero. How do you calculate the bill?",
       "Two start requests reach a busy connector from different phones. Which result does each driver receive?"
     ],
     "hints": [
@@ -207,7 +207,7 @@
     ],
     "scenarios": [
       "A student's accommodation changes after publication. Which other seats must change?",
-      "A hall prints its register offline before a late reassignment. How does staff identify the current plan?"
+      "Staff print a seating plan while offline. A student then changes seats. How can staff find out which plan to use?"
     ],
     "hints": [
       "Which constraints are mandatory and which are preferences?",
@@ -254,7 +254,7 @@
     ],
     "scenarios": [
       "A clinic increases its cleaning interval after a busy day. How do future suggestions change?",
-      "A patient's reschedule fails after finding a new room. What happens to the original booking?"
+      "A patient tries to reschedule. The service finds a room but cannot reserve the interpreter. What happens to the original booking?"
     ],
     "hints": [
       "Which resource needs a travel buffer between neighboring bookings?",
@@ -290,7 +290,7 @@
       "capacity",
       "fairness"
     ],
-    "brief_md": "Board cars, bicycles and foot passengers from ferry standby lanes. A car needs deck space and a passenger seat for each person in it.\n\nWith three seats left, the first car carries four people and the next car carries two. Which boarding policy can staff explain to both drivers?",
+    "brief_md": "Board cars, bicycles and foot passengers from ferry standby lanes. A car needs deck space and a passenger seat for each person in it.\n\nThe ferry has room for either car but only three passenger seats left. Four people are in the first car and two in the next. Who can board, and how should staff explain the decision?",
     "requirements": [
       "Track separate capacity limits for vehicle deck length and passenger seats.",
       "Reserve capacity at the gate and confirm actual boarding. Explain skipped entries and protect them on the next sailing."
@@ -347,7 +347,7 @@
       "Some devices are offline for weeks. Limit rollout traffic to 100 TB per day."
     ],
     "scenarios": [
-      "A bad version reports success but reboots every hour. How do you detect the problem and stop expansion?",
+      "The update reports success, but the device restarts every hour. How do you detect the problem and stop the rollout?",
       "A trial boot starts migrating settings and loses power. Which boot slot and data version can the device safely use?"
     ],
     "hints": [
@@ -400,7 +400,7 @@
     "hints": [
       "Which meter readings belong to the same counter?",
       "What assumptions let you split consumption across a tariff boundary?",
-      "Can you explain a revised bill from retained evidence?"
+      "What records show why a corrected bill differs from the original?"
     ],
     "rubric": [
       "Define how the household sees measured and estimated intervals.",
@@ -445,7 +445,7 @@
       "Two counters briefly cover the same lane during a repair. Which readings belong in the total?"
     ],
     "hints": [
-      "What identifies a five-minute bucket across a reboot?",
+      "How can you recognize the same five-minute count if a counter sends it again after a restart?",
       "Which device was authoritative for a lane during a handoff?",
       "How will a reader tell a real zero from a missing reading?"
     ],

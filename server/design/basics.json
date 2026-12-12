@@ -8,12 +8,12 @@
       "data-model",
       "caching"
     ],
-    "brief_md": "Design a URL shortener that redirects visitors to a URL chosen by the publisher. Trace one redirect and explain what changes when thousands of visitors scan the same link on a poster at once.\n\nExample 1. A visitor opens /summer on a new phone. The link is active. The visitor should reach the destination the publisher chose.\n\nExample 2. The publisher disables /summer just after a visitor opens it. A second visitor scans the poster. What can the second visitor see, and for how long?",
+    "brief_md": "Design a URL shortener that lets a publisher create a short link for a destination URL. Trace one redirect and explain what changes when thousands of visitors scan the same link on a poster at once.\n\nExample 1. A visitor opens /summer on a new phone. The link is active. The visitor should reach the destination the publisher chose.\n\nExample 2. The publisher disables /summer just after a visitor opens it. A second visitor scans the poster. What can the second visitor see, and for how long?",
     "requirements": [
       "Create a short link for a destination URL. Redirect visitors who open that link.",
       "Let owners disable their links. Specify when visitors will see that change.",
       "Define the response for an unknown, expired, or disabled link.",
-      "Only the customer who owns a link can manage it."
+      "Only the publisher who owns a link can manage it."
     ],
     "constraints": [
       "Expect 20 million redirects and 100,000 new links per day. Peak traffic reaches five times the average.",
@@ -27,7 +27,7 @@
       "The primary data store is unavailable for ten minutes. Which requests can still succeed?"
     ],
     "hints": [
-      "What response should a customer or visitor get when they create, open, or disable a link?",
+      "What response does a publisher get after creating or disabling a link? What does a visitor get when opening it?",
       "Which requests are frequent? Which ones need the latest value? Use those answers to decide what to cache.",
       "Trace a visitor's request after the owner disables a cached link. When does the redirect stop working?"
     ]
@@ -45,7 +45,7 @@
     "requirements": [
       "Keep each customer's requests within their quota. Define the response when a request exceeds the limit.",
       "Specify whether customers can send a burst of requests. Explain when capacity becomes available again.",
-      "A customer has one request left and two servers receive requests at once. Which requests can proceed?",
+      "Enforce the same quota when two servers check a customer's requests at the same time.",
       "Let operators change one customer's limit without changing another customer's allowance."
     ],
     "constraints": [

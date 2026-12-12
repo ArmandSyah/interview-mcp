@@ -26,6 +26,7 @@ OUTPUT = ROOT / "supabase/migrations/20261212144942_direct_design_prompts.sql"
 GRADING_BASE = ROOT / "supabase/migrations/20261212144944_direct_coding_prompts.sql"
 GRADING_OUTPUT = ROOT / "supabase/migrations/20261212151135_core_question_additions.sql"
 LANGUAGE_OUTPUT = ROOT / "supabase/migrations/20261212174915_catalog_language_artifacts.sql"
+REVIEW_OUTPUT = ROOT / "supabase/migrations/20261212193100_reviewed_questions.sql"
 
 
 def build_seed(*, grading: bool = False, languages: bool = False) -> str:
@@ -175,21 +176,49 @@ def build_grading_update() -> str:
     return "\n".join([header, *(line for line in statements if line not in previous)]) + "\n"
 
 
+def build_review_update() -> str:
+    """Publish changed revisions before their examples and language artifacts."""
+    statements = ["-- Generated with python -m tools.cloud_catalog --review."]
+    for options, migrations in (
+        ({}, (OUTPUT,)),
+        ({"grading": True}, (GRADING_BASE, GRADING_OUTPUT)),
+        ({"languages": True}, (LANGUAGE_OUTPUT,)),
+    ):
+        # The generator emits one statement per line. Each includes the content revision.
+        previous = {
+            line for path in migrations for line in path.read_text(encoding="utf-8").split("\n")[1:]
+        }
+        current = build_seed(**options).rstrip("\n").split("\n")[1:]
+        statements.extend(line for line in current if line not in previous)
+    return "\n".join(statements) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--grading", action="store_true")
     mode.add_argument("--languages", action="store_true")
+    mode.add_argument("--review", action="store_true", help="Emit the reviewed catalog changes.")
     parser.add_argument("--output", type=Path)
     arguments = parser.parse_args()
-    default = (
-        LANGUAGE_OUTPUT if arguments.languages else GRADING_OUTPUT if arguments.grading else OUTPUT
-    )
-    output = arguments.output or default
-    seed = (
-        build_grading_update() if arguments.grading else build_seed(languages=arguments.languages)
-    )
+    # All three existing check commands must also validate the new revisions.
+    if arguments.review or (arguments.check and not arguments.output):
+        output = arguments.output or REVIEW_OUTPUT
+        seed = build_review_update()
+    else:
+        seed = (
+            build_grading_update()
+            if arguments.grading
+            else build_seed(languages=arguments.languages)
+        )
+        output = arguments.output or (
+            LANGUAGE_OUTPUT
+            if arguments.languages
+            else GRADING_OUTPUT
+            if arguments.grading
+            else OUTPUT
+        )
     if arguments.check:
         if not output.exists() or output.read_text(encoding="utf-8") != seed:
             raise SystemExit("Cloud catalog differs from the public examples. Rebuild the seed.")

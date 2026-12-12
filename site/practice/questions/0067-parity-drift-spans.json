@@ -21,12 +21,12 @@
     {
       "input": "events=[0, 1, 0], feature_count=2",
       "output": "4",
-      "explanation": "The valid spans are [0] at each occurrence, [1], and [0, 1, 0]. Spans [0, 1] and [1, 0] have two odd-count features."
+      "explanation": "Each of the three single elements qualifies. In [0, 1, 0], only 1 occurs an odd number of times. Neither pair qualifies."
     },
     {
       "input": "events=[0, 0, 0], feature_count=1",
       "output": "6",
-      "explanation": "Every span contains only category 0. All six nonempty spans have at most one category with an odd count."
+      "explanation": "Every subarray contains only zeros, so all six subarrays qualify."
     }
   ],
   "entrypoint": "count_parity_drift_spans",

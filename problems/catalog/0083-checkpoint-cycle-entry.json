@@ -124,8 +124,8 @@
   "id": "0083-checkpoint-cycle-entry",
   "fallback_hints": [
     "A cycle means a traversal can keep moving without ever reaching the end marker.",
-    "Two traversal positions moving at different speeds reveal whether such a loop is reachable.",
-    "After a meeting inside the loop, compare one traversal from the head with one from the meeting point to locate the entry."
+    "Start two pointers at the head. Move one by a single link and the other by two links. Can they meet without a cycle?",
+    "When they meet, move one pointer back to the head. Advance both one link at a time until they meet again."
   ],
   "tags": [
     "linked-list",

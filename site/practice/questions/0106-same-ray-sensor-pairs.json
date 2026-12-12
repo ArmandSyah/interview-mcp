@@ -22,7 +22,7 @@
     {
       "input": "points=[[1,1],[2,2],[-1,-1],[2,0],[5,0],[0,3],[0,-6]]",
       "output": "2",
-      "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical points point in opposite directions."
+      "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The two points on the y-axis lie on opposite rays."
     },
     {
       "input": "points=[[3, 6], [1, 2], [2, 4], [-1, -2]]",
@@ -131,8 +131,8 @@
     ]
   },
   "hints": [
-    "Points on the same directed ray have the same reduced coordinate ratio.",
-    "Keep the signs when you reduce a direction vector. Two opposite rays have the same slope.",
+    "How can you describe a direction without dividing by a coordinate that might be zero?",
+    "Divide both coordinates by the greatest common divisor of their absolute values. Preserve both signs.",
     "After grouping by normalized direction, each group contributes the number of unordered pairs inside it."
   ],
   "followups": [

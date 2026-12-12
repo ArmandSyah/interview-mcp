@@ -97,7 +97,7 @@
   "hints": [
     "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
     "Keep unfinished group totals separate from the total just outside that group.",
-    "Do not forget to finish a multi-digit number before processing a bracket."
+    "Add the current number to its group when you reach a bracket or the end of the string."
   ],
   "followups": [
     "How would the parser change if groups used an explicit multiplier before the opening bracket?",

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a one-dimensional table where each entry records how many processed-index subsets reach that total. The empty subset starts the count for total zero. For each duration, update totals in descending order so the current item cannot be reused during the same iteration. Adding the count from the previous total extends every older plan with the current item. Duplicate durations naturally create separate plans because each index is processed independently. The runtime is proportional to the number of items times the target, and the table uses linear space in the target.",
+  "canonical_solution_md": "Use a one-dimensional table where each entry records how many processed-index subsets reach that total. The empty subset starts the count for total zero. For each duration, update totals in descending order so the current item cannot be reused during the same iteration. For each total, add the count at that total minus the current duration. Reduce each sum modulo 1,000,000,007. Equal durations at different indices contribute separately. The runtime is proportional to the number of items times the target, and the table uses linear space in the target.",
   "test_cases": {
     "python": [
       {
@@ -97,7 +97,7 @@
   ],
   "id": "0143-exact-review-budget-plans",
   "fallback_hints": [
-    "A plan is based on item indices, so equal durations still represent separate choices.",
+    "If two indices hold the same duration, how many choices do you have when you select just one of them?",
     "Track how many ways each total can be made after processing a prefix of the items.",
     "When using one table, update target totals from high to low so one item is not counted twice."
   ],

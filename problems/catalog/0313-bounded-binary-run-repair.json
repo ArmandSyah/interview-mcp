@@ -93,7 +93,7 @@
   "fallback_hints": [
     "What are the possible lengths and values of the final run?",
     "Use prefix sums to count the flips needed to change a substring to all zeros or all ones.",
-    "If the last run contains zeros, any run before it must end in a one. Try each allowed length for the final run."
+    "If the final run consists of zeros, the run immediately before it must consist of ones. Try each allowed length for the final run."
   ],
   "tags": [
     "dynamic-programming",

@@ -5,7 +5,8 @@ Offer anonymous practice. Add Supabase Free for people who want to resume an int
 No paid server, domain purchase, model key or advertising account is necessary for this trial.
 
 The [production build and publication instructions](../site/production/README.md) cover the anonymous release.
-The manual workflow defaults to verification only. The local rehearsal made no deployment or account change.
+The manual workflow defaults to verification only. The [Cloudflare preview](https://review.interview-workbench-staging.pages.dev/) serves static files on a separate project.
+It excludes Functions and uses no account service. Anyone with the link can open it.
 The target is $0 in additional monthly service charges. The plan excludes existing equipment, electricity and staff time.
 Temporary provider credits do not qualify. See the [two-week launch plan](launch-plan.md) for recruitment and return measures.
 
@@ -44,13 +45,13 @@ These measurements cover the local build on December 12. The public release stil
 
 | Check | Result |
 | --- | ---: |
-| Production files | 460 files, 15,802,404 bytes |
-| GitHub Pages build | 463 files, 16,280,975 bytes |
-| Staging files | 465 files, 16,276,301 bytes |
+| Production files | 460 files, 15,809,642 bytes |
+| GitHub Pages build | 463 files, 16,288,213 bytes |
+| Staging files | 465 files, 16,283,539 bytes |
 | Largest file, the editor bundle | 3,401,877 bytes |
 | Empty local PostgreSQL 16 database | 7,683,095 bytes |
-| Same database after 43 migrations and test authentication setup | 16,948,247 bytes |
-| Additional database space | 9,265,152 bytes |
+| Same database after 44 migrations and test authentication setup | 18,906,135 bytes |
+| Additional database space | 11,223,040 bytes |
 
 The local database includes no real user history. Supabase adds its own services. Check the actual project before estimating headroom.
 The local browser test completed coding and design check-ins with zero external requests. The transfer and rollback test also passed.
@@ -98,7 +99,7 @@ The production workflow publishes static files only. Adding accounts will requir
 
 1. **Rehearse locally.** Follow the [staging instructions](../site/staging/README.md) with publication disabled. Run both volunteer tasks and transfer a draft in each direction.
 2. **Check free capacity.** Confirm the actual Cloudflare plan and both [Supabase project slots](https://supabase.com/docs/guides/platform/billing-faq). If no slot remains, use the [local database rehearsal](local-interview-continuity.md).
-3. **Test staging.** Use a separate Supabase project. Preview the complete migration list with `supabase db push --dry-run --include-all`. The [last review](deployments/2026-12-12-staging-review.md) found 24 deployed versions. This branch has 43. One missing migration predates the newest deployed version.
+3. **Test staging.** Use a separate Supabase project. Preview the complete migration list with `supabase db push --dry-run --include-all`. The [last review](deployments/2026-12-12-staging-review.md) found 24 deployed versions. This branch has 44. One missing migration predates the newest deployed version.
 4. **Verify recovery.** Export and encrypt [database backups](https://supabase.com/docs/guides/platform/backups) before changes. Restore a copy. Free projects can [pause after low activity](https://supabase.com/docs/guides/platform/free-project-pausing). Test local access during an outage.
 5. **Verify sign-in.** Register [exact callbacks](provider-sign-in.md). Link both providers to one test account. Resume one interview across both clients. Confirm a second account cannot read or change it.
 6. **Prepare production.** Use the [production workflow](../.github/workflows/pages-production.yml) on a separate project. Verify both demos and downloads. Test old invitation links on GitHub Pages.

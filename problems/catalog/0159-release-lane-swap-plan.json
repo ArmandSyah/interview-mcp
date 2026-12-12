@@ -131,9 +131,9 @@
   ],
   "id": "0159-release-lane-swap-plan",
   "fallback_hints": [
-    "A decision at one position only needs to compare with the realized values at the previous stage.",
+    "To check a swap at index `i`, compare the new pair with the pair at index `i - 1` after any earlier swap.",
     "Track two costs: current position unchanged and current position swapped.",
-    "Discard transitions that would break strict increase in either lane."
+    "Discard a choice if either value is less than or equal to the previous value in its array."
   ],
   "tags": [
     "dynamic-programming",
@@ -170,7 +170,7 @@
     "0 ≤ len(top) == len(bottom) ≤ 100,000",
     "-10⁹ ≤ top[i], bottom[i] ≤ 10⁹",
     "A position swap exchanges top[i] and bottom[i] only at that index.",
-    "Both final lanes must be strictly increasing, not merely nondecreasing."
+    "Both final arrays must be strictly increasing."
   ],
   "suboptimal_solutions": [
     {

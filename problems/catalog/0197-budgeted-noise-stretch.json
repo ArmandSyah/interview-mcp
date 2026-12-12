@@ -159,9 +159,9 @@
   ],
   "id": "0197-budgeted-noise-stretch",
   "fallback_hints": [
-    "When a run exceeds its cost limit, can adding another event lower its cost?",
+    "If a subarray costs more than the budget, can adding another label reduce the cost?",
     "Track both total cost and label frequencies, and shrink until both constraints are valid.",
-    "After repairing the window for a right endpoint, its current length is safe to compare with the best."
+    "For each right endpoint, how far left can the subarray start and still meet both limits?"
   ],
   "tags": [
     "array",
@@ -186,7 +186,7 @@
     {
       "input": "labels=[\"a\", \"b\", \"c\"], costs=[1, 1, 1], max_distinct=0, budget=10",
       "output": "0",
-      "explanation": "Every nonempty run contains at least one event type. A limit of zero rules them all out."
+      "explanation": "Every nonempty subarray contains at least one label. None can satisfy a limit of zero distinct labels."
     }
   ],
   "pattern_tags": [

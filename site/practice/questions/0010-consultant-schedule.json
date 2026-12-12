@@ -8,10 +8,10 @@
     "prefix-dp",
     "non-adjacent-choice"
   ],
-  "description": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices.",
+  "description": "Return the largest sum you can make by choosing values from `fees` without choosing adjacent indices. An empty array gives a sum of 0.",
   "constraints": [
     "0 ≤ len(fees) ≤ 100,000",
-    "Project fees are non-negative integers."
+    "Each value in fees is a nonnegative integer."
   ],
   "examples": [
     {

@@ -25,7 +25,7 @@
     {
       "input": "windows=[[0, 3, 2], [3, 6, 2]], threshold=2",
       "output": "6",
-      "explanation": "The load stays at 2 from time 0 through the start of time 6. The shared endpoint adds no extra time."
+      "explanation": "The first interval ends when the second starts. The load is 2 from time 0 up to but excluding time 6."
     }
   ],
   "entrypoint": "blackout_exposure_time",
@@ -118,7 +118,7 @@
   "hints": [
     "The active load changes only at window starts and ends.",
     "Think about the time span between two consecutive event times, not just the event times themselves.",
-    "Half-open endpoints make touching windows combine across adjacent spans without double-counting a single instant."
+    "Combine all changes at the same time before you calculate the load for the next interval."
   ],
   "followups": [
     "How would you return the actual exposed intervals instead of the total duration?",

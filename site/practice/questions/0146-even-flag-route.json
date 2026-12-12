@@ -15,7 +15,7 @@
     "0 ≤ len(edges) ≤ 200,000",
     "Each edge is [from, to, cost, flagged] with 0 ≤ from, to < n, 0 ≤ cost ≤ 10⁹, and flagged in {0, 1}.",
     "0 ≤ start, target < n",
-    "A route may revisit vertices if doing so lowers the best valid parity-state cost."
+    "You may visit the same vertex more than once."
   ],
   "examples": [
     {
@@ -146,9 +146,9 @@
     ]
   },
   "hints": [
-    "A vertex can be reached with two different meanings depending on flagged-link parity.",
-    "Treat parity as part of the shortest-path state instead of trying to repair the route afterward.",
-    "The requested answer is the target vertex with even parity, not just the cheapest target visit."
+    "Two paths can reach the same vertex with different numbers of flagged edges. When can only one of those paths lead to a valid answer?",
+    "For each vertex, track two minimum costs. One is for an even number of flagged edges and the other is for an odd number.",
+    "Run Dijkstra’s algorithm on these pairs of costs. Each flagged edge switches between even and odd."
   ],
   "followups": [
     "How would the state change if the number of flagged links had to be divisible by 3?",

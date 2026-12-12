@@ -221,7 +221,7 @@
     {
       "input": "windows=[[2, 6], [2, 6]]",
       "output": "[4, 0]",
-      "explanation": "Either cancellation leaves an identical window of length 4. Choose the smaller original index, 0."
+      "explanation": "Removing either interval leaves [2, 6), which has length 4. Choose index 0 to break the tie."
     }
   ],
   "pattern_tags": [

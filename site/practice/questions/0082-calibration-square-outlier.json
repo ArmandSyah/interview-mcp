@@ -119,7 +119,7 @@
   "hints": [
     "A set of points fits in a square once both its x-span and y-span fit within the side length.",
     "Only points that affect a coordinate extreme can improve the bounding square when removed.",
-    "Track primary and backup extremes so each possible removal can be evaluated without rescanning all points."
+    "Track the two smallest and two largest coordinates on each axis, including duplicates. Which values remain if you remove one point?"
   ],
   "followups": [
     "How would you adapt this if exactly one point must be discarded?",

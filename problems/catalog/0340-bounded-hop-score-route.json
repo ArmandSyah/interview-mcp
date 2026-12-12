@@ -155,7 +155,7 @@
   "fallback_hints": [
     "What is the best score you can earn on arrival at a given index?",
     "Which range of previous indices can reach it in one jump?",
-    "Keep the scores at reachable indices in decreasing order. Drop an index when a jump from it would be too long."
+    "Store reachable indices in decreasing order of their best total score. Add each index at distance min_hop. Remove it when its distance exceeds max_hop."
   ],
   "tags": [
     "dynamic-programming",
@@ -201,5 +201,5 @@
       "description": "Evaluates the recurrence directly without reusing the maximum of overlapping predecessor windows."
     }
   ],
-  "description_md": "Start at index `0` of `scores` and jump forward by any integer from `min_hop` to `max_hop`, inclusive, until you reach the last index. You earn the score at each index you visit, including the start.\n\nReturn the maximum total score, or `None` if you cannot reach the last index. If the array has one element, you earn its score once."
+  "description_md": "Start at index `0` of `scores`. On each jump, move forward by `min_hop` to `max_hop` positions, inclusive. You earn the score at each index you visit, including the start.\n\nReturn the maximum total score for a path that ends at the last index. If no path reaches it, return `None` in Python, shown as `null` in the examples. If the array has one element, you earn its score once."
 }

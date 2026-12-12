@@ -172,14 +172,14 @@
     ]
   },
   "common_mistakes": [
-    "Treating the graph as undirected and merging one-way handoff chains.",
+    "Treating one-way edges as if they connected vertices in both directions.",
     "Counting every directed cycle separately instead of maximal mutual-reachability groups.",
     "Forgetting that a single node with a self-loop is non-trivial under the problem definition."
   ],
   "id": "0154-mutual-escalation-groups",
   "fallback_hints": [
     "If two vertices can reach each other, must they have a direct link in each direction?",
-    "Start with one queue. Which other vertices can both receive a handoff from it and send one back through a path?",
+    "Choose one vertex. Which vertices can it reach, and which can reach it? Their intersection gives its strongly connected component.",
     "Count each group with multiple vertices. For a group of one, check for a link from that vertex to itself."
   ],
   "tags": [

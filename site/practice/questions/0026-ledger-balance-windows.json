@@ -30,7 +30,7 @@
     {
       "input": "deltas=[-1, 1, -1, 1], target=0",
       "output": "4",
-      "explanation": "Two neighboring pairs sum to zero starting at −1, and one starts at 1. The full four-entry span also sums to zero."
+      "explanation": "Each adjacent pair sums to zero, so there are three matches of length two. The full array gives a fourth match."
     }
   ],
   "entrypoint": "count_balance_windows",

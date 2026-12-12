@@ -29,7 +29,7 @@
     {
       "input": "incidents=[[4, 5], [1, 2]], max_gap=1",
       "output": "[[1, 2], [4, 5]]",
-      "explanation": "The first interval ends at 2. The next starts at 4. Their gap of 2 exceeds the limit of 1."
+      "explanation": "After sorting, [1, 2] comes before [4, 5]. The gap is 4 − 2 = 2, which exceeds the limit of 1."
     }
   ],
   "entrypoint": "outage_clusters",

@@ -10,7 +10,7 @@
     "two-agent-state",
     "overlap-deduplication"
   ],
-  "description": "Two paths start at the top-left and top-right corners of `grid`. At each step, both move down one row and may move one column left or right, staying inside the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once.",
+  "description": "Two paths start at the top-left and top-right corners of `grid`. Each path moves down one row at a time. It can stay in the same column or move one column left or right without leaving the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once.",
   "constraints": [
     "1 ≤ len(grid) ≤ 70",
     "1 ≤ len(grid[0]) ≤ 70",

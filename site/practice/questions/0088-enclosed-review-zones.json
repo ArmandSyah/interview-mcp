@@ -23,7 +23,7 @@
     {
       "input": "grid=[[0,0,0,0],[0,1,1,0],[0,1,0,0],[0,0,0,0]]",
       "output": "1",
-      "explanation": "The three open cells form one region. None of them lies on the outer edge."
+      "explanation": "The three ones form one region. None lies on the outer edge."
     },
     {
       "input": "grid=[[1,1,0],[0,1,0],[0,0,0]]",
@@ -142,9 +142,9 @@
     ]
   },
   "hints": [
-    "Find all open cells reachable from one open cell.",
+    "Start at a cell with value 1. Which other ones can you reach by moving through ones?",
     "What happens to the whole region if even one of its cells lies on the outer edge?",
-    "Mark each open cell you visit so that you examine its region only once."
+    "Mark each cell as you visit it so you count each region only once."
   ],
   "followups": [
     "How would you count the total area of enclosed zones instead of the number of zones?",

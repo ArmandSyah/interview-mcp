@@ -22,7 +22,7 @@
   ],
   "interview_signal": "Candidate can recognize that reaching the same station with a different permit count can change future reachability.",
   "expected_time_minutes": 30,
-  "description_md": "Return the fewest steps from `start` to `target` among `station_count` stations, or -1 if no route exists. Each entry `[source, destination, permit_delta]` in `links` is a one-way link that takes one step.\n\nStart with `permits` permits. Each time you cross a link, add `permit_delta` to your count and discard any excess above `permit_cap`. You cannot cross if the count would become negative. You may revisit stations and reuse links.",
+  "description_md": "Return the fewest steps from `start` to `target` among `station_count` stations, or -1 if no route exists. Each entry `[source, destination, permit_delta]` in `links` is a one-way link that takes one step.\n\nYour initial permit count is `permits`. Each time you cross a link, add `permit_delta` to your count and discard any excess above `permit_cap`. You cannot cross if the count would become negative. You may revisit stations and reuse links.",
   "examples": [
     {
       "input": "station_count=4, links=[[0,1,-1],[0,2,0],[2,1,1],[1,3,-1]], start=0, target=3, permits=1, permit_cap=2",

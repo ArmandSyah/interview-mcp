@@ -14,7 +14,7 @@
     "0 ≤ len(days) ≤ 100,000",
     "0 ≤ span ≤ 10⁹",
     "Each day is an integer between 0 and 10⁹.",
-    "A entry must belong to exactly one batch."
+    "Each entry belongs to exactly one group."
   ],
   "examples": [
     {
@@ -25,7 +25,7 @@
     {
       "input": "days=[5, 5, 5], span=0",
       "output": "1",
-      "explanation": "All three values are equal. They fit in one batch even with a span of zero."
+      "explanation": "All three values are equal. They fit in one group even with a span of zero."
     }
   ],
   "entrypoint": "min_refresh_batches",
@@ -99,9 +99,9 @@
     ]
   },
   "hints": [
-    "After sorting, the earliest uncovered day must start or belong to the next batch.",
-    "A batch anchored at that earliest day should absorb every day within span.",
-    "Once a day is beyond the anchored span, no later day can fit in that same batch."
+    "Sort the values. Which group must contain the smallest value?",
+    "If the smallest value in a group is `d`, every value through `d + span` can join it.",
+    "Start the next group at the first value greater than `d + span`."
   ],
   "followups": [
     "How would the problem change if each batch had a maximum size?",

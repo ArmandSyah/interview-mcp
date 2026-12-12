@@ -102,7 +102,7 @@
   "hints": [
     "After sorting the array, which elements could you pair with its smallest value?",
     "How many pairs can an array of this length contain at most?",
-    "Use the lower half of the sorted array for the smaller values. For each one, find the smallest unused partner that meets the gap."
+    "Split the sorted array in half. For odd lengths, put the middle value in the upper half. Match each lower value with the smallest available upper value that meets the gap."
   ],
   "followups": [
     "How would you return the original indices of one optimal pairing?",

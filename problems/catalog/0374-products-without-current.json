@@ -13,7 +13,7 @@
   "constraints": [
     "2 ≤ len(nums) ≤ 100,000",
     "−10 ≤ nums[i] ≤ 10",
-    "Every prefix product, suffix product and output value fits in a signed 32-bit integer."
+    "Each output fits in a signed 32-bit integer. The same holds for every prefix or suffix shorter than the full array."
   ],
   "examples": [
     {
@@ -170,7 +170,7 @@
   "fallback_hints": [
     "Split each product into the factors to the left of the index and those to the right.",
     "What can you store in the output array during a left-to-right pass?",
-    "Walk back from the right while keeping one running product. When should you include the current number in it?"
+    "Walk back from the right with a running product. Once you calculate the result at index 0, do you need to update that product again?"
   ],
   "common_mistakes": [
     "Excluding all copies of a value instead of a single index",
@@ -181,7 +181,7 @@
     "Can you use constant extra space apart from the output array?",
     "Why does your method still work with several zeros?"
   ],
-  "canonical_solution_md": "Write the product of the elements before each index into the result. Start the product at 1 because there are no elements before index 0.\n\nScan backward with a second product, also starting at 1. Multiply each result by this product before you include the current value in it. The two products cover every other index exactly once. Both passes take O(n) time and use O(1) space outside the result.",
+  "canonical_solution_md": "Write the product of the elements before each index into the result. Start the product at 1 because there are no elements before index 0.\n\nScan backward with a second product, also starting at 1. Multiply each result by this product before you include the current value in it. The two products cover every other index exactly once. Skip the final update on each pass because the product of the entire array can exceed the 32-bit limit. Both passes take O(n) time and use O(1) space outside the result.",
   "suboptimal_solutions": [
     {
       "name": "Recompute each product",

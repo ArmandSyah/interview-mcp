@@ -37,17 +37,20 @@ DIGEST = "a" * 64
 
 
 def test_cloud_seed_matches_public_sources() -> None:
-    base = cloud_catalog.GRADING_BASE.read_text(encoding="utf-8")
-    update = GRADING_OUTPUT.read_text(encoding="utf-8")
-    assert cloud_catalog.LANGUAGE_OUTPUT.read_text(encoding="utf-8") == build_seed(languages=True)
-    assert update == cloud_catalog.build_grading_update()
-    assert set(base.splitlines()[1:]).isdisjoint(update.splitlines()[1:])
-    assert set(base.splitlines() + update.splitlines()) == set(
-        build_seed(grading=True).splitlines()
-    )
-    assert OUTPUT.read_text(encoding="utf-8") == build_seed(), (
-        "python -m tools.cloud_catalog --check: expected public catalog parity, actual stale SQL"
-    )
+    applied = set()
+    for path in (OUTPUT, cloud_catalog.GRADING_BASE, GRADING_OUTPUT, cloud_catalog.LANGUAGE_OUTPUT):
+        rows = path.read_text(encoding="utf-8").split("\n")[1:-1]
+        assert applied.isdisjoint(rows), path.name
+        applied.update(rows)
+    review = cloud_catalog.REVIEW_OUTPUT.read_text(encoding="utf-8")
+    assert review == cloud_catalog.build_review_update()
+    revised = review.split("\n")[1:-1]
+    assert len(revised) == len(set(revised))
+    assert applied.isdisjoint(revised)
+    expected = set()
+    for seed in (build_seed(), build_seed(grading=True), build_seed(languages=True)):
+        expected.update(seed.split("\n")[1:-1])
+    assert expected - applied == set(revised)
 
 
 def test_catalog_builder_does_not_replace_a_migration(tmp_path, monkeypatch) -> None:

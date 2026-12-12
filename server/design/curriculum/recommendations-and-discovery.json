@@ -156,12 +156,12 @@
       "Avoid duplicates across pages of the same search under a stated session policy."
     ],
     "constraints": [
-      "Search six source catalogs at 6,000 queries per second.",
+      "Process 6,000 searches per second. Each search queries all three catalogs.",
       "Return a first page within 250 milliseconds. Keep a search session for five minutes."
     ],
     "scenarios": [
-      "Books returns score 90 and the art catalog returns score 0.8. How do you decide which is more relevant?",
-      "Talks misses the first deadline but has the strongest match. Can it enter the current session on page two?"
+      "The book catalog gives a result a score of 90. The art catalog scores a painting at 0.8. How do you compare them?",
+      "The catalog of recorded talks returns the strongest match after the first page loads. Can that match appear on page two?"
     ],
     "hints": [
       "Are source scores comparable without calibration?",
@@ -243,7 +243,7 @@
       "ordered-indexes",
       "late-results"
     ],
-    "brief_md": "Rank runners by points earned across races in a month-long season. Each runner starts at zero and can see the top 100 and their five nearest neighbors above and below.\n\nBreak ties by who reached the current total first, then by runner ID. How does a correction to a race result or its credited time affect the ranking?",
+    "brief_md": "Rank runners by points earned during a month of races. Everyone starts at zero. Show the top 100 runners and up to five runners on each side of the current runner.\n\nIf two runners tie, rank the one who reached that total first higher. If both reached it at the same time, use runner ID. How would a correction to a race time affect the ranking?",
     "requirements": [
       "Apply each version of a race result once.",
       "Return an exact rank and its nearby runners under the stated tie rule.",

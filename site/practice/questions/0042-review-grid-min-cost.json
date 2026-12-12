@@ -106,9 +106,9 @@
     ]
   },
   "hints": [
-    "A cell can only be reached from the cell above it or the cell to its left.",
-    "Blocked cells should behave like unreachable states, not like very expensive cells.",
-    "Track the cheapest reachable cost for each grid position and read the destination state at the end."
+    "After the starting cell, which two directions can you enter a cell from?",
+    "A blocked cell cannot be part of any path. Which other cells could be unreachable?",
+    "Start with the cost of the first cell. At each later cell, add its cost to the lowest reachable total from above or left."
   ],
   "followups": [
     "How would you recover one cheapest path, not just its cost?",

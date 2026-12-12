@@ -118,7 +118,7 @@
     ]
   },
   "hints": [
-    "Each prefix query needs the best command below one prefix node.",
+    "A command may equal the prefix. Check the command at the prefix node as well as its descendants.",
     "Store a lexicographic best value while inserting commands into the trie.",
     "An empty prefix can be answered from metadata stored at the root."
   ],

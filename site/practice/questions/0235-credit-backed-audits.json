@@ -9,7 +9,7 @@
     "balance-state",
     "min-cost"
   ],
-  "description": "You buy items in the order given by `costs`, starting with no credits. For each item, you can pay its price to earn one credit or spend one credit to get it free.\n\nReturn the minimum total price you must pay for all the items.",
+  "description": "You buy items in the order given by `costs`, starting with no credits. Paying the listed price earns one credit, even when the price is zero. You can instead spend one credit to take the item without earning another credit.\n\nReturn the minimum total price you must pay for all the items.",
   "constraints": [
     "0 ≤ len(costs) ≤ 500",
     "0 ≤ costs[i] ≤ 10⁶"

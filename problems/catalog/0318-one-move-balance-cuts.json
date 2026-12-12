@@ -134,9 +134,9 @@
   ],
   "id": "0318-one-move-balance-cuts",
   "fallback_hints": [
-    "Write the equality created by moving a value from one side to the other.",
-    "The side-sum difference determines the only value that could repair a cut.",
-    "Maintain occurrence counts on both sides as the cut advances."
+    "Suppose the left sum is L and the right sum is R. How does a move change L − R?",
+    "Moving x from left to right subtracts 2x from the difference. Moving x from right to left adds 2x.",
+    "Track how many times each value occurs on each side. At each split, check for equal sums or a move in either direction."
   ],
   "tags": [
     "arrays",

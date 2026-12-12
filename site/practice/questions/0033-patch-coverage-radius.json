@@ -10,7 +10,7 @@
     "greedy-feasibility",
     "line-covering"
   ],
-  "description": "Place at most `hubs` centers at integer coordinates on a line. Each center covers all points within a common radius. Return the smallest nonnegative integer radius that covers all points in `positions`.",
+  "description": "Place at most `hubs` centers at integer coordinates on a line. Each center covers all points within a common radius. Return the smallest nonnegative integer radius that covers all points in `positions`. If there are no points, return 0.",
   "constraints": [
     "0 ≤ len(positions) ≤ 100,000",
     "1 ≤ hubs ≤ 100,000",

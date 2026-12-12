@@ -96,9 +96,9 @@
     ]
   },
   "hints": [
-    "Track the smallest positive amount that is not yet representable.",
+    "Sort the credits and track the smallest positive sum you cannot make with the credits you have used so far.",
     "Suppose you can make all amounts from 1 through 5. What new amounts can you make with a credit worth 4?",
-    "When the next credit is too large, adding the missing amount closes the gap and maximizes new coverage."
+    "If the smallest unused credit exceeds the missing sum, adding that sum extends coverage as far as possible."
   ],
   "followups": [
     "Why is adding the smallest uncovered amount always at least as good as adding a larger value?",

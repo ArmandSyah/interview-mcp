@@ -10,7 +10,7 @@
     "disjoint-set-union",
     "threshold-connectivity"
   ],
-  "description": "Each entry `[a, b, reliability]` in `links` connects two of the `n` nodes in both directions. For each `[source, target, minimum_reliability]` in `queries`, return whether a path connects `source` to `target` using only edges with `reliability >= minimum_reliability`. A node always reaches itself.",
+  "description": "Return one Boolean per query in the original order. For each `[source, target, minimum_reliability]` in `queries`, decide whether a path connects `source` to `target`. Every edge on that path must have reliability at least `minimum_reliability`. A node always reaches itself.\n\nEach entry `[a, b, reliability]` in `links` connects two of the `n` nodes in both directions.",
   "constraints": [
     "1 ≤ n ≤ 100,000",
     "0 ≤ len(links) ≤ 100,000",
@@ -28,7 +28,7 @@
     },
     {
       "input": "n=4, links=[[0, 1, 4], [1, 2, 4], [2, 3, 4]], queries=[[0, 3, 4], [0, 3, 5]]",
-      "output": "[true, false]",
+      "output": "[True, False]",
       "explanation": "Every link has reliability 4. The route meets a threshold of 4, but it cannot meet 5."
     }
   ],

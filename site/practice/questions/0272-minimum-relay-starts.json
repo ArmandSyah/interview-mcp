@@ -24,7 +24,7 @@
     {
       "input": "n=6, edges=[[1, 2], [2, 1], [2, 3], [3, 4], [4, 3]], primary=0",
       "output": "2",
-      "explanation": "Starting at node 1 reaches nodes 2, 3, and 4. Isolated node 5 requires a second start."
+      "explanation": "The original start at 0 reaches only itself. An extra start at 1 reaches 1, 2, 3, and 4. Vertex 5 needs its own start."
     },
     {
       "input": "n=4, edges=[[0, 1], [2, 3]], primary=0",

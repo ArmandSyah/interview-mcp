@@ -108,7 +108,7 @@
   "hints": [
     "Focus on how many routes reach each cell, not on enumerating the route strings.",
     "A blocked cell contributes no routes and cannot be passed through.",
-    "Each open cell combines the route counts from its top and left neighbors."
+    "If the first cell is open, start it with one path. For each other open cell, add the counts from above and the left."
   ],
   "followups": [
     "How would the solution change if diagonal moves were also allowed?",

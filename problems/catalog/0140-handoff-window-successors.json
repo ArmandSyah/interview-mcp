@@ -160,8 +160,8 @@
   ],
   "id": "0140-handoff-window-successors",
   "fallback_hints": [
-    "The successor depends only on start times, not on the full interval shape.",
-    "Keep original indices attached when sorting starts.",
+    "For a window ending at `end`, which start times qualify?",
+    "Sort the pairs `(start, original_index)` so that equal start times appear in index order.",
     "A lower-bound search on the current end time gives the earliest valid start."
   ],
   "tags": [

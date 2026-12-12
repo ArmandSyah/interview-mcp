@@ -15,7 +15,7 @@
   "constraints": [
     "1 ≤ node_count ≤ 200,000",
     "len(directed_edges) = node_count - 1",
-    "0 ≤ from_node, to_node < node_count and from_node != to_node",
+    "0 ≤ u, v < node_count and u != v",
     "0 ≤ reverse_cost ≤ 10⁹",
     "Ignoring direction, the edges form a connected acyclic graph."
   ],

@@ -264,7 +264,7 @@
   "id": "0326-compressed-replay-agreement",
   "fallback_hints": [
     "The next aligned block ends when either current run ends.",
-    "Track how much of each current run remains instead of materializing positions.",
+    "Compare the shorter remaining run with the same number of labels from the other run. How many labels remain in each?",
     "A block of matching labels extends the current run. A mismatch ends it."
   ],
   "tags": [
@@ -313,5 +313,5 @@
       "description": "Materializes up to one trillion positions even though only run boundaries affect the result."
     }
   ],
-  "description_md": "In `runs_a` and `runs_b`, each pair `[label, count]` represents `count` consecutive copies of `label`. Both sequences have the same length.\n\nWithout expanding the sequences, return `[matching_positions, longest_agreement_run]`. The first number counts positions where the labels match. The second is the longest stretch of consecutive matches, even if the label changes.\n\nIf no positions match, return `[0, 0]`."
+  "description_md": "In `runs_a` and `runs_b`, each pair `[label, count]` represents `count` consecutive copies of `label`. The two streams contain the same number of labels but can have different numbers of runs.\n\nWithout expanding the streams, return `[matching_positions, longest_agreement_run]`. The first number counts positions where the labels match. The second is the length of the longest stretch of consecutive matches, even if the label changes.\n\nIf no positions match, return `[0, 0]`."
 }

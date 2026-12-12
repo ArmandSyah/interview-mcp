@@ -26,7 +26,7 @@
     {
       "input": "values=[4, 1, 3], next_indices=[1, 2, -1], head=0, lookahead=0",
       "output": "[4, 1, 3]",
-      "explanation": "With zero following scores to check, every visited score qualifies."
+      "explanation": "With no following nodes to check, every reachable node qualifies."
     }
   ],
   "entrypoint": "retention_chain_peaks",
@@ -130,8 +130,8 @@
   },
   "hints": [
     "The chain order is the order reached from head, not the order of indices in the arrays.",
-    "What is the largest score among the next lookahead nodes? Compare the current score with that value.",
-    "Scanning from right to left lets one monotonic structure represent the next lookahead values."
+    "What is the largest value among the next `lookahead` nodes? Compare it with the current value.",
+    "Scan the reachable values from right to left. Use a deque to track the largest value in the next window."
   ],
   "followups": [
     "How would the solution change if the input could contain a reachable cycle?",

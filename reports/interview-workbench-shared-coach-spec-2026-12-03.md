@@ -31,7 +31,11 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 
 The [production workflow](../site/production/README.md) builds the anonymous site and prepares [launch drafts](../docs/launch/README.md) for the same address.
 The Cloudflare Pages emulator returned the expected contents and headers for 15 public paths and one missing page.
-The browser saved and restored code, custom inputs and design checkpoints. The live address still needs verification.
+The browser saved and restored code, custom inputs and design checkpoints. The [public preview](https://review.interview-workbench-staging.pages.dev/) passed the same 16 checks at `34a41ab`.
+The static preview uses a separate Pages project. It has no sign-in, code execution or payment service.
+
+The [question review](question-review-2026-12-12.md) covers 519 questions. It identifies changes to 142 coding and 103 system design questions.
+All 830 worked examples matched their grading cases. Existing interviews retain the question revision that started the interview.
 
 Six Linux package checks passed with only loopback access. Two tests require the source build and ran separately with a simulated Piston service.
 The app restored unfinished input after restart. A retry used the earlier arguments without replacing the new input.

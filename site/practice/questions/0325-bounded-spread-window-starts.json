@@ -116,7 +116,7 @@
   "hints": [
     "Rescanning each fixed window repeats almost all of the previous work.",
     "Keep candidate indices for the rolling maximum and minimum in separate ordered structures.",
-    "Expire by index, since duplicate values can coexist at different window positions."
+    "Two equal values can leave the window at different times. Use each index to decide when to remove it."
   ],
   "followups": [
     "Why is each index removed from a monotonic deque at most once?",

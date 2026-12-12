@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build the directed adjacency list and remove duplicate starting vertices from the review target. Traverse the graph separately from each distinct source with its own visited set. Whenever a node is reached during one source traversal, increment that node's reach count. At the end, nodes whose reach count equals the number of distinct sources are exactly the common blast radius. The key distinction is intersection of reachability, not union of all nodes touched by any source. The runtime is proportional to the graph size times the number of distinct sources, and the storage is linear in the graph and counters.",
+  "canonical_solution_md": "Return 0 if there are no sources. Build the directed adjacency list and remove duplicate sources. Search from each distinct source with a separate visited set. Include the source itself. Increment the count of each vertex once per search that reaches it. Count the vertices whose total equals the number of distinct sources. Each search takes at most linear time in the size of the graph. The adjacency list, visited set and counters use linear space.",
   "test_cases": {
     "python": [
       {
@@ -190,9 +190,9 @@
   ],
   "id": "0160-common-blast-radius",
   "fallback_hints": [
-    "A node must be reached from every distinct starting service, not just from one of them.",
+    "Start with the distinct vertices in `sources`. What should you return if there are none?",
     "Give each source traversal its own visited set, then accumulate how many traversals reached each node.",
-    "After all traversals, compare each node's reach count with the number of distinct sources."
+    "For nonempty `sources`, count the vertices reached from every distinct source."
   ],
   "tags": [
     "graph",

@@ -91,8 +91,8 @@
   ],
   "id": "0110-response-code-arrangements",
   "fallback_hints": [
-    "You only need to know how many of each label remain and what label was placed last.",
-    "Branch by label value, not by individual identical item.",
+    "Which digits can come next if you know the last digit and how many copies of each digit remain?",
+    "Try each possible next digit once, even when you have several copies.",
     "A completed arrangement is reached when all three remaining counts are zero."
   ],
   "tags": [
@@ -112,7 +112,7 @@
     {
       "input": "counts=[2,1,1]",
       "output": "6",
-      "explanation": "Order labels 1 and 2 in either direction. Choose two of the three gaps around them for the zeros. This gives 2 × 3 = 6 codes."
+      "explanation": "Place 1 and 2 in either order. For each order, choose two of the three gaps before, between, and after them for the zeros. This gives 2 × 3 = 6 sequences."
     },
     {
       "input": "counts=[2, 1, 0]",
@@ -129,7 +129,7 @@
     "len(counts) == 3",
     "0 ≤ counts[i] ≤ 12",
     "sum(counts) ≤ 12",
-    "Return the exact count of distinct label sequences, not the sequences themselves."
+    "Return the exact number of distinct digit sequences."
   ],
   "suboptimal_solutions": [
     {
@@ -143,5 +143,5 @@
       "description": "Can produce one valid code in some cases but cannot count all valid arrangements."
     }
   ],
-  "description_md": "How many distinct sequences can you form with `counts[i]` copies of each digit `i` in `0, 1, 2` if adjacent digits must differ?\n\nReturn the exact count, including sequences that begin with zero. If all three counts are zero, the empty sequence is the only possibility."
+  "description_md": "You have `counts[i]` copies of each digit `i` from 0 to 2. How many distinct sequences use every copy and have different adjacent digits?\n\nReturn the exact count, including sequences that begin with zero. If all three counts are zero, the empty sequence is the only possibility."
 }

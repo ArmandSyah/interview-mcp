@@ -82,7 +82,7 @@
   "fallback_hints": [
     "A candidate only needs help covering the required bits it does not already have.",
     "Group masks by their relevant required-bit portion before counting pairs.",
-    "Precompute how many masks contain each possible set of missing bits, then correct the final count for unordered pairs."
+    "Count how many masks supply each set of missing bits. Exclude the current index before dividing the total by two."
   ],
   "tags": [
     "bit-manipulation",

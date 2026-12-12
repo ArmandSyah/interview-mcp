@@ -9,7 +9,7 @@
     "level-order-traversal",
     "indexed-tree-width"
   ],
-  "description": "Return the maximum width of any level in the binary tree `level_order`. The width counts positions from the first node to the last on that level, including any gaps between them.\n\nThe root has index `0`. The children of node `i` have indices `2*i + 1` and `2*i + 2`. A value of `None` or an index outside the array represents a missing node. An empty tree has width `0`.",
+  "description": "Return the maximum width of any level in the binary tree `level_order`. The width counts positions from the first node to the last on that level, including any gaps between them.\n\nThe root has index `0`. The children of node `i` have indices `2*i + 1` and `2*i + 2`. A value of `None` (`null` in JSON) or an index outside the array represents a missing node. An empty tree has width `0`.",
   "constraints": [
     "0 ≤ len(level_order) ≤ 100,000",
     "Every nonempty slot holds an integer. Its value does not affect the width.",
@@ -25,7 +25,7 @@
     {
       "input": "level_order=[1, 2, 3, 4, null, null, 7]",
       "output": "4",
-      "explanation": "The bottom level extends from 4 to 7. The two missing positions between them still count toward its width."
+      "explanation": "The nodes with values 4 and 7 occupy indices 3 and 6. Including the two missing positions between them gives a width of 4."
     }
   ],
   "entrypoint": "max_audit_level_width",

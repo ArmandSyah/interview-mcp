@@ -88,9 +88,9 @@
   ],
   "id": "0130-consecutive-review-cap",
   "fallback_hints": [
-    "The important history is not the whole chosen subset, only the current run length of chosen days.",
-    "Skipping a day resets the consecutive count.",
-    "Negative scores are allowed, so choosing no days must remain possible."
+    "How many consecutive entries have you selected just before the current index?",
+    "Skipping a score resets the count of consecutive selections.",
+    "An empty selection gives a sum of zero. How does that affect the answer when all scores are negative?"
   ],
   "tags": [
     "dynamic-programming",
@@ -109,12 +109,12 @@
     {
       "input": "scores=[4,5,6], max_consecutive=2",
       "output": "11",
-      "explanation": "Choose the last two days for 5 + 6 = 11. Choosing all three would exceed the limit."
+      "explanation": "Choose 5 and 6 for a sum of 11. Choosing all three entries would exceed the limit."
     },
     {
       "input": "scores=[-5, -1], max_consecutive=2",
       "output": "0",
-      "explanation": "Both days have negative scores. Choosing no days gives a total of zero."
+      "explanation": "Both scores are negative. Choosing neither gives a sum of zero."
     }
   ],
   "pattern_tags": [

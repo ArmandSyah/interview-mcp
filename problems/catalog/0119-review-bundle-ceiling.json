@@ -83,9 +83,9 @@
   ],
   "id": "0119-review-bundle-ceiling",
   "fallback_hints": [
-    "Focus on the last bundle in an optimal grouping.",
-    "The last bundle can have several possible sizes, but only up to the configured limit.",
-    "Track the best cost for each prefix and combine it with the maximum duration inside the chosen final bundle."
+    "Where could the last group start?",
+    "As you extend the last group to the left, how does its maximum change?",
+    "For each possible last group, add its maximum to the minimum cost of grouping the preceding entries."
   ],
   "tags": [
     "dynamic-programming",
@@ -109,12 +109,12 @@
     {
       "input": "durations=[3,1,4], max_bundle_size=1",
       "output": "8",
-      "explanation": "Each group contains one task. The costs sum to 3 + 1 + 4 = 8."
+      "explanation": "Each group contains one number. The costs sum to 3 + 1 + 4 = 8."
     },
     {
       "input": "durations=[9, 1, 8], max_bundle_size=5",
       "output": "9",
-      "explanation": "All three entries fit in one batch. Its maximum is 9, which a split cannot reduce."
+      "explanation": "All three entries fit in one group. Its maximum is 9, which a split cannot reduce."
     }
   ],
   "pattern_tags": [
@@ -127,7 +127,7 @@
     "1 ≤ len(durations) ≤ 1,000",
     "1 ≤ max_bundle_size ≤ 50",
     "1 ≤ durations[i] ≤ 100,000",
-    "Bundles must be non-empty, contiguous, and cover every task exactly once."
+    "Each group must contain consecutive entries. Each entry belongs to exactly one group."
   ],
   "suboptimal_solutions": [
     {

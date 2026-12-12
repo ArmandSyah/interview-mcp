@@ -103,7 +103,7 @@
   ],
   "id": "0049-alert-threshold-window",
   "fallback_hints": [
-    "The nonnegative scores make the window total predictable as the right edge moves forward.",
+    "Every value in `events` is nonnegative. Can adding a value on the right decrease the sum?",
     "Once a window reaches the threshold, try removing values from the left side to see whether it stays valid.",
     "Track the best length seen, and use 0 only when no valid span ever appears."
   ],

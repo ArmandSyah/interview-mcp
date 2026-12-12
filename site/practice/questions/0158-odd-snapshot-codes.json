@@ -102,8 +102,8 @@
   },
   "hints": [
     "What happens when you combine two identical codes using bitwise exclusive OR?",
-    "The once value and the three-times value differ in at least one bit.",
-    "After partitioning by a differing bit, count the recovered candidates to label them correctly."
+    "The XOR of all the codes equals the XOR of the two values with odd frequencies. What does a set bit in that result tell you?",
+    "Group the codes by that bit and compute the XOR of each group. Count how often each result occurs to put them in order."
   ],
   "followups": [
     "How would the approach change if the triple code appeared five times instead?",

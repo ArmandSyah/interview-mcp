@@ -104,9 +104,9 @@
   ],
   "id": "0295-bounded-unique-id-repair",
   "fallback_hints": [
-    "Process IDs in sorted order so earlier repairs never need to cross later original values.",
-    "Track the smallest value that is still available for the next record.",
-    "Assign the current ID as early as possible and fail immediately when that assignment exceeds the bound."
+    "Sort the IDs. What is the smallest unused value you can assign to the next ID without decreasing it?",
+    "Each new value must exceed the last assigned value by at least one.",
+    "Compare the original ID with the last assigned value plus one. What happens if the larger of the two exceeds max_id?"
   ],
   "tags": [
     "greedy",

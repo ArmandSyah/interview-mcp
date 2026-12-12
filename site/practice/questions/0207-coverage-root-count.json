@@ -120,11 +120,11 @@
   },
   "hints": [
     "What letters can a parent collect from its children?",
-    "Only labels that appear in the required set matter for qualification.",
-    "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
+    "A node can hold several letters. Which of them appear in the required string?",
+    "Combine the required letters at a node with those in its child subtrees. Does the result include every required letter?"
   ],
   "followups": [
-    "How would you adapt the solution if labels were arbitrary strings rather than lowercase letters?",
+    "How would you represent the sets of letters if the alphabet included all Unicode characters?",
     "What changes if updates add or remove labels after preprocessing?",
     "How would you list the qualifying node ids instead of just counting them?"
   ]

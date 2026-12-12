@@ -218,7 +218,7 @@
   ],
   "id": "0277-critical-replica-links",
   "fallback_hints": [
-    "A critical link is one whose child-side traversal cannot reach an earlier node by another link.",
+    "If you remove one edge, can its endpoints still reach each other?",
     "During a depth-first search, record when you first visit each node. Which ancestors can the child subtree reach?",
     "Skip only the link used to enter the child. Can its subtree reach the parent or an earlier ancestor through another link?"
   ],

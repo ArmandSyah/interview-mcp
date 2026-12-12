@@ -20,7 +20,7 @@
   ],
   "interview_signal": "Candidate can model a local compatibility rule without using a greedy choice.",
   "expected_time_minutes": 30,
-  "description_md": "Each entry in `inspections` is a pair `[grant_value, cooldown]`. Taking an entry adds its value to your total and makes the next `cooldown` entries unavailable. Skipping an entry leaves the next one available.\n\nReturn the largest total you can collect in the given order.",
+  "description_md": "Return the largest total you can collect from `inspections` in the given order. Each entry is a pair `[grant_value, cooldown]`.\n\nIf you take an entry, add its value to your total and skip the next `cooldown` entries. If you decline an available entry, move to the next one.",
   "examples": [
     {
       "input": "inspections=[[6,1],[2,1],[8,1],[4,0]]",

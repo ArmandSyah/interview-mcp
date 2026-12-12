@@ -165,5 +165,5 @@
       "description": "Dense and sparse coordinate gaps mean equal counts do not imply minimum radius."
     }
   ],
-  "description_md": "Place at most `hubs` centers at integer coordinates on a line. Each center covers all points within a common radius. Return the smallest nonnegative integer radius that covers all points in `positions`."
+  "description_md": "Place at most `hubs` centers at integer coordinates on a line. Each center covers all points within a common radius. Return the smallest nonnegative integer radius that covers all points in `positions`. If there are no points, return 0."
 }

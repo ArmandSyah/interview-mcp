@@ -101,9 +101,9 @@
     ]
   },
   "hints": [
-    "A lower reading immediately to the right can be seen, but it may be hidden from earlier positions after a taller reading appears.",
-    "Equal or higher readings block the view beyond themselves.",
-    "A monotonic stack from the right can summarize which future readings are still relevant."
+    "From position `i`, how far can you see after the first value greater than or equal to `latencies[i]`?",
+    "Of two equal values to your right, only the nearer one can be visible.",
+    "Scan from right to left with a monotonic stack. After counting an equal value, replace it with the current one."
   ],
   "followups": [
     "How would the rule change if equal readings did not block each other?",

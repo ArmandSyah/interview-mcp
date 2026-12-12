@@ -109,9 +109,9 @@
     ]
   },
   "hints": [
-    "Copying the whole stack at every snapshot is unnecessary and too expensive.",
-    "A saved state only needs to know where the top of the stack was at that moment.",
-    "Old pushed values should remain available even after later pops, because a snapshot may still point to them."
+    "If you copy the stack at each snapshot, how much space could you need?",
+    "What if each pushed value also stored the running total and a link to the previous top?",
+    "Save a reference to the top at each snapshot. A later pop must leave the saved entries intact."
   ],
   "followups": [
     "How would you support querying the current top value after each operation?",

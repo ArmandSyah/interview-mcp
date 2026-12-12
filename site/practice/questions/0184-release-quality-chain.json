@@ -95,9 +95,9 @@
     ]
   },
   "hints": [
-    "For a fixed chain length, a smaller ending score leaves more room for future releases.",
-    "You do not need to store every possible chain, only the best tail value for each length.",
-    "Use a lower-bound style search so equal scores replace a tail rather than extending a strict chain."
+    "For two increasing subsequences of the same length, which one is easier to extend with a later value?",
+    "For each length, store the smallest possible last value of an increasing subsequence.",
+    "Find the first stored value greater than or equal to the current score. Replace that value, or append the score if none qualifies."
   ],
   "followups": [
     "How would you reconstruct one actual chain, not just its length?",

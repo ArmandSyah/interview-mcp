@@ -9,7 +9,7 @@
     "root-to-leaf",
     "running-state"
   ],
-  "description": "Return the number of root-to-leaf paths in `level_order` whose node values sum to a number between `low` and `high`, inclusive.\n\nThe array lists the root first, then the left and right children of each node in breadth-first order. A missing child is `None` and has no child entries of its own. Trailing missing children may be omitted.\n\nA leaf has no children. An empty tree has no paths.",
+  "description": "Return the number of root-to-leaf paths in `level_order` whose node values sum to a number between `low` and `high`, inclusive.\n\nThe array lists the root first, then the left and right children of each node in breadth-first order. A missing child is `None` (`null` in JSON) and has no child entries of its own. You can omit trailing missing children.\n\nA leaf has no children. An empty tree has no paths.",
   "constraints": [
     "0 ≤ len(level_order) ≤ 100,000",
     "Each non-null node value is an integer in the range [−10,000, 10,000].",

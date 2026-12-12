@@ -21,7 +21,7 @@
     {
       "input": "masks=[5,2,8,7], bit_width=4",
       "output": "4",
-      "explanation": "The pairs (5, 2), (5, 8), (2, 8), and (8, 7) have no set bit in common."
+      "explanation": "The index pairs (0, 1), (0, 2), (1, 2), and (2, 3) each give a bitwise AND of zero."
     },
     {
       "input": "masks=[0, 0, 0], bit_width=2",
@@ -101,7 +101,7 @@
   "hints": [
     "Which bits can the second number use if the first number is fixed?",
     "For each possible mask, count the input numbers whose set bits all belong to that mask.",
-    "Look up the count for each complement. Exclude pairs of a zero with itself, then divide by two to count each pair once."
+    "For each input mask, look up how many values fit its complement. Add these counts, subtract one per zero for self-pairs, then divide by two."
   ],
   "followups": [
     "Why is zero the only value that can pair with an equal value?",

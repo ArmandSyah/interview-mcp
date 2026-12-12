@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The row number is implicit because both paths move down together. The meaningful state is the pair of columns occupied on the current row. For each row, transition from every reachable pair of previous columns to every valid pair of next columns using the three movement choices per path. The row contribution is the sum of the two cells unless both paths occupy the same cell. Keeping only the current row of states gives quadratic space in the column count and cubic-style transition work per row with a small constant.",
+  "canonical_solution_md": "The row number is implicit because both paths move down together. The meaningful state is the pair of columns occupied on the current row. For each row, transition from every reachable pair of previous columns to every valid pair of next columns using the three movement choices per path. The row contribution is the sum of the two cells unless both paths occupy the same cell. Each pair of columns has at most nine possible next pairs. With c columns, each row takes O(c²) time and the two adjacent rows need O(c²) space.",
   "test_cases": {
     "python": [
       {
@@ -186,5 +186,5 @@
       "description": "Greedily send each path toward the best local neighbor. Local choices can force overlap or miss later high-value cells."
     }
   ],
-  "description_md": "Two paths start at the top-left and top-right corners of `grid`. At each step, both move down one row and may move one column left or right, staying inside the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once."
+  "description_md": "Two paths start at the top-left and top-right corners of `grid`. Each path moves down one row at a time. It can stay in the same column or move one column left or right without leaving the grid.\n\nReturn the maximum sum of the cells the paths visit through the last row. If the paths share a cell, count its value only once."
 }

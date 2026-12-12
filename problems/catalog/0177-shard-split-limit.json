@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The maximum number size is the searched value. Smaller limits require at least as many splits as larger limits, so feasibility is monotonic. For a proposed limit, each workload needs the number of numbers implied by that limit, and the split cost is one less than that number count. If the total split cost fits the budget, try a smaller limit; otherwise try a larger one. The search range is from one to the largest workload.",
+  "canonical_solution_md": "Try a limit L between 1 and the largest value. A value x needs at least ceil(x / L) pieces. Each split adds one piece, so the number of splits is floor((x − 1) / L). Add these counts for all values. If the total exceeds the budget, try a larger limit. Otherwise, try a smaller one. Binary search finds the smallest limit that fits the budget.",
   "test_cases": {
     "python": [
       {
@@ -73,8 +73,8 @@
   ],
   "id": "0177-shard-split-limit",
   "fallback_hints": [
-    "Ask whether a proposed maximum number size can be checked directly.",
-    "The split budget needed for one workload depends on how many numbers that workload must become under the proposed limit.",
+    "If no value can exceed 4, how many pieces do you need for 11?",
+    "Each split adds one piece. How many splits do you need to get `p` pieces from one value?",
     "Once one limit is feasible, every larger limit is also feasible."
   ],
   "tags": [
@@ -100,7 +100,7 @@
     {
       "input": "workloads=[7, 17], extra_splits=4",
       "output": "5",
-      "explanation": "A limit of 5 needs four total splits, but a limit of 4 needs too many."
+      "explanation": "Split 7 into 5 and 2, and split 17 into 5, 5, 5, and 2. A limit of 4 would require five splits."
     },
     {
       "input": "workloads=[10, 10, 10], extra_splits=3",

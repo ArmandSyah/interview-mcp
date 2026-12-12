@@ -10,7 +10,7 @@
     "duplicated-circle",
     "one-use-state"
   ],
-  "description": "The array `sizes` gives the sizes of piles arranged in a circle, so the first and last piles are neighbors. You can merge two adjacent piles into one at a cost equal to their combined size.\n\nFor one merge, you may pay only the larger of the two sizes. Return the minimum total cost to merge all piles into one.",
+  "description": "The array `sizes` gives the sizes of piles arranged in a circle, so the first and last piles are neighbors. You can merge two adjacent piles into one at a cost equal to their combined size.\n\nFor one merge, you may pay only the larger of the two sizes. The new pile still contains the sum of both sizes. Return the minimum total cost to merge all piles into one.",
   "constraints": [
     "1 ≤ len(sizes) ≤ 120",
     "1 ≤ sizes[i] ≤ 10⁶"

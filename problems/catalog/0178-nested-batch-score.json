@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Use a stack of partial sums, with the bottom entry representing the outer level. As digits are read, keep the current number until a bracket boundary is reached. An opening bracket starts a new partial sum. A closing bracket completes the current group, doubles that completed sum, and adds it to the previous level. A closing bracket with no open group, or leftover open groups after the scan, makes the encoding invalid. The scan is linear in the input length.",
+  "canonical_solution_md": "Use a stack of partial sums, with the bottom entry representing the outer level. Read consecutive digits as a single number. Add it to the current sum at the next bracket or the end of the string. An opening bracket starts a new partial sum. A closing bracket completes the current group, doubles that completed sum, and adds it to the previous level. A closing bracket with no open group, or leftover open groups after the scan, makes the encoding invalid. The scan is linear in the input length.",
   "test_cases": {
     "python": [
       {
@@ -49,7 +49,7 @@
   "fallback_hints": [
     "Treat each bracketed group as a subtotal that is not known until the matching close is seen.",
     "Keep unfinished group totals separate from the total just outside that group.",
-    "Do not forget to finish a multi-digit number before processing a bracket."
+    "Add the current number to its group when you reach a bracket or the end of the string."
   ],
   "tags": [
     "stack",

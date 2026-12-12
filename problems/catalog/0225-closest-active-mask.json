@@ -75,8 +75,8 @@
   "id": "0225-closest-active-mask",
   "fallback_hints": [
     "In `mask ^ base_mask`, one differing high bit outweighs every lower bit combined.",
-    "When you must remove active bits, keep the expensive high bits active first.",
-    "When you must add active bits, choose the cheapest low inactive bits first."
+    "If the mask has too many set bits, which ones can you clear for the smallest increase in the XOR?",
+    "If the mask needs more set bits, start with the lowest zero bit."
   ],
   "tags": [
     "bit-manipulation",
@@ -95,7 +95,7 @@
     {
       "input": "base_mask=10, required_active=3",
       "output": "11",
-      "explanation": "The base is 1010 in binary. Setting its lowest zero bit gives 1011. This mask has three one bits and differs by distance 1."
+      "explanation": "10 is 1010 in binary. Setting its lowest zero bit gives 1011, or 11. The mask has three set bits and 10 XOR 11 equals 1."
     },
     {
       "input": "base_mask=0, required_active=3",

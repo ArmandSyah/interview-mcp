@@ -124,8 +124,8 @@
   },
   "hints": [
     "A breadth-first search visits nodes in order of distance from the start. How could a search reveal a loop?",
-    "A non-parent link between two already reached vertices closes a candidate loop.",
-    "Try every start service and keep the smallest loop length discovered."
+    "During the search, what does an edge between two vertices tell you if it lies outside the search tree?",
+    "Start a breadth-first search at each vertex. How can the distances to the two ends of an extra edge help you find the shortest cycle?"
   ],
   "followups": [
     "How would duplicate parallel edges change the definition of a loop?",

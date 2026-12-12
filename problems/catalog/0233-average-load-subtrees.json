@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Each subtree can be summarized by its total load and node count. A postorder traversal is natural because a node's summary depends on its children before the node itself can be evaluated. Compare the total load with the threshold multiplied by the subtree size, which avoids fractional precision issues. Missing and unreachable positions contribute no summary. The runtime is linear in the number of reachable nodes, with stack or recursion space proportional to tree height.",
+  "canonical_solution_md": "Each subtree can be summarized by its sum of values and node count. A postorder traversal is natural because a node's summary depends on its children before the node itself can be evaluated. Compare the sum of values with the threshold multiplied by the subtree size, which avoids fractional precision issues. Missing and unreachable positions contribute no summary. The runtime is linear in the number of reachable nodes, with stack or recursion space proportional to tree height.",
   "test_cases": {
     "python": [
       {
@@ -129,7 +129,7 @@
     {
       "input": "level_order=[5, 3, 8, 2, 4, None, 10], minimum_average=5",
       "output": "3",
-      "explanation": "The nodes with loads 5, 8, and 10 meet the average threshold for their own subtrees."
+      "explanation": "The subtree at the root has an average of 32 / 6. The subtree at 8 averages 9, and the leaf at 10 averages 10. All three meet the threshold."
     },
     {
       "input": "level_order=[4, 4, 4], minimum_average=4",

@@ -143,5 +143,5 @@
       "description": "Finding every leaf and walking back through ancestors repeats work that a single traversal can carry forward."
     }
   ],
-  "description_md": "Return the number of root-to-leaf paths in `level_order` whose node values sum to a number between `low` and `high`, inclusive.\n\nThe array lists the root first, then the left and right children of each node in breadth-first order. A missing child is `None` and has no child entries of its own. Trailing missing children may be omitted.\n\nA leaf has no children. An empty tree has no paths."
+  "description_md": "Return the number of root-to-leaf paths in `level_order` whose node values sum to a number between `low` and `high`, inclusive.\n\nThe array lists the root first, then the left and right children of each node in breadth-first order. A missing child is `None` (`null` in JSON) and has no child entries of its own. You can omit trailing missing children.\n\nA leaf has no children. An empty tree has no paths."
 }

@@ -252,7 +252,7 @@
   "id": "0288-mandatory-shortest-handoffs",
   "fallback_hints": [
     "First identify which nodes can belong to some shortest route, rather than trying to list the routes.",
-    "Distances from the start and distances to the target can be combined using the reversed graph.",
+    "Run a breadth-first search from start. Reverse the edges and run another search from target to find each node’s distance to target.",
     "A shortest route visits one node at each distance from the start. How many nodes at each distance can lie on a shortest route?"
   ],
   "tags": [

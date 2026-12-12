@@ -137,9 +137,9 @@
     ]
   },
   "hints": [
-    "The removal decision depends only on the greatest value to the right in the original chain.",
-    "Decide which nodes to remove before you change any links.",
-    "A right-to-left scan can track both the suffix maximum and the next retained node."
+    "Follow the links from head. Can the node that comes next have a smaller index?",
+    "Which value among all later nodes determines whether you remove the current node?",
+    "Visit nodes in reverse list order. Track the largest value so far and the next node that will stay in the list."
   ],
   "followups": [
     "How would the solution change if the input links could be mutated?",

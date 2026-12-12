@@ -104,8 +104,8 @@
   },
   "hints": [
     "Ignore the rest of the schedule and compare two adjacent tasks in both possible orders.",
-    "The earlier elapsed time cancels, leaving a comparison between duration and penalty products.",
-    "Sort with the pairwise product rule, then accumulate completion times in that order."
+    "If task A runs first, it delays task B by the duration of A. How much does that delay cost?",
+    "Compare the duration of A times the penalty of B with the duration of B times the penalty of A. Which order costs less?"
   ],
   "followups": [
     "Why do equal ratios permit either relative order?",

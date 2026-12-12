@@ -117,9 +117,9 @@
   ],
   "id": "0271-bounded-volatility-total",
   "fallback_hints": [
-    "Try charging each window's maximum and minimum to one index instead of enumerating windows.",
+    "For each index, count how many subarrays use its value as the maximum and how many use it as the minimum.",
     "If a maximum appears twice in a window, which occurrence will you count?",
-    "For one index, valid left and right extension choices form a rectangle clipped by a diagonal length limit."
+    "If a subarray extends L places left and R places right of an index, its length is L + R + 1. Which choices fit the limit?"
   ],
   "tags": [
     "stack",

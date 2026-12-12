@@ -30,7 +30,7 @@
     {
       "input": "windows=[[1, 4]], new_window=[5, 6]",
       "output": "[[1, 4], [5, 6]]",
-      "explanation": "The first window ends at 4 and the new window starts at 5. They share no point."
+      "explanation": "The gap from 4 to 5 separates the two intervals."
     }
   ],
   "entrypoint": "stitch_rollback_window",

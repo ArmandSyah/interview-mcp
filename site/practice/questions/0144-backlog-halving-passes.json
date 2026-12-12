@@ -98,8 +98,8 @@
   },
   "hints": [
     "Look at how much total backlog disappears when one entry is halved.",
-    "The entry with the largest current size gives a reduction no smaller than any smaller entry.",
-    "After reducing a entry, it may still need to be considered again against the other entries."
+    "Halving the largest current value gives the greatest possible reduction for that operation.",
+    "Use a max-heap. Put the rounded result back before you choose the next value."
   ],
   "followups": [
     "How would the approach change if a pass reduced a entry by a fixed amount instead of halving it?",

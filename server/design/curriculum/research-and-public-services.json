@@ -19,7 +19,7 @@
       "The added latency budget for a checkout is five milliseconds."
     ],
     "scenarios": [
-      "A visitor signs in after seeing the control screen anonymously. Which unit is in the analysis?",
+      "A visitor sees the original screen before signing in. How do you count this visit if the account has a different assignment?",
       "An assignment succeeds but the checkout page fails to display. Does it count as exposure?"
     ],
     "hints": [
@@ -207,7 +207,7 @@
       "A tablet may be offline for 14 days."
     ],
     "scenarios": [
-      "A single-choice question becomes multi-choice. Can older answers still be aggregated?",
+      "A form now allows several answers to a question that once allowed only one. Which results can analysts compare?",
       "A tablet loses power after the server accepted its upload but before it saved the receipt. What does it retry?"
     ],
     "hints": [
@@ -306,7 +306,7 @@
     ],
     "hints": [
       "Distinguish measurement time from approval time.",
-      "Define the precedence of sensor and model rules.",
+      "A rule for one sensor conflicts with a rule for its entire model. Which rule applies?",
       "Specify whether derived data can be rebuilt."
     ],
     "rubric": [

@@ -8,10 +8,10 @@
       "ordering",
       "privacy"
     ],
-    "brief_md": "Design an auction for a single item where each buyer sets a private maximum bid in whole dollars. The highest maximum wins, with ties going to the first bid accepted.\n\nA single bidder pays the $10 starting price. With multiple bidders, the winner pays $1 above the next highest maximum, up to their own maximum.",
+    "brief_md": "Design an auction for one item. Bidding starts at $10. Each buyer sets a private maximum bid in whole dollars. The highest bid wins. If buyers tie, the first buyer to reach that amount wins.\n\nA lone bidder pays $10. Otherwise, the winner pays $1 above the highest competing bid, up to their own maximum. Three buyers bid $25, $40 and $40 in that order. Who wins, and how much do they pay?",
     "requirements": [
       "Accept only increases to a buyer's maximum before close.",
-      "Show the public price and winner without revealing other maxima.",
+      "Show the current price and announce the winner at close. Do not publish the buyers’ private bids.",
       "Return the same receipt for a repeated bid."
     ],
     "constraints": [
@@ -23,9 +23,9 @@
       "A bidder gets a timeout before close and retries afterward. How do you distinguish a retry from a late bid?"
     ],
     "hints": [
-      "Which bids from the same person belong in the price calculation?",
+      "If a buyer raises a bid from $30 to $40, which amount counts toward the price?",
       "Which clock and order does a bidder's receipt represent?",
-      "Can a public cache show a private maximum?"
+      "How do you prevent a cached auction page from exposing private bids?"
     ],
     "rubric": [
       "Explain the price for maxima of $25, $40, and $40.",
@@ -58,7 +58,7 @@
     "brief_md": "Handle returns by mail and in stores. A customer can start either return with a photo of the receipt. Track each item through inspection and refund.\n\nA customer buys three identical shirts, returns one in a store and mails another. How can staff and the customer track the two returns separately?",
     "requirements": [
       "Authorize returns up to the purchased quantity.",
-      "Record receipt and inspection separately.",
+      "Record when each item arrives and when staff inspect it.",
       "Issue each approved refund once."
     ],
     "constraints": [
@@ -72,7 +72,7 @@
     "hints": [
       "What reserves part of an order line?",
       "When may an unused return authorization expire?",
-      "What stable key links an approval to money sent?"
+      "How can the payment processor tell which approved refund a retry refers to?"
     ],
     "rubric": [
       "Distinguish authorization, receipt, approval, and payment.",
@@ -113,7 +113,7 @@
       "Guests may join remotely. Arrival and meal times are estimates."
     ],
     "scenarios": [
-      "Two hosts offer the same table from different tablets. What does the losing host see?",
+      "Two hosts try to offer the same table from different tablets. How does each host know whether the offer went through?",
       "Several small parties fit but a large party has waited an hour. What policy can the host explain?"
     ],
     "hints": [
@@ -160,7 +160,7 @@
       "A publisher can provide chapter markers and a mapping for edited passages. Some episodes have no markers."
     ],
     "scenarios": [
-      "A phone reports old-edition progress after a tablet plays the corrected episode. Which position wins?",
+      "A phone reports progress on the old edition after a tablet plays the new one. Where should playback resume?",
       "A listener deliberately restarts at the beginning. How can that action survive a late progress update?"
     ],
     "hints": [
@@ -208,7 +208,7 @@
     ],
     "scenarios": [
       "An app sends a count but a translation expects a date in that position. What prevents a broken screen?",
-      "A regional translation is missing only its plural form. Which fallback unit preserves a readable sentence?"
+      "The translation for a region has a singular form but no plural form. What should the app show for two items?"
     ],
     "hints": [
       "What is the contract for a message key?",
@@ -260,7 +260,7 @@
     "hints": [
       "What receipt proves a photo arrived on time?",
       "Which event fixes the evidence set?",
-      "Does a decision and its payout have the same status?"
+      "Can a dispute be settled while the payout is still pending?"
     ],
     "rubric": [
       "Define the evidence visible to each participant.",
@@ -293,7 +293,7 @@
     "brief_md": "Track a suitcase across two airports using conveyor scans and handheld devices that can work offline.\n\nA scan from the first airport arrives after the second airport has recorded the bag's arrival. What should the passenger see, and how can staff inspect the original history?",
     "requirements": [
       "Record scans for a specific bag journey.",
-      "Show the last supported custody or location claim.",
+      "Show the last location or handoff that the scans support.",
       "Let staff correct a misread tag while preserving the original scan."
     ],
     "constraints": [
@@ -306,7 +306,7 @@
     ],
     "hints": [
       "What identifies a journey beyond the printed number?",
-      "What can a scanner sequence prove?",
+      "What can you infer from the order of scans on one device?",
       "When is the latest location uncertain?"
     ],
     "rubric": [
@@ -387,7 +387,7 @@
     "brief_md": "Design an ebook lending service with ten licenses for the same book. All ten are in use. A new reader joins the waiting list while a borrower requests a renewal.\n\nWho gets the next available loan? What can an offline reader do after a loan expires?",
     "requirements": [
       "Issue at most ten active loans for this title.",
-      "Offer returned capacity fairly under a stated hold policy.",
+      "Set a fair policy for holds. Use it to offer each returned copy to the next eligible reader.",
       "Allow downloaded books to open offline during the authorized loan."
     ],
     "constraints": [
@@ -395,11 +395,11 @@
       "Manage two million titles and 300,000 active loans."
     ],
     "scenarios": [
-      "An offline reader claims an early return from another device. When can the next reader borrow that copy?",
+      "A reader returns a book on a phone while a tablet with a downloaded copy is offline. When can someone else borrow it?",
       "A waiting reader ignores an offer. How do you avoid delaying the rest of the queue indefinitely?"
     ],
     "hints": [
-      "What is a license seat and what is a loan?",
+      "How does a loan affect the number of available licenses?",
       "What can an offline device verify about expiry?",
       "Can a borrower renew ahead of a waiting reader?"
     ],
@@ -431,7 +431,7 @@
       "expiry",
       "accounting"
     ],
-    "brief_md": "Track how shoppers spend points and how the store refunds them. A shopper spends 100 points. Of the 130 available points, 80 expire tonight and 50 expire next month.\n\nThe store cancels part of the purchase. How can the shopper see which points paid for it and which points the store returned?",
+    "brief_md": "Design a service that lets shoppers spend reward points and tracks refunds. A shopper has 130 points. Of these, 80 expire tonight and 50 expire next month.\n\nThe shopper spends 100 points. The store later cancels part of the purchase. How can the shopper see which points the store used and which it returned?",
     "requirements": [
       "Consume points with the earliest expiry first.",
       "Prevent two checkouts from spending the same points.",
@@ -443,12 +443,12 @@
     ],
     "scenarios": [
       "Two terminals both try to spend the full balance. Which receipt can each show?",
-      "A cashier refunds 30 points after the first 80 have expired. Which point lots will change?"
+      "A cashier refunds 30 points after the first 80 have expired. Which points does the shopper get back?"
     ],
     "hints": [
       "Do points with different expiry dates belong in one balance?",
       "What facts link a refund to its original redemption?",
-      "Which clock decides whether a lot is spendable?"
+      "Which clock determines when points expire?"
     ],
     "rubric": [
       "Explain the sample's 80-plus-20 allocation.",
@@ -490,7 +490,7 @@
     ],
     "scenarios": [
       "A cancellation and the closing operation reach different servers at noon. Which count is final?",
-      "A capture fails after other buyers have paid. Who bears the gap under your rule?"
+      "One payment fails after the service has charged everyone else. Who covers the shortfall under your rule?"
     ],
     "hints": [
       "Which states contribute to the provisional total?",
@@ -541,7 +541,7 @@
     ],
     "hints": [
       "Does a valid signature prove a ticket is unused?",
-      "Who owns the decision for an offline ticket?",
+      "Which scanners can admit a guest with this ticket while offline?",
       "When does a transfer invalidate a previously issued code?"
     ],
     "rubric": [
@@ -574,8 +574,8 @@
     ],
     "brief_md": "Design an appeal process for removed posts. Let reviewers inspect the version that caused removal, protect private reports and restore content after a successful appeal.\n\nAn author edits a post after a moderator removes it. Which version should the reviewer see? Which version can the appeal restore?",
     "requirements": [
-      "Bind each removal to a post revision and policy revision.",
-      "Let the author submit one appeal and receive a reasoned decision.",
+      "Record which post revision the moderator removed and which rules applied at the time.",
+      "Let the author appeal each removal once. Explain the decision to the author.",
       "Do not disclose a reporter's identity to the author."
     ],
     "constraints": [
@@ -636,7 +636,7 @@
     "hints": [
       "What does possession of the email prove under your policy?",
       "Which state changes when delivery is retried?",
-      "What identifies the membership credit on retry?"
+      "How does the membership service recognize a retry after it has added the extra month?"
     ],
     "rubric": [
       "Explain entitlement for an existing subscriber.",
@@ -670,7 +670,7 @@
     "requirements": [
       "Evaluate prerequisites against the applicable catalog and transcript.",
       "Prevent the last seat from being assigned twice.",
-      "Let staff record a scoped exception with a reason."
+      "Let staff grant an exception for a specific requirement and record why."
     ],
     "constraints": [
       "Evaluate enrollment for 200,000 students during a 20-minute registration period.",
@@ -729,7 +729,7 @@
     ],
     "hints": [
       "Does a match slot identify a person or the winner of another match?",
-      "Who can confirm versus propose a score?",
+      "Who can report a score? Who can confirm it?",
       "When is it unsafe to replace participants silently?"
     ],
     "rubric": [
@@ -760,7 +760,7 @@
       "agreements",
       "calendar-consistency"
     ],
-    "brief_md": "Match households for a home exchange. Everyone must accept the same dates and terms. Set a limit on how long a proposal can hold a home.\n\nThree households want to exchange homes for a week. Each wants the next household's home, and the last wants the first. How can they confirm the exchange together?",
+    "brief_md": "Design a service where two or three households can exchange homes for the same dates. Each household must agree to the same terms. Set a limit on how long a proposal can hold a home.\n\nAna wants to stay in Ben’s home for a week. Ben wants to stay in Cam’s home, and Cam wants to stay in Ana’s. How can all three confirm the exchange before the proposal expires?",
     "requirements": [
       "Find complete exchanges of two or three homes.",
       "Confirm a proposal only after every participant accepts its current terms.",
@@ -775,7 +775,7 @@
       "Two exchanges include the same home for the same week. How do you resolve the conflict?"
     ],
     "hints": [
-      "What makes a set of directed interests a valid exchange?",
+      "If Ana wants Ben’s home, which other requests would complete a two-way or three-way exchange?",
       "Which fields belong in the proposal version?",
       "Can a match be proposed before checking current calendar availability?"
     ],
@@ -807,7 +807,7 @@
       "territories",
       "disputes"
     ],
-    "brief_md": "Design a service that checks music rights for a country and date. Let record labels submit, correct and challenge claims. Return “under review” for unresolved overlaps.\n\nTwo labels claim the same recording in different countries. A third claim overlaps both for one month. Which requests does that change?",
+    "brief_md": "Design a service that checks music rights for a country and date. Let record labels submit, correct and challenge claims. Return “under review” for unresolved overlaps.\n\nOne label claims a recording in Canada and another claims it in France. A third label claims the same recording in both countries for June. How should playback requests in May, June and July differ?",
     "requirements": [
       "Preserve the original claim and all revisions.",
       "Report whether playback rights are clear for a recording, country, and effective date.",
@@ -866,7 +866,7 @@
     ],
     "scenarios": [
       "A client receives the correction before the original goal. What should it display?",
-      "The scorer corrects player credit again while the season table is being rebuilt. How does the table converge?"
+      "A referee changes the scorer again while the service recalculates season totals. How do you ensure the totals reflect the latest correction?"
     ],
     "hints": [
       "What stays constant when the credited player changes?",
@@ -917,7 +917,7 @@
     ],
     "hints": [
       "Which instant defines an accepted ballot?",
-      "How is fixed funding exhausted when the next proposal is too expensive?",
+      "If the next proposal costs more than the remaining budget, can a cheaper proposal still receive funding?",
       "How can auditors reproduce totals without public voter identities?"
     ],
     "rubric": [

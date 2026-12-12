@@ -176,7 +176,7 @@
     {
       "input": "milestones=[[5,5],[4,6],[2,6]]",
       "output": "2",
-      "explanation": "Tasks of length 4 and 2 finish exactly at time 6. All three tasks cannot finish on time."
+      "explanation": "Run the four-unit task first and the two-unit task next. They finish at times 4 and 6. All three tasks would take 11 time units."
     },
     {
       "input": "milestones=[[3, 2]]",

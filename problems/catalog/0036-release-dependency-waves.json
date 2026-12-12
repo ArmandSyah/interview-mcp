@@ -197,5 +197,5 @@
       "description": "May compute chain depths for acyclic inputs but mishandles cycles or revisits large shared subgraphs."
     }
   ],
-  "description_md": "Return the fewest rounds needed to complete all `services` jobs, numbered from 0 to `services - 1`. Any number of jobs can run in parallel.\n\nEach pair `[a, b]` in `dependencies` requires job `a` to finish in an earlier round than job `b`. Return -1 if a cycle makes this impossible."
+  "description_md": "Return the fewest rounds needed to complete all `services` jobs, numbered from 0 to `services - 1`. Any number of jobs can run in parallel. With no jobs, you need 0 rounds.\n\nEach pair `[a, b]` in `dependencies` requires job `a` to finish in an earlier round than job `b`. Return -1 if a cycle makes this impossible."
 }

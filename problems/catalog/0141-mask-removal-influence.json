@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The full shared mask is the bitwise AND of every vertex mask. To test one removal efficiently, precompute bitwise AND values from the left and from the right. The shared mask after removing position i is the AND of the prefix before i and the suffix after i, with special handling when one side is empty. A vertex is influential when that all-except-one mask contains at least one bit absent from the full shared mask. Groups of size zero or one have no meaningful remaining group after removal, so they contribute zero. The approach runs in linear time and uses linear auxiliary space, or constant space per bit if implemented with bit counts.",
+  "canonical_solution_md": "Return 0 if there are fewer than two masks. Compute the AND of every prefix and every suffix. For each index, combine the prefix before it with the suffix after it using bitwise AND. At either end, use only the nonempty side. Count each result greater than the AND of the entire array. This takes linear time and linear space.",
   "test_cases": {
     "python": [
       {
@@ -82,15 +82,15 @@
     ]
   },
   "common_mistakes": [
-    "Treating the empty remaining group after removing the only vertex as if every bit were shared.",
-    "Counting how many new bits appear instead of counting influential vertices.",
+    "Counting a removal that leaves an empty array.",
+    "Counting newly set bits instead of counting indices.",
     "Recomputing the bitwise AND from scratch for every removal."
   ],
   "id": "0141-mask-removal-influence",
   "fallback_hints": [
-    "Think about what changes only when one mask is excluded from the group.",
-    "A bit becomes newly shared only if the removed vertex was the only mask missing that bit.",
-    "Prefix and suffix bitwise intersections let you compute the all-except-one mask for each position."
+    "Can removing a value change a bit in the AND from 1 to 0?",
+    "A bit becomes 1 only if the removed mask was the only one with a 0 at that position.",
+    "Combine the AND of the values before each index with the AND of the values after it."
   ],
   "tags": [
     "array",
@@ -98,7 +98,7 @@
     "prefix-suffix"
   ],
   "follow_up_questions": [
-    "How would you return the influential indices instead of just the count?",
+    "How would you return the indices where a removal increases the AND?",
     "How could bit counts replace prefix and suffix arrays?",
     "What changes if masks can use up to 64 bits instead of 30 bits?"
   ],
@@ -110,7 +110,7 @@
     {
       "input": "masks=[7, 3, 5]",
       "output": "2",
-      "explanation": "Removing 3 reveals bit 2 across the remaining masks, and removing 5 reveals bit 1. Removing 7 reveals no new shared bit."
+      "explanation": "The original AND is 1. Removing 3 gives 5, and removing 5 gives 3. Removing 7 leaves the AND at 1."
     },
     {
       "input": "masks=[7, 7, 7]",
@@ -127,8 +127,8 @@
   "constraints": [
     "0 ≤ len(masks) ≤ 100,000",
     "0 ≤ masks[i] < 2³⁰",
-    "A bit is considered shared only when at least one vertex remains after removal.",
-    "Return a count, not the influential indices."
+    "Each removal starts with the original array.",
+    "If fewer than two masks are present, the result is 0."
   ],
   "suboptimal_solutions": [
     {
@@ -137,5 +137,5 @@
       "description": "For each service, scans all other masks to rebuild the shared mask."
     }
   ],
-  "description_md": "How many indices can you remove from `masks` to increase the bitwise AND of the remaining integers? Consider each removal independently and return `0` if the array has fewer than two elements."
+  "description_md": "For each index in `masks`, remove that element from the original array and compute the bitwise AND of the remaining values.\n\nReturn the number of indices for which this result exceeds the bitwise AND of the original array. Return `0` if there are fewer than two elements."
 }

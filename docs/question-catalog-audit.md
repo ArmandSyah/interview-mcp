@@ -99,4 +99,6 @@ Every coding description names at least one input. This check cannot verify that
 The 139 system design questions have unique titles and descriptions.
 Among the closest pairs, disk snapshots require consistent copies. Disk attachment requires exclusive write access after a failure.
 Shared instruments require an exclusive reservation. Irrigation permits concurrent use within a flow limit.
-No design questions were grouped. A full editorial review of each prompt and hint remains open.
+No design questions were grouped. The [review by ID](../reports/question-review-2026-12-12.md) covers every opening, hint sequence and worked example.
+The reviewers found stale hints and conflicting requirements. No opening described another question.
+The changes preserve all 3,084 grading cases. Candidate feedback on the revised text is still pending.

@@ -93,9 +93,9 @@
   ],
   "id": "0103-kth-latency-gap",
   "fallback_hints": [
-    "The kth smallest pair gap can be found by asking how many pairs are no larger than a trial gap.",
-    "After sorting, pairs within a trial gap form a moving window for each right endpoint.",
-    "Search for the smallest gap whose pair count is at least k."
+    "For a candidate difference d, how many pairs have an absolute difference of at most d?",
+    "Sort the array. For each right endpoint, which left endpoints give a difference of at most d?",
+    "Find the smallest d for which at least k pairs qualify."
   ],
   "tags": [
     "array",

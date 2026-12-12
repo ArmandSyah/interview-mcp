@@ -177,9 +177,9 @@
   ],
   "id": "0123-capacity-review-queue",
   "fallback_hints": [
-    "At any day, only jobs already ready and not expired are candidates.",
-    "Among available jobs, the safest choice is the one with the earliest deadline.",
-    "Capacity greater than one means repeating the same urgent-choice step several times on that day."
+    "Which jobs are ready today and still within their deadlines?",
+    "If two jobs are available, which has fewer days left?",
+    "For each free slot today, choose a remaining job with the earliest deadline among the available jobs."
   ],
   "tags": [
     "heap",

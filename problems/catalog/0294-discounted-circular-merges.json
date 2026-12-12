@@ -150,5 +150,5 @@
       "description": "Simulates every possible sequence of adjacent merges and repeats equivalent interval subproblems."
     }
   ],
-  "description_md": "The array `sizes` gives the sizes of piles arranged in a circle, so the first and last piles are neighbors. You can merge two adjacent piles into one at a cost equal to their combined size.\n\nFor one merge, you may pay only the larger of the two sizes. Return the minimum total cost to merge all piles into one."
+  "description_md": "The array `sizes` gives the sizes of piles arranged in a circle, so the first and last piles are neighbors. You can merge two adjacent piles into one at a cost equal to their combined size.\n\nFor one merge, you may pay only the larger of the two sizes. The new pile still contains the sum of both sizes. Return the minimum total cost to merge all piles into one."
 }

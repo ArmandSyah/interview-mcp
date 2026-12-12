@@ -146,9 +146,9 @@
   ],
   "id": "0283-adjacent-load-transfers",
   "fallback_hints": [
-    "Adjacent transfers preserve the total amount of load.",
-    "Consider how much net load must cross the boundary after each prefix.",
-    "The absolute prefix imbalance is both unavoidable at that boundary and achievable by settling left to right."
+    "Can a transfer change the sum of the whole array?",
+    "Compare the sums of current and target up to each index. How many units must cross the next boundary?",
+    "Each move crosses one boundary. Add the absolute differences between corresponding prefix sums."
   ],
   "tags": [
     "greedy",

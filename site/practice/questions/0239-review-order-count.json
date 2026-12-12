@@ -114,7 +114,7 @@
   },
   "hints": [
     "Which numbers have all their prerequisites in the current prefix?",
-    "Only the last number affects which pairs you can place next.",
+    "For each eligible number, check whether it forms a forbidden pair with the last number in the prefix.",
     "Use a bitmask for the numbers in the prefix and one for each set of prerequisites."
   ],
   "followups": [

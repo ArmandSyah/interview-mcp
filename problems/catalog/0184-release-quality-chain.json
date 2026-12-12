@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Maintain the smallest possible ending score for each chain length discovered so far. A smaller ending score is always at least as flexible for future releases as a larger ending score at the same length. Each new score either extends the known longest chain or improves the ending score for an existing length. A lower-bound search preserves strictness by replacing the first tail value that is greater than or equal to the current score. The number of maintained tails is the final chain length. Runtime is logarithmic per score, with linear storage in the worst case.",
+  "canonical_solution_md": "Maintain the smallest possible ending score for each chain length discovered so far. Any score that extends a subsequence with a larger last value also extends one with a smaller last value. Each new score either extends the known longest chain or improves the ending score for an existing length. A lower-bound search preserves strictness by replacing the first tail value that is greater than or equal to the current score. The number of maintained tails is the final chain length. Runtime is logarithmic per score, with linear storage in the worst case.",
   "test_cases": {
     "python": [
       {
@@ -102,9 +102,9 @@
   ],
   "id": "0184-release-quality-chain",
   "fallback_hints": [
-    "For a fixed chain length, a smaller ending score leaves more room for future releases.",
-    "You do not need to store every possible chain, only the best tail value for each length.",
-    "Use a lower-bound style search so equal scores replace a tail rather than extending a strict chain."
+    "For two increasing subsequences of the same length, which one is easier to extend with a later value?",
+    "For each length, store the smallest possible last value of an increasing subsequence.",
+    "Find the first stored value greater than or equal to the current score. Replace that value, or append the score if none qualifies."
   ],
   "tags": [
     "dynamic-programming",

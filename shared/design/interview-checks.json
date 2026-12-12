@@ -15,13 +15,13 @@
     "decision": "Two planners assign different arriving flights to the same occupied gate. Which assignment reaches ground staff?",
     "consequence": "Conditionally commit the plan against live occupancy and conflicting intervals. Publish its revision so a crew can detect stale instructions before moving an aircraft.",
     "scenario": "Two planners choose the same standby gate during a storm. How does each planner learn the result?",
-    "revision": "ac70f145c4a18e6f44c442b8825ea1b3e8744cd827d28c4e5fc5e6b2b0240fe0"
+    "revision": "e1bb78e2956681e71d7221f2bbefb2825a1b0fddea4901e6ab19ca87d8babe4c"
   },
   "design-analytics-ingest": {
     "decision": "A device timestamps a click one day in the future. Which window should report it?",
     "consequence": "Record ingestion time alongside event time. Quarantine or apply a stated skew policy before placing the event in a finalized business window.",
     "scenario": "A phone clock is a day ahead. Where does its event go?",
-    "revision": "522937bb0478a62eb1b8f19c9dcca1bf056a3af771b7c2d2263836285ce17326"
+    "revision": "ea64bd4e8482dfd6ab610ff9b22e9d27e44aa759c626c27eb1a675d6a15be5b9"
   },
   "design-annotation-revisions": {
     "decision": "An edited article contains two copies of the quoted sentence. Where should its old discussion appear?",
@@ -33,13 +33,13 @@
     "decision": "Cleaning time increases after patients have booked adjacent visits. Which visits can the scheduler still offer?",
     "consequence": "Recalculate future room availability using the new buffer. Flag existing conflicts for staff and preserve booked visits until an explicit change is agreed.",
     "scenario": "A clinic increases its cleaning interval after a busy day. How do future suggestions change?",
-    "revision": "a35c34f364e11a0bc6c1e42465a42aa18e8c4d99353aeac4b0b92861fd70a7bb"
+    "revision": "53a2e80650a93d50f02ccb1301432ff7c863220947d24a41efb3805e871d45a4"
   },
   "design-audit-trail": {
     "decision": "A privileged operator disputes an earlier event. Which evidence can an independent reviewer verify?",
     "consequence": "Periodically anchor signed log digests outside the operator’s control. Verify inclusion and continuity against a trusted checkpoint to expose later rewrites.",
     "scenario": "An administrator tries to remove their own event. What can an independent auditor verify?",
-    "revision": "30eca69afabe7f89c744be3ea34e8e868d0fb8461fb1c3caf88b08ee739ab19f"
+    "revision": "624b22ebeb203ccf94ec155490a88eff73decc7965425aac95b1d71a07b7b6ca"
   },
   "design-autocomplete": {
     "decision": "A trending prefix briefly receives half the traffic. How will a cache serve it while suggestions change?",
@@ -57,25 +57,25 @@
     "decision": "A delayed scan arrives after its printed tag number has been reassigned. Which bag gets the scan?",
     "consequence": "Combine the tag with journey identity and the assignment interval. Hold ambiguous scans for reconciliation instead of attributing them by arrival date.",
     "scenario": "The same printed tag number is reused next month. Which trip receives the late scan?",
-    "revision": "9aaf1c30113e585b915a5b98e88c7713db971876b64d2dbce764f0f49c13b1af"
+    "revision": "f70626d34ae7c7f555fe0a4e36873f842a089889b9e0c5cae736ec5d603a44fc"
   },
   "design-bike-lane-sensors": {
     "decision": "A counter resends three hours of readings after a battery change. How can you accept genuine new counts?",
     "consequence": "Use device identity, boot epoch and sequence to identify each reading. Deduplicate repeats within one epoch while admitting the new sequence after replacement.",
     "scenario": "A sensor repeatedly reconnects and sends its last three hours again. How do you recognize duplicates?",
-    "revision": "5e84a175ad7d02ebd911636d270332a1e496df222180489d980266352cb5376a"
+    "revision": "1c5780db64cb86f6c5f5801f54f353f5610e00f3f861ab659ad5efb34c7135d8"
   },
   "design-bike-rentals": {
     "decision": "The dock restarts after opening a lock. How can the operator tell whether another customer may rent that bike?",
     "consequence": "A durable unlock command ID and observed dock state let the station reconcile the rental. Keep an uncertain bike unavailable until its state is confirmed.",
     "scenario": "The lock opens, but the station restarts before it sends confirmation. Which evidence survives?",
-    "revision": "0cc7e16aa992648e19d5e5f35ecb8bc856edbaa308d1cc759acbba06b4b133c5"
+    "revision": "9eabf46f7cb605e9650326e0b0a9db0907a53b3954f88724dc8143678d5db892"
   },
   "design-blob-dedup": {
     "decision": "Two writers finish uploading identical content at the same time. Which records should remain after cleanup?",
     "consequence": "Verify both digests, claim one immutable blob and attach each owner’s reference. Reclamation waits until no live references remain.",
     "scenario": "Two uploads finish at the same time with the same digest. What is saved?",
-    "revision": "29c0e22567836e4adb0bed2d4a5cacf00799695dcc3c65ed52db904f7b605de2"
+    "revision": "f36ad260b613d0262e8d5dad1b5f6b25652ced97dce2c096386085f0f9893746"
   },
   "design-build-cache": {
     "decision": "Two builds use identical source but different compiler flags. What should the cache consider before sharing a binary?",
@@ -93,25 +93,25 @@
     "decision": "A cache reboots from yesterday’s image after today’s purge. How can it decide whether to serve an old object?",
     "consequence": "Restore the invalidation watermark or refresh it from an authority before serving. Drop entries whose generation precedes the relevant purge.",
     "scenario": "A cache restarts from a snapshot made before the purge. When can it serve traffic?",
-    "revision": "6f80f0fa63ab93276c3c49ccb3c94d776dd848325054a795f7baeeb6069b0f7c"
+    "revision": "6b04dbdc27d76df578fa1451a673d383c9cacc6b8cf8f648f585b16fac5d06ef"
   },
   "design-certificate-issuance": {
     "decision": "Two callers request certificates for one name using different public keys. Which certificate can each collect?",
     "consequence": "Bind issuance and retrieval to the authorized account, order and key fingerprint. Domain equality alone cannot identify the correct order.",
     "scenario": "Two clients submit requests with different keys for the same domain. What can each retrieve?",
-    "revision": "e65552499c0c62c1525d78cafb73d36a22429c9deaec289441ef44494758acc8"
+    "revision": "f3548cc5d8be889ae6da13d5dad6bd0520d18afef01af3a1a2843ba30bcae017"
   },
   "design-change-data-capture": {
     "decision": "A subscriber requests changes older than the retained log. How will it resume without omitting writes?",
     "consequence": "Take a consistent snapshot with a known log position. Apply subsequent records from that position and deduplicate on replay.",
     "scenario": "A reader falls three days behind. How does it recover?",
-    "revision": "d95e84ff229e0fe183ecdcecb3308e636066fc0c4f12e8fd91af8648ca069f05"
+    "revision": "ab4f3c0ebde63018d2bdbad0264ada5c9bf35ec474dd94b49c79ff587ffe839b"
   },
   "design-charger-network": {
     "decision": "A charger reboots halfway through a paid session and its meter resets. How much energy can the invoice support?",
     "consequence": "Calculate differences within each uninterrupted meter epoch. Reconcile the missing interval from trustworthy records or flag that portion for review.",
-    "scenario": "A charger reboots and its reported cumulative meter drops to zero. How do you determine the bill?",
-    "revision": "102675708341797a32b968438d609a967a6b2b08652fad70373f47555864807f"
+    "scenario": "The charger restarts and its cumulative meter reading drops to zero. How do you calculate the bill?",
+    "revision": "14333037d823b287856d0d282da6052c8b98669b78e7564f7f3b9aaaa7362069"
   },
   "design-chat": {
     "decision": "One group reaches a thousand messages each second. How will readers agree on order as the service adds workers?",
@@ -123,25 +123,25 @@
     "decision": "A student needs an accessible seat after rooms were published. How will you choose which assignments to change?",
     "consequence": "Fix valid assignments where possible and solve the affected seats against hard accommodation constraints. Publish a revision and notify the students whose seats moved.",
     "scenario": "A student's accommodation changes after publication. Which other seats must change?",
-    "revision": "8ad7d81995621ba00285b9de48f856a804192f71c420b870d0aefb2527487849"
+    "revision": "0d01ee04b9293208d02b1925d9d4ecbd85ce94b766e1ab54330b3b7c7046e2bd"
   },
   "design-cluster-autoscaling": {
     "decision": "A queued job requests a GPU in a zone whose allocation is exhausted. What change can actually start it?",
     "consequence": "Check hardware, quota, zone and placement constraints before requesting nodes. Offer another eligible zone or report the unsatisfied constraint.",
     "scenario": "A workload needs a GPU in a zone with no remaining quota. Which action can help?",
-    "revision": "7af8412f760f86a941f568dd459c5af88877f8b2c49fde7f7f7f92ce10118660"
+    "revision": "8a280b39981d75e60ccd2505a1357d494815bee832a1a02c0ecb712d5785c350"
   },
   "design-code-search": {
     "decision": "A branch is force-pushed while a user pages through search results. Which commit do the matches describe?",
     "consequence": "Bind the query to an indexed commit and label it. Build the new branch index separately so old and new commit matches cannot mix silently.",
     "scenario": "A team force-pushes a branch. Which matches still belong to that branch?",
-    "revision": "00f19fd013ddd018e8445022967ea8f8f6f7aafd65d2f068111d9ce45b4a22d4"
+    "revision": "2cd4c353f61f624e05da1fbf670c5f7f09e1f973b8622cd89938c48be8811e7d"
   },
   "design-cold-chain": {
     "decision": "A corrected low reading splits a shipment’s documented warm interval. How should the recipient learn that its duration changed?",
     "consequence": "Recompute the continuous interval from versioned readings and issue a correction tied to the earlier report. Retain both reports and their supporting data.",
     "scenario": "A delayed correction replaces a high reading with a low reading inside a previously confirmed 12-minute excursion. What changes in a report already sent?",
-    "revision": "78e77f0bfeaf7601cd0e2aa6b0cd6fba5fec2e72eeaa298689b69934414fbabf"
+    "revision": "3fb62d24e2ae1a09dc8a9c1e16224d94f4fadf09561eb4738dd81c5b3c20aa5b"
   },
   "design-cold-start-recommendations": {
     "decision": "A listener skips three tracks but never sees the next seven recommendations. What feedback should ranking record?",
@@ -159,13 +159,13 @@
     "decision": "A resident changes their ballot from two devices. Which choices enter the count?",
     "consequence": "Serialize accepted replacements for that resident and election. A receipt identifies the accepted ballot version used in the closing snapshot.",
     "scenario": "Two devices submit different replacements for one resident. Which receipt describes their current ballot?",
-    "revision": "12deeefa693a6ae9dc0c8a78e19998a207db5160d09b87fb41f67111bb3dd7bc"
+    "revision": "c5d290bfb50d86e67a16b1f61a2425696fa39f7ae061d628d02d29005207ef82"
   },
   "design-container-registry": {
     "decision": "A large layer upload stops after two gigabytes. Which bytes can the client safely skip?",
     "consequence": "Return the durable offset for the upload session. Verify the complete blob digest before making the layer available to manifests.",
     "scenario": "A build loses its connection halfway through a 4 GB layer. How does it resume?",
-    "revision": "cb90956d895c0e58947cb57591ef572cfbd7ab2b01739720d341f44ba045fb4d"
+    "revision": "4e5580658f7dfc46dc331c5b022b58515c774a23a5e93690f5ccab276ac6a487"
   },
   "design-coupon-campaign": {
     "decision": "A cart falls below the coupon minimum while its payment authorization is outstanding. What may the customer be charged?",
@@ -177,55 +177,55 @@
     "decision": "A grade correction arrives after a student enrolls in the next course. Who decides whether enrollment stands?",
     "consequence": "Pin the rule and evidence used for admission. Evaluate the correction under an explicit review policy and retain the reason for any enrollment change.",
     "scenario": "A transcript correction removes a passing grade after enrollment. What does the student see?",
-    "revision": "352c7c4609b4ff062b45266ad89e1f8ed09b62f4d3f89d022398055dfd078323"
+    "revision": "37a739518700bf6566dadd0579471b118ec1efdd24fa5107a0429191f365bd69"
   },
   "design-data-backfills": {
     "decision": "A replacement dataset finishes all but seven partitions. What can a reader query at that moment?",
     "consequence": "Keep readers on the last complete release until the new manifest includes every required partition. Retry only the failed units against pinned inputs.",
     "scenario": "Seven partitions fail after the other workers finish. What can users read?",
-    "revision": "7074606a3eb254b000f1c54c65ea22ab33cea07a33dff7753853f04620b1dd08"
+    "revision": "2b526ba851898987f2a06bba736c43085d23682b315bbdf1f26abfe3de5cd32c"
   },
   "design-data-erasure": {
     "decision": "One storage owner cannot confirm deletion before the deadline. What may the service tell the requester?",
     "consequence": "Track acknowledgments per destination and disclose the pending owner. Prevent downstream recreation by propagating the deletion identity during replay.",
-    "scenario": "A storage owner is unavailable for four days. What status does the user see?",
-    "revision": "6e10604b855012b6b3b47a0dee65897d953ef5f2c5e0fd9bd3b7a43d39f5a066"
+    "scenario": "One of the 12 storage systems is offline for four days. What status does the user see?",
+    "revision": "a1c07a04f1ad916402cd581252449ff1dd70fa546347566aa932a8513eeb8a4d"
   },
   "design-data-lineage": {
     "decision": "A dataset appears before its job reports the input versions. What should its lineage diagram say?",
     "consequence": "Record the output identity immediately and mark the missing input evidence. Reconcile it from trusted execution records when they arrive.",
     "scenario": "A job publishes output but fails to report its inputs. How do you show that gap?",
-    "revision": "817b1052c28fa4bbceeada9ed5a30d12e9e8fd51c354cd658c6746a091853f7b"
+    "revision": "ba094595d05681278852c0d4fd547900e08f0e37e38603821dfa0849fc5ee71f"
   },
   "design-database-resharding": {
     "decision": "A partition copy restarts after writes continued on the old shard. How will the new shard catch up?",
     "consequence": "Resume from the recorded snapshot boundary and apply changes through a verified cutover position. Move write ownership only after the target reaches that position.",
     "scenario": "A copy worker restarts after six hours. Where does it resume?",
-    "revision": "b4a97371ee6f23a1281238069ee54fb0b5e6ac8c27018fcea852c5c602aa7456"
+    "revision": "b736306c3e594e46a0dc67230dbcb487b7eb67068121c1554fb85fc75daac853"
   },
   "design-dataset-versions": {
     "decision": "A publisher stops after uploading nine of ten shards. Which version should the dataset URL resolve to?",
     "consequence": "Keep the previous manifest active. Verify all new shards before atomically binding the public version to the new manifest.",
     "scenario": "A publisher crashes before the final shard arrives. Can a reader open that revision?",
-    "revision": "438811303020e170c13fb896bc6e85d672bea5df1c62d31ce805a53e4a922f35"
+    "revision": "436c2eadedf6da856c2274da7c4925b027b7c5db12f5632d3faafb3f46894725"
   },
   "design-device-configuration": {
     "decision": "A device returns after a rollback with the faulty configuration cached. What sequence should it apply?",
     "consequence": "Publish rollback as a newer desired-state generation pointing to known-good settings. The device can accept the higher generation despite the older payload.",
     "scenario": "A device reconnects after a rollback. It has cached the withdrawn version. What does it apply?",
-    "revision": "95d01821feb6713e4454c5f58b41579c91e29898768917ff6e5de6a2bc8938b1"
+    "revision": "1c04d1ff4fcc9c4ea6f8fdb7d839443e7ed38150a35063bbe0ec758cc31954f8"
   },
   "design-device-firmware": {
     "decision": "A rollout reports successful installation, then restart rates climb. Which devices receive the next wave?",
     "consequence": "Compare health during a post-install observation window. A breached threshold pauses new waves while healthy devices retain their last approved release.",
-    "scenario": "A bad version reports success but reboots every hour. How do you detect the problem and stop expansion?",
-    "revision": "5bc702eb1f08cdf647091954814480d7d193efe95939586de6007db93d762421"
+    "scenario": "The update reports success, but the device restarts every hour. How do you detect the problem and stop the rollout?",
+    "revision": "bba106b88b14506990ca15a17cf0d209fa8ab14b05002014c21d45f08d36f1a3"
   },
   "design-digital-gifts": {
     "decision": "The sender corrects an email address after issuing a gift link. What happens if both recipients click?",
     "consequence": "Give the unclaimed gift one current invitation generation. Atomically consume that generation during redemption and reject a replaced invitation.",
     "scenario": "The buyer changes the address after the first email arrives. Which link can still be used?",
-    "revision": "b75f7038c7433d2b9b1f1283816145576a917bc7d7fa1d1c1c4b4c16b8e1643a"
+    "revision": "b1d4a16ee8a1f86676742e46e10ae84d3ad8de3bdaf3e8af18a9c80dadf8d102"
   },
   "design-distributed-cache": {
     "decision": "A new cache owner has already stored a fresh timetable. The old owner returns with a delayed reply. Which timetable should callers see?",
@@ -236,68 +236,68 @@
   "design-distributed-cron": {
     "decision": "An hour repeats during the autumn clock change. Which execution key distinguishes the two possible scheduled runs?",
     "consequence": "Define the schedule’s time-zone policy and map each permitted occurrence to a unique key. Use that key to deduplicate scheduler retries.",
-    "scenario": "A local clock hour occurs twice during a time change. How many reports run?",
-    "revision": "cf4dd450fbf8e84256d57466d612fdec6d6a951fb5407ae99e94d1c6fcbaac05"
+    "scenario": "A customer schedules a report for 01:30. The clocks go back and 01:30 occurs twice. How many reports should run?",
+    "revision": "00849201e9c539b4a59172342a95459ab421cfab8e1a7614a139d82676ada5e4"
   },
   "design-distributed-id": {
     "decision": "A tablet’s clock moves backward while it creates records offline. What keeps the next ID unique?",
     "consequence": "Combine a unique device namespace with a durable monotonic counter or logical clock. Preserve counter state across restarts and handle a reset as a new namespace.",
     "scenario": "A tablet clock moves backward during a shift. Which ID comes next?",
-    "revision": "51f14d0f38dbfc1423294b94ef373e0ac802c701b21d4116538492b28b987119"
+    "revision": "90d8cd12add64e66dcd5bdcda0019207e486fc011cac854bcf23ad4bfff853f7"
   },
   "design-distributed-tracing": {
     "decision": "A child span reports failure after the parent appeared healthy. Which evidence remains available for diagnosis?",
     "consequence": "Buffer candidate traces through a defined decision interval or retain a sampled parent summary. Publish the late arrival policy and mark missing spans explicitly.",
     "scenario": "An early span looks successful but a late child reports an error. Can you still show the parent?",
-    "revision": "2927ca853932fb29a336aac95cea5077db09a0c95ae7bcdbb619fca7ef1de308"
+    "revision": "2af04542ae4baf029c984d79424596ef62ac75c904fec2a6ff08e958e7448d62"
   },
   "design-dns-resolver": {
     "decision": "A widely used DNS entry expires on every resolver at once. How can the origin absorb the refresh?",
     "consequence": "Coalesce concurrent refreshes by key and distribute refresh timing within allowed bounds. Serve stale data only under an explicit policy with a deadline.",
     "scenario": "A popular record expires across the fleet at once. What keeps refreshes bounded?",
-    "revision": "fe9cef08995400604149ce0ad7ff2f9fb849693f5f56c46562d1b7882cbe75fe"
+    "revision": "5c41e7880301f8ed6d4f00802492ce4e2f140e48ebe9e492a0248baab982689b"
   },
   "design-edge-routing": {
     "decision": "Routers still send yesterday’s load share to a region that just lost capacity. Where should overload be stopped?",
     "consequence": "Use local admission limits at the affected region while routing weights converge. Reserve headroom elsewhere and bound retries to avoid amplifying the surge.",
     "scenario": "A region withdraws 40% of its capacity while every router still sees the old report. What absorbs the burst?",
-    "revision": "5001b3c886184a21e5319c054b3184aae81584c7019bf7f992662c380baabaf8"
+    "revision": "86b2bfa8fa17b974ba78ff7c6709327d52e34766e5fff9eae96d77327896ab33"
   },
   "design-electric-demand": {
     "decision": "A neighborhood disconnects after promising a reduction. How much reduction can the operator count as delivered?",
     "consequence": "Track commitments separately from metered use. Compare observed use with the agreed baseline and report uncertainty when telemetry is missing.",
     "scenario": "Half of one neighborhood disconnects after accepting. How do you avoid treating the old commitment as verified performance?",
-    "revision": "13055f1967a6de6309e7494523bc4d6f3e8ea795630ed05cf25c6080087044a7"
+    "revision": "603d12e783c51e7f6819fa3a35041d40f0e82e34be33e27979233557241c65ea"
   },
   "design-electric-metering": {
     "decision": "The old meter ends at 9,800 units and its replacement starts at 5. Which readings belong in the period total?",
     "consequence": "Keep meter identity and installation intervals. Add consumption calculated within each meter’s own interval and reconcile any gap separately.",
     "scenario": "A meter replacement resets the cumulative value to zero. How do you calculate a valid interval?",
-    "revision": "96cec5cb9f3bf9ed4dfee0160aa23ccb14b05db6da3f014d37377550df324767"
+    "revision": "236b38381fe4ae1b6a35cf3e33f990b6d4c02f31bbfce7e8b526e96b17594e8f"
   },
   "design-elevator-dispatch": {
     "decision": "A car carrying passengers loses contact. Which requests can another car serve?",
     "consequence": "Reassign waiting hall calls after the loss threshold. The original car retains responsibility for onboard passengers through its independent safety controller.",
     "scenario": "A car stops reporting its position during the morning rush. Which assignments can be moved?",
-    "revision": "59cabc0fb2b562f5bdbfac5ea21d6f767929f09c81e5fa0fce17011395a13cd8"
+    "revision": "6ff66f488f5882a248fdfcb961662d105f157f7b00ee8bc92383c3dd135fa796"
   },
   "design-erasure-repair": {
     "decision": "An old storage rack rejoins after its fragment was rebuilt elsewhere. Which copy counts toward durability?",
     "consequence": "Use the committed stripe generation and repair manifest to identify live fragments. Verify placement before counting the returning copy or deleting the replacement.",
-    "scenario": "A rack returns after a replacement was written in another rack. Which fragment becomes authoritative?",
-    "revision": "1bd0d753f915e620d309d886225f61f6b343695152fad5204c88e219fbda2141"
+    "scenario": "A rack comes back online after a repair created a replacement fragment elsewhere. Which copy should readers use?",
+    "revision": "e84562c528982a9ad321d2eb2438ad5b7f47e9a37ca79180bd7c18953188dad9"
   },
   "design-event-admission": {
     "decision": "Two disconnected entrances scan copies of one ticket. What admission guarantee can the venue offer?",
     "consequence": "Assign each ticket to a single offline gate or require shared confirmation. Independent offline gates accepting every ticket cannot guarantee single admission.",
     "scenario": "Two screenshots of one ticket arrive at isolated gates. Which gate can admit the guest under your policy?",
-    "revision": "93ae39eb7246695e915ee62deb52f081b31922a627267f9bd701a8dc206ac911"
+    "revision": "4c2095a72227cdcc40dfa350816df3f427bbcf420c2b50e6dfaf17a34910ecec"
   },
   "design-experiment-allocation": {
     "decision": "A visitor sees control while anonymous and then signs in to an account assigned treatment. Which exposure enters the analysis?",
     "consequence": "Choose an assignment unit and record actual exposures with timestamps. Flag identity conflicts or mixed exposure under the predeclared analysis rule.",
-    "scenario": "A visitor signs in after seeing the control screen anonymously. Which unit is in the analysis?",
-    "revision": "2c605119c163e9909e40b5db7f1a649d8fe851235f24b2a485e7858707b0a303"
+    "scenario": "A visitor sees the original screen before signing in. How do you count this visit if the account has a different assignment?",
+    "revision": "ad79fbb8ebb54bb8dd111635e123e32d491d3bdee021c0e4cc6799489ce1b2ef"
   },
   "design-fare-capping": {
     "decision": "Two readers both send transaction number 17. Which journeys should affect the rider’s daily cap?",
@@ -314,26 +314,26 @@
   "design-federated-ranking": {
     "decision": "A strong result arrives from a slow catalog after page one has been delivered. What should a page-two cursor promise?",
     "consequence": "Freeze participating sources and a bounded merged order for that search session. A refreshed search can include the late source without disrupting earlier pages.",
-    "scenario": "Talks misses the first deadline but has the strongest match. Can it enter the current session on page two?",
-    "revision": "c69de1b6a1a1702223db4dbe11e9af310de0a3fd5eae6cb14d49b8000f2f49d9"
+    "scenario": "The catalog of recorded talks returns the strongest match after the first page loads. Can that match appear on page two?",
+    "revision": "1a4f6895b824e8122a8cebee0536833263aea5b46372cad8045ac751d2567f42"
   },
   "design-fenced-leases": {
     "decision": "An old controller still has a command in flight when its successor acquires a lease. When can the successor act?",
     "consequence": "The controlled resource must install the new generation and reject older commands. Lease ownership in the coordinator alone leaves an execution race.",
     "scenario": "The new owner obtains generation 42 while an old command for generation 41 is in flight. When may the new owner begin?",
-    "revision": "2d68bc93572f19687b028365981483ae70496db32c29a9bd0a5b8ffc2a3d1239"
+    "revision": "56be2e945c3ad1d88bc7c6feaf8397632f5ad3dddc2adcbdb56e437f76fc023e"
   },
   "design-ferry-standby": {
     "decision": "A car clears the ticket scanner but never boards. When does a standby car get that space?",
     "consequence": "Track the scan separately from physical loading. Reassign the space after a departure official confirms its release and checks vehicle capacity.",
     "scenario": "A scanned car breaks down before it reaches the vessel. When can its space go back to the queue?",
-    "revision": "87644eee30fc695200d0ac43aa84216cd5360a5badd6a132f8c2e961d208c4bc"
+    "revision": "24ded1060c3d5696f3cd6936faf138a60a24d6165a349c1c77aafda4c9c35334"
   },
   "design-field-surveys": {
     "decision": "A form changes from one choice to several. How would you compare this month’s answers to last month’s?",
     "consequence": "Retain the form version per response. Aggregate only categories with an explicit compatible mapping, and report the change of measurement.",
-    "scenario": "A single-choice question becomes multi-choice. Can older answers still be aggregated?",
-    "revision": "2a42ad59987c99e681ed984df5de8661dbf2dfc5dcfc630b2e65c2b33342aba6"
+    "scenario": "A form now allows several answers to a question that once allowed only one. Which results can analysts compare?",
+    "revision": "949d15e6c5365ba4c9d7a252a7e39148ce967b078cf6f773698af6faea7e18c6"
   },
   "design-file-sync": {
     "decision": "A laptop edits an offline copy while another device moves the file. Where will the edit appear?",
@@ -357,37 +357,37 @@
     "decision": "An alert region straddles longitude 180°. How will the lookup handle a point just across the date line?",
     "consequence": "Split or normalize wrapping bounds before the coarse index lookup. Apply the polygon test to resulting candidates in a consistent coordinate convention.",
     "scenario": "A polygon crosses the international date line. How do you keep locations near the boundary?",
-    "revision": "6eddfae9b6e0caa78b242ff7cc4db36f4b3e29b8636f21722ef163205fa0a232"
+    "revision": "809dbeb7a8a66f693d21bb585f2b5c0d0769f38bc019ef9f94b6f4fcb047037f"
   },
   "design-grocery-substitutions": {
     "decision": "A shopper accepts a replacement at one price and the shelf price rises. Which price may checkout charge?",
     "consequence": "Bind approval to the item, quantity and agreed price or ceiling. A price above that ceiling requires renewed consent or the fallback choice.",
     "scenario": "A product price changes after approval but before checkout. What must be approved again?",
-    "revision": "d3419e645d42d37b5a4c9fad60a341335e911871db7376a0371fadbb85f49b47"
+    "revision": "5efbea6f53b41237fd1b00c3952a13243ea4ae0066f8025ee87f5ba0fa1fffe2"
   },
   "design-group-purchases": {
     "decision": "A cancellation arrives as the deal closes at its minimum group size. Which buyers qualify?",
     "consequence": "Order membership changes and closure at one authoritative decision point. Freeze the qualifying membership revision before charging buyers.",
     "scenario": "A cancellation and the closing operation reach different servers at noon. Which count is final?",
-    "revision": "185ac18db75a508a4b3316774d8ad6ea09a91dd6f2fdfb840b07445dd325016d"
+    "revision": "2ba05dad66ef4881d85c78f55f55b38e4ae556d68c44128a2487c2ffdbb48e19"
   },
   "design-home-exchanges": {
     "decision": "One host accepts a week in July before the other host shortens the stay. Which agreement is binding?",
     "consequence": "Bind each acceptance to the exact exchange revision. The changed dates require both parties to accept the new terms before confirmation.",
     "scenario": "One household accepts before another changes the dates. Which earlier acceptances still count?",
-    "revision": "2d53b36b9882371289d889a87e0d78c38c965b19dbcfbb75547443a8b947e470"
+    "revision": "825ebe7683d7e0c1d2d47d5ff816241b5c5cdec15974bae895961b4972b936ad"
   },
   "design-incident-paging": {
     "decision": "Escalation starts before an on-call handover and retries after it. Which responder should get the message?",
     "consequence": "Resolve and record the applicable schedule revision under the escalation policy. A retry of the same notification targets its recorded recipient.",
     "scenario": "A responder swaps shifts after the incident opens. Which schedule does escalation use?",
-    "revision": "2008d43078364022a3e081f52b75f9c338c0595f60dfdbcd3b151929442f3ae0"
+    "revision": "9035c43badbe08c830c568739d75826a89cb2a1e848d4735075d32ca70afa594"
   },
   "design-instrument-time": {
     "decision": "A noninterruptible observation overruns as a priority experiment arrives. What start time can the scheduler promise?",
     "consequence": "Keep the instrument occupied until an authoritative stop. Revise the queue using remaining setup time and make the priority start conditional on release.",
     "scenario": "A high-priority request arrives while a noninterruptible experiment is running. What can the service promise?",
-    "revision": "b2bb1be974aef159ceb2b1150547b953737e5ec590511a8f59bea5252a4b93dc"
+    "revision": "04f42fad6a52282ecaaa37fe3ec07fa2082cf51f716bdb5b802b31419a1e5469"
   },
   "design-inventory-transfer": {
     "decision": "Two warehouses request the final ten units from the same source. Where is stock reserved?",
@@ -399,37 +399,37 @@
     "decision": "An allocator lists 256 free addresses scattered across small gaps. Which request can it fulfill?",
     "consequence": "A single prefix needs a contiguous, aligned address range. Track free ranges and merge compatible neighbors before promising a block.",
     "scenario": "The allocator has 256 free addresses in separate gaps. Can it grant a single 256-address block?",
-    "revision": "0acfb29d1e64e3cefbecfe0ac78a12e5ffc9bcdaa6ae5a5ddbd8d47093a286e1"
+    "revision": "4e4b8a95255a55c602fe81cace72cfff35e723ce545daa21f2df7effc96a0e2f"
   },
   "design-irrigation": {
     "decision": "A farm reports it used less water while an offline valve may still be open. When is that capacity available downstream?",
     "consequence": "Distinguish unused daily volume from current flow capacity. Release shared canal capacity after confirmed closure or an enforceable end to the allocation.",
     "scenario": "A farm uses less water than reserved. When can the district offer unused capacity to another farm?",
-    "revision": "5a296412eb86f91e3b584c806a1b436535189497f936824e9fffb6e614b68b45"
+    "revision": "b696f420d86c5d5739f79855bac90b372b7287bbec1034e5790c6868358db64c"
   },
   "design-job-queue": {
     "decision": "A paused worker finishes after another worker took its job. How will the destination decide whose write to accept?",
     "consequence": "Attach the job’s current lease generation to each write. The destination validates that generation before committing its side effect.",
     "scenario": "A worker pauses beyond its lease, then resumes. Which writes can that worker still perform?",
-    "revision": "f9dda390973273403ae5053f61f423b49fcb30343b6cde3b8658eaf9168fd669"
+    "revision": "3e8b482dddfddc9e81dc5db5821fa397a3c6779f8363f08165cb9bb3773f5c98"
   },
   "design-key-rotation": {
     "decision": "A consumer returns with a retired key after missing the overlap period. How should it regain access?",
     "consequence": "Use an independent enrollment or recovery credential to fetch current trust material. Reenabling the retired key would extend its authority for every former holder.",
     "scenario": "One service is offline throughout the overlap. How does it reconnect?",
-    "revision": "8fb2056d19b63563f8a7fc19d1ee9725b7da27437c88817fd5107bc738038302"
+    "revision": "15045a60a0f359e8529fbe2eba2764fe28372d1d5e87ce0290d5205f286014de"
   },
   "design-library-loans": {
     "decision": "An offline reader reports a return while their old device can still open the book. When can the copy be lent again?",
     "consequence": "Wait for a verifiable surrender of the usable license or its enforceable expiry. Reassigning earlier can create two active loans for one copy.",
-    "scenario": "An offline reader claims an early return from another device. When can the next reader borrow that copy?",
-    "revision": "b3d5110dc9e0f16d2835cc1be7f4bcc7fc5f0f85d5ee24e020dacf5745f552a1"
+    "scenario": "A reader returns a book on a phone while a tablet with a downloaded copy is offline. When can someone else borrow it?",
+    "revision": "e10ebe1af2bfcecf56604edb1f68c02b379a0862e015a1814c230b077d25f7d8"
   },
   "design-link-aliases": {
     "decision": "A scan reaches an edge cache 45 seconds after a publisher disables a link. How will you enforce a one-minute cutoff?",
     "consequence": "Cache entries with at most one minute of remaining validity bound stale redirects. A disconnected cache must stop redirecting when that deadline passes.",
     "scenario": "The team must disable a malicious link within one minute. What happens to cached redirects?",
-    "revision": "770f9a9b9e7d1676d6763192d1b495e28fa1749d2cd964d05445bf83578d12a9"
+    "revision": "b323286128963f4edd36fb85ec09695c423b31cebc47e401201efde810c36049"
   },
   "design-live-captions": {
     "decision": "A viewer returns after missing a correction to a caption. What should replace their stale line?",
@@ -441,37 +441,37 @@
     "decision": "A translation places a plural count where the new app expects a timestamp. How can release catch the mismatch?",
     "consequence": "Validate placeholder names and types against a versioned message schema. Serve the last compatible bundle to clients using an older schema.",
     "scenario": "An app sends a count but a translation expects a date in that position. What prevents a broken screen?",
-    "revision": "55cb186782e8e70c49d255af8b7024fbd66fa74ea1f3e30e0ddd964c3eac9109"
+    "revision": "0cd2c90fee368bc5220cbb8f1ae14e9eff444b4e362dd997ac4f210824c5dbbb"
   },
   "design-log-search": {
     "decision": "A service emits a unique ID under a new field name for every request. Which data belongs in the search index?",
     "consequence": "Cap indexed field cardinality per tenant and preserve bounded raw records separately. High-cardinality queries can use a slower explicitly scoped search.",
-    "scenario": "A team logs a unique value in every field. What prevents runaway index growth?",
-    "revision": "03a4a786d280473b582105d3852f8358eb7fab11b7f82c73353c9be433ec3561"
+    "scenario": "A team logs a different value for every field in each request. How do you limit the size of the index?",
+    "revision": "a2e7335b28720b19101d2434b476f9e56fb6895ae556158bd268fcee12740626"
   },
   "design-loyalty-redemption": {
     "decision": "A shopper redeems points on a phone and at a till at the same moment. Which balance is authoritative?",
     "consequence": "Commit each redemption against the current ledger balance with a unique operation ID. A losing request can show the updated balance without spending twice.",
     "scenario": "Two terminals both try to spend the full balance. Which receipt can each show?",
-    "revision": "962a3c8151ede987dd94c45a7a8aea36c95a24b10f59981c066be7febfd1f333"
+    "revision": "51ea08eb767dfcc1e33881cb96a19a8c4055380a340e71462c002ba45f5d9b9b"
   },
   "design-marketplace-disputes": {
     "decision": "A seller edits evidence while a reviewer writes a decision. Which document should the appeal panel receive?",
     "consequence": "Attach the reviewed immutable file version to the decision. A later upload becomes separate evidence and leaves the original review reproducible.",
     "scenario": "A reviewer opens a file that its uploader later replaces. Which version belongs to the decision?",
-    "revision": "ba2408aa62c010cf2ddfee5ba30dea0d0a1444add9f998449de3dcf8eff65973"
+    "revision": "f35fc7e5201b269d4ed375928af184081b0316145ff8fcc6d54888433fc65b9e"
   },
   "design-matchmaking": {
     "decision": "All players accept just after the last available match server is claimed. What happens to their queue positions?",
     "consequence": "Reserve a server before confirming the match, or let a failed reservation dissolve the offer while preserving waiting priority for players who accepted.",
     "scenario": "A region runs out of servers after all players accept. Which promises can the service still keep?",
-    "revision": "d3ff147367e54b7c2e20f0cfe5b59c84082d367932c573057e2d3653a4fd6e64"
+    "revision": "c97dc076702cba27d15e93a7e8cfb1004ab6b215a5dc602b70e21d64d6d8489f"
   },
   "design-media-claims": {
     "decision": "A rights holder grants permission retroactively after a partner received a restriction report. Which record changes?",
     "consequence": "Reevaluate decisions for the covered territory and effective interval. Publish an identified correction while preserving the earlier report for reconciliation.",
     "scenario": "A label grants access retroactively after reports have gone to partners. Which results change?",
-    "revision": "03ba9091ae9a37b93554ad22aa74fff1fdaef4ec8506fb9c59d34489dd389d16"
+    "revision": "03cdaa2217ebdaa57f8b5bfb53dca992485156966c56fa9401fd2931ad64b61a"
   },
   "design-metrics": {
     "decision": "A sensor sends yesterday’s samples after a dashboard already displayed yesterday’s mean. Which value should change?",
@@ -489,31 +489,31 @@
     "decision": "An appeal reverses one removal while another restriction remains active. What should readers see?",
     "consequence": "Resolve the challenged action by ID and recompute visibility from all active restrictions. Reversing one decision need not restore public access.",
     "scenario": "A reviewer approves reinstatement after a second independent removal. Which revision, if any, becomes visible?",
-    "revision": "0ad4baad51220e9a39c12e3b3940809598c85ef90761f60cf1201dbf56151563"
+    "revision": "dac9adef2e0a534e5346e77e4dcbb979e9408950e7172fe3439c31380df94ae7"
   },
   "design-multi-tenant-egress": {
     "decision": "Many tenants open connections through one gateway to the same partner port. Which resource can run out first?",
     "consequence": "Estimate concurrent translations per external address and destination tuple. Add address capacity or reuse connections before available source ports are exhausted.",
     "scenario": "A single partner receives most connections. How do source port limits affect capacity?",
-    "revision": "b356198acd108d47ad98e1e249bf493c9a3e673bf95e8c4092dc4cd74111e2d5"
+    "revision": "7481252bb720a5ed3ed86ffed255c7c16b9377d51320383136ceedfb3ae5d9c9"
   },
   "design-multicast-distribution": {
     "decision": "Thousands of receivers miss the same packets. How can repair proceed while live data continues?",
     "consequence": "Aggregate missing ranges and multicast shared repairs within a repair budget. Reserve capacity for current traffic so retransmissions cannot consume the entire link.",
     "scenario": "An outage causes 4,000 clients to request the same missing range at once. How does recovery avoid overwhelming live delivery?",
-    "revision": "427b6575bf5f1c3d8992072fdd01364c5ffa249e5d2c74dfc3a16c43bff68921"
+    "revision": "229219833e8879747e18e8d593b3c0630b292f4089d26733dc3c2d89f12115eb"
   },
   "design-network-bandwidth": {
     "decision": "A tenant sends tiny packets that exhaust CPU while using little bandwidth. Which limits would protect other tenants?",
     "consequence": "Track per-tenant packet processing as well as bytes. Separate packet or CPU limits prevent equal byte shares from creating unequal processing load.",
     "scenario": "A tenant sends millions of tiny packets. Should fairness count packets, bytes or CPU time?",
-    "revision": "1e4b5ea64002fc8074ddceaba0f0e890258d19826788e4f576af35c1fef53c01"
+    "revision": "49c35a8877ed85cf6629d230c5c64c0b9304f1da9fd0411731ee693c41a4d4b6"
   },
   "design-network-policy-rollout": {
     "decision": "An operator edits a switch between a successful dry run and deployment. What must the rollout check?",
     "consequence": "Compare the live configuration version with the validated base before applying the change. Recompute and validate the proposed change when the base differs.",
     "scenario": "A device changes after validation and before deployment. Which checks must run again?",
-    "revision": "d4a594aeb3bf49ca50890f695dd2f97db49ceba05ac9723989d382c7cf8ecdb7"
+    "revision": "78bb6ea3cbd06a256d8d8a42ea87b86aff2687a884d6ed2c7f05b59d54e04f25"
   },
   "design-notification-delivery": {
     "decision": "A mail provider accepts a notification, but the delivery worker loses the response. What does a retry send?",
@@ -531,37 +531,37 @@
     "decision": "A phone runs out of power halfway through a map update. Which roads can the navigation engine use on restart?",
     "consequence": "Stage new tiles with their matching routing index. Switch the active manifest only after validating the complete region and retain its previous version through recovery.",
     "scenario": "The battery dies after half the new tiles arrive. Which map opens?",
-    "revision": "fff3696f22cdf96c9e1947459f25bfe182b435f559d6654b043c26d21bb14e22"
+    "revision": "066175561b7f233c05b2187004c49898c656475da778223295c8d958f2607cdc"
   },
   "design-online-features": {
     "decision": "A recovery job replays yesterday’s purchases into a rolling total. How can the total remain stable?",
     "consequence": "Deduplicate by durable event identity or restore state and offsets together. Apply the original event-time window when rebuilding each feature.",
-    "scenario": "A stream restore replays an hour of transactions. How do totals avoid growth?",
-    "revision": "0732dde13e77dc88a558cdc1912c857ea6433ea3d6c9b7dd918282ff581a21f2"
+    "scenario": "A stream processor restarts and replays an hour of transactions. How do you avoid counting them twice?",
+    "revision": "44da9d6d43f22db67204e906bece9c75987323e608f41c26562870c17dc49534"
   },
   "design-package-registry": {
     "decision": "Two archives race to publish the same version. What bytes will later package installations receive?",
     "consequence": "Verify each archive and claim the version in a conditional write. Every install resolves the winning digest until an explicit policy changes availability.",
     "scenario": "Two publishers submit different files for the same version. Which one becomes visible?",
-    "revision": "6d1bc0846bc161a4640fd6093fb5c864dd15e2d5c442e53152444e9a3a281e78"
+    "revision": "92ed66e115ec3fd8711ae49471cc7d87b00525587ee0949076ba2b19200552ff"
   },
   "design-packet-capture": {
     "decision": "A workload migrates halfway through a capture window. How should an investigator interpret missing packets?",
     "consequence": "Record host identity and coverage intervals around the handoff. Report uncovered intervals and distinguish overlapping observations before drawing conclusions.",
     "scenario": "A workload moves to another host halfway through capture. What gap or duplicate can the operator see?",
-    "revision": "a6d532bd888df5e8d134d77f9782bf37b592717fe27e96f444d9bad16e83a5ad"
+    "revision": "28323b1127f405a317af93d65972eb5605f033a7ac80e4925b3bdd34ff817cde"
   },
   "design-podcast-editions": {
     "decision": "A producer cuts an intro after a listener saves progress at minute ten. Where should playback resume?",
     "consequence": "Store progress with the media edition. Map positions through known edit boundaries or ask the listener to choose when the editions cannot be aligned.",
-    "scenario": "A phone reports old-edition progress after a tablet plays the corrected episode. Which position wins?",
-    "revision": "cc489eea31cdc1b7abe4aa207d7d29300bb33e49390fe2b38afb60fb178fb6ef"
+    "scenario": "A phone reports progress on the old edition after a tablet plays the new one. Where should playback resume?",
+    "revision": "2774550ba9c858f21347771f82df31d650acc6e04f32e55dd5d882411bee0807"
   },
   "design-power-capping": {
     "decision": "Available power suddenly falls below the total allocation. Which component must react before the next allocation update?",
     "consequence": "Local controllers enforce safe limits immediately using a shedding priority. The slower central allocator can redistribute the reduced capacity afterward.",
-    "scenario": "A feed fails and available capacity falls by one third. Which load must shed first?",
-    "revision": "07c6c46f5c8ffd424c77c25094e3f06d03f52a46f297f90600bb1c815735b9cf"
+    "scenario": "A power feed fails and available capacity falls by one third. Which workloads should the controller reduce or stop first?",
+    "revision": "a653dd6822377863245847293004f18cf8a56aa3d3bc3001ac8faa5bdaed106b"
   },
   "design-price-tracker": {
     "decision": "A camera costs $95. You receive a change to $90 before the earlier change to $80. How do you preserve the alert for an $80 target?",
@@ -573,19 +573,19 @@
     "decision": "An analyst loses the reply after the system releases a noisy statistic. How should a retry affect privacy cost?",
     "consequence": "Persist the release identity, privacy charge and retrievable result together. A retry can return that exact release without drawing fresh noise or spending twice.",
     "scenario": "A worker calculates a result and crashes before delivery. Can its reservation expire?",
-    "revision": "44e4838062b0468a55b3d761070ff67bd4a856951266baf8b771006f253976f3"
+    "revision": "4331e5c1302ac781757ac71699ae385f3cac8757efd082a5e894d62d26473e22"
   },
   "design-proxy-auctions": {
     "decision": "Two maximum bids have the same value. Which bidder wins when their requests reach different servers?",
     "consequence": "Apply the published tie rule at the authoritative bid sequencer. Replaying accepted bid records then reproduces the winner without relying on client clocks.",
     "scenario": "Two buyers each bid $50 just before close. What proves who won?",
-    "revision": "05ee7e6cad36602b239b947782de7f893830d4d6cb27a776fae3c64ce2936573"
+    "revision": "82a157f4f9ceec63801a3f880b6530f4411a081c0f8b854339817ca31ee4a2ec"
   },
   "design-quota-allocation": {
     "decision": "An upload exceeds its byte reservation midstream. Where can the service enforce the tenant’s cap?",
     "consequence": "Meter accepted bytes before durable storage. Reserve additional capacity atomically or stop at the original limit and release unused headroom.",
-    "scenario": "A client promises 50 MB and sends 60 MB. Where should the extra bytes stop?",
-    "revision": "221ce04e2d52ed8b93668d4fbc3ac559700ac1d785ff19e8811bc1e287f0d3f4"
+    "scenario": "A client reserves 50 MB and sends 60 MB. When does the service reject the excess data?",
+    "revision": "3d9927bcbe07c6bbe6547d57efa2fef505c9275d2e79db5eac61d4735bdd84c9"
   },
   "design-recall-notices": {
     "decision": "A recall expands to include an earlier lot after some customers were already notified. Who receives another message?",
@@ -597,19 +597,19 @@
     "decision": "The old primary returns with writes missing from the replacement. When can it accept traffic again?",
     "consequence": "Keep the returning writer fenced until ownership and log positions agree. Reconcile divergent acknowledged records before serving reads that promise the new primary’s state.",
     "scenario": "The old region comes back while the replacement is active. What can it serve?",
-    "revision": "bf7bd47cffef5d180aa2aaaeb0972ed8bfc933d912679ab10edfe3fca3c39d99"
+    "revision": "8fc5c572bfab789fa8f7b3b95865ae454550f9f193e0f25e359bfc345ab5ffc1"
   },
   "design-release-signing": {
     "decision": "A binary changes after one of two reviewers approves it. Which earlier approval still applies?",
     "consequence": "Sign approvals over a concrete artifact digest and policy revision. A changed digest starts a new approval set before the signing service can release it.",
     "scenario": "A build is replaced after one approval. Which approvals apply?",
-    "revision": "457d8e4b659c60cf15be024e243261cd4f45318d908bbbd6460caf40d819741b"
+    "revision": "fe9086693ae3e12fafefb06af30bf0fb624572b305e7889b11953d57ffa48931"
   },
   "design-request-admission": {
     "decision": "One zone loses the shared counter while requests keep arriving. Which requests can its gateways admit?",
     "consequence": "A preallocated regional token budget lets isolated gateways admit only their unused share. Without a valid allocation, a strict global limit requires them to deny or defer requests.",
     "scenario": "Servers in one availability zone lose access to the shared count. How many requests can they accept?",
-    "revision": "2daaf5e9e3ca0c761ad87056bcd37583ff0a9e4f041647d14e74a1d2dd03c418"
+    "revision": "fd246d34109116b0afb789bec1d890f2870696bfc9c344abd2e2121f136d17d1"
   },
   "design-research-notebooks": {
     "decision": "A scientist reruns a published notebook after a package disappears. Which stored artifacts make reproduction possible?",
@@ -620,20 +620,20 @@
   "design-restaurant-waitlist": {
     "decision": "Two hosts offer the last four-seat table. How does a guest know the offer is still valid?",
     "consequence": "Give one party a time-bounded claim on the table through a conditional update. Refresh the losing host’s view before offering a different table.",
-    "scenario": "Two hosts offer the same table from different tablets. What does the losing host see?",
-    "revision": "8bb0ad64a3ccde2669a958fd3721af4386c16fe9d1887d29349ead46f7ed9a57"
+    "scenario": "Two hosts try to offer the same table from different tablets. How does each host know whether the offer went through?",
+    "revision": "a6095ffeee55600933a6a3dca57fed5ecf4f4587992c83d9dab18adbe9b270e2"
   },
   "design-resumable-ingest": {
     "decision": "An upload repeats part seven with different bytes. Which version may finalization use?",
     "consequence": "Bind the part number to its checksum in the upload session. Reject a conflicting retry or require an explicit versioned replacement before finalization.",
-    "scenario": "The same segment number arrives with different bytes. What response should it receive?",
-    "revision": "3280bd369e5950d315b06260bd042d8d740ce68c292bc449be7d21b1ab7029bd"
+    "scenario": "The uploader retries a segment with different bytes under the same segment number. How should the server respond?",
+    "revision": "692271d23bddd72a6a9525e1534d780abdd0ea1a6582d71ae2d31884d5cb3a35"
   },
   "design-retail-returns": {
     "decision": "A clerk and a mail portal both approve a return of the same unit. What makes one label valid?",
     "consequence": "Claim the remaining eligible quantity atomically on the original order line. An authorization ID ties retries and the eventual refund to the same return.",
     "scenario": "Store staff and the mail portal request a return for the last eligible shirt. Which authorization succeeds?",
-    "revision": "d5441c4277e420cc3a9980e5727abdb6fe0248633ece7b19a5afce3aa56e80b6"
+    "revision": "32cf9478e2b0662b3b8da519ab9d41d300c549e400c73c19c2e556e7ed2c0856"
   },
   "design-ride-dispatch": {
     "decision": "A driver accepts an offer after crossing a dispatch boundary. Which dispatcher may assign the ride?",
@@ -645,13 +645,13 @@
     "decision": "A reboot times out and the host later announces that it is alive. When can the next host go offline?",
     "consequence": "Wait for the correct software revision, healthy replicas and restored redundancy. A responding agent alone does not restore the availability budget.",
     "scenario": "A host times out during reboot but later rejoins. When can its replicas count as healthy?",
-    "revision": "6a2872c6a28344560c88c18c6925744514a18570ca273cf231caaf1208a677dc"
+    "revision": "8cc2390caf301257e551e04f74bc5bae21cd604d558b172c2811466e91372de8"
   },
   "design-schema-registry": {
     "decision": "Two teams based incompatible edits on the same schema version. How can publication avoid losing a change?",
     "consequence": "Compare the expected base version at publish time. Validate the losing edit against the winning schema before accepting it as a later revision.",
-    "scenario": "Two teams submit different changes against version 7. Which versions can publish?",
-    "revision": "481dbc1b2f7e3afeadee558c4d0c834eb49a06d667dd1875bec29719b62c98fa"
+    "scenario": "Two teams submit different changes based on version 7. If the registry accepts the first change, how should it check the second?",
+    "revision": "3f14d6ae09026b514dcc4ca6fa45ae45dfe24e18525803871eb94fcc56c99aa6"
   },
   "design-search-index": {
     "decision": "An index worker receives an old edit immediately after a document deletion. What prevents a stale search result?",
@@ -663,25 +663,25 @@
     "decision": "A correction moves a runner’s scoring event later without changing their points. When could another runner pass them?",
     "consequence": "Recompute the earliest event time at which the corrected history reached the total. A tied runner can gain rank even when neither score changes.",
     "scenario": "A correction changes an old race but leaves the runner's final total unchanged. Could their rank still change?",
-    "revision": "6707f2d57c0b482855ac1fe4620da6b67eba6b373077eafbaad8d0c07c8e719f"
+    "revision": "15d4f133c63052d93da152fcb5138d4aaa0186c97e61eae1f8dd66b4eb55183d"
   },
   "design-sensor-calibration": {
     "decision": "Two certificates cover the same instrument and sample time. Which corrected value should a dashboard use?",
     "consequence": "Apply a documented priority or treat the overlap as unresolved. Keep the raw reading and calibration revision so corrections can be reproduced.",
     "scenario": "Two calibrations overlap for the same serial number. Which one is valid?",
-    "revision": "52bd498eb77523e8543dd32149a38b277bdb9c64806a67806eee61b1a90df740"
+    "revision": "223f31168e4dea110c617c7787f4dd8977fe62b2477a42cd1626a025f95832df"
   },
   "design-service-discovery": {
     "decision": "A watcher resumes from a revision the directory has already discarded. How can it avoid missing a service removal?",
     "consequence": "Replace local state with a complete snapshot at a known revision. Subscribe to changes after that revision before publishing the rebuilt directory.",
-    "scenario": "A reconnecting watcher missed events after the directory compacted its log. What should it fetch?",
-    "revision": "7cb7b2d1d613f4293e47f6d0037c1fe80da945d3fb5362e8830e3434b6dcb04c"
+    "scenario": "A client reconnects after the directory has discarded the updates it missed. How can it find the current instances?",
+    "revision": "55125738c53842566eac325162b85d1deff083949d1b83dc9cf4c57ce27972c5"
   },
   "design-shuffle-service": {
     "decision": "A completed mapper loses its output after some reducers have read it. How much of the job must repeat?",
     "consequence": "Track partition dependencies and map attempt IDs. Regenerate the missing partition and invalidate dependent work when its consumed generation cannot be reused.",
     "scenario": "A map output disappears after some reducers consumed it. Which tasks must run again?",
-    "revision": "83ed0166d720c5bb99517a7c2cf852ed65769056b1863e71da009efc29a1ad3c"
+    "revision": "0054af3bd2c2b1af5d5feb473956c78cf4c8dcb68342cd6889af37267f143e0f"
   },
   "design-split-payments": {
     "decision": "Three sellers share a payout with a leftover cent. Who gets that cent if settlement retries tomorrow?",
@@ -693,37 +693,37 @@
     "decision": "A scoring correction arrives before the original play on a fan’s phone. How can the display recover?",
     "consequence": "Apply monotonic revisions per play and fetch a snapshot on a missing dependency. Receiving the older play later must not undo its correction.",
     "scenario": "A client receives the correction before the original goal. What should it display?",
-    "revision": "d77a0dc21ed56a6989d05e09929017fd44b83e7acb7c877802f45ed1162c6138"
+    "revision": "27b0cf75105a0b30768ed322a9f0735b0edcb0fc7552e3cfcaf9d23443d11fba"
   },
   "design-spot-checkpoints": {
     "decision": "An instance stops halfway through writing its next checkpoint. Where does a replacement resume?",
     "consequence": "Publish a completion manifest only after all checkpoint parts are durable and verified. Restart from the most recent complete compatible checkpoint.",
     "scenario": "The warning comes just after a checkpoint starts. Which checkpoint can a replacement trust?",
-    "revision": "ba9598c73969aad9f35c31eaf19f7b8c94a3fdad8259d58a68d560571548f89c"
+    "revision": "fe107a6646a3baab69ad0adffa5e8bbb31db81ac98d7389b2a865d05fc2a7615"
   },
   "design-sql-proxy": {
     "decision": "The payroll app loses its connection during COMMIT. How can it determine whether a salary update reached the database?",
     "consequence": "A durable request ID written in the transaction lets the client look up its outcome. A disconnected session alone cannot establish that the transaction rolled back.",
     "scenario": "The primary fails during COMMIT. What can the client learn about the transaction?",
-    "revision": "d9bba257c80fb9cc30e9682e2e9f01e89556fc23c230ddbeff8df7421a92bd24"
+    "revision": "5a5d125a09ef3a6b927b842758528081f0bdd2927e5b840be88d4f61b0726655"
   },
   "design-storage-tiering": {
     "decision": "An archived object finishes restoring after its name was overwritten. Which bytes did the reader request?",
     "consequence": "Bind the restore ticket to an immutable object version. Publish restored bytes for that version and leave the newer name binding intact.",
     "scenario": "A newer object replaces the archived one before retrieval finishes. Which bytes may a request return?",
-    "revision": "f8b56a330511106cab060cd35a7acdcab56e48ee8fad02fd0b892977bf370d70"
+    "revision": "fe31a4ddc2589c4fd9358fa6ebda2ce0c4f8a933a55e7840b7f052928b05f85c"
   },
   "design-stream-joins": {
     "decision": "A shipment reaches the pipeline after midnight for an order placed yesterday. Which report receives the correction?",
     "consequence": "Choose the reporting date from the business event agreed in the contract. Retain join state long enough to revise that date after late arrivals.",
-    "scenario": "A shipment arrives 15 hours after its order. Which daily count changes?",
-    "revision": "6572de3720ecb7566dd44fbe8b92eda0e3fbe76d31fe541a97ce3b3cbb048989"
+    "scenario": "An order ships 40 minutes after purchase. Its shipment record arrives 15 hours later, after midnight. Which daily count changes?",
+    "revision": "8ade0499e132f1d98eaf9a79bd5632f1a42aabec7d6a0733c81bfb834211fb22"
   },
   "design-tcp-load-balancer": {
     "decision": "A routing process restarts during a long download. How does the next packet reach the same backend?",
     "consequence": "Replicated flow state or a stable selection rule can preserve backend affinity. A connection with lost translation or endpoint state may require reconnecting.",
     "scenario": "A load balancer restarts and loses its flow table. Which connections can recover?",
-    "revision": "7d3c9f04e797404bd8da6f03c207d38095c6a9aff1866c7b2a94b93105b2e3f0"
+    "revision": "a85ff52683959e62af5b8e9e764a149897f14244def91afc677f9f41cd13a2b1"
   },
   "design-telescope-time": {
     "decision": "An urgent observation overlaps another target’s last visibility window. What can a revised schedule recover?",
@@ -735,7 +735,7 @@
     "decision": "A release fills every executor with long tests just before a small change arrives. How will the small check get a turn?",
     "consequence": "Reserve some capacity for short or interactive work, or use a scheduler with bounded preemption. Queue priority alone cannot interrupt an occupied machine.",
     "scenario": "One release fills the queue with two-hour jobs. How does a new check start?",
-    "revision": "144d14296d8ee75caf20dba9f080a8ce5326c7365673e528d3dd6969a2d5d330"
+    "revision": "b274a7483ec2c37f1c2259d37fbbd72065da579a5fd88e16d30350681eef56e2"
   },
   "design-ticket-reservations": {
     "decision": "An expired seat hold and a successful payment name the same seat. Which record determines whether to issue a ticket?",
@@ -747,25 +747,25 @@
     "decision": "Outbound packets take five milliseconds and replies take fifty. How much confidence should a client place in the clock estimate?",
     "consequence": "A midpoint estimate assumes symmetric delay. Record uncertainty, reject unsuitable samples, and avoid promising tighter time order than observations support.",
     "scenario": "The forward and return paths have different delays. How does that affect the estimate?",
-    "revision": "eb4542664acd384ec6a9c7910e0a5f960765a063ef951b690bc5e53cc4380cb7"
+    "revision": "754229aa2555058f8fb8db8904038eb588fe0398c317b18311e49a34b76ec62f"
   },
   "design-time-travel-ledger": {
     "decision": "Two entries share an effective time but one arrived after a report closed. Which balance should each query return?",
     "consequence": "Record both effective time and recording time. A stable sequence breaks ties while the query’s knowledge cutoff determines which entries were visible.",
     "scenario": "Two transfers arrive with the same effective timestamp. How are results ordered?",
-    "revision": "5e1aa61b59e873bb8d6769651e8a43116f1e9112ef149439dbc1c923f7c72ec0"
+    "revision": "3c5f643380b52aa949d51c0a8346dbe227d1fa7ef2eb47ead24b872fcb284279"
   },
   "design-tournament-brackets": {
     "decision": "An official retries a winning result after the next match already exists. How will the bracket stay consistent?",
     "consequence": "Identify promotion by its source match and result revision. An identical replay reuses the destination slot. Corrections require an explicit bracket revision.",
     "scenario": "A referee submits the same result twice. How do you avoid creating another next-round match?",
-    "revision": "6c6aef60a79ec36a6d5fc10aa32ac171b9b91f2a69d2339ffaf19ccf2e94cb42"
+    "revision": "e5afec959d1a863e893499d80f251817915dd235154dce9c0376d50690a27089"
   },
   "design-traffic-replay": {
     "decision": "A replay creates a different order ID from production. What should the replayed checkout request reference?",
     "consequence": "Capture the staging response and map its order ID to the original trace identity. Rewrite dependent requests inside the isolated replay environment.",
     "scenario": "A response creates a new order ID used by the next request. How does replay find the staging ID?",
-    "revision": "cab0e500167d11bd2ef5d5ca185e8046a37b73fc5e018b8ecccbb3afeed168a1"
+    "revision": "0c6d33b9f1083c643178537860d86d2e40c5c5ad682de1ded167c2388a0349b4"
   },
   "design-transit-arrivals": {
     "decision": "A bus sends a ten-minute-old fix after its current location reached the next stop. How should the rider display change?",
@@ -777,7 +777,7 @@
     "decision": "A customer advertises a default route it never owned. Which policy stops that route reaching a peer?",
     "consequence": "Match proposed exports against the prefixes and network identities that both owners approved. Reject the default route unless the approved agreement explicitly permits it.",
     "scenario": "One customer adds a default route to its export list. How do you prevent accidental transit?",
-    "revision": "ccc94a11b54b00cdadc45506ff5af3893bcd6173b6399f744cf25fcb4ad9b054"
+    "revision": "12856e249109c753485ae5ae0d3c2178464b5d7a2890b6c062227391d75ae2a5"
   },
   "design-trending-videos": {
     "decision": "A video has 90 views in each of two regions. Each region has 20 other videos with 100 views each and none elsewhere. Can you discard the shared video?",
@@ -806,31 +806,31 @@
   "design-volume-attach": {
     "decision": "The controller crashes after revoking the old writer but before saving the new attachment. What should its successor check?",
     "consequence": "Read the storage authority’s current fence generation. Resume the recorded operation at that generation before allowing a new host to write.",
-    "scenario": "The storage service fences the old host, but the controller crashes before updating the attachment record. What should retry do?",
-    "revision": "1014694b652a8d281c35e50e53b0b1617d89a8576c4f4bad9c74a8d7664447e3"
+    "scenario": "Storage blocks writes from the old host, but the controller stops before it records the change. What should happen when the caller retries?",
+    "revision": "fa441e45669c287f7be8ab1e3448f8df533472192daafdfb8e9eb06e38171303"
   },
   "design-volume-snapshots": {
     "decision": "A host loses power after a snapshot acknowledgment. What metadata must survive on restart?",
     "consequence": "Commit the snapshot root and all referenced data before acknowledgment. Defer reclaiming old blocks until no retained root can reach them.",
-    "scenario": "A power loss follows acknowledgment of a snapshot but precedes cleanup of old metadata. What must restart recover?",
-    "revision": "f3a13b75450266aef90d67d08b0f058dc3452495d5c7348ac14644b7fe59f2c5"
+    "scenario": "The service confirms a snapshot and then loses power before it removes old metadata. What must it recover on restart?",
+    "revision": "0bd81b69e3957e5aae8f838f2e6a4d611df8052fec178b18ad24e7d3259d8173"
   },
   "design-watch-parties": {
     "decision": "One host presses play while another seeks ahead. How will every viewer choose a playback position?",
     "consequence": "Serialize commands against the room timeline revision. Share an accepted position and server-time anchor so delayed clients can derive current playback.",
     "scenario": "Two authorized hosts issue play and seek within one round trip. Which timeline do clients follow?",
-    "revision": "dcb1d0657c0f124a2050678a0ccf6400e2b470f7f8aab87d4b06581bfe7d8ce6"
+    "revision": "13d6d666b61f1b060572dbc73686e1dc68e11c0adfa0906a82c0c366a0a745b0"
   },
   "design-webhook-delivery": {
     "decision": "A shop endpoint takes a minute to acknowledge every shipment. How will the next shop receive its event promptly?",
     "consequence": "A per-shop delivery queue with a concurrency limit prevents slow retries from consuming every available worker.",
-    "scenario": "One receiver times out for every event. How do other shops keep receiving shipments?",
-    "revision": "658c3386514393e7dac00f6d7470d10c311a12b861a311cbd8161c0a93895660"
+    "scenario": "One shop never responds. How do other shops receive shipment notifications on time?",
+    "revision": "fc8a89d8540ca08f1287cc6ae9369a538e63be453134c767ea1026bf9eadfa42"
   },
   "design-word-games": {
     "decision": "The official word list changes after some players submit. Which leaderboard comparisons remain fair?",
     "consequence": "Pin each attempt to the puzzle and scoring revision. Recompute compatible attempts from retained evidence or publish separate standings when scores cannot be compared.",
     "scenario": "A correction changes the valid answer after some players already finished. Which results can still be compared?",
-    "revision": "7f76035f3e699043266b3c8a1849237bd5f8daacae64fd31ba34af0f81ea97c4"
+    "revision": "c325cfd5715ef340fa701f9653406f0e37d9fa26857281f0a0d274ade79330cd"
   }
 }

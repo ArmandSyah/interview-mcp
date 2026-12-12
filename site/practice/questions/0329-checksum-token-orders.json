@@ -95,7 +95,7 @@
     ]
   },
   "hints": [
-    "Only the current remainder matters for future divisibility.",
+    "Two partial numbers leave the same remainder and have the same unused digits. Can appending the same digits make only one number divisible?",
     "Represent the set of already used digit positions with a small bitmask.",
     "Memoize by used digits and remainder, and treat the first-position zero rule separately."
   ],

@@ -144,7 +144,7 @@
     {
       "input": "requirements=[4, 4, 4], credits=[4, 4]",
       "output": "2",
-      "explanation": "Two requirements can each use a credit of 4. The third credit has no remaining match."
+      "explanation": "Each credit of 4 satisfies one requirement. No credit remains for the third requirement."
     }
   ],
   "pattern_tags": [
@@ -170,5 +170,5 @@
       "description": "A naive version often wastes oversized credits on easy requirements."
     }
   ],
-  "description_md": "Return the maximum number of requirements you can satisfy by assigning each a single credit at least as large. Use each entry in `credits` and `requirements` at most once."
+  "description_md": "Return the maximum number of requirements you can satisfy. Each entry in `requirements` needs one value from `credits` that is at least as large. You can use each credit only once."
 }

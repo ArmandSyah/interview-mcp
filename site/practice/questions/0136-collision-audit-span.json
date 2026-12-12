@@ -9,7 +9,7 @@
     "frequency-map",
     "first-last-index"
   ],
-  "description": "Return the length of the shortest contiguous subarray of `events` in which the most frequent value occurs as often as the most frequent value in the entire array.\n\nIf several values tie, any of them can supply the maximum frequency. Return `0` for an empty array.",
+  "description": "Find the highest frequency of any value in `events`. Return the length of the shortest contiguous subarray in which a value reaches that frequency.\n\nReturn `0` if `events` is empty.",
   "constraints": [
     "0 ≤ len(events) ≤ 100,000",
     "-10⁹ ≤ events[i] ≤ 10⁹",
@@ -19,7 +19,7 @@
     {
       "input": "events=[8, 4, 8, 6, 4, 4, 8, 5]",
       "output": "5",
-      "explanation": "IDs 8 and 4 each occur three times. The three copies of 4 fit in five positions, from index 1 through index 5."
+      "explanation": "Both 8 and 4 occur three times. The three copies of 4 span indices 1 through 5, while the copies of 8 span indices 0 through 6."
     },
     {
       "input": "events=[5, 5, 1, 1, 1, 5]",
@@ -98,9 +98,9 @@
     ]
   },
   "hints": [
-    "The target level is determined by the most frequent event ID in the entire log.",
-    "A span that captures all copies of one event ID starts at its first occurrence and ends at its last occurrence.",
-    "Keep first index, latest index, and count per event ID as the log is scanned."
+    "If two values tie for the highest frequency, can one fit in a shorter subarray?",
+    "The shortest subarray containing every copy of a value starts at its first occurrence and ends at its last.",
+    "Record the count and the first and last indices of each value in one pass."
   ],
   "followups": [
     "How would you also output the start and end indices with deterministic tie-breaking?",

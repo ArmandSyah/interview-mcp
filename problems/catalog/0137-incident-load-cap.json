@@ -95,7 +95,7 @@
   "fallback_hints": [
     "Think about how total deferred load changes as the cap goes up.",
     "A cap is feasible when the summed excess above it fits within the budget.",
-    "Search the cap value directly instead of sorting or trying every possible cap."
+    "Use binary search between zero and the largest load to find the smallest cap that fits the budget."
   ],
   "tags": [
     "array",
@@ -141,5 +141,5 @@
       "description": "Works only for tiny values and ignores monotonicity."
     }
   ],
-  "description_md": "Find the smallest nonnegative integer cap that reduces the sum of `loads` by at most `defer_budget` when you replace every value above the cap with the cap. Return `0` for an empty array."
+  "description_md": "A cap limits each value in `loads`. Values above the cap drop to that limit, and smaller values stay the same.\n\nReturn the smallest nonnegative integer cap that reduces the total by at most `defer_budget`. Return `0` if `loads` is empty."
 }

@@ -11,7 +11,7 @@
   "constraints": [
     "2 ≤ len(nums) ≤ 100,000",
     "−10 ≤ nums[i] ≤ 10",
-    "Every prefix product, suffix product and output value fits in a signed 32-bit integer."
+    "Each output fits in a signed 32-bit integer. The same holds for every prefix or suffix shorter than the full array."
   ],
   "examples": [
     {
@@ -119,7 +119,7 @@
   "hints": [
     "Split each product into the factors to the left of the index and those to the right.",
     "What can you store in the output array during a left-to-right pass?",
-    "Walk back from the right while keeping one running product. When should you include the current number in it?"
+    "Walk back from the right with a running product. Once you calculate the result at index 0, do you need to update that product again?"
   ],
   "followups": [
     "Can you use constant extra space apart from the output array?",

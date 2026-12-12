@@ -185,7 +185,7 @@
   "fallback_hints": [
     "At one center, which of the four available arm lengths limits the size of the cross?",
     "Directional run lengths can be built with simple passes over rows and columns.",
-    "Blocked cells reset the run length in every direction that crosses them."
+    "Reset the run length to zero whenever you encounter a zero."
   ],
   "tags": [
     "dynamic-programming",
@@ -204,12 +204,12 @@
     {
       "input": "grid=[[1,1,1],[1,1,1],[1,1,1]]",
       "output": "2",
-      "explanation": "The center cell has one open cell in each direction. Its score is 1 + 1 = 2."
+      "explanation": "Each of the four neighbors of the center cell is also 1. Each arm has length 1, so the cross has order 2."
     },
     {
       "input": "grid=[[1, 0], [0, 1]]",
       "output": "1",
-      "explanation": "Neither open cell has an open neighbor in all four directions. A single open center gives order one."
+      "explanation": "The two ones lie diagonally across from each other. Either one alone forms a cross of order 1."
     }
   ],
   "pattern_tags": [

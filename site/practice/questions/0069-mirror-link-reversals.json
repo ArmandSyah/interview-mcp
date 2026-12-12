@@ -9,7 +9,7 @@
     "zero-one-bfs",
     "edge-reversal-costs"
   ],
-  "description": "For each node, return the fewest edges you must reverse to reach it from `start` using directed edges `[u, v]` in `links`. Compute each answer independently, in node order from 0 to `node_count - 1`. Use -1 if a node is unreachable even after reversals.",
+  "description": "Each pair `[u, v]` in `links` represents an edge from `u` to `v`. For each node, find the fewest edges you must reverse to reach it from `start`.\n\nReturn the counts in order from node 0 to node `node_count - 1`. Count reversals independently for each destination. Use -1 for any node you cannot reach even after reversing edges.",
   "constraints": [
     "1 ≤ node_count ≤ 100,000",
     "0 ≤ len(links) ≤ 200,000",

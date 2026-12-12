@@ -114,7 +114,7 @@
     ]
   },
   "hints": [
-    "View every possible nonempty prefix as a node in a trie, with a total value for its descendant commands.",
+    "In a trie, a prefix covers every command in its subtree, including any command that ends at the prefix itself.",
     "At one trie node, either select that whole prefix or leave it unselected and combine choices from its children.",
     "Store the best score by exact number of selected prefixes and merge child tables with a small knapsack step."
   ],
