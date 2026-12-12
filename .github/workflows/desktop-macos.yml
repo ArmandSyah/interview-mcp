@@ -41,7 +41,16 @@ jobs:
           cache-dependency-path: apps/desktop/package-lock.json
       - &uv
         uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          cache-suffix: ${{ inputs.arch }}
       - &sync
+        # Limit simultaneous connections on cold Mac runners. Only downloads retry.
+        env:
+          UV_CONCURRENT_DOWNLOADS: '4'
+          UV_HTTP_CONNECT_TIMEOUT: '20'
+          UV_HTTP_RETRIES: '5'
         run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
       - name: Check first and repeated desktop connections
