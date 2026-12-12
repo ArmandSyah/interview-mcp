@@ -156,6 +156,11 @@ export async function renderHostedExample(
             "p",
             "Your account service will send this public example reference and its reported result to AWS. One shared turn uses one coaching request.",
           );
+          const allowance = element("p", "Checking your review allowance…");
+          account.allowance(userId, "reviews", AbortSignal.timeout(5000)).then(
+            text => { allowance.textContent = text; },
+            () => { allowance.textContent = "Review allowance unavailable."; },
+          );
           element("pre", JSON.stringify(preview, null, 2));
           button("Share this example", () => {
             turn = {

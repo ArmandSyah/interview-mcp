@@ -127,6 +127,11 @@ it('sends new hosted jobs only to the configured gateway and reads results from 
     decrypt: (v: string) => v,
   };
   const targets: string[] = [];
+  const plan = {
+    tier: 'pro',
+    runs: { remaining: 9, limit: 15, resetAt: '2030-05-05T08:00:00Z' },
+    reviews: { remaining: 2, limit: 7, resetAt: '2030-05-06T00:00:00Z' },
+  };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: RequestInfo | URL, init: RequestInit) => {
@@ -155,6 +160,10 @@ it('sends new hosted jobs only to the configured gateway and reads results from 
           { status: 429, headers: { 'Retry-After': '37' } },
         );
       }
+      if (JSON.parse(String(init.body)).action === 'capabilities') {
+        expect(JSON.parse(String(init.body))).toEqual({ action: 'capabilities' });
+        return Response.json({ plan });
+      }
       return Response.json({ status: 'finished' });
     }),
   );
@@ -167,8 +176,10 @@ it('sends new hosted jobs only to the configured gateway and reads results from 
   expect(await api.request({ ...request, payload: { action: 'read' } })).toEqual({
     status: 'finished',
   });
+  expect(await api.request({ ...request, payload: { action: 'capabilities' } })).toEqual({ plan });
   expect(targets).toEqual([
     'https://workbench.example/api/code-runs',
+    projects + '/functions/v1/code-runs',
     projects + '/functions/v1/code-runs',
   ]);
 });

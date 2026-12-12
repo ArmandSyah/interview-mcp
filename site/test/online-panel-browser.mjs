@@ -111,9 +111,10 @@ try {
                   window.finishRestore = load;
                 else load();
               });
+            if (payload.action === "capabilities" && window.failPlan) throw Error("Limit check failed");
             if (payload.action === "capabilities")
               return { languages, modes: ["examples", "tests", "submit"], plan:{
-                tier:"free", debrief:false, runs:{limit:100, remaining:13, resetAt:"2030-01-02T08:00:00Z"},
+                tier:"free", debrief:false, runs:{limit:100, remaining:owner === "bob" ? 100 : 13 - window.sent.filter(r => r.payload.action === "create").length, resetAt:"2030-01-02T08:00:00Z"},
                 reviews:{limit:0, remaining:0, resetAt:"2030-01-02T00:00:00Z"},
               } };
             if (payload.action === "list")
@@ -157,7 +158,7 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const storage = page.getByRole("checkbox", {name: /Store my shared answers/});
   await storage.waitFor();
-  await page.getByText(/Hosted starts remaining 13 of 100.*Next reset/).waitFor();
+  await page.getByText(/Hosted runs remaining 13 of 100.*oldest run stops counting/).waitFor();
   await page.getByText(/New debriefs require Pro/).waitFor();
   const target = await storage.evaluate(el => el.closest("label").getBoundingClientRect().height);
   assert.ok(target >= 48, "Account consent target height was " + target);
@@ -168,6 +169,15 @@ try {
   await page.keyboard.press("Space");
   await click("Share code and run");
   await page.getByText("1 of 1 tests passed.").waitFor();
+  await page.getByText(/Hosted runs remaining 12 of 100/).waitFor();
+  await page.getByText("Coach reviews are unavailable on this plan.").waitFor();
+  await page.evaluate(() => {window.failPlan = true;});
+  await click("Refresh limits");
+  await page.getByText("Account limits are unavailable.").waitFor();
+  assert.equal(await page.getByText(/12 of 100/).count(), 0);
+  await page.evaluate(() => {window.failPlan = false;});
+  await click("Refresh limits");
+  await page.getByText(/Hosted runs remaining 12 of 100/).waitFor();
   const sent = await page.evaluate(() => window.sent);
   const create = sent.find((s) => s.payload.action === "create").payload;
   assert.equal(create.consent, true);
@@ -219,6 +229,8 @@ try {
     window.completeOld();
   });
   await page.getByText("No interviews on this page.").waitFor();
+  await page.getByText(/Hosted runs remaining 100 of 100/).waitFor();
+  assert.equal(await page.getByText(/12 of 100/).count(), 0);
   assert.equal(await page.getByText("Private answer from Alice").count(), 0);
   await click("Close");
   await page.evaluate(() => {

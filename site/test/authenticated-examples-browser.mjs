@@ -75,7 +75,8 @@ try {
           return json({sessions:[]});
         if (url.pathname.endsWith("/code-runs") && payload.action === "latest") return json({run:null});
         if (url.pathname.endsWith("/code-runs") && payload.action === "capabilities")
-          return json({languages:["python"], modes:["examples","tests","submit"]});
+          return json({languages:["python"], modes:["examples","tests","submit"],
+            plan:{runs:{remaining:4, limit:7, resetAt:"2030-01-02T02:00:00Z"}}});
       }
     }
     errors.push("Unexpected request " + request.method() + " " + url.origin + url.pathname);
@@ -89,6 +90,7 @@ try {
   const button = name => page.getByRole("button", {name, exact:true});
   async function runExamples() {
     await button("Run examples").click();
+    await page.getByRole("dialog").getByText(/Hosted runs remaining 4 of 7.*oldest run stops counting/).waitFor();
     await button("Run in isolated VM").click();
   }
   const signInError = page.getByText("Sign in from Online interview to run code.", {exact:true});

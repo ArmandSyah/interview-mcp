@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { allowanceText } from "../../shared/online-interview/submission.mjs";
 import { runnerCapability, runSamples as sendSamples } from "../practice/runner/index.mjs";
 
 const access = {token:"fixture", owner:"alice", account:{identity:async () => "alice"}};
@@ -159,4 +160,17 @@ test("an expired or changed request needs an explicit new run, even after cancel
   status = 200;
   await runSamples(options);
   assert.notEqual(sent[3]["Idempotency-Key"], sent[2]["Idempotency-Key"]);
+});
+
+test("only runs that count against the rolling limit have an expiry time", () => {
+  const runs = { limit: 7, remaining: 7, resetAt: null };
+  assert.equal(allowanceText({runs}, "runs"), "Hosted runs remaining 7 of 7.");
+  runs.remaining = 0;
+  runs.resetAt = "2030-01-01T23:30:00Z";
+  assert.match(allowanceText({runs}, "runs"), /0 of 7.*oldest run stops counting on/);
+  runs.resetAt = "unknown";
+  assert.match(allowanceText({runs}, "runs"), /0 of 7.*Reset time unavailable/);
+  runs.remaining = 8;
+  assert.equal(allowanceText({runs}, "runs"), "Hosted runs · Allowance unavailable.");
+  assert.equal(allowanceText(null, "reviews"), "Coach reviews · Allowance unavailable.");
 });

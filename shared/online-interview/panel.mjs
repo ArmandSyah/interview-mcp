@@ -1,4 +1,4 @@
-import { beginSubmission } from './submission.mjs';
+import { allowanceText, beginSubmission } from './submission.mjs';
 // Both clients present identical commands. Their transports own the account credentials.
 function el(tag, text) {
   const node = document.createElement(tag);
@@ -150,10 +150,14 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   }
   async function contact(endpoint, payload) {
     const id = owner;
-    const result = await account.request(endpoint, id, payload, lifetime.signal);
-    if (id === owner && ['create','requestReview','createDebrief','cancel'].includes(payload.action))
-      await loadCapabilities().catch(() => {});
-    return result;
+    try {
+      return await account.request(endpoint, id, payload, lifetime.signal);
+    } finally {
+      // The server may have reserved a slot even if the reply never arrived.
+      if (id === owner && dialog.open &&
+          ['create','requestReview','createDebrief','cancel'].includes(payload.action))
+        await loadCapabilities().catch(() => {});
+    }
   }
   function choose(s) {
     snap = s;
@@ -493,7 +497,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       );
       return section;
     }
-    if (!capabilities) {
+    if (!capabilities?.languages) {
       section.append(button('Check judge availability', () => perform(loadCapabilities)));
       return section;
     }
@@ -648,24 +652,43 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function refreshRun() {
     body.querySelector('[data-online-run]')?.replaceWith(runControls());
   }
+  function reviewAllowance() {
+    const text = el('p', allowanceText(capabilities?.plan, 'reviews'));
+    text.dataset.reviewAllowance = '';
+    return text;
+  }
   function showPlan() {
     body.querySelector('[data-plan]')?.remove();
+    for (const node of body.querySelectorAll('[data-review-allowance]'))
+      node.textContent = allowanceText(capabilities?.plan, 'reviews');
     const plan = capabilities?.plan;
-    if (!plan?.runs || !plan.reviews || !owner) return;
+    if (!owner || !capabilities) return;
     const section = el('section');
     section.dataset.plan = '';
-    section.append(el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'));
-    for (const [label, usage] of [['Hosted starts', plan.runs], ['Coach reviews', plan.reviews]]) {
-      const next = usage.resetAt ? ' Next reset ' + new Date(usage.resetAt).toLocaleString() + '.' : '';
-      section.append(el('p', label + ' remaining ' + usage.remaining + ' of ' + usage.limit + '.' + next));
-    }
-    if (!plan.debrief) section.append(el('p', 'New debriefs require Pro. You can still open saved reports.'));
+    if (plan) {
+      section.append(
+        el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'),
+        el('p', allowanceText(plan, 'runs')),
+        el('p', allowanceText(plan, 'reviews')),
+      );
+      if (!plan.debrief) section.append(el('p', 'New debriefs require Pro. You can still open saved reports.'));
+    } else section.append(el('p', 'Account limits are unavailable.'));
+    section.append(button('Refresh limits', () => perform(loadCapabilities)));
     body.prepend(section);
   }
   async function loadCapabilities() {
-    const target = owner;
-    const result = await contact('code-runs', { action: 'capabilities' });
-    if (owner !== target || !dialog.open) return;
+    const current = epoch;
+    let result;
+    try {
+      result = await contact('code-runs', { action: 'capabilities' });
+    } catch (error) {
+      if (current === epoch && dialog.open) {
+        capabilities = { ...capabilities, plan: null };
+        showPlan();
+      }
+      throw error;
+    }
+    if (current !== epoch || !dialog.open) return;
     capabilities = result;
     showPlan();
     refreshRun();
@@ -831,7 +854,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         return {seq: e.seq, input: choice.input};
       });
       if (!choices.length) { section.append(el('p', 'This interview contains no shared answers or runs to review.')); return; }
-      section.append(button('Create debrief', () => perform(async () => {
+      section.append(reviewAllowance(), button('Create debrief', () => perform(async () => {
         const turns = choices.filter(c => c.input.checked).map(c => c.seq);
         if (!turns.length || turns.length > 6) throw new Error('Select one to six turns.');
         const result = await contact('interview-session', {action: 'createDebrief', sessionId: s.sessionId, turns});
@@ -927,7 +950,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         button('Ask a clarification', () => perform(() => mutate('clarify'))),
       );
       if (s.consent.model)
-        body.append(button('Request model review', () => perform(() => mutate('requestReview'))));
+        body.append(reviewAllowance(), button('Request model review', () => perform(() => mutate('requestReview'))));
       body.append(
         button('Next stage', () => perform(() => mutate('continue'))),
         button('Skip stage', () => perform(() => mutate('skip'))),

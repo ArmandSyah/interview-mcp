@@ -498,7 +498,7 @@ async function startRun() {
   if (capability.requiresConsent) {
     const dialog = document.createElement("dialog");
     dialog.className = "consent run-consent";
-    dialog.innerHTML = `<h2>Run in a temporary virtual machine?</h2><p>This sends your current solution and question ID to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run">Run in isolated VM</button></div>`;
+    dialog.innerHTML = `<h2>Run in a temporary virtual machine?</h2><p>This sends your current solution and question ID to <strong>${esc(capability.destination)}</strong> for compilation and execution.</p><p role="status">Checking your run allowance…</p><div class="actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="run" disabled>Run in isolated VM</button></div>`;
     document.body.append(dialog);
     for (const btn of dialog.querySelectorAll("button"))
       btn.onclick = () => dialog.close(btn.value);
@@ -512,6 +512,16 @@ async function startRun() {
       { once: true },
     );
     dialog.showModal();
+    const allowance = dialog.querySelector('[role="status"]');
+    try {
+      const { hostedAccount } = await import("./hosted-coach.js");
+      const account = await hostedAccount("interviewEnabled");
+      allowance.textContent = await account.allowance(await account.identity(), "runs", AbortSignal.timeout(5000));
+    } catch {
+      allowance.textContent = "Run allowance unavailable. The server checks your limit before execution.";
+    } finally {
+      dialog.querySelector('[value="run"]').disabled = false;
+    }
   } else await execute(false);
 }
 

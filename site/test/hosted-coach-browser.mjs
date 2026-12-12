@@ -68,6 +68,13 @@ await context.route("**/*", async (route) => {
       return reply(route, 200, session);
     }
     if (url.pathname === "/auth/v1/logout") return reply(route, 200, {});
+    if (url.pathname === "/functions/v1/code-runs") {
+      assert.equal(request.headers().authorization, "Bearer " + session.access_token);
+      assert.deepEqual(request.postDataJSON(), { action: "capabilities" });
+      return reply(route, 200, { plan: { reviews: {
+        remaining: 8 - payloads.length, limit: 12, resetAt: "2030-01-02T00:00:00Z",
+      } } });
+    }
     if (url.pathname === "/functions/v1/coach" && request.method() === "POST") {
       assert.equal(request.headers().authorization, "Bearer " + session.access_token);
       assert.equal(request.headers().apikey, publicKey);
@@ -108,6 +115,7 @@ try {
   await solutionEditor(page).fill(privateDraft);
   await click("Practice coach");
   await signIn();
+  await page.getByText(/Coach reviews remaining 8 of 12.*Reviews reset/).waitFor();
   assert.equal(payloads.length, 0);
   await ask("What should I check first?");
   await page
@@ -119,6 +127,7 @@ try {
   response = { status: 200, data: { reply: "Which intervals overlap?" } };
   await click("Ask coach");
   await page.getByText("Which intervals overlap?", { exact: true }).waitFor();
+  await page.getByText(/Coach reviews remaining 6 of 12/).waitFor();
   await page.getByText("Coaching account", { exact: true }).click();
   await page.getByLabel("Include my code draft").check();
   await ask("Can you explain this code?");

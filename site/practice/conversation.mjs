@@ -94,9 +94,18 @@ export function renderConversation(
           .join("");
         hosted = userId && account.chatEnabled !== false ? account : null;
         form.querySelector(".coach-account")?.remove();
+        form.querySelector(".review-allowance")?.remove();
         status.textContent = "";
         controls.hidden = !hosted && state === "unavailable";
         if (hosted) {
+          const allowance = document.createElement("p");
+          allowance.className = "meta review-allowance";
+          allowance.textContent = "Checking your review allowance…";
+          form.insertBefore(allowance, controls);
+          account.allowance(userId, "reviews", AbortSignal.timeout(5000)).then(
+            text => { allowance.textContent = text; },
+            () => { allowance.textContent = "Review allowance unavailable."; },
+          );
           label.textContent =
             "Signed in. When you ask, the hosted coach checks your subscription and receives your question. It also receives recent chat from this account. You can recover the encrypted reply for 24 hours.";
         } else if (state === "unavailable") {

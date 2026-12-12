@@ -1,4 +1,4 @@
-import { runLimitMessage } from "../../shared/online-interview/submission.mjs";
+import { allowanceText, runLimitMessage } from "../../shared/online-interview/submission.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { providerSignIn } from "./provider-sign-in.js";
 import { validateConfig } from "./config.js";
@@ -85,6 +85,11 @@ export function createHostedSession(config) {
     ...social,
     interviewEnabled: config.interviewEnabled === true,
     async identity() { return (await client.auth.getSession()).data.session?.user.id ?? null; },
+    async allowance(userId, kind, signal) {
+      // Only obtain the signed-in account's counters. No code, question or chat leaves the device.
+      const response = await post("code-runs", userId, { action: "capabilities" }, signal, 4096);
+      return allowanceText((await response.json()).plan, kind);
+    },
     async exampleAuthorization() {
       if (!config.interviewEnabled) throw new Error("Online runs are unavailable.");
       const {data, error} = await client.auth.getSession();
