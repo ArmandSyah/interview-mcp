@@ -35,7 +35,21 @@ const grammars = {
 };
 for (const [id, { language, conf }] of Object.entries(grammars)) {
   monaco.languages.register({ id });
-  monaco.languages.setLanguageConfiguration(id, conf);
+  // Monaco excludes brackets in strings and comments from the text these rules see.
+  const commentedOpener =
+    id === "python"
+      ? /^\s*(?:async\s+)?(?:def|class|for|if|elif|else|while|try|with|finally|except|match|case)\b.*:\s*#|[([{]\s*#/
+      : /[([{]\s*\/\//;
+  monaco.languages.setLanguageConfiguration(id, {
+    ...conf,
+    onEnterRules: [
+      ...(conf.onEnterRules ?? []),
+      {
+        beforeText: commentedOpener,
+        action: { indentAction: monaco.languages.IndentAction.Indent },
+      },
+    ],
+  });
   const functionRule: monaco.languages.IMonarchLanguageRule = [
     /[a-zA-Z_]\w*(?=\s*\()/,
     { cases: { "@keywords": "keyword", "@default": "function" } },

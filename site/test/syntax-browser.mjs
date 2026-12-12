@@ -72,6 +72,18 @@ try {
     await editor.fill(language === "python" ? "if True:" : "if (true) {");
     await editor.press("Enter");
     assert.ok((await editor.inputValue()).endsWith("\n"+indent), language + JSON.stringify(await editor.inputValue()));
+    const comment = language === "python" ? "#" : "//";
+    const opener = language === "python" ? "if ready:" : language === "go" ? "if ready {" : "if (ready) {";
+    const block = indent + opener + " " + comment + " process the next item";
+    await editor.fill(block);
+    await editor.press("Enter");
+    assert.equal(await editor.inputValue(), block + "\n" + indent.repeat(2), language + " block with comment");
+    await editor.press("ControlOrMeta+z");
+    assert.equal(await editor.inputValue(), block, language + " undo newline");
+    const note = indent + comment + " " + opener + " " + comment + " example only";
+    await editor.fill(note);
+    await editor.press("Enter");
+    assert.equal(await editor.inputValue(), note + "\n" + indent, language + " comment alone");
     await editor.fill(")");
     await page.locator("#editor .squiggly-error").first().waitFor();
     const suggestions = page.locator("#editor .suggest-widget");
