@@ -22,6 +22,12 @@ const inputSchema = z.strictObject({
 }).refine(({ messages }) => messages.at(-1)?.role === 'user');
 export type CoachInput = Omit<z.infer<typeof inputSchema>, 'turnId'>;
 
+// Older clients send no turn ID. A private key lets the store record failure for this request only.
+function oneTimeTurnId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export function createCoachHandler(
   origins: string[],
   authenticate: Authenticate,
@@ -58,8 +64,8 @@ export function createCoachHandler(
       }
       const { turnId, ...input } = parsed;
       if (turnId && !store) return error(503, 'coach_unavailable');
-      const receipt = turnId && store
-        ? await chatReceipt(store, identity.userId, turnId, input)
+      const receipt = store
+        ? await chatReceipt(store, identity.userId, turnId ?? oneTimeTurnId(), input)
         : null;
       const existing = receipt ? await receipt('start') : null;
       const reservation = existing ? existing.state : await reserve(identity.userId);

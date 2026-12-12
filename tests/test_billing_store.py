@@ -1031,6 +1031,88 @@ def test_chat_receipts_reserve_once_and_keep_replies_private(database: Database)
         assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "1"
 
 
+def test_chat_failure_restores_one_review_without_reopening_spending_limits(database):
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    first, second, third = (uuid4().hex * 2 for _ in range(3))
+
+    def chat(key, action="start", cap=30, total=50):
+        args = f"'{action}','{ALICE}','{key}','{key}',{cap},{total}"
+        return json.loads(
+            database.sql(f"set role service_role; select public.iwb_chat_receipt({args})")
+        )["state"]
+
+    def remaining(cap=30):
+        return int(
+            database.sql(f"select public.iwb_plan('{ALICE}',{cap})#>>'{{reviews,remaining}}'")
+        )
+
+    limit = remaining()
+    assert limit == 20
+    assert chat(first) == "dispatch"
+    assert chat(second) == "dispatch"
+    assert remaining() == limit - 2
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        assert list(pool.map(lambda _: chat(first, "fail"), range(6))) == ["failed"] * 6
+    assert remaining() == limit - 1, "One failed chat should restore exactly one review"
+    assert remaining(2) == 0, "Two provider attempts reached the account safety cap"
+    assert chat(third, cap=2) == "quota"
+    assert chat(third, total=2) == "quota"
+    database.sql(f"update iwb_private.chat_receipts set deadline=now() where turn_key='{second}'")
+    assert remaining() == limit, "Reading the plan should release abandoned chats"
+    assert chat(second, "fail") == "failed"
+    assert remaining() == limit
+    assert chat(third) == "dispatch"
+    assert remaining() == limit - 1
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "3"
+
+
+def test_chat_failure_uses_the_original_charge_day_and_skips_undated_receipts(database):
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    old, legacy, today = (uuid4().hex * 2 for _ in range(3))
+    database.sql(f"""
+        select public.iwb_chat_receipt('start','{ALICE}','{old}','{old}',30,100);
+        update iwb_private.chat_receipts set charged=charged-1 where turn_key='{old}';
+        update iwb_private.coach_daily_accounts set day=day-1;
+        update iwb_private.coach_daily_total set day=day-1;
+        select public.iwb_chat_receipt('start','{ALICE}','{legacy}','{legacy}',30,100);
+        update iwb_private.chat_receipts set charged=null where turn_key='{legacy}';
+        select public.iwb_chat_receipt('start','{ALICE}','{today}','{today}',30,100);
+        select public.iwb_chat_receipt('fail','{ALICE}','{old}','{old}');
+        select public.iwb_chat_receipt('fail','{ALICE}','{legacy}','{legacy}');
+    """)
+    assert (
+        database.sql(
+            "select requests,failed_chats from iwb_private.coach_daily_accounts order by day"
+        )
+        == "0|1\n2|0"
+    )
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "3"
+
+
+def test_chat_timeout_reopens_the_plan_before_the_next_request(database):
+    database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
+    database.bind(mode="live")
+    database.call("apply_event", mode="live", **event())
+    # The last review is pending. No client polls the abandoned request.
+    key = uuid4().hex * 2
+    database.sql(f"""
+        select public.iwb_chat_receipt('start','{ALICE}','{key}','{key}',30,100);
+        update iwb_private.coach_daily_accounts set requests=20;
+        update iwb_private.coach_daily_total set requests=20;
+        update iwb_private.chat_receipts set deadline=now() where turn_key='{key}';
+    """)
+    call = f"set role service_role; select public.iwb_reserve_coach('{ALICE}',30,100)"
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        assert (
+            sorted(pool.map(lambda _: database.sql(call), range(5))) == ["allowed"] + ["quota"] * 4
+        )
+    assert database.sql("select sum(requests) from iwb_private.coach_daily_total") == "21"
+
+
 def test_hosted_example_receipts_replay_cancel_and_expire(database: Database):
     database.sql("truncate iwb_private.coach_daily_total, iwb_private.coach_daily_accounts")
     turn, revision = uuid4(), uuid4()

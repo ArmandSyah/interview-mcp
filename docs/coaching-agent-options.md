@@ -12,8 +12,16 @@ Otherwise, built-in hints remain available.
 
 The optional Supabase `coach` function uses the operator's OpenAI API account.
 It verifies the Supabase access token on every request. New turns also require an active subscription.
-It reserves one request from the user's daily quota and the shared daily quota before it sends the question to OpenAI.
-Both quotas reset at midnight UTC. Provider failures consume the reservation because the provider might have processed the request.
+It reserves a plan review before it sends the question to OpenAI.
+A provider failure returns one review to the original account and day. A second failure message cannot return another review.
+If the server loses the response, the next plan check or reservation releases the review after the 40-second deadline.
+An earlier receipt without a recorded charge date retains its original count.
+
+Each provider attempt still counts toward the operator's account and global limits. These limits reset at midnight UTC.
+The displayed allowance uses the smaller of the remaining plan reviews and remaining account attempts.
+For example, with 20 reviews and a 30-attempt cap, a failed first request leaves 20 reviews and 29 attempts.
+If the operator sets both limits to 20, the candidate can make 19 more attempts that day.
+The global limit can stop all new requests earlier.
 The database stores daily counts and one receipt per keyed request. Each receipt records the account, hashes, state and expiry times.
 A completed receipt also holds the encrypted reply for replay. The database receives no questions, drafts, plaintext replies or turn keys.
 The browser keeps the pending turn key with the local attempt. It clears that key after success or a confirmed terminal error.
@@ -64,7 +72,9 @@ Missing configuration or an unavailable account service returns 503.
 
 Generate a random 32-byte key for each new turn. Send it as 64 lowercase hexadecimal characters in the optional JSON field `turnId`.
 Keep it out of logs. The function uses the key to encrypt the reply with AES-GCM.
-It binds the reply to the verified account and the original request. Older clients without a key consume one reservation per accepted request.
+It binds the reply to the verified account and the original request.
+For an older client without a key, the function creates a private key for each request.
+Each such request starts a separate turn. The client cannot replay it.
 
 For a lost response, repeat the same request with the same key. A retry never calls the provider again.
 When a previous site version saved a pending request, the website retries its original payload without adding the language.

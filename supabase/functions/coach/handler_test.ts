@@ -375,3 +375,55 @@ Deno.test('changing a shared example or language cannot replay a previous reply'
   }
   assertEquals(calls, 1);
 });
+
+Deno.test('identical requests without turn IDs use independent private receipts', async () => {
+  const operations: string[] = [];
+  const turns = new Set<string>();
+  let current = '';
+  let calls = 0;
+  const handler = createCoachHandler([site], verified, noLegacyReservation, (input) => {
+    assertEquals(input, payload);
+    calls++;
+    if (calls === 2) throw new Error('provider failed');
+    return Promise.resolve('Hint ' + calls);
+  }, ({ operation, owner_id, turn_hash, sealed_reply }) => {
+    assertEquals(owner_id, 'fixture');
+    operations.push(operation);
+    if (operation === 'start') {
+      current = turn_hash;
+      turns.add(turn_hash);
+      return Promise.resolve({ state: 'dispatch' });
+    }
+    assertEquals(turn_hash, current);
+    if (operation === 'fail') return Promise.resolve({ state: 'failed' });
+    return Promise.resolve({ state: 'ready', ciphertext: sealed_reply });
+  });
+
+  const first = await handler(request());
+  assertEquals(first.status, 200);
+  assertEquals(await first.json(), { reply: 'Hint 1' });
+  const rejected = await handler(request());
+  assertEquals(rejected.status, 502);
+  assertEquals(await rejected.json(), { error: 'provider_unavailable' });
+  const next = await handler(request());
+  assertEquals(next.status, 200);
+  assertEquals(await next.json(), { reply: 'Hint 3' });
+  assertEquals(operations, ['start', 'finish', 'start', 'fail', 'start', 'finish']);
+  assertEquals(turns.size, 3);
+});
+
+Deno.test('requests without turn IDs respect receipt limits before dispatch', async () => {
+  for (const [state, status] of [['quota', 429], ['inactive', 403]] as const) {
+    const handler = createCoachHandler(
+      [site],
+      verified,
+      noLegacyReservation,
+      noLegacyReservation,
+      ({ operation }) => {
+        assertEquals(operation, 'start');
+        return Promise.resolve({ state });
+      },
+    );
+    assertEquals((await handler(request())).status, status, state);
+  }
+});
