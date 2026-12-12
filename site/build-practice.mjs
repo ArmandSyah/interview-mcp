@@ -79,6 +79,7 @@ for (const file of ["index.html", "studio.css"]) {
 await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),
   bundle: true, platform: "browser", format: "esm", target: "es2022"});
 await cp(join(source, "online-entry.mjs"), join(output, "online-entry.mjs"));
+await cp(new URL("../shared/online-interview/submission.mjs",import.meta.url), join(output,"submission.mjs"));
 await cp(new URL("../shared/online-interview/panel.mjs",import.meta.url), join(output,"online-panel.mjs"));
 if (config.hostedInterview === "enabled") {
   for (const file of ["index.html", "design/index.html"]) {

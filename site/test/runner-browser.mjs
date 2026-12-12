@@ -1,3 +1,4 @@
+import { exampleAccount } from "./example-fixture.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { solutionEditor } from "./solution-editor.mjs";
@@ -8,8 +9,10 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
   const requests = [];
+  await exampleAccount(page);
   const id = "0002-peak-signal-window";
   await page.route("**/api/examples", route => {
+    assert.equal(route.request().headers().authorization,"Bearer test-session");
     requests.push(route.request().postDataJSON());
     return route.fulfill({status:503});
   });

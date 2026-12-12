@@ -1,3 +1,4 @@
+import { beginSubmission } from './submission.mjs';
 // Both clients present identical commands. Their transports own the account credentials.
 function el(tag, text) {
   const node = document.createElement(tag);
@@ -572,6 +573,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
             if (accountId !== owner || !dialog.open) return;
             const key = JSON.stringify(payload);
             if (runCommand?.key !== key) runCommand = { key, requestId: crypto.randomUUID() };
+            beginSubmission(accountId);
             const result = await contact('code-runs', {
               ...payload,
               requestId: runCommand.requestId,

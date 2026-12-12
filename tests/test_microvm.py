@@ -161,6 +161,7 @@ def test_example_admission(monkeypatch, scenario, status):
                     "id": owner,
                     "role": "authenticated",
                     "is_anonymous": scenario == "anonymous",
+                    "email": "test@example.invalid",
                     "email_confirmed_at": None if scenario == "unconfirmed" else "2026-01-01",
                 },
             )

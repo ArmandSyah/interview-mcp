@@ -1,5 +1,6 @@
 // Serve deterministic case outputs without running candidate code in the browser test process.
 export async function exampleFixture(context) {
+  await exampleAccount(context);
   let pending;
   await context.route("**/api/examples", async route => {
     const {questionId, language, code} = route.request().postDataJSON();
@@ -24,4 +25,14 @@ export async function exampleFixture(context) {
 
 export async function confirmExample(page) {
   await page.getByRole("dialog").getByRole("button",{name:"Run in isolated VM"}).click();
+}
+
+// Inject a different test account for each independent example. No provider requests leave the test.
+export async function exampleAccount(context) {
+  await context.route("**/hosted-coach.js", route => route.fulfill({
+    contentType:"application/javascript",
+    body:`export const hostedAccount = async feature => feature === "interviewEnabled" ? {
+      exampleAuthorization:async () => ({owner:crypto.randomUUID(), token:"test-session"})
+    } : null;`,
+  }));
 }

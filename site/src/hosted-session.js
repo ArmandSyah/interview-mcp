@@ -53,7 +53,7 @@ export function createHostedSession(config) {
         throw new Error("Your account needs an active coaching subscription.");
     }
     if (result.status === 429)
-      throw new Error("The daily coaching limit has been reached.");
+      throw new Error(action === "code-runs" ? "Run limit reached. Try again later." : "The daily coaching limit has been reached.");
     if (result.status === 404 && action === "coach-turn")
       return Response.json({ state: "missing" });
     if (result.status === 502 && action === "coach-turn")
@@ -71,6 +71,12 @@ export function createHostedSession(config) {
     ...social,
     interviewEnabled: config.interviewEnabled === true,
     async identity() { return (await client.auth.getSession()).data.session?.user.id ?? null; },
+    async exampleAuthorization() {
+      if (!config.interviewEnabled) throw new Error("Online runs are unavailable.");
+      const {data, error} = await client.auth.getSession();
+      if (error || !data.session) throw new Error("Sign in from Online interview to run code.");
+      return {owner:data.session.user.id, token:data.session.access_token};
+    },
     async question(category, question) {
       const {data, error} = await client.rpc("iwb_question", {category, question});
       if (error?.code === "42501") throw new Error("This question requires an active Pro plan.");

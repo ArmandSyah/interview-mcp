@@ -28,6 +28,7 @@ async def admission(authorization: str):
         if (
             not isinstance(identity, dict)
             or identity.get("is_anonymous") is not False
+            or not identity.get("email")
             or not identity.get("email_confirmed_at")
             or identity.get("role") != "authenticated"
         ):

@@ -26,7 +26,7 @@ test("staging omits production accounts, unapproved callbacks, secret keys, and 
     assert.throws(() => stagingConfig(published, JSON.stringify({ ...stage, ...patch })));
 });
 
-const headers = { "Content-Type": "application/json", Origin: origin, "Sec-Fetch-Site": "same-origin" };
+const headers = { Authorization: "Bearer fake", "Content-Type": "application/json", Origin: origin, "Sec-Fetch-Site": "same-origin" };
 const body =
   '{"questionId":"0001-test","language":"python","code":"#a","customInput":[9007199254740993]}';
 const send = (binding, extra = {}, path = "/api/examples") =>
@@ -43,6 +43,8 @@ test("only same-origin JSON posts reach the bound Workbench service", async () =
     },
   };
   assert.equal((await send()).status, 503);
+  for (const Authorization of ["", "Basic fake", "Bearer a, Bearer b"])
+    assert.equal((await send(binding, {headers:{...headers,Authorization}})).status, 401);
   assert.equal((await send(binding, { method: "GET", body: undefined })).status, 405);
   assert.equal((await send(binding, {}, "/api/examples?redirect=evil")).status, 403);
   assert.equal(
@@ -69,13 +71,13 @@ test("only same-origin JSON posts reach the bound Workbench service", async () =
   }
   assert.equal(calls, 0);
 });
-test("the service gets exact request bytes and no cookies, authorization, or caller URL", async () => {
+test("the service gets exact request bytes and a token without cookies or caller URL", async () => {
   const response = await send(
     {
       fetch(url, init) {
         assert.equal(url, "https://workbench.internal/api/examples");
         assert.equal(init.redirect, "manual");
-        assert.deepEqual(init.headers, { "Content-Type": "application/json" });
+        assert.deepEqual(init.headers, { "Content-Type": "application/json", Authorization:"Bearer fake" });
         assert.equal(new TextDecoder().decode(init.body), body);
         return Response.json({ cases: [] }, { headers: { "Set-Cookie": "example=secret" } });
       },
@@ -92,6 +94,8 @@ test("bad gateway responses never send redirects, secrets or private errors to t
     [Response.redirect("https://other.example"), 503],
     [new Response("private"), 503],
     [new Response("private", { status: 500 }), 503],
+    [new Response("private", { status: 401 }), 401],
+    [new Response("private", { status: 403 }), 403],
     [new Response("private", { status: 422 }), 422],
     [new Response("private", { status: 429 }), 429],
   ]) {

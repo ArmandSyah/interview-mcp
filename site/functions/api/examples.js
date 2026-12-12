@@ -1,7 +1,7 @@
 import { languages } from "../../practice/state.mjs";
 
 // This binding must point to the Workbench gateway for services/code_judge/examples.py.
-// The binding fixes the destination. Never forward client headers to the gateway.
+// The binding fixes the destination. Only the access token goes to the trusted gateway.
 const limit = 150000;
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const failure = (status) => Response.json({ error: "examples_unavailable" }, { status, headers });
@@ -20,6 +20,8 @@ export async function onRequest({ request, env }) {
     return failure(403);
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json" || !request.body)
     return failure(415);
+  const authorization = request.headers.get("Authorization") ?? "";
+  if (!/^Bearer [^,\s]+$/.test(authorization)) return failure(401);
   if (!env.WORKBENCH_EXAMPLES) return failure(503);
   if (Number(request.headers.get("Content-Length")) > limit) return failure(413);
   const buffer = new Uint8Array(limit);
@@ -62,12 +64,12 @@ export async function onRequest({ request, env }) {
     const response = await env.WORKBENCH_EXAMPLES.fetch("https://workbench.internal/api/examples", {
       method: "POST",
       redirect: "manual",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: authorization },
       body: buffer.subarray(0, size),
       signal: request.signal,
     });
     if (!response.ok)
-      return failure([413, 415, 422, 429].includes(response.status) ? response.status : 503);
+      return failure([401, 403, 413, 415, 422, 429].includes(response.status) ? response.status : 503);
     if (
       response.status !== 200 ||
       response.headers.get("Content-Type")?.split(";")[0] !== "application/json"

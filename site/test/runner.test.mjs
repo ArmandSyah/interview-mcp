@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runnerCapability, runSamples } from "../practice/runner/index.mjs";
+import { runnerCapability, runSamples as sendSamples } from "../practice/runner/index.mjs";
 
+const runSamples = options => sendSamples(options, async () => "fixture");
 const problem = { id: "0002-peak-signal-window", cases: [
   { input: [[1, 5], 2], expected: 6 },
   { input: [[1, 3], 2], expected: 4 },
@@ -13,6 +14,7 @@ for (const language of ["cpp","go","csharp","python","typescript","rust","java",
   test(language + " needs consent and a first-party microVM", async t => {
     const send = t.mock.method(globalThis, "fetch", async (url, init) => {
       assert.ok(url.pathname.endsWith("/api/examples"));
+      assert.equal(init.headers.Authorization, "Bearer fixture");
       assert.equal(init.mode, "same-origin");
       assert.equal(init.credentials, "omit");
       assert.equal(init.redirect, "error");
@@ -56,4 +58,21 @@ test("custom input and results preserve large integers without assigning a grade
   assert.equal("passed" in result,false);
   assert.equal("expected" in result,false);
   assert.doesNotThrow(()=>JSON.stringify(result));
+});
+
+test("no session means no source transmission", async t => {
+  const send = t.mock.method(globalThis,"fetch",async () => {throw new Error("unexpected request");});
+  await assert.rejects(sendSamples(args, async () => null), /Sign in/);
+  assert.equal(send.mock.callCount(), 0);
+});
+
+test("both clients limit fast repeats without blocking another account", async t => {
+  const { beginSubmission } = await import("../../shared/online-interview/submission.mjs");
+  let now = 100;
+  t.mock.method(performance, "now", () => now);
+  beginSubmission("alice");
+  assert.throws(() => beginSubmission("alice"), /Wait 5 seconds/);
+  now += 5000;
+  beginSubmission("alice");
+  beginSubmission("bob");
 });

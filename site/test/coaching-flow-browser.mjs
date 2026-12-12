@@ -116,7 +116,7 @@ try {
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();
   assert.deepEqual(external, []);
-  assert.deepEqual(hostedSessions, [], "Public practice must not load the Supabase session client");
+  assert.deepEqual(hostedSessions, [], "Mock account tests must not contact Supabase");
   assert.deepEqual(errors, []);
   console.log("Coaching passed with mocked run responses. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
 } finally { await browser.close(); }

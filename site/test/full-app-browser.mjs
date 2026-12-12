@@ -1,3 +1,4 @@
+import { exampleAccount } from "./example-fixture.mjs";
 import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -18,6 +19,7 @@ context.on("request", req => {
 });
 const coding = "0002-peak-signal-window";
 const submissions = [];
+await exampleAccount(context);
 await context.route("**/api/examples", route => {
   const {language, questionId, code} = route.request().postDataJSON();
   submissions.push({language, questionId, code});

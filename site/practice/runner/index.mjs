@@ -33,7 +33,17 @@ function equal(a, b) {
 
 const unavailable = "The isolated runner is unavailable. Your draft is still in the editor.";
 
-export async function runSamples({ problem, language, code, signal, allowRemote = false, customInput }) {
+async function authorizeExamples() {
+  const { hostedAccount } = await import("../hosted-coach.js");
+  const account = await hostedAccount("interviewEnabled");
+  if (!account) throw new Error(unavailable);
+  const {owner, token} = await account.exampleAuthorization();
+  const { beginSubmission } = await import("../submission.mjs");
+  beginSubmission(owner);
+  return token;
+}
+
+export async function runSamples({ problem, language, code, signal, allowRemote = false, customInput }, authorize = authorizeExamples) {
   runnerCapability(language);
   signal?.throwIfAborted();
   if (allowRemote !== true) throw new Error("Confirm before sending your code to Interview Workbench.");
@@ -44,21 +54,26 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   const custom = customInput !== undefined;
   if (custom && !Array.isArray(customInput)) throw new Error("Enter the arguments as a JSON array.");
   const cases = custom ? [{ input: customInput }] : problem.cases;
-  const deadline = AbortSignal.timeout(90000);
+  const token = await authorize();
+  signal?.throwIfAborted();
+  if (!token) throw new Error("Sign in from Online interview to run code.");
+  const deadline = AbortSignal.timeout(120000);
   let response;
   try {
     response = await fetch(new URL("../../api/examples", import.meta.url), {
       method: "POST", credentials: "omit", redirect: "error", mode: "same-origin",
       referrerPolicy: "no-referrer", cache: "no-store",
       signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: exactJSONString({ language, questionId: problem.id, code, customInput }),
     });
   } catch {
     signal?.throwIfAborted();
     throw new Error(deadline.aborted ? "The runner timed out. Try again." : unavailable);
   }
-  if (response.status === 429) throw new Error("The runner is busy. Try again later.");
+  if (response.status === 401) throw new Error("Sign in from Online interview to run code.");
+  if (response.status === 403) throw new Error("Use a confirmed account to run code.");
+  if (response.status === 429) throw new Error("Run limit reached or runner busy. Try again later.");
   if (response.status === 422) throw new Error("Check the input arguments for this question.");
   if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
     throw new Error(unavailable);
