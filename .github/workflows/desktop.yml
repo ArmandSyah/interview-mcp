@@ -261,35 +261,55 @@ jobs:
         run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 2
 
   windows-source:
-    name: Windows source tests
-    if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
+    name: Windows source tests (${{ matrix.shard }}/2)
+    if: *normal-run
     runs-on: windows-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: apps/desktop
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    defaults: *desktop-dir
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: apps/desktop/package-lock.json
-      - uses: astral-sh/setup-uv@v3
+      - *checkout
+      - *node
+      - *uv
       - run: uv sync --frozen --dev --python 3.12 --compile-bytecode
         working-directory: .
       - name: Check first and repeated desktop connections
+        if: matrix.shard == 1
         working-directory: .
         run: uv run --frozen --no-sync python apps/desktop/scripts/check-source-startup.py
-      - run: npm ci
-      - run: npm run install:electron
+      - *dependencies
+      - *electron
       - run: npm run build
+      - name: Verify the complete Windows source list before sharding
+        if: matrix.shard == 1
+        shell: pwsh
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: source-inventory.json
+        run: |
+          npx playwright test --test-list tests/windows-source.txt --list --reporter=json > $null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = (Get-Content source-inventory.json -Raw | ConvertFrom-Json).suites.file
+          $diff = Compare-Object (Get-Content tests/windows-source.txt) $files
+          if ($diff) { throw "Source discovery differs from tests/windows-source.txt: $diff" }
       - name: Test configured Windows source flows
-        run: npm run test:desktop:ci -- tests/e2e/content-stories.spec.ts tests/e2e/signed-update.spec.ts tests/e2e/update-close.spec.ts tests/e2e/design-completion-recovery.spec.ts tests/e2e/startup-recovery.spec.ts tests/e2e/credential-recovery.spec.ts tests/e2e/file-dialog-close.spec.ts tests/e2e/engine-startup-close.spec.ts tests/e2e/workspace-load-close.spec.ts tests/e2e/sandbox-setup.spec.ts tests/e2e/window-controls.spec.ts --output=test-results-source-distribution
+        run: npm run test:desktop:ci -- --test-list tests/windows-source.txt --shard=${{ matrix.shard }}/2 --output=test-results-source-distribution '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
+        env:
+          DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source-distribution/timings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-score-windows-source-${{ matrix.shard }}
+          path: |
+            apps/desktop/source-${{ matrix.shard }}.json
+            apps/desktop/source-inventory.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-ui-results-windows-source
+          name: desktop-ui-results-windows-source-${{ matrix.shard }}
           path: apps/desktop/test-results-source-distribution
 
   windows-build:
@@ -351,16 +371,17 @@ jobs:
             apps/desktop/release/*.exe
             compose.desktop.yml
           if-no-files-found: error
+          compression-level: 0
 
   windows-packaged:
     needs: windows-build
-    name: Windows packaged tests (${{ matrix.shard }}/2)
+    name: Windows packaged tests (${{ matrix.shard }}/3)
     runs-on: windows-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     defaults:
       run:
         working-directory: apps/desktop
@@ -398,7 +419,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: installed-inventory.json
       - name: Test the installed app
-        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/2 --reporter=dot,json,./scripts/desktop-pass-rate.ts
+        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 '--reporter=dot,json,./scripts/desktop-pass-rate.ts'
         env:
           DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
@@ -420,7 +441,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages) }}
     runs-on: ubuntu-latest
     steps:
-      - name: Require source, build and both Windows shards
+      - name: Require the build and all Windows test shards
         run: test "${{ needs.windows-source.result }}" = success && test "${{ needs.windows-build.result }}" = success && test "${{ needs.windows-packaged.result }}" = success
 
       - *checkout
@@ -429,8 +450,8 @@ jobs:
           pattern: desktop-score-windows-*
           merge-multiple: true
           path: scores
-      - name: Apply the 99% gate to the complete installed suite
-        run: python3 .github/scripts/check-desktop-shards.py scores --installed 2
+      - name: Verify discovery and apply the 99% gate separately to each suite
+        run: python3 .github/scripts/check-desktop-shards.py scores --source 2 --installed 3
 
   macos-scope:
     if: github.event_name != 'workflow_dispatch' || !inputs.piston_languages
