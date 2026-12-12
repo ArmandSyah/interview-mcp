@@ -35,7 +35,7 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- practice/choice.css
       - run: npx playwright install --with-deps chromium
-      - name: Verify account and sandbox checkout flows
+      - name: Test practice, accounts, and interviews in parallel
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/site-preview.log 2>&1 &
           preview_pid=$!
@@ -44,11 +44,18 @@ jobs:
             if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
             sleep 1
           done
-          npm run test:browser
-          npm run test:practice
-          node test/runner-browser.mjs http://127.0.0.1:4173/practice/
-          DESIGN_STUDIO_URL=http://127.0.0.1:4173/practice/design/ npm run test:design
-          npm run test:full-app
+          export DESIGN_STUDIO_URL=http://127.0.0.1:4173/practice/design/
+          npm run test:practice &
+          practice=$!
+          (npm run test:browser && npm run test:full-app) &
+          website=$!
+          (npm run test:design && npm run test:coach && node test/runner-browser.mjs http://127.0.0.1:4173/practice/) &
+          interview=$!
+          result=0
+          wait "$practice" || result=1
+          wait "$website" || result=1
+          wait "$interview" || result=1
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

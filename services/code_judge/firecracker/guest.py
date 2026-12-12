@@ -79,6 +79,8 @@ if __name__ == "__main__":
             ("proc", "/proc", "nosuid,nodev,noexec"),
             ("tmpfs", "/tmp", "nosuid,nodev,size=384m,mode=1777"),
         ]:
+            if target != "/tmp" and os.path.ismount(target):
+                continue
             subprocess.run(["/bin/mount", "-t", fs, "-o", opts, fs, target], check=True)
         result = run()
         with open("/dev/vdc", "wb", buffering=0) as response:
