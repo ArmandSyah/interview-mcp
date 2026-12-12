@@ -112,7 +112,7 @@
     "What changes if every piece must also exceed a fixed minimum size?",
     "Can you give an exchange argument for balancing the pieces as evenly as possible?"
   ],
-  "title": "Fewest Splits to Put Batch Sizes in Order",
+  "title": "Minimum Splits to Make an Array Nondecreasing",
   "starter_code": {
     "python": "def min_monotone_splits(loads: list[int]) -> int:\n    'min_monotone_splits([5, 4, 3]) returns 3.'\n    pass\n"
   },
@@ -136,9 +136,7 @@
   "difficulty": "hard",
   "constraints": [
     "1 <= len(loads) <= 100000",
-    "1 <= loads[i] <= 1000000000",
-    "Every replacement piece must be a positive integer.",
-    "The relative order of the original loads cannot change, and all pieces of one load remain contiguous."
+    "1 <= loads[i] <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -147,5 +145,5 @@
       "description": "Explores many attainable piece sizes even though the suffix bound determines an optimal greedy choice."
     }
   ],
-  "description_md": "Read `loads` in order. Each entry is the positive size of one batch.\n\nYou may replace one batch with `k` consecutive positive integer pieces whose sizes sum to its size. This replacement costs `k - 1` splits. Pieces from different batches retain their original batch order.\n\nReturn the fewest splits that make the entire list of pieces nondecreasing. A batch can stay whole. An already ordered list costs zero splits."
+  "description_md": "In one split, replace an element of `loads` in place with two positive integers whose sum equals that element. Return the fewest splits needed to make the array nondecreasing."
 }

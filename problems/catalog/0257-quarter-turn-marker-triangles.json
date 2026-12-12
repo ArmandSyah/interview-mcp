@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Store every coordinate pair in a hash set. Treat each marker in turn as the possible right-angle vertex. For every other marker, form the leg vector from the chosen vertex and rotate that vector by one quarter turn. Translate the rotated vector back to a coordinate and test whether that marker exists. Exactly one orientation of the two equal legs maps the first leg to the second under the chosen quarter turn, so each valid triangle is counted once. The method takes O(n squared) time and O(n) auxiliary space.",
+  "canonical_solution_md": "Store every coordinate pair in a hash set. Treat each point in turn as the possible right-angle vertex. For every other point, form the leg vector from the chosen vertex and rotate that vector by one quarter turn. Translate the rotated vector back to a coordinate and test whether that point exists. Exactly one orientation of the two equal legs maps the first leg to the second under the chosen quarter turn, so each valid triangle is counted once. The method takes O(n squared) time and O(n) auxiliary space.",
   "test_cases": {
     "python": [
       {
@@ -188,7 +188,7 @@
   ],
   "id": "0257-quarter-turn-marker-triangles",
   "fallback_hints": [
-    "Choose the marker at the right angle. Its two sides must be perpendicular and have the same length.",
+    "Choose the point at the right angle. What do you know about its distances to the other two points?",
     "A quarter turn preserves vector length and makes the result perpendicular.",
     "Rotate each vector in one fixed direction and use a set to check whether the resulting endpoint exists."
   ],
@@ -227,15 +227,14 @@
   "constraints": [
     "3 <= len(points) <= 2000",
     "Each point contains exactly two integers x and y with -1000000000 <= x, y <= 1000000000.",
-    "All coordinate pairs are distinct.",
-    "Triangles are unordered triples of markers and must have positive area."
+    "All coordinate pairs are distinct."
   ],
   "suboptimal_solutions": [
     {
       "name": "Enumerate every triple",
       "complexity": "O(n cubed)",
-      "description": "Checks distance identities after choosing three markers and exceeds the intended input scale."
+      "description": "Checks distance identities after choosing three points and exceeds the intended input scale."
     }
   ],
-  "description_md": "Each pair `[x, y]` in `points` gives the coordinates of a distinct marker. Choose three markers. Two sides must meet at a right angle, and those two sides must have equal lengths. The triangle can have any orientation.\n\nReturn the number of qualifying sets of three markers. Count each set once, regardless of vertex order. A line of three markers cannot qualify."
+  "description_md": "Given a set of distinct points `[x, y]` in `points`, return the number of unordered triples that form an isosceles right triangle.\n\nThe two sides that meet at the right angle must have equal length. They can point in any direction."
 }

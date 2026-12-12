@@ -105,7 +105,7 @@
   "id": "0240-shared-permission-floor",
   "fallback_hints": [
     "The value of a high bit is greater than all lower bits combined.",
-    "A proposed shared mask is possible only if at least k profiles contain every bit in it.",
+    "How many array elements must contain every bit of a proposed answer?",
     "Try building the answer from the most significant bit downward."
   ],
   "tags": [
@@ -114,11 +114,11 @@
     "array"
   ],
   "follow_up_questions": [
-    "How would you adapt the idea to maximize bitwise OR over k chosen profiles?",
+    "How would you maximize the bitwise OR of k elements?",
     "What if k changed across many queries on the same mask list?",
     "How would signed integers change the ordering assumptions?"
   ],
-  "title": "Largest Bitwise AND of K Permission Masks",
+  "title": "Maximum Bitwise AND of K Elements",
   "starter_code": {
     "python": "def maximum_shared_permission_mask(masks: list[int], k: int) -> int:\n    'maximum_shared_permission_mask([14, 13, 11, 7], 2) returns 12.'\n    pass\n"
   },
@@ -143,8 +143,7 @@
   "constraints": [
     "1 <= len(masks) <= 100000",
     "1 <= k <= len(masks)",
-    "0 <= masks[i] < 2^31",
-    "The chosen profiles must come from distinct input positions, even when mask values repeat."
+    "0 <= masks[i] < 2^31"
   ],
   "suboptimal_solutions": [
     {
@@ -158,5 +157,5 @@
       "description": "Fast but wrong because large individual masks may not share important bits."
     }
   ],
-  "description_md": "Read one permission profile from each entry in `masks`. A one bit indicates that the profile grants that permission.\n\nChoose exactly `k` distinct entries. Their bitwise AND contains only permissions common to all chosen profiles.\n\nReturn the largest integer value of that bitwise AND. Equal masks in different positions can both be chosen. For `k == 1`, return the largest mask."
+  "description_md": "Given an integer array `masks`, return the largest bitwise AND you can obtain by choosing exactly `k` distinct indices and combining their values."
 }

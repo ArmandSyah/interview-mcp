@@ -93,9 +93,9 @@
   ],
   "id": "0243-snapshot-block-packs",
   "fallback_hints": [
-    "A greedy largest-pack choice can fail when a smaller pack unlocks an exact total.",
-    "Think of every capacity up to the target as a smaller exact-fill subproblem.",
-    "Unreachable capacities need a marker so they do not accidentally improve later capacities."
+    "What if the largest pack leaves a remainder you cannot make?",
+    "For each sum up to the target, consider every possible last pack.",
+    "How do you keep an impossible sum from contributing to a later answer?"
   ],
   "tags": [
     "array",
@@ -106,7 +106,7 @@
     "How would you count the number of minimum-pack allocations?",
     "What preprocessing would help if many queries shared the same pack sizes?"
   ],
-  "title": "Fewest Packs for an Exact Block Count",
+  "title": "Minimum Number of Packs for an Exact Sum",
   "starter_code": {
     "python": "def min_snapshot_block_packs(pack_sizes: list[int], target_blocks: int) -> int:\n    'min_snapshot_block_packs([1, 5, 7], 11) returns 3.'\n    pass\n"
   },
@@ -114,7 +114,7 @@
     {
       "input": "pack_sizes=[1, 5, 7], target_blocks=11",
       "output": "3",
-      "explanation": "Two packs of size 5 and one pack of size 1 allocate exactly 11 blocks."
+      "explanation": "Two packs of size 5 and one of size 1 give a total of 11."
     },
     {
       "input": "pack_sizes=[4, 6], target_blocks=5",
@@ -141,5 +141,5 @@
       "description": "Fast but incorrect when a locally large pack blocks an exact fill."
     }
   ],
-  "description_md": "Each entry in `pack_sizes` gives the number of snapshot blocks in one pack. You can take several packs of the same size. Listing a size twice gives you no additional size to choose from.\n\nReturn the fewest packs whose sizes sum to exactly `target_blocks`. A target of zero requires zero packs. If no combination gives the exact target, return `-1`."
+  "description_md": "Given an unlimited supply of each size in `pack_sizes`, return the fewest packs whose sizes sum to `target_blocks`, or `-1` if no combination works."
 }

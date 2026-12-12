@@ -300,5 +300,5 @@
       "description": "Checks all sensors even though only two coordinate groups can matter to each query."
     }
   ],
-  "description_md": "Sensor locations and query locations use the same coordinate format, `[x, y]`, in `sensors` and `queries`. A sensor qualifies for a query if the two points share an x-coordinate or a y-coordinate. Their Manhattan distance is the absolute x difference plus the absolute y difference.\n\nReturn one minimum distance per query in input order. An exact coordinate match gives `0`. Use `-1` if no sensor qualifies.\n\nAn empty query list gives `[]`."
+  "description_md": "Given two arrays of points `sensors` and `queries`, return the distance from each query to the nearest sensor on the same row or column.\n\nFor points `[x, y]` that share one coordinate, the distance is the absolute difference between the other coordinates. Return the distances in query order, with `-1` for any query that has no such sensor."
 }

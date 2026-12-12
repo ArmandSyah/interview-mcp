@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "The sorted archive lets each query be answered by two boundary positions. One boundary is the first stored version that is at least low. The other boundary is the first stored version that is greater than high. Their distance is exactly the number of entries inside the inclusive band, including duplicates. Repeating this per query gives logarithmic work per band and linear storage only for the answer list.",
+  "canonical_solution_md": "The sorted archive lets each query be answered by two boundary positions. One boundary is the first stored version that is at least low. The other boundary is the first stored version that is greater than high. Their distance is exactly the number of entries inside the inclusive range, including duplicates. Repeating this per query gives logarithmic work per range and linear storage only for the answer list.",
   "test_cases": {
     "python": [
       {
@@ -216,7 +216,7 @@
   "fallback_hints": [
     "Duplicates matter, so look for insertion positions rather than a single matching index.",
     "Inclusive high bounds are easiest to handle by finding the first value greater than high.",
-    "The answer for a band is the distance between the two boundary positions."
+    "The number of elements in the range is the difference between the two insertion positions."
   ],
   "tags": [
     "array",
@@ -226,9 +226,9 @@
   "follow_up_questions": [
     "How would you handle unsorted versions if many queries arrive later?",
     "What if updates can insert new versions between queries?",
-    "How would you answer percentile-style queries using the same sorted archive?"
+    "How would you find the median value in each range?"
   ],
-  "title": "Count Version Numbers in Each Range",
+  "title": "Count Values in Each Range",
   "starter_code": {
     "python": "def count_version_band_hits(versions: list[int], queries: list[list[int]]) -> list[int]:\n    'count_version_band_hits([1, 2, 2, 4, 7], [[0, 2], [3, 6], [7, 7], [8, 9]]) returns [3, 1, 1, 0].'\n    pass\n"
   },
@@ -236,7 +236,7 @@
     {
       "input": "versions=[1, 2, 2, 4, 7], queries=[[0,2],[3,6],[7,7],[8,9]]",
       "output": "[3, 1, 1, 0]",
-      "explanation": "The first band includes 1 and both copies of 2. The second band includes only 4."
+      "explanation": "The first range contains 1 and both copies of 2. The second contains only 4."
     },
     {
       "input": "versions=[5, 5, 5], queries=[[5, 5], [4, 4], [6, 10], [4, 5]]",
@@ -264,5 +264,5 @@
       "description": "Ignores the sorted order and becomes too slow for large batches."
     }
   ],
-  "description_md": "`versions` contains version numbers in nondecreasing order. For each pair `[low, high]` in `queries`, count the entries from `low` through `high`, inclusive. Count repeated values separately.\n\nReturn the counts in query order. Use 0 for a range with no entries."
+  "description_md": "Given a sorted integer array `versions`, return the number of elements in each inclusive range `[low, high]` in `queries`. Include all occurrences of repeated values and return the counts in query order."
 }

@@ -182,8 +182,8 @@
   ],
   "id": "0253-universal-destination",
   "fallback_hints": [
-    "This is stronger than asking whether one path reaches the destination.",
-    "A reachable cycle means an operator can keep handing off forever.",
+    "Is finding a single path to the destination enough?",
+    "What happens if a path reaches a cycle?",
     "Mark nodes that are currently on the exploration path separately from nodes already proven safe."
   ],
   "tags": [
@@ -196,7 +196,7 @@
     "How could you search a deep graph without using one recursive call per node on the current path?",
     "What if there were several allowed terminal destinations?"
   ],
-  "title": "Do All Routes End at the Destination?",
+  "title": "Do All Paths Lead to the Destination?",
   "starter_code": {
     "python": "def all_routes_end_at(n: int, edges: list[list[int]], source: int, destination: int) -> bool:\n    'all_routes_end_at(4, [[0, 1], [0, 2], [1, 3], [2, 3]], 0, 3) returns True.'\n    pass\n"
   },
@@ -204,17 +204,17 @@
     {
       "input": "n=4, edges=[[0, 1], [0, 2], [1, 3], [2, 3]], source=0, destination=3",
       "output": "True",
-      "explanation": "Every handoff choice from service 0 eventually reaches service 3, which is terminal."
+      "explanation": "Every path from vertex 0 ends at vertex 3."
     },
     {
       "input": "n=4, edges=[[0, 1], [0, 2], [1, 3]], source=0, destination=3",
       "output": "false",
-      "explanation": "One route from 0 reaches 3. Another ends at 2, so the destination requirement fails."
+      "explanation": "One path from 0 reaches 3, but another ends at 2."
     },
     {
       "input": "n=1, edges=[], source=0, destination=0",
       "output": "true",
-      "explanation": "The start is the destination and has no outgoing links. Its only route ends there immediately."
+      "explanation": "The source and destination are the same vertex, which has no outgoing edges."
     }
   ],
   "pattern_tags": [
@@ -237,5 +237,5 @@
       "description": "Finds some route to the destination but ignores bad branches and reachable cycles."
     }
   ],
-  "description_md": "Follow routes through services numbered from `0` through `n - 1`. Each pair `[a, b]` in `edges` allows a handoff from `a` to `b`. A route starts at `source` and follows handoffs until none remain.\n\nReturn `True` if every possible route eventually stops at `destination`. The destination must have no outgoing handoff.\n\nIf any route can loop forever or stop elsewhere, return `False`. Duplicate handoffs have no effect."
+  "description_md": "A directed graph has `n` vertices numbered from `0` to `n - 1`. Each pair `[a, b]` in `edges` represents an edge from `a` to `b`.\n\nStarting at `source`, follow outgoing edges until no further move is possible. Return whether every such walk ends at `destination`. Any reachable cycle or path that ends elsewhere makes the answer false."
 }

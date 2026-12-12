@@ -160,11 +160,11 @@
     "greedy"
   ],
   "follow_up_questions": [
-    "How would duplicate windows affect the definition of shadowed?",
-    "How would you list the actual unshadowed windows in original input order?",
+    "What changes if the input includes duplicate intervals?",
+    "How would you return the intervals that remain in their original order?",
     "What changes if windows are closed intervals instead of half-open intervals?"
   ],
-  "title": "Count Windows That No Other Window Fully Covers",
+  "title": "Count Intervals That No Other Interval Contains",
   "starter_code": {
     "python": "def count_unshadowed_windows(windows: list[list[int]]) -> int:\n    'count_unshadowed_windows([[1, 4], [2, 3], [3, 6]]) returns 2.'\n    pass\n"
   },
@@ -199,5 +199,5 @@
       "description": "Direct containment checks are simple but too slow at the upper constraint."
     }
   ],
-  "description_md": "Each pair `[start, end]` in `windows` gives a distinct maintenance window. A window includes its start and excludes its end. Another window covers it completely if that window starts no later and ends no earlier.\n\nReturn the number of windows that no other window covers completely. A shorter window can still be covered if it shares the longer window’s start or end. An empty list gives `0`."
+  "description_md": "Given an array `windows` of distinct intervals `[start, end)`, return the number of intervals that no other interval contains.\n\nAn interval contains another if it starts no later and ends no earlier."
 }

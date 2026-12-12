@@ -162,7 +162,7 @@
     "How would you reconstruct the selected prefixes?",
     "What simplification becomes possible when every command value is nonnegative?"
   ],
-  "title": "Choose Command Prefixes with Maximum Total Weight",
+  "title": "Maximum Weight Covered by String Prefixes",
   "starter_code": {
     "python": "def max_prefix_coverage_score(commands: list[str], weights: list[int], max_prefixes: int) -> int:\n    \"max_prefix_coverage_score(['api', 'app', 'bat'], [5, -4, 6], 2) returns 11.\"\n    pass\n"
   },
@@ -198,5 +198,5 @@
       "description": "Generates candidate antichains directly and becomes infeasible even for modest catalogs."
     }
   ],
-  "description_md": "Command names in `commands` are distinct. If you cover `commands[i]`, its value is `weights[i]`. Select at most `max_prefixes` distinct, nonempty prefixes of command names.\n\nNo selected prefix may start with another selected prefix. A command contributes its weight once if it starts with a selected prefix.\n\nReturn the largest total weight. Selecting no prefixes gives `0`, even when every weight is negative."
+  "description_md": "Choose at most `max_prefixes` distinct nonempty prefixes of strings in `commands`. No chosen prefix can start with another chosen prefix.\n\nEach `commands[i]` that starts with a chosen prefix contributes `weights[i]` to the total. Return the maximum total weight. Choosing no prefixes gives `0`."
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Maintain three kinds of state: audited services, reached but locked services grouped by missing clearance, and the set of clearances already available. Initial services go through the same eligibility check as any later revealed service. When an eligible service is audited, its outgoing edges reveal more candidates, and any new clearance immediately releases reached services waiting on that label. Each service should be audited once, and duplicate starts or duplicate edges should not inflate the count. With adjacency lists and waiting buckets, the work is linear in services plus edges. A weaker approach repeatedly scans every locked service whenever a clearance appears, which can become too slow when many services wait on different labels.",
+  "canonical_solution_md": "Keep a set of available keys and a queue of rooms you can enter. When you reach a locked room, add it to a list for its missing key. Check the starting rooms the same way. Each new key lets you move the rooms on its list into the queue. Process each room only once, collecting its key and checking each outgoing edge. This takes linear time in the number of rooms, edges, starting entries, and initial keys.",
   "test_cases": {
     "python": [
       {
@@ -237,16 +237,16 @@
     ]
   },
   "common_mistakes": [
-    "Auditing initial services without checking their required clearance.",
-    "Dropping a reached service forever when its clearance is not yet available.",
+    "Entering starting rooms without checking their required key.",
+    "Dropping a reachable room forever when its key is not yet available.",
     "Counting duplicate starts or duplicate edges more than once.",
-    "Scanning all locked services after every new clearance."
+    "Scanning all locked rooms after every new key."
   ],
   "id": "0210-clearance-gated-services",
   "fallback_hints": [
-    "Separate the question 'has this service been revealed?' from 'can this service be audited now?'",
-    "Group revealed services by the clearance they still need. When can you check that group again?",
-    "When a service grants a new clearance, revisit every revealed service waiting for it."
+    "Which rooms can you reach but cannot yet enter?",
+    "Group locked rooms by their missing key.",
+    "When you find a new key, revisit all the rooms that need it."
   ],
   "tags": [
     "graphs",
@@ -255,11 +255,11 @@
     "hash-set"
   ],
   "follow_up_questions": [
-    "How would the solution change if a service could require multiple clearances?",
-    "What additional state is needed to report the order in which services become auditable?",
-    "How would you detect services that were reachable but permanently locked at the end?"
+    "What if each room required several keys?",
+    "How would you report the order in which you enter the rooms?",
+    "Which rooms can you reach but never enter?"
   ],
-  "title": "Count Services You Can Unlock and Audit",
+  "title": "Count Reachable Rooms with Keys",
   "starter_code": {
     "python": "def count_clearance_reachable(n: int, edges: list[list[int]], required: list[str], grants: list[str], starts: list[int], initial_keys: list[str]) -> int:\n    \"count_clearance_reachable(5, [[0, 1], [1, 2], [0, 3], [3, 4]], ['', '', 'prod', 'qa', ''], ['', 'prod', 'qa', '', ''], [0], []) returns 5.\"\n    pass\n"
   },
@@ -267,12 +267,12 @@
     {
       "input": "n=5, edges=[[0, 1], [1, 2], [0, 3], [3, 4]], required=['', '', 'prod', 'qa', ''], grants=['', 'prod', 'qa', '', ''], starts=[0], initial_keys=[]",
       "output": "5",
-      "explanation": "Service 2 grants qa, which unlocks the previously revealed service 3."
+      "explanation": "Room 2 contains the key qa, which opens room 3."
     },
     {
       "input": "n=3, edges=[[0, 1], [1, 2]], required=[\"admin\", \"\", \"\"], grants=[\"\", \"\", \"\"], starts=[0], initial_keys=[]",
       "output": "0",
-      "explanation": "The starting service requires admin, and no initial grant provides it. The audit cannot begin there."
+      "explanation": "The starting room requires the key admin, which you do not have."
     }
   ],
   "pattern_tags": [
@@ -285,20 +285,20 @@
     "len(required) == len(grants) == n",
     "0 <= len(edges) <= 300000",
     "Each edge is a two-integer list [u, v] with 0 <= u, v < n.",
-    "Clearance labels are empty strings or lowercase strings of length at most 20.",
-    "Each entry in starts is a valid service label. Repeated starting services count once."
+    "Each key is a lowercase string of at most 20 letters.",
+    "Each entry in starts is a valid room number. Repeated starting rooms count once."
   ],
   "suboptimal_solutions": [
     {
       "name": "Repeat full scans",
-      "complexity": "Up to n scans of all services and edges",
-      "description": "Run repeated full passes over all services until no progress occurs."
+      "complexity": "Up to n scans of all rooms and edges",
+      "description": "Run repeated full passes over all rooms until no progress occurs."
     },
     {
-      "name": "Ignore clearances",
-      "complexity": "Incorrect for locked services",
-      "description": "Treat the problem as plain graph reachability and ignore clearance eligibility."
+      "name": "Ignore keys",
+      "complexity": "Incorrect for locked rooms",
+      "description": "Treat the problem as plain graph reachability and ignore key requirements."
     }
   ],
-  "description_md": "You are auditing services numbered from 0 through `n - 1`. Initially, `starts` lists the revealed services and `initial_keys` lists the clearances you hold. You can audit a revealed service `i` if `required[i]` is empty or you hold that clearance.\n\nAfter the audit, add `grants[i]` to your clearances if it is nonempty. Each directed edge `[i, j]` in `edges` reveals service `j` when you audit service `i`.\n\nClearances persist, so a newly acquired clearance can unlock a previously revealed service.\n\nReturn the number of distinct services you can audit. Count each service once, including services in `starts` that qualify. With no starting services, return 0."
+  "description_md": "You start outside `n` rooms numbered from `0` to `n - 1` with the keys in `initial_keys`. Initially, only the rooms in `starts` are within reach. Each pair `[i, j]` in `edges` puts room `j` within reach once you enter room `i`.\n\nTo enter room `i`, you need the key `required[i]` unless that string is empty. Inside, you collect `grants[i]` if it is nonempty. You keep all keys and can revisit locked rooms when you find their keys.\n\nReturn the number of distinct rooms you can enter."
 }

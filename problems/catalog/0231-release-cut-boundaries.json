@@ -107,7 +107,7 @@
     "How would the problem change if each valid cut also had to balance the two side lengths?",
     "What if the input arrived as a stream and only approximate answers were acceptable?"
   ],
-  "title": "Count Splits Where Left Scores Never Exceed Right Scores",
+  "title": "Count Splits with Ordered Left and Right Parts",
   "starter_code": {
     "python": "def count_release_cut_boundaries(scores: list[int]) -> int:\n    'count_release_cut_boundaries([3, 1, 2, 5, 4, 6]) returns 2.'\n    pass\n"
   },
@@ -131,9 +131,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(scores) <= 100000",
-    "Each score is an integer between -1000000000 and 1000000000.",
-    "A cut can only be placed between adjacent positions, so there are len(scores) - 1 possible boundaries.",
-    "Equal scores across a boundary are allowed because the comparison is less than or equal."
+    "Each score is an integer between -1000000000 and 1000000000."
   ],
   "suboptimal_solutions": [
     {
@@ -142,5 +140,5 @@
       "description": "Checks the same prefix and suffix values repeatedly instead of preserving summaries."
     }
   ],
-  "description_md": "`scores` contains release risk scores in order. A cut divides the list between consecutive entries into two nonempty parts. It qualifies if every score on the left is at most every score on the right.\n\nReturn the number of qualifying cut positions. Equal scores on opposite sides are allowed. If the list has fewer than two scores, return `0`."
+  "description_md": "Count the ways to split `scores` into two nonempty subarrays where the left maximum is at most the right minimum."
 }

@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Let the state at a checkpoint be the cheapest total cost needed to land there. The next state depends on the minimum state among the previous max_jump reachable checkpoints, plus the current landing cost. A direct scan of that reachable window creates a quadratic worst case. Keep candidate states in increasing cost order and discard entries once they are too far behind the current index. This maintains the same recurrence while making each checkpoint enter and leave the frontier once. The runtime is linear and the extra space is bounded by the jump window.",
+  "canonical_solution_md": "Let the state at a position be the cheapest total cost needed to land there. The next state depends on the minimum state among the previous max_jump reachable positions, plus the current landing cost. A direct scan of that reachable window creates a quadratic worst case. Keep candidate states in increasing cost order and discard entries once they are too far behind the current index. This maintains the same recurrence while making each position enter and leave the frontier once. The runtime is linear and the extra space is bounded by the jump window.",
   "test_cases": {
     "python": [
       {
@@ -102,15 +102,15 @@
     ]
   },
   "common_mistakes": [
-    "Using a greedy jump to the cheapest immediate checkpoint without considering future reach.",
-    "Scanning the full previous window for every checkpoint and timing out.",
-    "Assuming costs are nonnegative and skipping helpful negative checkpoints."
+    "Using a greedy jump to the cheapest immediate position without considering future reach.",
+    "Scanning the full previous window for every position and timing out.",
+    "Assuming costs are nonnegative and skipping helpful negative positions."
   ],
   "id": "0220-checkpoint-jump-cost",
   "fallback_hints": [
-    "The best way to land on a checkpoint depends only on a limited window of earlier checkpoints.",
-    "For each checkpoint, find the lowest cost among the earlier checkpoints that can reach it in one jump.",
-    "Maintain candidate prior states in increasing cost order and remove candidates that are no longer reachable."
+    "Which earlier indices can reach the current index in one jump?",
+    "Among those indices, find the lowest total cost so far.",
+    "Keep the candidate indices in order of increasing total cost and discard indices that fall out of range."
   ],
   "tags": [
     "dynamic-programming",
@@ -122,7 +122,7 @@
     "What changes if some jumps have their own extra cost?",
     "How would you recover one optimal route with deterministic tie-breaking?"
   ],
-  "title": "Minimum Cost to Jump Between Checkpoints",
+  "title": "Minimum Cost to Jump to the Last Index",
   "starter_code": {
     "python": "def minimum_checkpoint_cost(costs: list[int], max_jump: int) -> int:\n    'minimum_checkpoint_cost([1, 100, 1, 1, 1], 2) returns 3.'\n    pass\n"
   },
@@ -130,12 +130,12 @@
     {
       "input": "costs=[1, 100, 1, 1, 1], max_jump=2",
       "output": "3",
-      "explanation": "One optimal route lands on checkpoints 0, 2, and 4."
+      "explanation": "An optimal path visits indices 0, 2, and 4."
     },
     {
       "input": "costs=[1, 2, 3], max_jump=1",
       "output": "6",
-      "explanation": "A jump can move just one position. The route must pay all three costs, including the first and last."
+      "explanation": "Each jump advances one position, so the path includes all three costs."
     }
   ],
   "pattern_tags": [
@@ -147,15 +147,14 @@
   "constraints": [
     "1 <= len(costs) <= 100000",
     "1 <= max_jump <= len(costs)",
-    "-1000000 <= costs[i] <= 1000000",
-    "You must start at index 0 and finish exactly at index len(costs)-1."
+    "-1000000 <= costs[i] <= 1000000"
   ],
   "suboptimal_solutions": [
     {
       "name": "Window scan DP",
       "complexity": "O(n * max_jump)",
-      "description": "Uses the correct state but recomputes the best reachable prior checkpoint each time."
+      "description": "Uses the correct state but recomputes the best reachable prior position each time."
     }
   ],
-  "description_md": "Pay `costs[i]` when you visit checkpoint `i`. A negative value reduces the total cost. Start at index `0`.\n\nEach jump moves forward by at least one and at most `max_jump` positions. Finish at the last checkpoint.\n\nReturn the lowest sum of costs along a valid route, including both endpoints. For a single checkpoint, pay its cost once."
+  "description_md": "Starting at index `0` of `costs`, you can jump forward between `1` and `max_jump` positions at a time. Return the minimum sum of the values you visit on the way to the last index, including both endpoints."
 }

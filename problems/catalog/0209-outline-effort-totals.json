@@ -145,7 +145,7 @@
     "What changes if invalid items should be skipped rather than causing the whole outline to fail?",
     "How would you support streaming output before knowing whether a later item is invalid?"
   ],
-  "title": "Total Effort from Each Outline Item to Its Root",
+  "title": "Sum Along Each Path in an Outline",
   "starter_code": {
     "python": "def outline_effort_totals(levels: list[int], effort: list[int]) -> list[int]:\n    'outline_effort_totals([1, 2, 2, 3, 1, 2], [5, 3, 4, 2, 7, 1]) returns [5, 8, 9, 11, 7, 8].'\n    pass\n"
   },
@@ -170,7 +170,7 @@
     "0 <= len(levels) == len(effort) <= 100000",
     "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
     "-1000000000 <= effort[i] <= 1000000000",
-    "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
+    "The first item of a valid outline has depth 1."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +184,5 @@
       "description": "Track the last item seen at every depth without removing inactive branches."
     }
   ],
-  "description_md": "For outline item `i`, read its depth from `levels[i]` and the effort for that item alone from `effort[i]`. A root has depth 1.\n\nEach deeper item belongs to the nearest preceding item one level shallower whose section is still open. A new item closes all previous sections at its depth or deeper.\n\nReturn one total per item, in input order. Each total includes its own effort and that of every ancestor.\n\nReturn `[]` if any depth is below 1 or an item lacks its required parent. Multiple roots are valid, and an empty outline gives `[]`."
+  "description_md": "An outline lists items in order, with depth `levels[i]` and value `effort[i]` for item `i`. Roots have depth `1`. Each other item belongs to the nearest earlier item at a smaller depth, which must be exactly one level above it.\n\nFor each item, return the sum of its value and its ancestors’ values, in input order. Return `[]` for the entire outline if any depth is below `1` or an item lacks a valid parent."
 }

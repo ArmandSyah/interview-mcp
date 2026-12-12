@@ -124,8 +124,8 @@
   "id": "0268-waived-tree-path-score",
   "fallback_hints": [
     "A path can use two child directions at its highest node, but each downward arm uses only one child direction.",
-    "Track separate downward values according to whether the waiver is still available or already used.",
-    "When combining two arms, place the single waiver at the center, in the left arm, in the right arm, or nowhere."
+    "For paths from a node down to a descendant, keep separate sums with and without a zeroed value.",
+    "When joining paths, you may zero the shared node, one value on either side, or no value."
   ],
   "tags": [
     "trees",
@@ -133,11 +133,11 @@
     "postorder"
   ],
   "follow_up_questions": [
-    "How would the state grow if up to k nodes could be waived?",
-    "How would you reconstruct the chosen path and waived node?",
+    "How would you handle up to k optional zeros?",
+    "How would you return the path and the node you chose to count as zero?",
     "What simplification is possible when all node scores are nonnegative?"
   ],
-  "title": "Maximum Tree Path Sum When You May Ignore One Node’s Score",
+  "title": "Maximum Tree Path Sum with One Optional Zero",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n    @classmethod\n    def from_level_order(cls, values: list[int | None]) -> \"TreeNode | None\":\n        if not values or values[0] is None:\n            return None\n        root = cls(values[0])\n        queue = [root]\n        head = 0\n        index = 1\n        while head < len(queue) and index < len(values):\n            node = queue[head]\n            head += 1\n            if index < len(values) and values[index] is not None:\n                node.left = cls(values[index])\n                queue.append(node.left)\n            index += 1\n            if index < len(values) and values[index] is not None:\n                node.right = cls(values[index])\n                queue.append(node.right)\n            index += 1\n        return root\n\ndef max_waived_tree_path_score(level_order: list[int | None]) -> int:\n    'max_waived_tree_path_score([5, -10, 4, 3, 2, None, 6]) returns 18.'\n    pass\n"
   },
@@ -163,8 +163,7 @@
     "0 <= len(level_order) <= 50000",
     "The first entry is non-None for a nonempty tree.",
     "Every non-None entry after the root is reachable under standard queue-style level-order decoding.",
-    "Each node score is an integer between -1000000000 and 1000000000.",
-    "The waiver is optional, and a waived node remains part of the path."
+    "Each node score is an integer between -1000000000 and 1000000000."
   ],
   "suboptimal_solutions": [
     {
@@ -173,5 +172,5 @@
       "description": "Recomputes overlapping path scores and waiver choices for many pairs."
     }
   ],
-  "description_md": "The binary tree in `level_order` starts with the root.\n\nFor each present parent in level order, read its left and right child entries. A missing child has value `None` and supplies no further child entries. Absent trailing entries also mark missing children.\n\nChoose a nonempty path that follows parent-child edges in either direction without repeating nodes. You may count one node's score as zero while keeping it on the path.\n\nReturn the largest sum of path scores. An empty tree gives `0`."
+  "description_md": "Choose a nonempty path in a binary tree that follows parent-child edges in either direction without repeating a node. You may treat one value on the path as zero. Return the largest possible path sum, or `0` for an empty tree.\n\nThe array `level_order` lists the root, then the left and right children of each present node in level order. A `None` entry has no children of its own. The array may omit trailing `None` entries."
 }

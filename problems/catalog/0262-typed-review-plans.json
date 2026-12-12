@@ -123,8 +123,8 @@
   "id": "0262-typed-review-plans",
   "fallback_hints": [
     "Which opening bracket must the next closing bracket match?",
-    "Choose opening tokens by type count so identical pairs never acquire artificial identities.",
-    "At each state, consider the forced matching close and every legal new opening that respects remaining counts, depth, and the top type."
+    "How many opening brackets of each type remain?",
+    "You can close the innermost pair or open a new pair if the type, depth, and remaining counts allow it."
   ],
   "tags": [
     "backtracking",
@@ -136,7 +136,7 @@
     "What changes if same-type nesting is allowed but adjacent equal pair blocks are forbidden?",
     "How would you generate the sequences in lexicographic order instead of only counting them?"
   ],
-  "title": "Count Valid Sequences of Three Bracket Types",
+  "title": "Count Balanced Bracket Sequences with Limited Nesting",
   "starter_code": {
     "python": "def count_typed_review_plans(pair_counts: list[int], max_depth: int) -> int:\n    'count_typed_review_plans([1, 1, 0], 2) returns 4.'\n    pass\n"
   },
@@ -144,7 +144,7 @@
     {
       "input": "pair_counts=[1, 1, 0], max_depth=2",
       "output": "4",
-      "explanation": "The four token sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
+      "explanation": "The four sequences are ()[], [](), ([]), and [()]. None exceeds depth two."
     },
     {
       "input": "pair_counts=[1, 1, 0], max_depth=1",
@@ -161,9 +161,7 @@
   "constraints": [
     "pair_counts contains exactly 3 nonnegative integers.",
     "0 <= sum(pair_counts) <= 8",
-    "0 <= max_depth <= 8",
-    "A closing token must match the most recently opened unmatched token.",
-    "Opening a pair whose type equals the current stack top is forbidden."
+    "0 <= max_depth <= 8"
   ],
   "suboptimal_solutions": [
     {
@@ -172,5 +170,5 @@
       "description": "Generates many duplicate and structurally invalid sequences before checking them."
     }
   ],
-  "description_md": "Use `pair_counts[0]` pairs of `()`, `pair_counts[1]` pairs of `[]`, and `pair_counts[2]` pairs of `{}`. Each closing token must match the most recent unmatched opening token. At most `max_depth` pairs can be open at once.\n\nYou cannot open a pair of the same type as the most recently opened unmatched pair.\n\nReturn the number of distinct token sequences that obey these rules and use all required pairs. Tokens of one type are interchangeable. With no pairs, count one empty sequence."
+  "description_md": "The array `pair_counts` gives the required numbers of `()`, `[]`, and `{}` pairs, in that order. Return the number of distinct balanced bracket sequences that use exactly those pairs.\n\nAt most `max_depth` pairs can be open at once. A pair cannot directly enclose another pair of its own type. With no pairs, the empty sequence counts once."
 }

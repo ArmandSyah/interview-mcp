@@ -93,9 +93,9 @@
   ],
   "id": "0216-offset-pair-audit",
   "fallback_hints": [
-    "Try moving the index terms to the same side of the compatibility equation.",
-    "For an aligned pair, compare the reading minus its index at each position.",
-    "Track how many times each normalized offset has already appeared, then add that count to the answer."
+    "Can you rearrange the equation to separate the two indices?",
+    "Compare each value minus its index.",
+    "How many earlier positions have the same difference as the current position?"
   ],
   "tags": [
     "array",
@@ -107,7 +107,7 @@
     "How would the method change if readings arrived as an endless stream?",
     "What overflow risk exists in languages with fixed-width integers?"
   ],
-  "title": "Count Pairs with Equal Reading and Index Differences",
+  "title": "Count Pairs with Equal Value and Index Differences",
   "starter_code": {
     "python": "def count_offset_pairs(readings: list[int]) -> int:\n    'count_offset_pairs([4, 5, 7, 8, 9]) returns 4.'\n    pass\n"
   },
@@ -131,9 +131,7 @@
   "difficulty": "easy",
   "constraints": [
     "0 <= len(readings) <= 100000",
-    "-1000000000 <= readings[i] <= 1000000000",
-    "Pairs must use distinct indices with the earlier index first.",
-    "The answer may be larger than the input length."
+    "-1000000000 <= readings[i] <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -142,5 +140,5 @@
       "description": "Checks every ordered index pair directly and repeats the same algebraic work."
     }
   ],
-  "description_md": "`readings` lists one integer reading per stream position. Positions `i < j` align when `readings[j] - readings[i] == j - i`. For example, adjacent positions align if the second reading exceeds the first by one.\n\nReturn the number of aligned index pairs. Each pair counts once. If fewer than two readings exist, return `0`."
+  "description_md": "Given an integer array `readings`, return the number of index pairs `i < j` for which `readings[j] - readings[i] == j - i`."
 }

@@ -206,7 +206,7 @@
     "What if each label allowed a bounded number of cooldown violations?",
     "How would you stream the answer when events arrive one at a time?"
   ],
-  "title": "Longest Window That Respects Every Label Cooldown",
+  "title": "Longest Subarray with Minimum Gaps Between Equal Values",
   "starter_code": {
     "python": "def longest_cooldown_clean_window(events: list[str], cooldowns: dict[str, int]) -> list[int]:\n    \"longest_cooldown_clean_window(['a', 'b', 'a', 'c', 'a'], {'a': 3, 'b': 1, 'c': 1}) returns [1, 4].\"\n    pass\n"
   },
@@ -232,8 +232,7 @@
     "0 <= len(events) <= 200000",
     "Each event is a nonempty lowercase English string.",
     "Every distinct label in events appears as a key in cooldowns.",
-    "1 <= cooldowns[label] <= 1000000000",
-    "Distances use original zero-based stream indices, and output bounds are half-open."
+    "1 <= cooldowns[label] <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -242,5 +241,5 @@
       "description": "Rechecks label spacing throughout many overlapping windows."
     }
   ],
-  "description_md": "Read the event labels from `events` in arrival order. The dictionary `cooldowns` gives the minimum index distance between consecutive occurrences of each label within a window. The window must contain consecutive events.\n\nReturn the longest qualifying window as `[start, end]`, with zero-based start and exclusive end.\n\nOn a tie, choose the smallest start. Occurrences outside that window impose no constraint. An empty stream gives `[0, 0]`."
+  "description_md": "Find the longest subarray of `events` where consecutive occurrences of each label `x` are at least `cooldowns[x]` indices apart. Only occurrences inside the subarray matter.\n\nReturn the zero-based indices `[start, end]` with an exclusive end, choosing the earliest start if lengths tie. For an empty array, return `[0, 0]`."
 }

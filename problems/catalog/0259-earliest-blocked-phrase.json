@@ -147,7 +147,7 @@
     "How would you support adding blocked phrases between text batches?",
     "What memory tradeoffs arise when the alphabet is much larger than lowercase English letters?"
   ],
-  "title": "Find the Blocked Phrase That Ends First",
+  "title": "First Pattern to End in a String",
   "starter_code": {
     "python": "class MatchNode:\n    def __init__(self) -> None:\n        self.children: dict[str, int] = {}\n        self.fail: int = 0\n        self.max_output_length: int = 0\n\n\ndef earliest_blocked_phrase(text: str, blocked: list[str]) -> list[int]:\n    \"earliest_blocked_phrase('xrenewed', ['new', 'renew', 'wed']) returns [1, 6].\"\n    pass\n"
   },
@@ -160,7 +160,7 @@
     {
       "input": "text=\"zabcab\", blocked=[\"abc\", \"bc\", \"cab\"]",
       "output": "[1, 4]",
-      "explanation": "Both abc and bc end at position 4 when the end is excluded. The earlier start at index 1 wins the tie."
+      "explanation": "Both \"abc\" and \"bc\" end just before index 4. The match for \"abc\" starts earlier, at index 1."
     }
   ],
   "pattern_tags": [
@@ -173,8 +173,7 @@
     "0 <= len(text) <= 200000",
     "1 <= len(blocked) <= 50000",
     "Every string contains only lowercase English letters, and every blocked phrase is nonempty.",
-    "All blocked phrases are distinct and their total length is at most 200000.",
-    "The reported end index is exclusive."
+    "All blocked phrases are distinct and their total length is at most 200000."
   ],
   "suboptimal_solutions": [
     {
@@ -183,5 +182,5 @@
       "description": "Repeats the same prefix comparisons and cannot handle the aggregate input limit."
     }
   ],
-  "description_md": "Find a phrase from `blocked` in the lowercase string `text`. A match must contain the entire nonempty phrase, with no gaps.\n\nChoose the match that ends first. If two matches end together, choose the one that starts earlier. Return `[start, end]` with zero-based indices. The start is included and the end is excluded. If no phrase matches, return `[-1, -1]`."
+  "description_md": "Find a substring of `text` that matches a string in `blocked` and ends as early as possible. If several matches end together, choose the one that starts earliest.\n\nReturn the zero-based indices `[start, end]`, where `end` is the first position after the match, or `[-1, -1]` if no string matches."
 }

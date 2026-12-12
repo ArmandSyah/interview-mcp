@@ -135,7 +135,7 @@
     "How would the method change for at most two deletions?",
     "Can the auxiliary space be reduced while preserving a linear scan?"
   ],
-  "title": "Longest Increasing Run After at Most One Deletion",
+  "title": "Longest Increasing Subarray After at Most One Deletion",
   "starter_code": {
     "python": "def longest_quality_run(scores: list[int]) -> int:\n    'longest_quality_run([1, 2, 10, 3, 4, 5]) returns 5.'\n    pass\n"
   },
@@ -176,5 +176,5 @@
       "description": "It may skip many elements and does not preserve the repaired contiguous-slice requirement."
     }
   ],
-  "description_md": "Start with one stretch of consecutive entries in `scores`. You can delete one entry from the slice or keep all its entries. The retained values must increase strictly in their existing order.\n\nReturn the largest number of retained entries. A deletion makes its former neighbors adjacent. Equal neighbors cannot both remain adjacent.\n\nIf the list is empty, return `0`."
+  "description_md": "You may delete one element from the integer array `scores`, making its former neighbors adjacent. Return the length of the longest strictly increasing subarray you can obtain with or without a deletion."
 }

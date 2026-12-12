@@ -185,7 +185,7 @@
     "How would you emit counts alongside each shared code?",
     "What changes if the streams are too large to fit in memory but arrive in sorted chunks?"
   ],
-  "title": "Find Codes That Repeat Enough in Both Lists",
+  "title": "Frequent Values in Both Sorted Arrays",
   "starter_code": {
     "python": "def shared_replay_multiplicity(primary_codes: list[int], replica_codes: list[int], min_repeats: int) -> list[int]:\n    'shared_replay_multiplicity([1, 1, 2, 2, 2, 5], [1, 2, 2, 3, 5, 5], 2) returns [2].'\n    pass\n"
   },
@@ -193,12 +193,12 @@
     {
       "input": "primary_codes=[1, 1, 2, 2, 2, 5], replica_codes=[1, 2, 2, 3, 5, 5], min_repeats=2",
       "output": "[2]",
-      "explanation": "Only code 2 reaches the repeat threshold in both sorted streams."
+      "explanation": "Only 2 appears often enough in both arrays."
     },
     {
       "input": "primary_codes=[1, 1, 1], replica_codes=[1, 1], min_repeats=2",
       "output": "[1]",
-      "explanation": "Code 1 reaches the threshold in both lists. Include it once in the output."
+      "explanation": "The value 1 appears often enough in both arrays, so it appears once in the result."
     }
   ],
   "pattern_tags": [
@@ -210,7 +210,7 @@
   "constraints": [
     "0 <= len(primary_codes), len(replica_codes) <= 100000",
     "primary_codes and replica_codes are sorted in nondecreasing order.",
-    "-1000000000 <= every event code <= 1000000000",
+    "Each value is an integer between -1000000000 and 1000000000.",
     "1 <= min_repeats <= 100000"
   ],
   "suboptimal_solutions": [
@@ -220,5 +220,5 @@
       "description": "It is correct, but it ignores the sorted order and stores every distinct code."
     }
   ],
-  "description_md": "The sorted lists `primary_codes` and `replica_codes` record observations from two replay systems. Count occurrences in each list separately. Repeated observations in one list all count toward its own total.\n\nReturn the codes that occur at least `min_repeats` times in each list. Return each qualifying code once, in increasing order. If no code qualifies, return `[]`."
+  "description_md": "Given two sorted arrays `primary_codes` and `replica_codes`, return the distinct values that appear at least `min_repeats` times in each array, in increasing order."
 }

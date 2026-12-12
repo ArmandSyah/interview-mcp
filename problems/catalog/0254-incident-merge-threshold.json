@@ -106,7 +106,7 @@
     "How would you handle a stream of new loads arriving between merge operations?",
     "Suppose you could choose any two scores. Would the required merge order still minimize the number of merges?"
   ],
-  "title": "Merge the Two Smallest Scores Until All Meet the Threshold",
+  "title": "Merge the Two Smallest Values to Reach a Threshold",
   "starter_code": {
     "python": "def min_merges_to_reach_threshold(loads: list[int], threshold: int) -> int:\n    'min_merges_to_reach_threshold([2, 4, 5, 14], 12) returns 2.'\n    pass\n"
   },
@@ -131,8 +131,7 @@
   "constraints": [
     "0 <= len(loads) <= 100000",
     "0 <= each load <= 1000000000",
-    "1 <= threshold <= 1000000000",
-    "A merge can be performed only when at least two scores remain."
+    "1 <= threshold <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -141,5 +140,5 @@
       "description": "Finds the two smallest values by sorting after every merge instead of maintaining heap order."
     }
   ],
-  "description_md": "`loads` contains nonnegative scores. A merge removes the two smallest remaining scores, `a` and `b`, with `a <= b`. It adds one score equal to `a + 2*b`.\n\nA merge requires at least two scores.\n\nReturn the fewest merges that leave a nonempty list in which every score is at least `threshold`. If the input is empty or the final score is still too small, return `-1`. A nonempty list that already meets the threshold needs zero merges."
+  "description_md": "In one operation, remove the two smallest values `a <= b` from `loads` and insert `a + 2*b`.\n\nReturn the minimum number of operations needed to leave a nonempty array in which every value is at least `threshold`. If the array is empty or you cannot reach the threshold, return `-1`."
 }

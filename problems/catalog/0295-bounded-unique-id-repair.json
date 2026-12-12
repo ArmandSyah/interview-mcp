@@ -142,9 +142,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(ids) <= 200000",
-    "0 <= ids[i] <= max_id <= 1000000000",
-    "Each operation increments exactly one ID by 1.",
-    "A feasible total cost fits in a signed 64-bit integer."
+    "0 <= ids[i] <= max_id <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -153,5 +151,5 @@
       "description": "Repeatedly probes occupied values and can perform far more work than the number of records."
     }
   ],
-  "description_md": "`ids` contains nonnegative record IDs. One operation increases one entry by 1. Make all IDs distinct without exceeding `max_id`.\n\nReturn the fewest operations required, or `-1` if no assignment is possible. If the list is already distinct, including when empty, return `0`."
+  "description_md": "In one operation, increase one element of `ids` by `1`. Return the minimum number of operations needed to make all values distinct without exceeding `max_id`, or `-1` if this is impossible."
 }

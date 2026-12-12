@@ -145,11 +145,11 @@
     "array"
   ],
   "follow_up_questions": [
-    "How would the answer change if artifact IDs in push_order were not distinct?",
+    "What changes if push_order contains duplicate values?",
     "Can you produce the actual sequence of push and pop operations for a valid trace?",
     "How would this change if there were two stacks instead of one?"
   ],
-  "title": "Check Whether a Stack Can Produce a Pop Order",
+  "title": "Validate Stack Sequences",
   "starter_code": {
     "python": "def is_artifact_stack_trace_possible(push_order: list[int], pop_order: list[int]) -> bool:\n    'is_artifact_stack_trace_possible([8, 4, 9, 6], [4, 6, 9, 8]) returns True.'\n    pass\n"
   },
@@ -173,9 +173,9 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(push_order) <= 100000",
-    "Artifact IDs in push_order are distinct integers.",
+    "All values in push_order are distinct.",
     "0 <= len(pop_order) <= 100000",
-    "All artifact IDs are integers between -1000000000 and 1000000000."
+    "All values are integers between -1000000000 and 1000000000."
   ],
   "suboptimal_solutions": [
     {
@@ -184,5 +184,5 @@
       "description": "Explores many schedules even though the next requested output determines when popping is forced."
     }
   ],
-  "description_md": "Use a stack that contains no values before the first push. Push artifact IDs in the exact order given by `push_order`.\n\nBetween pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`.\n\nAn omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`."
+  "description_md": "Starting with an empty stack, push each value in `push_order` once in the given order. You may pop the top value between pushes or after the last push.\n\nReturn whether you can empty the stack so that the sequence of all popped values equals `pop_order`."
 }

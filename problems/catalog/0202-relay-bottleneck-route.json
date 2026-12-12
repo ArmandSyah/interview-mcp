@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Build the undirected adjacency list and track, per station, the best bottleneck risk known so far. A priority queue ordered by current bottleneck risk always expands the station with the smallest confirmed route risk next. Traversing a link changes the candidate route risk to the larger of the current route risk and that link's risk. If that candidate improves a station, record it and continue. The first confirmed target value is optimal by the same cut-style reasoning used in best-first path search. The runtime is near linear apart from priority queue factors.",
+  "canonical_solution_md": "Build the undirected adjacency list and track, per vertex, the best bottleneck risk known so far. A priority queue ordered by current bottleneck risk always expands the vertex with the smallest confirmed route risk next. Traversing a link changes the candidate route risk to the larger of the current route risk and that link's risk. If that candidate improves a vertex, record it and continue. The first confirmed target value is optimal by the same cut-style reasoning used in best-first path search. The runtime is near linear apart from priority queue factors.",
   "test_cases": {
     "python": [
       {
@@ -204,9 +204,9 @@
   ],
   "id": "0202-relay-bottleneck-route",
   "fallback_hints": [
-    "Which single link determines the cost of a route?",
-    "A station's best known value should mean the smallest bottleneck seen so far.",
-    "Use the next station with the lowest current bottleneck risk as the safest state to settle."
+    "Which edge determines the cost of a path?",
+    "For each vertex, keep the lowest cost of any path found so far.",
+    "When you extend a path, compare its cost with the weight of the new edge."
   ],
   "tags": [
     "graph",
@@ -218,7 +218,7 @@
     "How would directed links change the graph construction?",
     "How could you also reconstruct one optimal route?"
   ],
-  "title": "Route with the Lowest Maximum Link Risk",
+  "title": "Path with Minimum Maximum Edge Weight",
   "starter_code": {
     "python": "def minimum_relay_bottleneck(n: int, links: list[list[int]], start: int, target: int) -> int:\n    'minimum_relay_bottleneck(5, [[0, 1, 7], [1, 4, 7], [0, 2, 3], [2, 3, 4], [3, 4, 5]], 0, 4) returns 5.'\n    pass\n"
   },
@@ -231,7 +231,7 @@
     {
       "input": "n=1, links=[], start=0, target=0",
       "output": "0",
-      "explanation": "The start and destination are the same service. No link contributes any risk."
+      "explanation": "The endpoints are the same vertex, so the path has no edges."
     }
   ],
   "pattern_tags": [
@@ -244,15 +244,15 @@
     "1 <= n <= 100000",
     "0 <= len(links) <= 200000",
     "Each link is [u, v, risk] with 0 <= u, v < n and 0 <= risk <= 1000000000.",
-    "start and target are valid station labels.",
-    "Multiple links between the same pair of stations may appear."
+    "start and target are valid vertices.",
+    "Two vertices may share more than one edge."
   ],
   "suboptimal_solutions": [
     {
       "name": "Enumerate all simple routes",
       "complexity": "Exponential",
-      "description": "Explores route choices repeatedly instead of preserving a best bottleneck per station."
+      "description": "Explores route choices repeatedly instead of preserving a best bottleneck per vertex."
     }
   ],
-  "description_md": "Stations have labels from 0 through `n - 1`. Each `[u, v, risk]` in `links` represents the risk of a link in both directions. A route's risk equals the largest link risk on that route.\n\nReturn the smallest risk of a route from `start` to `target`. If the endpoints are equal, return 0. If the target is unreachable, return -1."
+  "description_md": "You are given an undirected graph with `n` vertices numbered from `0` to `n - 1`. Each entry `[u, v, risk]` in `links` represents an edge of weight `risk` between `u` and `v`.\n\nThe cost of a path is its largest edge weight. Return the minimum cost of a path from `start` to `target`, or `-1` if no path exists. A path from a vertex to itself costs `0`."
 }

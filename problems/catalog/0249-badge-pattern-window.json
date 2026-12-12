@@ -112,9 +112,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(stream), len(pattern) <= 100000",
-    "stream and pattern contain only lowercase English letters.",
-    "The answer must be the smallest valid starting index.",
-    "An empty pattern returns 0."
+    "stream and pattern contain only lowercase English letters."
   ],
   "suboptimal_solutions": [
     {
@@ -123,5 +121,5 @@
       "description": "Compares each window by sorting its characters, which repeats too much work."
     }
   ],
-  "description_md": "The strings `stream` and `pattern` contain lowercase letters. Find consecutive letters in `stream` that you could rearrange to spell `pattern`. Every letter must occur the same number of times.\n\nReturn the smallest zero-based starting index of a matching window. An empty pattern matches at index `0`. If no window matches, return `-1`."
+  "description_md": "Return the first zero-based index in `stream` where a substring is an anagram of `pattern`. An anagram contains exactly the same letters with the same frequencies, in any order.\n\nAn empty pattern matches at index `0`. If no substring matches, return `-1`."
 }

@@ -263,7 +263,7 @@
     "How does unwinding differ after reaching a solved acyclic node versus a solved cyclic node?",
     "How would you also report the first cycle-node index for each head?"
   ],
-  "title": "Find the Tail and Cycle Length for Each Head",
+  "title": "Tail and Cycle Lengths for Each Starting Node",
   "starter_code": {
     "python": "def chain_cycle_profiles(next_index: list[int], heads: list[int]) -> list[list[int]]:\n    'chain_cycle_profiles([1, 2, 3, 2], [0, 1, 2, -1]) returns [[2, 2], [1, 2], [0, 2], [0, 0]].'\n    pass\n"
   },
@@ -300,5 +300,5 @@
       "description": "It repeatedly scans shared tails and cycles."
     }
   ],
-  "description_md": "From node `i`, follow the link at `next_index[i]`. Stop when that link is `-1`. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle.\n\nFor a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`."
+  "description_md": "Starting at each node in `heads`, follow the link from node `i` to `next_index[i]` until you reach `-1` or revisit a node.\n\nFor each start, return `[tail_length, cycle_length]` in input order. The tail counts nodes before the cycle, and the cycle length counts its distinct nodes. If the chain ends, all visited nodes belong to the tail and the cycle length is zero. A start of `-1` gives `[0, 0]`."
 }

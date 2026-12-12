@@ -215,9 +215,9 @@
   ],
   "id": "0270-permission-mask-span-catalog",
   "fallback_hints": [
-    "Focus first on the distinct effective masks of spans ending at one fixed position.",
-    "Extending all previous suffix spans may create many duplicate AND results that can be merged.",
-    "When two suffix spans have the same effective mask and ending position, the earlier start dominates for maximum length."
+    "Which AND values can subarrays ending at the current index produce?",
+    "Extending subarrays by one position may produce duplicate AND values.",
+    "For a fixed result and end index, which start gives the greatest length?"
   ],
   "tags": [
     "bit-manipulation",
@@ -226,10 +226,10 @@
   ],
   "follow_up_questions": [
     "Why is the number of distinct suffix AND values bounded by the bit width?",
-    "How would the state change if the catalog needed the earliest maximum-length span as well?",
+    "How would you also return the earliest start of a longest subarray for each value?",
     "Would the same compression argument work for bitwise OR, minimum, or greatest common divisor?"
   ],
-  "title": "Longest Span for Each Bitwise AND Result",
+  "title": "Longest Subarray for Each Bitwise AND Value",
   "starter_code": {
     "python": "def permission_mask_span_catalog(masks: list[int]) -> list[list[int]]:\n    'permission_mask_span_catalog([7, 7, 3]) returns [[3, 3], [7, 2]].'\n    pass\n"
   },
@@ -237,12 +237,12 @@
     {
       "input": "masks=[7, 7, 3]",
       "output": "[[3, 3], [7, 2]]",
-      "explanation": "Mask 7 is sustained for the first two positions, while the full three-position span has effective mask 3."
+      "explanation": "The first two elements have bitwise AND 7. Including the third changes the result to 3."
     },
     {
       "input": "masks=[0, 0, 0]",
       "output": "[[0, 3]]",
-      "explanation": "Every nonempty span has AND zero. The longest such span uses all three entries."
+      "explanation": "Every nonempty subarray has bitwise AND zero, including the full array of length 3."
     }
   ],
   "pattern_tags": [
@@ -253,9 +253,7 @@
   "difficulty": "hard",
   "constraints": [
     "0 <= len(masks) <= 50000",
-    "0 <= masks[i] < 2^20",
-    "Only nonempty contiguous spans contribute catalog entries.",
-    "The output is sorted by effective mask, and each mask appears exactly once."
+    "0 <= masks[i] < 2^20"
   ],
   "suboptimal_solutions": [
     {
@@ -264,5 +262,5 @@
       "description": "Recomputes or extends far more states than the small set of distinct suffix AND results."
     }
   ],
-  "description_md": "The permission states appear in `masks`, one integer mask per state. A span contains one or more consecutive entries. Its effective mask is the bitwise AND of every entry in the span.\n\nReturn one pair `[effective_mask, maximum_span_length]` per distinct effective mask. The length is the greatest number of entries in any span with that mask.\n\nSort pairs by increasing mask value. An empty list gives `[]`."
+  "description_md": "For each distinct bitwise AND of a nonempty subarray of `masks`, find the length of the longest subarray with that result.\n\nReturn the pairs `[value, length]` in increasing order of `value`."
 }

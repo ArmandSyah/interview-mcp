@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Treat a proposed readiness floor as a feasibility question. Scan regions from left to right while tracking the active effect of previously committed upgrades. Whenever the current effective score is below the proposed floor, spend exactly the deficit and place those upgrades as far right as legality permits while still covering the current region. This choice preserves the most benefit for unprocessed regions. A difference structure expires upgrade effects after their fixed width, so one feasibility check is linear. Feasibility is monotone in the proposed floor, allowing binary search between the original minimum and that minimum plus the upgrade budget. The total complexity is O(n log V), with O(n) auxiliary space, where V is the searched score range.",
+  "canonical_solution_md": "Treat a proposed readiness floor as a feasibility question. Scan positions from left to right while tracking the active effect of previously committed upgrades. Whenever the current effective score is below the proposed floor, spend exactly the deficit and place those upgrades as far right as legality permits while still covering the current position. This choice preserves the most benefit for unprocessed positions. A difference structure expires upgrade effects after their fixed width, so one feasibility check is linear. Feasibility is monotone in the proposed floor, allowing binary search between the original minimum and that minimum plus the upgrade budget. The total complexity is O(n log V), with O(n) auxiliary space, where V is the searched score range.",
   "test_cases": {
     "python": [
       {
@@ -115,15 +115,15 @@
   },
   "common_mistakes": [
     "Placing every repair window at the current index even when the scan is near the right boundary.",
-    "Recomputing the contribution of all earlier upgrades at every region.",
+    "Recomputing the contribution of all earlier upgrades at every position.",
     "Using an upper search bound that ignores the finite upgrade budget.",
     "Treating overlapping upgrades as disallowed."
   ],
   "id": "0261-rollout-readiness-floor",
   "fallback_hints": [
-    "Ask whether a proposed minimum score can be reached instead of constructing the optimum directly.",
-    "When a scanned region is below the proposed floor, repair its deficit with an upgrade window that reaches as far right as possible.",
-    "Feasibility is monotone, and a difference structure can track active fixed-width upgrades in linear time."
+    "Can you check whether a proposed minimum is achievable?",
+    "When a value is too small, increment a subarray that reaches as far right as possible while still covering it.",
+    "Track where each increment ends. Can you check a proposed minimum in one pass?"
   ],
   "tags": [
     "binary-search",
@@ -133,9 +133,9 @@
   "follow_up_questions": [
     "How would the feasibility check change if upgrade windows could have several allowed widths?",
     "Can the auxiliary storage be reduced when only expiration totals are needed?",
-    "What changes if each upgrade has a region-dependent cost?"
+    "What if the cost depended on the starting index?"
   ],
-  "title": "Raise the Lowest Score with Fixed-Width Upgrades",
+  "title": "Maximize the Minimum Value After Subarray Increments",
   "starter_code": {
     "python": "def max_rollout_readiness(readiness: list[int], window_size: int, max_upgrades: int) -> int:\n    'max_rollout_readiness([1, 2, 1], 2, 2) returns 2.'\n    pass\n"
   },
@@ -161,8 +161,7 @@
     "1 <= len(readiness) <= 100000",
     "1 <= window_size <= len(readiness)",
     "0 <= readiness[i] <= 1000000000",
-    "0 <= max_upgrades <= 1000000000",
-    "Each upgrade affects exactly `window_size` consecutive regions, and overlapping upgrades are allowed."
+    "0 <= max_upgrades <= 1000000000"
   ],
   "suboptimal_solutions": [
     {
@@ -171,5 +170,5 @@
       "description": "Repeatedly searches for an upgrade location and cannot handle a large budget."
     }
   ],
-  "description_md": "`readiness` lists a score for each region in order. One upgrade adds one to each score in exactly `window_size` consecutive regions. You can upgrade the same or overlapping regions several times.\n\nReturn the highest possible minimum score across all regions after at most `max_upgrades` upgrades. If no upgrades are available, return the lowest input score."
+  "description_md": "In one operation, add `1` to every element of a length-`window_size` subarray of `readiness`. You may choose the same or overlapping subarrays more than once.\n\nReturn the largest possible minimum element after at most `max_upgrades` operations."
 }

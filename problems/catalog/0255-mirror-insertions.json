@@ -74,7 +74,7 @@
     "string"
   ],
   "follow_up_questions": [
-    "How would you reconstruct one minimum repaired string?",
+    "How would you construct a palindrome with the fewest insertions?",
     "How could space be reduced if only the count is needed?",
     "How does this relate to the longest palindromic subsequence formulation?"
   ],
@@ -102,9 +102,7 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(labels) <= 1000",
-    "labels contains only lowercase English letters.",
-    "Inserted letters do not need to come from the original string.",
-    "Return an integer insertion count."
+    "labels contains only lowercase English letters."
   ],
   "suboptimal_solutions": [
     {
@@ -113,5 +111,5 @@
       "description": "Branches on many possible inserted letters and positions instead of using interval subproblems."
     }
   ],
-  "description_md": "Make the lowercase string `labels` into a palindrome. You may insert lowercase letters anywhere. Keep every original letter in its original order. A palindrome reads the same forward and backward.\n\nReturn the fewest insertions that make the result a palindrome. An empty string or an existing palindrome needs zero insertions."
+  "description_md": "Given a string `labels`, return the fewest lowercase letters you must insert to make it a palindrome. You may insert letters anywhere in the string."
 }

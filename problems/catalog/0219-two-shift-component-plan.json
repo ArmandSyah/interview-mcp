@@ -1,5 +1,5 @@
 {
-  "canonical_solution_md": "Each connected conflict component must be bipartite. During traversal, assign alternating colors and reject the draft assignment if an edge connects two services with the same color or if a self-conflict appears. In a valid component, the two color classes are interchangeable because flipping the component preserves every conflict constraint. Therefore the optimal global primary count is the sum of the larger color side from each component, with isolated services contributing one. The runtime is linear in services plus conflicts, and the graph storage is linear.",
+  "canonical_solution_md": "Each connected conflict component must be bipartite. During traversal, assign alternating colors and reject the assignment if an edge connects two vertices with the same color or if a self-conflict appears. In a valid component, the two color classes are interchangeable because flipping the component preserves every conflict constraint. Therefore the maximum size of the first group is the sum of the larger color side from each component, with isolated vertices contributing one. The runtime is linear in vertices plus conflicts, and the graph storage is linear.",
   "test_cases": {
     "python": [
       {
@@ -161,14 +161,14 @@
   },
   "common_mistakes": [
     "Checking only whether the graph is connected instead of coloring every component.",
-    "Forgetting that each disconnected component can flip its shift labels independently.",
+    "Forgetting that each disconnected component can flip its group labels independently.",
     "Ignoring self-conflicts or duplicate edges."
   ],
   "id": "0219-two-shift-component-plan",
   "fallback_hints": [
-    "A conflict edge only says that its two endpoints must land on opposite shifts.",
+    "Which group must the neighbors of a vertex belong to?",
     "Treat each connected component as a separate two-coloring problem.",
-    "After a component is colored, either side can be called primary, so choose the larger side."
+    "You can swap the two groups in each component independently. Which side should you add to the first group?"
   ],
   "tags": [
     "graph",
@@ -176,11 +176,11 @@
     "coloring"
   ],
   "follow_up_questions": [
-    "How would you construct one actual assignment, not just the maximum count?",
-    "What changes if some services are preassigned to a specific shift?",
-    "How would the problem change with three shifts instead of two?"
+    "How would you return the two groups?",
+    "What if some numbers already have a group assignment?",
+    "What changes if you can use three groups?"
   ],
-  "title": "Maximize the Number of Services on the Primary Shift",
+  "title": "Largest Group in a Bipartition",
   "starter_code": {
     "python": "def max_primary_shift(n: int, conflicts: list[list[int]]) -> int:\n    'max_primary_shift(6, [[0, 1], [1, 2], [3, 4]]) returns 4.'\n    pass\n"
   },
@@ -188,12 +188,12 @@
     {
       "input": "n=6, conflicts=[[0, 1], [1, 2], [3, 4]]",
       "output": "4",
-      "explanation": "Put services 0, 2, 3, and 5 on the primary shift. Services 1 and 4 must work the other shift for this assignment."
+      "explanation": "One valid partition puts 0, 2, 3, and 5 in the first group and 1 and 4 in the second."
     },
     {
       "input": "n=3, conflicts=[[1, 1]]",
       "output": "-1",
-      "explanation": "Service 1 conflicts with itself. No assignment to the two shifts can separate it from itself."
+      "explanation": "The pair [1, 1] would require 1 to belong to both groups."
     }
   ],
   "pattern_tags": [
@@ -210,10 +210,10 @@
   ],
   "suboptimal_solutions": [
     {
-      "name": "Try shift choices recursively",
+      "name": "Try group choices recursively",
       "complexity": "Exponential in n",
       "description": "Branches on assignments without using the bipartite structure of each component."
     }
   ],
-  "description_md": "Services have IDs from `0` through `n - 1`. Each pair `[a, b]` in `conflicts` requires those two services to work different shifts. Assign every service to either the primary shift or the secondary shift.\n\nReturn the largest number on the primary shift. Services with no conflicts may all work the primary shift. Disconnected groups can choose their shifts independently.\n\nIf no assignment satisfies every conflict, return `-1`."
+  "description_md": "Divide the integers from `0` through `n - 1` into two groups. For each pair in `conflicts`, its two numbers must be in different groups.\n\nReturn the largest possible size of the first group, or `-1` if no such partition exists. Either group can be empty."
 }

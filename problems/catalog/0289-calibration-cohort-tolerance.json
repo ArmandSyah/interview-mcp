@@ -146,9 +146,9 @@
   ],
   "id": "0289-calibration-cohort-tolerance",
   "fallback_hints": [
-    "After sorting, ask whether a fixed tolerance can support the required number of disjoint cohorts.",
-    "For one candidate tolerance, prefer the earliest consecutive block of cohort_size readings that fits.",
-    "The feasibility decision only changes from false to true as tolerance grows, so search that boundary."
+    "After sorting the values, how can you check whether a given range allows enough groups?",
+    "For a fixed range, try the earliest block of cohort_size consecutive readings that fits.",
+    "If a given range works, what do you know about every larger range?"
   ],
   "tags": [
     "binary-search",
@@ -160,7 +160,7 @@
     "How would you reconstruct the selected original indices with deterministic tie-breaking?",
     "Can you prove the greedy feasibility scan using an exchange argument?"
   ],
-  "title": "Form Groups with the Smallest Maximum Spread",
+  "title": "Minimize the Largest Range Across Equal-Sized Groups",
   "starter_code": {
     "python": "def minimum_calibration_cohort_tolerance(readings: list[int], cohorts: int, cohort_size: int) -> int:\n    'minimum_calibration_cohort_tolerance([10, 1, 4, 7, 13, 15], 2, 2) returns 3.'\n    pass\n"
   },
@@ -195,5 +195,5 @@
       "description": "Tries combinations and partitions without using the ordered structure or monotonic objective."
     }
   ],
-  "description_md": "Treat each position in `readings` as its own measurement. Equal readings at different positions are separate measurements. Form exactly `cohorts` groups of exactly `cohort_size` entries each.\n\nEach entry can belong to at most one group. Other entries can remain unused.\n\nA group's tolerance is its largest value minus its smallest.\n\nReturn the smallest achievable maximum tolerance across the groups. If there are too few entries, return `-1`. If no groups are required, return `0`."
+  "description_md": "Choose `cohorts` disjoint groups of `cohort_size` elements each from `readings`. You may leave some elements unused. A group’s range is the difference between its largest and smallest values.\n\nReturn the smallest possible maximum range across all groups, or `-1` if there are too few elements. If `cohorts` is zero, return `0`."
 }

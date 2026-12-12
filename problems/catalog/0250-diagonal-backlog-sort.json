@@ -252,5 +252,5 @@
       "description": "Destroys diagonal boundaries and produces the wrong shape of sorted regions."
     }
   ],
-  "description_md": "The backlog scores form a rectangular grid called `matrix`. Moving one row down and one column right follows a diagonal. Each cell belongs to exactly one such diagonal.\n\nReturn a matrix of the same dimensions with each diagonal sorted in nondecreasing order from top left to bottom right.\n\nKeep every value on its original diagonal. Preserve empty rows when the matrix has no columns. An empty matrix gives `[]`."
+  "description_md": "Given a rectangular array `matrix`, return a matrix of the same shape with each diagonal sorted in nondecreasing order from top left to bottom right.\n\nEach diagonal starts in the top row or leftmost column and continues one row down and one column right at a time."
 }

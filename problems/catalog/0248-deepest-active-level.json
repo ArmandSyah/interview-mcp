@@ -116,7 +116,7 @@
     "How would the approach change for an n-ary tree?",
     "Can you solve it with depth-first traversal instead of breadth-first traversal?"
   ],
-  "title": "Sum of Values on the Deepest Tree Level",
+  "title": "Sum of Deepest Leaves",
   "starter_code": {
     "python": "class TreeNode:\n    def __init__(self, val: int = 0, left: \"TreeNode | None\" = None, right: \"TreeNode | None\" = None):\n        self.val = val\n        self.left = left\n        self.right = right\n\ndef deepest_active_level_sum(level_order: list[int | None]) -> int:\n    'deepest_active_level_sum([1, 2, 3, None, 4, 5, None]) returns 9.'\n    pass\n"
   },
@@ -151,5 +151,5 @@
       "description": "Works but keeps historical levels even though only the latest completed level is needed."
     }
   ],
-  "description_md": "`level_order` lists the root first. Then each present parent supplies up to two child entries, left before right, in level order.\n\nA value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`."
+  "description_md": "Given a binary tree, return the sum of the node values at its deepest level, or `0` for an empty tree.\n\nThe array `level_order` starts with the root, then lists each present node’s left and right children in level order. A `None` entry represents a missing child and has no children of its own. The array may omit trailing `None` entries."
 }

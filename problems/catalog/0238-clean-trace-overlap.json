@@ -146,9 +146,9 @@
   ],
   "id": "0238-clean-trace-overlap",
   "fallback_hints": [
-    "Contiguous overlap means a mismatch breaks the current candidate block immediately.",
-    "Think about the length of the shared clean suffix ending at two positions.",
-    "Reset markers behave like forced mismatches even when they appear on both traces."
+    "What happens to a common subarray when two values differ?",
+    "Consider the length of the common suffix ending at each pair of indices.",
+    "Treat the excluded value as a mismatch even if it appears in both arrays."
   ],
   "tags": [
     "dynamic-programming",
@@ -156,11 +156,11 @@
     "matrix"
   ],
   "follow_up_questions": [
-    "How would you reconstruct one maximum clean block, not just its length?",
-    "What if there were several reset marker values instead of one?",
-    "How would the constraints need to change if both traces could have length 100000?"
+    "How would you return one longest common subarray?",
+    "What if you had to exclude several values?",
+    "How would you handle arrays of length 100000?"
   ],
-  "title": "Longest Shared Block Without a Reset Code",
+  "title": "Longest Common Subarray Without a Given Value",
   "starter_code": {
     "python": "def longest_clean_trace_overlap(primary: list[int], replica: list[int], reset_code: int) -> int:\n    'longest_clean_trace_overlap([4, 1, 2, 3, 9], [7, 1, 2, 3, 8], 9) returns 3.'\n    pass\n"
   },
@@ -168,12 +168,12 @@
     {
       "input": "primary=[4, 1, 2, 3, 9], replica=[7, 1, 2, 3, 8], reset_code=9",
       "output": "3",
-      "explanation": "The clean block [1, 2, 3] appears contiguously in both traces."
+      "explanation": "The subarray [1, 2, 3] appears in both arrays."
     },
     {
       "input": "primary=[1, 2, 0, 3, 4], replica=[5, 1, 2, 0, 3, 4], reset_code=0",
       "output": "2",
-      "explanation": "The reset value separates 1, 2 from 3, 4. Neither shared block can continue through it."
+      "explanation": "The excluded value separates [1, 2] from [3, 4], so the longest possible length is 2."
     }
   ],
   "pattern_tags": [
@@ -184,9 +184,8 @@
   "difficulty": "medium",
   "constraints": [
     "0 <= len(primary), len(replica) <= 1500",
-    "Each trace code is an integer between -1000000000 and 1000000000.",
-    "reset_code is an integer in the same range as trace codes.",
-    "The required block must be contiguous in both traces and must not include reset_code."
+    "Each array element is an integer between -1000000000 and 1000000000.",
+    "reset_code is an integer in the same range as the array elements."
   ],
   "suboptimal_solutions": [
     {
@@ -200,5 +199,5 @@
       "description": "Uses the wrong recurrence and permits gaps that the problem forbids."
     }
   ],
-  "description_md": "`primary` and `replica` contain trace codes in order. A clean block is a nonempty sequence of consecutive codes that contains no `reset_code`.\n\nReturn the length of the longest clean block shared by both traces. Its values must match in order. Its starting positions can differ.\n\nIf there is no shared clean block, return `0`."
+  "description_md": "Given two integer arrays `primary` and `replica`, return the length of their longest common subarray that excludes `reset_code`. If no such nonempty subarray exists, return `0`."
 }
