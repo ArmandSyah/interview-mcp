@@ -123,7 +123,10 @@ Neither the deployment nor the local tests create a host or send a real submissi
 10. Edit a draft on staging. Export the file and import it on the old site.
 11. Verify that the old draft is unchanged. Keep both files until all differences are resolved.
 
-The file includes coding drafts, custom inputs, results, predictions, hints, design diagrams, notes, guided progress, checkpoints, and resume links.
+The file includes coding drafts, custom inputs, predictions, hints, design diagrams, notes, guided progress, checkpoints, and resume links.
+It also includes the latest and previous reports for examples and custom inputs when they exist.
+The coach uses the saved number of passing runs to select the next question.
+Older files still import. They cannot restore reports or counts that the previous exporter omitted.
 It excludes credentials, chat, and hosted interview records. Use **Preview work** first for older invitation data.
 The file contains plain text. Keep it private. The import reads at most 16 MB.
 Each draft, checkpoint, and resume pointer counts separately. Matching records stay unchanged.

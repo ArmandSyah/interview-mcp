@@ -107,6 +107,7 @@ test("validate the entire file before copying, including identifiers and diagram
     { key: coding + question + "/invalid", value: solution },
     { key: design, value: { ...diagram, guide: { index: 7, checks: {} } } },
     { key: coding + question + "/python", value: solution },
+    { key: coding + question + "/python", value: { code: "", previousRun: solution } },
     file.records[0],
   ]) {
     const target = storage();
@@ -130,4 +131,48 @@ test("a changed example count requires another run and missing questions do not 
     throw new Error("Quota");
   };
   assert.equal(importWork(target, file, catalog).failed, 1);
+});
+
+test("transfer preserves earlier results and coach progress without copying private fields", () => {
+  const original = storage();
+  const earlier = { ...solution.run, id: "first", code: "old draft", revision: "old" };
+  const earlierCustom = { ...solution.customRun, code: "old draft", revision: "old", stdout: "trace" };
+  const history = [{
+    runId: "first", revision: "old", index: 0, text: "My result is one too small.",
+    input: "[1]", expected: "2", original: "1",
+    outcomes: [{ runId: "c", revision: "a", passed: true, actual: "2" }],
+  }];
+  original.setItem(key, JSON.stringify({
+    ...solution, passingRuns: 3, history,
+    previousRun: { run: { ...earlier, token: "private-token" }, report: solution.report },
+    previousCustomRun: { ...earlierCustom, chat: "private-chat" },
+  }));
+  const {file, skipped} = exportWork(original, catalog);
+  assert.equal(skipped, 0);
+  assert(!JSON.stringify(file).includes("private"));
+  const target = storage();
+  assert.equal(importWork(target, file, catalog).copied, 1);
+  const saved = JSON.parse(target.getItem(key));
+  assert.deepEqual(saved.previousRun, { run: earlier, report: solution.report });
+  assert.deepEqual(saved.previousCustomRun, earlierCustom);
+  assert.deepEqual(saved.history, history);
+  assert.equal(saved.passingRuns, 3);
+  assert.equal(importWork(target, file, catalog).unchanged, 1);
+  saved.previousCustomRun.stdout = "different trace";
+  target.setItem(key, JSON.stringify(saved));
+  assert.equal(importWork(original, exportWork(target, catalog).file, catalog).conflicts, 1);
+  assert.equal(JSON.parse(original.getItem(key)).previousCustomRun.stdout, "trace");
+});
+
+test("older results transfer without a copy of the code from the run", () => {
+  const source = storage();
+  const target = storage();
+  const older = structuredClone(solution);
+  delete older.run.code;
+  older.previousRun = { run: { ...older.run, id: "prior" }, report: older.report };
+  source.setItem(key, JSON.stringify(older));
+  const { file, skipped } = exportWork(source, catalog);
+  assert.equal(skipped, 0);
+  assert.equal(importWork(target, file, catalog).copied, 1);
+  assert.deepEqual(JSON.parse(target.getItem(key)), older);
 });

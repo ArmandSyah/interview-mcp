@@ -63,45 +63,108 @@ try {
   };
   const coding = "practice/#0002-peak-signal-window/python";
   const design = "practice/design/#design-link-aliases";
-  const key = "iw.design.v1.design-link-aliases";
   const editor = solutionEditor(page);
   await page.goto(oldSite + coding);
   await editor.fill("# original draft");
+  // Simulate previously saved grades. Neither site needs a working judge for transfer.
+  const python = "interview-workbench:practice:v1:0002-peak-signal-window/python";
+  const question = resolve(root, "practice/questions/0002-peak-signal-window.json");
+  const { cases } = JSON.parse(await readFile(question, "utf8"));
+  await page.evaluate(({ key, cases }) => {
+    const draft = JSON.parse(localStorage.getItem(key));
+    const run = {
+      id: "latest", questionId: "0002-peak-signal-window", language: "python",
+      code: draft.code, revision: draft.revision, attemptId: draft.attemptId,
+    };
+    const prior = { ...run, id: "first", revision: "older", code: "# earlier code" };
+    const report = cases.map(item => ({ ...item, actual: item.expected, passed: true }));
+    const history = [{
+      runId: "first", revision: "older", index: 1, input: "[[-4,-2,-7],2]", expected: "-6",
+      text: "The best total is negative.", original: "0",
+      outcomes: [{ runId: "latest", revision: run.revision, actual: "-6", passed: true }],
+    }];
+    localStorage.setItem(key, JSON.stringify({
+      ...draft, run, history, passingRuns: 2,
+      report: report.map((item, i) => i === 0 ? { ...item, actual: 0, passed: false } : item),
+      previousRun: {
+        run: prior,
+        report: report.map((item, i) => i === 1 ? { ...item, actual: 0, passed: false } : item),
+      },
+      previousCustomRun: { code: prior.code, revision: prior.revision, input: "[[4,5],2]", output: "9" },
+      customRun: {
+        code: run.code, revision: run.revision, input: "[[7,8],2]", output: "null", error: "Missing return",
+      },
+      customInput: "[[1,2],1]",
+    }));
+    localStorage.setItem("sb-project-auth-token", "fake-secret");
+  }, { key: python, cases });
   await page.goto(oldSite + design);
   await page.locator("#stage-answer").fill("Resolve an alias to its original URL.");
   await page.getByRole("button", { name: "Check answer", exact: true }).click();
   await page.locator("#feedback-title").waitFor();
-  await page.evaluate((key) => {
-    const draft = JSON.parse(localStorage.getItem(key));
-    localStorage.setItem(
-      key + ".checkpoint.one",
-      JSON.stringify({ id: "one", time: 2, label: "Example", draft }),
-    );
-    localStorage.setItem("sb-project-auth-token", "fake-secret");
-  }, key);
+  const button = name => page.getByRole("button", { name, exact: true }).click();
+  async function checkpoint(label) {
+    await page.getByLabel("Checkpoint name").fill(label);
+    await button("Save checkpoint");
+    await page.getByRole("button", {name:"Open copy of " + label}).waitFor();
+  }
+  await button("Open studio");
+  await page.getByLabel("Component name").fill("Redirect service");
+  await button("Add component");
+  await checkpoint("First design");
+  await button("Guided interview");
   const file = await fileFrom(oldSite + "practice/design/");
   assert.match(await sendTo(newSite + "practice/", file), /Copied 5 records/);
   await page.goto(newSite + design);
   assert.equal(await page.locator("#stage-answer").inputValue(), "Resolve an alias to its original URL.");
   await page.locator("#feedback-title").waitFor();
-  assert.equal(
-    await page.evaluate((key) => JSON.parse(localStorage.getItem(key + ".checkpoint.one")).label, key),
-    "Example",
-  );
+  await button("Open studio");
+  await button("Open copy of First design");
+  await page.getByText("Components (1)", { exact: true }).click();
+  await page.getByRole("button", {name:"Edit component Redirect service"}).waitFor();
+  await page.getByLabel("Requirements notes").fill("Disable a link before its cache entry expires.");
+  await checkpoint("Revised design");
   await page.goto(newSite + coding);
   assert.equal(await editor.inputValue(), "# original draft");
+  await page.getByText("2 of 3 examples passed", { exact: true }).waitFor();
+  await page.getByText("Previous results", { exact: true }).click();
+  const previous = page.locator("#feedback details").filter({hasText:"Previous results"});
+  await previous.getByText("Code used for this run", { exact: true }).click();
+  await previous.getByText("# earlier code", { exact: true }).waitFor();
+  await page.locator("#custom-case > summary").click();
+  assert.equal(await page.locator("#custom-arguments").inputValue(), "[[1,2],1]");
+  await page.getByText("Missing return", { exact: true }).waitFor();
+  await page.getByText("Previous custom result", { exact: true }).click();
+  await page.getByText("[[4,5],2]", { exact: true }).waitFor();
+  await page.locator("#custom-arguments").fill("[[5,8],2]");
+  await button("Practice coach");
+  await page.getByText("Prediction history (1)", { exact: true }).click();
+  await page.getByText("Prediction: The best total is negative.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).passingRuns, python), 2);
   await editor.fill("# newer draft");
   await page.goto(newSite + coding.replace("python", "go"));
   await editor.fill("// second language");
   const reverse = await fileFrom(newSite + "practice/");
-  assert.match(await sendTo(oldSite + "practice/design/", reverse), /Copied 1 record.*[1-9] records? differed.*opens your local work.*other version is in the import file/);
+  const updated = JSON.parse(reverse.buffer).records.find(record => record.key === python).value;
+  assert.equal(updated.code, "# newer draft");
+  assert.equal(updated.customInput, "[[5,8],2]");
+  assert.equal(updated.previousCustomRun.output, "9");
+  assert.equal(updated.previousRun.run.code, "# earlier code");
+  assert.equal(updated.history[0].outcomes[0].actual, "-6");
+  assert.match(await sendTo(oldSite + "practice/design/", reverse), /Copied [1-9] records.*[1-9] records? differed.*opens your local work.*other version is in the import file/);
+  await page.goto(oldSite + design);
+  assert.equal(await page.locator("#stage-answer").inputValue(), "Resolve an alias to its original URL.");
+  await button("Open studio");
+  await button("Open copy of Revised design");
+  assert.equal(await page.getByLabel("Requirements notes").inputValue(), "Disable a link before its cache entry expires.");
   await page.goto(oldSite + coding);
   assert.equal(await editor.inputValue(), "# original draft");
+  assert.equal(await page.locator("#custom-arguments").inputValue(), "[[1,2],1]");
   await page.goto(oldSite + coding.replace("python", "go"));
   assert.equal(await editor.inputValue(), "// second language");
   assert.deepEqual(unexpected, []);
   console.log(
-    "PASS Transfer between GitHub project path and staging, design checks, checkpoints, code, rollback and conflict preservation.",
+    "PASS Transfer and rollback covered code, custom input, earlier results, predictions, design checkpoints and conflicts.",
   );
 } finally {
   await browser.close();

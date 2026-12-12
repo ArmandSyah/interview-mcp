@@ -23,29 +23,32 @@ const report = z.object({
   user_stderr: text.optional(),
   line: count.optional(),
 });
+const run = z.object({ id, questionId: id, language, code: text.optional(), attemptId: id, revision: id });
+const customRun = z.object({
+  code: text,
+  revision: id,
+  input: text,
+  expected: text.optional(),
+  output: text,
+  error: text.optional(),
+  stdout: text.optional(),
+  stderr: text.optional(),
+  line: count.optional(),
+});
 // Select local fields explicitly. Session tokens, hosted turns and chat stay on the source site.
 const solution = z.object({
   code: text,
   customInput: text.optional(),
   hints: count.optional(),
   stale: z.boolean().optional(),
-  customRun: z
-    .object({
-      code: text,
-      revision: id,
-      input: text,
-      expected: text.optional(),
-      output: text,
-      error: text.optional(),
-      stdout: text.optional(),
-      stderr: text.optional(),
-      line: count.optional(),
-    })
-    .optional(),
+  customRun: customRun.optional(),
+  previousCustomRun: customRun.optional(),
+  passingRuns: count.optional(),
   attemptId: id.optional(),
   revision: id.optional(),
   report: z.array(report).nullish(),
-  run: z.object({ id, questionId: id, language, code: text, attemptId: id, revision: id }).nullish(),
+  run: run.nullish(),
+  previousRun: z.object({ run: run.nullish(), report: z.array(report) }).optional(),
   prediction: z
     .object({
       runId: id,
@@ -130,8 +133,10 @@ function validate(key, value, catalog) {
     if (!catalog.coding.has(question)) return;
     if (last) return name;
     const parsed = solution.parse(value);
-    if (parsed.run && (parsed.run.questionId !== question || parsed.run.language !== lang))
-      throw new Error("The saved run belongs to another draft.");
+    for (const saved of [parsed.run, parsed.previousRun?.run]) {
+      if (saved && (saved.questionId !== question || saved.language !== lang))
+        throw new Error("The saved run belongs to another draft.");
+    }
     if (parsed.report && parsed.report.length !== catalog.coding.get(question).caseCount)
       parsed.stale = true;
     return parsed;
