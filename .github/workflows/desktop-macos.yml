@@ -67,8 +67,14 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: source-inventory.json
       - name: Run source tests
-        run: npm run test:desktop:ci -- --shard=${{ matrix.shard }}/3 --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
+        run: |
+          selection="--shard=$DESKTOP_SOURCE_SHARD/3"
+          if [[ "$MAC_ARCH" == x64 ]]; then
+            selection=--config=scripts/intel-source.config.ts
+          fi
+          npm run test:desktop:ci -- "$selection" --output=test-results-source --reporter=dot,json,./scripts/desktop-pass-rate.ts
         env:
+          DESKTOP_SOURCE_SHARD: ${{ matrix.shard }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source/timings.json
           DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@v4

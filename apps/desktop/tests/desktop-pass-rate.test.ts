@@ -1,14 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
 
 it.each([
   { name: 'retried test', passes: 1, failures: 0, skips: 1, exit: 0 },
+  { name: 'defer a file shard', passes: 2, failures: 1, skips: 1, exit: 0 },
   { name: 'defer a complete shard', passes: 40, failures: 1, skips: 4, exit: 0 },
   { name: 'shard teardown error', passes: 40, failures: 1, skips: 4, exit: 1 },
   { name: 'exactly 99%', passes: 99, failures: 1, skips: 3, exit: 0 },
@@ -25,7 +26,9 @@ it.each([
     const config = {
       workers: 1,
       retries: name === 'retried test' ? 1 : 0,
-      ...(sharded && { shard: { current: 1, total: 2 } }),
+      ...(name === 'defer a file shard'
+        ? { metadata: { desktopFileShard: { current: 1, total: 2 } } }
+        : sharded && { shard: { current: 1, total: 2 } }),
       reporter: [[resolve('scripts/desktop-pass-rate.ts')]],
       ...(name.includes('teardown') && { globalTeardown: './teardown.cjs' }),
     };
@@ -93,5 +96,26 @@ it.each([
     }
   } finally {
     rmSync(dir, { force: true, recursive: true });
+  }
+});
+
+it('assigns every desktop spec to exactly one Intel source shard', async () => {
+  const files = readdirSync('tests/e2e').filter((file) => file.endsWith('.spec.ts'));
+  const selected: string[] = [];
+  try {
+    for (const current of [1, 2, 3]) {
+      vi.stubEnv('DESKTOP_SOURCE_SHARD', String(current));
+      vi.resetModules();
+      const { default: config } = await import('../scripts/intel-source.config');
+      expect(config.metadata?.desktopFileShard).toEqual({ current, total: 3 });
+      const ignored = new Set([config.testIgnore].flat());
+      const group = files.filter((file) => !ignored.has(resolve('tests/e2e', file)));
+      expect(group.length).toBeGreaterThan(0);
+      selected.push(...group);
+    }
+    expect(selected.sort()).toEqual(files.sort());
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
   }
 });

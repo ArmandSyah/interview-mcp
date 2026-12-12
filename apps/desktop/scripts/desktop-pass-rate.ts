@@ -8,7 +8,8 @@ export default class DesktopPassRate implements Reporter {
   private shard?: FullConfig['shard'];
 
   onBegin(config: FullConfig, suite: Suite) {
-    this.shard = config.shard;
+    // File-based selection has no native Playwright shard. The suite gate still checks every ID.
+    this.shard = config.shard ?? config.metadata.desktopFileShard;
     this.suite = suite;
   }
 
