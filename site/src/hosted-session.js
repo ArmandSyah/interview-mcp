@@ -1,3 +1,4 @@
+import { runLimitMessage } from "../../shared/online-interview/submission.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { providerSignIn } from "./provider-sign-in.js";
 import { validateConfig } from "./config.js";
@@ -27,8 +28,9 @@ export function createHostedSession(config) {
       throw new Error(
         "This message exceeds the size limit. Shorten your question or exclude your draft.",
       );
+    const submit = action === "code-runs" && payload.action === "create";
     const result = await fetch(
-      new URL("/functions/v1/" + action, supabaseUrl),
+      submit ? new URL("/api/code-runs", location.origin) : new URL("/functions/v1/" + action, supabaseUrl),
       {
         method: "POST",
         redirect: "error",
@@ -37,7 +39,7 @@ export function createHostedSession(config) {
         signal: AbortSignal.any([signal, AbortSignal.timeout(50000)]),
         headers: {
           Authorization: "Bearer " + data.session.access_token,
-          apikey: publishableKey,
+          ...(!submit && {apikey: publishableKey}),
           "Content-Type": "application/json",
         },
         body,
@@ -55,7 +57,7 @@ export function createHostedSession(config) {
         throw new Error("Your account needs an active coaching subscription.");
     }
     if (result.status === 429)
-      throw new Error(action === "code-runs" ? "Run limit reached. Wait at least five seconds before trying again." : "The daily coaching limit has been reached.");
+      throw new Error(action === "code-runs" ? runLimitMessage(result.headers) : "The daily coaching limit has been reached.");
     if (result.status === 404 && action === "coach-turn")
       return Response.json({ state: "missing" });
     if (result.status === 502 && action === "coach-turn")

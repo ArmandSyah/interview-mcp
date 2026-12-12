@@ -24,6 +24,15 @@ CORRECT = (
 
 def main() -> None:
     url = os.environ["SUPABASE_URL"].rstrip("/")
+    gateway = httpx.URL(os.environ["INTERVIEW_SUBMISSION_ORIGIN"])
+    if (
+        gateway.scheme != "https"
+        or gateway.path != "/"
+        or gateway.userinfo
+        or gateway.query
+        or gateway.fragment
+    ):
+        raise ValueError("Use the trusted HTTPS submission origin")
     anon = os.environ["SUPABASE_ANON_KEY"]
     with httpx.Client(base_url=url, headers={"apikey": anon}, timeout=20) as client:
 
@@ -37,11 +46,22 @@ def main() -> None:
         alice = login(os.environ["JUDGE_TEST_EMAIL"], os.environ["JUDGE_TEST_PASSWORD"])
         bob = login(os.environ["JUDGE_OTHER_EMAIL"], os.environ["JUDGE_OTHER_PASSWORD"])
 
+        direct = client.post("/functions/v1/code-runs", headers=alice, json={"action": "create"})
+        assert direct.status_code == 403 and direct.json()["error"] == "gateway_required"
         next_start = 0.0
 
         def action(payload, headers=alice, expected=(200,)):
             nonlocal next_start
-            reply = client.post("/functions/v1/code-runs", headers=headers, json=payload)
+            if payload["action"] == "create":
+                reply = httpx.post(
+                    gateway.join("/api/code-runs"),
+                    headers=headers,
+                    json=payload,
+                    timeout=20,
+                    follow_redirects=False,
+                )
+            else:
+                reply = client.post("/functions/v1/code-runs", headers=headers, json=payload)
             assert reply.status_code in expected, (payload["action"], reply.status_code, reply.text)
             if reply.status_code == 202:
                 next_start = time.monotonic() + 5

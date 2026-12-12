@@ -26,7 +26,7 @@ export function createBillingAuth(
     }
     const user = data.user;
     if (
-      !user || user.role !== 'authenticated' || user.is_anonymous || !user.email ||
+      !user || user.role !== 'authenticated' || user.is_anonymous !== false || !user.email ||
       !user.email_confirmed_at
     ) {
       return null;

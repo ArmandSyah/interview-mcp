@@ -1,3 +1,4 @@
+import { runLimitMessage } from '../../../../shared/online-interview/submission.mjs';
 import { AuthClient } from '@supabase/auth-js';
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -9,6 +10,7 @@ import { validateConfig } from '../../../../site/src/config.js';
 
 declare const __PACKAGED_INTERVIEW_ACCOUNT__: {
   project?: string;
+  submissionOrigin?: string;
   publicKey?: string;
   publicSignup?: boolean;
   oauthProviders?: string;
@@ -92,6 +94,10 @@ export function createOnlineInterviews(
     process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY !== undefined;
   const projectUrl = override ? process.env.INTERVIEW_SUPABASE_URL : packaged.project;
   const publicKey = override ? process.env.INTERVIEW_SUPABASE_PUBLISHABLE_KEY : packaged.publicKey;
+  // Bind a gateway to its account project. Ignore environment overrides on packaged accounts.
+  const submissionOrigin = override
+    ? process.env.INTERVIEW_SUBMISSION_ORIGIN
+    : packaged.submissionOrigin;
   const providerConfig =
     process.env.INTERVIEW_SUPABASE_OAUTH_PROVIDERS ??
     process.env.INTERVIEW_SUPABASE_OAUTH_PROVIDER ??
@@ -107,6 +113,7 @@ export function createOnlineInterviews(
           paymentMode: 'sandbox',
           hostedInterview: 'enabled',
           supabaseUrl: projectUrl,
+          ...(submissionOrigin !== undefined && { submissionOrigin }),
           publishableKey: publicKey,
         }).supabaseUrl || '';
     } catch {
@@ -231,13 +238,19 @@ export function createOnlineInterviews(
       const { data, error } = await client().getSession();
       if (error || data.session?.user.id !== owner)
         throw new Error('Sign in again before sharing.');
-      const result = await fetch(origin + '/functions/v1/' + endpoint, {
+      const submit = endpoint === 'code-runs' && payload.action === 'create';
+      if (submit && !submissionOrigin)
+        throw new Error('Hosted runs are unavailable. Your draft is saved.');
+      const url = submit
+        ? submissionOrigin + '/api/code-runs'
+        : origin + '/functions/v1/' + endpoint;
+      const result = await fetch(url, {
         method: 'POST',
         redirect: 'error',
         signal: AbortSignal.timeout(50000),
         headers: {
           'Content-Type': 'application/json',
-          apikey: publicKey!,
+          ...(!submit && { apikey: publicKey! }),
           Authorization: 'Bearer ' + data.session.access_token,
         },
         body,
@@ -254,8 +267,7 @@ export function createOnlineInterviews(
               ? 'This question requires Pro.'
               : 'Use a confirmed account to run code.',
           );
-        if (result.status === 429)
-          throw new Error('Run limit reached. Wait at least five seconds before trying again.');
+        if (result.status === 429) throw new Error(runLimitMessage(result.headers));
       }
       if (!result.ok)
         throw new Error(

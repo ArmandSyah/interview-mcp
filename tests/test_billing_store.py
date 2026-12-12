@@ -1374,3 +1374,58 @@ def test_compute_rejects_a_stale_transaction_snapshot(database):
         f"select public.iwb_reserve_examples('{ALICE}'); commit"
     )
     assert database.sql("select count(*) from iwb_private.compute_starts") == "0"
+
+
+def test_network_counter_shared_between_gateways(database):
+    address = uuid4().hex * 2
+    other = uuid4().hex * 2
+
+    def visit(key=address, role="service_role", success=True):
+        return database.sql(
+            f"set role {role}; select public.iwb_check_submission_network('{key}')",
+            success=success,
+        )
+
+    for role in ["anon", "authenticated"]:
+        visit(role=role, success=False)
+    visit("192.0.2.1", success=False)
+    database.sql(
+        "set role service_role; select * from iwb_private.submission_networks", success=False
+    )
+    # Both gateways call the same RPC before checking credentials or accepting source.
+    assert (
+        database.sql(
+            "set role service_role; "
+            f"select sum(public.iwb_check_submission_network('{address}')) "
+            "from generate_series(1,59)"
+        )
+        == "0"
+    )
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        waits = list(pool.map(lambda _: int(visit()), range(8)))
+    assert waits.count(0) == 1 and all(0 <= n <= 60 for n in waits), (
+        "59 earlier requests and 8 simultaneous attempts",
+        address,
+        "one permit",
+        waits,
+    )
+    assert visit(other) == "0"
+    assert int(visit()) > 0
+    # Only the oldest timestamp leaves the sliding window.
+    database.sql(
+        "update iwb_private.submission_networks set seen[1]=now()-interval '60 seconds' "
+        f"where network_key='{address}'"
+    )
+    assert visit() == "0"
+    assert int(visit()) > 0
+    database.sql(
+        "update iwb_private.submission_networks set last_request=now()-interval '2 minutes' "
+        f"where network_key='{address}'"
+    )
+    assert visit(other) == "0"
+    assert (
+        database.sql(
+            f"select count(*) from iwb_private.submission_networks where network_key='{address}'"
+        )
+        == "0"
+    )

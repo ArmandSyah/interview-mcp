@@ -24,6 +24,7 @@ try {
   const context = await browser.newContext({serviceWorkers: "block"});
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
+  const queued = [];
   const requests = [], errors = [], modules = new Set();
   let status = 200, signIns = 0;
   page.on("pageerror", error => errors.push(error.message));
@@ -35,6 +36,10 @@ try {
     if (url.origin === root.origin) {
       if (url.pathname.endsWith("/coach-config.json"))
         return json({project, publicKey: "sb_publishable_qa", interviewEnabled: true});
+      if (url.href === new URL("api/code-runs", root).href) {
+        queued.push({authorization:request.headers().authorization, apiKey:request.headers().apikey, body:request.postDataJSON()});
+        return route.fulfill({status:429, headers:{"Retry-After":"27"},json:{error:"network_limit"}});
+      }
       if (url.href === new URL("api/examples", root).href) {
         requests.push({
           method: request.method(), authorization: request.headers().authorization,
@@ -119,6 +124,18 @@ try {
   await page.getByText("Use a confirmed account to run code.", {exact:true}).waitFor();
   assert.deepEqual(requests, [expected, expected, expected]);
   assert.equal(await editor.inputValue(), code);
+  const wait = await page.evaluate(async ({project, userId, code}) => {
+    const {createHostedSession} = await import("./hosted-session.js");
+    const session = createHostedSession({project,publicKey:"sb_publishable_qa",interviewEnabled:true});
+    try {
+      await session.request("code-runs", userId, {action:"create",source:code}, new AbortController().signal);
+    } catch (error) {
+      return error.message;
+    }
+  }, {project, userId:user.id, code});
+  assert.match(wait,/27 seconds/);
+  assert.deepEqual(queued,[{authorization:"Bearer "+token,apiKey:undefined,body:{action:"create",source:code}}]);
+  assert.equal(await editor.inputValue(),code);
   for (const file of ["hosted-coach.js", "hosted-session.js", "runner/index.mjs", "submission.mjs"])
     assert.ok(modules.has(new URL("practice/" + file, root).pathname), "Missing built module " + file);
   assert.deepEqual(errors, []);

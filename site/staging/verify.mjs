@@ -13,7 +13,7 @@ if (account.project) {
 }
 assert.deepEqual(JSON.parse(await get("_routes.json")), {
   version: 1,
-  include: ["/api/examples"],
+  include: ["/api/examples", "/api/code-runs"],
   exclude: [],
 });
 const html = await get("index.html");

@@ -15,6 +15,8 @@ export function stagingConfig(published, supplied) {
       config.publishableKey === published.publishableKey)
   )
     throw new Error("Use a separate staging Supabase project and its publishable key.");
+  if (config.submissionOrigin && config.submissionOrigin !== origin)
+    throw new Error("Use the staging gateway origin.");
   if (config.oauthProviders && config.oauthCallbackUrl !== origin + "/auth-callback.html")
     throw new Error("Use the exact staging callback URL.");
   if (config.billingUrl || config.paddleClientToken)

@@ -116,3 +116,59 @@ it('only permits signup when enabled and sends credentials to the configured pro
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it('sends new hosted jobs only to the configured gateway and reads results from Supabase', async () => {
+  vi.stubEnv('INTERVIEW_SUPABASE_URL', projects);
+  vi.stubEnv('INTERVIEW_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+  vi.stubEnv('INTERVIEW_SUBMISSION_ORIGIN', 'https://workbench.example');
+  const vault = {
+    available: () => false,
+    encrypt: (v: string) => v,
+    decrypt: (v: string) => v,
+  };
+  const targets: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: RequestInfo | URL, init: RequestInit) => {
+      if (new URL(String(url)).pathname === '/auth/v1/token')
+        return Response.json({
+          access_token: 'current-session',
+          refresh_token: 'local-fixture',
+          expires_in: 3600,
+          token_type: 'bearer',
+          user: {
+            id: alice,
+            email: 'candidate@example.invalid',
+            aud: 'authenticated',
+            app_metadata: {},
+            user_metadata: {},
+          },
+        });
+      targets.push(String(url));
+      expect(init.redirect).toBe('error');
+      const headers = new Headers(init.headers);
+      expect(headers.get('authorization')).toBe('Bearer current-session');
+      if (String(url).endsWith('/api/code-runs')) {
+        expect(headers.has('apikey')).toBe(false);
+        return Response.json(
+          { error: 'capacity' },
+          { status: 429, headers: { 'Retry-After': '37' } },
+        );
+      }
+      return Response.json({ status: 'finished' });
+    }),
+  );
+  const api = createOnlineInterviews(tmpdir(), vault, vi.fn());
+  await api.signIn({ email: 'candidate@example.invalid', password: 'fixture' });
+  const request = { endpoint: 'code-runs', owner: alice };
+  await expect(api.request({ ...request, payload: { action: 'create' } })).rejects.toThrow(
+    '37 seconds',
+  );
+  expect(await api.request({ ...request, payload: { action: 'read' } })).toEqual({
+    status: 'finished',
+  });
+  expect(targets).toEqual([
+    'https://workbench.example/api/code-runs',
+    projects + '/functions/v1/code-runs',
+  ]);
+});

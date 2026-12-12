@@ -74,3 +74,12 @@ test('only select known providers and an explicit callback page', () => {
     assert.throws(() => validateConfig({ ...valid, oauthCallbackUrl }));
   }
 });
+
+test('a packaged judge accepts only an explicit HTTPS gateway origin', () => {
+  const base = {...config, hostedInterview:'enabled'};
+  const submissionOrigin = 'https://workbench.example';
+  assert.equal(validateConfig({...base,submissionOrigin}).submissionOrigin,submissionOrigin);
+  for (const invalid of ['http://localhost', 'https://user@workbench.example', submissionOrigin+'/x',
+    submissionOrigin+':8080', submissionOrigin+'?url=test'])
+    assert.throws(() => validateConfig({...base,submissionOrigin:invalid}));
+});
