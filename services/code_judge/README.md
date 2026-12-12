@@ -91,6 +91,10 @@ It expires the first worker lease after one progress update and retries the same
 The replacement worker grades the incorrect solution, then grades the correction on the same attempt.
 Only the correction completes the attempt. Each finished run uses one allowance unit, even after a retry.
 
+Add `-s` to see the queue report for each language. Each window starts at the first submission and ends after the last check.
+The report uses local database timestamps. With only two jobs, the 95th percentile equals the longer wait.
+These results verify the measurements. They cannot predict hosted performance or cost.
+
 This check uses a local database adapter in place of the Supabase HTTP API.
 Use the hosted test below to verify authentication, the gateway and Firecracker.
 
@@ -119,18 +123,22 @@ The earlier Python runtime passed 3,004 grading cases and matched 800 examples o
 ## Estimate the cost of queued grades
 
 Use a local operator account with read access to `iwb_private.code_runs` on a disposable pilot database.
-Keep the host dedicated to the queue during one continuous paid window. Stop admission and finish all jobs first.
+Keep the host dedicated to the queue for one continuous window. Stop admission and finish all jobs first.
 Run the [read-only report](../../docs/design-and-coaching/judge-cost.sql) before deleting sessions or accounts.
-The example uses a local Unix socket and invented prices in US dollars. Replace the dates, database and amounts.
+Replace the dates and database name. Omit both prices to measure queue times and grade counts without cost estimates.
+All dollar fields stay blank in this case.
 
 ```sh
 psql -X -h /var/run/postgresql -d workbench_pilot --csv \
   -v window_start=2026-12-01T10:00:00Z -v window_end=2026-12-01T12:00:00Z \
-  -v hourly_usd=0.10 -v other_usd=0.02 -f docs/design-and-coaching/judge-cost.sql
+  -f docs/design-and-coaching/judge-cost.sql
 ```
 
-The window includes its start and excludes new arrivals at its end. Enter the combined hourly rate for the host and address.
-Enter other costs for this window once in `other_usd`. Include storage, transfer, and minimum charges that the hourly rate omits.
+The window includes its start and excludes new arrivals at its end.
+For cost estimates, add `-v hourly_usd="$HOURLY_USD" -v other_usd="$OTHER_USD"` before `-f`.
+Set `HOURLY_USD` to the combined hourly rate for the host and address.
+Set `OTHER_USD` to the additional costs for the window, including storage, transfer and minimum charges.
+Use actual nonnegative amounts in US dollars. The report rejects a single price.
 The script rejects incomplete timing records, unfinished work and jobs that cross the window boundaries.
 
 - `p95_queue_s` measures admission to first claim for started jobs. At least 95% waited this many seconds or less.

@@ -1482,6 +1482,19 @@ def test_hosted_grading_reclaims_interrupted_work_once(database, monkeypatch, la
         assert database.sql("select sum(claims) from iwb_private.code_runs") == "3"
         assert database.sql("select sum(seconds) from iwb_private.guest_reservations") == "432"
         assert next(outputs, None) is None
+
+        # Use the database clock for both boundaries of this disposable queue.
+        report = database.sql(
+            "select min(created_at) as window_start, clock_timestamp() as window_end "
+            "from iwb_private.code_runs \\gset\n" + _judge_report_sql()
+        )
+        by_language, overall = csv.DictReader(report.splitlines())
+        assert by_language["language"] == language and overall["language"] == "all", report
+        for row in (by_language, overall):
+            assert row["grades"] == row["allowance_used"] == "2", report
+            assert row["lease_retries"] == "1" and float(row["p95_queue_s"]) >= 0, report
+            assert row["idle_usd"] == row["estimated_usd"] == row["usd_per_grade"] == "", report
+        print(report)
     finally:
         if piston:
             client.close()
@@ -1866,14 +1879,20 @@ def test_idle_network_and_concurrent_cleanup(database):
     )
 
 
-def _judge_cost_report(hourly_usd="3.6", other_usd="0.04"):
+def _judge_report_sql():
     return (
         "\\pset format csv\n\\pset tuples_only off\n"
+        + (ROOT / "docs/design-and-coaching/judge-cost.sql").read_text()
+    )
+
+
+def _judge_cost_report(hourly_usd="3.6", other_usd="0.04"):
+    return (
         "\\set window_start 2026-01-01T00:00:00Z\n"
         "\\set window_end 2026-01-01T00:01:00Z\n"
-        f"\\set hourly_usd {hourly_usd}\n"
-        f"\\set other_usd {other_usd}\n"
-        + (ROOT / "docs/design-and-coaching/judge-cost.sql").read_text()
+        + (f"\\set hourly_usd {hourly_usd}\n" if hourly_usd is not None else "")
+        + (f"\\set other_usd {other_usd}\n" if other_usd is not None else "")
+        + _judge_report_sql()
     )
 
 
@@ -1937,10 +1956,12 @@ def test_judge_cost_counts_full_grades_and_allocates_idle_time(database: Databas
     assert "drained window" in database.sql(_judge_cost_report(), success=False)
 
 
-def test_judge_cost_requires_explicit_prices_even_when_idle(database: Database) -> None:
+def test_judge_cost_requires_both_prices_for_estimates(database: Database) -> None:
     (row,) = csv.DictReader(database.sql(_judge_cost_report()).splitlines())
     assert row["idle_s"] == "60.000000"
     assert row["estimated_usd"] == "0.10000000"
     assert row["usd_per_grade"] == ""
+    for query in (_judge_cost_report(hourly_usd=None), _judge_cost_report(other_usd=None)):
+        assert "nonnegative USD" in database.sql(query, success=False)
     for price in ("-0.1", "Infinity", "NaN"):
         assert "nonnegative USD" in database.sql(_judge_cost_report(price), success=False)

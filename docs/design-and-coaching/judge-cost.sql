@@ -4,15 +4,29 @@
 begin isolation level repeatable read read only;
 set local time zone 'UTC';
 
+-- Omit both amounts for a timing report. Unknown costs stay null.
+\if :{?hourly_usd}
+\else
+  \set hourly_usd ''
+\endif
+\if :{?other_usd}
+\else
+  \set other_usd ''
+\endif
+
 select isfinite(:'window_start'::timestamptz) and
        :'window_start'::timestamptz < :'window_end'::timestamptz and
        :'window_end'::timestamptz <= now() and
-       :'hourly_usd'::numeric >= 0 and :'hourly_usd'::numeric < 'Infinity'::numeric and
-       :'other_usd'::numeric >= 0 and :'other_usd'::numeric < 'Infinity'::numeric as valid
+       ((rate is null and extra is null) or
+        (rate is not null and extra is not null and
+         rate >= 0 and rate < 'Infinity'::numeric and
+         extra >= 0 and extra < 'Infinity'::numeric)) as valid
+from (select nullif(:'hourly_usd','')::numeric as rate,
+             nullif(:'other_usd','')::numeric as extra) prices
 \gset
 \if :valid
 \else
-  do $$begin raise exception 'Supply a past window and finite, nonnegative USD amounts.'; end$$;
+  do $$begin raise exception 'Supply a past window and either both finite, nonnegative USD amounts or neither.'; end$$;
 \endif
 
 -- Reject incomplete samples instead of treating missing service time as idle.
@@ -62,8 +76,8 @@ with runs as (
 ), costs as (
   select summary.*,
          case when language='all' then paid_s - busy_s end as idle_s,
-         case when language='all' then (paid_s - busy_s) * :'hourly_usd'::numeric / 3600 end as idle_usd,
-         (paid_s * :'hourly_usd'::numeric / 3600 + :'other_usd'::numeric) *
+         case when language='all' then (paid_s - busy_s) * nullif(:'hourly_usd','')::numeric / 3600 end as idle_usd,
+         (paid_s * nullif(:'hourly_usd','')::numeric / 3600 + nullif(:'other_usd','')::numeric) *
            case when language='all' then 1 else elapsed_s / nullif(total_s,0) end as allocated_usd
   from summary cross join host
 )
