@@ -2216,3 +2216,34 @@ it.each(['get_hint', 'run_tests'])(
     }
   },
 );
+
+it('replaces the fixed Supabase questions and preserves a provider reply and earlier history', async () => {
+  const { service, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    const original = mcp.call.getMockImplementation()!;
+    let reply =
+      '1. What are the time and space costs of your solution?\n2. Which changed constraint would change your approach?';
+    mcp.call.mockImplementation(async (name, args) => {
+      const result = await original(name, args);
+      return name === 'submit_solution'
+        ? { ...(result as object), followup_questions: reply }
+        : result;
+    });
+    await service.runTests(true);
+    const first = service.snapshot().sessions[0];
+    expect(first.chat.at(-1)?.text).toBe('How does your code arrive at 2 for the input [2]?');
+    await service.runTests(false);
+    expect(service.snapshot().sessions[0].passingRuns).toBe(1);
+    reply =
+      '1. What are the time and space costs of your solution?\n2. Does searching the sorted input change either cost?';
+    await service.runTests(true);
+    const second = service.snapshot().sessions[0];
+    expect(second.passingRuns).toBe(2);
+    expect(second.chat[0]).toEqual(first.chat[0]);
+    expect(second.chat.at(-1)?.text).toBe(reply);
+    expect(second.result).toEqual(first.result);
+  } finally {
+    await service.close();
+  }
+});

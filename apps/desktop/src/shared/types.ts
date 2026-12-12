@@ -72,6 +72,8 @@ export type PracticeSession = {
   runId?: string;
   prediction?: Prediction;
   predictionHistory?: PredictionRecord[];
+  passingRuns?: number;
+  followups?: string[];
   submitted: boolean;
   hintDepth: number;
   updatedAt: number;

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { desktopCoachStep } from '../src/shared/coach';
 import type { PracticeSession } from '../src/shared/types';
@@ -44,4 +45,54 @@ it.each([
 
 it('keeps a runtime failure ahead of a value comparison', () => {
   expect(decide([1], [], 'Exception')).toMatchObject({ promptId: 'first-failing-operation' });
+});
+
+it('asks different questions after two passing runs for every coding problem', () => {
+  const catalog: { id: string }[] = JSON.parse(
+    readFileSync('../../site/practice/catalog.json', 'utf8'),
+  );
+  for (const { id } of catalog) {
+    const catalogFile = `../../problems/catalog/${id}.json`;
+    const source = existsSync(catalogFile) ? catalogFile : `../../problems/examples/${id}.json`;
+    const {
+      test_cases: { python: cases },
+      follow_up_questions: followups,
+    }: {
+      test_cases: { python: { input: unknown[]; expected: unknown }[] };
+      follow_up_questions: string[];
+    } = JSON.parse(readFileSync(source, 'utf8'));
+    const tests = cases.map((row, index) => ({
+      ...result.tests[0],
+      ...row,
+      index,
+      passed: true,
+      actual: row.expected,
+    }));
+    const current = {
+      ...session,
+      problem: { ...session.problem, id },
+      followups,
+      result: {
+        ...result,
+        problem_id: id,
+        tests,
+        tests_total: tests.length,
+        tests_passed: tests.length,
+        all_passed: true,
+      },
+    };
+    const original = structuredClone(current);
+    const questions = tests.map(({ index }) => {
+      const step = desktopCoachStep({ ...current, passingRuns: index + 1 });
+      expect(step.kind, id).toBe('passed');
+      if (step.kind === 'passed') return step.question;
+    });
+    expect(questions[0], id).not.toEqual(questions[1]);
+    expect(desktopCoachStep(current), id).toMatchObject({ kind: 'passed', question: questions[0] });
+    expect(desktopCoachStep({ ...current, passingRuns: tests.length + 1 }), id).toMatchObject({
+      kind: 'passed',
+      question: followups[0],
+    });
+    expect(current, id).toEqual(original);
+  }
 });

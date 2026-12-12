@@ -20,6 +20,7 @@ class StartProblemResult(BaseModel):
     problem_id: str
     problem_title: str
     mode: Literal["local", "remote"]
+    followups: list[str] = Field(default_factory=list)
     files_written: list[str] = Field(default_factory=list)
     files_to_create: list[ScaffoldFile] = Field(default_factory=list)
     instructions: str

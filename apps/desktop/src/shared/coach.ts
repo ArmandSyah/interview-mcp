@@ -15,7 +15,10 @@ export function desktopCoachStep(session: PracticeSession): CoachStep<TestCase> 
     return { kind: 'run', reason: 'stale' };
   try {
     const run = parseTestReport(session.result, session.attemptId, session.problem.id);
-    return nextCoachStep(session.problem.id, session.runId, run.tests, session.prediction);
+    return nextCoachStep(session.problem.id, session.runId, run.tests, session.prediction, {
+      count: session.passingRuns,
+      followups: session.followups,
+    });
   } catch {
     return { kind: 'run', reason: 'stale' };
   }

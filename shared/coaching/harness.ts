@@ -163,12 +163,51 @@ function resultPrompt(expected: unknown, actual: unknown): Prompt {
   return generalPrompt;
 }
 
+// A saved pass without a counter predates the rotation and counts as the first run.
+export function passingRuns(count: unknown, previousPassed: boolean): number {
+  return typeof count === "number" && Number.isSafeInteger(count) && count > 0
+    ? count
+    : Number(previousPassed);
+}
+
+type PassingContext = { count?: number; followups?: string[] };
+
+function passingQuestion(questionId: string, rows: CoachCase[], context: PassingContext): string {
+  const prompts = context.followups ?? [];
+  const position = (passingRuns(context.count, true) - 1) % (rows.length + prompts.length);
+  if (position >= rows.length) return prompts[position - rows.length];
+  const row = rows[position];
+  const input = row.inputText ?? JSON.stringify(row.input);
+  const output = row.expectedText ?? JSON.stringify(row.expected);
+  if (questionId === "0008-alert-leaderboard") {
+    if (input === "[[[90,4],[95,2],[95,1]],2]" && output === "[1,2]")
+      return "IDs 2 and 1 both score 95. Why does ID 1 come first even though it arrives last?";
+    if (input === "[[[5,10],[8,3]],5]" && output === "[3,10]")
+      return "With k = 5, ID 10 scores 5 and ID 3 scores 8. Why does the result contain just [3, 10]?";
+  }
+  if (questionId === "0002-peak-signal-window") {
+    if (input === "[[2,-1,4,3],2]" && output === "7")
+      return "Which pair in [2, -1, 4, 3] gives the sum 7, and when does your loop check it?";
+    if (input === "[[-4,-2,-7],2]" && output === "-6")
+      return "For [-4, -2, -7], why would a starting maximum of zero miss the best pair?";
+  }
+  const example = input.length <= 100 ? `the input ${input}` : `case ${row.index + 1}`;
+  if (output === "[]") return `Why does ${example} produce an empty list?`;
+  if (output === "true" || output === "false")
+    return `Which condition makes your code return ${output} for ${example}?`;
+  if (Array.isArray(row.expected) && row.expected.length > 1 && output.length <= 64)
+    return `For ${example}, how does your code choose the first item in ${output}?`;
+  if (output && output.length <= 64)
+    return `How does your code arrive at ${output} for ${example}?`;
+  return `For ${example}, which step determines the final result?`;
+}
+
 export function nextCoachStep<T extends CoachCase>(
   questionId: string,
   runId: string,
   rows: T[],
   prediction?: Prediction | null,
-  passingQuestion?: string,
+  passing: PassingContext = {},
   readValues: (row: T) => { expected: unknown; actual: unknown } = (row) => ({
     expected: row.expectedText === undefined ? row.expected : undefined,
     actual: row.actualText === undefined ? row.actual : undefined,
@@ -200,7 +239,7 @@ export function nextCoachStep<T extends CoachCase>(
   if (!row) {
     return {
       kind: "passed",
-      question: passingQuestion || "Which boundary case would you test next?",
+      question: passingQuestion(questionId, rows, passing),
       ...compared,
     };
   }

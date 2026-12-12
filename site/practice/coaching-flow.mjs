@@ -2,7 +2,7 @@ import { exactJSONString, parseExactJSON } from "./runner/exact-json.mjs";
 import { nextCoachStep } from "../../shared/coaching/harness.ts";
 export { previousTitles } from "../../shared/coaching/previous-titles.ts";
 export { mixedPractice, relatedQuestion, variants } from "../../shared/coaching/catalog.ts";
-export { savePredictionOutcome, savePredictionRecord, coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
+export { passingRuns, savePredictionOutcome, savePredictionRecord, coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
 
 // Only the browser can verify a report against its current public question and draft.
 export function coachingStep(problem, language, session) {
@@ -17,7 +17,7 @@ export function coachingStep(problem, language, session) {
     (row.inputText ?? exactJSONString(row.input)) === exactJSONString(problem.cases[i].input) &&
     (row.expectedText ?? exactJSONString(row.expected)) === exactJSONString(problem.cases[i].expected));
   if (!matches) return { kind: "run", reason: "stale" };
-  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, problem.followups[0], row => {
+  return nextCoachStep(problem.id, run.id, report.map((row, index) => ({ ...row, index })), prediction, {count: session.passingRuns, followups: problem.followups}, row => {
     try {
       return {
         expected: problem.cases[row.index].expected,

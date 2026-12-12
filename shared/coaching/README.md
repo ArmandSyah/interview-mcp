@@ -22,7 +22,7 @@ flowchart LR
 
 | Action | Entry point | Evidence and effect |
 | --- | --- | --- |
-| Trace a coding example | [Website](../../site/practice/practice.mjs) and [desktop](../../apps/desktop/src/main/service.ts) | Each client checks the current run. The [shared helper](harness.ts) selects a failed case or a boundary question. A prediction stays with its run and case. |
+| Trace a coding example | [Website](../../site/practice/practice.mjs) and [desktop](../../apps/desktop/src/main/service.ts) | Each client checks the current run. The [shared helper](harness.ts) selects a failed case or a follow-up for a passing run. A prediction stays with its run and case. |
 | Check a design | [Website](../../site/practice/design/studio.mjs) and [desktop](../../apps/desktop/src/renderer/GuidedDesign.tsx) | [Design checks](../design/guided.mjs) compare an answer with its question revision. An explicit difference takes priority over the usual stage prompt. |
 | Ask the coach | [Browser](../../site/practice/conversation.mjs) and [desktop](../../apps/desktop/src/main/agent.ts) | The adapter supplies the model and allowed tools. Only desktop offers tools. The service binds each tool to captured work and asks before submission. |
 | Request a review | [Desktop](../../apps/desktop/src/main/grading.ts) and [Supabase](../../supabase/functions/interview-session/review.ts) | A review uses one model call without tools. Each adapter verifies quotes against the captured work. Invalid output cannot create a grade. |
@@ -35,6 +35,14 @@ The graph returns the authored question if the model returns an empty reply or p
 A transport error leaves the draft intact. The client reports the failure.
 Supabase uses its existing job claim and settlement operations for hosted reviews.
 It retains responsibility for consent, access, usage, retries, and feedback timing.
+
+## After a passing run
+
+The coach asks about one input and its expected output. Each new pass advances to the next case for this attempt.
+After the last case, the coach uses the question author's follow-ups, then returns to the first case.
+Older desktop attempts without author prompts cycle through their recorded cases.
+A saved pass without a counter counts as the first pass. Opening the result again does not advance the counter.
+Failed runs and results from an earlier draft do not advance it. Grades and prediction history remain separate.
 
 ## Check a change
 

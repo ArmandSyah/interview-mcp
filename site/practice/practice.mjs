@@ -4,7 +4,7 @@ import { offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
-import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
+import { passingRuns, relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
 import { mixedPractice, previousTitles, variants } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
@@ -549,10 +549,12 @@ async function execute(allowRemote) {
         "The runner returned an incomplete report. Run the examples again.",
       );
     recordPrediction();
+    const previous = passingRuns(draft.passingRuns, coachingStep(active, language, draft).kind === "passed");
     draft.report = result;
     draft.run = run;
     draft.stale = draft.revision !== run.revision;
-    const comparison = coachingStep(active, language, draft).comparison;
+    const { kind, comparison } = coachingStep(active, language, draft);
+    if (kind === "passed") draft.passingRuns = previous + 1;
     if (comparison) {
       savePredictionOutcome(draft.history, draft.prediction, run.id, run.revision,
         {...result[comparison.index], index: comparison.index});

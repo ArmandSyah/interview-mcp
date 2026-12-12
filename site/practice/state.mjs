@@ -59,6 +59,7 @@ export function loadSession(problem, language) {
           attemptId: found.attemptId || crypto.randomUUID(),
           revision: found.revision || crypto.randomUUID(),
           run: found.run ?? null,
+          passingRuns: found.passingRuns,
           customInput: typeof found.customInput === "string" ? found.customInput : undefined,
           customRun: typeof found.customRun?.code === "string" ? found.customRun : undefined,
           hostedTurns: Array.isArray(found.hostedTurns) ? found.hostedTurns : [],

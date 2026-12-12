@@ -446,6 +446,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
             problem_id=problem.id,
             problem_title=problem.title,
             mode="remote",
+            followups=problem.follow_up_questions,
             files_to_create=[
                 ScaffoldFile(
                     relative_path=relative_path,

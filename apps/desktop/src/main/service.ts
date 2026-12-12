@@ -19,6 +19,7 @@ import type {
 import { runCoachTurn } from '@interview-workbench/coach';
 import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
 import {
+  passingRuns,
   savePredictionRecord,
   savePredictionOutcome,
   coachGuidance,
@@ -70,6 +71,7 @@ export const settingsSchema = z
   .strict();
 
 type Scaffold = {
+  followups?: string[];
   attempt_id: string;
   mode: string;
   files_to_create: { relative_path: string; contents: string; sha256: string }[];
@@ -699,6 +701,7 @@ export class WorkbenchService {
         attemptId: result.attempt_id,
         code: artifact.contents,
         starterCode: artifact.contents,
+        followups: z.array(z.string()).safeParse(result.followups).data,
         description,
         chat: [],
         result: null,
@@ -1489,6 +1492,10 @@ export class WorkbenchService {
           original,
         );
       }
+      const previous = passingRuns(
+        session.passingRuns,
+        session.result?.all_passed === true && !session.resultStale,
+      );
       session.result = submission
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
@@ -1497,6 +1504,7 @@ export class WorkbenchService {
       session.runId = randomUUID();
       session.resultStale = session.code !== code || session.draftRevision !== draftRevision;
       if (!session.resultStale) delete session.examplesUpdated;
+      if (!session.resultStale && session.result.all_passed) session.passingRuns = previous + 1;
       const step = desktopCoachStep(session);
       if (step.kind !== 'run' && step.comparison && session.prediction && session.testedRevision) {
         const row = session.result.tests.find((row) => row.index === session.prediction?.index);
@@ -1511,6 +1519,16 @@ export class WorkbenchService {
       }
       if (submission) {
         session.submitted ||= submission.completed;
+        // Preserve provider replies. Replace only the two fixed MCP and Supabase defaults.
+        const reply = submission.followup_questions;
+        if (
+          !reply ||
+          reply ===
+            '1. What is the time and space complexity of your solution, and which input size drives that cost?\n2. What edge case or changed constraint would make you reconsider this approach?' ||
+          reply ===
+            '1. What are the time and space costs of your solution?\n2. Which changed constraint would change your approach?'
+        )
+          submission.followup_questions = step.kind === 'passed' ? step.question : null;
         if (submission.followup_questions)
           this.record(session, {
             id: randomUUID(),
@@ -1523,6 +1541,7 @@ export class WorkbenchService {
       signal?.throwIfAborted();
       this.progress = progress;
       this.publish();
+      if (submission) return submission;
     }
     if (session && name === 'get_hint')
       session.hintDepth = Math.max(session.hintDepth, input.depth as number);

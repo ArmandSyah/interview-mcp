@@ -42,7 +42,7 @@ test("offer a new run for missing, unbound, stale, or changed public results", (
 test("execution errors ask about an operation and passing examples use the authored follow-up", () => {
   assert.equal(decide({ ...draft, report: [{ ...row, error: "TypeError" }, ...otherRows] }).promptId, "first-failing-operation");
   assert.deepEqual(decide({ ...draft, report: [{ ...row, actual: 7, passed: true }, ...otherRows] }),
-    { kind: "passed", question: problem.followups[0] });
+    { kind: "passed", question: "Which pair in [2, -1, 4, 3] gives the sum 7, and when does your loop check it?" });
 });
 
 test("opening an earlier draft preserves its code, chat, hints, and public result", () => {
@@ -128,4 +128,25 @@ test("the negative bank example asks about valid window sums and preserves an ol
   const older = decide({ ...state, prediction: { ...prediction, promptId: "last-adjacent-pair" } });
   assert.equal(older.kind, "review");
   assert.equal(older.question, "Which adjacent pair did your loop inspect last?");
+});
+
+test("passing each public question rotates through its cases and authored questions without changing the report", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../practice/catalog.json", import.meta.url)));
+  for (const {id} of catalog) {
+    const item = JSON.parse(readFileSync(new URL("../practice/questions/" + id + ".json", import.meta.url)));
+    const session = {...draft, run: {...run, questionId: id}, report: item.cases.map(c => ({...c, actual:c.expected, passed:true}))};
+    const original = structuredClone(session);
+    const questions = item.cases.map((_, index) => {
+      const step = coachingStep(item, "javascript", {...session, passingRuns:index + 1});
+      assert.equal(step.kind, "passed", id);
+      assert.doesNotMatch(step.question, /undefined|boundary case would you test/, id);
+      return step.question;
+    });
+    assert.notEqual(questions[0], questions[1], id);
+    for (const [index, prompt] of item.followups.entries()) {
+      const passingRuns = item.cases.length + index + 1;
+      assert.equal(coachingStep(item, "javascript", {...session, passingRuns}).question, prompt, id);
+    }
+    assert.deepEqual(session, original, id);
+  }
 });

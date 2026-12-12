@@ -33,7 +33,7 @@ SAMPLE_PROBLEM: ProblemWrite = {
     "canonical_solution_md": "",
     "fallback_hints": [],
     "common_mistakes": [],
-    "follow_up_questions": [],
+    "follow_up_questions": ["What if the same price occurs twice?"],
     "suboptimal_solutions": [],
 }
 
@@ -68,6 +68,7 @@ def test_start_problem_remote_returns_artifact_without_writing(
     result = main.start_problem("0001-pair-budget-match")
 
     assert result.mode == "remote"
+    assert result.followups == SAMPLE_PROBLEM["follow_up_questions"]
     assert result.files_written == []
     assert len(result.files_to_create) == 1
 

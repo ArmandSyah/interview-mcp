@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 const base = process.env.PRACTICE_QA_URL || "http://127.0.0.1:4173/practice/";
 const id = "0002-peak-signal-window";
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext();
+const context = await browser.newContext({ viewport: { width: 1440, height: 1040 } });
 const external = [];
 const hostedSessions = [];
 await context.route("**/*", route => {
@@ -75,7 +75,23 @@ try {
   assert.equal(rerun.history[0].outcomes[0].runId, rerun.run.id);
   assert.equal(rerun.attemptId, before.attemptId);
   assert.equal(await solutionEditor(page).inputValue(), correct);
+  await page.getByText(/Which pair in .* gives the sum 7/).waitFor();
   if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
+  await page.reload();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByText(/Which pair in .* gives the sum 7/).waitFor();
+  await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
+  await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Practice coach" }).click();
+  await page.getByText(/why would a starting maximum of zero/).waitFor();
+  if (process.env.COACH_RERUN_SCREENSHOT) await page.screenshot({ path: process.env.COACH_RERUN_SCREENSHOT });
+  const second = await record(page);
+  assert.equal(second.passingRuns, 2);
+  assert.equal(second.attemptId, rerun.attemptId);
+  assert.deepEqual(second.report, rerun.report);
+  assert.deepEqual(second.history[0].outcomes[0], rerun.history[0].outcomes[0]);
+  assert.equal(second.history[0].outcomes[1].runId, second.run.id);
 
   // Keep the response pending until the edits have reached the draft.
   await solutionEditor(page).fill(incorrect);

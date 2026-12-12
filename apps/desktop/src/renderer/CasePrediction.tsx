@@ -43,6 +43,10 @@ export function CasePrediction({
     </details>
   ) : null;
   if (step.kind === 'run' || !session.runId) return history;
+  const inChat =
+    step.kind === 'passed' &&
+    session.chat.some((item) => item.role === 'assistant' && item.text === step.question);
+  if (inChat && !step.comparison) return history;
   const related =
     step.comparison &&
     relatedQuestion(session.problem, catalog, (p) => [...p.tags, ...p.pattern_tags]);
@@ -58,7 +62,7 @@ export function CasePrediction({
           <p>Your prediction: {step.comparison.text}</p>
         </div>
       )}
-      {step.kind === 'passed' && <p>{step.question}</p>}
+      {step.kind === 'passed' && !inChat && <p>{step.question}</p>}
       {step.kind === 'offer' && (
         <button className="secondary small" disabled={busy} onClick={() => record(runId)}>
           Trace case {step.index + 1}
