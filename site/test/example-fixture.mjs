@@ -31,8 +31,10 @@ export async function confirmExample(page) {
 export async function exampleAccount(context) {
   await context.route("**/hosted-coach.js", route => route.fulfill({
     contentType:"application/javascript",
-    body:`export const hostedAccount = async feature => feature === "interviewEnabled" ? {
-      exampleAuthorization:async () => ({owner:crypto.randomUUID(), token:"test-session"})
-    } : null;`,
+    body:`export const hostedAccount = async feature => {
+      if (feature !== "interviewEnabled") return null;
+      const owner = crypto.randomUUID();
+      return {identity:async () => owner, exampleAuthorization:async () => ({owner, token:"test-session"})};
+    };`,
   }));
 }

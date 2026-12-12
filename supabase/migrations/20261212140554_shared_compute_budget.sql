@@ -29,7 +29,7 @@ insert into iwb_private.compute_starts(id,owner_id,direct,started_at)
   select id,owner_id,false,created_at from iwb_private.code_runs
   where created_at>now()-interval '24 hours';
 
-create function iwb_private.compute_available(account uuid, direct_call boolean) returns boolean
+create function iwb_private.compute_available(account uuid) returns boolean
 language plpgsql set search_path='' as $$
 declare
   policy iwb_private.plan_policy;
@@ -41,6 +41,8 @@ declare
   all_active int;
   recent boolean;
 begin
+  -- The count must see transactions that committed while this connection waited.
+  if current_setting('transaction_isolation') <> 'read committed' then return false; end if;
   perform pg_advisory_xact_lock(28101393);
   if account is null or not exists(
     select from auth.users where id=account and is_anonymous is false
@@ -58,7 +60,7 @@ begin
     bool_or(owner_id=account and started_at>at_time-interval '5 seconds')
     into account_starts,all_starts,recent from iwb_private.compute_starts;
   if account_starts>=policy.run_limit or all_starts>=limits.global_starts or
-     (direct_call and coalesce(recent,false)) then return false; end if;
+     coalesce(recent,false) then return false; end if;
   select count(*) filter(where owner_id=account), count(*) into account_active,all_active
     from (
       select owner_id from iwb_private.code_runs where status in ('queued','running','cancel_requested')
@@ -69,13 +71,13 @@ begin
   return account_active<limits.account_jobs and all_active<limits.global_jobs;
 end;
 $$;
-revoke all on function iwb_private.compute_available(uuid,boolean) from public,anon,authenticated,service_role;
+revoke all on function iwb_private.compute_available(uuid) from public,anon,authenticated,service_role;
 
 create function public.iwb_reserve_examples(user_id uuid) returns uuid
 language plpgsql security definer set search_path='' as $$
 declare reservation uuid;
 begin
-  if not iwb_private.compute_available(user_id,true) then return null; end if;
+  if not iwb_private.compute_available(user_id) then return null; end if;
   insert into iwb_private.compute_starts(owner_id,direct) values(user_id,true) returning id into reservation;
   return reservation;
 end;
@@ -107,7 +109,7 @@ begin
   if found or args->>'workerAvailable'='false' then
     return iwb_private.iwb_code_run(action,candidate,args);
   end if;
-  if not iwb_private.compute_available(candidate,false) then return '{"error":"capacity"}'; end if;
+  if not iwb_private.compute_available(candidate) then return '{"error":"capacity"}'; end if;
   receipt:=iwb_private.iwb_code_run(action,candidate,args);
   if receipt->>'status'='queued' then
     insert into iwb_private.compute_starts(id,owner_id,direct)

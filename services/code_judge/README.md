@@ -16,7 +16,7 @@ Set these values in the indicated trusted services. Use a secret store for crede
 
 | Variable | Where | Value |
 | --- | --- | --- |
-| `CODE_RUNS_ENABLED` | Edge | Set to `true` after the worker passes its self-test. |
+| `CODE_RUNS_ENABLED` | Edge and example service | Set to `true` after the worker passes its self-test. |
 | `COACH_ALLOWED_ORIGINS` | Edge | Comma-separated website origins, including the scheme and port. |
 | `CODE_RUNS_ENCRYPTION_KEY` | Edge and worker | The same 32 random bytes encoded as standard base64. Generate once with `openssl rand -base64 32`. |
 | `SUPABASE_URL` | Edge and worker | Project URL. Use HTTPS in production. |

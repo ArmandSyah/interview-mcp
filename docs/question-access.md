@@ -41,7 +41,7 @@ The database retains a short record of each start after interview deletion. It s
 
 The initial limits permit 100 starts per account and 2,000 across all accounts in a rolling 24-hour period.
 At most three jobs per account and 48 jobs overall can remain active.
-Direct examples also require a five-second gap after the last start on that account.
+Each account must wait five seconds between new starts across all clients and languages.
 The trusted examples service releases the active slot after completion. Unresolved slots expire after 120 seconds.
 Only the trusted service can call the reservation functions. A missing policy or an unconfirmed account blocks execution.
 An operator can pause all new starts by setting `iwb_private.compute_limits.global_starts` to zero.

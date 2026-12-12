@@ -246,6 +246,17 @@ export function createOnlineInterviews(
       const current = await client().getSession();
       if (current.error || current.data.session?.user.id !== owner)
         throw new Error('The account changed. Sign in again before you continue.');
+      if (endpoint === 'code-runs') {
+        if (result.status === 401) throw new Error('Sign in again to run code.');
+        if (result.status === 403)
+          throw new Error(
+            answer.error === 'subscription_required'
+              ? 'This question requires Pro.'
+              : 'Use a confirmed account to run code.',
+          );
+        if (result.status === 429)
+          throw new Error('Run limit reached. Wait at least five seconds before trying again.');
+      }
       if (!result.ok)
         throw new Error(
           'Online service (' +

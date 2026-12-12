@@ -629,7 +629,15 @@ def test_conflicting_concurrent_checkpoint_writes_do_not_replace_evidence(
     assert saved in results
 
 
-def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
+@pytest.fixture
+def judge_account(database: Database) -> str:
+    # Each independent judge scenario has a fresh budget and a confirmed identity.
+    account = str(uuid4())
+    database.sql(f"insert into auth.users (id) values ('{account}')")
+    return account
+
+
+def test_judge_lease_fencing_and_draft_binding(database: Database, judge_account: str) -> None:
     expected = DIGEST
     args = {
         "requestId": str(uuid4()),
@@ -642,7 +650,9 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         "ciphertext": "sealed",
     }
     run = json.loads(
-        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+        database.sql(
+            f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
+        )
     )
     assert "runId" in run, run
     run_id = run["runId"]
@@ -693,11 +703,13 @@ def test_judge_lease_fencing_and_draft_binding(database: Database) -> None:
         )
 
 
-def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database) -> None:
+def test_revoked_interview_execution_cancels_and_deletes_runs(
+    database: Database, judge_account: str
+) -> None:
     row = database.sql(
         f"""insert into iwb_private.interview_sessions
             (owner_id,kind,question_id,question_revision,mode,stage,consent)
-            select '{ALICE}',kind,problem_id,revision,'guided','implementation',
+            select '{judge_account}',kind,problem_id,revision,'guided','implementation',
                 '{{"execution":true}}'::jsonb
             from public.iwb_content where kind='coding' and available
               and problem_id='0002-peak-signal-window'
@@ -715,7 +727,9 @@ def test_revoked_interview_execution_cancels_and_deletes_runs(database: Database
         "ciphertext": "encrypted",
     }
     run = json.loads(
-        database.sql(f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');")
+        database.sql(
+            f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
+        )
     )
     assert "runId" in run, run
     job = json.loads(
@@ -747,7 +761,9 @@ def test_judge_availability_requires_a_recent_worker(database: Database) -> None
 
 
 @pytest.mark.parametrize("language", list(EXTENSIONS))
-def test_microvm_worker_claims_only_its_language(database: Database, language: str) -> None:
+def test_microvm_worker_claims_only_its_language(
+    database: Database, language: str, judge_account: str
+) -> None:
     heartbeat = f"select public.iwb_microvm_languages(array['{language}'])"
     assert language in database.sql("set role service_role; " + heartbeat)
     args = {
@@ -760,7 +776,7 @@ def test_microvm_worker_claims_only_its_language(database: Database, language: s
         "sourceDigest": DIGEST,
         "ciphertext": "sealed",
     }
-    create = f"select public.iwb_code_run('create','{ALICE}','{json.dumps(args)}');"
+    create = f"select public.iwb_code_run('create','{judge_account}','{json.dumps(args)}');"
     run = json.loads(database.sql(create))
     assert run["language"] == language
     assert json.loads(database.sql(create))["runId"] == run["runId"]

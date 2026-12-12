@@ -41,7 +41,7 @@ Check security updates before pinning cloud versions. Disable a language if its 
 
 Require Supabase to verify the token on both paths. Reject missing, expired, anonymous, or unconfirmed accounts before starting work.
 The shared budget counts direct examples and queued submissions together. It permits 100 starts per account and 2,000 overall per rolling 24 hours.
-It caps active requests at three per account and 48 overall. Direct examples have a five-second cooldown after a start.
+It caps active requests at three per account and 48 overall. All new starts share one five-second wait per account across devices.
 Cancellation and failed execution consume a start. Replaying a queued request with the same ID and payload must not start another job.
 
 Use these **tighter staging targets** from the [cost plan](judge-cost-controls.md) before connecting the runner.

@@ -1,5 +1,6 @@
 """Validate the account and reserve capacity before any example reaches a guest."""
 
+import asyncio
 import os
 from contextlib import asynccontextmanager, suppress
 from uuid import UUID
@@ -12,6 +13,8 @@ from starlette.exceptions import HTTPException
 async def admission(authorization: str):
     if not authorization.startswith("Bearer ") or not authorization[7:].strip():
         raise HTTPException(401)
+    if os.environ.get("CODE_RUNS_ENABLED") != "true":
+        raise HTTPException(503)
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     public = os.environ.get("SUPABASE_ANON_KEY")
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
@@ -44,13 +47,19 @@ async def admission(authorization: str):
         if reservation is None:
             raise HTTPException(429)
         reservation = str(UUID(str(reservation)))
+        release = True
         try:
             yield
+        except asyncio.CancelledError:
+            # A canceled request can leave the guest thread running. Keep its slot until expiry.
+            release = False
+            raise
         finally:
             # Never refund starts. Abandoned slots expire even if the network fails here.
-            with suppress(httpx.HTTPError):
-                await client.post(
-                    "/rest/v1/rpc/iwb_finish_examples",
-                    headers=headers,
-                    json={"reservation_id": reservation},
-                )
+            if release:
+                with suppress(httpx.HTTPError):
+                    await client.post(
+                        "/rest/v1/rpc/iwb_finish_examples",
+                        headers=headers,
+                        json={"reservation_id": reservation},
+                    )

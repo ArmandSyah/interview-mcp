@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { runnerCapability, runSamples as sendSamples } from "../practice/runner/index.mjs";
 
-const runSamples = options => sendSamples(options, async () => "fixture");
+const access = {token:"fixture", owner:"alice", account:{identity:async () => "alice"}};
+const runSamples = options => sendSamples(options, async () => access);
 const problem = { id: "0002-peak-signal-window", cases: [
   { input: [[1, 5], 2], expected: 6 },
   { input: [[1, 3], 2], expected: 4 },
@@ -62,7 +63,7 @@ test("custom input and results preserve large integers without assigning a grade
 
 test("no session means no source transmission", async t => {
   const send = t.mock.method(globalThis,"fetch",async () => {throw new Error("unexpected request");});
-  await assert.rejects(sendSamples(args, async () => null), /Sign in/);
+  await assert.rejects(sendSamples(args, async () => ({})), /Sign in/);
   assert.equal(send.mock.callCount(), 0);
 });
 
@@ -75,4 +76,9 @@ test("both clients limit fast repeats without blocking another account", async t
   now += 5000;
   beginSubmission("alice");
   beginSubmission("bob");
+});
+
+test("discard a result after an account switch", async t => {
+  t.mock.method(globalThis, "fetch", async () => response("cpp", [{actual:6},{actual:4}]));
+  await assert.rejects(sendSamples(args, async () => ({...access,owner:"bob"})), /account changed/);
 });

@@ -101,6 +101,7 @@ test("bad gateway responses never send redirects, secrets or private errors to t
   ]) {
     const response = await send({ fetch: () => reply });
     assert.equal(response.status, expected);
+    if (expected === 429) assert.equal(response.headers.get("Retry-After"), "5");
     assert.equal(response.headers.get("Location"), null);
     assert(!String(await response.text()).includes("private"));
   }

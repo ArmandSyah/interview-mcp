@@ -1,6 +1,6 @@
 # Interview Workbench shared coach and rollout plan
 
-**Date:** December 3, 2026  
+**Date:** December 3, 2026
 **Status:** Proposed design
 
 ## 1. Outcome

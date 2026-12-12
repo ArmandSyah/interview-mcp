@@ -130,6 +130,7 @@ def test_no_local_execution_in_web_build():
 @pytest.mark.parametrize(
     "scenario,status",
     [
+        ("disabled", 503),
         ("expired", 401),
         ("anonymous", 403),
         ("unconfirmed", 403),
@@ -187,6 +188,7 @@ def test_example_admission(monkeypatch, scenario, status):
     monkeypatch.setattr(
         httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
     )
+    monkeypatch.setenv("CODE_RUNS_ENABLED", "false" if scenario == "disabled" else "true")
     monkeypatch.setenv("SUPABASE_URL", "https://test.invalid")
     monkeypatch.setenv("SUPABASE_ANON_KEY", "public")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "server")
@@ -202,6 +204,10 @@ def test_example_admission(monkeypatch, scenario, status):
         "/api/examples", json=body, headers={"Authorization": "Bearer session"}
     )
     assert response.status_code == status, (scenario, calls, response.text)
+    if scenario == "disabled":
+        assert calls == []
+    if status == 429:
+        assert response.headers["retry-after"] == "5"
     if scenario in ("accepted", "guest_error"):
         assert calls == [
             "/auth/v1/user",
@@ -271,3 +277,47 @@ def test_qemu_guest(language):
     assert response.get("status") == "ok", evidence
     _, value, error = parse_result(response["stdout"])
     assert error is None and value == 42, evidence
+
+
+def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch):
+    import asyncio
+    from uuid import uuid4
+
+    import httpx
+
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.path)
+        if request.url.path == "/auth/v1/user":
+            return httpx.Response(
+                200,
+                json={
+                    "id": str(uuid4()),
+                    "role": "authenticated",
+                    "is_anonymous": False,
+                    "email": "test@example.invalid",
+                    "email_confirmed_at": "2026-01-01",
+                },
+            )
+        return httpx.Response(200, json=str(uuid4()))
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
+    )
+    for name, value in {
+        "CODE_RUNS_ENABLED": "true",
+        "SUPABASE_ANON_KEY": "public",
+        "SUPABASE_SERVICE_ROLE_KEY": "private",
+        "SUPABASE_URL": "https://test.invalid",
+    }.items():
+        monkeypatch.setenv(name, value)
+
+    async def cancel():
+        with pytest.raises(asyncio.CancelledError):
+            async with examples.admission("Bearer session"):
+                raise asyncio.CancelledError
+
+    asyncio.run(cancel())
+    assert calls == ["/auth/v1/user", "/rest/v1/rpc/iwb_reserve_examples"]

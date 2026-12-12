@@ -32,7 +32,10 @@ capacity = asyncio.Semaphore(2)
 
 
 def reply(data: dict, status: int) -> JSONResponse:
-    return JSONResponse(data, status_code=status, headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store"}
+    if status == 429:
+        headers["Retry-After"] = "5"
+    return JSONResponse(data, status_code=status, headers=headers)
 
 
 async def examples(request: Request) -> JSONResponse:

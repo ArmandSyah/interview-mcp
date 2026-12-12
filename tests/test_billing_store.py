@@ -201,7 +201,7 @@ def migrated_billing(billing_server: Database):
 @pytest.fixture
 def database(migrated_billing: Database):
     migrated_billing.sql(f"""
-        truncate iwb_private.{TABLES}, iwb_private.billing_customers;
+        truncate iwb_private.{TABLES}, iwb_private.billing_customers, iwb_private.compute_starts;
         delete from auth.users;
         insert into auth.users values ('{ALICE}'), ('{BOB}');
     """)
@@ -1329,3 +1329,48 @@ def test_worker_failure_and_missing_heartbeat_have_different_costs(database):
     failed = json.loads(database.sql(f"select public.iwb_judge_work('fail','{fields}')"))
     assert failed["status"] == "unavailable"
     assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "99"
+
+
+@pytest.mark.parametrize("mode", ["examples", "tests", "submit"])
+def test_concurrent_distinct_requests_share_one_account_cooldown(database, mode):
+    # Independent connections represent different clients and API instances.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        responses = list(pool.map(lambda _: _start_run(database, mode), range(8)))
+    accepted = [row for row in responses if "runId" in row]
+    assert len(accepted) == 1, (mode, ALICE, "expected one new job", responses)
+    assert responses.count({"error": "capacity"}) == 7, (mode, responses)
+    assert not _example_reservation(database), ("direct example after", mode, ALICE)
+    assert _start_run(database, "submit", BOB)["status"] == "queued"
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "99"
+    database.sql(
+        f"update iwb_private.compute_starts set started_at=clock_timestamp()-interval '5 seconds' "
+        f"where owner_id='{ALICE}'"
+    )
+    assert _example_reservation(database)
+    assert _start_run(database, mode) == {"error": "capacity"}
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "98"
+
+
+def test_direct_examples_and_submissions_race_for_one_account(database):
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [
+            pool.submit(_example_reservation, database)
+            if index % 2
+            else pool.submit(_start_run, database, ("submit", "tests", "examples")[index % 3])
+            for index in range(8)
+        ]
+    replies = [task.result() for task in futures]
+    accepted = [r for r in replies if r and (isinstance(r, str) or "runId" in r)]
+    assert len(accepted) == 1, (ALICE, "expected one direct or queued run", replies)
+    assert (
+        database.sql(f"select count(*) from iwb_private.compute_starts where owner_id='{ALICE}'")
+        == "1"
+    )
+
+
+def test_compute_rejects_a_stale_transaction_snapshot(database):
+    assert not database.sql(
+        "begin isolation level repeatable read; set local role service_role; "
+        f"select public.iwb_reserve_examples('{ALICE}'); commit"
+    )
+    assert database.sql("select count(*) from iwb_private.compute_starts") == "0"

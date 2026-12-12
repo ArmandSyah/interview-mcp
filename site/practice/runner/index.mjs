@@ -40,7 +40,7 @@ async function authorizeExamples() {
   const {owner, token} = await account.exampleAuthorization();
   const { beginSubmission } = await import("../submission.mjs");
   beginSubmission(owner);
-  return token;
+  return {token, owner, account};
 }
 
 export async function runSamples({ problem, language, code, signal, allowRemote = false, customInput }, authorize = authorizeExamples) {
@@ -54,7 +54,7 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   const custom = customInput !== undefined;
   if (custom && !Array.isArray(customInput)) throw new Error("Enter the arguments as a JSON array.");
   const cases = custom ? [{ input: customInput }] : problem.cases;
-  const token = await authorize();
+  const {token, owner, account} = await authorize();
   signal?.throwIfAborted();
   if (!token) throw new Error("Sign in from Online interview to run code.");
   const deadline = AbortSignal.timeout(120000);
@@ -73,11 +73,13 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
   }
   if (response.status === 401) throw new Error("Sign in from Online interview to run code.");
   if (response.status === 403) throw new Error("Use a confirmed account to run code.");
-  if (response.status === 429) throw new Error("Run limit reached or runner busy. Try again later.");
+  if (response.status === 429) throw new Error("Run limit reached or runner busy. Wait at least five seconds before trying again.");
   if (response.status === 422) throw new Error("Check the input arguments for this question.");
   if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
     throw new Error(unavailable);
   const result = parseExactJSON(await response.text());
+  if (await account.identity() !== owner)
+    throw new Error("The account changed. Run the examples again.");
   if (result?.language !== language || result?.questionId !== problem.id ||
       !Array.isArray(result.cases) || result.cases.length !== cases.length)
     throw new Error("The runner returned a different question or an incomplete result.");

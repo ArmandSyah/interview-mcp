@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
         session_ineligible: 409,
         subscription_required: 403,
       };
-      if (data.error === 'capacity') headers.set('Retry-After', '60');
+      if (data.error === 'capacity') headers.set('Retry-After', '5');
       return reply(status[data.error] ?? 400, { error: data.error });
     }
     return reply(

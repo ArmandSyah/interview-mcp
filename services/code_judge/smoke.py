@@ -37,10 +37,19 @@ def main() -> None:
         alice = login(os.environ["JUDGE_TEST_EMAIL"], os.environ["JUDGE_TEST_PASSWORD"])
         bob = login(os.environ["JUDGE_OTHER_EMAIL"], os.environ["JUDGE_OTHER_PASSWORD"])
 
+        next_start = 0.0
+
         def action(payload, headers=alice, expected=(200,)):
+            nonlocal next_start
             reply = client.post("/functions/v1/code-runs", headers=headers, json=payload)
             assert reply.status_code in expected, (payload["action"], reply.status_code, reply.text)
+            if reply.status_code == 202:
+                next_start = time.monotonic() + 5
             return reply.json()
+
+        def new_run(payload, expected=(202,)):
+            time.sleep(max(0, next_start - time.monotonic()))
+            return action(payload, expected=expected)
 
         def finish(job):
             for _ in range(120):
@@ -102,7 +111,7 @@ def main() -> None:
         first = finish(submitted)
         case = first["report"]["cases"][0]
         assert (case["actual"], case["expected"], case["status"]) == (3, 7, "wrong_answer"), first
-        corrected = action(
+        corrected = new_run(
             {
                 **request,
                 "requestId": str(uuid4()),
@@ -149,7 +158,7 @@ def main() -> None:
             )["error"]
             == "run_already_attached"
         )
-        canceled = action(
+        canceled = new_run(
             {
                 **request,
                 "requestId": str(uuid4()),
@@ -175,7 +184,7 @@ def main() -> None:
             }
         )
         assert (
-            action({**request, "requestId": str(uuid4())}, expected=(409,))["error"]
+            new_run({**request, "requestId": str(uuid4())}, expected=(409,))["error"]
             == "session_ineligible"
         )
         interview(

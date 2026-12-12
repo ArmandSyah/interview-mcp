@@ -4,7 +4,9 @@ import { languages } from "../../practice/state.mjs";
 // The binding fixes the destination. Only the access token goes to the trusted gateway.
 const limit = 150000;
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
-const failure = (status) => Response.json({ error: "examples_unavailable" }, { status, headers });
+const failure = (status) => Response.json({ error: "examples_unavailable" }, {
+  status, headers: status === 429 ? { ...headers, "Retry-After": "5" } : headers,
+});
 
 export async function onRequest({ request, env }) {
   const url = new URL(request.url);

@@ -49,11 +49,13 @@ export function createHostedSession(config) {
     if (result.status === 401) throw new Error("Sign in again to continue.");
     if (result.status === 403) {
       const failure = await result.json().catch(() => ({}));
+      if (action === "code-runs") throw new Error(failure?.error === "subscription_required"
+        ? "This question requires Pro." : "Use a confirmed account to run code.");
       if (failure?.error === "subscription_required")
         throw new Error("Your account needs an active coaching subscription.");
     }
     if (result.status === 429)
-      throw new Error(action === "code-runs" ? "Run limit reached. Try again later." : "The daily coaching limit has been reached.");
+      throw new Error(action === "code-runs" ? "Run limit reached. Wait at least five seconds before trying again." : "The daily coaching limit has been reached.");
     if (result.status === 404 && action === "coach-turn")
       return Response.json({ state: "missing" });
     if (result.status === 502 && action === "coach-turn")
