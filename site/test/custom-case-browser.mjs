@@ -69,6 +69,16 @@ try {
     await custom.getByText("debug").waitFor();
     await click("Go to line 1");
     assert.ok(await page.locator("#editor textarea.inputarea").evaluate(el => el === document.activeElement));
+    const revised = "revised " + language;
+    await editor.fill(revised);
+    await args.fill("[[5,6],2]");
+    await click("Rerun saved input");
+    assert.equal(await page.locator("dialog > form > pre").innerText(), "[[1,2],1]");
+    await click("Run in isolated VM");
+    await page.waitForFunction(() => window.calls.length === 1);
+    await custom.getByText("Custom run complete.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[1,2],1],revised,language,true]);
+    assert.equal(await args.inputValue(), "[[5,6],2]");
   }
   await args.fill("[");
   await click("Run custom input");
@@ -105,6 +115,15 @@ try {
   assert.equal(await args.inputValue(),"[[2,-1,4,3],2]");
   assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"7");
   assert.equal(await page.locator("#feedback [data-retry]").count(),3);
+  await args.fill("[[1,2,3,4],4]");
+  await click("Run custom input");
+  await click("Run in isolated VM");
+  await custom.getByText("Running custom input…").waitFor();
+  await page.locator("[data-retry]").first().click();
+  assert.equal(await args.inputValue(), "[[1,2,3,4],4]");
+  assert.ok(await custom.getByRole("button", {name:"Rerun saved input"}).isDisabled());
+  await click("Cancel custom run");
+  await custom.getByText("Custom run canceled.").waitFor();
   await click("Submit");
   const mode = page.getByLabel("Run mode");
   assert.equal(await mode.inputValue(), "submit");
@@ -112,7 +131,7 @@ try {
   await click("Share code and run");
   await page.getByText("1 of 1 tests passed.").waitFor();
   assert.equal(await page.evaluate(() => window.submission.mode), "submit");
-  assert.equal(await page.evaluate(() => window.submission.source), "code in python");
+  assert.equal(await page.evaluate(() => window.submission.source), "revised python");
   assert.deepEqual(errors, []);
   console.log("Custom inputs for all eight languages, consent, cancellation, stale results, rerun, and submission passed with test adapters.");
 } finally {

@@ -31,8 +31,11 @@ Reload the page to try Monaco again.
 2. Select **Rerun this input**.
 3. On the website, review the code and arguments before you confirm the run.
 4. Compare the output with the expected value.
-5. Edit the solution and run the same input again.
+5. After you edit the solution, select **Rerun saved input** in the custom result.
 6. Run the full tests before you submit.
+
+**Rerun saved input** uses the arguments from the last completed custom run with your current solution.
+It leaves any new arguments in the text field. On the website, confirm each run before it starts.
 
 For a new case, open **Custom input**. Enter one JSON array with the function arguments in order.
 For example, enter `[[2, -1, 4, 3], 2]` for the readings and the window size.

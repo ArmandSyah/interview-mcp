@@ -9,6 +9,12 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
   const status = host.querySelector('[role="status"]');
   const result = host.querySelector(".custom-result");
   const run = form.querySelector("button");
+  const rerun = document.createElement("button");
+  rerun.type = "button";
+  rerun.disabled = true;
+  rerun.className = "btn";
+  rerun.textContent = "Rerun saved input";
+  rerun.setAttribute("aria-describedby", "runner-note");
   let ready = false;
   const sample = exactJSONString(problem.cases[0].input);
   let controller;
@@ -32,18 +38,21 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       pre.textContent = text;
       result.append(label, pre);
     }
-    if (saved.revision !== draft.revision) {
+    const current = saved.revision === draft.revision && saved.code === draft.code;
+    if (!current) {
       const stale = document.createElement("p");
       stale.className = "notice";
       stale.textContent = "This result belongs to an earlier draft.";
       result.append(stale);
     }
     row("Input", saved.input);
+    rerun.onclick = () => confirmRun(saved.input);
+    result.append(rerun);
     if (saved.expected !== undefined) row("Expected", saved.expected);
     row(saved.error ? "Error" : "Your output", saved.error || saved.output);
     if (saved.stdout) row("Standard output", saved.stdout);
     if (saved.stderr) row("Standard error", saved.stderr);
-    if (saved.line && saved.revision === draft.revision && editor.reveal) {
+    if (saved.line && current && editor.reveal) {
       const jump = document.createElement("button");
       jump.className = "linkbtn";
       jump.textContent = "Go to line " + saved.line;
@@ -61,6 +70,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
   async function execute(customInput, code, revision) {
     const pending = new AbortController();
     controller = pending;
+    rerun.disabled = true;
     run.textContent = "Cancel custom run";
     status.textContent = "Running custom input…";
     const inputText = exactJSONString(customInput);
@@ -85,21 +95,24 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       status.textContent = pending.signal.aborted ? "Custom run canceled." : error.message;
     } finally {
       controller = undefined;
-      run.disabled = !ready;
+      run.disabled = rerun.disabled = !ready;
       run.textContent = "Run custom input";
     }
   }
   form.onsubmit = event => {
     event.preventDefault();
     if (controller) return controller.abort();
-    if (!ready || dialog) return;
+    confirmRun(input.value);
+  };
+  function confirmRun(argumentsText) {
+    if (!ready || dialog || controller) return;
     if (!navigator.onLine) {
       status.textContent = "Reconnect to run custom input. Your draft is still in the editor.";
       return;
     }
     let args;
     try {
-      args = parseExactJSON(input.value);
+      args = parseExactJSON(argumentsText);
     } catch {
       status.textContent = "Enter a valid JSON array. Example " + sample;
       return;
@@ -127,16 +140,21 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
       if (prompt.returnValue === "run" && ready && host.isConnected) void execute(args, code, revision);
     };
     prompt.showModal();
-  };
+  }
   display();
   return {
     display,
     setEnabled(enabled) {
       ready = enabled;
       run.disabled = !controller && !enabled;
+      rerun.disabled = !!controller || !enabled;
     },
     retry(row) {
       host.open = true;
+      if (controller || dialog) {
+        run.focus();
+        return;
+      }
       input.value = row.inputText ?? exactJSONString(row.input);
       input.oninput();
       input.focus();

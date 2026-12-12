@@ -1127,7 +1127,7 @@ function Workbench() {
                   runner={snapshot.customRunner}
                   running={!!snapshot.customRunning}
                   disabled={busy || !connected || !runner?.custom}
-                  run={() => void action(() => window.interview.runCustomCase(customInput))}
+                  run={(args) => void action(() => window.interview.runCustomCase(args))}
                 />
               ) : (
                 <TestResults

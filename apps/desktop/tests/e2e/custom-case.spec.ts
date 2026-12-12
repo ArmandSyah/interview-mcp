@@ -10,7 +10,7 @@ import { pistonPackages } from '../../src/shared/piston-runtimes';
 import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
 
-test('the desktop sidecar builds one isolated custom case per language without saving a grade', async () => {
+test('the desktop sidecar runs and reruns saved inputs in every language without saving a grade', async () => {
   test.skip(
     !!process.env.INTERVIEW_DESKTOP_EXECUTABLE,
     'Source test uses a loopback Piston fixture.',
@@ -71,10 +71,19 @@ test('the desktop sidecar builds one isolated custom case per language without s
         }
         expect(requests.at(-1)?.language).toBe(id);
         expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
+        const editable = page.getByLabel('Function arguments as a JSON array');
+        await editable.fill('[[[999,1000]],1]');
+        const count = requests.length;
+        await page.getByRole('button', { name: 'Rerun saved input' }).click();
+        await expect.poll(() => requests.length).toBe(count + 1);
+        await expect(page.getByRole('button', { name: 'Run custom input' })).toBeEnabled();
+        await expect(editable).toHaveValue('[[[999,1000]],1]');
+        expect(requests.at(-1)?.language).toBe(id);
+        expect(requests.at(-1)?.files[0].content).toMatch(/123L?, 456/);
         const snapshot = await page.evaluate(() => window.interview.snapshot());
         expect(snapshot.sessions.every((s) => s.result === null && !s.submitted)).toBe(true);
       }
-      expect(requests).toHaveLength(8);
+      expect(requests).toHaveLength(16);
       const input = page.getByRole('textbox', { name: 'TypeScript solution editor' });
       await input.press('ControlOrMeta+a');
       await page.keyboard.insertText('// newer draft');

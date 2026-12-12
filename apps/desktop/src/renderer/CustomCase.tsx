@@ -16,7 +16,7 @@ export function CustomCase({
   input: string;
   edit: (input: string) => void;
   runner: Snapshot['customRunner'];
-  run: () => void;
+  run: (args: string) => void;
   running: boolean;
   disabled: boolean;
 }) {
@@ -59,7 +59,7 @@ export function CustomCase({
                 return;
               }
               setWarning('');
-              run();
+              run(input);
             }}
           >
             Run custom input
@@ -83,6 +83,13 @@ export function CustomCase({
             <span>Input</span>
             <code>{result.input}</code>
           </div>
+          <button
+            className="secondary small"
+            disabled={disabled || !runner || running}
+            onClick={() => run(result.input)}
+          >
+            Rerun saved input
+          </button>
           {matching && (
             <div>
               <span>Expected</span>
