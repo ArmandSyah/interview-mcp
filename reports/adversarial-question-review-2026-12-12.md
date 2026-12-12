@@ -32,3 +32,7 @@ They flagged 218 questions at `b684cd6`. Other reviewers checked their findings 
 - Checked diagram insertion, checkpoints and worked designs for all 134 questions with starter diagrams.
 - Ran 18 large integer checks in Piston across eight languages to verify exact output.
 - Verified offline saves, review history and the design canvas in the Linux desktop app.
+- Checked editor behavior in eight languages and restored saved drafts after imports and conflicting edits.
+- Verified three flagged revision hashes so the secret scanner can ignore only those exact matches.
+
+Browser tests used simulated online services. The database tests ran locally. This review did not change the live site.
