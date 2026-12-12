@@ -29,6 +29,19 @@ async function signIn(panel: Locator) {
   await expect(panel.getByRole('button', { name: 'Refresh interviews' })).toBeVisible();
 }
 
+async function checkLocalLimits(panel: Locator, refresh = false) {
+  if (process.env.IWB_E2E_LOCAL_LIMITS !== '1') return;
+  const plan = panel.locator('[data-plan]');
+  if (refresh) {
+    const previous = await plan.elementHandle();
+    await plan.getByRole('button', { name: 'Refresh limits' }).click();
+    await previous.waitForElementState('hidden');
+  }
+  await expect(plan.getByText('Free plan', { exact: true })).toBeVisible();
+  await expect(plan.getByText('Hosted runs remaining 100 of 100.')).toBeVisible();
+  await expect(plan.getByText('Coach reviews are unavailable on this plan.')).toBeVisible();
+}
+
 async function answer(panel: Locator, value: string) {
   const input = panel.getByRole('textbox', { name: 'Your answer', exact: true });
   await input.fill(value);
@@ -180,6 +193,7 @@ test.describe('Online interviews across devices', () => {
     await page.goto(new URL('practice/design/#' + design, website).href);
     const panel = await openInterview(page);
     await signIn(panel);
+    await checkLocalLimits(panel);
     await panel.getByLabel('Store my shared answers', { exact: false }).check();
     const compare = process.env.IWB_E2E_COMPARISON === '1';
     if (compare) await panel.getByLabel(/Allow model/).check();
@@ -205,6 +219,7 @@ test.describe('Online interviews across devices', () => {
 
     const native = await openInterview(await desktop.firstWindow());
     await signIn(native);
+    await checkLocalLimits(native);
     await native
       .getByRole('button', { name: 'Resume Design an API Rate Limiter', exact: true })
       .first()
@@ -217,12 +232,14 @@ test.describe('Online interviews across devices', () => {
     await native.getByRole('button', { name: 'Finish interview' }).click();
     await expect(native.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
 
+    await checkLocalLimits(native, true);
     await panel.getByRole('button', { name: 'Refresh interview', exact: true }).click();
     await expect(panel.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
     await expect(panel.locator('.online-event').filter({ hasText: 'Data · revise' })).toContainText(
       revision,
     );
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
+    await checkLocalLimits(panel, true);
     if (process.env.IWB_E2E_DEBRIEF === '1') {
       await panel.getByRole('button', { name: 'Open interview debrief' }).click();
       await panel.getByRole('checkbox', { name: new RegExp(original) }).check();

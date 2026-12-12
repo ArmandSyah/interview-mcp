@@ -11,7 +11,15 @@ import { build } from 'esbuild';
 
 const root = mkdtempSync(join(tmpdir(), 'iw-resume-'));
 const db = join(root, 'pg');
-const user = { id: randomUUID(), email: 'candidate@example.invalid', role: 'authenticated' };
+const user = {
+  id: randomUUID(),
+  email: 'candidate@example.invalid',
+  role: 'authenticated',
+  is_anonymous: false,
+  email_confirmed_at: new Date().toISOString(),
+};
+const serviceKey = randomUUID();
+const limits = [];
 const other = { userId: randomUUID(), email: 'other@example.invalid' };
 const otherToken = randomUUID();
 const password = randomUUID();
@@ -45,16 +53,33 @@ const sql = (input, args = []) =>
   ).trim();
 
 async function backend(origin) {
-  const outfile = join(root, 'handler.mjs');
+  // Only the loopback project exists in the bundled Edge Functions. No worker or model is configured.
+  const settings = {
+    SUPABASE_URL: origin,
+    SUPABASE_ANON_KEY: publicKey,
+    SUPABASE_SERVICE_ROLE_KEY: serviceKey,
+    COACH_ALLOWED_ORIGINS: origin,
+  };
+
   await build({
-    entryPoints: ['../../supabase/functions/interview-session/handler.ts'],
-    nodePaths: [join(process.cwd(), 'node_modules')],
+    entryPoints: {
+      interview: '../../supabase/functions/interview-session/handler.ts',
+      runs: '../../supabase/functions/code-runs/handler.ts',
+    },
+    nodePaths: [
+      join(process.cwd(), 'node_modules'),
+      join(process.cwd(), '../../site/node_modules'),
+    ],
+    define: { 'Deno.env.get': 'getSetting' },
+    banner: { js: `const getSetting = name => (${JSON.stringify(settings)})[name];` },
     bundle: true,
     platform: 'node',
-    format: 'esm',
-    outfile,
+    format: 'cjs',
+    outExtension: { '.js': '.cjs' },
+    outdir: root,
   });
-  const { interviewHandler } = await import(outfile);
+  const { interviewHandler } = await import(join(root, 'interview.cjs'));
+  const { handle: codeRuns } = await import(join(root, 'runs.cjs'));
   const rpc = (fn, owner, value) =>
     JSON.parse(
       sql('set role service_role; select public.' + fn + "(:'owner', :'value');", [
@@ -64,7 +89,7 @@ async function backend(origin) {
         'value=' + value,
       ]),
     );
-  return interviewHandler({
+  const handle = interviewHandler({
     origins: [origin],
     authenticate: async (_, token) =>
       token === otherToken
@@ -76,6 +101,31 @@ async function backend(origin) {
     call: async (owner, command) => rpc('iwb_interview_session', owner, JSON.stringify(command)),
     dispatch: async () => false,
   });
+  return { handle, codeRuns, rpc };
+}
+
+function checkUsage() {
+  const tables = [
+    'compute_starts',
+    'code_runs',
+    'coach_daily_accounts',
+    'coach_daily_total',
+    'interview_reviews',
+    'interview_debriefs',
+    'example_receipts',
+    'chat_receipts',
+    'coach_turns',
+  ];
+  const counts = sql(
+    tables
+      .map((table) => `select '${table}',count(*) from iwb_private.${table} having count(*)>0`)
+      .join(' union all '),
+  );
+  assert.equal(
+    counts,
+    '',
+    'Authored feedback must leave usage, jobs and non-interview receipts empty',
+  );
 }
 
 const server = createServer();
@@ -108,7 +158,8 @@ try {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const handle = await backend(origin);
+  const { handle, codeRuns, rpc } = await backend(origin);
+  checkUsage();
 
   server.on('request', async (req, res) => {
     try {
@@ -134,7 +185,50 @@ try {
           token_type: 'bearer',
         });
       }
-      if (path === '/auth/v1/user') return json(user);
+      if (path === '/auth/v1/user') {
+        if (!tokens.some((token) => req.headers.authorization === 'Bearer ' + token))
+          return res.writeHead(401).end();
+        return json(user);
+      }
+      // Bridge the two read-only calls from the real Supabase client to the disposable database.
+      if (path.startsWith('/rest/v1/rpc/')) {
+        if (req.headers.apikey !== serviceKey) return res.writeHead(403).end();
+        const args = JSON.parse(body);
+        if (path === '/rest/v1/rpc/iwb_plan') {
+          assert.equal(args.account, user.id);
+          return json(rpc('iwb_plan', args.account, args.review_cap));
+        }
+        if (path === '/rest/v1/rpc/iwb_latest_code_run') {
+          assert.equal(args.candidate, user.id);
+          assert.equal(args.interview, null);
+          return json(
+            JSON.parse(
+              sql(
+                "set role service_role; select public.iwb_latest_code_run(:'owner', :'problem', null);",
+                ['-v', 'owner=' + args.candidate, '-v', 'problem=' + args.problem],
+              ),
+            ),
+          );
+        }
+        return res.writeHead(404).end();
+      }
+      if (path === '/functions/v1/code-runs') {
+        const response = await codeRuns(
+          new Request(origin + path, { method: req.method, headers: req.headers, body }),
+        );
+        const data = await response.json();
+        const command = JSON.parse(body);
+        if (!response.ok) console.error(command, data);
+        if (command.action === 'capabilities') {
+          const client = tokens.findIndex(
+            (token) => req.headers.authorization === 'Bearer ' + token,
+          );
+          limits.push({ client, revision: writes.length, data });
+        }
+        return res
+          .writeHead(response.status, Object.fromEntries(response.headers))
+          .end(JSON.stringify(data));
+      }
       if (path === '/functions/v1/interview-session') {
         const request = new Request(origin + path, {
           method: req.method,
@@ -209,6 +303,7 @@ try {
       env: {
         ...process.env,
         IWB_E2E_SITE_URL: origin,
+        IWB_E2E_LOCAL_LIMITS: '1',
         INTERVIEW_SUPABASE_URL: origin,
         INTERVIEW_SUPABASE_PUBLISHABLE_KEY: publicKey,
         IWB_E2E_EMAIL: user.email,
@@ -221,6 +316,22 @@ try {
   const [exit] = await once(child, 'exit');
   assert.equal(exit, 0, 'Cross-device Playwright journey');
   assert.equal(tokens.length, 2);
+  for (const [client, revision] of [
+    [0, 0],
+    [1, 4],
+    [1, 6],
+    [0, 6],
+  ]) {
+    const check = limits.find((limit) => limit.client === client && limit.revision === revision);
+    assert.ok(check, 'Missing limits for client ' + client + ' at revision ' + revision);
+    const { plan, available, languages, modes } = check.data;
+    assert.equal(available, false);
+    assert.deepEqual(languages, []);
+    assert.deepEqual(modes, []);
+    assert.equal(plan.tier, 'free');
+    assert.equal(plan.runs.remaining, plan.runs.limit);
+    assert.equal(plan.reviews.remaining, plan.reviews.limit);
+  }
   const actions = ['start', 'answer', 'continue', 'answer', 'revise', 'finish'];
   assert.deepEqual(
     writes.map((w) => w.command.action),
@@ -247,6 +358,10 @@ try {
     );
     assert.deepEqual(resumed?.data, expected, 'Resume revision ' + expected.revision);
   }
+  checkUsage();
+  console.log(
+    'Both clients retained the full Free allowance. No execution or review usage was recorded.',
+  );
   const rows = sql(`select json_build_array(r.command_id,r.session_id,e.seq,e.body->>'action')
     from iwb_private.interview_receipts r full join iwb_private.interview_events e
     on e.session_id=r.session_id and e.seq=(r.header->>'revision')::int order by e.seq`);

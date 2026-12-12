@@ -1,7 +1,10 @@
 # Resume one design interview across both clients
 
 The [local check](../apps/desktop/scripts/check-local-interview.mjs) runs the design case from the [cross-device Playwright suite](../apps/desktop/tests/manual/supabase-interview.spec.ts).
-It uses the built website, Electron, the Supabase interview handler and a new PostgreSQL database with all repository migrations.
+It uses the built website, Electron and both Supabase handlers for `interview-session` and `code-runs`.
+The script applies all repository migrations to a new PostgreSQL database.
+A local endpoint connects the Supabase client to the database for the plan and latest run queries.
+No hosted runner or model is available.
 It simulates password sign-in and supplies two separate tokens for one test account.
 A second account attempts to read and revise the active interview.
 
@@ -35,10 +38,17 @@ Desktop resumes revision 4, changes the decision to allow four requests and fini
 The website refreshes the same interview at revision 6.
 The check compares both complete snapshots with the replies that saved those revisions.
 
+The script sets `IWB_E2E_LOCAL_LIMITS=1` for the local journey.
+The manual test skips these checks by default.
+Each client checks the Free plan at sign-in and refreshes the limits after Finish.
+Both must show 100 of 100 hosted runs remaining and no coach reviews on this plan.
+The run count describes the allowance. The capabilities response must also show that no runner is available.
+
 The handler must reject both operations from the other account with `404 session_not_found`.
 After Finish, the script sends all six original commands through the handler again.
 Each replay must return the full original reply, including the saved answers and feedback.
-The database must contain exactly one matching receipt and event for each command, in this order.
+The database must contain no execution starts, code runs, review requests, debriefs or other coaching receipts.
+It must contain exactly one matching interview receipt and event for each command, in this order.
 
 | Revision | Client | Command |
 | --- | --- | --- |
@@ -53,7 +63,8 @@ The database must contain exactly one matching receipt and event for each comman
 
 On December 12, 2026, this check passed with the website and unpacked Linux package built from `23eedd7`.
 The run used Node 24.19.0, Playwright Chromium, Electron 44.5.1 and PostgreSQL 16.15.
-Both account checks passed. Six replays produced six original replies and left six events and six receipts.
+Both account checks passed. Neither client spent allowance.
+Six replays produced six original replies and left six events and six interview receipts.
 
 This local test uses authored feedback. It does not contact hosted services or verify provider linking.
 The public website, real sign-in and a recording with 30-second feedback pauses still need a separate check.
