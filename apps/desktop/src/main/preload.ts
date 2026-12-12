@@ -63,6 +63,8 @@ const api: DesktopAPI = {
   saveCode: (id: string, code: string) => ipcRenderer.invoke('workbench:save', id, code),
   recordPrediction: (runId, answer) =>
     ipcRenderer.invoke('workbench:record-prediction', runId, answer),
+  runCustomCase: (input) => ipcRenderer.invoke('workbench:run-custom-case', input),
+  cancelCustomCase: () => ipcRenderer.invoke('workbench:cancel-custom-case'),
   runTests: (submit: boolean) => ipcRenderer.invoke('workbench:run', submit),
   hint: () => ipcRenderer.invoke('workbench:hint'),
   chat: (text: string) => ipcRenderer.invoke('workbench:chat', text),

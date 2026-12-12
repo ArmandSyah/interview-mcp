@@ -177,6 +177,7 @@ void app.whenReady().then(async () => {
     startupController.abort();
     for (const cancel of cancelDialogs) cancel();
     updates.cancelPending();
+    service.cancelCustomCase();
     service.cancelSandboxSetup();
     window?.webContents.send('workbench:event', { type: 'flush-before-close' });
   });
@@ -260,6 +261,7 @@ void app.whenReady().then(async () => {
           'sandbox-enable',
           'sandbox-stop',
           'run',
+          'run-custom-case',
           'settings',
           'offline-mode',
           'update-check',
@@ -559,6 +561,10 @@ void app.whenReady().then(async () => {
       z.string().max(2000).optional().parse(answer),
     ),
   );
+  handler('run-custom-case', (input) =>
+    service.runCustomCase(z.string().max(100_000).parse(input)),
+  );
+  handler('cancel-custom-case', () => service.cancelCustomCase());
   handler('run', (submit) => service.runTests(z.boolean().parse(submit)));
   handler('hint', () => service.hint());
   handler('chat', (text) => service.chat(z.string().min(1).max(8000).parse(text)));

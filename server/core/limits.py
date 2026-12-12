@@ -31,7 +31,12 @@ class ToolLimits(Middleware):
         limiter = self._limits.setdefault(user_id, SlidingWindowRateLimiter(60, 60))
         if not await limiter.is_allowed():
             raise ToolError("Request limit reached. Try again in a minute.")
-        if context.message.name not in {"get_hint", "run_tests", "submit_solution"}:
+        if context.message.name not in {
+            "get_hint",
+            "run_tests",
+            "run_custom_case",
+            "submit_solution",
+        }:
             return await call_next(context)
         if user_id in self._active_users or self._slots.locked():
             raise ToolError(

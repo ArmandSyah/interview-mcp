@@ -121,6 +121,7 @@ export class WorkbenchService {
   private readonly designs: DesignStore;
   private progress = '';
   private agent: AbortController | null = null;
+  private customRequest?: AbortController;
   private localCoachDiscovery = new AbortController();
   private agentId: string | null = null;
   private approvals = new Map<string, (allow: boolean) => void>();
@@ -264,6 +265,8 @@ export class WorkbenchService {
       error: this.error,
       busy: this.busy,
       chatId: this.agentId,
+      customRunning: !!this.customRequest,
+      customRunner: this.customRunner(),
       workspacePath: this.store.root,
     });
   }
@@ -677,6 +680,7 @@ export class WorkbenchService {
         language: selected,
         attemptId: result.attempt_id,
         code: artifact.contents,
+        starterCode: artifact.contents,
         description,
         chat: [],
         result: null,
@@ -1214,6 +1218,66 @@ export class WorkbenchService {
     );
   }
 
+  private customRunner(): Snapshot['customRunner'] {
+    const session = this.active();
+    if (
+      !session ||
+      this.connectionSettings.connection !== 'local' ||
+      !this.mcp.tools.some((tool) => tool.name === 'run_custom_case')
+    )
+      return undefined;
+    if ((session.language ?? 'python') === 'python' && this.mcp.hasBundledPython) return 'bundled';
+    return this.offlineMode ? undefined : 'piston';
+  }
+
+  cancelCustomCase(): void {
+    this.customRequest?.abort();
+  }
+
+  async runCustomCase(input: string): Promise<void> {
+    this.idle();
+    const session = this.requiredSession();
+    if (!this.customRunner())
+      throw new Error('Custom input needs a local runner for this language.');
+    if (Buffer.byteLength(input, 'utf8') > 100_000 || !Array.isArray(JSON.parse(input)))
+      throw new Error('Enter a JSON array of arguments up to 100 KB.');
+    const code = session.code;
+    const revision = (session.draftRevision ??= randomUUID());
+    const request = new AbortController();
+    this.customRequest = request;
+    this.busy = true;
+    this.error = null;
+    this.publish();
+    try {
+      const response = await this.execute(
+        'run_custom_case',
+        { input_json: input },
+        session,
+        code,
+        request.signal,
+      );
+      request.signal.throwIfAborted();
+      const result = z
+        .object({
+          output: z.string(),
+          stdout: z.string(),
+          stderr: z.string(),
+          error: z.string().nullable(),
+        })
+        .parse(response);
+      this.customRequest = undefined;
+      session.customRun = { code, revision, input, ...result };
+      await this.store.persist();
+    } catch (error) {
+      this.error = request.signal.aborted ? 'Custom run canceled.' : this.sanitize(error);
+      throw new Error(this.error);
+    } finally {
+      this.customRequest = undefined;
+      this.busy = false;
+      this.publish();
+    }
+  }
+
   async runTests(submit: boolean): Promise<void> {
     this.idle();
     const session = this.requiredSession();
@@ -1275,11 +1339,12 @@ export class WorkbenchService {
     draftRevision = session && (session.draftRevision ??= randomUUID()),
   ): Promise<unknown> {
     const input = { ...args };
-    if (['get_problem_description', 'get_hint', 'run_tests', 'submit_solution'].includes(name)) {
+    const runsCode = ['run_tests', 'submit_solution', 'run_custom_case'].includes(name);
+    if (runsCode || name === 'get_problem_description' || name === 'get_hint') {
       if (!session) throw new Error('Choose a problem first');
       input.attempt_id = session.attemptId;
     }
-    if (['run_tests', 'submit_solution'].includes(name)) input.code = code;
+    if (runsCode) input.code = code;
     if (name === 'get_hint') {
       input.current_code = code;
       const depth = z
@@ -1296,15 +1361,18 @@ export class WorkbenchService {
       this.connectionSettings.connection === 'local' &&
       this.mcp.hasBundledPython &&
       (session?.language ?? 'python') === 'python';
-    if (this.offlineMode && ['run_tests', 'submit_solution'].includes(name) && !bundledPython)
+    if (this.offlineMode && runsCode && !bundledPython)
       throw new Error(
         (session?.language ?? 'python') === 'python'
           ? 'Install the desktop download to use the bundled Python runner offline.'
           : 'Offline grading supports Python. You can edit and save this language offline.',
       );
-    const invoke = () => this.mcp.call(name, input, signal);
+    const invoke = () => {
+      signal?.throwIfAborted();
+      return this.mcp.call(name, input, signal);
+    };
     const value =
-      ['run_tests', 'submit_solution'].includes(name) &&
+      runsCode &&
       !bundledPython &&
       (this.connectionSettings.connection === 'local' || this.mcp.usesLocalExecution) &&
       this.connectionSettings.managedSandbox
@@ -1333,6 +1401,7 @@ export class WorkbenchService {
         ? submission.test_run
         : parseTestReport(value, session.attemptId, session.problem.id);
       session.testedRevision = draftRevision;
+      session.testedCode = code;
       session.runId = randomUUID();
       session.resultStale = session.code !== code || session.draftRevision !== draftRevision;
       if (!session.resultStale) delete session.examplesUpdated;
@@ -1685,6 +1754,7 @@ export class WorkbenchService {
   async close({ save = true }: { save?: boolean } = {}): Promise<void> {
     this.localCoachDiscovery.abort();
     this.cancelChat();
+    this.cancelCustomCase();
     for (const approve of this.approvals.values()) approve(false);
     try {
       if (save) await this.prepareClose();

@@ -2040,3 +2040,68 @@ it('saves a prediction locally, rejects stale answers and compares the same case
     await service.close();
   }
 });
+
+it('keeps a custom run on its captured draft without changing the grade', async () => {
+  const { service, mcp } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(false);
+    const before = service.snapshot().sessions[0];
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return { output: '42', stdout: 'trace', stderr: '', error: null };
+    });
+    const result = service.runCustomCase('[1,2]');
+    expect(mcp.call).toHaveBeenLastCalledWith(
+      'run_custom_case',
+      {
+        attempt_id: before.attemptId,
+        code,
+        input_json: '[1,2]',
+      },
+      expect.any(AbortSignal),
+    );
+    await service.saveCode(problem.id, '# new draft');
+    gate.resolve();
+    await result;
+    const after = service.snapshot().sessions[0];
+    expect(after.result).toEqual(before.result);
+    expect(after.runId).toBe(before.runId);
+    expect(after.submitted).toBe(false);
+    expect(after.customRun).toMatchObject({ code, output: '42', input: '[1,2]' });
+    expect(after.customRun?.revision).not.toBe(after.draftRevision);
+    expect(after.code).toBe('# new draft');
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});
+
+it('rejects canceled custom output and retains the last custom result', async () => {
+  const { service, mcp } = await fixture();
+  const gate = deferred();
+  try {
+    await service.startProblem(problem.id);
+    await expect(service.runCustomCase('[]')).rejects.toThrow(/needs a local runner/);
+    mcp.tools.push({ name: 'run_custom_case', inputSchema: { type: 'object' } });
+    mcp.call.mockResolvedValueOnce({ output: '42', stdout: '', stderr: '', error: null });
+    await service.runCustomCase('[1]');
+    mcp.call.mockImplementationOnce(async () => {
+      await gate.promise;
+      return { output: '7', stdout: '', stderr: '', error: null };
+    });
+    const running = service.runCustomCase('[2]');
+    expect(service.snapshot().customRunning).toBe(true);
+    service.cancelCustomCase();
+    gate.resolve();
+    await expect(running).rejects.toThrow('Custom run canceled');
+    expect(service.snapshot().sessions[0].customRun?.output).toBe('42');
+    expect(service.snapshot().customRunning).toBe(false);
+    expect(service.snapshot().busy).toBe(false);
+  } finally {
+    gate.resolve();
+    await service.close();
+  }
+});

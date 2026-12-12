@@ -55,6 +55,17 @@ export type PracticeSession = {
   resultStale: boolean;
   draftRevision?: string;
   testedRevision?: string;
+  testedCode?: string;
+  starterCode?: string;
+  customRun?: {
+    code: string;
+    revision: string;
+    input: string;
+    output: string;
+    stdout: string;
+    stderr: string;
+    error: string | null;
+  };
   runId?: string;
   prediction?: Prediction;
   predictionHistory?: PredictionRecord[];
@@ -112,6 +123,8 @@ export type Snapshot = {
   error: string | null;
   busy: boolean;
   chatId: string | null;
+  customRunning?: boolean;
+  customRunner?: 'bundled' | 'piston';
   workspacePath: string;
 };
 export type Approval = { id: string; tool: string; description: string };
@@ -207,6 +220,8 @@ export type DesktopAPI = {
   saveCode(problemId: string, code: string): Promise<void>;
   recordPrediction(runId: string, answer?: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
+  runCustomCase(input: string): Promise<void>;
+  cancelCustomCase(): Promise<void>;
   hint(): Promise<void>;
   chat(text: string): Promise<void>;
   grade(): Promise<void>;

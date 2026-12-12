@@ -555,6 +555,24 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         attempt_id: Identifier returned by start_problem.
         code: Full contents of the user's solution file.
     """
+    run_result = _execute_cases(attempt_id, code)
+    repo.record_event(
+        attempt_id=attempt_id,
+        kind="test_run",
+        payload={
+            "tests_total": run_result.tests_total,
+            "tests_passed": run_result.tests_passed,
+            "all_passed": run_result.all_passed,
+        },
+    )
+
+    return run_result
+
+
+def _execute_cases(
+    attempt_id: str, code: str, custom_input: list[object] | None = None
+) -> TestRunResult:
+    """Run the pinned attempt in its usual sandbox. Only run_tests records a grade."""
     attempt = repo.get_attempt(attempt_id)
     if attempt is None:
         raise ValueError(f"Attempt {attempt_id!r} not found. Call start_problem first.")
@@ -578,10 +596,13 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
     )
     bundled = attempt.language == "python" and getattr(sys, "frozen", False)
 
+    inputs = [(_test_input_as_list(case["input"]), case["expected"]) for case in test_cases]
+    if custom_input is not None:
+        if not inputs or len(custom_input) != len(inputs[0][0]):
+            raise ValueError("Supply one JSON value for each function argument.")
+        inputs = [(custom_input, None)]
     case_results: list[TestCaseResult] = []
-    for index, test_case in enumerate(test_cases):
-        test_input = _test_input_as_list(test_case["input"])
-        expected = test_case["expected"]
+    for index, (test_input, expected) in enumerate(inputs):
         wrapper = (
             build_program(signature, attempt.language, user_code, test_input)
             if signature
@@ -666,16 +687,6 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
         tests_passed=tests_passed,
         tests=case_results,
         all_passed=tests_passed == len(case_results) and len(case_results) > 0,
-    )
-
-    repo.record_event(
-        attempt_id=attempt.id,
-        kind="test_run",
-        payload={
-            "tests_total": run_result.tests_total,
-            "tests_passed": run_result.tests_passed,
-            "all_passed": run_result.all_passed,
-        },
     )
 
     return run_result

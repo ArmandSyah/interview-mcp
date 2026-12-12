@@ -294,3 +294,45 @@ def test_event_recorded(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> Non
         "tests_passed": 1,
         "all_passed": False,
     }
+
+
+def test_custom_case_preserves_grades_and_wide_values(
+    attempt_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from server.desktop import run_custom_case
+
+    def handler(program: str) -> ExecutionResult:
+        assert "[[8, 9], 17]" in program
+        return ExecutionResult(
+            stdout="trace\n__INTERVIEW_MCP_RESULT__\n9007199254740993\n",
+            stderr="",
+            exit_code=0,
+            timed_out=False,
+            wall_time_ms=1,
+        )
+
+    _install_fake_client(monkeypatch, handler)
+    result = run_custom_case(attempt_id, "def pair_budget_match(p,b): pass", "[[8,9],17]")
+    assert result == {
+        "output": "9007199254740993",
+        "stdout": "trace\n",
+        "stderr": "",
+        "error": None,
+    }
+    with base.SessionLocal() as session:
+        assert not session.scalars(
+            select(Event).where(Event.kind.in_(["test_run", "submission"]))
+        ).all()
+
+
+@pytest.mark.parametrize("text", ["not json", "{}", "[1]", "[null,NaN]", " " * 100_001])
+def test_custom_case_rejects_invalid_arguments(
+    attempt_id: str, text: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from server.desktop import run_custom_case
+
+    client = Mock()
+    monkeypatch.setattr(main, "_piston_client", client)
+    with pytest.raises(ValueError):
+        run_custom_case(attempt_id, "def pair_budget_match(p,b): pass", text)
+    client.execute.assert_not_called()

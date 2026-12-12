@@ -1,3 +1,4 @@
+import { CustomCase } from './CustomCase';
 import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
 import figureIndex from '../../../../problems/figures/index.json';
@@ -20,6 +21,7 @@ import {
   MessageSquare,
   Play,
   Search,
+  RotateCcw,
   Send,
   Settings2,
   ShieldCheck,
@@ -90,7 +92,8 @@ function Workbench() {
   const [difficulty, setDifficulty] = useState('all');
   const [showQuestion, setShowQuestion] = useState(true);
   const [tab, setTab] = useState<'solution' | 'problem'>('solution');
-  const [bottomTab, setBottomTab] = useState<'tests' | 'progress'>('tests');
+  const [bottomTab, setBottomTab] = useState<'tests' | 'progress' | 'custom'>('tests');
+  const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [settingsOpen, setSettingsOpen] = useState<boolean | 'runner'>(false);
   const [queueOpen, setQueueOpen] = useState(false);
   const queueOpener = useRef<HTMLElement | null>(null);
@@ -320,6 +323,15 @@ function Workbench() {
   const choices = snapshot?.problems.find((problem) => problem.id === active?.problem.id)
     ?.languages ?? [activeLanguage];
   const activeResult = savedTestReport(active);
+  const inputKey = snapshot?.workspaceId + '/' + active?.attemptId;
+  const customInput = customInputs[inputKey] ?? active?.customRun?.input ?? '';
+  const changeInput = (value: string) => setCustomInputs((all) => ({ ...all, [inputKey]: value }));
+  const retry = (input: unknown[]) => {
+    const text = JSON.stringify(input);
+    changeInput(text);
+    setBottomTab('custom');
+    void action(() => window.interview.runCustomCase(text));
+  };
   const chat = active?.chat ?? snapshot?.welcomeChat ?? [];
   useEffect(() => {
     chatEnd.current?.scrollIntoView({ behavior: 'smooth' });
@@ -828,6 +840,20 @@ function Workbench() {
               <span className="untitled">Welcome to your workbench</span>
             )}
             <div className="tab-spacer" />
+            {active?.starterCode && tab === 'solution' && (
+              <button
+                className="export-button"
+                disabled={busy}
+                title="Reset code"
+                aria-label="Reset code"
+                onClick={() => {
+                  if (window.confirm('Replace this draft with the starter code?'))
+                    edit(active.starterCode!);
+                }}
+              >
+                <RotateCcw size={15} />
+              </button>
+            )}
             {active && (
               <button
                 className="export-button"
@@ -982,6 +1008,14 @@ function Workbench() {
                   </span>
                 )}
               </button>
+              {active && (
+                <button
+                  className={bottomTab === 'custom' ? 'active' : ''}
+                  onClick={() => setBottomTab('custom')}
+                >
+                  CUSTOM INPUT
+                </button>
+              )}
               <button
                 className={bottomTab === 'progress' ? 'active' : ''}
                 onClick={() => setBottomTab('progress')}
@@ -995,8 +1029,20 @@ function Workbench() {
             <div className="results-body">
               {bottomTab === 'progress' ? (
                 <Markdown text={snapshot.progress || 'Your attempts will appear here.'} />
+              ) : bottomTab === 'custom' && active ? (
+                <CustomCase
+                  key={inputKey}
+                  session={active}
+                  input={customInput}
+                  edit={changeInput}
+                  runner={snapshot.customRunner}
+                  running={!!snapshot.customRunning}
+                  disabled={busy || !connected}
+                  run={() => void action(() => window.interview.runCustomCase(customInput))}
+                />
               ) : (
                 <TestResults
+                  retry={snapshot.customRunner && connected ? retry : undefined}
                   key={active?.attemptId}
                   session={active}
                   busy={busy}
@@ -1409,6 +1455,7 @@ function savedTestReport(session?: PracticeSession) {
 }
 
 function TestResults({
+  retry,
   session,
   busy,
   discussFailure,
@@ -1418,6 +1465,7 @@ function TestResults({
   busy: boolean;
   discussFailure?: () => void;
   traceFailure: (runId: string) => void;
+  retry?: (input: unknown[]) => void;
 }) {
   const [onlyFailed, setOnlyFailed] = useState(false);
   const result = savedTestReport(session);
@@ -1488,6 +1536,12 @@ function TestResults({
           <span className="stale-badge">Local report — not server verified</span>
         )}
       </div>
+      {session?.testedCode && (
+        <details className="test-detail">
+          <summary>Code used for this run</summary>
+          <pre>{session.testedCode}</pre>
+        </details>
+      )}
       <div className="test-cases">
         {visibleCases.map((test) => (
           <details
@@ -1514,6 +1568,15 @@ function TestResults({
                 <span>Actual</span>
                 <code>{JSON.stringify(test.actual)}</code>
               </div>
+              {retry && (
+                <button
+                  className="secondary small"
+                  disabled={busy}
+                  onClick={() => retry(test.input)}
+                >
+                  Rerun this input
+                </button>
+              )}
               {test.error && (
                 <div>
                   <span>Error</span>
