@@ -248,7 +248,8 @@ export async function transferWork() {
         link.download = "interview-workbench-local-work.json";
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-        status.textContent = `Saved ${describe(file.records.length)}. Skipped ${describe(skipped)} because the data or question was unavailable.`;
+        status.textContent = `Saved ${describe(file.records.length)}.` +
+          (skipped ? ` Skipped ${describe(skipped)} because the data or question was unavailable.` : "");
       } catch {
         status.textContent =
           "Could not download your saved work. Check browser storage and the 16 MB file limit.";
@@ -268,9 +269,14 @@ export async function transferWork() {
           catalog,
         );
         changed ||= copied > 0;
-        status.textContent =
-          `Copied ${describe(copied)}. ${unchanged} matched. Kept ${describe(conflicts)} with local changes. Skipped ${describe(unavailable)} for questions outside this library. Could not save ${describe(failed)}.` +
-          (changed ? " Close to refresh the library." : "");
+        status.textContent = [
+          `Copied ${describe(copied)}.`,
+          unchanged && `${describe(unchanged)} already matched.`,
+          conflicts && `${describe(conflicts)} differed. This browser opens your local work. The other version is in the import file.`,
+          unavailable && `Skipped ${describe(unavailable)} for questions outside this library.`,
+          failed && `Could not save ${describe(failed)}.`,
+          changed && "Close to refresh the library.",
+        ].filter(Boolean).join(" ");
       } catch {
         status.textContent =
           "Import failed. Choose a valid Workbench file up to 16 MB. No records changed.";

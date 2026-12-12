@@ -65,8 +65,8 @@ export function SandboxSettings({
       </p>
       {enabled && (
         <p className="form-note">
-          Opted in: starts on Run/Submit, stops after five idle minutes and on exit. Runtime data is
-          kept.
+          Run or Submit starts the sandbox. It stops after five minutes of inactivity or when you
+          exit Workbench. Docker stores the installed runtimes for the next session.
         </p>
       )}
       <div className="distribution-actions">

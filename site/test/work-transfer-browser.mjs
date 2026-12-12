@@ -43,7 +43,7 @@ try {
     const event = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download saved work" }).click();
     const file = await event;
-    await page.getByText(/Skipped 0 records/).waitFor();
+    await page.getByText(/^Saved [0-9]+ records?\.$/).waitFor();
     const buffer = await readFile(await file.path());
     assert(!buffer.includes("fake-secret"));
     return { name: file.suggestedFilename(), mimeType: "application/json", buffer };
@@ -94,7 +94,7 @@ try {
   await page.goto(newSite + coding.replace("python", "go"));
   await editor.fill("// second language");
   const reverse = await fileFrom(newSite + "practice/");
-  assert.match(await sendTo(oldSite + "practice/design/", reverse), /Copied 1 record.*Kept [1-9]/);
+  assert.match(await sendTo(oldSite + "practice/design/", reverse), /Copied 1 record.*[1-9] records? differed.*opens your local work.*other version is in the import file/);
   await page.goto(oldSite + coding);
   assert.equal(await editor.inputValue(), "# original draft");
   await page.goto(oldSite + coding.replace("python", "go"));

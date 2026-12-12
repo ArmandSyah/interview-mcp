@@ -78,7 +78,7 @@ export async function offerPreviewImport(manual = false) {
   dialog.setAttribute("aria-labelledby", "preview-title");
   dialog.innerHTML = `<h2 id="preview-title">Keep your preview work</h2>
     <p>Copy drafts, design notes, checkpoints, and progress into this app. Your work stays in this browser.</p>
-    <p>If you have two versions, the app keeps its current version. The download includes the original preview version.</p>
+    <p>If the versions differ, the app opens your current work. Select Download preview work to get the earlier version.</p>
     <p role="status"></p>
     <a download="interview-workbench-preview.json">Download preview work</a>
     <form method="dialog" class="actions">
@@ -95,7 +95,7 @@ export async function offerPreviewImport(manual = false) {
     dialog.querySelector("[role=status]").textContent = [
       `Copied ${count(copied)}.`,
       unchanged ? `${count(unchanged)} already matched.` : "",
-      conflicts ? `Kept both versions of ${count(conflicts)}.` : "",
+      conflicts ? `${count(conflicts)} differed. The app opens your current work. The preview download includes the other version.` : "",
       failed ? `Could not copy ${count(failed)}. Download a copy before you clear site data.` : "Your originals are still available.",
     ].join(" ");
     copy.hidden = true;

@@ -165,7 +165,7 @@ try {
   assert.equal(await saved("interview-workbench:practice:v1:" + other), null);
   await page.getByRole("button", {name:"Preview work",exact:true}).click();
   await page.getByRole("button", {name:"Import preview work"}).click();
-  await page.getByText(/Copied 3 records.*Kept both versions of 1 record/).waitFor();
+  await page.getByText(/Copied 3 records.*1 record differed.*opens your current work.*preview download includes the other version/).waitFor();
   const download = page.waitForEvent("download");
   await page.getByRole("link", {name:"Download preview work"}).click();
   const backup = await (await download).createReadStream();

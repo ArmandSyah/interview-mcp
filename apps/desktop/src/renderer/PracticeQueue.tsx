@@ -475,7 +475,7 @@ export function PracticeQueueDialog({
                 </p>
                 {draft.expected_version !== item.version && (
                   <div className="inline-error">
-                    This reminder changed. Your draft was kept.
+                    The reminder changed. Your answers are still in the form.
                     <button
                       type="button"
                       className="secondary small"
@@ -542,7 +542,8 @@ export function PracticeQueueDialog({
                 )}
                 {item.paused && (
                   <p className="form-note">
-                    Resume the reminder before recording recall. Existing reflections are kept.
+                    Resume the reminder to save a new reflection. You can still read earlier
+                    reflections below.
                   </p>
                 )}
                 <details className="practice-reflection-history">
