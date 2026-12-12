@@ -159,7 +159,12 @@ def database():
             create role authenticated nologin;
             create role service_role nologin bypassrls;
             create schema auth;
-            create table auth.users(id uuid primary key);
+            create table auth.users(
+              id uuid primary key,
+              email text default 'candidate@example.invalid',
+              email_confirmed_at timestamptz default now(),
+              is_anonymous boolean default false
+            );
             grant usage on schema auth to authenticated, anon;
             create function auth.jwt() returns jsonb language sql stable as
               $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;

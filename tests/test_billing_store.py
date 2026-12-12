@@ -181,7 +181,12 @@ def migrated_billing(billing_server: Database):
         create role authenticated nologin;
         create role service_role nologin bypassrls;
         create schema auth;
-        create table auth.users(id uuid primary key);
+        create table auth.users(
+              id uuid primary key,
+              email text default 'candidate@example.invalid',
+              email_confirmed_at timestamptz default now(),
+              is_anonymous boolean default false
+            );
         grant usage on schema auth to authenticated, anon;
         create function auth.jwt() returns jsonb language sql stable as
           $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
@@ -1178,3 +1183,149 @@ def test_judge_retry_recovers_original_revision_during_outage(database: Database
 
 def test_question_tiers_and_review_refunds(database: Database) -> None:
     database.sql((ROOT / "supabase/tests/question-access.sql").read_text(encoding="utf-8"))
+
+
+def _example_reservation(database, user=ALICE):
+    return database.sql(f"set role service_role; select public.iwb_reserve_examples('{user}')")
+
+
+def _start_run(database, mode="tests", owner=ALICE, request=None, **overrides):
+    args = dict(
+        requestId=str(request or uuid4()),
+        problemId="0002-peak-signal-window",
+        language="python",
+        mode=mode,
+        draftRevision="draft-1",
+        sourceDigest="a" * 64,
+        fingerprint="b" * 64,
+        ciphertext="synthetic",
+    )
+    args.update(overrides)
+    return json.loads(
+        database.sql(
+            "set role service_role; "
+            f"select public.iwb_code_run('create','{owner}','{json.dumps(args)}')"
+        )
+    )
+
+
+def test_compute_reservations_require_the_service_and_limit_concurrent_calls(database):
+    for role in ("anon", "authenticated"):
+        for rpc in ["iwb_reserve_examples", "iwb_finish_examples"]:
+            database.sql(f"set role {role}; select public.{rpc}('{ALICE}')", success=False)
+    database.sql("set role service_role; select * from iwb_private.compute_starts", success=False)
+    assert not _example_reservation(database, uuid4())
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda _: _example_reservation(database), range(8)))
+    assert sum(bool(value) for value in results) == 1
+    reservation = next(value for value in results if value)
+    finish = f"set role service_role; select public.iwb_finish_examples('{reservation}')"
+    assert database.sql(finish) == "t"
+    assert database.sql(finish) == "f"
+    assert not _example_reservation(database)
+    assert _example_reservation(database, BOB)
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "99"
+
+
+def test_global_compute_budget_serializes_both_endpoints(database):
+    database.sql(
+        "truncate iwb_private.compute_starts; update iwb_private.compute_limits set global_starts=1"
+    )
+    try:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            calls = [
+                pool.submit(_example_reservation, database, ALICE)
+                if i % 2
+                else pool.submit(_start_run, database, "submit", BOB)
+                for i in range(8)
+            ]
+        results = [call.result() for call in calls]
+        assert (
+            sum(bool(value) if isinstance(value, str) else "runId" in value for value in results)
+            == 1
+        )
+        assert database.sql("select count(*) from iwb_private.compute_starts") == "1"
+    finally:
+        database.sql("update iwb_private.compute_limits set global_starts=2000")
+
+
+def test_pending_direct_runs_expire_without_an_early_budget_refund(database):
+    database.sql("update iwb_private.compute_limits set account_jobs=1")
+    try:
+        pending = _example_reservation(database)
+        assert pending
+        assert _start_run(database) == {"error": "capacity"}
+        database.sql(
+            "update iwb_private.compute_starts set started_at=now()-interval '121 seconds' "
+            f"where id='{pending}'"
+        )
+        assert database.sql(f"select public.iwb_finish_examples('{pending}')") == "f"
+        assert _start_run(database)["status"] == "queued"
+        assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "98"
+    finally:
+        database.sql("update iwb_private.compute_limits set account_jobs=3")
+
+
+@pytest.mark.parametrize("mode", ["examples", "tests", "submit"])
+def test_queue_retries_and_cancellation_preserve_the_shared_budget(database, mode):
+    database.sql("update iwb_private.plan_policy set run_limit=1 where tier='free'")
+    try:
+        request = uuid4()
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            results = list(pool.map(lambda _: _start_run(database, mode, ALICE, request), range(5)))
+        first = results[0]
+        assert first["status"] == "queued" and all(value == first for value in results)
+        assert _start_run(database, mode, ALICE, request, fingerprint="c" * 64) == {
+            "error": "request_conflict"
+        }
+        assert _start_run(database, mode, BOB)["status"] == "queued"
+        canceled = json.loads(
+            database.sql(
+                f"select public.iwb_code_run('cancel','{ALICE}',"
+                f"jsonb_build_object('runId','{first['runId']}'))"
+            )
+        )
+        assert canceled["status"] == "canceled" and canceled["allowance"] == "released"
+        assert _start_run(database, mode, ALICE, request) == canceled
+        assert _start_run(database, mode) == {"error": "capacity"}
+        database.sql(
+            "update iwb_private.compute_starts set started_at=now()-interval '1 minute' "
+            f"where owner_id='{ALICE}'"
+        )
+        assert not _example_reservation(database)
+        assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "0"
+        database.sql(
+            "update iwb_private.compute_starts set started_at=now()-interval '25 hours' "
+            f"where owner_id='{ALICE}'"
+        )
+        assert _example_reservation(database)
+        assert _start_run(database, mode) == {"error": "capacity"}
+    finally:
+        database.sql("update iwb_private.plan_policy set run_limit=100 where tier='free'")
+
+
+@pytest.mark.parametrize("field", ["is_anonymous=true", "email_confirmed_at=null", "email=''"])
+def test_compute_admission_requires_confirmed_identity(database, field):
+    database.sql(f"update auth.users set {field} where id='{ALICE}'")
+    assert not _example_reservation(database)
+    assert _start_run(database) == {"error": "capacity"}
+    assert (
+        database.sql(f"select count(*) from iwb_private.compute_starts where owner_id='{ALICE}'")
+        == "0"
+    )
+
+
+def test_worker_failure_and_missing_heartbeat_have_different_costs(database):
+    assert _start_run(database, workerAvailable=False, ciphertext=None) == {
+        "error": "execution_unavailable"
+    }
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "100"
+    run = _start_run(database)
+    job = json.loads(
+        database.sql("""select public.iwb_judge_work('claim','{"languages":["python"]}')""")
+    )
+    assert job["runId"] == run["runId"]
+    fields = json.dumps({"runId": job["runId"], "lease": job["lease"]})
+    failed = json.loads(database.sql(f"select public.iwb_judge_work('fail','{fields}')"))
+    assert failed["status"] == "unavailable"
+    assert database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'") == "99"

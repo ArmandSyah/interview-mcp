@@ -31,3 +31,17 @@ The initial policy preserves the existing run ceiling. It also preserves the exi
 A Free account has no hosted model allowance until the operator approves a preview.
 The database checks the current subscription for each new request. It ignores client claims about the plan.
 Both online panels use the same policy response to show the remaining allowance and the next reset.
+
+## Hosted code limits
+
+Each accepted request uses one start. Direct examples, queued examples, tests, and submissions share the limit.
+A worker outage before admission uses no start. A cancellation or failure after admission still consumes one start.
+A repeat of the same queue request returns its existing result. It does not reserve another start.
+The database retains a short record of each start after interview deletion. It stores no code in this record.
+
+The initial limits permit 100 starts per account and 2,000 across all accounts in a rolling 24-hour period.
+At most three jobs per account and 48 jobs overall can remain active.
+Direct examples also require a five-second gap after the last start on that account.
+The trusted examples service releases the active slot after completion. Unresolved slots expire after 120 seconds.
+Only the trusted service can call the reservation functions. A missing policy or an unconfirmed account blocks execution.
+An operator can pause all new starts by setting `iwb_private.compute_limits.global_starts` to zero.

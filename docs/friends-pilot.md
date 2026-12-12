@@ -55,7 +55,7 @@ Use disposable accounts A and B plus synthetic work. Record each call or click, 
 | --- | --- | --- |
 | A signed in on web and desktop | Share one answer on web. Reopen the interview on desktop. Leave another draft local. | Only the shared answer appears on desktop. Signing in alone sends no draft. |
 | Older installed desktop build | Upgrade over the saved profile. Disconnect. Reopen code and a design checkpoint. Run Python and export. | The old grades, draft, and diagram survive. Open the exported file on another machine. |
-| Staging worker with an accepted job | Interrupt the worker. Retry the request while the draft changes. Switch to B, then back to A. | B sees none of A’s work. A sees one result for the submitted revision. A service failure releases the allowance. |
+| Staging worker with an accepted job | Interrupt the worker. Retry the request while the draft changes. Switch to B, then back to A. | B sees none of A’s work. A sees one result for the submitted revision. An admitted job uses one start, even if the service fails. |
 | Finished mock with a paid test entitlement | Decline a review. Then select two turns, create the review twice, expire the plan, and export. | Decline uses zero units. Both creations return the same document and use one unit total. Export before the interview expires after 30 days of inactivity. The former subscriber can reopen and export it. |
 
 Stop a release for lost work, an incorrect verified grade, a duplicate charge, or cross-account disclosure. Track payments and acquisition spending only after the paid pilot begins. Initial advertising spend is zero.

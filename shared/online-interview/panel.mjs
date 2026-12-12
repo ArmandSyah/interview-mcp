@@ -591,9 +591,9 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
   function showResult(section, s, local) {
     if (run) {
       section.append(el('p', 'Run status: ' + run.status));
-      const allowance = { used: 'This run used one grading allowance. Reopening it uses none.',
-        reserved: 'One grading allowance is reserved while this run is pending.',
-        released: 'This run used no grading allowance.' };
+      const allowance = { used: 'This run used one start. Reopening it uses none.',
+        reserved: 'This pending run counts as one start.',
+        released: 'There is no grade. This run still counts toward the limit on starts.' };
       if (allowance[run.allowance]) section.append(el('p', allowance[run.allowance]));
       if (run.sourceDigest && local?.questionId === run.problemId && typeof local.code === 'string') {
         const digest = run.sourceDigest;
@@ -655,7 +655,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
     const section = el('section');
     section.dataset.plan = '';
     section.append(el('strong', plan.tier === 'pro' ? 'Pro plan' : 'Free plan'));
-    for (const [label, usage] of [['Hosted runs', plan.runs], ['Coach reviews', plan.reviews]]) {
+    for (const [label, usage] of [['Hosted starts', plan.runs], ['Coach reviews', plan.reviews]]) {
       const next = usage.resetAt ? ' Next reset ' + new Date(usage.resetAt).toLocaleString() + '.' : '';
       section.append(el('p', label + ' remaining ' + usage.remaining + ' of ' + usage.limit + '.' + next));
     }

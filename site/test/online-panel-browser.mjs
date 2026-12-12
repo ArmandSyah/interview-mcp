@@ -153,7 +153,7 @@ try {
     page.getByRole("button", { name, exact: true }).click();
   const storage = page.getByRole("checkbox", {name: /Store my shared answers/});
   await storage.waitFor();
-  await page.getByText(/Hosted runs remaining 13 of 100.*Next reset/).waitFor();
+  await page.getByText(/Hosted starts remaining 13 of 100.*Next reset/).waitFor();
   await page.getByText(/New debriefs require Pro/).waitFor();
   const target = await storage.evaluate(el => el.closest("label").getBoundingClientRect().height);
   assert.ok(target >= 48, "Account consent target height was " + target);
