@@ -1,6 +1,8 @@
 # Cost controls for hosted code runs
 
-**Keep hosted execution off by default.** These proposed limits require separate approval and implementation.
+**Keep hosted execution off by default.** The local branch enforces [start and guest limits](distributed-submission-limits.md).
+The host window, smaller queue and stricter start limits below remain proposals.
+No host or public admission service runs as part of this change.
 Examples, custom input, tests and submissions share one budget. Local desktop execution uses none of it.
 
 ## Oregon staging estimate

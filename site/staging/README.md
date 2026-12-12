@@ -1,7 +1,7 @@
 # Test Cloudflare Pages and move local work
 
 The existing GitHub Pages site remains available. The staging workflow has no production deploy step.
-Cloudflare Pages can serve the existing static app and route example requests through a same-origin function.
+Cloudflare Pages can serve the existing static app and route new runs through same-origin functions.
 Supabase still provides authentication and hosted interviews. GitHub Releases still serves installers and checksums.
 
 ## Test without a Cloudflare account
@@ -64,16 +64,38 @@ Allow the exact preview origin in the staging backend. Do not allow arbitrary pr
 Pages redirects `auth-callback.html` to `auth-callback`. Confirm that the query string survives this redirect.
 The build rejects the published project, its key, and checkout settings. Keep provider credentials in Supabase.
 
-## Connect the example runner
+## Connect the judge
 
-The only [Function route](https://developers.cloudflare.com/pages/functions/routing/) is `POST /api/examples`.
+Keep hosted execution disabled during setup. Apply the [migrations](../../supabase/migrations) to the staging project first.
+Set the Pages Preview variables `IWB_SUPABASE_URL` and `IWB_PUBLIC_KEY` to the staging project URL and publishable key.
+Use the same project as the website and desktop clients.
+Generate each of the following server secrets independently with `openssl rand -hex 32`.
+
+| Secret | Where to set it |
+| --- | --- |
+| `IWB_GATEWAY_TOKEN` | Pages Preview and the Supabase `code-runs` function |
+| `IWB_EXAMPLES_TOKEN` | Pages Preview and the private example API |
+
+Store these values only in server secret stores. Keep them out of public JSON, logs and desktop builds.
+The [middleware](../functions/api/_middleware.js) checks [shared capacity](../../docs/distributed-submission-limits.md) before either route forwards a request.
+A missing credential or a failed capacity check prevents dispatch.
+
+For queued runs, the clients send `POST /api/code-runs`. The gateway forwards only authenticated JSON requests to the [submission handler](../../supabase/functions/code-runs/handler.ts).
+Supabase verifies the account before it queues a job. Direct requests to create a job at Supabase return HTTP 403 for verified users.
+Old clients can still read or cancel existing jobs. Update them before enabling new runs.
+For packaged desktop builds, set the public `submissionOrigin` to the exact HTTPS origin of the gateway.
+For a desktop test with an explicit project override, set `INTERVIEW_SUBMISSION_ORIGIN` instead.
+
+### Private example service
+
+The website uses `POST /api/examples` for examples and custom input.
 The browser asks before sending code. The Function checks the origin, request type, and 150,000-byte limit.
-It sends the request body and the Supabase access token without cookies to the `WORKBENCH_EXAMPLES` [service binding](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings).
+It sends the request body, gateway credential, retry headers and user token without cookies to the `WORKBENCH_EXAMPLES` [service binding](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings).
 The Function never evaluates code or follows a redirect.
 
 This binding requires a separately operated Workbench gateway Worker.
 Bind only a Worker that forwards the fixed path to the private [Workbench example service](../../services/code_judge/README.md).
-That service runs `services.code_judge.examples:app` on a prepared Firecracker host.
+Forward `X-IWB-Examples` only to this service. That service runs `services.code_judge.examples:app` on a prepared Firecracker host.
 Keep gateway credentials in server secrets. Apply rate limits at the gateway. Exclude request bodies and authorization headers from logs.
 Leave the binding absent until this service exists and passes isolation tests.
 Neither the deployment nor the local tests create a host or send a real submission.

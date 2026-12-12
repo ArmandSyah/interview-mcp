@@ -36,12 +36,14 @@ Both online panels use the same policy response to show the remaining allowance 
 
 Each accepted request uses one start. Direct examples, queued examples, tests, and submissions share the limit.
 A worker outage before admission uses no start. A cancellation or failure after admission still consumes one start.
-A repeat of the same queue request returns its existing result. It does not reserve another start.
+Requests with the same owner, retry ID and matching input can recover a saved result without another start.
+[Direct example results](../services/code_judge/README.md) expire after ten minutes. Older clients without request IDs consume one start per accepted request.
 The database retains a short record of each start after interview deletion. It stores no code in this record.
 
 The initial limits permit 100 starts per account and 2,000 across all accounts in a rolling 24-hour period.
 At most three jobs per account and 48 jobs overall can remain active.
 Each account must wait five seconds between new starts across all clients and languages.
 The trusted examples service releases the active slot after completion. Unresolved slots expire after 120 seconds.
+The [network and guest limits](distributed-submission-limits.md) apply independently. A remaining start does not guarantee that a guest can run.
 Only the trusted service can call the reservation functions. A missing policy or an unconfirmed account blocks execution.
 An operator can pause all new starts by setting `iwb_private.compute_limits.global_starts` to zero.

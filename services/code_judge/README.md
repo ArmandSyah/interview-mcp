@@ -1,6 +1,6 @@
 # Hosted code execution
 
-The website sends examples to the same site's `/api/examples` route after confirmation. The example API loads the inputs for that question. It accepts custom inputs separately. It never records a grade. Serve this route from `uvicorn services.code_judge.examples:app` behind a reverse proxy with request and rate limits.
+The website sends examples to the same site's `/api/examples` route after confirmation. The example API loads the inputs for that question. It accepts custom inputs separately. It never records a grade. Keep the example service private. Run `uvicorn services.code_judge.examples:app` behind the [gateway](../../site/staging/README.md#connect-the-judge).
 
 The example service uses Supabase Auth to check the session. Configure the service with the project URL, public key and server key listed below. Keep these values outside the guest. Only confirmed accounts can start a run. The service accepts Free questions only. The [shared limits](../../docs/question-access.md) apply to examples, custom inputs, tests and submissions. The service returns HTTP 429 when it cannot reserve capacity.
 
@@ -17,6 +17,8 @@ Set these values in the indicated trusted services. Use a secret store for crede
 | Variable | Where | Value |
 | --- | --- | --- |
 | `CODE_RUNS_ENABLED` | Edge and example service | Set to `true` after the worker passes its self-test. |
+| `IWB_GATEWAY_TOKEN` | Pages and Edge | Server-only credential for the network check and queued runs. |
+| `IWB_EXAMPLES_TOKEN` | Pages and example service | A different server credential for the private example route. |
 | `COACH_ALLOWED_ORIGINS` | Edge | Comma-separated website origins, including the scheme and port. |
 | `CODE_RUNS_ENCRYPTION_KEY` | Edge and worker | The same 32 random bytes encoded as standard base64. Generate once with `openssl rand -base64 32`. |
 | `EXAMPLE_RECEIPT_KEY` | All example API instances | Generate a separate key once with `openssl rand -base64 32`. Keep it out of guests and clients. |
@@ -56,7 +58,7 @@ Rotating the key makes earlier results unreadable. Allow the ten-minute window t
 
 ## Run lifecycle
 
-Send authenticated JSON requests to `/functions/v1/code-runs`. The handler derives the owner from the verified token. Its `capabilities` action returns the available languages and modes.
+Send new jobs to `/api/code-runs` at the gateway. Use `/functions/v1/code-runs` at Supabase for other actions. The handler derives the owner from the verified token. Its `capabilities` action returns the available languages and modes.
 
 Submit `create` with `requestId` (UUID), `problemId`, `draftRevision`, `language`, `mode`, `source` and `consent: true`. Include `sessionId` to attach a run to a coding interview. Include `attemptId` to reuse an existing attempt. Optional `questionRevision` checks the pinned question digest. Each new standalone run creates an attempt unless the request selects one. Linked runs reuse the most recent attempt for their session and language.
 
@@ -70,13 +72,13 @@ The worker refreshes a 60-second lease before each case. A replacement worker ca
 
 The Edge Function accepts up to 100,000 source bytes. It computes SHA-256 on the original UTF-8 source. It encrypts the draft with AES-256-GCM and binds the request ID to the ciphertext. The worker verifies the digest after decryption. Postgres binds that digest and the pinned revisions to the terminal report.
 
-The database admits up to three active jobs per user and 48 across the service. The daily limits are 100 per user and 2,000 overall. Each worker executes one job at a time. Stop admission with `CODE_RUNS_ENABLED=false` and let active leases drain before rotating the encryption key.
+The [server limits](../../docs/distributed-submission-limits.md) cover both paths. The database admits up to three active jobs per user and 48 across the service. The daily limits are 100 per user and 2,000 overall. Each worker executes one job at a time. Stop admission with `CODE_RUNS_ENABLED=false` and let active leases drain before rotating the encryption key.
 
 Terminal cleanup clears source ciphertext. An active worker or a run request expires unfinished jobs older than one hour. If the service stops, cleanup resumes on the next poll. Set database backup retention separately. Monitor heartbeat age, queue age, expired leases and unavailable runs before offering a public service.
 
 ## Verify the installation
 
-Create two confirmed test accounts. Set `JUDGE_TEST_EMAIL`, `JUDGE_TEST_PASSWORD`, `JUDGE_OTHER_EMAIL` and `JUDGE_OTHER_PASSWORD`. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Run the smoke test against a disposable project.
+Create two confirmed test accounts. Set `JUDGE_TEST_EMAIL`, `JUDGE_TEST_PASSWORD`, `JUDGE_OTHER_EMAIL` and `JUDGE_OTHER_PASSWORD`. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Set `INTERVIEW_SUBMISSION_ORIGIN` to the trusted HTTPS gateway origin. Run the smoke test against a disposable project.
 
 ```sh
 uv run python -m services.code_judge.smoke
