@@ -38,6 +38,30 @@ test('all languages retain syntax colors, keyboard navigation and separate draft
       const input = page.getByRole('textbox', { name: label + ' solution editor' });
       await input.press('ControlOrMeta+a');
       const indent = id === 'go' ? '\t' : '    ';
+      const suggestions = page.locator('.monaco-editor .suggest-widget');
+      await page.keyboard.insertText('ret');
+      await input.press('Control+Space');
+      await expect(suggestions.getByText('return', { exact: true }).first()).toBeVisible();
+      await input.press('Tab');
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue('ret' + (id === 'go' ? '\t' : ' '));
+      await input.press('ControlOrMeta+a');
+      await page.keyboard.insertText(indent + 'ret');
+      await input.press('Control+Space');
+      await expect(suggestions.getByText('return', { exact: true }).first()).toBeVisible();
+      await input.press('Shift+Tab');
+      await expect(input).toHaveValue('ret');
+      await input.press('ControlOrMeta+a');
+      await page.keyboard.insertText('accumulatedWindow\naccumu');
+      await input.press('Control+Space');
+      await expect(
+        suggestions.getByText('accumulatedWindow', { exact: true }).first(),
+      ).toBeVisible();
+      await input.press('Enter');
+      await expect(page.locator('.monaco-editor .view-line').nth(1)).toHaveText(
+        'accumulatedWindow',
+      );
+      await input.press('ControlOrMeta+a');
       const opener = id === 'python' ? 'if True:' : 'if (true) {';
       await input.evaluate((element, code) => {
         const data = new DataTransfer();
@@ -123,7 +147,10 @@ test('all languages retain syntax colors, keyboard navigation and separate draft
 });
 
 function luminance(rgb: string) {
-  const [r, g, b] = rgb.match(/\d+/g)!.map((value) => {
+  const channels = rgb.match(/\d+/g);
+  if (!channels || channels.length < 3)
+    throw new Error('Expected an RGB color, received ' + JSON.stringify(rgb));
+  const [r, g, b] = channels.map((value) => {
     const channel = Number(value) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
@@ -148,27 +175,33 @@ async function verifyPalette(page: Page, label: string, theme: string) {
       { message: label + ' caret aligned with first token in ' + theme },
     )
     .toBeLessThan(3);
-  const colors = () =>
-    lines
-      .locator('.view-line span span')
-      .evaluateAll((spans) =>
-        spans
+  // Monaco can replace token spans between Playwright calls. Read the nodes and
+  // their styles together and use the same sample for the contrast check.
+  const palette = () =>
+    page.getByTestId('code-editor').evaluate((editor) => {
+      const spans = editor.querySelectorAll('.view-lines .view-line span span');
+      const background = editor.querySelector('.monaco-editor-background');
+      return {
+        colors: Array.from(spans)
           .filter((el) => /^(return|trace|7|"value"|#|\/\/)/.test(el.textContent!.trim()))
           .map((el) => getComputedStyle(el).color),
-      );
+        background: background ? getComputedStyle(background).backgroundColor : '',
+      };
+    });
+  let normal: string[] = [];
+  let background = '';
   await expect
-    .poll(async () => new Set(await colors()).size, {
-      message: label + ' token colors in ' + theme,
-    })
+    .poll(
+      async () => {
+        ({ colors: normal, background } = await palette());
+        return new Set(normal).size;
+      },
+      { message: label + ' token colors in ' + theme },
+    )
     .toBe(5);
-  const normal = await colors();
-  const background = await page
-    .locator('.monaco-editor-background')
-    .first()
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  const b = luminance(background);
   for (const token of normal) {
     const a = luminance(token);
-    const b = luminance(background);
     expect(
       (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
       label + ' ' + token + ' on ' + background,
@@ -176,9 +209,9 @@ async function verifyPalette(page: Page, label: string, theme: string) {
   }
   await input.press('Control+a');
   await expect(page.locator('.monaco-editor .selected-text').first()).toBeVisible();
-  await expect.poll(colors).toEqual(normal);
+  await expect.poll(async () => (await palette()).colors).toEqual(normal);
   await page.getByRole('combobox', { name: 'Solution language' }).focus();
-  await expect.poll(colors).toEqual(normal);
+  await expect.poll(async () => (await palette()).colors).toEqual(normal);
   return normal;
 }
 

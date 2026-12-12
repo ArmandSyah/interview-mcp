@@ -74,11 +74,37 @@ try {
     assert.ok((await editor.inputValue()).endsWith("\n"+indent), language + JSON.stringify(await editor.inputValue()));
     await editor.fill(")");
     await page.locator("#editor .squiggly-error").first().waitFor();
+    const suggestions = page.locator("#editor .suggest-widget");
+    for (const [key, before, after] of [
+      ["Tab", "ret", "ret" + (language === "go" ? "\t" : " ")],
+      ["Shift+Tab", indent + "ret", "ret"],
+    ]) {
+      await editor.fill(before);
+      await editor.press("Control+Space");
+      await suggestions.getByText("return", {exact:true}).first().waitFor();
+      await editor.press(key);
+      assert.equal(await editor.inputValue(), after, language + " " + key + " while suggestions are open");
+      assert.equal(await input.evaluate(el => document.activeElement === el), true);
+      await editor.press("ControlOrMeta+z");
+      assert.equal(await editor.inputValue(), before, language + " undo " + key);
+    }
+    await editor.fill("accumulatedWindow\naccumu");
+    await editor.press("Control+Space");
+    await suggestions.getByText("accumulatedWindow", {exact:true}).first().waitFor();
+    await editor.press("Enter");
+    assert.equal(await editor.inputValue(), "accumulatedWindow\naccumulatedWindow", language);
     await editor.fill("ret");
     await editor.press("Control+Space");
     await page.locator("#editor .suggest-widget").getByText("return", {exact:true}).first().waitFor();
     await editor.press("Enter");
     assert.equal(await editor.inputValue(), "return", language);
+    await editor.fill("return value\nret");
+    await editor.press("Control+Space");
+    const keyword = suggestions.getByText("return", {exact:true});
+    await keyword.first().waitFor();
+    assert.equal(await keyword.count(), 1, language + " duplicate keyword");
+    await editor.press("Enter");
+    assert.equal(await editor.inputValue(), "return value\nreturn", language);
     await editor.fill(code);
     await editor.press("Escape");
     await editor.press("Tab");
@@ -138,7 +164,9 @@ try {
     assert.equal(await editor.inputValue(), longDraft.replace("line_110", "replacement"), language);
     await editor.press("ControlOrMeta+z");
     assert.equal(await editor.inputValue(), longDraft, language);
-    await editor.fill(code);
+    // The previous edit predates the language switch.
+    await editor.press("ControlOrMeta+z");
+    assert.equal(await editor.inputValue(), code, language + " undo after switching languages");
   }
   await page.getByLabel("Language", {exact:true}).selectOption("python");
   await page.waitForURL(url => url.hash.endsWith("/python"));

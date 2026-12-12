@@ -3,10 +3,10 @@ name: Website
 on:
   pull_request:
     branches: [main]
-    paths: ['site/**', 'problems/access.json', 'shared/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
   push:
     branches: [main]
-    paths: ['site/**', 'problems/access.json', 'shared/**', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'problems/access.json', 'shared/**', 'supabase/functions/_shared/design-requirements.mjs', 'docs/media/friends-pilot/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -20,12 +20,14 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    defaults:
+    defaults: &site
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
@@ -61,3 +63,22 @@ jobs:
         with:
           name: website-browser-results
           path: /tmp/interview-site-*.png
+
+  firefox-editor:
+    name: Firefox editor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: *site
+    steps:
+      - *checkout
+      - *node
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps firefox
+      - name: Check editor interaction in all eight languages
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist > /tmp/firefox-site.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:4173/practice/ > /dev/null
+          node test/syntax-browser.mjs --firefox

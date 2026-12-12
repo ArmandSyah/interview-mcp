@@ -56,26 +56,51 @@ for (const [id, { language, conf }] of Object.entries(grammars)) {
       root: [...pythonTypes, functionRule, ...language.tokenizer.root],
     },
   });
-  monaco.languages.registerCompletionItemProvider(id, {
-    provideCompletionItems(model, position) {
-      const word = model.getWordUntilPosition(position);
-      const range = new monaco.Range(
-        position.lineNumber,
-        word.startColumn,
-        position.lineNumber,
-        word.endColumn,
-      );
-      return {
-        suggestions: language.keywords.map((label: string) => ({
+}
+
+// Bound synchronous scans on the editor thread. Monaco scans larger drafts in its worker.
+const scanLimit = 100_000;
+
+// Monaco stops at the first group of providers with matches. Register keywords
+// alongside its wildcard provider so it also offers words from this draft.
+monaco.languages.registerCompletionItemProvider("*", {
+  provideCompletionItems(model, position) {
+    const id = model.getLanguageId() as keyof typeof grammars;
+    if (!Object.hasOwn(grammars, id)) return;
+    // The worker supplies keywords that already appear in the current draft.
+    const words = new Set(
+      model.getValueLength() <= scanLimit
+        ? model.getValue().match(/[$\p{ID_Continue}]+/gu)
+        : [],
+    );
+    const word = model.getWordUntilPosition(position);
+    const range = new monaco.Range(
+      position.lineNumber,
+      word.startColumn,
+      position.lineNumber,
+      word.endColumn,
+    );
+    return {
+      suggestions: grammars[id].language.keywords
+        .filter((label: string) => !words.has(label))
+        .map((label: string) => ({
           label,
           kind: monaco.languages.CompletionItemKind.Keyword,
           insertText: label,
           range,
         })),
-      };
-    },
-  });
-}
+    };
+  },
+});
+
+// Leave Tab and Shift+Tab to Monaco's indent commands even during completion.
+monaco.editor.addKeybindingRules([
+  { keybinding: monaco.KeyCode.Tab, command: "-acceptSelectedSuggestion" },
+  {
+    keybinding: monaco.KeyMod.Shift | monaco.KeyCode.Tab,
+    command: "-acceptAlternativeSelectedSuggestion",
+  },
+]);
 
 const baseThemes: Record<string, monaco.editor.BuiltinTheme> = {
   light: "vs",
@@ -143,7 +168,7 @@ function checkBrackets(model: monaco.editor.ITextModel) {
       endColumn: column + 1,
     });
   }
-  if (model.getValueLength() <= 100000) {
+  if (model.getValueLength() <= scanLimit) {
     const lines = monaco.editor.tokenize(
       model.getValue(),
       model.getLanguageId(),

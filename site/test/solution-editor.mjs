@@ -2,16 +2,18 @@
 export function solutionEditor(page) {
   const input = page.locator("#editor textarea.inputarea");
   return {
-    waitFor: () => input.waitFor(),
+    // Monaco uses a zero-size textarea in Firefox. Wait for the visible editor.
+    waitFor: () => page.locator("#editor .monaco-editor").filter({ has: page.locator("textarea.inputarea") }).waitFor(),
     focus: () => input.focus(),
     press: key => input.press(key),
     async fill(code) {
       await input.focus();
       await input.press("ControlOrMeta+a");
       await input.evaluate((el, text) => {
-        const data = new DataTransfer();
-        data.setData("text/plain", text);
-        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+        // Firefox creates its own DataTransfer for synthetic paste events.
+        const event = new ClipboardEvent("paste", { clipboardData: new DataTransfer(), bubbles: true, cancelable: true });
+        event.clipboardData.setData("text/plain", text);
+        el.dispatchEvent(event);
       }, code);
     },
     async inputValue() {
