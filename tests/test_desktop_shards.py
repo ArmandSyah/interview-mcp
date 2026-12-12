@@ -73,23 +73,37 @@ def test_reject_missing_shard(tmp_path, suite, total):
         check(tmp_path, suite, total)
 
 
-@pytest.mark.parametrize("suite", ["source", "installed"])
-def test_mac_retries_only_a_failed_score_upload(suite):
-    jobs = workflow_config("desktop-macos")["jobs"]
-    uploads = [
-        s
-        for s in jobs[suite]["steps"]
-        if s.get("with", {}).get("name", "").startswith("desktop-score-")
-    ]
+@pytest.mark.parametrize(
+    ("platform", "suite", "job", "gate"),
+    [
+        ("macos", "source", "source", "gate"),
+        ("macos", "installed", "installed", "gate"),
+        ("linux", "source", "linux-source", "linux"),
+        ("linux", "installed", "linux-installed", "linux"),
+        ("windows", "source", "windows-source", "windows"),
+        ("windows", "installed", "windows-packaged", "windows"),
+    ],
+)
+def test_retries_only_a_failed_score_upload(platform, suite, job, gate):
+    jobs = workflow_config("desktop-" + platform)["jobs"]
+    steps = jobs[job]["steps"]
+    uploads = [s for s in steps if s.get("with", {}).get("name", "").startswith("desktop-score-")]
     first, retry = uploads
     assert first["uses"] == retry["uses"] == "actions/upload-artifact@v4"
-    assert [s for s in jobs[suite]["steps"] if s.get("continue-on-error") == "true"] == [first]
+    assert [s for s in steps if s.get("continue-on-error") == "true"] == [first]
     assert retry["if"] == f"steps.{first['id']}.outcome == 'failure'"
     assert "continue-on-error" not in retry
     assert retry["with"] == {**first["with"], "overwrite": "true"}
     assert first["with"]["if-no-files-found"] == "error"
-    assert "apps/desktop/" + suite + "-${{ matrix.shard }}.json" in first["with"]["path"]
-    assert jobs["gate"]["needs"] == ["source", "installed"]
+    suite_env = jobs[job].get("env", {}).get("SUITE", "")
+    files = first["with"]["path"].replace("${{ env.SUITE }}", suite_env)
+    assert "apps/desktop/" + suite + "-${{ matrix.shard }}.json" in files
+    assert "apps/desktop/" + suite + "-inventory.json" in files
+    name = first["with"]["name"].replace("${{ env.SUITE }}", suite_env)
+    assert name.endswith("-" + suite + "-${{ matrix.shard }}")
+    assert job in jobs[gate]["needs"]
+    if platform == "macos":
+        assert jobs[gate]["needs"] == ["source", "installed"]
 
 
 @pytest.mark.parametrize("field", ["tests", "suite", "total", "current", "passed"])

@@ -53,13 +53,23 @@ jobs:
         env:
           DESKTOP_SHARD_SCORE: source-${{ matrix.shard }}.json
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results-source-distribution/timings.json
-      - uses: actions/upload-artifact@v4
+      - id: score
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: desktop-score-windows-source-${{ matrix.shard }}
-          path: |
+          name: &source-name desktop-score-windows-source-${{ matrix.shard }}
+          path: &source-files |
             apps/desktop/source-${{ matrix.shard }}.json
             apps/desktop/source-inventory.json
           if-no-files-found: error
+      - name: Retry the source score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *source-name
+          path: *source-files
+          if-no-files-found: error
+          overwrite: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -183,13 +193,23 @@ jobs:
         env:
           DESKTOP_SHARD_SCORE: installed-${{ matrix.shard }}.json
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/timings.json
-      - uses: actions/upload-artifact@v4
+      - id: score
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: desktop-score-windows-installed-${{ matrix.shard }}
-          path: |
+          name: &installed-name desktop-score-windows-installed-${{ matrix.shard }}
+          path: &installed-files |
             apps/desktop/installed-${{ matrix.shard }}.json
             apps/desktop/installed-inventory.json
           if-no-files-found: error
+      - name: Retry the installed score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *installed-name
+          path: *installed-files
+          if-no-files-found: error
+          overwrite: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

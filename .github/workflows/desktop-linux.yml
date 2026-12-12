@@ -145,14 +145,26 @@ jobs:
         run: npm test -- --run tests/remote-mcp.test.ts
         env:
           INTERVIEW_DESKTOP_TEST_PISTON: '1'
+      # An upload can time out after GitHub accepts it. Retry only this shard.
       - &scores
+        id: score
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
-          name: desktop-score-linux-${{ env.SUITE }}-${{ matrix.shard }}
-          path: |
+          name: &score-name desktop-score-linux-${{ env.SUITE }}-${{ matrix.shard }}
+          path: &score-files |
             apps/desktop/${{ env.SUITE }}-${{ matrix.shard }}.json
             apps/desktop/${{ env.SUITE }}-inventory.json
           if-no-files-found: error
+      - &retry-score
+        name: Retry the score upload
+        if: steps.score.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: *score-name
+          path: *score-files
+          if-no-files-found: error
+          overwrite: true
       - &evidence
         uses: actions/upload-artifact@v4
         if: always()
@@ -208,6 +220,7 @@ jobs:
       - *inventory
       - *ui
       - *scores
+      - *retry-score
       - *evidence
       - name: Resume design and coding interviews between the website and the installed app
         # The third group has the shortest measured UI time. Report interview
