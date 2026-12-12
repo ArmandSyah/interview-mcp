@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from collections.abc import Callable
 from unittest.mock import Mock
 
@@ -17,6 +18,8 @@ from server.db import base, repo
 from server.db.base import Base
 from server.db.models import Event
 from server.db.write_types import ProblemWrite
+from server.db.write_types import TestCaseWrite as CaseWrite
+from server.sandbox import bundled_python
 from server.sandbox.client import ExecutionResult
 from server.sandbox.result_models import PublicExampleResult
 
@@ -105,7 +108,7 @@ def test_mixed_pass_and_fail(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -
 def test_numeric_returns_do_not_substitute_for_boolean_results(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    cases = [
+    cases: list[CaseWrite] = [
         {"input": [0], "expected": False},
         {"input": [1], "expected": [True, False]},
         {"input": [2], "expected": {"enabled": True}},
@@ -208,8 +211,8 @@ def test_offline_worker_exit_preserves_previous_grade(
     ok = subprocess.CompletedProcess(["worker"], 0, stdout=response)
     interrupted = subprocess.CompletedProcess(["worker"], worker_code, stdout=response)
     run = Mock(side_effect=[ok, ok, ok, interrupted])
-    monkeypatch.setattr(main.sys, "frozen", True, raising=False)
-    monkeypatch.setattr(main.bundled_python.subprocess, "run", run)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(subprocess, "run", run)
     code = "def pair_budget_match(p, b): return [1, 2]"
 
     previous = main.run_tests(attempt_id, code)
@@ -230,9 +233,9 @@ def test_offline_worker_exit_preserves_previous_grade(
 
 
 def test_offline_runner_cannot_launch(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(main.bundled_python.subprocess, "run", Mock(side_effect=PermissionError()))
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=PermissionError()))
     with pytest.raises(RuntimeError, match="could not start the Python runner"):
-        main.bundled_python.execute("print(1)")
+        bundled_python.execute("print(1)")
 
 
 def test_timeout_surfaces_per_test(attempt_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
