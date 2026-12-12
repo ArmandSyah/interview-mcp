@@ -59,6 +59,8 @@ export type PracticeSession = {
   testedRevision?: string;
   testedCode?: string;
   starterCode?: string;
+  /** Editable arguments can be empty or incomplete, independently of a completed run. */
+  customInput?: string;
   customRun?: {
     code: string;
     revision: string;
@@ -235,6 +237,7 @@ export type DesktopAPI = {
   startProblem(id: string, language?: Language): Promise<void>;
   activateProblem(id: string): Promise<void>;
   saveCode(problemId: string, code: string): Promise<void>;
+  saveCustomInput(workspaceId: string, attemptId: string, input: string): Promise<void>;
   recordPrediction(runId: string, answer?: string): Promise<void>;
   runTests(submit: boolean): Promise<void>;
   runCustomCase(input: string): Promise<void>;

@@ -596,6 +596,16 @@ void app.whenReady().then(async () => {
       z.string().max(2000).optional().parse(answer),
     ),
   );
+  handler('save-custom-input', (workspaceId, attemptId, input) =>
+    service.saveCustomInput(
+      z
+        .string()
+        .regex(/^[a-f0-9]{24}$/)
+        .parse(workspaceId),
+      z.string().min(1).max(128).parse(attemptId),
+      z.string().max(100_000).parse(input),
+    ),
+  );
   handler('run-custom-case', (input) =>
     service.runCustomCase(z.string().max(100_000).parse(input)),
   );

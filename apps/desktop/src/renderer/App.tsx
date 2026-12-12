@@ -124,6 +124,12 @@ function Workbench() {
   const [chatWidth, setChatWidth] = useState(360);
   const [bottomHeight, setBottomHeight] = useState(220);
   const drafts = useRef(new DraftWriter<string>((id, code) => window.interview.saveCode(id, code)));
+  const inputDrafts = useRef(
+    new DraftWriter<{ workspaceId: string; attemptId: string; input: string }>(
+      (_, { workspaceId, attemptId, input }) =>
+        window.interview.saveCustomInput(workspaceId, attemptId, input),
+    ),
+  );
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const designDrafts = useRef(
     new DraftWriter<DesignDraft>((id, draft) => window.interview.saveDesignDraft(id, draft)),
@@ -186,10 +192,13 @@ function Workbench() {
     await flushDesign();
     await queueFlush.current();
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    if (drafts.current.dirty) setSaveState('saving');
+    if (drafts.current.dirty || inputDrafts.current.dirty) setSaveState('saving');
     try {
-      await drafts.current.flush();
-      if (!drafts.current.dirty) setSaveState('saved');
+      do {
+        await drafts.current.flush();
+        await inputDrafts.current.flush();
+      } while (drafts.current.dirty || inputDrafts.current.dirty);
+      setSaveState('saved');
     } catch (error) {
       setSaveState('error');
       setError(cleanError(error));
@@ -327,11 +336,27 @@ function Workbench() {
     setTab('solution');
     setDiagnostic({ line, attempt: active.attemptId });
   };
-  const customInput = customInputs[inputKey] ?? active?.customRun?.input ?? '';
-  const changeInput = (value: string) => setCustomInputs((all) => ({ ...all, [inputKey]: value }));
+  const customInput =
+    customInputs[inputKey] ?? active?.customInput ?? active?.customRun?.input ?? '';
+  const changeInput = (input: string) => {
+    if (!snapshot || !active || draftsFrozen()) return;
+    inputDrafts.current.set(inputKey, {
+      workspaceId: snapshot.workspaceId,
+      attemptId: active.attemptId,
+      input,
+    });
+    setCustomInputs((all) => ({ ...all, [inputKey]: input }));
+    scheduleSave();
+  };
   const retry = (input: unknown[]) => {
     const text = JSON.stringify(input);
-    changeInput(text);
+    // Older workspaces stored the previous arguments only on the result.
+    if (
+      active?.customRun &&
+      active.customInput === undefined &&
+      customInputs[inputKey] === undefined
+    )
+      changeInput(active.customRun.input);
     setBottomTab('custom');
     void action(() => window.interview.runCustomCase(text));
   };
@@ -411,7 +436,7 @@ function Workbench() {
     const id = snapshotRef.current?.activeProblemId;
     if (!id) return;
     drafts.current.set(id, code);
-    setSaveState('saving');
+    scheduleSave();
     setSnapshot((current) =>
       current
         ? {
@@ -424,6 +449,9 @@ function Workbench() {
           }
         : current,
     );
+  }
+  function scheduleSave() {
+    setSaveState('saving');
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       void flush().catch(() => {});

@@ -80,7 +80,8 @@ It keeps the old files, database, and credentials in place.
 5. Review each restored draft before you run it. Run the current tests to get a new grade.
 
 Workbench uses the current offline catalog to create new attempts.
-It copies code for each supported language, design notes, diagrams, and reusable diagram items.
+It copies code and custom argument drafts for each supported language. It also copies design notes, diagrams and reusable diagram items.
+Older backups can lack a separate argument draft. Recovery leaves that field empty and preserves the original backup.
 It does not run restored code. The new profile uses default settings and has no account credentials.
 Workbench selects the new profile only after all available drafts save successfully.
 If no drafts or library items are available, Workbench keeps the original profile active.

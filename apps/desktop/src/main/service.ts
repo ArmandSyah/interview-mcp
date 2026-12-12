@@ -799,6 +799,18 @@ export class WorkbenchService {
     });
   }
 
+  async saveCustomInput(workspaceId: string, attemptId: string, input: string): Promise<void> {
+    await this.draftWrite(async () => {
+      if (workspaceId !== this.scope) throw new Error('Workspace changed. Retry the draft save.');
+      const session = this.store
+        .workspace(this.scope)
+        .sessions.find((s) => s.attemptId === attemptId);
+      if (!session) throw new Error('No saved attempt for this input.');
+      session.customInput = input;
+      await this.store.persist();
+    });
+  }
+
   async setMode(mode: 'coding' | 'design'): Promise<void> {
     await this.practiceAction(() => this.selectWorkspace({ mode }));
   }

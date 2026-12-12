@@ -29,6 +29,8 @@ it('keeps one solution per language and strips account, server, grading and chat
   const sessions = Object.keys(languages).map((language) => ({
     ...session,
     language,
+    customInput: `["${language}", `,
+    customRun: { input: credential },
     chat: [credential],
     submitted: true,
     attemptId: credential,
@@ -41,7 +43,11 @@ it('keeps one solution per language and strips account, server, grading and chat
   });
   const drafts = await readDrafts(file);
   expect(drafts.workspace.sessions).toEqual(
-    Object.keys(languages).map((language) => ({ ...session, language })),
+    Object.keys(languages).map((language) => ({
+      ...session,
+      language,
+      customInput: `["${language}", `,
+    })),
   );
   expect(JSON.stringify(drafts)).not.toContain(credential);
 });
@@ -60,6 +66,10 @@ it.each([
   [
     'oversize code',
     { workspace: { sessions: [{ ...session, code: 'é'.repeat(50_001) }] }, designs: [] },
+  ],
+  [
+    'oversize argument draft',
+    { workspace: { sessions: [{ ...session, customInput: 'x'.repeat(100_001) }] }, designs: [] },
   ],
   [
     'duplicate key',

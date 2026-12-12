@@ -34,6 +34,7 @@ const archive = z.object({
         problem: z.object({ id }),
         language: z.string().refine(isLanguage).default('python'),
         code: z.string().refine((code) => Buffer.byteLength(code) <= 100_000),
+        customInput: z.string().max(100_000).optional(),
       }),
     ),
     activeProblemId: z.string().nullish(),
@@ -102,8 +103,15 @@ export async function recoverDrafts(
           continue;
         }
         await copy.startProblem(problem.id, session.language);
-        await copy.saveCode(sessionKey(session), session.code);
-        local.add(sessionKey(session));
+        const key = sessionKey(session);
+        await copy.saveCode(key, session.code);
+        if (session.customInput !== undefined) {
+          const attempt = copy.store
+            .workspace(catalog.workspaceId)
+            .sessions.find((s) => sessionKey(s) === key)!;
+          await copy.saveCustomInput(catalog.workspaceId, attempt.attemptId, session.customInput);
+        }
+        local.add(key);
         restored++;
       }
       if (workspace.activeProblemId && local.has(workspace.activeProblemId))

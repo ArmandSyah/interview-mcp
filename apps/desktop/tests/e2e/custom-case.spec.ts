@@ -9,8 +9,9 @@ import { languages, solutionFile } from '../../src/shared/languages';
 import { pistonPackages } from '../../src/shared/piston-runtimes';
 import { pasteAccountDraft } from './account-fixture';
 import { launch } from './desktop';
+import { gateIpc } from './ipc-gate';
 
-test('the desktop sidecar runs and reruns saved inputs in every language without saving a grade', async () => {
+async function localPistonFixture() {
   test.skip(
     !!process.env.INTERVIEW_DESKTOP_EXECUTABLE,
     'Source test uses a loopback Piston fixture.',
@@ -57,6 +58,16 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
     await store.load();
     store.state.settings.pistonUrl = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
     await store.persist();
+    return { server, requests, data };
+  } catch (error) {
+    server.close();
+    throw error;
+  }
+}
+
+test('the desktop sidecar runs and reruns saved inputs in every language without saving a grade', async () => {
+  const { server, requests, data } = await localPistonFixture();
+  try {
     const app = await launch(data);
     try {
       const page = await app.firstWindow();
@@ -113,9 +124,116 @@ test('the desktop sidecar runs and reruns saved inputs in every language without
   }
 });
 
+test('rerunning a graded case preserves the separate argument draft in all eight languages', async () => {
+  const { server, requests, data } = await localPistonFixture();
+  const drafts = new Map<string, string>();
+  let app: Awaited<ReturnType<typeof launch>> | undefined;
+  try {
+    app = await launch(data);
+    let page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    const editable = page.getByLabel('Function arguments as a JSON array');
+    for (const [language, [label]] of Object.entries(languages)) {
+      await page.getByRole('combobox', { name: 'Solution language' }).selectOption(language);
+      await expect(page.locator('#runner-note')).toContainText('Local Piston · ' + label + ' ');
+      await expect(editable).toHaveValue('');
+      const draft = '[[[7, 8]], ' + drafts.size + ']';
+      drafts.set(language, draft);
+      await editable.fill(draft);
+      await page.getByRole('button', { name: 'Run tests', exact: true }).click();
+      const rerun = page
+        .locator('.test-case.failed')
+        .first()
+        .getByRole('button', { name: 'Rerun this input' });
+      await expect(rerun).toBeEnabled();
+      const session = async () =>
+        (await page.evaluate(() => window.interview.snapshot())).sessions.find(
+          (s) => s.language === language,
+        )!;
+      const graded = await session();
+      const failed = graded.result!.tests.find((t) => !t.passed)!;
+      const count = requests.length;
+      await rerun.click();
+      await expect(editable).toHaveValue(draft);
+      await expect(page.locator('.custom-case .test-detail')).toContainText(
+        JSON.stringify(failed.input),
+      );
+      await expect(page.locator('.custom-case .test-detail')).toContainText(
+        JSON.stringify(failed.expected),
+      );
+      expect(requests).toHaveLength(count + 1);
+      expect(requests.at(-1)?.language).toBe(language);
+      expect(await session()).toMatchObject({
+        runId: graded.runId,
+        result: graded.result,
+        submitted: false,
+        customRun: { input: JSON.stringify(failed.input), code: graded.code },
+      });
+    }
+    await app.close();
+    app = await launch(data);
+    page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    for (const [language, draft] of drafts) {
+      await page.getByRole('combobox', { name: 'Solution language' }).selectOption(language);
+      await expect(page.getByLabel('Function arguments as a JSON array')).toHaveValue(draft);
+    }
+  } finally {
+    server.close();
+    await app?.close();
+  }
+});
+
+test('a newer unfinished argument edit survives an earlier save, navigation and restart', async () => {
+  const data = await mkdtemp(join(tmpdir(), 'iw-input-save-'));
+  let app = await launch(data);
+  let gate: Awaited<ReturnType<typeof gateIpc>> | undefined;
+  try {
+    let page = await app.firstWindow();
+    await expect(page.locator('.statusbar')).toContainText(
+      /MCP connected · 5 problems|Practicing offline/,
+      { timeout: 20_000 },
+    );
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    const editable = page.getByLabel('Function arguments as a JSON array');
+    gate = await gateIpc(app, 'save-custom-input');
+    await editable.fill('[[[1,2]],1]');
+    await expect.poll(() => gate!.calls()).toHaveLength(1);
+    await page.getByRole('combobox', { name: 'Solution language' }).selectOption('rust');
+    const latest = '[[[10, 20]], ';
+    await editable.fill(latest);
+    await gate.release(0);
+    await expect.poll(() => gate!.calls()).toHaveLength(2);
+    await expect(editable).toHaveValue(latest);
+    await gate.restore();
+    gate = undefined;
+    await expect(page.getByRole('textbox', { name: 'Rust solution editor' })).toBeAttached();
+    await expect(editable).toHaveValue('');
+    await page.getByRole('combobox', { name: 'Solution language' }).selectOption('python');
+    await expect(editable).toHaveValue(latest);
+    await app.close();
+    app = await launch(data);
+    page = await app.firstWindow();
+    await expect(page.locator('.statusbar')).toContainText(
+      /MCP connected · 5 problems|Practicing offline/,
+      { timeout: 20_000 },
+    );
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    await expect(page.getByLabel('Function arguments as a JSON array')).toHaveValue(latest);
+  } finally {
+    await gate?.restore();
+    await app.close();
+  }
+});
+
 test('the installed Python sandbox links a runtime error, then reruns the same input offline', async () => {
   test.skip(!process.env.INTERVIEW_DESKTOP_EXECUTABLE, 'Requires the installed Python runtime');
-  const app = await launch(await mkdtemp(join(tmpdir(), 'iw-custom-offline-')));
+  const directory = await mkdtemp(join(tmpdir(), 'iw-custom-offline-'));
+  let app = await launch(directory);
   try {
     await app.context().setOffline(true);
     const page = await app.firstWindow();
@@ -173,6 +291,19 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
     await run.click();
     await expect(previous).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator('.custom-case')).toContainText('[[777,888]]');
+    // A partially edited argument must survive closing the app without another run.
+    const unfinished = '[[[777, 888]], ';
+    await input.fill(unfinished);
+    await app.close();
+    app = await launch(directory);
+    const reopened = await app.firstWindow();
+    await expect(reopened.getByText('Practicing offline', { exact: true })).toBeVisible({
+      timeout: 20_000,
+    });
+    await reopened.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    await expect(reopened.getByLabel('Function arguments as a JSON array')).toHaveValue(unfinished);
+    await expect(reopened.locator('.custom-case > .test-detail')).toContainText('[[[777,888]],2]');
+    await expect(reopened.locator('.custom-case > .test-detail')).toContainText('[[777,888]]');
   } finally {
     await app.close();
   }

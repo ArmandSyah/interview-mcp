@@ -116,6 +116,7 @@ test('a damaged profile recovers an exported solution and design as fresh offlin
   await mkdir(backups);
   const file = join(backups, 'pre-update-test.json');
   const code = '# my unsent solution\nraise RuntimeError("Never run on recovery")';
+  const customInput = '[[[7, 9]], ';
   const design = emptyDesignDraft();
   design.notes.requirements = 'My saved requirements';
   const original = await launch(root);
@@ -126,18 +127,20 @@ test('a damaged profile recovers an exported solution and design as fresh offlin
       dialog.showSaveDialog = async () => ({ canceled: false, filePath });
     }, file);
     await page.evaluate(
-      async ({ code, design }) => {
+      async ({ code, design, customInput }) => {
         const api = window.interview;
         const { problems, designProblems } = await api.snapshot();
         await api.startProblem(problems[0].id, 'python');
         await api.saveCode(problems[0].id, code);
+        const { workspaceId, sessions } = await api.snapshot();
+        await api.saveCustomInput(workspaceId, sessions[0].attemptId, customInput);
         await api.startDesign(designProblems[0].id);
         await api.saveDesignDraft((await api.snapshot()).activeDesignSessionId!, design);
         await api.checkpointDesign('Keep history in the backup');
         await api.setMode('coding');
         await api.exportWorkspace();
       },
-      { code, design },
+      { code, design, customInput },
     );
   } finally {
     await original.close();
@@ -145,6 +148,7 @@ test('a damaged profile recovers an exported solution and design as fresh offlin
   const backup = await readFile(file, 'utf8');
   const saved = JSON.parse(backup);
   expect(saved.workspace.sessions[0].code).toBe(code);
+  expect(saved.workspace.sessions[0].customInput).toBe(customInput);
   expect(saved.designs[0].checkpoints).toHaveLength(1);
   const path = join(root, 'workspace.json');
   const damaged = '{"credentials":{"apiKey":"original-vault-entry"},';
@@ -192,7 +196,12 @@ require(${JSON.stringify(resolve('dist/main/index.cjs'))});
       hasMcpKey: false,
     });
     expect(snapshot.sessions).toHaveLength(1);
-    expect(snapshot.sessions[0]).toMatchObject({ code, result: null, submitted: false });
+    expect(snapshot.sessions[0]).toMatchObject({
+      code,
+      customInput,
+      result: null,
+      submitted: false,
+    });
     expect(snapshot.sessions[0].attemptId).not.toBe(saved.workspace.sessions[0].attemptId);
     expect(snapshot.activeProblemId).toBe(saved.workspace.activeProblemId);
     expect(snapshot.mode).toBe('coding');

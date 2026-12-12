@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 : "${INTERVIEW_DESKTOP_EXECUTABLE:?Set an absolute path to the packaged Linux executable}"
 test -x "$INTERVIEW_DESKTOP_EXECUTABLE"
 
-suite=(tests/e2e/bundled-python.spec.ts tests/e2e/editor-languages.spec.ts)
+suite=(tests/e2e/bundled-python.spec.ts tests/e2e/editor-languages.spec.ts tests/e2e/custom-case.spec.ts)
 if [[ "${1:-}" == --upgrade ]]; then
   shift
   : "${INTERVIEW_DESKTOP_PREVIOUS_EXECUTABLE:?Select the previous Linux package}"

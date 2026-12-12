@@ -2228,6 +2228,35 @@ it('saves a prediction locally, rejects stale answers and compares the same case
   }
 });
 
+it('saves argument edits only for their workspace and attempt without grading them', async () => {
+  const { service, store, mcp } = await fixture();
+  try {
+    await service.startProblem(problem.id);
+    await service.runTests(true);
+    const {
+      workspaceId,
+      sessions: [original],
+    } = service.snapshot();
+    mcp.call.mockClear();
+    await expect(service.saveCustomInput('other', original.attemptId, '[1]')).rejects.toThrow(
+      'Workspace changed',
+    );
+    await expect(service.saveCustomInput(workspaceId, 'other', '[2]')).rejects.toThrow(
+      'No saved attempt',
+    );
+    expect(service.snapshot().sessions).toEqual([original]);
+    await service.saveCustomInput(workspaceId, original.attemptId, '[3, ');
+    expect(service.snapshot().sessions).toEqual([{ ...original, customInput: '[3, ' }]);
+    await service.saveCustomInput(workspaceId, original.attemptId, '');
+    const reopened = new LocalStore(store.root);
+    await reopened.load();
+    expect(reopened.workspace(workspaceId).sessions).toEqual([{ ...original, customInput: '' }]);
+    expect(mcp.call).not.toHaveBeenCalled();
+  } finally {
+    await service.close();
+  }
+});
+
 it('keeps a custom run on its captured draft without changing the grade', async () => {
   const { service, mcp } = await fixture();
   const gate = deferred();
@@ -2250,6 +2279,7 @@ it('keeps a custom run on its captured draft without changing the grade', async 
       },
       expect.any(AbortSignal),
     );
+    await service.saveCustomInput(service.snapshot().workspaceId, before.attemptId, '[4, ');
     await service.saveCode(problem.id, '# new draft');
     gate.resolve();
     await result;
@@ -2257,6 +2287,7 @@ it('keeps a custom run on its captured draft without changing the grade', async 
     expect(after.result).toEqual(before.result);
     expect(after.runId).toBe(before.runId);
     expect(after.submitted).toBe(false);
+    expect(after.customInput).toBe('[4, ');
     expect(after.customRun).toMatchObject({ code, output: '42', input: '[1,2]' });
     expect(after.customRun?.revision).not.toBe(after.draftRevision);
     expect(after.code).toBe('# new draft');
