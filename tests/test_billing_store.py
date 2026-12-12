@@ -21,6 +21,8 @@ from uuid import uuid4
 
 import pytest
 
+from server.sandbox.languages import EXTENSIONS
+
 ROOT = Path(__file__).resolve().parents[1]
 ALICE = "11111111-1111-4111-8111-111111111111"
 BOB = "22222222-2222-4222-8222-222222222222"
@@ -1331,6 +1333,159 @@ def _seconds(database, kind, slot, cases, role="service_role", success=True):
         f"set role {role}; select public.iwb_reserve_guest_seconds('{kind}','{slot}',{cases})",
         success=success,
     )
+
+
+@pytest.mark.parametrize("language", EXTENSIONS)
+def test_hosted_grading_reclaims_interrupted_work_once(database, monkeypatch, language):
+    """Use the real queue and worker. Only the HTTP transport and the guest are adapters."""
+    import base64
+    import hashlib
+
+    import httpx
+
+    from services.code_judge import smoke, worker
+
+    key = os.urandom(32)
+    wrong, correct = smoke.drafts(language)
+    monkeypatch.setenv("SUPABASE_URL", "https://test.invalid")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "fixture")
+    monkeypatch.setenv("CODE_RUNS_ENCRYPTION_KEY", base64.b64encode(key).decode())
+    monkeypatch.setenv("IWB_MICROVM_DIGEST", "0" * 64)
+    monkeypatch.setattr(worker, "check_languages", lambda _: [language])
+    database.sql("truncate iwb_private.guest_reservations")
+
+    def submit(source, revision, **args):
+        request_id = str(uuid4())
+        nonce = os.urandom(12)
+        ciphertext = worker.AESGCM(key).encrypt(nonce, source.encode(), request_id.encode())
+        payload = dict(
+            request=request_id,
+            mode="submit",
+            language=language,
+            draftRevision=revision,
+            sourceDigest=hashlib.sha256(source.encode()).hexdigest(),
+            fingerprint=hashlib.sha256((request_id + source).encode()).hexdigest(),
+            ciphertext=base64.b64encode(nonce + ciphertext).decode(),
+            **args,
+        )
+        job = _start_run(database, **payload)
+        assert job["status"] == "queued" and job["allowance"] == "reserved", job
+        return job, payload
+
+    def remaining():
+        return int(database.sql(f"select public.iwb_plan('{ALICE}')#>>'{{runs,remaining}}'"))
+
+    def work(action, **args):
+        params = json.dumps(args).replace("'", "''")
+        value = database.sql(
+            f"set role service_role; select public.iwb_judge_work('{action}','{params}')"
+        )
+        return json.loads(value)
+
+    def dispatch(request):
+        path = request.url.path
+        payload = json.loads(request.content)
+        if path == "/rest/v1/rpc/iwb_microvm_languages":
+            assert payload["heartbeat"] == [language]
+            return httpx.Response(200, json=[language])
+        if path == "/rest/v1/rpc/iwb_reserve_guest_seconds":
+            return httpx.Response(200, json=_seconds(database, **payload) == "t")
+        assert path == "/rest/v1/rpc/iwb_judge_work"
+        data = work(payload["action"], **payload["args"])
+        if payload["action"] == "claim" and data is None:
+            raise StopIteration  # Exit the worker only after it drains the queue.
+        return httpx.Response(200, json=data)
+
+    # Piston runs only the two fixed test solutions, never input from a user.
+    piston = os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") == "1"
+    if piston:
+        from server.main import PYTHON_VERSION
+        from server.sandbox.client import PistonClient
+        from server.sandbox.languages import PISTON_VERSIONS
+        from server.sandbox.runner import parse_result
+
+        client = PistonClient("http://127.0.0.1:2000", timeout_s=25)
+
+    grader = {**worker.installed_grader(), "runtime": "piston" if piston else "fixture"}
+    monkeypatch.setattr(worker, "installed_grader", lambda: grader)
+    outputs = iter([3] * 6 + [7, 5, -6, 10, 6, 10])
+
+    def execute(lang, program):
+        assert lang == language
+        expected = next(outputs)
+        if piston:
+            response = client.execute(
+                language=lang, version=PISTON_VERSIONS.get(lang, PYTHON_VERSION), code=program
+            )
+            _, actual, error = parse_result(response.stdout)
+            assert not response.exit_code and not error and actual == expected, (
+                lang,
+                program,
+                expected,
+                actual,
+                response,
+            )
+            return {"actual": actual}
+        return {"actual": expected}
+
+    monkeypatch.setattr(worker, "run_program", execute)
+    original = httpx.Client
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: original(transport=httpx.MockTransport(dispatch), **kwargs),
+    )
+    try:
+        initial = remaining()
+        queued, first = submit(wrong, "incorrect")
+        interrupted = work("claim", languages=[language])
+        lease = interrupted["lease"]
+        run_id = queued["runId"]
+        assert interrupted["runId"] == run_id
+        assert _seconds(database, "queue", lease, len(interrupted["cases"])) == "t"
+        assert work("progress", runId=run_id, lease=lease, completed=1)["status"] == "running"
+        database.sql(
+            "update iwb_private.code_runs set lease_until=now()-interval '1 second' "
+            f"where id='{run_id}'"
+        )
+        assert _start_run(database, **first)["runId"] == run_id
+        assert remaining() == initial - 1
+        with pytest.raises(StopIteration):
+            worker.main()
+        failed = _start_run(database, **first)
+        assert failed["allowance"] == "used" and failed["runId"] == run_id, failed
+        assert failed["report"]["passed"] == 0 and failed["report"]["total"] == 6, failed
+        assert [c["status"] for c in failed["report"]["cases"]] == ["wrong_answer"] * 3
+        assert work("finish", runId=run_id, lease=lease, report={}) == {"status": "expired"}
+        assert remaining() == initial - 1
+        attempt = queued["attemptId"]
+        status = f"select status from public.iwb_attempts where id='{attempt}'"
+        assert database.sql(status) != "completed"
+        database.sql(
+            "update iwb_private.compute_starts set started_at=now()-interval '6 seconds' "
+            f"where id='{run_id}'"
+        )
+        corrected, second = submit(correct, "corrected", attemptId=attempt)
+        with pytest.raises(StopIteration):
+            worker.main()
+        passed = _start_run(database, **second)
+        assert passed["runId"] == corrected["runId"] != run_id and passed["attemptId"] == attempt
+        assert passed["allowance"] == "used" and passed["report"]["allPassed"], passed
+        assert passed["report"]["passed"] == passed["report"]["total"] == 6
+        assert passed["report"]["draftRevision"] == "corrected"
+        assert passed["report"]["sourceDigest"] == second["sourceDigest"]
+        assert passed["report"]["questionRevision"] == queued["questionRevision"]
+        assert [c["status"] for c in passed["report"]["cases"]] == ["passed"] * 3
+        assert database.sql(status) == "completed"
+        assert _start_run(database, **first) == failed
+        assert remaining() == initial - 2
+        assert database.sql("select sum(claims) from iwb_private.code_runs") == "3"
+        assert database.sql("select sum(seconds) from iwb_private.guest_reservations") == "432"
+        assert next(outputs, None) is None
+    finally:
+        if piston:
+            client.close()
+        database.sql("truncate iwb_private.guest_reservations")
 
 
 def test_guest_budget_exact_limit_ownership_and_rollover(database):

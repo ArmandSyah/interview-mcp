@@ -2,27 +2,97 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import json
 import os
 import time
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
 
 QUESTION = "0002-peak-signal-window"
-WRONG = "def peak_signal_window(signals, size):\n    return 3\n"
-CORRECT = (
-    "def peak_signal_window(signals, size):\n"
-    "    if size <= 0 or size > len(signals): return 0\n"
-    "    total = best = sum(signals[:size])\n"
-    "    for i in range(size, len(signals)):\n"
-    "        total += signals[i] - signals[i-size]\n"
-    "        best = max(best, total)\n"
-    "    return best\n"
-)
+# Use the same two drafts in the local queue check and on a disposable hosted project.
+# All calls obey the problem's size constraint, including the all-negative example.
+_SLIDE = """
+    long total = 0;
+    for (int i = 0; i < size; ++i) total += signals[i];
+    long best = total;
+    for (int i = (int)size; i < signals.LENGTH; ++i) {
+        total += signals[i] - signals[i - (int)size];
+        if (total > best) best = total;
+    }
+    return best;
+"""
+_JS = """
+    let total = 0;
+    for (let i = 0; i < size; ++i) total += signals[i];
+    let best = total;
+    for (let i = size; i < signals.length; ++i) {
+        total += signals[i] - signals[i - size];
+        best = Math.max(best, total);
+    }
+    return best;
+"""
+_BODIES = {
+    "python": """
+    total = best = sum(signals[:size])
+    for i in range(size, len(signals)):
+        total += signals[i] - signals[i-size]
+        best = max(best, total)
+    return best
+""",
+    "cpp": _SLIDE.replace("LENGTH", "size()").replace("long ", "long long "),
+    "java": _SLIDE.replace("LENGTH", "length"),
+    "csharp": _SLIDE.replace("LENGTH", "Length"),
+    "go": """
+    total := 0
+    for _, n := range signals[:size] { total += n }
+    best := total
+    for i := size; i < len(signals); i++ {
+        total += signals[i] - signals[i-size]
+        if total > best { best = total }
+    }
+    return best
+""",
+    "rust": """
+    let k = size as usize;
+    let mut total: i64 = signals[..k].iter().sum();
+    let mut best = total;
+    for i in k..signals.len() {
+        total += signals[i] - signals[i-k];
+        best = best.max(total);
+    }
+    best
+""",
+    "javascript": _JS,
+    "typescript": _JS,
+}
+
+
+def drafts(language: str) -> tuple[str, str]:
+    """Return an incorrect constant and a sliding window solution for the published signature."""
+    path = Path(__file__).resolve().parents[2] / "site/practice/questions" / f"{QUESTION}.json"
+    starter = json.loads(path.read_text())["starters"][language]
+    # The body of each non-Python starter contains only a placeholder.
+    if language == "python":
+        prefix, end = starter.rsplit("    pass", 1)
+    else:
+        prefix, rest = starter.rsplit("{\n", 1)
+        prefix += "{\n"
+        _, end = rest.split("\n", 1)
+    wrong = "3" if language == "rust" else "return 3"
+    if language not in {"python", "rust", "go"}:
+        wrong += ";"
+    return prefix + "    " + wrong + "\n" + end, prefix + _BODIES[language] + end
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--language", choices=sorted(_BODIES), default="python")
+    language = parser.parse_args().language
+    wrong, correct = drafts(language)
     url = os.environ["SUPABASE_URL"].rstrip("/")
     gateway = httpx.URL(os.environ["INTERVIEW_SUBMISSION_ORIGIN"])
     if (
@@ -72,13 +142,17 @@ def main() -> None:
             return action(payload, expected=expected)
 
         def finish(job):
-            for _ in range(120):
+            deadline = time.monotonic() + 180
+            while True:
                 current = action({"action": "read", "runId": job["runId"]})
                 if current["status"] not in {"queued", "running"}:
                     assert current["status"] == "finished", current
                     return current
-                time.sleep(0.25)
-            raise TimeoutError("The judge did not finish within 30 seconds")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(
+                        f"{language} run {job['runId']} still {current['status']} after 180 seconds"
+                    )
+                time.sleep(1)
 
         def interview(payload, expected=(200, 201)):
             reply = client.post("/functions/v1/interview-session", headers=alice, json=payload)
@@ -97,15 +171,17 @@ def main() -> None:
             }
         )
         session_id = session["sessionId"]
-        assert "python" in action({"action": "capabilities"})["languages"]
+        capabilities = action({"action": "capabilities"})
+        assert language in capabilities["languages"], (language, capabilities)
+        remaining = capabilities["plan"]["runs"]["remaining"]
         request = {
             "action": "create",
             "requestId": str(uuid4()),
             "problemId": QUESTION,
             "sessionId": session_id,
-            "language": "python",
+            "language": language,
             "draftRevision": str(uuid4()),
-            "source": WRONG,
+            "source": wrong,
             "mode": "examples",
             "consent": True,
         }
@@ -121,7 +197,7 @@ def main() -> None:
         submitted = action(request, expected=(200, 202))
         assert action(request, expected=(200, 202))["runId"] == submitted["runId"]
         assert (
-            action({**request, "source": CORRECT}, expected=(409,))["error"] == "request_conflict"
+            action({**request, "source": correct}, expected=(409,))["error"] == "request_conflict"
         )
         for operation in ("read", "cancel"):
             assert (
@@ -129,26 +205,30 @@ def main() -> None:
                 == "not_found"
             )
         first = finish(submitted)
+        assert first["language"] == language and first["allowance"] == "used", first
+        assert action(request) == first
+        assert action({"action": "capabilities"})["plan"]["runs"]["remaining"] == remaining - 1
         case = first["report"]["cases"][0]
         assert (case["actual"], case["expected"], case["status"]) == (3, 7, "wrong_answer"), first
-        corrected = new_run(
-            {
-                **request,
-                "requestId": str(uuid4()),
-                "attemptId": submitted["attemptId"],
-                "draftRevision": str(uuid4()),
-                "mode": "submit",
-                "source": CORRECT,
-            },
-            expected=(202,),
-        )
+        correction = {
+            **request,
+            "requestId": str(uuid4()),
+            "attemptId": submitted["attemptId"],
+            "draftRevision": str(uuid4()),
+            "mode": "submit",
+            "source": correct,
+        }
+        corrected = new_run(correction)
         final = finish(corrected)
+        assert final["language"] == language and final["allowance"] == "used", final
+        assert action(correction) == final
+        assert action({"action": "capabilities"})["plan"]["runs"]["remaining"] == remaining - 2
         lookup = {"action": "latest", "problemId": QUESTION, "sessionId": session_id}
         assert action(lookup)["run"] == final
         assert action(lookup, bob)["run"] is None
         assert final["report"]["allPassed"], final
         report = final["report"]
-        assert report["sourceDigest"] == hashlib.sha256(CORRECT.encode()).hexdigest()
+        assert report["sourceDigest"] == hashlib.sha256(correct.encode()).hexdigest()
         assert report["questionRevision"] == final["questionRevision"]
         assert report["draftRevision"] == final["draftRevision"]
         assert report["runtime"] == "firecracker"
@@ -182,15 +262,14 @@ def main() -> None:
             {
                 **request,
                 "requestId": str(uuid4()),
-                "source": "def peak_signal_window(*unused): return sum(range(10000000))",
+                "mode": "tests",
             },
             expected=(202,),
         )
         stopped = action({"action": "cancel", "runId": canceled["runId"]})
-        for _ in range(40):
-            if stopped["status"] == "canceled":
-                break
-            time.sleep(0.2)
+        deadline = time.monotonic() + 30
+        while stopped["status"] == "cancel_requested" and time.monotonic() < deadline:
+            time.sleep(1)
             stopped = action({"action": "read", "runId": canceled["runId"]})
         assert stopped["status"] == "canceled" and "report" not in stopped, stopped
         assert action({"action": "cancel", "runId": canceled["runId"]}) == stopped
@@ -220,7 +299,7 @@ def main() -> None:
             == "not_found"
         )
         print(
-            f"Verified wrong result 3, expected 7. Corrected submission passed "
+            f"{language}: verified wrong result 3, expected 7. Corrected submission passed "
             f"{final['report']['total']} cases. "
             "Retry, ownership, limits, cancellation, provenance, verified attachment, "
             "consent revocation and deletion passed."

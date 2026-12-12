@@ -76,13 +76,35 @@ The [server limits](../../docs/distributed-submission-limits.md) cover both path
 
 Terminal cleanup clears source ciphertext. An active worker or a run request expires unfinished jobs older than one hour. If the service stops, cleanup resumes on the next poll. Set database backup retention separately. Monitor heartbeat age, queue age, expired leases and unavailable runs before offering a public service.
 
+## Test grading locally
+
+Run the queue and worker against disposable PostgreSQL. This command uses Docker and supplies fixed guest results.
+
+```sh
+INTERVIEW_TEST_CLOUD_POSTGRES=1 uv run pytest -q tests/test_billing_store.py -k hosted_grading
+```
+
+For real execution, first start [local Piston](../../compose.desktop.yml) with all eight runtimes at `127.0.0.1:2000`.
+Then add `INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1` to the command.
+The test submits two fixed solutions for each language.
+It expires the first worker lease after one progress update and retries the same request.
+The replacement worker grades the incorrect solution, then grades the correction on the same attempt.
+Only the correction completes the attempt. Each finished run uses one allowance unit, even after a retry.
+
+This check uses a local database adapter in place of the Supabase HTTP API.
+Use the hosted test below to verify authentication, the gateway and Firecracker.
+
 ## Verify the installation
 
 Create two confirmed test accounts. Set `JUDGE_TEST_EMAIL`, `JUDGE_TEST_PASSWORD`, `JUDGE_OTHER_EMAIL` and `JUDGE_OTHER_PASSWORD`. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. Set `INTERVIEW_SUBMISSION_ORIGIN` to the trusted HTTPS gateway origin. Run the smoke test against a disposable project.
 
 ```sh
-uv run python -m services.code_judge.smoke
+uv run python -m services.code_judge.smoke --language python
 ```
+
+Select `python` (default), `cpp`, `go`, `java`, `csharp`, `rust`, `javascript` or `typescript`.
+Use an idle test account with enough allowance for three starts. The test submits real jobs.
+It checks the remaining allowance after each grade and retry.
 
 The test checks wrong and corrected answers, result provenance, retry conflicts, cancellation, ownership and source limits. It checks run recovery, repeat evidence attachment, revocation of consent and session deletion. The database contracts also test late worker results, source removal and linked-session consent.
 
