@@ -25,7 +25,7 @@ class ExampleReceipt:
 
 
 @asynccontextmanager
-async def admission(authorization: str, receipt: ExampleReceipt | None = None):
+async def admission(authorization: str, receipt: ExampleReceipt | None, case_count: int):
     if not authorization.startswith("Bearer ") or not authorization[7:].strip():
         raise HTTPException(401)
     if os.environ.get("CODE_RUNS_ENABLED") != "true":
@@ -96,6 +96,11 @@ async def admission(authorization: str, receipt: ExampleReceipt | None = None):
             slot = claim.get("reservation")
         reservation = str(UUID(str(slot)))
         try:
+            reserved = await rpc(
+                "iwb_reserve_guest_seconds", kind="examples", slot=reservation, cases=case_count
+            )
+            if reserved is not True:
+                raise HTTPException(429 if reserved is False else 503)
             yield receipt
         except asyncio.CancelledError:
             # The guest thread may still be running. Keep its slot until expiry.

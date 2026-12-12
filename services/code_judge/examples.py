@@ -104,7 +104,7 @@ async def examples(request: Request) -> Response:
         return reply({"error": "busy"}, 429)
     async with capacity:
         try:
-            async with admission(authorization, receipt):
+            async with admission(authorization, receipt, len(inputs)):
                 if receipt is not None and receipt.body is not None:
                     return Response(
                         receipt.body,

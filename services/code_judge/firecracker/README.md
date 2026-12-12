@@ -27,9 +27,32 @@ Use a fresh target path. Keep the kernel and filesystem read-only, owned by root
 7. Create the `iw-judge` group. Grant only the example API and worker access. Install the socket and service units under `/etc/systemd/system/`. Start `iw-firecracker.socket`. Each host accepts one active case.
 8. Record the SHA-256 digest of the concatenated kernel and root filesystem as `IWB_MICROVM_DIGEST` in the worker environment.
 
+## Budget for hosted guests
+
+The example service and worker must reserve 24 seconds per case before the first launch.
+PostgreSQL charges the entire batch to the UTC date of the reservation.
+A custom input needs one case. A leased job uses its pinned case count.
+Each account can reserve 600 seconds per day. All accounts and startup probes share 3,600 seconds per day.
+The largest current grading suite needs 264 seconds for 11 cases.
+
+Each new lease requires a fresh reservation. A receipt replay starts no guest.
+Failures, early cancellation and unused time give no refund.
+PostgreSQL retains yesterday's reservation IDs until the next day to reject late duplicates.
+Deleting the account removes its identifier and keeps the global charge.
+
+A rejected reservation prevents execution. Direct examples return HTTP 429 for exhausted capacity or HTTP 503 for an accounting failure.
+A denied queue lease returns `unavailable`. A database outage can leave a lease pending until expiry.
+The existing start limits still count requests that reach this check.
+A reservation covers guest time only. Keep host shutdown and billing controls separate.
+Only trusted services can access the socket. Operator diagnostics with direct socket access bypass this accounting.
+
 ## Verify before serving traffic
 
-Run `uv run python -c 'from services.code_judge.worker import check_languages, PROBES; assert set(check_languages()) == set(PROBES)'` from the project root as the worker user. Test a timeout, cancellation, a compiler error, a wrong answer, and a correction for each language. Check that the jail disappears and no input survives each run. Enforce request and rate limits at the reverse proxy. Do not expose the socket or a container control interface to a browser.
+Apply the [guest budget migration](../../../supabase/migrations/20261212142729_guest_seconds.sql) before starting the example service or worker.
+Keep the public routes disabled. Start the worker on the isolated test host with the [worker settings](../README.md#install-the-worker).
+Check the worker heartbeat for all eight languages. Each startup probe reserves 24 seconds from the global budget.
+
+Test a timeout, cancellation, a compiler error, a wrong answer, and a correction for each language. Check that the jail disappears and no input survives each run. Enforce request and rate limits at the reverse proxy. Do not expose the socket or a container control interface to a browser.
 
 ## Local guest check without KVM
 

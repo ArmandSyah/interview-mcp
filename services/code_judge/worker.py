@@ -12,6 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
+from uuid import uuid4
 
 import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -32,10 +33,20 @@ PROBES = {
 }
 
 
-def check_languages() -> list[str]:
+def reserve_seconds(client: httpx.Client, kind: str, slot: str, cases: int) -> bool:
+    response = client.post(
+        "/rest/v1/rpc/iwb_reserve_guest_seconds", json={"kind": kind, "slot": slot, "cases": cases}
+    )
+    response.raise_for_status()
+    return response.json() is True
+
+
+def check_languages(client: httpx.Client) -> list[str]:
     signature = signature_from_python("def probe(x: int) -> int: pass")
     available = []
     for lang in EXTENSIONS:
+        if not reserve_seconds(client, "probe", str(uuid4()), 1):
+            break
         try:
             program = build_program(signature, lang, PROBES[lang], [42])
             if run_program(lang, program).get("actual") == 42:
@@ -120,15 +131,18 @@ def main() -> None:
         target.scheme != "http" or target.hostname not in {"localhost", "127.0.0.1", "::1"}
     ):
         raise ValueError("Use HTTPS for the judge database connection")
-    languages = check_languages()
-    if not languages:
-        raise RuntimeError("No isolated runtime passed its startup check")
     key = AESGCM(base64.b64decode(os.environ["CODE_RUNS_ENCRYPTION_KEY"], validate=True))
     grader = installed_grader()
     token = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     with httpx.Client(
-        headers={"apikey": token, "Authorization": "Bearer " + token}, timeout=10, trust_env=False
+        base_url=url,
+        headers={"apikey": token, "Authorization": "Bearer " + token},
+        timeout=10,
+        trust_env=False,
     ) as client:
+        languages = check_languages(client)
+        if not languages:
+            raise RuntimeError("No isolated runtime passed its startup check")
 
         def rpc(action: str, args: dict[str, Any]) -> Any:
             response = client.post(
@@ -165,6 +179,9 @@ def main() -> None:
                     source = key.decrypt(raw[:12], raw[12:], job["requestId"].encode())
                     if hashlib.sha256(source).hexdigest() != job["sourceDigest"]:
                         raise ValueError("Source digest mismatch")
+                    if not reserve_seconds(client, "queue", job["lease"], len(job["cases"])):
+                        rpc("fail", lease)
+                        continue
                     result = grade(
                         job,
                         source.decode("utf-8"),

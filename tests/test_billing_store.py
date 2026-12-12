@@ -1305,6 +1305,80 @@ def test_global_compute_budget_serializes_both_endpoints(database):
         database.sql("update iwb_private.compute_limits set global_starts=2000")
 
 
+def _seconds(database, kind, slot, cases, role="service_role", success=True):
+    return database.sql(
+        f"set role {role}; select public.iwb_reserve_guest_seconds('{kind}','{slot}',{cases})",
+        success=success,
+    )
+
+
+def test_guest_budget_exact_limit_ownership_and_rollover(database):
+    database.sql("truncate iwb_private.guest_reservations")
+    for role in ("anon", "authenticated"):
+        _seconds(database, "probe", uuid4(), 1, role, False)
+    for kind, count in [("examples", 1), ("queue", 1), ("probe", 2), ("other", 1)]:
+        assert _seconds(database, kind, uuid4(), count) == "f"
+    slot = _example_reservation(database)
+    assert _seconds(database, "examples", slot, 26) == "f"
+    assert _seconds(database, "examples", slot, 25) == "t"
+    assert _seconds(database, "examples", slot, 1) == "f"
+    database.sql("update iwb_private.compute_starts set started_at=now()-interval '6 seconds'")
+    next_slot = _example_reservation(database)
+    assert _seconds(database, "examples", next_slot, 1) == "f"
+    assert _seconds(database, "examples", _example_reservation(database, BOB), 1) == "t"
+    database.sql("update iwb_private.guest_reservations set reserved_at=now()-interval '24 hours'")
+    assert _seconds(database, "examples", slot, 1) == "f"
+    assert _seconds(database, "examples", next_slot, 1) == "t"
+    database.sql("truncate iwb_private.guest_reservations")
+
+
+@pytest.mark.parametrize("mode", ["examples", "tests", "submit"])
+def test_guest_budget_charges_reclaimed_leases_and_matches_pinned_cases(database, mode):
+    database.sql("truncate iwb_private.guest_reservations")
+    run = _start_run(database, mode)
+
+    def claim():
+        return json.loads(
+            database.sql("""select public.iwb_judge_work('claim','{"languages":["python"]}')""")
+        )
+
+    first = claim()
+    assert first["runId"] == run["runId"]
+    count = len(first["cases"])
+    lease = first["lease"]
+    assert _seconds(database, "queue", lease, count - 1) == "f"
+    assert _seconds(database, "queue", lease, count) == "t"
+    assert _seconds(database, "queue", lease, count) == "f"
+    database.sql(
+        "update iwb_private.code_runs set lease_until=now()-interval '1 second' "
+        f"where lease='{lease}'"
+    )
+    retry = claim()
+    assert retry["runId"] == first["runId"] and retry["lease"] != lease
+    assert _seconds(database, "queue", retry["lease"], count) == "t"
+    assert database.sql("select sum(seconds) from iwb_private.guest_reservations") == str(
+        48 * count
+    )
+    database.sql("truncate iwb_private.guest_reservations")
+
+
+def test_guest_budget_serializes_global_limit_and_retains_deleted_accounts(database):
+    database.sql("truncate iwb_private.guest_reservations")
+    slot = _example_reservation(database)
+    assert _seconds(database, "examples", slot, 1) == "t"
+    database.sql(f"delete from auth.users where id='{ALICE}'")
+    database.sql(
+        "select public.iwb_reserve_guest_seconds('probe',gen_random_uuid(),1) "
+        "from generate_series(1,148)"
+    )
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda _: _seconds(database, "probe", uuid4(), 1), range(8)))
+    assert results.count("t") == 1, ("One free guest slot and eight requests", results)
+    assert database.sql("select sum(seconds) from iwb_private.guest_reservations") == "3600"
+    assert _seconds(database, "examples", _example_reservation(database, BOB), 1) == "f"
+    database.sql("truncate iwb_private.guest_reservations")
+
+
 def test_pending_direct_runs_expire_without_an_early_budget_refund(database):
     database.sql("update iwb_private.compute_limits set account_jobs=1")
     try:

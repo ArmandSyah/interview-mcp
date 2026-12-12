@@ -135,7 +135,89 @@ def test_languages_require_successful_probe(monkeypatch):
         return {"actual": 42 if lang == "go" else None}
 
     monkeypatch.setattr(worker, "run_program", run)
-    assert worker.check_languages() == ["go"]
+    import httpx
+
+    probes = []
+
+    def authorize(request):
+        data = json.loads(request.content)
+        assert data["kind"] == "probe" and data["cases"] == 1
+        probes.append(data["slot"])
+        return httpx.Response(200, json=True)
+
+    with httpx.Client(
+        base_url="https://test.invalid", transport=httpx.MockTransport(authorize)
+    ) as client:
+        assert worker.check_languages(client) == ["go"]
+    assert len(set(probes)) == len(worker.PROBES)
+
+
+def test_closed_guest_budget_does_not_start_a_probe(monkeypatch):
+    import httpx
+
+    monkeypatch.setattr(worker, "run_program", lambda *_: pytest.fail("Probe started"))
+    with httpx.Client(
+        base_url="https://test.invalid",
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=False)),
+    ) as client:
+        assert worker.check_languages(client) == []
+
+
+@pytest.mark.parametrize("answer", [False, "true"])
+def test_closed_guest_budget_rejects_worker_claim_before_grading(monkeypatch, answer):
+    import base64
+    import hashlib
+    from uuid import uuid4
+
+    import httpx
+
+    class EndQueue(BaseException):
+        pass
+
+    key, nonce, source = bytes(32), bytes(12), b"pass"
+    request_id, lease = str(uuid4()), str(uuid4())
+    sealed = worker.AESGCM(key).encrypt(nonce, source, request_id.encode())
+    job = {
+        "runId": str(uuid4()),
+        "lease": lease,
+        "requestId": request_id,
+        "cases": [{}, {}],
+        "sourceDigest": hashlib.sha256(source).hexdigest(),
+        "encrypted": base64.b64encode(nonce + sealed).decode(),
+    }
+    calls = []
+
+    def handler(request):
+        path = request.url.path
+        payload = json.loads(request.content)
+        if path.endswith("iwb_microvm_languages"):
+            return httpx.Response(200, json=["python"])
+        if path.endswith("iwb_reserve_guest_seconds"):
+            calls.append(payload)
+            return httpx.Response(200, json=answer)
+        assert path.endswith("iwb_judge_work")
+        action = payload["action"]
+        if action == "claim" and calls:
+            raise EndQueue()
+        calls.append(action)
+        if action == "claim":
+            return httpx.Response(200, json=job)
+        assert action == "fail" and payload["args"] == {"runId": job["runId"], "lease": lease}
+        return httpx.Response(200, json={"status": "unavailable"})
+
+    monkeypatch.setenv("SUPABASE_URL", "https://test.invalid")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "fixture")
+    monkeypatch.setenv("IWB_MICROVM_DIGEST", "0" * 64)
+    monkeypatch.setenv("CODE_RUNS_ENCRYPTION_KEY", base64.b64encode(key).decode())
+    monkeypatch.setattr(worker, "check_languages", lambda _: ["python"])
+    monkeypatch.setattr(worker, "grade", lambda *_: pytest.fail("Grading started"))
+    original = httpx.Client
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
+    )
+    with pytest.raises(EndQueue):
+        worker.main()
+    assert calls == ["claim", {"kind": "queue", "slot": lease, "cases": 2}, "fail"]
 
 
 def test_no_local_execution_in_web_build():
@@ -152,6 +234,9 @@ def test_no_local_execution_in_web_build():
         ("anonymous", 403),
         ("unconfirmed", 403),
         ("exhausted", 429),
+        ("seconds_limit", 429),
+        ("seconds_error", 503),
+        ("seconds_invalid", 503),
         ("unavailable", 503),
         ("accepted", 200),
         ("guest_error", 503),
@@ -191,6 +276,17 @@ def test_example_admission(monkeypatch, scenario, status):
             if scenario == "exhausted":
                 return httpx.Response(200, content="null")
             return httpx.Response(200, json=reservation)
+        if path.endswith("iwb_reserve_guest_seconds"):
+            assert json.loads(request.content) == {
+                "kind": "examples",
+                "slot": reservation,
+                "cases": 1,
+            }
+            if scenario == "seconds_error":
+                return httpx.Response(503)
+            if scenario == "seconds_invalid":
+                return httpx.Response(200, json="true")
+            return httpx.Response(200, json=scenario != "seconds_limit")
         assert path.endswith("iwb_finish_examples")
         assert json.loads(request.content) == {"reservation_id": reservation}
         return httpx.Response(200, json=True)
@@ -227,6 +323,7 @@ def test_example_admission(monkeypatch, scenario, status):
         assert calls == [
             "/auth/v1/user",
             "/rest/v1/rpc/iwb_reserve_examples",
+            "/rest/v1/rpc/iwb_reserve_guest_seconds",
             "guest",
             "/rest/v1/rpc/iwb_finish_examples",
         ]
@@ -317,6 +414,8 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
                     "email_confirmed_at": "2026-01-01",
                 },
             )
+        if request.url.path.endswith("iwb_reserve_guest_seconds"):
+            return httpx.Response(200, json=True)
         if keyed:
             return httpx.Response(200, json={"state": "accepted", "reservation": str(uuid4())})
         return httpx.Response(200, json=str(uuid4()))
@@ -338,12 +437,16 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
 
     async def cancel():
         with pytest.raises(asyncio.CancelledError):
-            async with examples.admission("Bearer session", receipt):
+            async with examples.admission("Bearer session", receipt, 1):
                 raise asyncio.CancelledError
 
     asyncio.run(cancel())
     rpc = "iwb_claim_example" if keyed else "iwb_reserve_examples"
-    assert calls == ["/auth/v1/user", "/rest/v1/rpc/" + rpc]
+    assert calls == [
+        "/auth/v1/user",
+        "/rest/v1/rpc/" + rpc,
+        "/rest/v1/rpc/iwb_reserve_guest_seconds",
+    ]
 
 
 def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, tmp_path):
@@ -371,6 +474,9 @@ def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, 
             )
         assert request.headers["authorization"] == "Bearer server"
         data = json.loads(request.content)
+        if request.url.path.endswith("iwb_reserve_guest_seconds"):
+            assert data == {"kind": "examples", "slot": slot, "cases": 1}
+            return httpx.Response(200, json=True)
         assert data["candidate"] == owner
         for private in (b"private draft", b"private stdout", b"900719925474099", b"user-session"):
             assert private not in request.content
