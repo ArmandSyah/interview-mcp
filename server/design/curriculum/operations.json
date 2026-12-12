@@ -8,42 +8,43 @@
       "latency",
       "fairness"
     ],
-    "brief_md": "Form two teams of five and assign a game server. How can you match a party of four with individual players while keeping the party together?\n\nA player accepts a match on a phone at the same time they leave the queue on a desktop. Which action takes effect, and what do their teammates see?",
+    "brief_md": "Four friends want to play on the same team. Other players join alone. The game needs two teams of five and a server fast enough for everyone.\n\nHow would you form the teams and reserve a server? One player accepts on a phone while leaving the queue on a computer. Which action takes effect, and what do the other players see?",
     "requirements": [
-      "Keep a party together and assign each player to at most one match. Match within a stated latency bound.",
-      "Let a party decline, time out or reconnect. Explain when its previous waiting time carries over."
+      "A group of friends who join together is a party. Put the whole party on one team. Each player can join only one match at a time.",
+      "Set a limit on the delay between each player and the game server. Every player in a match must meet that limit.",
+      "Let a party decline an offer, miss the deadline or reconnect. Explain when the party gets credit for time already spent waiting."
     ],
     "constraints": [
-      "Handle 100,000 queued players across six regions and form up to 300 matches per second.",
-      "Games last about 15 minutes. Reserve ten server slots before confirming a match."
+      "Up to 100,000 players wait across six regions. The service must form up to 300 matches per second.",
+      "Games last about 15 minutes. Reserve space for ten players on one server before confirming a match."
     ],
     "scenarios": [
       "A region runs out of servers after all players accept. Which promises can the service still keep?",
-      "A very strong party has waited five minutes. How can its search widen without exceeding the latency bound?"
+      "A highly skilled party has waited five minutes. How can you consider more opponents without exceeding the limit on network delay?"
     ],
     "hints": [
-      "What can change between finding a candidate group and confirming it?",
-      "Which restrictions can widen with time?",
-      "How can the service tell that a player accepted an offer after it expired?"
+      "Who can leave or join a party while an offer is open?",
+      "Which matching rules could you relax as players wait?",
+      "How can you tell which offer a player accepted and whether it was still open?"
     ],
     "rubric": [
-      "State which team and latency restrictions are mandatory.",
-      "Define accept or withdraw against a particular offer.",
-      "Explain who owns party membership during matching.",
-      "Estimate concurrent game slots at peak match creation.",
-      "Compare one regional matcher with pooled skill partitions.",
-      "Trace an accepted offer whose server reservation expires."
+      "Which rules must every match satisfy, even after a long wait?",
+      "What reply does a player get when they accept an offer that they already declined?",
+      "Which record tells you who joined the queue together?",
+      "How many players need space on game servers if matches start at the peak rate for 15 minutes?",
+      "Would you search once per region or run several searches at once for different skill levels?",
+      "What do players see if everyone accepts but their server reservation expires?"
     ],
     "starter_diagram": {
-      "source": "Player party",
+      "source": "Group of players",
       "target": "Match service",
       "label": "Enter the ranked queue"
     },
     "worked_design": [
-      "Store an immutable party roster for each queue entry. Search by region, skill range and party size. Increase the allowed skill difference with wait time while retaining the latency limit.",
-      "Reserve the parties and their individual player IDs under one offer ID and deadline. Reject overlapping active player reservations, even across distinct party IDs. Reserve a server slot group under that offer. Commit the final match only when the roster accepts and the server reservation is valid.",
-      "A late accept or withdrawal must refer to the current offer version. If a server becomes unavailable, cancel that offer and requeue eligible parties with their original priority under the published policy.",
-      "A single matcher per region simplifies overlapping rosters. Multiple matchers can propose candidates in parallel if reservations enforce uniqueness. At a sustained 300 ten-player matches per second, 15-minute games need about 2.7 million concurrent slots."
+      "When a party joins the queue, save its list of players. A player who joins alone forms a party of one. Search by region, skill and party size. As the wait grows, widen the skill range without raising the limit on network delay.",
+      "For each offer, reserve all ten player IDs together. Reject the offer if another match already reserved any of them. Reserve ten places on the game server under the same offer ID. Give the players a deadline to accept.",
+      "Accept only the first valid response from each player for that offer. Tell both devices which response won. A withdrawal before acceptance cancels the offer for everyone. Confirm the match only if everyone accepts and the reservation still holds.",
+      "If the server fails, return the parties to the queue with their original wait times. A single search per region avoids competing offers. Parallel searches can work if they all check the same reservations. At 300 matches per second for 900 seconds, the servers need space for 2.7 million players."
     ]
   },
   {
@@ -55,42 +56,42 @@
       "thresholds",
       "reporting"
     ],
-    "brief_md": "Design a service that checks a shipment’s temperature against its limit over ten-minute intervals. A sensor records the temperature once per minute. To confirm an alert, all 11 readings from the start through the end of the interval must exceed the limit.\n\nA sensor loses contact in transit. At the warehouse, it uploads readings from 09:00 through 09:10. What can staff conclude before and after the upload?",
+    "brief_md": "Warehouse staff need to know if a refrigerated shipment got too warm. A sensor records the temperature once per minute. It loses its connection on the road and uploads readings from 09:00 through 09:10 when it arrives.\n\nWhat should staff see during the gap and after the upload? Confirm an alert only if all 11 readings across those ten minutes exceed the shipment’s temperature limit.",
     "requirements": [
-      "Match each reading to its shipment. Distinguish an interval with high readings from a gap in the data.",
-      "Keep alert acknowledgements and later corrections in the shipment report."
+      "Match each reading to the shipment the sensor monitored at that time. An excursion is a period of readings above the limit. Show missing readings separately.",
+      "Record when staff acknowledge an alert. Preserve both the original alert and any corrections in the shipment report."
     ],
     "constraints": [
-      "Track 400,000 sensors taking one reading per minute. Devices can buffer up to 48 hours.",
-      "Show a preliminary alert within two minutes of receiving enough evidence. A missing reading breaks continuity unless the report explicitly marks an estimate."
+      "Track 400,000 sensors that each take one reading per minute. Each sensor can store up to 48 hours of readings offline.",
+      "Show a preliminary alert within two minutes of receiving enough readings. A missing reading breaks the sequence. If the report estimates a missing value, label it as an estimate."
     ],
     "scenarios": [
-      "A delayed correction replaces a high reading with a low reading inside a previously confirmed 12-minute excursion. What changes in a report already sent?",
-      "A sensor moves from one pallet to another during a gap. How do you assign its buffered readings?"
+      "A delayed correction replaces a high reading with a low reading during a 12-minute period above the temperature limit. What changes in a report already sent?",
+      "Staff move a sensor from one pallet to another while it is offline. Which shipment gets each reading when the sensor reconnects?"
     ],
     "hints": [
-      "Which interval does a reading actually support?",
-      "How does a correction differ from a second alert?",
-      "What identifies the sensor installation during transport?"
+      "How many readings do you need to cover the start and end of a ten-minute period?",
+      "How can staff tell a correction to an earlier alert from a new alert?",
+      "What record tells you which shipment a sensor was on when it took a reading?"
     ],
     "rubric": [
-      "Specify what staff see for a confirmed excursion and a data gap.",
-      "Define event identity and the acknowledgement target.",
-      "Track the sensor-to-shipment assignment over time.",
-      "Estimate daily reading count and replay capacity.",
-      "Compare immediate provisional alerts with delayed final reports.",
-      "Trace a late reading that invalidates a previous alert."
+      "How does the report distinguish a confirmed alert from a gap in the readings?",
+      "How do you identify each reading and the alert that staff acknowledge?",
+      "How do you track which shipment used a sensor at a given time?",
+      "How many readings arrive each day? How much extra work follows an outage?",
+      "When should staff see an early warning, and when can they use the report as final?",
+      "How can a late correction invalidate an alert that staff already saw?"
     ],
     "starter_diagram": {
       "source": "Shipment sensor",
       "target": "Monitoring service",
-      "label": "Report a temperature observation"
+      "label": "Send a temperature reading"
     },
     "worked_design": [
-      "Give readings a sensor installation ID, event time and sequence. Store installation intervals per shipment. Buffer and deduplicate replay by installation and sequence.",
-      "Sort recent readings in event time. An observed excursion needs eleven consecutive high samples spanning ten minutes. This rule does not establish the physical temperature between samples. Mark any missing sample as unknown.",
-      "Publish provisional excursion IDs and corrections. A corrected low reading supersedes its earlier minute revision and can retract or shorten an excursion. Keep the original notice, staff acknowledgement and reason for correction in the report.",
-      "Batch verification after arrival simplifies final certification but cannot notify during transit. A streaming view plus a final replay offers both, with about 576 million routine readings each day."
+      "Give each sensor installation an ID and record when it started and ended. Include this ID, the measurement time and a sequence number with every reading. Ignore repeated uploads of the same reading.",
+      "Sort readings by measurement time. Eleven consecutive high readings span ten minutes. The sensor cannot establish the temperature between readings. Show a gap if any reading is missing.",
+      "Give each preliminary alert an ID. When a correction replaces a high reading, check the intervals that include that minute. Shorten or withdraw the alert if necessary. Show the original notice, any staff response and the reason for the change.",
+      "Across all sensors, the service receives 400,000 × 1,440 = 576 million readings per day. Checking them as they arrive lets staff act during the trip. Check the complete sequence again on arrival to include readings the sensor stored offline."
     ]
   },
   {
@@ -102,42 +103,42 @@
       "ordering",
       "playback"
     ],
-    "brief_md": "Synchronize film playback across devices. The host can play, pause or seek for the whole group.\n\nOne guest pauses locally. Another joins just after the host skips ahead. How can both return to the group's current position?",
+    "brief_md": "Friends watch a film together on different devices. The host can start, pause or skip ahead for everyone. One guest pauses just their own video. Another joins after the host skips ahead.\n\nHow can both guests find the scene the group is watching now and continue from there?",
     "requirements": [
-      "Authorize room controls and give each accepted command an order. Let guests temporarily leave synchronized playback.",
-      "Support guests joining late or reconnecting. State what happens when video is unavailable to a guest."
+      "A seek command jumps to a different point in the film. Check who can control the room. Apply the hosts’ commands in the same order for everyone. Let guests pause or resume alone.",
+      "Let guests join late or reconnect. Explain what a guest sees if they cannot play the film."
     ],
     "constraints": [
-      "Support 100,000 rooms with up to 30 guests each. Most rooms issue fewer than two control commands per minute.",
-      "After playback settles, aim for a difference of at most 500 milliseconds between connected players."
+      "Support 100,000 rooms with up to 30 guests each. Most rooms receive fewer than two playback commands per minute.",
+      "Once playback settles, aim to keep connected players within 500 milliseconds of each other."
     ],
     "scenarios": [
       "Two authorized hosts issue play and seek within one round trip. Which timeline do clients follow?",
-      "A guest buffers for four seconds while others continue. Does the group wait or does the guest catch up?"
+      "A guest waits four seconds for the next part of the film to load. Does the group wait, or does the guest catch up?"
     ],
     "hints": [
-      "What state determines position while playback is running?",
-      "Does the room need to send a new position every video frame?",
-      "Which clock differences can a player estimate?"
+      "If the host pressed play ten seconds ago, what else tells you which scene to show?",
+      "Does the room need to send the current position for every video frame?",
+      "How could a player estimate the difference between its clock and the server clock?"
     ],
     "rubric": [
-      "Distinguish private playback controls from room commands.",
-      "Specify a versioned play or seek command and receipt.",
-      "Store the timeline anchor, media version and room ownership.",
-      "Compare command traffic with broadcasting playback ticks.",
-      "Compare following the leader with one server timeline.",
-      "Trace a guest reconnecting after several seeks."
+      "Which actions affect one guest, and which affect everyone?",
+      "What does a host send to jump to another scene? How does the host know the room accepted the change?",
+      "Where do you record the film version, the host and the last agreed playback position?",
+      "How many messages would the room send for each command compared with regular position updates?",
+      "Should guests follow the host’s clock or the server’s clock?",
+      "What does a returning guest see if the host skipped ahead several times?"
     ],
     "starter_diagram": {
-      "source": "Guest player",
+      "source": "Guest’s video player",
       "target": "Room service",
-      "label": "Get the room timeline"
+      "label": "Find the current scene"
     },
     "worked_design": [
-      "Maintain a room revision with a media ID, anchor position, play state and server timestamp. A serialized writer applies authorized commands and returns the new revision.",
-      "Players estimate server time and derive their intended position from the anchor. Use small playback-rate corrections for slight drift and a seek for large gaps. A joining player requests the latest snapshot.",
-      "Ignore delayed commands below the current revision. A guest who paused locally can rejoin explicitly. A buffering guest catches up under the stated policy. Playback rights remain local to each guest.",
-      "A leader player's clock can drive a small room but leader changes need reconciliation. A server timeline costs little because clients receive commands and heartbeats instead of frame updates."
+      "The room server checks each host’s permissions and applies one command at a time. It records the film version, playback position, server time and whether the film is playing. Each change gets a higher number. Both hosts receive the number of their accepted change.",
+      "While the film plays, devices add the elapsed server time to the last known position. They estimate server time from occasional replies. A small speed change closes a small gap. For a larger gap, the player jumps to the current scene.",
+      "New and returning guests ask for the latest room settings. Devices ignore older updates. A guest who paused alone chooses when to rejoin. A guest whose video stopped loading catches up automatically. If a guest lacks access to the film, show that guest an error while the others continue.",
+      "A room could follow the host’s clock, but a new host might have a different clock. Using the server clock avoids that problem without sending an update for every frame."
     ]
   },
   {
@@ -149,42 +150,42 @@
       "resource-allocation",
       "change-propagation"
     ],
-    "brief_md": "Assign airport gates to arriving flights and publish changes. Each gate must fit the aircraft. The previous flight may still occupy the gate after its scheduled departure.\n\nThe departure board shows a new gate, but the ground crew’s tablet still shows the old one. How can the crew identify the official assignment and get both displays to agree?",
+    "brief_md": "An airport planner needs a gate for an arriving plane. The plane fits at gate 8, but the previous flight has not left. The planner moves the arrival to gate 12.\n\nThe airport display now shows gate 12. The ground crew’s tablet still shows gate 8. How should the crew check the official assignment, and how will both displays get the same update?",
     "requirements": [
-      "Keep incompatible or overlapping uses off the same gate. Reserve arrival, service and departure intervals.",
-      "Distinguish a proposed move from the official assignment. Keep a history for crew and passenger displays."
+      "Choose a gate that fits the aircraft. Reserve it for arrival, service and departure. Two flights cannot use it at the same time.",
+      "Distinguish proposals from approved changes. Record what the airport sent to crew tablets and passenger displays."
     ],
     "constraints": [
-      "Schedule 2,500 daily flights across 160 gates. Expect up to 50 schedule changes per minute during disruption.",
+      "Schedule 2,500 flights per day across 160 gates. During disruptions, the schedule can change up to 50 times per minute.",
       "Connected displays must receive an official change within 15 seconds. Some crew tablets work offline."
     ],
     "scenarios": [
       "Two planners choose the same standby gate during a storm. How does each planner learn the result?",
-      "A delayed aircraft is already physically at its gate. When is a replacement assignment safe to publish?"
+      "A delayed plane still occupies its gate. When can the planner announce that another flight will use it?"
     ],
     "hints": [
-      "What makes a planned interval different from physical occupancy?",
-      "Which assignment version did each planner edit?",
-      "What can a stale tablet display with confidence?"
+      "How can a planner tell whether a plane has actually left?",
+      "Which version of the assignment did each planner see before proposing a change?",
+      "What can a tablet show when it cannot check for updates?"
     ],
     "rubric": [
-      "Explain which operator confirms a proposed change.",
-      "Define an update that includes the previous assignment version.",
-      "Track physical occupancy and planned use independently.",
-      "Estimate change distribution during a disruption.",
-      "Compare a global replanning run with a local repair.",
-      "Trace conflicting proposals for an occupied gate."
+      "Who can approve a gate change?",
+      "How does a planner tell the service which version of the schedule they edited?",
+      "Where do you record which plane occupies a gate and which plane will use it next?",
+      "How many displays must receive each change during a disruption?",
+      "When would you revise the whole schedule instead of moving only the affected flights?",
+      "What happens if two planners request the same occupied gate?"
     ],
     "starter_diagram": {
-      "source": "Operations planner",
+      "source": "Airport planner",
       "target": "Gate service",
       "label": "Propose a gate change"
     },
     "worked_design": [
-      "Keep aircraft compatibility, turnaround buffers and real occupancy as explicit constraints. Search proposed assignments against these facts without changing the published plan.",
-      "Commit an approved change only if each affected gate and flight revision still matches. Check conflicting intervals in that transaction. A rejected proposal returns the new plan for review.",
-      "Send versioned changes to subscribers and record acknowledgements from crew systems. A reconnecting tablet fetches the current snapshot. Show last update time when a device cannot confirm freshness.",
-      "A global solver can improve the disrupted schedule but may move many flights. A local repair can preserve official assignments. Both must respect the ground crew's release of an occupied gate."
+      "For each gate, record which aircraft fit, how much time crews need between flights and whether a plane is still there. Planners can try a change without publishing it.",
+      "When an operator approves a move, check the versions of all affected gates and flights. Check for overlaps and save the change in the same transaction. If another planner won the gate, return the new schedule to the other planner.",
+      "Give each official change a version number. Send it to affected displays and record which crew tablets confirm receipt. Offline tablets show their last update time. Crews can check with operations until their tablets reconnect and fetch the current plan.",
+      "Moving a few flights limits disruption. Reworking the whole schedule can reduce delays but may change more assignments. In both cases, wait for the crew to confirm that the previous plane has left before treating a gate as free."
     ]
   },
   {
@@ -196,42 +197,42 @@
       "measurement",
       "deadlines"
     ],
-    "brief_md": "Ask households to reduce electricity use for 30 minutes and estimate the resulting reduction. Each household can decline.\n\nA utility asks for a 5 MW reduction in demand. Some devices accept the request but use as much electricity as before. How can the utility estimate the reduction from meter readings?",
+    "brief_md": "An electricity company asks households to use less power for 30 minutes. It wants to cut total demand by 5 megawatts (MW). A family can decline. Some devices accept the request but use as much power as before.\n\nHow would you send the requests and use meter readings to estimate how much demand actually fell?",
     "requirements": [
-      "Honor each household's consent and current opt-out setting. Bound the duration of each instruction.",
-      "Report committed capacity, measured use and estimated savings separately. Explain how you estimate what a household would have used without the request."
+      "Check each household’s permission before a device acts. Let the household opt out. Each instruction must end on time even if the device goes offline.",
+      "Show the promised reduction, actual meter readings and estimated savings separately. Explain how you estimate what each home would have used without the request."
     ],
     "constraints": [
-      "Track 250,000 enrolled devices. A request can target 50,000 homes within two minutes.",
-      "Meter readings arrive every five minutes. Some readings arrive one day late."
+      "Track 250,000 enrolled devices. Send a request to as many as 50,000 homes within two minutes.",
+      "Meters report every five minutes. Some readings arrive one day late."
     ],
     "scenarios": [
       "Half of one neighborhood disconnects after accepting. How do you avoid treating the old commitment as verified performance?",
-      "Two programs request the same device for overlapping intervals. How do you avoid counting its capacity twice?"
+      "Two programs ask the same device to reduce power at the same time. How can you avoid counting the same reduction twice?"
     ],
     "hints": [
-      "Which event proves consent for this request?",
-      "What evidence supports a measured reduction?",
-      "Can you compare today's usage with a baseline that was changed afterward?"
+      "How does the device know the household still agrees to participate?",
+      "What can a meter reading tell you that an acceptance cannot?",
+      "Which estimate of normal use should you use if the calculation changes after the request?"
     ],
     "rubric": [
-      "Define consent, commitment and measurement as separate states.",
-      "Describe an instruction that expires locally if connectivity fails.",
-      "Record the baseline version and each eligible device interval.",
-      "Estimate fan-out needed during the two-minute request window.",
-      "Compare reserving device capacity centrally with regional budgets.",
-      "Trace a late opt-out during overlapping programs."
+      "How can an operator tell whether a home opted in, promised a reduction or actually used less power?",
+      "How does a device know when to stop if it loses its connection?",
+      "Which devices did the request cover, when did it apply and how did you estimate normal use?",
+      "How many homes must receive a request each second to reach 50,000 in two minutes?",
+      "Should one service assign devices to requests, or should each region have its own limit?",
+      "A household opts out while two programs need its device. How do their estimates change?"
     ],
     "starter_diagram": {
-      "source": "Utility operator",
-      "target": "Program service",
-      "label": "Request a timed reduction"
+      "source": "Electricity company",
+      "target": "Request service",
+      "label": "Ask homes to reduce power use"
     },
     "worked_design": [
-      "Create a versioned event with an interval, target and eligibility rules. Freeze a baseline calculation and assign devices without overlap across programs. Deliver a time-limited request using a stable event ID.",
-      "Devices validate current local consent, acknowledge participation and stop when the lease expires. Operators see accepted capacity and last reported contact separately from actual reduction.",
-      "Report interval meter use directly. Estimate avoided use by subtracting that measured use from the frozen baseline. Missing readings remain unknown and late readings create revisions. Do not infer measured performance from an acknowledgement.",
-      "A central coordinator avoids double reservations across programs. Regional capacity budgets can continue during partitions but need conservative limits and reconciliation. Device controllers retain local authority."
+      "For each request, record its ID, start and end times, target and list of eligible devices. Save the method for estimating normal use before the request starts. Reserve each device for only one program at a time.",
+      "Each device checks the household’s current choice before it accepts. It stops when the household opts out or the request ends, even offline. Show operators what the device promised and when it last made contact.",
+      "Compare actual use in each five-minute interval with the estimate for that interval. The difference estimates the reduction. It depends on how accurately the service predicted normal use. Mark missing readings as unknown and revise the estimate when they arrive.",
+      "One service can prevent two programs from reserving the same device. Regions can continue during a network outage if each controls a separate group of devices. Check their records together when connections return."
     ]
   },
   {
@@ -243,42 +244,42 @@
       "preemption",
       "scheduling"
     ],
-    "brief_md": "Schedule access to a shared microscope and track actual use against reservations. An overnight experiment and a short setup task both need the microscope before the morning shift.\n\nThe experiment runs late and the next team arrives. What can the operator decide, and how should the schedule reflect that decision?",
+    "brief_md": "A lab operator books a shared microscope for an overnight experiment. A second team needs the same microscope for a short setup task before the morning shift. The experiment is still running when that team arrives.\n\nHow should the operator decide who can use the microscope next? How will each team see its new start time and the hours it has left?",
     "requirements": [
-      "Enforce instrument compatibility, setup intervals and per-team quotas. Let operators record actual start and finish times.",
-      "Distinguish runs that may pause from runs that must finish uninterrupted."
+      "Match each request to a suitable instrument. Allow time to prepare it between samples. Limit each team to its share of instrument time.",
+      "Let operators record actual start and finish times. Distinguish experiments that can pause from those that must run without interruption."
     ],
     "constraints": [
       "Manage 200 instruments and 20,000 requests per week. Setup between samples can take up to 45 minutes.",
-      "Operators need updated availability within 30 seconds of a run status change."
+      "Show operators the new availability within 30 seconds of a change to a run."
     ],
     "scenarios": [
       "A high-priority request arrives while a noninterruptible experiment is running. What can the service promise?",
-      "A run ends early while the next team is offline. How can a standby team use the gap without displacing the next booking?"
+      "An experiment finishes early while the next team is offline. Can another team use the gap without delaying the next booking?"
     ],
     "hints": [
-      "What resource does the setup interval consume?",
-      "Which time counts against quota?",
-      "Which actions require human confirmation from the instrument room?"
+      "Can another team use the microscope while staff prepare it?",
+      "Which hours count against the team’s allowance?",
+      "Which changes need confirmation from someone in the lab?"
     ],
     "rubric": [
-      "Define who can preempt a planned booking and an active run.",
-      "Specify the response to a duplicate start event.",
-      "Keep reserved time, actual occupancy and quota charges separate.",
-      "Estimate free intervals after changeover costs.",
-      "Compare fixed time blocks with dynamic backfilling.",
-      "Trace an overrun without telling two teams the microscope is free."
+      "Who can move a booking? Who can pause a run already in progress?",
+      "What happens if an operator reports the same start twice?",
+      "How do you distinguish booked hours, actual use and time charged to a team?",
+      "How much time remains in a gap after setup and cleanup?",
+      "Would you use fixed time slots or fit short experiments into gaps as they appear?",
+      "If an experiment runs late, how do you avoid telling two teams to start?"
     ],
     "starter_diagram": {
-      "source": "Instrument operator",
-      "target": "Scheduling service",
-      "label": "Report experiment start"
+      "source": "Lab operator",
+      "target": "Booking service",
+      "label": "Record the start of a run"
     },
     "worked_design": [
-      "Represent preparation, acquisition and cleanup as occupied intervals. Reserve requested time against the team quota. At completion, charge verified actual occupancy and release any unused reservation. Plan requests against capabilities and remaining quota. Publish a revision when a booking is confirmed.",
-      "Treat the operator's start and stop records as authoritative occupancy evidence. An overdue run blocks the next start until released. Offer a revised time or another compatible instrument.",
-      "Backfill a gap with a standby experiment only when its setup and safe completion fit. If it can pause, record the interruption cost and obtain agreement before displacing confirmed work.",
-      "Fixed blocks simplify planning and quota disputes. Dynamic packing raises utilization but needs explicit priorities, buffer estimates and audit records of manual overrides."
+      "Check the instrument’s capabilities and the team’s remaining hours. Reserve time for preparation, the experiment and cleanup. When the run ends, charge the team for the time it actually used. Return any unused hours to the team.",
+      "Use the operator’s start and finish records to decide when the microscope is free. Recording the same start twice must not start a second charge. If the run lasts longer than planned, offer the next team a later time or another suitable instrument.",
+      "Only offer a gap to another team if its work, including setup and cleanup, fits. If an operator can pause a run, include time to stop and resume. Get agreement before moving a confirmed booking.",
+      "Fixed slots make it easy for teams to check their hours. Filling gaps can serve more teams, but operators need priority rules and a record of schedule changes."
     ]
   },
   {
@@ -290,42 +291,42 @@
       "verification",
       "offline"
     ],
-    "brief_md": "Release a daily word puzzle so players can submit and share their scores after finishing.\n\nA player downloads tomorrow's puzzle before going offline and finishes it after midnight in a different time zone. Which edition did the player complete? Does the score qualify for a leaderboard?",
+    "brief_md": "Friends solve the same daily word puzzle and share their scores. One player downloads tomorrow’s puzzle before a trip, then finishes it offline after midnight in another time zone.\n\nHow would you decide which day’s puzzle the player completed? Which scores should count toward the daily ranking?",
     "requirements": [
-      "Show the correct edition under a stated release clock. Accept at most one official result per player and edition.",
-      "Allow offline practice. Explain which offline scores can qualify for the official ranking."
+      "Choose the clock and time zone that determine when a puzzle becomes available. Accept at most one official score per player for each day’s puzzle.",
+      "Let players practice offline. Explain which offline scores, if any, qualify for the official ranking."
     ],
     "constraints": [
       "Support ten million players. Two million open the app in the first ten minutes after release.",
-      "The publisher may withdraw a puzzle with an incorrect clue. Retain earlier completed editions for review."
+      "Let the publisher withdraw a puzzle with an incorrect clue. Let players review puzzles they already completed."
     ],
     "scenarios": [
       "A correction changes the valid answer after some players already finished. Which results can still be compared?",
-      "An offline device changes its clock and submits a very fast score later. What evidence can the server verify?"
+      "A player changes the clock on an offline device and later reports a very fast time. What can the server verify?"
     ],
     "hints": [
-      "How do you distinguish a corrected puzzle from an earlier version for the same day?",
-      "Which time claims can an offline client prove?",
-      "How can friends share a result without revealing the answer?"
+      "How can you tell two versions of the same day’s puzzle apart?",
+      "What evidence does the server have about when an offline player started?",
+      "How can friends share a result without giving away the answer?"
     ],
     "rubric": [
-      "Define the eligibility rules before a player starts.",
-      "Specify submission identity and repeated-result behavior.",
-      "Separate content revision, personal practice and official score.",
-      "Estimate the publication read burst.",
-      "Compare server-timed rounds with offline unranked rounds.",
-      "Trace a correction without silently changing old standings."
+      "How do players know whether their score will count before they start?",
+      "How do you recognize a second submission of the same score?",
+      "How do you link practice results and official scores to the puzzle version each player saw?",
+      "How many players open the puzzle each second during the first ten minutes, on average?",
+      "When would you time an official round on the server and leave offline play unranked?",
+      "How would you show players that a correction affected the rankings?"
     ],
     "starter_diagram": {
       "source": "Player",
       "target": "Puzzle service",
-      "label": "Start today's official round"
+      "label": "Start an official round"
     },
     "worked_design": [
-      "Publish immutable edition IDs and a server release time. Cache static puzzle assets widely. Preloaded practice puzzles can be solved early. For competitive rounds, reveal the challenge only after a server-issued start receipt tied to a player and edition. Measure only the server session interval.",
-      "Verify the solution and the scoring rule at submission. A shared daily puzzle can still leak between players. State that limit, or use fresh equivalent challenges for a competitive speed ranking. A unique player-edition record prevents repeated official results. Offline games retain a local result with a visible practice classification.",
-      "Publish a corrected revision and a stated policy for affected rankings. Keep prior results tied to their original revision. Show friends the edition and score category without answer text.",
-      "An honor-system ranking can accept offline times at lower friction if labeled accordingly. Enforcing competitive elapsed time requires credible time evidence beyond a client clock."
+      "Give each day’s puzzle a permanent ID and a release time in one published time zone. Store copies near players to handle the rush. Use the puzzle ID to identify a downloaded game even if the player travels. Label offline results as practice.",
+      "For an official round, record the player, puzzle and start time on the server before sending the challenge. Check the answer and record the finish time on the server. Accept one official score per player and puzzle.",
+      "Players may already know the answer from a friend or an offline copy. A server timer cannot rule that out. A speed contest could use fresh puzzles of similar difficulty. A casual ranking could label times that players report themselves.",
+      "When a clue changes, publish a new version. Leave earlier results with the version each player solved. Show separate rankings if the valid answer changes. Friends can share the puzzle date and score without showing the answer."
     ]
   },
   {
@@ -337,42 +338,42 @@
       "offline",
       "quotas"
     ],
-    "brief_md": "Schedule water use and report meter readings for farms sharing one canal. Each farm requests a start time, duration and maximum flow.\n\nTwo farms request the same hour. Their combined flow would exceed the canal limit even though each has enough daily allowance. How should the operator resolve the conflict?",
+    "brief_md": "Two farms ask to draw water from the same canal for the same hour. Each farm has enough water left in its daily allowance. The canal cannot supply both farms at their requested rates.\n\nHow should the district operator schedule the two farms and use meter readings to check how much water each received?",
     "requirements": [
-      "Check both the canal's simultaneous flow limit and each farm's daily volume allowance.",
-      "Record each reservation and the volume actually delivered. Each site must stop its water allocation on time even if it loses its network connection."
+      "Each farm requests a start time, a duration and a maximum flow rate. Check how much water can pass through each shared section of canal at once.",
+      "Check each farm’s daily volume allowance. Record how much water it reserved and how much it received. Each site must stop delivery on time even if it goes offline."
     ],
     "constraints": [
-      "Schedule 600 farms on 40 canal segments. Each meter reports a reading every minute.",
-      "An operator can revise a slot until ten minutes before its start. Sites can be offline for an hour."
+      "Schedule 600 farms on 40 canal sections. Each meter sends a reading every minute.",
+      "An operator can change a reservation until ten minutes before it starts. Sites can be offline for an hour."
     ],
     "scenarios": [
       "A farm uses less water than reserved. When can the district offer unused capacity to another farm?",
-      "A schedule change misses an offline site. Which allocation can the district safely issue on the same segment?"
+      "A site misses a schedule change while offline. How much water can the district still promise another farm on the same canal section?"
     ],
     "hints": [
-      "How do flow rate and delivered volume differ?",
-      "Which canal segments carry water to this farm?",
-      "What expires without a network connection?"
+      "How can two farms stay within their daily allowances but still request too much water at once?",
+      "Which sections of the canal carry water to each farm?",
+      "How does a site know when to stop if it cannot contact the scheduler?"
     ],
     "rubric": [
-      "State the outcome when the daily volume fits but peak flow does not.",
-      "Define a versioned allocation with units and a cutoff.",
-      "Keep physical segment capacity and farm balances separate.",
-      "Calculate volume from an example rate and duration.",
-      "Compare a fixed rotation with dynamic reservations.",
-      "Trace conflicting revisions while a site remains offline."
+      "Which alternatives can the operator offer if both farms need the same hour?",
+      "How does the site know which schedule to use, when delivery ends and which units apply?",
+      "Where do you track the flow limit for each canal section and each farm’s remaining allowance?",
+      "How much water would a farm receive at 10 liters per second for 30 minutes?",
+      "When would a fixed rotation work better than letting farms reserve times?",
+      "What happens when an offline site misses a change to its reservation?"
     ],
     "starter_diagram": {
       "source": "District operator",
       "target": "Water scheduler",
-      "label": "Reserve a timed flow"
+      "label": "Reserve water for a farm"
     },
     "worked_design": [
-      "Store each request as a path of segments with flow rate and duration. Check overlapping rates along that path. Reserve expected volume against the farm's allowance before publishing a slot.",
-      "Send a versioned time-bounded allocation to the local controller. Keep the previous allocation's capacity reserved until the site acknowledges its replacement or its original interval ends.",
-      "Deduplicate meter reports and reconcile actual delivery against the reservation. Report unknown intervals separately. Early release requires confirmed local closure before overlapping capacity can be reused.",
-      "A fixed rotation is easier to operate offline. Dynamic reservations can recover unused capacity if sites confirm changes in time. At 10 liters per second for 30 minutes, the reserved volume is 18,000 liters."
+      "For each request, find the sections of canal that carry water to the farm. Add the rates of all deliveries that overlap on each section. If both farms cannot draw water at once, offer a different hour or a lower rate.",
+      "Reserve the expected volume against the farm’s daily allowance. At 10 liters per second for 30 minutes, the farm reserves 18,000 liters. Send the site a numbered schedule with a stop time that its controller can enforce offline.",
+      "After a change, reserve enough capacity for the old schedule until the site confirms the replacement or the old delivery period ends. Offer spare capacity early only after the site confirms it stopped delivery.",
+      "Count each meter reading once and compare actual use with the reserved volume. Mark missing periods as unknown. A fixed rotation is easier to follow offline. Flexible bookings let farms use spare water when sites can confirm changes in time."
     ]
   }
 ]

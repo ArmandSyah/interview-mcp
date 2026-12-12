@@ -187,11 +187,14 @@ test('the coach compares durations for the same decision and names both units', 
   const byId = new Map(questions.map(q => [q.id, q]));
   const loans = byId.get('design-library-loans');
   assert.equal(compare(loans, 'A loan lasts two weeks.'), null);
-  assert.equal(compare(loans, 'A reader has 1 day to accept an offered hold.'), null);
+  assert.equal(compare(loans, 'Readers have 1 day to accept an offer.'), null);
   assert.equal(compare(loans, 'A reader can renew a loan three weeks in advance.'), null);
   assert.equal(compare(loans, 'For example, a loan lasts 3 weeks.'), null);
   assert.match(compare(loans, 'A loan lasts three weeks.')?.question ?? '', /three weeks.*14 days/);
-  assert.match(compare(loans, 'A reader has 2 days to accept an offered hold.')?.question ?? '', /2 days.*24 hours/);
+  assert.match(compare(loans, 'Readers have 2 days to accept an offer.')?.question ?? '', /2 days.*24 hours/);
+  const earlierLoan = {constraints: ['A reader has 24 hours to accept an offered hold.']};
+  assert.equal(compare(earlierLoan, 'A reader has 1 day to accept an offered hold.'), null);
+  assert.match(compare(earlierLoan, 'A reader has 2 days to accept an offered hold.')?.question ?? '', /2 days.*24 hours/);
 
   const quota = byId.get('design-request-admission');
   const latency = value => compare(quota, 'Keep the extra time for at least 95% of checks within ' + value + '.');
@@ -205,7 +208,10 @@ test('the coach compares durations for the same decision and names both units', 
   assert.equal(delay('0.1 seconds'), null);
   assert.match(delay('0.2s')?.question ?? '', /0.2s.*150 milliseconds/);
   const layers = byId.get('design-container-registry');
-  const retention = value => compare(layers, 'Keep newly unreferenced layers for at least ' + value + '.');
+  const retention = value => compare(layers, 'Store a layer for at least ' + value + ' after the last image stops using it.');
   assert.equal(retention('two days'), null);
   assert.match(retention('0.5 days')?.question ?? '', /0.5 days.*24 hours/);
+  const earlierLayer = {constraints: ['Keep newly unreferenced layers for at least 24 hours.']};
+  assert.equal(compare(earlierLayer, 'Keep newly unreferenced layers for at least two days.'), null);
+  assert.match(compare(earlierLayer, 'Keep newly unreferenced layers for at least 0.5 days.')?.question ?? '', /0.5 days.*24 hours/);
 });

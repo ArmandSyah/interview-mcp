@@ -8,32 +8,32 @@
       "cold-start",
       "feedback"
     ],
-    "brief_md": "Recommend ten tracks to someone who has just chosen two genres in a music app and has no listening history.\n\nHow can the service include new tracks that nobody has played yet? How will it tell whether the recommendations helped?",
+    "brief_md": "A listener opens a music app for the first time and picks jazz and rock. The app has no record of what they like to play. Which ten tracks should it suggest?\n\nHow can a song nobody has played yet make the list? How will you tell whether the listener found music they liked?",
     "requirements": [
-      "Return ten eligible tracks when enough exist.",
-      "Honor hidden artists and the listener's region.",
+      "Return ten tracks when enough are available.",
+      "Exclude artists the listener has hidden and tracks unavailable in their region.",
       "Record which tracks appeared and which the listener played, skipped, or saved."
     ],
     "constraints": [
-      "Serve 30,000 home requests per second with a 150-millisecond response budget.",
+      "Serve 30,000 home page requests per second. Respond within 150 milliseconds.",
       "Ten percent of daily listeners are new. The catalog adds 80,000 tracks per day."
     ],
     "scenarios": [
       "The listener skips the first five tracks without scrolling further. Which tracks did they reject?",
-      "Yesterday's top regional track becomes unavailable halfway through a cached recommendation list. What fills its place?"
+      "A song on a saved list becomes unavailable in the listener’s region. What should take its place?"
     ],
     "hints": [
-      "Which signals exist before the first play?",
+      "What do you know about the listener before the first play?",
       "What can distinguish a skipped track from an unseen track?",
-      "How will a new track ever collect its first evidence?"
+      "How can you learn whether people like a song if you never recommend it?"
     ],
     "rubric": [
-      "Describe a useful first page without personal history.",
-      "Define what makes an impression count.",
-      "Separate track eligibility, candidate generation, and listener feedback.",
-      "Budget candidate work and filtering for a ten-track page.",
-      "Compare editorial regional lists with content-based retrieval and exploration.",
-      "Handle an empty personalized candidate pool after applying exclusions."
+      "Describe the first page for a new listener.",
+      "When does a track count as having appeared on screen?",
+      "Explain how you find tracks, check that the listener can play them and record reactions.",
+      "How much of the 150 milliseconds can you spend finding and checking tracks?",
+      "Compare lists chosen by local editors with matching songs by style and trying new releases.",
+      "What if none of the songs in the chosen genres can appear?"
     ],
     "starter_diagram": {
       "source": "Listener app",
@@ -41,9 +41,9 @@
       "label": "Request first ten tracks"
     },
     "worked_design": [
-      "Start with candidates from selected genres, region, and recent releases. Blend familiar tracks with a limited number of less-tested tracks. Check availability and hidden artists immediately before returning results. Refill from a diverse regional list when necessary.",
-      "Log position and track ID when each row appears. A skip after playback differs from an item the listener never saw. Link feedback to the displayed list so ordering and exposure can be considered during evaluation.",
-      "Editorial lists are a practical initial source when history is sparse. Content-based retrieval can expose new tracks sooner. Compare repeat listening, skips, and new-artist exposure across similar starting populations."
+      "Start with popular songs in the listener’s chosen genres and region. Mix in a few new releases. Check availability and hidden artists before sending the list. Fill gaps from a varied regional list.",
+      "Record the track ID and position when a row appears on screen. Separate skips during playback from tracks the listener never saw. Link plays, skips and saves to the list that prompted them so you can measure the effect of position.",
+      "Local editors can choose songs for listeners with no history. Matching songs by musical style can introduce new tracks sooner. Compare similar groups of new listeners. Measure repeat plays, skips and how often they see new artists."
     ]
   },
   {
@@ -55,15 +55,15 @@
       "frequency-caps",
       "delayed-receipts"
     ],
-    "brief_md": "Limit a campaign to three displays per signed-in viewer in any rolling 24 hours. A phone and a TV can both request an ad for the same viewer at once.\n\nA device can receive an ad without playing it. What does a missing playback receipt mean for the display limit and the advertiser's reported reach?",
+    "brief_md": "A signed-in viewer has already seen an ad twice today. Their phone and TV ask to play it again at the same time. Across all devices, the viewer may see ads from that campaign at most three times in any 24 hours. Each display counts as one impression.\n\nA device can download an ad without playing it. If the device never confirms playback, can you show another ad? How many different viewers can you tell the advertiser it reached?",
     "requirements": [
-      "Enforce a shared campaign limit across signed-in devices.",
-      "Keep a delivered file, a display permit, and a recorded impression distinct.",
-      "State the client behavior required for a strict display cap."
+      "Apply one limit per viewer and campaign across all signed-in devices.",
+      "Distinguish downloading the file, obtaining permission to play it and confirming a display.",
+      "Explain what every player must do to enforce the limit."
     ],
     "constraints": [
-      "Handle 120,000 ad opportunities per second across four regions.",
-      "Connected players honor short permit deadlines and use each permit at most once. Receipts may arrive 20 minutes late or never arrive."
+      "Handle 120,000 requests to show ads per second across four regions.",
+      "A permit allows one display before a short deadline. Connected players enforce both rules. Playback confirmations may arrive 20 minutes late or never arrive."
     ],
     "scenarios": [
       "Both devices ask when the viewer has two recent impressions. What can each display?",
@@ -71,26 +71,26 @@
     ],
     "hints": [
       "Can an absent receipt prove that an ad never played?",
-      "Which identity and campaign share the limit?",
-      "What time would be safe to use for an uncertain display?"
+      "Which devices and ads count toward the same limit?",
+      "If playback time is unknown, what is the latest time the ad could have played?"
     ],
     "rubric": [
-      "Distinguish the strict cap from measured reach.",
-      "Define a one-use permit and eligible display interval.",
-      "Represent confirmed and possibly used permits in the rolling window.",
-      "Estimate lookups for the busiest user and campaign pairs.",
-      "Compare central admission with conservatively divided regional slots.",
-      "Trace a delayed receipt without releasing capacity twice."
+      "Explain the difference between limiting displays and counting viewers reached.",
+      "How does a player know when it can use a permit and whether it has already used it?",
+      "Account for confirmed and possible displays in the past 24 hours.",
+      "Estimate how often the service checks the busiest viewer and campaign combinations.",
+      "Compare a single service that grants permits with giving each region a fixed share of the three permits.",
+      "How does a late confirmation change the count without freeing the same slot twice?"
     ],
     "starter_diagram": {
       "source": "Ad player",
-      "target": "Admission service",
-      "label": "Request campaign display permit"
+      "target": "Ad permit service",
+      "label": "Ask to show an ad"
     },
     "worked_design": [
-      "Serialize admission by viewer and campaign. Reserve one slot before authorizing display and give the permit a bounded display interval. When two devices contend for the final slot, only one can receive it. A trusted player durably consumes its permit before display. It rejects expired and previously consumed permits.",
-      "With a verified display time, hold that slot for the next 24 hours from display. With no receipt, retain it for 24 hours beyond the latest permitted display time. Lease expiry alone does not prove the ad went unseen.",
-      "Regions can reserve disjoint slots at the cost of missed opportunities elsewhere. For reach, count distinct viewers with confirmed displays per campaign and reporting period. Confirmed impressions count displays, including repeated views. The number of distinct viewers with confirmed or potentially used permits bounds possible reach."
+      "Process one request at a time for each viewer and campaign. Reserve a slot before issuing a permit with a start time and deadline. Only one device can get the last slot. Before playback, the player must save that it used the permit, even across restarts. It rejects expired or used permits.",
+      "For a confirmed display, reserve the slot for 24 hours after playback. Without confirmation, wait 24 hours after the last moment the permit allowed playback. An expired permit could have been used before it expired.",
+      "Each region could control separate slots, but one might run out while another has unused slots. For each campaign and reporting period, count distinct viewers with confirmed displays to measure reach. Count all confirmed displays, including repeats, as impressions. Including everyone who might have used a permit gives an upper bound on reach."
     ]
   },
   {
@@ -102,42 +102,42 @@
       "relevance",
       "capacity"
     ],
-    "brief_md": "Help buyers find illustrators who are available for a job next week and likely to answer an invitation.\n\nOne illustrator gets fifty invitations per hour but can answer only three. How can equally qualified newcomers appear in search results without reducing the quality of matches?",
+    "brief_md": "A buyer needs an illustrator for a book cover next week. The marketplace calls each illustrator a seller. One popular illustrator gets fifty invitations an hour but can answer only three.\n\nHow can the buyer find someone with the right skills, time and price who is likely to reply? How could an equally qualified newcomer appear in the results?",
     "requirements": [
       "Filter by required skills, schedule, and price range.",
-      "Let sellers pause invitations or state a weekly capacity.",
-      "Measure requests, answers, and accepted invitations separately."
+      "Let illustrators pause invitations or set a weekly limit.",
+      "Count invitations, replies and acceptances separately."
     ],
     "constraints": [
       "Support four million seller profiles and 5,000 searches per second.",
-      "Sellers can update availability at any time. An acknowledged pause must prevent new invitation delivery."
+      "Illustrators can change their availability at any time. Once the service confirms a pause, it must stop delivering new invitations."
     ],
     "scenarios": [
       "A seller pauses after appearing on a cached results page. What happens when a buyer invites them?",
-      "A newly listed seller has no response history. How can they earn useful exposure without ignoring the buyer's needs?"
+      "How could buyers find a new illustrator who has no record of replying to invitations?"
     ],
     "hints": [
-      "Which constraints are required before ranking?",
-      "Is a search impression a reservation of seller time?",
-      "How much response data do you have for sellers shown near the bottom?"
+      "Which conditions must an illustrator meet to appear in the results?",
+      "Does showing an illustrator in a search reserve their time?",
+      "How much can you learn about replies from someone who rarely appears near the top?"
     ],
     "rubric": [
-      "Define relevance for both sides of the invitation.",
-      "Specify the response when the seller has just paused.",
-      "Separate current availability from retrieval and ranking history.",
-      "Budget a shortlist before applying expensive ranking features.",
-      "Compare diversity-aware ranking with explicit invitation budgets.",
-      "Prevent popularity from producing invitations no seller can handle."
+      "What makes an invitation useful to both the buyer and the illustrator?",
+      "What does the buyer see if the illustrator just paused invitations?",
+      "Which decisions require current availability and which can use past results?",
+      "How many illustrators can you compare in detail for each search?",
+      "Compare spreading invitations by varying the results with setting a limit per illustrator.",
+      "How do you avoid sending popular illustrators more invitations than they can answer?"
     ],
     "starter_diagram": {
       "source": "Buyer",
-      "target": "Seller discovery",
+      "target": "Illustrator search",
       "label": "Find an available illustrator"
     },
     "worked_design": [
-      "Retrieve candidates by skill, range, and dates. Rank the shortlist using relevant work and availability. Adjust exposure for recent invitation load and reserve some eligible positions for sellers with limited history.",
-      "Treat displayed availability as a hint. At delivery, conditionally admit the invitation against the current pause state and remaining budget. Commit the admission and its invitation ID together. Return alternatives when the seller declines new requests.",
-      "Per-seller budgets give predictable limits. Ranking penalties can adapt more smoothly but cannot enforce a promised pause alone. Evaluate reply and acceptance rates by buyer need and seller exposure."
+      "Filter by skill, price and dates. Compare relevant work and availability for the remaining illustrators. Show busy illustrators less often and save some places for qualified newcomers.",
+      "Check the pause and weekly limit again before delivery. In one update, record the invitation ID and use one place in the weekly allowance. If the illustrator no longer accepts invitations, suggest alternatives.",
+      "A weekly limit is predictable. Changing the order of search results spreads requests more gradually but cannot enforce a pause. Compare reply and acceptance rates for similar jobs and illustrators who appeared equally often."
     ]
   },
   {
@@ -149,11 +149,11 @@
       "ranking",
       "pagination"
     ],
-    "brief_md": "Combine search results from three museum catalogs for artworks, books and recorded talks. Each search engine uses a different scoring scale and one sometimes responds too late.\n\nA visitor searches for “blue glass” and opens the next page a minute later. How should late results affect what appears on that page?",
+    "brief_md": "A museum visitor searches for “blue glass” and wants one list of artworks, books and recorded talks. Each catalog scores matches differently. How can the museum show the best matches together?\n\nOne catalog replies after the first page appears. The visitor opens the next page a minute later. What should they see?",
     "requirements": [
-      "Return one ranked list with each result's source.",
-      "State which sources contributed to the page.",
-      "Avoid duplicates across pages of the same search under a stated session policy."
+      "Order the matches in one list and name the source of each item.",
+      "Show which catalogs supplied results for the page.",
+      "Explain how long the search stays active and how you avoid repeating results across its pages."
     ],
     "constraints": [
       "Process 6,000 searches per second. Each search queries all three catalogs.",
@@ -164,27 +164,27 @@
       "The catalog of recorded talks returns the strongest match after the first page loads. Can that match appear on page two?"
     ],
     "hints": [
-      "Are source scores comparable without calibration?",
-      "Which IDs identify the same item across catalogs?",
-      "What does a continuation token freeze?"
+      "Does a higher score in one catalog mean a better match than a lower score in another?",
+      "How can you recognize one item listed in two catalogs?",
+      "When the visitor asks for the next page, which parts of the first search must stay fixed?"
     ],
     "rubric": [
-      "Define the difference between no matches and a missing source.",
-      "Describe pagination after a partial first page.",
-      "Track source, item identity, and session rank.",
-      "Bound fan-out and the number of candidates to rerank.",
-      "Compare rank fusion with a common learned ranking model.",
-      "Keep a late source from repeating or silently moving earlier results."
+      "Distinguish a catalog with no matches from one that never replied.",
+      "Explain how later pages work when one catalog misses the first page.",
+      "Record each item, its source and its position for the duration of the search.",
+      "Estimate how many catalog requests you send and how many matches you can compare.",
+      "Compare using positions in the original lists with training one model to score all matches.",
+      "How do you prevent a late reply from repeating or moving results the visitor already saw?"
     ],
     "starter_diagram": {
       "source": "Search page",
-      "target": "Federated search",
+      "target": "Museum search service",
       "label": "Find blue glass across catalogs"
     },
     "worked_design": [
-      "Search sources concurrently under smaller time budgets. Normalize item IDs and merge duplicate editions under a stated rule. Rank with reciprocal rank by source, or rerank a bounded union using comparable features.",
-      "Freeze the contributing sources and an ordered result window for the five-minute session. A signed or opaque cursor identifies the session and offset. Mark a missed source as unavailable and offer a fresh search to include it.",
-      "A learned ranker can improve relevance when cross-catalog labels exist. Rank fusion works without comparable raw scores. Both need a defined result limit and honest pagination when a source is missing."
+      "Query all three catalogs at once. Set a deadline for each so there is time to combine replies. Identify matching items and decide which editions to group together. For example, give each item one point divided by its position in each list and add those scores.",
+      "Save the participating catalogs and an ordered list of results for five minutes. Give the visitor a reference to that search and the next position. Mark late catalogs as unavailable. Offer a fresh search to include them.",
+      "Using positions works even when the original scores differ. If people have judged matches across all catalogs, train a model on those examples to compare results directly. Either approach needs a limit on how many matches it compares and a way to show which catalogs were missing."
     ]
   },
   {
@@ -196,32 +196,32 @@
       "reconnection",
       "state-recovery"
     ],
-    "brief_md": "Let a player resume a ten-minute team match on a second device while teammates keep playing.\n\nThe first device lost its connection and still has unsent moves. Which device can now control the character? How do you avoid counting a scoring move twice?",
+    "brief_md": "A player loses the connection on a phone halfway through a ten-minute team match. Their teammates keep playing. The player opens the game on a second device while the phone still has moves it has not sent.\n\nWhich device can control the character? How can the player see the current score without counting a scoring move twice?",
     "requirements": [
-      "Hold a player's slot for 60 seconds after disconnect.",
-      "Restore the authoritative match state and identify accepted inputs.",
+      "Save the player’s place for 60 seconds after the connection drops.",
+      "Show the current match as recorded by the server and tell the player which moves counted.",
       "Allow only one controlling connection per player."
     ],
     "constraints": [
       "Run 25,000 matches with ten players each. Each match advances 20 times per second.",
-      "A reconnecting client should obtain a usable game state within two seconds under normal load."
+      "Under normal demand, a returning player should see the current match and be able to play within two seconds."
     ],
     "scenarios": [
       "A previously connected device sends an old move after the replacement takes control. Which input can the match accept?",
-      "The player returns after the replay log has expired but before the slot expires. How do they catch up?"
+      "The server no longer has a list of recent moves, but the player’s place is still open. How can the player catch up?"
     ],
     "hints": [
       "Who decides whether a move counted?",
-      "What identifies an input within one control session?",
-      "How much history is actually needed when a full snapshot exists?"
+      "How can the server recognize a repeated move from the same device?",
+      "If you can send a complete copy of the game, how many past moves do you still need?"
     ],
     "rubric": [
       "Describe what the player sees when the slot expires.",
-      "Define a resume response and the last accepted input.",
-      "Bind player, match, tick, and control generation.",
-      "Estimate snapshot and replay size for the two-second target.",
-      "Compare snapshot-plus-deltas with always sending a fresh state.",
-      "Prevent stale-device input from changing the recovered match."
+      "What does the server send when a player returns? How does it identify the last move that counted?",
+      "Show how a move identifies the player, match, game update and device currently in control.",
+      "Estimate how much information you can send about the match and recent moves in two seconds.",
+      "Compare sending a saved copy plus later changes with sending the entire current game.",
+      "How do you stop an old device from changing the match?"
     ],
     "starter_diagram": {
       "source": "Returning player",
@@ -229,9 +229,9 @@
       "label": "Resume control of the character"
     },
     "worked_design": [
-      "The match authority stores the player slot and a control generation. An authenticated reconnect increments the generation and returns a snapshot tick or a replay start plus the last accepted input position.",
-      "Within a generation, deduplicate input sequence numbers. Reject commands from an older generation. The new client reconciles to committed state and discards stale inputs instead of blindly replaying all buffered movement.",
-      "Send recent deltas after a checkpoint when cheap. Send a fresh snapshot when the log is missing. After slot expiry, apply the published spectator or rejoin policy without reviving the former player slot."
+      "The match server records each player’s place and a number for the connection in control. After verifying the returning player’s identity, increase that number. Return the last accepted move and the point from which to update the game.",
+      "Number moves within each connection so a repeated move counts once. Reject moves from earlier connections. The new device uses the server’s record to decide which moves still apply. It must not repeat every move the phone saved.",
+      "Send a recent copy and the changes since then if that takes less work. Send a complete current copy if the change history is missing. After 60 seconds, apply the game’s rules for joining again or watching. Do not restore the expired place."
     ]
   },
   {
@@ -243,15 +243,15 @@
       "ordered-indexes",
       "late-results"
     ],
-    "brief_md": "Rank runners by points earned during a month of races. Everyone starts at zero. Show the top 100 runners and up to five runners on each side of the current runner.\n\nIf two runners tie, rank the one who reached that total first higher. If both reached it at the same time, use runner ID. How would a correction to a race time affect the ranking?",
+    "brief_md": "Ada and Bo both earn 10 points this month. Ada reached 10 first, so she ranks higher. Then a race organizer corrects Ada’s time. Could Bo now lead even if neither score changes?\n\nAll runners start the month at zero. Show the top 100, each runner’s exact position and up to five runners on either side. Rank higher scores first. For equal scores, favor whoever reached the total first. If both times match, use runner ID.",
     "requirements": [
       "Apply each version of a race result once.",
-      "Return an exact rank and its nearby runners under the stated tie rule.",
-      "Publish a final board after the correction window closes."
+      "Show the runner’s exact position and nearby runners using the same rules for ties.",
+      "Publish the final standings when the time for corrections ends."
     ],
     "constraints": [
-      "Rank eight million runners. Apply 4,000 result changes per second and serve 30,000 rank reads per second.",
-      "Corrections can arrive for 48 hours after the season ends. Use race event times for tie-breaking and specify ordering for simultaneous results."
+      "Rank eight million runners. Apply 4,000 result changes and answer 30,000 requests for rankings per second.",
+      "Allow corrections for 48 hours after the season ends. Use the time of each race to break ties. Explain how you order simultaneous results."
     ],
     "scenarios": [
       "A correction changes an old race but leaves the runner's final total unchanged. Could their rank still change?",
@@ -259,16 +259,16 @@
     ],
     "hints": [
       "Which facts define a runner's order beyond their total?",
-      "Why can a top-100 cache not answer an arbitrary runner's rank?",
-      "Which result revisions belong to the frozen season?"
+      "Why would a saved list of the top 100 be insufficient for a runner in the middle?",
+      "Which corrections count toward the final standings?"
     ],
     "rubric": [
-      "Work a tie through a corrected historical result.",
-      "Define one consistent result revision for a rank query.",
-      "Retain enough ordered scoring history to recompute tie time.",
-      "Estimate the cost of exact neighbors and rank per query.",
-      "Compare one ordered index with sharded score ranges and counts.",
-      "Prevent a correction from mixing old rank and new neighbors."
+      "Show how correcting an earlier race can break a tie.",
+      "How do you ensure that a single request uses one version of the results?",
+      "What race history do you need to recalculate when a runner first reached a score?",
+      "Estimate the work to find an exact rank and the runners around it.",
+      "Compare one ordered list with dividing the scores into ranges and counting runners in each range.",
+      "How do you avoid showing an old rank alongside new neighbors?"
     ],
     "starter_diagram": {
       "source": "Race organizer",
@@ -276,9 +276,9 @@
       "label": "Correct one runner's result"
     },
     "worked_design": [
-      "Keep one accepted revision per race and runner. Recompute the affected runner's totals in event-time order, breaking simultaneous events by race ID. Record when that historical sequence first reached the final total under the stated rule. If Ada reaches 10 at 08:00 and Bo at 09:00, Ada leads. Correct Ada’s time to 10:00 and Bo leads with the same total.",
-      "Maintain an ordered index keyed by descending points, tie time, and runner ID. Remove the old key and insert the new one atomically. An order-statistic index returns rank and neighboring keys from one snapshot.",
-      "Sharding by score range needs consistent range counts to calculate exact rank. A top-list cache alone cannot answer a middle runner's neighbors. Freeze a board revision at the end of the correction window."
+      "Use the latest accepted result for each runner and race. Recalculate the runner’s points in race time order, using race IDs for simultaneous results. Record when the runner first reached the final total. If Ada reaches 10 at 08:00 and Bo at 09:00, Ada leads. Correct Ada’s time to 10:00 and Bo leads.",
+      "Order runners by points from highest to lowest, then by time and runner ID. Replace the old position with the new one in one update. An ordered tree that counts the runners in each branch can find a rank and nearby runners from the same version.",
+      "If separate servers handle score ranges, the count for each range must match the same version of the results. The top 100 alone cannot show who is next to a runner in the middle. Save the final version when corrections close."
     ]
   },
   {
@@ -290,42 +290,42 @@
       "budgets",
       "checkout"
     ],
-    "brief_md": "Quote the lowest eligible checkout price and tell the customer how long it lasts. A $10 coupon applies to eligible subtotals of at least $40. Members may choose a 15% discount instead.\n\nThe campaign can fund $100,000 in discounts. When does a quote reserve campaign funds? If the cart changes, when must the customer approve a new quote?",
+    "brief_md": "A member has $50 of eligible items in their cart. A $10 coupon applies to eligible subtotals of at least $40. Members can use a 15% discount instead. What is the lowest price you can offer, and how long will you honor it?\n\nThe campaign can fund $100,000 in discounts. When should a price quote reserve some of that money? What if the customer removes an item during payment?",
     "requirements": [
-      "Compare eligible offers under a stated rounding rule.",
-      "Keep committed and reserved campaign discounts within the budget.",
-      "Show the selected offer and require confirmation when the payable price increases."
+      "Compare the discounts the customer can use. State how you round amounts.",
+      "Count both discounts already used and money set aside for pending discounts against the budget.",
+      "Show which discount applies. Ask the customer to approve any price increase."
     ],
     "constraints": [
       "Process 3,000 checkouts per second during a sale.",
-      "A firm quote can last two minutes. Retries from payment and checkout may arrive after expiry."
+      "A guaranteed price can last two minutes. The checkout or payment service may repeat a request after that time."
     ],
     "scenarios": [
       "The cart drops below the coupon's required $40 subtotal during payment. Which amount can settle?",
-      "A payment settles after its coupon reservation expires. Who absorbs the difference under your policy?"
+      "A payment completes after the money reserved for its coupon is released. Who pays the difference?"
     ],
     "hints": [
       "Does choosing a discount in a cart reserve money?",
-      "Which price, quantities, and rules define the quote?",
-      "When may a reservation be released if a payment is already in flight?"
+      "Which prices, quantities and rules determine the quote?",
+      "When can you release funds if the payment provider has not confirmed the charge?"
     ],
     "rubric": [
-      "Explain the winning offer on a $50 eligible cart.",
-      "Define a quote, its expiry, and a changed-cart response.",
-      "Tie budget reservations and payment capture to the same quote version.",
-      "Estimate how much budget two-minute abandoned quotes can hold.",
-      "Compare firm quotes with indicative prices and checkout-time admission.",
-      "Resolve a delayed payment without an unapproved higher charge."
+      "Which discount wins on a $50 eligible cart?",
+      "Explain how long the quote lasts and what the customer sees if the cart changes.",
+      "How do you ensure the money reserved and the final charge refer to the same quote?",
+      "Estimate how much of the budget unused quotes could reserve for two minutes.",
+      "Compare guaranteeing a price now with checking the discount budget only at checkout.",
+      "Handle a late payment without charging a higher price the customer did not approve."
     ],
     "starter_diagram": {
       "source": "Checkout",
-      "target": "Promotion service",
-      "label": "Request a firm discount quote"
+      "target": "Discount service",
+      "label": "Request a guaranteed price"
     },
     "worked_design": [
-      "Compute the 15% discount once on the eligible subtotal. Round to the nearest cent, with half a cent rounded up. On $40.03 this gives $6.00. On $50, the $10 coupon beats $7.50. Prefer the member discount on a tie to conserve the campaign budget.",
-      "Pin cart inputs and rule revisions. Reserve campaign funds only if the coupon wins. Before payment, verify cart version and quote expiry. A changed cart requires a fresh quote and approval for a price increase. Retain the reservation while an authorized payment is pending.",
-      "On a timeout, reconcile the payment by its original operation ID. Do not release that money just because the two minutes elapsed. An indicative quote avoids abandoned holds but requires explicit confirmation of any changed checkout price."
+      "Apply 15% once to the eligible subtotal. Round to the nearest cent, rounding half a cent up. On $40.03 this gives $6.00. On $50 the $10 coupon beats $7.50. If only coupons use campaign funds, prefer the member discount on a tie.",
+      "Save the cart and discount rules with each quote. In this example, reserve campaign funds only when the coupon wins. Before payment, check that the cart still matches and the quote is valid. If the cart changes, recalculate the price and ask for approval if it rises. Hold the money while an approved payment is pending.",
+      "If a reply is lost, check the charge using its original payment ID. Do not release the money just because two minutes passed. Giving an estimate instead avoids reserving funds for abandoned carts. Check funds at checkout and confirm a changed price before charging."
     ]
   },
   {
@@ -337,11 +337,11 @@
       "triage",
       "feedback"
     ],
-    "brief_md": "Prioritize reports for a moderation team that can review only a small fraction of posts immediately. Let reporters track progress without seeing private reports or decisions.\n\nA spam post gets 200 reports in an hour. A legitimate post gets 2,000 coordinated false reports. How should the queue identify urgent cases?",
+    "brief_md": "Community members report a spam post 200 times in an hour. A group also files 2,000 false reports against a legitimate post. The review team can inspect only a fraction of reported posts right away. Which cases should it look at first?\n\nHow can someone check the progress of their report without seeing other people’s reports or private decisions?",
     "requirements": [
-      "Group related reports while preserving each reporter's evidence.",
-      "Prioritize cases using more than the raw report count.",
-      "Return a receipt and a privacy-preserving status for each report."
+      "Group reports about the same issue without losing the evidence each person supplied.",
+      "Use more than the number of reports to decide which case to review first.",
+      "Give each person a receipt they can use to check their own report privately."
     ],
     "constraints": [
       "Handle 300,000 reports per day with capacity for 12,000 human case reviews.",
@@ -352,27 +352,27 @@
       "A new report contains different evidence after a case was closed. What warrants another review?"
     ],
     "hints": [
-      "Which reports describe the same content revision?",
-      "Does an unreviewed report tell you the true outcome?",
-      "What sample would reveal cases your queue never selected?"
+      "Which reports concern the same version of a post?",
+      "What can you conclude about a post that nobody has reviewed?",
+      "Which reports would you sample to check for spam the team missed?"
     ],
     "rubric": [
-      "Define a report's status separately from the content's status.",
-      "Specify safe retry, grouping, and reporter access.",
-      "Record content revision, evidence, outcome, and reviewer history.",
-      "Estimate the reduction in review work from grouping and sampling.",
-      "Compare reviewer priorities with random audits for missed spam.",
-      "Handle a new allegation without exposing private reports or treating volume as proof."
+      "Distinguish progress on a report from any action taken on the post.",
+      "What happens if someone submits a report twice? Who can see the grouped reports?",
+      "Record the version of the post, evidence, decisions and who reviewed it.",
+      "Estimate how grouping reports and reviewing a sample affect the workload.",
+      "Compare cases the team chose with a random sample to find missed spam.",
+      "How do you assess a new claim without exposing private evidence or treating popularity as proof?"
     ],
     "starter_diagram": {
       "source": "Community member",
-      "target": "Triage service",
+      "target": "Report review service",
       "label": "Report suspected spam"
     },
     "worked_design": [
-      "Issue a receipt per submission and group reports by content revision and allegation. Restrict evidence to authorized reviewers. Rank cases using severity, diverse independent signals, and freshness. Raw volume can increase visibility but cannot establish guilt.",
-      "Reserve review capacity for a random or stratified audit of low-ranked cases. Use completed reviews and these audits to estimate missed spam. Track the selection process because reviewed items alone are a biased sample.",
-      "A changed post or new evidence can reopen a case or create a linked case at a newer revision. Reporters see only their own receipt and a coarse status. An appeal of an existing removal is a separate workflow."
+      "Give each report a receipt. Group reports by the version of the post and what the person says happened. Only authorized reviewers can see evidence. Consider how serious and recent the problem is and whether independent sources support the claim. Many reports can draw attention without proving wrongdoing.",
+      "Set aside time to review a random sample of low-priority reports. Record how cases were selected. Comparing this sample with the cases the team chose helps estimate how much spam the team missed.",
+      "New evidence can reopen a case. An edited post can have a new case linked to the earlier one. Show each person only their own receipt and a status such as “under review”. Handle appeals against removal separately."
     ]
   }
 ]

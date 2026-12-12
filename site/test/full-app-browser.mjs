@@ -63,6 +63,7 @@ try {
     await page.locator(selector).first().waitFor();
     const ids = await page.locator(selector).evaluateAll(links => links.map(a => a.hash.slice(1).split("/")[0]));
     assert.deepEqual(ids.sort(), catalog.map(item => item.id).sort());
+    return catalog;
   }
   await page.getByRole("button", {name: "Show variants"}).click();
   await verifyCatalog(".question-name", "practice/catalog.json");
@@ -108,7 +109,14 @@ try {
 
   page = await open("practice/");
   await page.getByRole("link", {name:"browse system design questions"}).click();
-  await verifyCatalog(".brief-card", "practice/design/briefs.json");
+  const designCatalog = await verifyCatalog(".brief-card", "practice/design/briefs.json");
+  await page.locator('.brief-card[href="#design-recall-notices"]').click();
+  const prompt = page.locator(".guide-situation");
+  const recall = designCatalog.find(q => q.id === "design-recall-notices");
+  await prompt.waitFor();
+  assert.deepEqual(await page.locator(".guide-situation > p").allTextContents(), recall.brief_md.split("\n\n"));
+  assert.equal(await prompt.locator("details p").count(), 0);
+  await page.getByRole("link", {name:"System design questions", exact:true}).first().click();
   await page.setViewportSize({width:390,height:844});
   await page.locator('.brief-card[href="#design-link-aliases"]').click();
   const answer = page.locator("#stage-answer");

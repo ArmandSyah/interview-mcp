@@ -6,7 +6,8 @@ No paid server, domain purchase, model key or advertising account is necessary f
 
 The [production build and publication instructions](../site/production/README.md) cover the anonymous release.
 The manual workflow defaults to verification only. The [Cloudflare preview](https://review.interview-workbench-staging.pages.dev/) serves static files on a separate project.
-It excludes Functions and uses no account service. Anyone with the link can open it.
+Anyone with the link can open it. Invited accounts can use the separate Supabase Free project to test online interviews.
+This preview has no Pages Functions, public registration, hosted code execution or paid services.
 The target is $0 in additional monthly service charges. The plan excludes existing equipment, electricity and staff time.
 Temporary provider credits do not qualify. See the [two-week launch plan](launch-plan.md) for recruitment and return measures.
 

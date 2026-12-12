@@ -38,7 +38,13 @@ DIGEST = "a" * 64
 
 def test_cloud_seed_matches_public_sources() -> None:
     applied = set()
-    for path in (OUTPUT, cloud_catalog.GRADING_BASE, GRADING_OUTPUT, cloud_catalog.LANGUAGE_OUTPUT):
+    for path in (
+        OUTPUT,
+        cloud_catalog.GRADING_BASE,
+        GRADING_OUTPUT,
+        cloud_catalog.LANGUAGE_OUTPUT,
+        cloud_catalog.PREVIOUS_REVIEW,
+    ):
         rows = path.read_text(encoding="utf-8").split("\n")[1:-1]
         assert applied.isdisjoint(rows), path.name
         applied.update(rows)

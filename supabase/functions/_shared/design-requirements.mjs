@@ -237,7 +237,11 @@ export function designRequirementFeedback(question, answer) {
     measures(statement).map((item) => ({ ...item, statement }))
   );
   const numbered = [...new Set(statements)].map(numberedSentence);
-  for (const original of split(answer)) {
+  // A request for clarification does not assert a change to the requirements.
+  const claims = split(answer).filter((s) =>
+    !/^(?:how|what|which|why|when|where|who)\b.*\?$/i.test(s.trim())
+  );
+  for (const original of claims) {
     const sentence = original.replace(/^(?:instead of|rather than) [^,]+,\s*/i, '')
       .split(/\s+(?:instead of|rather than)\s+|,\s*not\s+/i)[0];
     if (/\b(?:for example|suppose|testing|load test)\b|\be\.g\./i.test(sentence)) continue;
@@ -283,6 +287,11 @@ export function designRequirementFeedback(question, answer) {
       if (!matches.every((item) => item.value === matches[0].value)) continue;
       const fact = matches[0];
       if (offer.key.startsWith('rate ') && describesSubset(fact.statement, sentence)) continue;
+      // A rate for each device does not describe the combined traffic.
+      if (
+        offer.key.startsWith('rate ') && /\beach\b/i.test(fact.statement) &&
+        /\b(?:combined|across all|in total)\b/i.test(sentence)
+      ) continue;
       return {
         observation: fact.statement,
         question: 'You used ' + offer.phrase + '. How would your design work with ' +
@@ -295,7 +304,7 @@ export function designRequirementFeedback(question, answer) {
     const excluded = statement.match(/^(.+?) (?:is|are) (?:outside|out of) (?:the )?scope\b/i);
     if (!excluded) continue;
     const features = terms(excluded[1]);
-    for (const sentence of split(answer)) {
+    for (const sentence of claims) {
       if (/\b(?:not|no|avoid|exclude|defer|outside|out of|without)\b/i.test(sentence)) continue;
       if (!/\b(?:add|use|rank|include|show|build|support|implement)\b/i.test(sentence)) continue;
       if ([...terms(sentence)].some((term) => features.has(term))) {
@@ -309,7 +318,7 @@ export function designRequirementFeedback(question, answer) {
   }
   // When the candidate explicitly defers a feature, refer to the closest stated
   // requirement. Do not infer a contradiction from an ordinary architecture choice.
-  for (const sentence of split(answer)) {
+  for (const sentence of claims) {
     if (
       !/\b(?:out of scope|outside (?:our |the )?scope|will not support|won't support|leave out|defer|ignore|omit)\b/i
         .test(sentence)
@@ -319,7 +328,9 @@ export function designRequirementFeedback(question, answer) {
       /\bdefer\b.+\buntil\b/i.test(sentence) &&
       !/\b(?:omit|ignore|out of scope|will not support)\b/i.test(sentence)
     ) continue;
-    const candidate = terms(sentence);
+    // Compare the proposed omission, not unrelated words elsewhere in the sentence.
+    const omission = sentence.match(/\b(?:omit|ignore|leave out|defer)\s+([^,.;]+)/i)?.[1];
+    const candidate = terms(omission ?? sentence);
     const ranked = (question.requirements || []).map((requirement) => ({
       requirement,
       shared: [...terms(requirement)].filter((term) => candidate.has(term)).length,

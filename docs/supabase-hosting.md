@@ -225,6 +225,7 @@ It fills only empty entries on matching revisions. Existing attempts, grades and
 
 The [question review](../reports/question-review-2026-12-12.md) changed 142 coding questions and 103 system design questions.
 The [new migration](../supabase/migrations/20261212193100_reviewed_questions.sql) publishes the revised content, examples and language files together.
+A [second review](../supabase/migrations/20261212195500_design_questions.sql) updates 132 design questions. Saved interviews still refer to their original revisions.
 Both commands above check all three parts. The earlier `--grading --check` and `--languages --check` commands also check the complete update.
 Each new starter uses the first example from the question. Test cases run in their original order.
 The database test compares each starter with its website file and each test program with its arguments.

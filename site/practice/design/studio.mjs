@@ -475,6 +475,10 @@ function renderGuide() {
     <div class="guide-page">${previous}${next}</div>
   </section>`;
   const paragraphs = brief.brief_md.split(/\n\s*\n/);
+  const visible = index === 0 && !complete
+    ? (matchMedia("(max-width: 700px)").matches ? 1 : paragraphs.length)
+    : 0;
+  const renderParagraphs = items => items.map(p => `<p>${esc(p)}</p>`).join("");
   return `<section class="practice guide">
     <p class="trail"><a href="#library">System design questions</a> / ${esc(brief.title)}</p>
     <header class="guide-header"><div><span class="time">${esc(brief.difficulty)} · ${brief.time_budget_minutes} minutes</span>
@@ -485,8 +489,8 @@ function renderGuide() {
     </select></label><nav aria-label="Interview steps">
     ${stages.map((step, i) => `<button data-step="${i}" ${i === index && !complete ? 'aria-current="step"' : ''}><span>${i + 1}.</span> ${esc(step.title)}${reviewed(step, i) ? ' <small>Checked</small>' : ''}</button>`).join("")}
     </nav></aside><div class="studio">
-    <section class="panel guide-situation">${index === 0 && !complete ? `<p>${esc(paragraphs[0])}</p>` : ""}<details><summary>Question details</summary>
-    ${paragraphs.slice(index === 0 && !complete ? 1 : 0).map(p => `<p>${esc(p)}</p>`).join("")}
+    <section class="panel guide-situation">${renderParagraphs(paragraphs.slice(0, visible))}<details><summary>Question details</summary>
+    ${renderParagraphs(paragraphs.slice(visible))}
     <h3>Requirements</h3>${list(brief.requirements)}<h3>Constraints</h3>${list(brief.constraints)}</details></section>
     ${complete ? recap : question}
     <div id="provider-chat"></div></div></div></section>`;

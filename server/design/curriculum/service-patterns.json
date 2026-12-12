@@ -8,9 +8,9 @@
       "partitioning",
       "expiration"
     ],
-    "brief_md": "Design a distributed cache for train departures. App servers look up the next departures by station ID.\n\nThe busiest station's entry expires. Thousands of people check departures at once. How will the cache handle those requests without overloading the timetable service?",
+    "brief_md": "A passenger checks the next trains at Central Station. Thousands of other passengers open the same timetable just as its saved copy expires. The app needs fresh departures without sending every request to the timetable service.\n\nDesign a distributed cache, a set of servers that share the work of saving and returning timetables. The app uses a station ID to look up departures. What should it show if the timetable service responds too slowly?",
     "requirements": [
-      "Look up departures by station ID. Fetch a timetable from the timetable service on a cache miss.",
+      "Look up departures by station ID. Request a new timetable when the cache has no current copy.",
       "A cached timetable expires 5 seconds after the cache starts the original fetch. A read must never extend that deadline.",
       "If no fresh timetable is available within 200 milliseconds, tell the caller to try again. Do not show expired departures."
     ],
@@ -21,20 +21,20 @@
     ],
     "scenarios": [
       "The busiest station has no cached timetable. Requests arrive evenly for 80 milliseconds. How many callers could try to fetch it before the first reply?",
-      "A cache node fails during a fetch. A replacement node gets a newer timetable. What happens when the first node returns?"
+      "A cache server fails while waiting for a timetable. Its replacement gets a newer timetable. What happens when the first server returns?"
     ],
     "hints": [
       "Trace the first two lookups for the same station after expiry.",
       "Which callers can share the same fetch? How long can each caller wait?",
-      "Consider a delayed reply from a node that no longer owns the station."
+      "What if a server sends a delayed reply after another server has taken over the station?"
     ],
     "rubric": [
       "Which response can a passenger see when the timetable service is slow?",
-      "What does a lookup return on a hit, a miss or a timeout?",
-      "Which node owns a station? What identifies the current fetch?",
+      "What does the app receive when a copy is fresh, missing or too slow to arrive?",
+      "Which server handles each station? How can it identify the current request?",
       "What fraction of lookups can cause separate fetches at peak load?",
       "Compare sharing a fetch on each app server with sharing it across all servers.",
-      "How do you stop the old node from replacing a newer timetable?"
+      "How do you stop the original server from replacing a newer timetable?"
     ],
     "starter_diagram": {
       "source": "App server",
@@ -49,11 +49,11 @@
       ]
     },
     "worked_design": [
-      "Route each station ID to one cache owner. Keep the timetable, its expiry time and any pending fetch there. Evict the least recently used entries when space runs out.",
-      "For a miss, create one pending fetch for the station. Other callers join it. Start the five-second clock when the fetch begins. Check expiry again before each reply.",
+      "Assign each station ID to one cache server. Store the timetable, its expiry time and any request in progress there. When space runs out, remove the entries that have gone unused the longest.",
+      "When no fresh timetable exists, start one request for the station. Let later callers wait for the same reply. Start the five-second clock when the request begins. Check expiry again before replying to each caller.",
       "The busiest station receives 8,000 × 0.08 = 640 lookups during a typical fetch. One shared fetch can serve all 640. A separate fetch on each app server would use more capacity.",
-      "Only 3,000 of 120,000 lookups can start separate fetches each second. That is 2.5%. Limit fetches across owners and reject excess work. Return a retry response when a caller reaches its deadline.",
-      "Give each owner a generation number. On failover, advance the generation and start with an empty entry. Accept a reply only for the current generation and pending fetch. Discard the old node's data when it rejoins."
+      "Only 3,000 of 120,000 lookups can start separate requests each second. That is 2.5%. Enforce that limit across the cache servers. If no fresh timetable is available within 200 milliseconds, tell the caller to try again.",
+      "Number each assignment of a station to a server. When another server takes over, increase the number and start with an empty entry. Accept only replies for the current assignment and request. Discard the returning server's old copy."
     ]
   },
   {
@@ -65,7 +65,7 @@
       "ranking",
       "sliding-window"
     ],
-    "brief_md": "Design a worldwide chart of the 20 most watched videos in the last ten complete minutes. Publish a new chart every minute.\n\nOne video ranks 21st in every region. Can it still lead the worldwide chart? Explain what each region must send.",
+    "brief_md": "A viewer opens the worldwide chart of the 20 most watched videos. The noon chart covers views from 11:50 up to noon. The next chart covers 11:51 up to 12:01. Design a chart that updates every minute using the last ten complete minutes.\n\nA video ranks 21st in every region. Could it still lead the worldwide chart? What information must each region send?",
     "requirements": [
       "Count each view ID once. Use the time of the view, even if a player sends the same event again.",
       "Rank videos worldwide by view count. Break ties by smaller numeric video ID. Include only videos with views in the window.",
@@ -81,13 +81,13 @@
       "Two regions each have 20 local leaders with 100 views each. None has views elsewhere. Another video has 90 views in both regions. Which video wins worldwide?"
     ],
     "hints": [
-      "Draw the windows that end at noon and at 12:01. Which minute leaves the count?",
+      "Compare the time ranges that end at noon and at 12:01. Which minute leaves the count?",
       "Where do all copies of the same view meet?",
       "Compare splitting work by region with splitting it by video ID."
     ],
     "rubric": [
       "Which views count toward the noon chart? When is the result final?",
-      "What does the chart return while the next window is incomplete?",
+      "Which chart do viewers see while the service counts the next ten-minute period?",
       "Which worker owns a view ID and which worker computes the total for a video?",
       "How many events arrive during one window at the stated rate?",
       "When can you merge short ranked lists without losing a worldwide winner?",
@@ -106,12 +106,12 @@
       ]
     },
     "worked_design": [
-      "Write events to a durable log. Group them by view ID and discard duplicates. Retain each ID until the two-minute arrival limit passes and processing catches up. Restore the ID set and log position together after a failure.",
+      "Save each view in a log that survives a restart. Group reports by view ID and ignore duplicates. Remember each ID until all reports through the two-minute arrival limit have been processed. After a failure, restore the IDs and the matching position in the log together.",
       "Send each accepted view to the worker for its video ID. Count views by video and minute. At 200,000 events per second, ten minutes bring 120 million events before duplicate removal.",
       "For noon, count views from 11:50 up to 12:00. Wait until 12:02 and process all eligible log entries before closing the window. Publish by 12:03. For 12:01, drop the 11:50 minute and add the 12:00 minute.",
       "The shared video has 180 views. Each regional leader has only 100 worldwide. A list of the top 20 from each region would omit the winner.",
       "Once each worker has worldwide totals for its own videos, take its top 20 with the same tie rule. A video below that cutoff already has 20 videos ahead of it worldwide.",
-      "Merge the lists for the same window and publish the chart in one update. Cache that version for readers. If a worker fails, replay its log from the last checkpoint. Serve the prior chart with its end time until recovery. Report any missed deadline."
+      "Merge the lists for the same ten minutes and publish the complete chart in one update. Save a copy for readers. If a worker fails, restart from its last saved position in the log. Show the previous chart with its end time until recovery. Report any missed deadline."
     ]
   },
   {
@@ -123,7 +123,7 @@
       "subscriptions",
       "notifications"
     ],
-    "brief_md": "Design a service that alerts shoppers when a product drops to their target price or below.\n\nA camera costs $95 when a shopper sets a target of $80. The next prices are $80, $75, $90 and $79. Which changes should trigger alerts?",
+    "brief_md": "A shopper wants to know when a $95 camera costs $80 or less. The next prices are $80, $75, $90 and $79. Which changes should trigger alerts?\n\nDesign a service that lets shoppers choose products and target prices, receive alerts when prices fall and cancel those alerts.",
     "requirements": [
       "A watch pairs a shopper with a product and a target price in US cents. Let shoppers create and cancel watches.",
       "Start at the current price without sending an alert. Alert only when a price above the target falls to the target or below it.",
@@ -139,7 +139,7 @@
       "Version 7 costs $95. The shop sends version 9 at $90 before version 8 at $80. Which alert would you lose by keeping only the latest price?"
     ],
     "hints": [
-      "Write the price before and after each change. Which side of the target includes equality?",
+      "Write the prices before and after each change. What happens when the price exactly equals the target?",
       "Which version must you know before you process version 9?",
       "What identifies the same alert after a worker retries delivery?"
     ],
@@ -148,7 +148,7 @@
       "What does the cancellation receipt promise about pending alerts?",
       "How do you order watch changes and price changes for one product?",
       "Estimate the time to send all alerts for the most popular product.",
-      "Compare scanning every watch with a range lookup by target price.",
+      "Compare checking every watch with looking up only the targets between the two prices.",
       "A worker loses the delivery receipt. How can it retry without sending another alert?"
     ],
     "starter_diagram": {
@@ -164,8 +164,8 @@
       ]
     },
     "worked_design": [
-      "Order changes by product. When a shopper creates a watch, store the watch ID, target and current committed price version. Return that ID and starting price. Record cancellation at the last committed version before acknowledging it.",
-      "Buffer updates after a gap. Fetch missing versions and apply them in order. Ignore repeated versions. For a price drop, select targets at or above the new price and below the previous price.",
+      "Process changes for each product in order. When a shopper creates a watch, save the watch ID, target and latest saved price version. Return the ID and starting price. On cancellation, record the latest version before confirming the cancellation.",
+      "If a price version is missing, hold later updates until the shop resends it. Apply versions in order and ignore repeats. For a price drop, select targets at or above the new price and below the previous price.",
       "The shopper gets alerts at $80 and $79. The drop to $75 stays below the target. The rise to $90 makes another crossing possible. Skipping version 8 would miss the first alert.",
       "Commit each price and a record of its change together. Index watches by product and target to skip unrelated watches. Include a watch if it started before this version and had no cancellation before it.",
       "Keep canceled watches until workers finish all earlier changes. Use the watch ID and price version as the delivery ID. Retry a missing receipt with that same ID.",

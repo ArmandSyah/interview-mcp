@@ -8,6 +8,19 @@ All 830 worked examples matched inputs and expected results in the grading cases
 The comparison checks stored results. It does not run a solution for each language.
 Existing attempts refer to the previous revision. New attempts receive the revised wording.
 
+## Second review of system design questions
+
+The second review compares 139 questions with `71cb895`. It revises 132 question records and leaves seven unchanged.
+The five introductory questions, the restaurant waitlist and the moderation appeal retain their original prompts.
+The review also covers coaching examples, hints and follow-up questions. These can change independently of the prompt.
+
+For example, `design-recall-notices` now gives the customer two kettles on one receipt.
+The first notice covers 71234 and excludes 85432. After the correction, neither kettle needs to go back.
+The receipt alone cannot answer the question. The customer can find the numbers on the bottom of the kettles.
+
+The catalog tests compare each question with its own examples and check the links between revisions.
+They cannot measure whether a first-time reader understands the question.
+
 ## Coding questions
 
 Each number identifies the first four digits of one question ID.
@@ -497,7 +510,7 @@ Each number identifies the first four digits of one question ID.
 | design-privacy-budgets | Two individually affordable queries can exceed the remaining budget together. | Asked what proof permits a refund after a crash. |
 | design-proxy-auctions | For bids of $25, $40 and $40, the first $40 bidder wins at $40. | Added the tie example and clarified the starting price, privacy and price calculation. |
 | design-quota-allocation | A 50 MB reservation cannot cover a 60 MB upload. | Clarified the size limit and completion at expiry. |
-| design-recall-notices | A receipt without a product lot cannot confirm that a kettle belongs to a recall. | — |
+| design-recall-notices | Two K2 kettles on one receipt can give different results. Under the first warning, return 71234 and keep 85432. | — |
 | design-regional-failover | A missing order and an existing payment can coexist after regional failover. | Asked where else to verify the charge. |
 | design-release-signing | Two approvals for an earlier installer cannot authorize new bytes under its filename. | Asked about replacement under the same name. |
 | design-request-admission | Two servers compete for one remaining request across a 100-server quota. | Changed the repeated example into a concurrency requirement. The 10 ms limit still applies to at least 95% of checks. |
