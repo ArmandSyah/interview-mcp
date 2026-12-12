@@ -74,7 +74,9 @@ Only the latest report supplies editor diagnostics.
 In **Online interview**, open **Previous results** to see the last completed report after a failed or canceled run.
 You can also open it while the next run waits for the judge.
 The report shows the language, draft identifier and public cases.
-It belongs to the same account, question and interview. Runs outside an interview have their own history.
+When the matching question is open, the report belongs to the language in your editor.
+If you resume an interview without that question open, the panel shows the latest run across languages.
+Each account and interview has separate results. Runs outside an interview have their own history.
 Opening a report uses no additional allowance. A passing run removes the earlier report from this panel.
 
 When you switch languages, the judge starts a separate attempt or resumes one for that language.

@@ -243,13 +243,13 @@ try {
           assert.equal(args.account, user.id);
           return json(rpc('iwb_plan', args.account, args.review_cap));
         }
-        if (path === '/rest/v1/rpc/iwb_latest_code_run') {
+        if (path === '/rest/v1/rpc/iwb_latest_language_run') {
           assert.equal(args.candidate, user.id);
           if (!grading) assert.equal(args.interview, null);
           return json(
             JSON.parse(
               sql(
-                "set role service_role; select public.iwb_latest_code_run(:'owner', :'problem', nullif(:'session','')::uuid);",
+                "set role service_role; select public.iwb_latest_language_run(:'owner', :'problem', nullif(:'session','')::uuid, nullif(:'lang',''));",
                 [
                   '-v',
                   'owner=' + args.candidate,
@@ -257,6 +257,8 @@ try {
                   'problem=' + args.problem,
                   '-v',
                   'session=' + (args.interview ?? ''),
+                  '-v',
+                  'lang=' + (args.requested_language ?? ''),
                 ],
               ),
             ),

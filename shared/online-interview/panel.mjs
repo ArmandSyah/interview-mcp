@@ -204,9 +204,11 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       (snap && (snap.status !== 'active' || !snap.consent.execution))
     )
       return;
+    const problemId = snap?.questionId ?? context.questionId;
     const result = await contact('code-runs', {
       action: 'latest',
-      problemId: snap?.questionId ?? context.questionId,
+      problemId,
+      ...(context?.questionId === problemId && context.language ? { language: context.language } : {}),
       ...(snap ? { sessionId: snap.sessionId } : {}),
     });
     if (!dialog.open || version !== pollVersion || run || !result.run) return;

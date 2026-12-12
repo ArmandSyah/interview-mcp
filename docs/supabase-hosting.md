@@ -131,7 +131,10 @@ A local execution adapter is necessary for an external MCP client to use these t
 ### Report parameters and results
 
 `get_local_execution_plan` accepts one `attempt_id`, the UUID of an owned coding attempt.
-It returns that attempt's ID, problem ID, content revision, Python function name, runtime version, and test cases.
+It returns the attempt ID, problem ID, content revision, language, function name and test cases.
+A Python plan specifies the runtime version.
+Each other language has one pair of code fragments per test case.
+The runner places the solution between these fragments to call the function with the saved arguments.
 Each test case has positional `input` arguments and an `expected` JSON result.
 An attempt that is not in the account's records causes an error.
 A plan must have 1 to 100 test cases.
@@ -208,15 +211,28 @@ They examine request limits, token verification, identity isolation, and error r
 They use test responses for the Supabase authentication endpoint.
 They do not show that remote account registration operates correctly.
 
-From the repository root, examine catalog parity:
+From the repository root, compare the migrations with the question files.
 
 ```bash
 uv run python -m tools.cloud_catalog --check
+uv run python -m tools.cloud_catalog --grading --check
+uv run python -m tools.cloud_catalog --languages --check
 ```
 
-The catalog contains only the five public coding examples and five built-in system design questions.
-The generator uses the Python engine's content revisions and scaffold builder.
-It does not read a private authoring repository.
+The local catalog contains 380 coding questions and 139 system design questions.
+Five coding questions already had starter files for all eight languages.
+The [language update](../supabase/migrations/20261212174915_catalog_language_artifacts.sql) adds the other seven languages to each of the remaining 375 questions.
+It fills only empty entries on matching revisions. Existing attempts, grades and earlier revisions remain unchanged.
+
+Each new starter uses the first example from the question. Test cases run in their original order.
+The database test compares each starter with its website file and each test program with its arguments.
+A starter can exist even when the corresponding runtime is offline.
+
+Apply the migrations before deploying the updated `code-runs` function.
+The function uses `iwb_latest_language_run` to find a report for the signed-in account, question, interview and language.
+Older clients can omit the language. They receive the latest run across languages.
+The original three-argument function remains available to the previous handler.
+
 Do not change an applied migration to publish new content.
 Create a new migration for a subsequent catalog release.
 

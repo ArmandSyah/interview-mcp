@@ -642,6 +642,9 @@ async function verifyRunRecovery(page, click) {
     openInterview(account, () => context);
   });
   await page.getByText("Run status: canceled").waitFor();
+  const lookup = await page.evaluate(() => window.recoveryRequests.find(p => p.action === "latest"));
+  assert.equal(lookup.language, "rust");
+  // An older server can return the most recent Python report even when Rust is selected.
   const prior = page.locator("[data-online-run] details").filter({hasText:"Previous results"});
   await prior.locator("summary").click();
   assert.match(await prior.innerText(), /python.*bbbbbbbbbbbb/i);

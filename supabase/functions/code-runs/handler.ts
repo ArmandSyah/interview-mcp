@@ -102,7 +102,11 @@ export async function handle(req: Request) {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     if (action === 'latest') {
-      const { data, error } = await db.rpc('iwb_latest_code_run', {
+      if (body.language != null && !supported.includes(body.language)) {
+        return reply(422, { error: 'unsupported_language' });
+      }
+      const { data, error } = await db.rpc('iwb_latest_language_run', {
+        requested_language: body.language ?? null,
         candidate: user.userId,
         problem: string(body.problemId, /^[0-9]{4}-[a-z0-9-]{1,100}$/),
         interview: body.sessionId == null ? null : string(body.sessionId, uuid),

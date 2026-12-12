@@ -32,7 +32,10 @@ def test_start_each_language_and_keep_earlier_attempts(tmp_path, monkeypatch):
     monkeypatch.setattr(base, "SessionLocal", sessionmaker(bind=engine))
     monkeypatch.setenv("INTERVIEW_MCP_MODE", "remote")
     monkeypatch.chdir(tmp_path)
-    for path in PUBLIC:
+    # In 0063 the first grading case has empty arrays but Example 1 has three events.
+    root = PUBLIC[0].parents[2]
+    for path in [*PUBLIC, root / "problems/catalog/0063-refresh-queue-order.json"]:
+        web = json.loads((root / "site/practice/questions" / path.name).read_text())
         raw = json.loads(path.read_text())
         repo.upsert_problem(ProblemContent.model_validate(raw).model_dump())
         assert main.list_problems()[-1].languages == list(EXTENSIONS)
@@ -42,7 +45,7 @@ def test_start_each_language_and_keep_earlier_attempts(tmp_path, monkeypatch):
             artifact = started.files_to_create[0]
             assert artifact.relative_path == f"{raw['id']}/solution.{extension}"
             assert artifact.language == language
-            assert signature_from_python(raw["starter_code"]["python"]).name in artifact.contents
+            assert artifact.contents.endswith(web["starters"][language]), (path.stem, language)
             attempts[language] = started.attempt_id
         assert len(set(attempts.values())) == 8
         assert {lang: repo.get_attempt(key).language for lang, key in attempts.items()} == {

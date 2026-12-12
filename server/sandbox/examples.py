@@ -7,7 +7,7 @@ import inspect
 import json
 from typing import TYPE_CHECKING, Any
 
-from server.sandbox.languages import signature_from_python
+from server.sandbox.languages import Signature, build_starter, signature_from_python
 from server.sandbox.runner import same_json_result
 
 if TYPE_CHECKING:
@@ -44,6 +44,16 @@ def worked_case(names: list[str], arguments: str, answer: str, label: str) -> tu
     args = list(bound.arguments.values())
     expected = example_value(ast.parse(answer, mode="eval").body)
     return args, expected
+
+
+def public_starter(question: ProblemRead, signature: Signature, language: str) -> str:
+    """Use the first visible example. Grading cases can start with a different input."""
+    if not question.examples:
+        return build_starter(signature, language)
+    example = question.examples[0]
+    names = [name for name, _ in signature.parameters]
+    args, answer = worked_case(names, example.input, example.output, question.id)
+    return build_starter(signature, language, args, answer)
 
 
 def public_example_result(

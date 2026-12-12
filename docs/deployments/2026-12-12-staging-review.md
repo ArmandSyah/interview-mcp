@@ -17,7 +17,8 @@ Use the [Supabase CLI preview](https://supabase.com/docs/reference/cli/supabase-
 Check every proposed file against the current project history. Do not apply this historical list without that comparison.
 
 After this review, the branch added [previous report recovery](../../supabase/migrations/20261212173514_recover_previous_report.sql).
-The local upgrade test also passed with all 16 pending files. The original comparison below lists the 15 files available at review time.
+It also added [starter files and test programs](../../supabase/migrations/20261212174915_catalog_language_artifacts.sql) for 375 questions.
+The local upgrade test passed with all 17 pending files. The original comparison below lists the 15 files available at review time.
 
 ### Files absent from the project history at review time
 

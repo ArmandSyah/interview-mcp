@@ -10,10 +10,10 @@ from pathlib import Path
 from server.db.revisions import snapshot_problem
 from server.db.schemas import ProblemRead
 from server.design.catalog import PROBLEMS
+from server.sandbox.examples import public_starter
 from server.sandbox.languages import (
     EXTENSIONS,
     PUBLIC_PROBLEMS,
-    build_starter,
     program_parts,
     signature_from_python,
 )
@@ -25,15 +25,16 @@ OUTPUT = ROOT / "supabase/migrations/20261212144942_direct_design_prompts.sql"
 
 GRADING_BASE = ROOT / "supabase/migrations/20261212144944_direct_coding_prompts.sql"
 GRADING_OUTPUT = ROOT / "supabase/migrations/20261212151135_core_question_additions.sql"
+LANGUAGE_OUTPUT = ROOT / "supabase/migrations/20261212174915_catalog_language_artifacts.sql"
 
 
-def build_seed(*, grading: bool = False) -> str:
+def build_seed(*, grading: bool = False, languages: bool = False) -> str:
     """Return SQL for the public catalog, with the same revisions and scaffolds as Python."""
     rows: list[
         tuple[str, str, str, dict[str, object], dict[str, str] | None, list[dict[str, object]]]
     ] = []
     epoch = datetime(2026, 1, 1, tzinfo=UTC)
-    folder = "catalog" if grading else "examples"
+    folder = "catalog" if grading or languages else "examples"
     for path in sorted((ROOT / "problems" / folder).glob("*.json")):
         source = json.loads(path.read_text(encoding="utf-8"))
         problem = ProblemRead.model_validate({**source, "created_at": epoch, "updated_at": epoch})
@@ -78,7 +79,7 @@ def build_seed(*, grading: bool = False) -> str:
             for language, extension in EXTENSIONS.items():
                 if language == "python":
                     continue
-                starter = build_starter(signature, language, inputs[0], fixtures[0]["expected"])
+                starter = public_starter(problem, signature, language)
                 contents = build_solution_scaffold_contents(
                     **header, starter_code=starter, language=language
                 )
@@ -98,7 +99,9 @@ def build_seed(*, grading: bool = False) -> str:
                     }
                 )
         rows.append(("coding", problem.id, revision, snapshot, scaffold, artifacts))
-    for design_problem in sorted([] if grading else PROBLEMS.values(), key=lambda value: value.id):
+    for design_problem in sorted(
+        [] if grading or languages else PROBLEMS.values(), key=lambda value: value.id
+    ):
         rows.append(
             (
                 "design",
@@ -117,6 +120,20 @@ def build_seed(*, grading: bool = False) -> str:
             + json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("'", "''")
             + "'::jsonb"
         )
+
+    # Historical migrations already published the Python scaffolds. Only add the
+    # missing languages to the exact revisions that supplied these grading cases.
+    if languages:
+        statements = ["-- Generated with python -m tools.cloud_catalog --languages."]
+        for _, problem_id, revision, _, _, artifacts in rows:
+            if len(artifacts) != len(EXTENSIONS) - 1:
+                raise ValueError(f"Missing language artifacts for {problem_id}")
+            statements.append(
+                f"update public.iwb_content set language_artifacts={literal(artifacts)} "
+                f"where kind='coding' and problem_id='{problem_id}' and revision='{revision}' "
+                "and language_artifacts='[]'::jsonb;"
+            )
+        return "\n".join(statements) + "\n"
 
     statements = ["-- Generated with python -m tools.cloud_catalog. Public examples only."]
     for kind, problem_id, revision, payload, seed_scaffold, artifacts in rows:
@@ -161,11 +178,18 @@ def build_grading_update() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--grading", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--grading", action="store_true")
+    mode.add_argument("--languages", action="store_true")
     parser.add_argument("--output", type=Path)
     arguments = parser.parse_args()
-    output = arguments.output or (GRADING_OUTPUT if arguments.grading else OUTPUT)
-    seed = build_grading_update() if arguments.grading else build_seed()
+    default = (
+        LANGUAGE_OUTPUT if arguments.languages else GRADING_OUTPUT if arguments.grading else OUTPUT
+    )
+    output = arguments.output or default
+    seed = (
+        build_grading_update() if arguments.grading else build_seed(languages=arguments.languages)
+    )
     if arguments.check:
         if not output.exists() or output.read_text(encoding="utf-8") != seed:
             raise SystemExit("Cloud catalog differs from the public examples. Rebuild the seed.")

@@ -51,13 +51,12 @@ from server.practice.schemas import (
 from server.sandbox import bundled_python
 from server.sandbox.client import PistonClient
 from server.sandbox.diagnostics import source_line
-from server.sandbox.examples import public_example_result
+from server.sandbox.examples import public_example_result, public_starter
 from server.sandbox.languages import (
     EXTENSIONS,
     PISTON_VERSIONS,
     PUBLIC_PROBLEMS,
     build_program,
-    build_starter,
     signature_from_python,
 )
 from server.sandbox.result_models import SubmissionResult, TestCaseResult, TestRunResult
@@ -411,10 +410,7 @@ def start_problem(problem_id: str, language: str = "python") -> StartProblemResu
     starter_code = problem.starter_code.get(language)
     if language != "python" and problem.id in PUBLIC_PROBLEMS:
         signature = signature_from_python(problem.starter_code["python"])
-        example = problem.test_cases["python"][0]
-        starter_code = build_starter(
-            signature, language, _test_input_as_list(example["input"]), example["expected"]
-        )
+        starter_code = public_starter(problem, signature, language)
     elif language != "python":
         raise ValueError(f"Problem {problem.id!r} supports Python only.")
     if starter_code is None:

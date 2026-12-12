@@ -25,6 +25,7 @@ from server.sandbox.languages import (
     signature_from_python,
 )
 from tools import cloud_catalog
+from tools.browser_catalog import source_paths
 from tools.cloud_catalog import GRADING_OUTPUT, OUTPUT, build_seed
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,7 @@ DIGEST = "a" * 64
 def test_cloud_seed_matches_public_sources() -> None:
     base = cloud_catalog.GRADING_BASE.read_text(encoding="utf-8")
     update = GRADING_OUTPUT.read_text(encoding="utf-8")
+    assert cloud_catalog.LANGUAGE_OUTPUT.read_text(encoding="utf-8") == build_seed(languages=True)
     assert update == cloud_catalog.build_grading_update()
     assert set(base.splitlines()[1:]).isdisjoint(update.splitlines()[1:])
     assert set(base.splitlines() + update.splitlines()) == set(
@@ -325,12 +327,69 @@ def test_catalog_and_attempt_contract(database: Database) -> None:
     )
 
 
+def test_all_question_starters_and_local_execution_plans(database: Database) -> None:
+    # One transaction per language avoids thousands of Docker launches. Never save test attempts.
+    catalog = database.call("list_problems", {})
+    expected = {item["id"] for item in catalog}
+    published = {
+        p.stem: json.loads(p.read_text(encoding="utf-8"))
+        for p in (ROOT / "site/practice/questions").glob("*.json")
+    }
+    fixtures = {
+        p.stem: json.loads(p.read_text(encoding="utf-8"))["test_cases"]["python"]
+        for p in source_paths()
+    }
+    assert expected == published.keys() == fixtures.keys()
+    for language, extension in EXTENSIONS.items():
+        rows = database.sql(f"""
+            begin;
+            set local role authenticated;
+            set local request.jwt.claims = '{{"sub":"{ALICE}","role":"authenticated"}}';
+            with attempts as materialized (
+              select public.iwb_practice('start_problem',jsonb_build_object(
+                'language','{language}','problem_id',q->>'id')) as started
+              from jsonb_array_elements(public.iwb_practice('list_problems','{{}}')) q
+            )
+            select jsonb_build_object('id',started->>'problem_id',
+              'file',started->'files_to_create'->0,
+              'plan',public.iwb_practice('get_local_execution_plan',
+                jsonb_build_object('attempt_id',started->>'attempt_id')))
+            from attempts;
+            rollback;
+        """)
+        seen = set()
+        for row in rows.splitlines():
+            record = json.loads(row)
+            key = record["id"]
+            assert key not in seen, (key, language)
+            seen.add(key)
+            scaffold = record["file"]
+            assert scaffold["relative_path"] == f"{key}/solution.{extension}", (key, language)
+            assert scaffold["language"] == language, (key, scaffold["language"], language)
+            assert (
+                scaffold["sha256"] == hashlib.sha256(scaffold["contents"].encode()).hexdigest()
+            ), (key, language)
+            assert scaffold["contents"].endswith(published[key]["starters"][language]), (
+                key,
+                language,
+            )
+            plan = record["plan"]
+            assert plan["language"] == language, (key, plan["language"], language)
+            assert plan["test_cases"] == fixtures[key], (key, language)
+            if language != "python":
+                # JSONB reorders map keys. The generated code uses the source file order.
+                signature = signature_from_python(published[key]["starters"]["python"])
+                for case, parts in zip(fixtures[key], plan["harnesses"], strict=True):
+                    assert (parts["before"], parts["after"]) == program_parts(
+                        signature, language, case["input"]
+                    ), (key, language, case["input"])
+        assert seen == expected, (language, expected - seen, seen - expected)
+
+
 def test_hosted_language_artifacts_and_pinned_plans(database: Database) -> None:
     catalog = database.call("list_problems", {})
-    hosted_multilingual = {p.stem for p in (ROOT / "problems/examples").glob("*.json")}
     for item in catalog:
-        expected = list(EXTENSIONS) if item["id"] in hosted_multilingual else ["python"]
-        assert item["languages"] == expected, item["id"]
+        assert item["languages"] == list(EXTENSIONS), item["id"]
     source = json.loads((ROOT / f"problems/examples/{CODING}.json").read_text())
     signature = signature_from_python(source["starter_code"]["python"])
     for language, extension in EXTENSIONS.items():
@@ -789,6 +848,8 @@ def test_judge_lease_fencing_and_draft_binding(database: Database, judge_account
         "public.iwb_judge_health(boolean)",
         "public.iwb_microvm_languages(text[])",
         "public.iwb_latest_code_run(uuid,text,uuid)",
+        "public.iwb_latest_language_run(uuid,text,uuid,text)",
+        "iwb_private.latest_run(uuid,text,uuid,text)",
     ):
         assert (
             database.sql(f"select has_function_privilege('authenticated','{signature}','execute')")
@@ -854,6 +915,41 @@ def test_recover_last_report_after_cancel(database: Database, judge_account: str
             where id='{pending["run"]["runId"]}'"""
     )
     assert "previous" not in latest()
+
+
+def test_report_recovery_separates_languages(database: Database, judge_account: str) -> None:
+    problem = "0002-peak-signal-window"
+    for language in EXTENSIONS:
+        database.call(
+            "start_problem", {"problem_id": problem, "language": language}, owner=judge_account
+        )
+    database.sql(
+        f"""insert into iwb_private.code_runs
+          (owner_id, request_id, attempt_id, problem_id, question_revision, draft_revision,
+           language, mode, source_hash, request_hash, status, report, created_at)
+        select a.owner_id, gen_random_uuid(), a.id, a.problem_id, a.revision, a.language || n,
+          a.language, 'tests', '{DIGEST}', '{DIGEST}', state,
+          case when state='finished' then '{{"passed":1,"total":2,"allPassed":false}}'::jsonb end,
+          now() - (3-n) * interval '1 minute'
+        from public.iwb_attempts a
+        cross join (values (1,'finished'),(2,'canceled')) history(n,state)
+        where a.owner_id='{judge_account}'"""
+    )
+
+    def resume(owner: str, language: str):
+        return json.loads(
+            database.sql(
+                "set role service_role; select public.iwb_latest_language_run("
+                f"'{owner}','{problem}',null,'{language}')"
+            )
+        )
+
+    for language in EXTENSIONS:
+        saved = resume(judge_account, language)
+        assert saved["run"]["draftRevision"] == language + "2", saved
+        assert saved["previous"]["draftRevision"] == language + "1", saved
+        assert saved["previous"]["attemptId"] == saved["run"]["attemptId"], saved
+        assert resume(BOB, language) == {"run": None}
 
 
 def test_revoked_interview_execution_cancels_and_deletes_runs(
