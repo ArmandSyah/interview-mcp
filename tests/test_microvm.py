@@ -581,3 +581,22 @@ def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, 
     ):
         assert send().status_code == expected, state
     assert len(executions) == len(completions) == 1
+
+
+def test_worker_links_public_diagnostics_without_disclosing_private_inputs(monkeypatch):
+    source = "\ndef f(n: int) -> int:\n    return 1 // n\n"
+    public = {"input": [0], "expected": 0}
+    private = {"input": [94618], "expected": 2}
+    job = {
+        "starter": source,
+        "language": "python",
+        "examples": [public],
+        "cases": [public, private],
+    }
+    errors = iter(['File "solution.py", line 3, in f', 'File "solution.py", line 2, in f'])
+    monkeypatch.setattr(worker, "run_program", lambda *_: {"error": next(errors)})
+    result = worker.grade(job, source, lambda _: True)
+    assert result["total"] == 2 and len(result["cases"]) == 1
+    case = result["cases"][0]
+    assert case["status"] == "error" and case["line"] == 3
+    assert "94618" not in json.dumps(result) and "solution.py" not in json.dumps(result)

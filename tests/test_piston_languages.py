@@ -139,3 +139,62 @@ def test_workbench_runner_against_piston(language, monkeypatch):
         assert grade["passed"] == sum(case["input"][1] == case["expected"] for case in job["cases"])
     finally:
         piston.close()
+
+
+_INVALID = {
+    "python": "return +",
+    "cpp": "return not_declared;",
+    "go": "return not_declared",
+    "java": "return not_declared;",
+    "csharp": "return not_declared;",
+    "rust": "not_declared",
+    "javascript": "return );",
+    "typescript": "return not_declared;",
+}
+
+
+@pytest.mark.skipif(
+    os.environ.get("INTERVIEW_TEST_REAL_PISTON_LANGUAGES") != "1",
+    reason="Requires the local Piston container with all eight runtimes.",
+)
+@pytest.mark.parametrize("language", EXTENSIONS)
+@pytest.mark.parametrize("failure", ["compile", "runtime"])
+def test_desktop_diagnostic_location(language, failure, monkeypatch, tmp_path):
+    """Run fixed, failing drafts through the desktop custom input path."""
+    from server.desktop import run_custom_case
+    from server.sandbox.client import PistonClient
+
+    engine = create_engine("sqlite:///:memory:")
+    base.Base.metadata.create_all(engine)
+    monkeypatch.setattr(base, "SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setenv("INTERVIEW_MCP_MODE", "remote")
+    monkeypatch.chdir(tmp_path)
+    problem = ProblemContent.model_validate_json(PROBLEM.read_bytes())
+    repo.upsert_problem(problem.model_dump())
+    attempt = main.start_problem(problem.id, language)
+    draft = "\n\n" + attempt.files_to_create[0].contents
+    token = RETURN_CAP[language][0].strip()
+    assert draft.count(token) == 1
+    statement = token
+    if failure == "compile":
+        statement = _INVALID[language]
+    elif language == "python":
+        statement = 'raise ValueError("test error")'
+    expected = draft[: draft.index(token)].count("\n") + 1
+    draft = draft.replace(token, statement)
+    # GCC and Mono omit runtime locations. Node reports generated JavaScript for TypeScript.
+    if failure == "runtime" and language in {"cpp", "csharp", "typescript"}:
+        expected = None
+    port = int(os.environ.get("INTERVIEW_TEST_PISTON_PORT", "2000"))
+    piston = PistonClient(f"http://127.0.0.1:{port}", timeout_s=25)
+    monkeypatch.setattr(main, "_piston_client", piston)
+    args = json.dumps(problem.test_cases["python"][0].input)
+    try:
+        result = run_custom_case(attempt.attempt_id, draft, args)
+    finally:
+        piston.close()
+        engine.dispose()
+    evidence = (language, failure, draft, args, expected, result)
+    assert result["error"] and result["stderr"], evidence
+    assert result["line"] == expected, evidence
+    print(language, failure, "draft line", result["line"], str(result["stderr"])[:240])

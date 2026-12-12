@@ -12,14 +12,19 @@ COMMANDS = {
     "python": ("solution.py", "python3 -I solution.py"),
     "cpp": ("solution.cpp", "g++ -std=c++17 solution.cpp -o app && ./app"),
     "go": ("solution.go", "go run solution.go"),
-    "csharp": ("solution.cs", "mcs -r:System.Numerics solution.cs && mono solution.exe"),
+    # Redirect C# and TypeScript compiler diagnostics. Only program output belongs on stdout.
+    "csharp": (
+        "solution.cs",
+        "mcs -debug -r:System.Numerics solution.cs >&2 && "
+        "mono --debug --optimize=-inline solution.exe",
+    ),
     "java": ("Main.java", "javac Main.java && java -Xmx256m Main"),
     "rust": ("solution.rs", "rustc --edition=2021 solution.rs -o app && ./app"),
     "javascript": ("solution.js", "node solution.js"),
     "typescript": (
         "solution.ts",
         "node --jitless /usr/bin/tsc --target es2020 --lib es2020 --skipLibCheck "
-        "console.d.ts solution.ts && node solution.js",
+        "--sourceMap console.d.ts solution.ts >&2 && node --enable-source-maps solution.js",
     ),
 }
 

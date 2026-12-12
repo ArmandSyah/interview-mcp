@@ -234,3 +234,18 @@ def test_execution_result_is_pydantic() -> None:
         wall_time_ms=10,
     )
     assert result.model_dump()["stdout"] == "hi"
+
+
+def test_failed_compile_keeps_diagnostics_out_of_program_output() -> None:
+    diagnostic = "file0.code.ts(3,12): error TS2304: Cannot find name 'not_declared'."
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"compile": {"code": 2, "stdout": diagnostic, "stderr": "warning"}}
+        )
+
+    result = _make_client(httpx.MockTransport(handler)).execute(
+        language="typescript", version="5.0.3", code="return not_declared;"
+    )
+    assert result.exit_code == 2 and not result.stdout
+    assert result.stderr == "warning\n" + diagnostic

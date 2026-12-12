@@ -94,14 +94,19 @@ class PistonClient:
             body = response.json()
             compile_stage = body.get("compile")
             if compile_stage and (compile_stage.get("code") != 0 or compile_stage.get("signal")):
+                # TypeScript and C# compilers write diagnostics to stdout. The draft never ran.
                 run = compile_stage
+                stdout = ""
+                stderr = "\n".join(filter(None, (run.get("stderr"), run.get("stdout"))))
             else:
                 run = body["run"]
+                stdout = run.get("stdout", "")
+                stderr = run.get("stderr", "")
             raw_code = run.get("code")
             exit_code = int(raw_code) if raw_code is not None else -1
             return ExecutionResult(
-                stdout=run.get("stdout", ""),
-                stderr=run.get("stderr", ""),
+                stdout=stdout,
+                stderr=stderr,
                 exit_code=exit_code,
                 timed_out=run.get("signal") == "SIGKILL",
                 wall_time_ms=int(run.get("wall_time", 0) or 0),

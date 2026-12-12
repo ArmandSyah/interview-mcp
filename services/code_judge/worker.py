@@ -17,6 +17,7 @@ from uuid import uuid4
 import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from server.sandbox.diagnostics import source_line
 from server.sandbox.languages import EXTENSIONS, build_program, signature_from_python
 from server.sandbox.runner import same_json_result
 from services.code_judge.microvm import run_program
@@ -103,6 +104,8 @@ def grade(
             ):
                 text = json.dumps(actual, ensure_ascii=True, separators=(",", ":"))
                 trimmed = len(text) > 4096
+                # Only publish the draft location for a public case. Keep raw guest output private.
+                line = source_line(language, source, program, result.get("error", ""))
                 public_results.append(
                     {
                         "index": position,
@@ -113,6 +116,7 @@ def grade(
                         "actualTruncated": trimmed,
                         "status": status,
                         "error": error,
+                        **({"line": line} if line is not None else {}),
                     }
                 )
     return {
