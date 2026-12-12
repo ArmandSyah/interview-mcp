@@ -151,10 +151,11 @@ These tests used the guest filesystem with software emulation. The hosted Firecr
 The TypeScript compiler can remove type declarations and change line numbers.
 The guest uses a source map to report the line in your TypeScript draft.
 Piston reports the generated JavaScript line and can show the statement that failed.
-Workbench links the statement only if it matches one complete draft line and occurs once in the program.
+Workbench links the statement if it matches a single complete line in the draft.
+The compiler can add a final semicolon without breaking the link.
 Another statement can compile to the same text after TypeScript removes a type assertion.
 Workbench omits the link if the same words appear in order elsewhere in the draft, even across lines.
-If the statement changed or appears twice, the result shows the error without a link.
+If another change prevents a match, the result shows the error without a link.
 
 ## Debugger work
 

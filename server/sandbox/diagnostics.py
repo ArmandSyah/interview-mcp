@@ -4,6 +4,7 @@ import re
 
 # Piston uses file0.code when it receives an unnamed source file.
 _CSHARP_FILE = r"(?:/tmp/|/box/submission/)?(?:[Ss]olution|file0\.code)\.cs"
+_PISTON_TS_JS = r"/box/submission/file0\.code\.js:\d{1,8}"
 _LOCATION = {
     "python": r'File "(?:<string>|(?:[^"\n]*/)?(?:solution\.py|file0\.code))", line (\d{1,8})\b',
     "cpp": (
@@ -32,9 +33,9 @@ _LOCATION = {
 
 
 def _piston_typescript_line(wrapper: str, stderr: str) -> int | None:
-    """Match a unique, unchanged Node error excerpt. JavaScript line numbers can differ."""
+    """Match one complete statement. JavaScript line numbers can differ."""
     header = re.search(
-        r"(?m)^(/box/submission/file0\.code\.js:\d{1,8})\r?\n([^\r\n]+)\r?\n[ \t]*\^",
+        rf"(?m)^({_PISTON_TS_JS})\r?\n([^\r\n]+)\r?\n[ \t]*\^",
         stderr,
     )
     if not header:
@@ -43,6 +44,9 @@ def _piston_typescript_line(wrapper: str, stderr: str) -> int | None:
     if not frame or header[1] + ":" not in frame[0]:
         return None
     statement = header[2].strip()
+    # tsc can add a final semicolon. Keep the same uniqueness and whole-line checks.
+    if statement not in wrapper:
+        statement = statement.removesuffix(";")
     words = re.findall(r"[\w$]+", statement)
     if not words or wrapper.count(statement) != 1:
         return None
@@ -89,8 +93,13 @@ def source_line(language: str, code: str, wrapper: str, stderr: str) -> int | No
             rf"(?m)^[ \t]+at Program\.Main [^\n]+ in {_CSHARP_FILE}:[1-9]\d*\b", failure
         ):
             stderr = before
+    diagnostics = stderr
+    if language == "typescript":
+        # Node prints the generated file before the exception text, which can
+        # contain arbitrary TypeScript locations. Keep any earlier source map.
+        diagnostics = re.split(rf"(?m)^{_PISTON_TS_JS}\r?$", stderr, maxsplit=1)[0]
     # Python shows the innermost frame last. The other runtimes show it first.
-    locations = [int(value) for value in re.findall(_LOCATION[language], stderr)]
+    locations = [int(value) for value in re.findall(_LOCATION[language], diagnostics)]
     if language == "python":
         locations.reverse()
     if language == "typescript" and not locations:

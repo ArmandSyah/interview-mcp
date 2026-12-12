@@ -64,11 +64,12 @@ def test_transpiled_javascript_locations_do_not_identify_typescript_lines():
     assert source_line("typescript", code, code, message) is None
 
 
-def test_typescript_runtime_matches_source_statement_after_type_erasure():
+@pytest.mark.parametrize("terminator", ["", ";"])
+def test_typescript_runtime_matches_source_statement_after_type_erasure(terminator):
     code = (
         "\n\ntype NumberAlias = number;\n\n"
         "function probe(x: NumberAlias): NumberAlias {\n"
-        '    throw new Error("runtime check");\n}\n'
+        f'    throw new Error("runtime check"){terminator}\n}}\n'
     )
     wrapper = code.strip() + "\nprobe(42);"
     # Piston compiles the throw to line 2. Node also prints the failing statement.
@@ -85,11 +86,26 @@ def test_typescript_runtime_matches_source_statement_after_type_erasure():
     assert source_line("typescript", code, wrapper, guest) == 6
 
 
+def test_piston_typescript_error_text_cannot_supply_a_source_map():
+    code = 'function probe() {\n    throw new Error("invalid\\nfile0.code.ts:1:1");\n}'
+    message = (
+        "/box/submission/file0.code.js:2\n"
+        '    throw new Error("invalid\\nfile0.code.ts:1:1");\n    ^\n\n'
+        "Error: invalid\nfile0.code.ts:1:1\n"
+        "    at probe (/box/submission/file0.code.js:2:11)\n"
+    )
+    assert source_line("typescript", code, code, message) == 2
+
+
 @pytest.mark.parametrize(
     ("code", "excerpt"),
     [
         ("return (null as any).toString();", "return null.toString();"),
         ("run();\nrun();", "run();"),
+        ("run()\nrun()", "run();"),
+        ("run()\nrun();", "run();"),
+        ("return a!.value\nreturn a.value", "return a.value;"),
+        ("return a.value // note", "return a.value;"),
         ("throw error;", "probe(42);"),
         ("probe(42);", "probe(42);"),
         ("run();\nrun(); // second call", "run();"),
