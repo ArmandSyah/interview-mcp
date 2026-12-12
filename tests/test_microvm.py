@@ -19,7 +19,7 @@ def _gateway_client(monkeypatch, bearer):
     )
 
 
-def test_example_service_requires_gateway_even_with_bearer(monkeypatch):
+def test_example_service_requires_gateway_even_with_bearer(asyncio_wakeup, monkeypatch):
     client = TestClient(examples.app, headers={"Authorization": "Bearer session"})
     monkeypatch.delenv("IWB_EXAMPLES_TOKEN", raising=False)
     assert client.post("/api/examples", json={}).status_code == 503
@@ -30,7 +30,7 @@ def test_example_service_requires_gateway_even_with_bearer(monkeypatch):
 
 
 @pytest.mark.parametrize("language", EXTENSIONS)
-def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
+def test_grade_and_custom_example_use_same_harness(asyncio_wakeup, language, monkeypatch):
     monkeypatch.setattr(examples, "admission", lambda *_: nullcontext())
     seen = []
 
@@ -66,7 +66,7 @@ def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
     assert seen[-1] == seen[1] and seen[1][0] == language
 
 
-def test_validation_and_unavailable_vm(monkeypatch):
+def test_validation_and_unavailable_vm(asyncio_wakeup, monkeypatch):
     client = _gateway_client(monkeypatch, "fixture")
     body = {"questionId": "0002-peak-signal-window", "language": "python", "code": "pass"}
     for override in (
@@ -242,7 +242,7 @@ def test_no_local_execution_in_web_build():
         ("guest_error", 503),
     ],
 )
-def test_example_admission(monkeypatch, scenario, status):
+def test_example_admission(asyncio_wakeup, monkeypatch, scenario, status):
     from uuid import uuid4
 
     import httpx
@@ -449,7 +449,9 @@ def test_cancelled_request_keeps_active_slot_until_expiry(monkeypatch, keyed):
     ]
 
 
-def test_example_replay_checks_identity_revision_and_exact_payload(monkeypatch, tmp_path):
+def test_example_replay_checks_identity_revision_and_exact_payload(
+    asyncio_wakeup, monkeypatch, tmp_path
+):
     import base64
     from uuid import uuid4
 

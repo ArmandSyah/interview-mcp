@@ -13,7 +13,9 @@ from fastmcp.client.transports import StdioTransport
 from server.design.catalog import PROBLEMS as DESIGN_PROBLEMS
 
 
-def test_vscode_launch_returns_catalog_and_keeps_solution_files(tmp_path: Path) -> None:
+def test_vscode_launch_returns_catalog_and_keeps_solution_files(
+    asyncio_wakeup, tmp_path: Path
+) -> None:
     root = Path(__file__).resolve().parents[1]
     config = json.loads((root / ".vscode/mcp.json").read_text())["servers"]["interview"]
 

@@ -80,7 +80,7 @@ def test_public_diagnostic(language: str, monkeypatch, tmp_path: Path) -> None:
     reason="Requires the local Piston container. This checks the harness, not VM isolation.",
 )
 @pytest.mark.parametrize("language", EXTENSIONS)
-def test_workbench_runner_against_piston(language, monkeypatch):
+def test_workbench_runner_against_piston(asyncio_wakeup, language, monkeypatch):
     """Run real public cases with the same drivers as the hosted judge and example API."""
     from starlette.testclient import TestClient
 

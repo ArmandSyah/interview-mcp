@@ -7,7 +7,7 @@ Real-LLM tests live in tests/test_golden.py and are gated behind RUN_GOLDEN_TEST
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from server.db.schemas import AttemptRead, ExampleRead, ProblemRead
 from server.hints.engine import HintEngine, _response_has_long_code_block
@@ -46,8 +46,8 @@ def make_problem(**overrides: object) -> ProblemRead:
         "common_mistakes": [],
         "follow_up_questions": [],
         "suboptimal_solutions": [],
-        "created_at": datetime.utcnow(),
-        "updated_at": datetime.utcnow(),
+        "created_at": datetime.now(UTC),
+        "updated_at": datetime.now(UTC),
     }
     defaults.update(overrides)
     return ProblemRead.model_validate(defaults)
@@ -60,7 +60,7 @@ def make_attempt() -> AttemptRead:
             "problem_id": "0001",
             "language": "python",
             "status": "in_progress",
-            "started_at": datetime.utcnow(),
+            "started_at": datetime.now(UTC),
             "completed_at": None,
         }
     )
