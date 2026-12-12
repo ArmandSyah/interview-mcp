@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalogProgress, libraryProgress, saveSession } from '../practice/state.mjs';
+import { catalogProgress, libraryProgress, loadSession, saveSession } from '../practice/state.mjs';
 
 const prefix = 'interview-workbench:practice:v1:';
 const catalog = ['first', 'second', 'third'].map(id => ({id, caseCount: 2}));
@@ -127,5 +127,23 @@ test('due reviews keep their original identity and schedule even if a pattern mu
     assert.deepEqual(mixedPractice(due, row => row.problem), [due[1]], id);
     assert.deepEqual(mixedPractice(due.slice(0, 1), row => row.problem), [due[0]], id);
     assert.deepEqual(mixedPractice(due, row => row.problem, true), due, id);
+  }
+});
+
+test('the library and editor agree when the last passing run used different code', () => {
+  const problem = {id: 'edited', hints: [], cases: [1, 2], caseCount: 2};
+  const saved = {...example, attemptId: 'a', revision: 'b'};
+  for (const [run, stale] of [
+    [{revision: 'b', code: 'earlier'}, true],
+    [{revision: 'a'}, true],
+    [{revision: 'b'}, false],
+    [{revision: 'b', code: 'draft'}, false],
+  ]) {
+    saveSession(problem.id, 'go', {...saved, run});
+    const session = loadSession(problem, 'go');
+    assert.equal(session.stale, stale, JSON.stringify(run));
+    assert.equal(session.code, saved.code);
+    assert.deepEqual(session.report, saved.report);
+    assert.equal(libraryProgress(problem).status, stale ? 'In progress' : 'Examples passed');
   }
 });

@@ -10,6 +10,7 @@ export function coachingStep(problem, language, session) {
   if (!report) return { kind: "run", reason: "missing" };
   if (session.stale || !run?.id || run.questionId !== problem.id || run.language !== language ||
       run.attemptId !== session.attemptId || run.revision !== session.revision ||
+      (run.code !== undefined && run.code !== session.code) ||
       !Array.isArray(report) || report.length !== problem.cases.length) {
     return { kind: "run", reason: "stale" };
   }

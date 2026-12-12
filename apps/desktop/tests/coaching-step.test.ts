@@ -43,6 +43,21 @@ it.each([
   if (step.kind === 'offer') expect(step.question).toContain(phrase);
 });
 
+it('asks for a rerun when the draft differs from the tested code at the same revision', () => {
+  const code = 'return 2';
+  const current = {
+    ...session,
+    code,
+    testedCode: code,
+    result: testReport(session.attemptId, session.problem.id, true),
+  };
+  expect(desktopCoachStep(current).kind).toBe('passed');
+  expect(desktopCoachStep({ ...current, testedCode: undefined }).kind).toBe('passed');
+  const edited = { ...current, code: 'return 0' };
+  expect(desktopCoachStep(edited)).toEqual({ kind: 'run', reason: 'stale' });
+  expect(desktopCoachStep({ ...edited, result })).toEqual({ kind: 'run', reason: 'stale' });
+});
+
 it('keeps a runtime failure ahead of a value comparison', () => {
   expect(decide([1], [], 'Exception')).toMatchObject({ promptId: 'first-failing-operation' });
 });

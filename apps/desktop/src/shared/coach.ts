@@ -11,7 +11,8 @@ function currentReport(session: PracticeSession) {
     session.examplesUpdated ||
     !session.runId ||
     !session.draftRevision ||
-    session.testedRevision !== session.draftRevision
+    session.testedRevision !== session.draftRevision ||
+    (session.testedCode !== undefined && session.testedCode !== session.code)
   )
     return;
   try {

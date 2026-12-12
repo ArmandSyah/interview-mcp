@@ -39,6 +39,19 @@ test("offer a new run for missing, unbound, stale, or changed public results", (
   ]) assert.deepEqual(decide(session), { kind: "run", reason: "stale" });
 });
 
+test("a changed draft at the same revision cannot reuse a prediction or a passing result", () => {
+  const code = "return 3";
+  const prediction = answerPrediction(startPrediction(decide(draft), run.id), "−1 and 4");
+  const saved = { ...draft, code, run: { ...run, code }, prediction };
+  assert.equal(decide(saved).kind, "review");
+  assert.equal(decide({ ...saved, run }).kind, "review", "Earlier runs lack a code snapshot.");
+  const edited = { ...saved, code: "return 0" };
+  assert.deepEqual(decide(edited), { kind: "run", reason: "stale" });
+  const passed = report.map(item => ({ ...item, actual: item.expected, passed: true }));
+  assert.deepEqual(decide({ ...edited, report: passed }), { kind: "run", reason: "stale" });
+  assert.equal(decide(saved).kind, "review");
+});
+
 test("execution errors ask about an operation and passing examples use the authored follow-up", () => {
   assert.equal(decide({ ...draft, report: [{ ...row, error: "TypeError" }, ...otherRows] }).promptId, "first-failing-operation");
   assert.deepEqual(decide({ ...draft, report: [{ ...row, actual: 7, passed: true }, ...otherRows] }),

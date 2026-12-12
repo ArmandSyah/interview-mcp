@@ -49,6 +49,15 @@ export function remember(id, language) {
   write("last", id + "/" + language);
 }
 
+function staleReport(session, caseCount) {
+  const { run, report } = session;
+  return session.stale === true || (Array.isArray(report) && (
+    report.length !== caseCount ||
+    (run?.revision !== undefined && run.revision !== session.revision) ||
+    (run?.code !== undefined && run.code !== session.code)
+  ));
+}
+
 export function loadSession(problem, language) {
   const raw = read(problem.id + "/" + language);
   if (raw) {
@@ -93,7 +102,7 @@ export function loadSession(problem, language) {
           questionOwner: typeof found.questionOwner === "string" ? found.questionOwner : undefined,
           question: typeof found.question === "string" ? found.question : "",
           report: Array.isArray(found.report) ? found.report : null,
-          stale: found.stale === true || (Array.isArray(found.report) && found.report.length !== problem.cases.length),
+          stale: staleReport(found, problem.cases.length),
           opened: true,
         };
       }
@@ -149,8 +158,8 @@ export function libraryProgress(problem, saved) {
       const session = JSON.parse(raw);
       if (typeof session?.code !== "string") continue;
       language ??= lang;
-      if (!session.stale && Array.isArray(session.report) &&
-          session.report.length === problem.caseCount && session.report.every(item => item?.passed)) {
+      if (Array.isArray(session.report) && !staleReport(session, problem.caseCount) &&
+          session.report.every(item => item?.passed)) {
         passed = true;
       }
     } catch {
