@@ -136,7 +136,8 @@ for (const stage of ['stream', 'approval', 'queued'] as const) {
       expect(coach.requests).toHaveLength(stage === 'queued' ? 0 : 1);
       if (stage !== 'queued')
         expect(snapshot.sessions[0].chat.some((item) => item.text === 'Coach stopped.')).toBe(true);
-      if (stage === 'stream') expect(coach.requests[0].closed).toBe(true);
+      // The HTTP server can observe the disconnect after Electron signals that it can close.
+      if (stage === 'stream') await expect.poll(() => coach.requests[0].closed).toBe(true);
       await expect(page.getByRole('dialog', { name: 'Approve submission?' })).toHaveCount(0);
       await chat?.restore();
       chat = undefined;

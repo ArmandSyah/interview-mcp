@@ -1,6 +1,7 @@
 import { createServer, type ServerResponse } from 'node:http';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { defaultSettings } from '../../src/main/storage';
 
 /** A local provider fixture. It never loads a model or sends a paid request. */
 export async function controlledCoach(approval: boolean | number[] = false, partial = true) {
@@ -73,12 +74,20 @@ export async function openCoach(
   url: string,
   mode: 'coding' | 'design' | 'welcome' = 'coding',
 ) {
-  await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Open settings' }).click();
-  await page.getByLabel('Provider').selectOption('ollama');
-  await page.getByLabel('Ollama URL').fill(url);
-  await page.getByRole('button', { name: 'Save & connect' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Check the connection as soon as the status bar updates.
+  const status = 'MCP connected · 5 problems';
+  await page.waitForFunction(
+    (text) => document.querySelector('.statusbar')?.textContent?.includes(text),
+    status,
+    { timeout: 20_000 },
+  );
+  await expect(page.getByText(status, { exact: true })).toBeVisible();
+  // Each test starts with a fresh profile. The settings and discussion tests cover the dialog.
+  await page.evaluate((settings) => window.interview.updateSettings(settings), {
+    ...defaultSettings,
+    provider: 'ollama' as const,
+    ollamaUrl: url,
+  });
   if (mode === 'coding') {
     await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
     await expect(page.getByTestId('code-editor')).toBeVisible();
