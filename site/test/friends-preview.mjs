@@ -1,3 +1,4 @@
+import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -49,7 +50,7 @@ try {
     localStorage.setItem("iw.design.v1.design-link-aliases",JSON.stringify({notes:{requirements:"private production decision"}}));
   }, coding);
   await page.getByRole("link", {name: "Open coding question"}).click();
-  const editor = page.getByLabel("Solution code");
+  const editor = solutionEditor(page);
   assert.doesNotMatch(await editor.inputValue(), /private production draft/);
   assert.deepEqual(await page.locator("#language option").evaluateAll(options => options.map(o=>o.value)), ["python","javascript","typescript"]);
   const implementation = "def peak_signal_window(signals, size):\n    sums = [sum(signals[i:i + size]) for i in range(len(signals) - size + 1)]\n    return max([0] + sums)";

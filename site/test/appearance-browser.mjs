@@ -31,10 +31,10 @@ try {
   assert.ok(font.count > 0);
   assert.equal(font.family, 'Roboto');
   await page.getByRole('link', { name: 'Merge Nearby Delivery Holds' }).click();
-  const editor = page.getByLabel('Solution code');
+  const editor = page.locator('#editor .view-lines');
   assert.equal(await editor.evaluate(el => getComputedStyle(el).fontSize), '21px');
-  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily), 'monospace');
-  assert.equal(await editor.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+  assert.equal(await editor.evaluate(el => getComputedStyle(el).fontFamily.split(",")[0]), 'monospace');
+  assert.equal(await page.locator('#editor .monaco-editor').first().evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.goto(new URL('practice/design/', base + '/').href);
   assert.equal(await theme(), 'hc-dark');

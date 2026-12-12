@@ -386,39 +386,9 @@ select {
 .lang select {
   color: var(--fg);
 }
-.code-surface { position: relative; }
-.editor, .syntax-layer {
-  padding: 1rem 1.25rem;
-  font: var(--editor-size)/var(--editor-leading) var(--editor-font);
-  font-variant-ligatures: none;
-  letter-spacing: normal;
-  tab-size: 4;
-  white-space: pre;
-}
-.syntax-layer {
-  position: absolute;
-  inset: 0 auto auto 0;
-  margin: 0;
-  border: 0;
-  display: none;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  color: var(--text);
-}
-.colored .syntax-layer { display: block; }
-.colored .editor { color: transparent; caret-color: var(--text); }
-.syntax-layer :is(.hljs-keyword, .hljs-meta, .hljs-selector-tag) { color: var(--syntax-keyword); }
-.syntax-layer :is(.hljs-string, .hljs-regexp, .hljs-char) { color: var(--syntax-string); }
-.syntax-layer :is(.hljs-number, .hljs-literal) { color: var(--syntax-number); }
-.syntax-layer .hljs-comment { color: var(--syntax-comment); }
-.syntax-layer :is(.hljs-title, .hljs-attr) { color: var(--syntax-function); }
-.syntax-layer :is(.hljs-type, .hljs-built_in, .hljs-title.class_) { color: var(--syntax-type); }
-@media (forced-colors: active) {
-  .colored .syntax-layer { display: none; }
-  .colored .editor { color: CanvasText; caret-color: auto; }
-}
 .editor {
+  padding: 0;
+  font: var(--editor-size)/var(--editor-leading) var(--editor-font);
   display: block;
   resize: vertical;
   min-height: 200px;
@@ -430,6 +400,7 @@ select {
   overflow: auto;
   color: var(--text);
 }
+textarea.editor { padding: 1rem; white-space: pre; }
 .editor:focus-visible {
   outline-offset: -3px;
 }

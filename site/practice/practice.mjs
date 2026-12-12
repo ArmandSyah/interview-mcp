@@ -15,7 +15,9 @@ import {
   displayText,
   escapeHTML as esc,
 } from "./state.mjs?catalog=2";
-import { attachSyntaxColors } from "./syntax-editor.mjs";
+self.MonacoEnvironment = {
+  getWorker: () => new Worker(new URL("./editor-worker.js", import.meta.url), { type: "module" }),
+};
 import { runSamples, runnerCapability } from "./runner/index.mjs";
 
 import { renderConversation, stopCoach } from "./conversation.mjs";
@@ -24,7 +26,7 @@ const main = document.querySelector("#main");
 const resume = document.querySelector("#resume-link");
 const library = document.querySelector("#library-link");
 const filters = { search: "", topic: "", status: "" };
-let detachSyntax;
+let editor;
 let catalog = [],
   active,
   language,
@@ -117,7 +119,7 @@ function persist() {
   if (status) status.textContent = currentStorageMessage();
 }
 
-function practiceView() {
+function practiceView(openSolution) {
   const p = active;
   main.innerHTML = `<div class="practice"><p class="trail"><a href="#library">Question library</a><span aria-hidden="true">/</span>${esc(p.title)}</p>
   <div class="split"><article class="panel brief" aria-label="Question">
@@ -135,29 +137,46 @@ function practiceView() {
     languages,
   )
     .map(([id, [label]]) => option(id, label, language))
-    .join("")}</select></label></div>
-  <label class="sr" for="editor">Solution code</label><div class="code-surface"><textarea id="editor" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><pre class="syntax-layer" aria-hidden="true"></pre></div>
-  <div class="editor-foot"><span id="storage" class="storage"></span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button></div></div></div>
+    .join("")}</select></label>
+  <button id="reset" class="linkbtn">Reset code</button></div>
+  ${openSolution ? '<div id="editor" class="editor"></div>' : '<textarea id="editor" aria-label="Solution code" class="editor" wrap="off" spellcheck="false"></textarea>'}
+  <div class="editor-foot"><span class="storage"><span id="storage"></span><br>${openSolution ? "Ctrl+Space for suggestions · Esc then Tab to leave" : "Plain text mode · Reload to retry the code editor"}</span><div class="actions"><button id="download" class="btn">Save file</button><button class="btn primary" id="run">Run examples</button></div></div></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
-  const editor = main.querySelector("#editor");
-  editor.value = draft.code;
-  detachSyntax = attachSyntaxColors(editor, language);
+  const host = main.querySelector("#editor");
   main.querySelector("#storage").textContent = currentStorageMessage();
-  editor.oninput = () => {
-    if (draft.code === editor.value) return;
-    draft.code = editor.value;
+  function onChange(text) {
+    if (draft.code === text) return;
+    draft.code = text;
     draft.revision = crypto.randomUUID();
     if (draft.report) draft.stale = true;
     runError = "";
     persist();
     feedback();
-  };
-  editor.onkeydown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      if (!request) main.querySelector("#run").click();
-    }
+  }
+  function onRun() {
+    if (!request) main.querySelector("#run").click();
+  }
+  if (openSolution) {
+    editor = openSolution(host, {
+      path: p.id + "/solution." + languages[language][1],
+      language, label: "Solution code", code: draft.code,
+      onChange, onRun, onSave: persist,
+    });
+  } else {
+    host.value = draft.code;
+    host.oninput = () => onChange(host.value);
+    host.onkeydown = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        onRun();
+      }
+    };
+    editor = { focus: () => host.focus(), replace: text => { host.value = text; onChange(text); } };
+  }
+  main.querySelector("#reset").onclick = () => {
+    if (confirm("Replace this draft with the starter code?")) editor.replace(p.starters[language]);
+    editor.focus();
   };
   main.querySelector("#jump").onclick = (e) => {
     e.preventDefault();
@@ -176,7 +195,7 @@ function practiceView() {
   };
   main.querySelector("#download").onclick = () => {
     const url = URL.createObjectURL(
-      new Blob([editor.value], { type: "text/plain" }),
+      new Blob([draft.code], { type: "text/plain" }),
     );
     const a = document.createElement("a");
     a.href = url;
@@ -440,8 +459,8 @@ const briefs = new Map();
 let navigation = 0;
 async function navigate() {
   const version = ++navigation;
-  detachSyntax?.();
-  detachSyntax = undefined;
+  editor?.dispose?.();
+  editor = undefined;
   stopCoach();
   stopHostedExample();
   request?.abort();
@@ -483,8 +502,11 @@ async function navigate() {
   (active ? library : resume).removeAttribute("aria-current");
   document.title =
     (active?.title || "Question library") + " · Interview Workbench";
-  if (active) practiceView();
-  else libraryView();
+  if (active) {
+    const module = await import("./solution.js").catch(() => null);
+    if (version !== navigation) return;
+    practiceView(module?.openSolution);
+  } else libraryView();
   focusTitle();
   window.scrollTo(0, 0);
 }

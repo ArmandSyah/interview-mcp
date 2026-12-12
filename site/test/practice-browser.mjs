@@ -1,3 +1,4 @@
+import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -16,13 +17,13 @@ try {
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
   await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
-  assert.match(await page.getByLabel("Solution code").inputValue(), /maximum_mentor_pairs/);
+  assert.match(await solutionEditor(page).inputValue(), /maximum_mentor_pairs/);
   await page.getByRole("link", { name: "Library", exact: true }).click();
   await page.getByLabel("Search questions").fill("longest lesson run with a limit per category");
   assert.equal(await page.locator(".question-name").count(), 1);
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
-  const editor = page.getByLabel("Solution code");
+  const editor = solutionEditor(page);
   const answer =
     "def merge_delivery_holds(holds, grace_days):\n    return []\n";
   await editor.fill(answer);
@@ -97,7 +98,7 @@ try {
   await page.getByRole("link", { name: "Merge Nearby Delivery Holds", exact: true }).click();
   await page.getByRole("link", { name: "Go to editor" }).click();
   assert.equal(
-    await editor.evaluate((el) => el === document.activeElement),
+    await page.locator("#editor textarea.inputarea").evaluate((el) => el === document.activeElement),
     true,
   );
   assert.equal(

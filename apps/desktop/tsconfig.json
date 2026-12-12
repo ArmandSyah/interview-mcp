@@ -6,6 +6,7 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,
+    "paths": { "monaco-editor/*": ["./node_modules/monaco-editor/esm/vs/*"] },
     "noEmit": true,
     "esModuleInterop": true,
     "skipLibCheck": true,

@@ -1,3 +1,4 @@
+import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -28,7 +29,7 @@ try {
   await page.goto(url);
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).waitFor();
-  await page.getByLabel("Solution code").fill(incorrect);
+  await solutionEditor(page).fill(incorrect);
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
   await page.getByText("0 of 3 examples passed", { exact: true }).waitFor();
   const before = await record(page);
@@ -52,7 +53,7 @@ try {
   await page.reload();
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByText("−1 and 4", { exact: true }).waitFor();
-  await page.getByLabel("Solution code").fill(correct);
+  await solutionEditor(page).fill(correct);
   await page.getByText("Run the current draft to discuss its result.").waitFor();
   await page.getByRole("button", { name: "Run current draft" }).click();
   await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
@@ -69,19 +70,17 @@ try {
   assert.equal(rerun.history[0].outcomes[0].actual, "7");
   assert.equal(rerun.history[0].outcomes[0].runId, rerun.run.id);
   assert.equal(rerun.attemptId, before.attemptId);
-  assert.equal(await page.getByLabel("Solution code").inputValue(), correct);
+  assert.equal(await solutionEditor(page).inputValue(), correct);
   if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
 
   // Start the real worker. Edit twice before its result can reach the page.
-  await page.getByLabel("Solution code").fill(incorrect);
+  await solutionEditor(page).fill(incorrect);
   await page.evaluate(() => {
     document.querySelector("#run").click();
-    const editor = document.querySelector("#editor");
-    const tested = editor.value;
-    for (const code of [tested + " ", tested]) {
-      editor.value = code;
-      editor.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    const input = document.querySelector("#editor textarea.inputarea");
+    input.focus();
+    document.execCommand("insertText",false," ");
+    document.execCommand("delete");
   });
   await page.getByText("These results belong to an earlier draft. Run the examples again.").waitFor();
   const delayed = await record(page);
@@ -100,14 +99,14 @@ try {
   await page.reload();
   await page.getByText("Run the current draft to discuss this saved result.").waitFor();
   assert.equal(await page.getByRole("button", { name: "Discuss failed example" }).count(), 0);
-  assert.equal(await page.getByLabel("Solution code").inputValue(), incorrect);
+  assert.equal(await solutionEditor(page).inputValue(), incorrect);
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).click();
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel(question).waitFor();
   assert.equal((await record(page)).hints, 1);
 
-  await page.getByLabel("Solution code").fill('function peak_signal_window() { throw new Error("cannot read input"); }');
+  await solutionEditor(page).fill('function peak_signal_window() { throw new Error("cannot read input"); }');
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();

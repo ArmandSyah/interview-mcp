@@ -81,8 +81,12 @@ test.describe('Online interviews across devices', () => {
     desktop,
   }) => {
     await page.goto(new URL('practice/#' + coding + '/python', website).href);
-    const editor = page.getByLabel('Solution code', { exact: true });
-    await editor.fill('def peak_signal_window(signals, size):\n    return 3\n');
+    const editor = page.locator('#editor textarea.inputarea');
+    const paste = async (code: string) => {
+      await editor.press('ControlOrMeta+a');
+      await page.keyboard.insertText(code);
+    };
+    await paste('def peak_signal_window(signals, size):\n    return 3\n');
     let panel = await openInterview(page);
     await signIn(panel);
     const standalone = panel.locator('[data-online-run]');
@@ -110,7 +114,7 @@ test.describe('Online interviews across devices', () => {
         .first(),
     ).toBeVisible();
     await panel.getByRole('button', { name: 'Close', exact: true }).click();
-    await editor.fill(
+    await paste(
       'def peak_signal_window(signals, size):\n    total = best = sum(signals[:size])\n    for i in range(size, len(signals)):\n        total += signals[i] - signals[i-size]\n        best = max(total, best)\n    return best\n',
     );
     panel = await openInterview(page);

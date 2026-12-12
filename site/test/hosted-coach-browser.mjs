@@ -1,3 +1,4 @@
+import { solutionEditor } from "./solution-editor.mjs";
 // Exercise the shipping SDK and browser client. Intercept every external request.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -104,7 +105,7 @@ const waitForRequest = async () => {
 try {
   await page.goto(base);
   await page.getByRole("link", { name: "Merge Nearby Delivery Holds" }).click();
-  await page.getByLabel("Solution code").fill(privateDraft);
+  await solutionEditor(page).fill(privateDraft);
   await click("Practice coach");
   await signIn();
   assert.equal(payloads.length, 0);

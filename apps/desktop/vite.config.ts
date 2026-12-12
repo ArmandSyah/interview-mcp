@@ -21,6 +21,7 @@ async function fontFiles(path = fontRoot): Promise<string[]> {
 
 export default defineConfig(({ command }) => ({
   base: './',
+  resolve: { dedupe: ['monaco-editor'] },
   plugins: [
     react(),
     {
@@ -106,6 +107,7 @@ export default defineConfig(({ command }) => ({
       allow: [
         '.',
         '../../shared/coaching/harness.ts',
+        '../../shared/editor',
         '../../site/public/fonts/roboto-latin-wght-normal.woff2',
       ],
     },
