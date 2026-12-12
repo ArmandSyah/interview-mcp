@@ -1,7 +1,7 @@
 # Interview Workbench shared coach and rollout plan
 
 **Date:** December 3, 2026
-**Status:** Local implementation under test as of December 12, 2026
+**Status:** Local and invitation-only staging tests as of December 12, 2026
 
 ### What works and what remains
 
@@ -13,13 +13,13 @@ See the [deployment comparison](../docs/deployments/2026-12-12-staging-review.md
 Both [PR #95](https://github.com/ArmandSyah/interview-mcp/pull/95) and [PR #96](https://github.com/ArmandSyah/interview-mcp/pull/96) are in the local history.
 The branch has no new public release. The [runtime guide](../docs/runtime-stack.md) compares this source with the earlier browser runner.
 
-| Feature | Local result | Next check |
+| Feature | Test result | Next check |
 | --- | --- | --- |
-| Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). After each pass, the coach asks about a different test case. In a local design interview, six retries returned six original replies without duplicate writes. | Resume one live interview across both clients. Compare the saved replies and hold each feedback screen for 30 seconds. |
+| Shared coach, sections 1–4 | Both clients use [one LangGraph workflow](../shared/coaching/README.md). After each pass, the coach asks about a different test case. In a local design interview, six retries returned six original replies without duplicate writes. The website and Linux desktop showed identical answers and feedback on staging in both directions. | Compare the same histories on Windows and macOS. |
 | Offline practice, section 1 | The Linux package grades Python offline. All eight editors reopened their saved drafts. A failed run leaves the previous report available with its original input and code. After the [upgrade and rollback](../apps/desktop/tests/installers/linux-upgrade.spec.ts), the app reopened results and design checkpoints. | Repeat with signed Windows installers and both Mac architectures. |
-| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. Both clients check that a linked identity belongs to the original user. The browser and Linux app resumed one interview. A second account could neither read nor change it. | Link both providers to one live test account. Resume the same interview on both clients and compare saved answers. |
+| Accounts, section 5 | [Google and GitHub sign-in](../docs/provider-sign-in.md) passed with simulated providers. Both clients check that a linked identity belongs to the original user. The browser and Linux app resumed one interview. A second account could neither read nor change it. | Link both providers to one live test account. Check that each sign-in method opens the same saved interviews. |
 | Free and Pro, section 6 | [One catalog](../problems/access.json) assigns plans. All 519 entries remain Free. A temporary Pro assignment excluded restricted questions, answers and media from public builds. | Choose existing IDs for Pro. Verify billing, renewal and cancellation with live test accounts before charging anyone. |
-| Full website, section 7 | The [local Pages test](../site/staging/README.md) checked callbacks, old links, drafts and design links. Both routes rejected anonymous and cross-origin writes. | Confirm callbacks and draft transfers on the staging domain before moving public traffic. |
+| Full website, section 7 | The [local Pages test](../site/staging/README.md) checked callbacks, old links, drafts and design links. Both routes rejected anonymous and cross-origin writes. | Publish the transfer control on GitHub Pages before moving public traffic. Test the live provider callbacks. |
 | Question bank, section 8 | The [audit](../docs/question-catalog-audit.md) covers 380 coding questions and 139 design questions. All 830 worked examples matched grading cases. The [local database](../docs/supabase-hosting.md) returned all 3,040 starters and grading plans. Ten coding variants remain. | Review the variants with candidates. Record confusing wording by question ID. Matching outputs cannot confirm that a prompt is clear. |
 | Editors, section 9 | [Both editors](../docs/coding-editor.md) support eight languages. Piston returned compiler locations for all eight. Runtime links worked for Python, Go, Java, Rust and JavaScript. Piston can also link a unique, unchanged TypeScript statement. | Verify the hosted runner. Piston identified failed C++ assertions. Uncaught C++ and C# exceptions lacked line numbers. TypeScript errors without a unique draft statement still need a source map. Breakpoints, stepping and variable inspection still require debugger support. |
 | Grading, section 10 | The [local grading test](../services/code_judge/README.md#test-grading-locally) ran 96 cases in separate QEMU guests and repeated them through Piston. All 33 [Piston tests](../tests/test_piston_languages.py) passed. The [queue report](../docs/design-and-coaching/judge-cost.sql) leaves unmeasured costs blank. The worker tests used PostgreSQL. All eight languages also passed the browser and desktop interview with Piston. | Measure hosted latency and cost. This machine lacks /dev/kvm for Firecracker. Agree on a spending limit before starting a paid host. |
@@ -32,10 +32,20 @@ The branch has no new public release. The [runtime guide](../docs/runtime-stack.
 The [production workflow](../site/production/README.md) builds the anonymous site and prepares [launch drafts](../docs/launch/README.md) for the same address.
 The Cloudflare Pages emulator returned the expected contents and headers for 15 public paths and one missing page.
 The browser saved and restored code, custom inputs and design checkpoints. The [public preview](https://review.interview-workbench-staging.pages.dev/) passed the same 16 checks at `34a41ab`.
-The static preview uses a separate Pages project. It has no sign-in, code execution or payment service.
+The [review site](https://review.interview-workbench-staging.pages.dev/) now accepts invited accounts through a separate Supabase project.
+Public registration, Google and GitHub sign-in, payments, hosted code execution and model calls remain off.
+The GitHub Pages version lacks the transfer button. Users can copy code and notes manually.
+Full transfers between two simulated sites preserved both versions of each conflicting draft.
 
-The [question review](question-review-2026-12-12.md) covers 519 questions. It identifies changes to 142 coding and 103 system design questions.
+The [question review](question-review-2026-12-12.md) covers 519 questions. The first review changed 142 coding questions and 103 system design questions.
+A second review revised 132 of the 139 design records. These counts overlap.
 All 830 worked examples matched their grading cases. Existing interviews retain the question revision that started the interview.
+
+**Compare answer** opens a self-check for the current design step.
+The app can flag some changes to stated quantities or requests to omit a required feature.
+Otherwise, it displays the question and reference text for that step.
+The app assigns no score to the written answer. Only the separate prediction has a fixed answer.
+The browser test covered 834 steps and both prediction choices for all 139 design questions.
 
 Six Linux package checks passed with only loopback access. Two tests require the source build and ran separately with a simulated Piston service.
 The app restored unfinished input after restart. A retry used the earlier arguments without replacing the new input.

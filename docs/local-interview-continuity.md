@@ -7,6 +7,9 @@ A local endpoint connects the Supabase client to the database for plan checks, g
 The design test starts no judge. The coding test starts the local judge. Neither test contacts a model.
 It simulates password sign-in and supplies two separate tokens for one test account.
 A second account attempts to read and revise the active interview.
+The test compares all visible history entries in order after the desktop app resumes the interview.
+It repeats the comparison after the website loads the revision from desktop.
+When code execution is off, the clients hide the run allowance. The database must still show the full allowance.
 
 The [Desktop workflow](../.github/workflows/desktop.yml) runs these checks in the third Linux group.
 It uses the same Debian package as the other installed tests. A separate job checks offline practice.

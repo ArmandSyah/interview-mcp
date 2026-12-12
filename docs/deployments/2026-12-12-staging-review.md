@@ -15,6 +15,20 @@ Two temporary users signed in. A retry saved one answer per command for coding a
 The second account received HTTP 404 on read and export. The test removed both accounts and their interviews.
 The [staging instructions](../../site/staging/README.md) describe how to build the site with public account settings.
 
+## Browser and Linux desktop
+
+Two more temporary accounts tested password sign-in on staging. Each test used one account on both clients.
+The website started **Design an API Rate Limiter** and **Maximum Sum of Consecutive Readings** in separate interviews.
+For each question, the desktop app displayed the same two history entries as the website after the first answer.
+The desktop app sent a revision. After a refresh, the website showed the same three entries, including both replies.
+Each feedback screen remained visible for at least 30 seconds. The tests removed both accounts.
+The coding interview shared written reasoning only. The local [Piston test](../local-interview-continuity.md) checks code execution separately.
+
+The [review deployment](https://e56f018b.interview-workbench-staging.pages.dev/) changed two files at `6292fea`.
+The website now labels the design action **Compare answer**. The transfer dialog explains manual recovery from GitHub Pages.
+The checks compared the contents and headers of 14 paths and the missing page.
+The recall question restored the saved answer and its comparison after a reload.
+
 ## Database history
 
 At 07:53 Pacific time, the project in `site/public/config.json` reported `ACTIVE_HEALTHY`.

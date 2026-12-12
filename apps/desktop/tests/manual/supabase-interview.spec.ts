@@ -33,7 +33,7 @@ async function signIn(panel: Locator) {
 const localDebrief =
   process.env.IWB_E2E_LOCAL_LIMITS === '1' && process.env.IWB_E2E_DEBRIEF === '1';
 
-async function checkLocalLimits(panel: Locator, refresh = false, remaining = 100) {
+async function checkLocalLimits(panel: Locator, refresh = false, remaining?: number) {
   if (process.env.IWB_E2E_LOCAL_LIMITS !== '1') return;
   const plan = panel.locator('[data-plan]');
   if (refresh) {
@@ -44,7 +44,11 @@ async function checkLocalLimits(panel: Locator, refresh = false, remaining = 100
   await expect(
     plan.getByText(localDebrief ? 'Pro plan' : 'Free plan', { exact: true }),
   ).toBeVisible();
-  await expect(plan.getByText(`Hosted runs remaining ${remaining} of 100.`)).toBeVisible();
+  if (remaining === undefined) {
+    await expect(plan.getByText(/Hosted runs remaining/)).toHaveCount(0);
+  } else {
+    await expect(plan.getByText(`Hosted runs remaining ${remaining} of 100.`)).toBeVisible();
+  }
   await expect(
     plan.getByText(
       localDebrief ? /Coach reviews remaining/ : 'Coach reviews are unavailable on this plan.',
@@ -62,6 +66,12 @@ async function answer(panel: Locator, value: string) {
 
 const coding = '0002-peak-signal-window';
 const design = 'design-request-admission';
+
+async function expectSameHistory(source: Locator, destination: Locator) {
+  const events = await source.locator('.online-event').allTextContents();
+  expect(events.length).toBeGreaterThan(0);
+  await expect(destination.locator('.online-event')).toHaveText(events);
+}
 
 const test = base.extend<{ desktop: ElectronApplication; website: URL }>({
   website: async ({}, use) => {
@@ -137,7 +147,7 @@ test.describe('Online interviews across devices', () => {
     await paste(wrong);
     let panel = await openInterview(page);
     await signIn(panel);
-    await checkLocalLimits(panel);
+    await checkLocalLimits(panel, false, 100);
     const run = panel.locator('[data-online-run]');
     let nextStart = 0;
     const grade = async (mode: 'examples' | 'submit', source: string) => {
@@ -236,6 +246,7 @@ test.describe('Online interviews across devices', () => {
     await expect(
       native.locator('.online-event strong').filter({ hasText: 'Shared test result' }),
     ).toHaveCount(2);
+    await expectSameHistory(panel, native);
     const transfer = 'I would test a negative-only window and a window with one reading.';
     await answer(native, transfer);
     await native.getByRole('button', { name: 'Finish interview' }).click();
@@ -246,6 +257,7 @@ test.describe('Online interviews across devices', () => {
     await expect(
       panel.locator('.online-event').filter({ hasText: transfer }).first(),
     ).toBeVisible();
+    await expectSameHistory(native, panel);
     await checkLocalLimits(panel, true, 97);
   });
 
@@ -291,6 +303,7 @@ test.describe('Online interviews across devices', () => {
       .click();
     await expect(native.getByText(original, { exact: true })).toHaveCount(1);
     await expect(native.getByText(proposal, { exact: true })).toHaveCount(1);
+    await expectSameHistory(panel, native);
     const revision =
       'Before a partition the authority grants the zone four permits. Disconnected servers can accept four requests before they must reject the rest.';
     await answer(native, revision);
@@ -303,6 +316,7 @@ test.describe('Online interviews across devices', () => {
     await expect(
       panel.locator('.online-event').filter({ hasText: 'Data · Revised answer' }),
     ).toContainText(revision);
+    await expectSameHistory(native, panel);
     await expect(panel.getByRole('button', { name: 'Finish interview' })).toHaveCount(0);
     await checkLocalLimits(panel, true);
     if (process.env.IWB_E2E_DEBRIEF === '1') {
