@@ -21,6 +21,8 @@ export default class DesktopPassRate implements Reporter {
     let skipped = 0;
     const failures: string[] = [];
     const unfinished: string[] = [];
+    const flaky: string[] = [];
+    const timings: { name: string; ms: number }[] = [];
 
     for (const test of this.suite?.allTests() ?? []) {
       const outcome = test.outcome();
@@ -36,9 +38,14 @@ export default class DesktopPassRate implements Reporter {
         .replace(/[\r\n]+/g, ' ');
       if (!last || last.status === 'interrupted' || outcome === 'skipped' || last.workerIndex < 0) {
         unfinished.push(name);
-      } else if (outcome === 'unexpected') {
+        continue;
+      }
+      const ms = test.results.reduce((sum, attempt) => sum + attempt.duration, 0);
+      timings.push({ name, ms });
+      if (outcome === 'unexpected') {
         failures.push(name);
       } else {
+        if (outcome === 'flaky') flaky.push(name);
         passed++;
       }
     }
@@ -95,11 +102,20 @@ export default class DesktopPassRate implements Reporter {
       '',
       `${verdict} · ${passed}/${executed} passed · ${failures.length} failed · ${skipped} skipped · ${unfinished.length} unfinished. Required pass rate is 99%.`,
     ];
+    lines.push('', `Playwright took ${(result.duration / 1000).toFixed(1)} seconds.`);
     if (combined) lines.push('', 'Reused ' + reused + ' matching installed passes.');
     if (this.runnerError) lines.push('', 'Playwright reported a runner error.');
     for (const [label, names] of [
       ['Failed tests', failures],
       ['Unfinished tests', unfinished],
+      ['Passed after retry', flaky],
+      [
+        'Slowest tests including retries',
+        timings
+          .sort((a, b) => b.ms - a.ms)
+          .slice(0, 5)
+          .map(({ name, ms }) => `${(ms / 1000).toFixed(2)}s  ${name}`),
+      ],
     ] as const) {
       if (names.length) lines.push('', label, '', ...names.map((name) => '    ' + name));
     }

@@ -8,6 +8,7 @@ import { expect, it } from 'vitest';
 const require = createRequire(import.meta.url);
 
 it.each([
+  { name: 'retried test', passes: 1, failures: 0, skips: 1, exit: 0 },
   { name: 'defer a complete shard', passes: 40, failures: 1, skips: 4, exit: 0 },
   { name: 'shard teardown error', passes: 40, failures: 1, skips: 4, exit: 1 },
   { name: 'exactly 99%', passes: 99, failures: 1, skips: 3, exit: 0 },
@@ -23,6 +24,7 @@ it.each([
     const sharded = name.includes('shard');
     const config = {
       workers: 1,
+      retries: name === 'retried test' ? 1 : 0,
       ...(sharded && { shard: { current: 1, total: 2 } }),
       reporter: [[resolve('scripts/desktop-pass-rate.ts')]],
       ...(name.includes('teardown') && { globalTeardown: './teardown.cjs' }),
@@ -35,7 +37,9 @@ it.each([
     writeFileSync(
       join(dir, 'gate.spec.cjs'),
       `const { test } = require(${JSON.stringify(require.resolve('@playwright/test'))});
-       for (let i = 0; i < ${passes}; i++) test('success ' + i, () => {});
+       for (let i = 0; i < ${passes}; i++) test('success ' + i, ({}, info) => {
+         if (${name === 'retried test'} && !info.retry) throw Error('fails once');
+       });
        for (let i = 0; i < ${failures}; i++) test('failure ' + i, () => { throw Error('fixture failed'); });
        for (let i = 0; i < ${skips}; i++) test.skip('skip ' + i, () => {});`,
     );
@@ -54,6 +58,20 @@ it.each([
     const report = readFileSync(summary, 'utf8');
     expect(report).toContain(`${passes}/${passes + failures} passed`);
     expect(report).toContain(`${skips} skipped`);
+    expect(report).toMatch(/Playwright took [0-9.]+ seconds/);
+    const slowest = report.split('Slowest tests including retries')[1];
+    if (passes + failures) {
+      expect(slowest.match(/s  gate\.spec\.cjs/g)).toHaveLength(Math.min(5, passes + failures));
+      expect(slowest).not.toContain('skip 0');
+    } else {
+      expect(slowest).toBeUndefined();
+    }
+    if (name === 'retried test') {
+      expect(report).toContain('Passed after retry');
+      expect(report).toContain('gate.spec.cjs › success 0');
+    } else {
+      expect(report).not.toContain('Passed after retry');
+    }
     if (failures) expect(report).toContain('gate.spec.cjs › failure 0');
     if (name.includes('teardown')) {
       expect(report).toContain('runner error');
