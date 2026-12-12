@@ -242,3 +242,15 @@ def test_linux_coverage_uses_every_shard_and_runs_interviews_after_ui_failures()
     assert any(step.get("id") == "runtime" for step in installed)
     for args in ("", " --debrief", " --coding python --runner piston"):
         assert f"node scripts/check-local-interview.mjs{args} || failed=1" in resume[0]["run"]
+
+
+@pytest.mark.parametrize("name", ["desktop", "frontend-evidence", "windows-installer"])
+def test_new_commits_queue_behind_running_desktop_checks(name):
+    import yaml
+
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows" / f"{name}.yml"
+    config = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["concurrency"]
+    assert config["cancel-in-progress"] == "false"
+    assert config.get("queue", "single") == "single"
+    assert "github.workflow" in config["group"]
+    assert "github.event.pull_request.number || github.run_id" in config["group"]
