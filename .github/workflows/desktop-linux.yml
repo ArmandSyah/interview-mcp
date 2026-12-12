@@ -104,7 +104,23 @@ jobs:
       - &sandbox
         name: Start the local sandbox
         working-directory: .
-        run: docker compose -f compose.desktop.yml up -d --wait --wait-timeout 180
+        run: |
+          compose=(docker compose -f compose.desktop.yml)
+          # Retry interrupted image downloads. Start the container and check its health once.
+          for attempt in 1 2 3; do
+            if error=$("${compose[@]}" pull --policy missing --quiet piston 2>&1); then
+              break
+            fi
+            printf '%s\n' "$error" >&2
+            if (( attempt == 3 )); then exit 1; fi
+            case "$error" in
+              *": EOF"*|*"unexpected EOF"*|*"connection reset by peer"*|*"i/o timeout"*|*"TLS handshake timeout"*)
+                echo "::warning::Piston image download interrupted on attempt $attempt. Retrying."
+                sleep "$((5 * attempt))" ;;
+              *) exit 1 ;;
+            esac
+          done
+          "${compose[@]}" up -d --pull never --wait --wait-timeout 180
       - &python
         id: runtime
         name: Install Python in the sandbox

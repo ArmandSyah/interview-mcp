@@ -1,8 +1,10 @@
 import runpy
+import subprocess
 from pathlib import Path
 
 import httpx
 import pytest
+import yaml
 
 install = runpy.run_path(
     str(Path(__file__).resolve().parents[1] / ".github/scripts/install-piston-python.py")
@@ -58,3 +60,70 @@ def test_install_python(monkeypatch, responses, expected_calls, failure):
         else:
             install(client)
     assert "".join(calls) == expected_calls
+
+
+# Docker returned this error while fetching the pinned manifest in run 49014285854.
+EOF = (
+    'Error response from daemon: Get "https://ghcr.io/v2/engineer-man/piston/manifests/'
+    'sha256:2f66b7456189c4d713aa986d98eccd0b6ee16d26c7ec5f21b30e942756fd127a": EOF'
+)
+PULL = "compose -f compose.desktop.yml pull --policy missing --quiet piston"
+START = "compose -f compose.desktop.yml up -d --pull never --wait --wait-timeout 180"
+
+
+@pytest.mark.parametrize(
+    ("responses", "expected_calls", "success"),
+    [
+        (["ok", "ok"], [PULL, START], True),
+        ([EOF, "ok", "ok"], [PULL, "sleep 5", PULL, START], True),
+        (
+            ["unexpected EOF", "net/http: TLS handshake timeout", "ok", "ok"],
+            [PULL, "sleep 5", PULL, "sleep 10", PULL, START],
+            True,
+        ),
+        ([EOF] * 3, [PULL, "sleep 5", PULL, "sleep 10", PULL], False),
+        (["unauthorized"], [PULL], False),
+        (["manifest unknown"], [PULL], False),
+        (["ok", "container is unhealthy"], [PULL, START], False),
+        (["ok", EOF], [PULL, START], False),
+    ],
+)
+def test_desktop_sandbox_retries_only_interrupted_pulls(
+    tmp_path, responses, expected_calls, success
+):
+    root = Path(__file__).resolve().parents[1]
+    workflow = root / ".github/workflows/desktop-linux.yml"
+    jobs = yaml.load(workflow.read_text(), Loader=yaml.BaseLoader)["jobs"]
+
+    def startup(job):
+        return next(s for s in jobs[job]["steps"] if s.get("name") == "Start the local sandbox")
+
+    step = startup("linux-source")
+    assert step == startup("linux-installed")
+    assert step["working-directory"] == "."
+    calls = tmp_path / "calls"
+    # Run the actual CI shell commands with a simulated Docker response per invocation.
+    mock = """
+    docker() {
+      echo "$*" >> "$CALLS"
+      IFS= read -r response || return 99
+      if [[ "$response" != ok ]]; then
+        echo "$response" >&2
+        return 1
+      fi
+    }
+    sleep() { echo "sleep $*" >> "$CALLS"; }
+    """
+    result = subprocess.run(
+        ["bash", "-e", "-c", mock + step["run"]],
+        cwd=root,
+        env={"CALLS": str(calls)},
+        input="\n".join(responses) + "\n",
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert calls.read_text().splitlines() == expected_calls, result
+    assert (result.returncode == 0) == success, result
+    for error in set(responses) - {"ok"}:
+        assert error in result.stderr, result
