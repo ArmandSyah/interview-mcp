@@ -3,6 +3,10 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QuestionCatalog } from '../src/renderer/QuestionCatalog';
+import { writeExport } from '../src/main/export-file';
 import { WorkbenchService, type Vault } from '../src/main/service';
 import { LocalStore, defaultSettings } from '../src/main/storage';
 import type { McpConnection } from '../src/main/mcp';
@@ -1942,6 +1946,76 @@ it('refreshes the saved question on local reconnect and selection without changi
     expect(mcp.call.mock.calls.filter(([name]) => name === 'start_problem')).toHaveLength(1);
   } finally {
     await service.close();
+  }
+});
+
+it('opens only saved Pro attempts offline after a tier change and exports the original grade', async () => {
+  const { service, store, mcp } = await fixture();
+  await service.startProblem(problem.id);
+  await service.saveCode(problem.id, '# My saved solution');
+  await service.hint();
+  await service.runTests(true);
+  await service.saveCode(problem.id, '# A later edit');
+  const original = service.snapshot().sessions[0];
+  expect(original).toMatchObject({
+    chat: expect.arrayContaining([expect.objectContaining({ text: 'One small hint' })]),
+    result: { all_passed: true },
+    submitted: true,
+    resultStale: true,
+    testedCode: '# My saved solution',
+  });
+  await service.close();
+
+  // The new installer lists these questions but has no new local copies.
+  vi.stubGlobal('__PRO_QUESTIONS__', {
+    coding: [
+      { ...problem, tier: 'pro' },
+      { ...problem, id: 'other', title: 'Other', tier: 'pro' },
+    ],
+    design: [],
+  });
+  const reopened = new WorkbenchService(
+    new LocalStore(store.root),
+    mcp as unknown as McpConnection,
+    memoryVault,
+    () => {},
+  );
+  try {
+    mcp.call.mockClear().mockImplementationOnce(async () => []);
+    await reopened.initialize(undefined, undefined, true);
+    const snapshot = reopened.snapshot();
+    expect(snapshot.settings.offlineMode).toBe(true);
+    const html = renderToStaticMarkup(
+      createElement(QuestionCatalog, {
+        snapshot,
+        busy: false,
+        error: '',
+        onClose: vi.fn(),
+        onSelect: vi.fn(),
+      }),
+    );
+    expect(html).toContain('<button>Test · Pro · Saved copy</button>');
+    expect(html).toContain('<button disabled="">Other · Pro</button>');
+    await reopened.startProblem(problem.id);
+    expect(reopened.snapshot().sessions).toEqual([original]);
+    await expect(reopened.startProblem('other')).rejects.toThrow('not in the connected catalog');
+    await expect(reopened.startProblem(problem.id, 'rust')).rejects.toThrow(
+      'not in the connected catalog',
+    );
+    mcp.call.mockImplementationOnce(async () => ({ design_checkpoints: [] }));
+    const backup = JSON.parse(await reopened.exportWorkspace());
+    expect(backup.workspace.sessions).toEqual([original]);
+    const path = join(store.root, 'export.py');
+    await writeExport(path, reopened.snapshot().sessions[0].code);
+    expect(await readFile(path, 'utf8')).toBe('# A later edit');
+    expect(mcp.call.mock.calls.map(([name]) => name)).toEqual([
+      'list_problems',
+      'get_progress',
+      'export_practice_data',
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+    await reopened.close();
   }
 });
 

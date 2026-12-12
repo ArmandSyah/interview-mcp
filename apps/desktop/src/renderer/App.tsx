@@ -43,6 +43,7 @@ import { DraftWriter } from './draft-writer';
 import { ActionProvider, cleanError, useActions } from './actions';
 import { Modal } from './Modal';
 import { matchesQuestionSearch } from './question-search';
+import { questionAccess } from './question-access';
 import { QuestionCatalog } from './QuestionCatalog';
 import { useChatStop } from './chat-stop';
 import { ApprovalDialog } from './ApprovalDialog';
@@ -563,8 +564,11 @@ function Workbench() {
   const firstProblem = suggested.find((problem) => problem.difficulty === 'easy') ?? suggested[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
-      if (localEngine && snapshot.problems.some((q) => q.id === id && q.tier === 'pro'))
-        return window.interview.openProQuestion(id);
+      const problem = snapshot.problems.find((q) => q.id === id);
+      if (!problem) return;
+      const access = questionAccess(snapshot, problem);
+      if (access.locked) return;
+      if (access.browser) return window.interview.openProQuestion(id);
       await window.interview.startProblem(id);
       setShowQuestion(true);
       setTab(view);
@@ -789,6 +793,7 @@ function Workbench() {
               )}
               <div className="problem-list">
                 {filtered.map((problem) => {
+                  const access = questionAccess(snapshot, problem);
                   const attempts = snapshot.sessions.filter(
                     (item) => item.problem.id === problem.id,
                   );
@@ -798,13 +803,10 @@ function Workbench() {
                       key={problem.id}
                       aria-current={active?.problem.id === problem.id ? true : undefined}
                       className={`problem-card ${active?.problem.id === problem.id ? 'active' : ''}`}
-                      disabled={busy || (offline && problem.tier === 'pro')}
+                      disabled={busy || access.locked}
                       onClick={() => openCodingProblem(problem.id, 'solution')}
                     >
-                      <span className="problem-title">
-                        {problem.title}
-                        {problem.tier === 'pro' && ' · Pro'}
-                      </span>
+                      <span className="problem-title">{access.label}</span>
                       <span className="problem-details">
                         {[problem.difficulty, problem.pattern_tags[0] || problem.tags[0]]
                           .filter(Boolean)

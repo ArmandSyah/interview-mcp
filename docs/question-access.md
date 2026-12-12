@@ -20,6 +20,11 @@ The website serves Free questions as files and requests Pro content after sign-i
 The desktop installer includes Free content and Pro search results. Its local library opens Pro questions in the browser.
 A remote desktop connection uses the account on that server.
 
+In offline mode, the desktop library marks earlier local attempts on Pro questions with **Saved copy**.
+Open a saved copy to read or export your work. The copy can include a grade or a design checkpoint.
+An earlier installation can still grade a saved Python solution with its original local cases.
+An offline user cannot start a new Pro question or add another language to a saved Pro question.
+
 An earlier download or public Git revision can retain a previously published question.
 A tier change cannot remove these copies. An expired account keeps its saved work and earned reports.
 A new report or comparison requires current access.
@@ -33,6 +38,10 @@ The database checks the current subscription for each new request. It ignores cl
 Both online panels use the same policy response to show the remaining allowance and the next reset.
 
 ## Hosted code limits
+
+The private example service checks the current question tier before it reserves a start.
+A subscription change can block new runs while the user still has the question open.
+The website leaves the draft and earlier results available after a denial.
 
 Each accepted request uses one start. Direct examples, queued examples, tests, and submissions share the limit.
 A worker outage before admission uses no start. A cancellation or failure after admission still consumes one start.

@@ -1,6 +1,7 @@
 import { ProviderChat } from './ProviderChat';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
+import { questionAccess } from './question-access';
 import { matchesQuestionSearch } from './question-search';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -150,9 +151,9 @@ export function DesignWorkbench({
   );
   const [readOnlyStage, setReadOnlyStage] = useState<GuidedKey>();
   const [questionSearch, setQuestionSearch] = useState('');
-  const visibleQuestions = snapshot.designProblems.filter((question) =>
-    matchesQuestionSearch(question, questionSearch),
-  );
+  const visibleQuestions = snapshot.designProblems
+    .filter((question) => matchesQuestionSearch(question, questionSearch))
+    .map((problem) => ({ problem, access: questionAccess(snapshot, problem) }));
   const [library, setLibrary] = useState<DesignLibrary>([]);
   const latestLibrary = useRef<DesignLibrary | null>(null);
   const [error, setError] = useState('');
@@ -442,23 +443,20 @@ export function DesignWorkbench({
             </label>
             <div className={session ? 'design-catalog in-session' : 'design-catalog'}>
               {!visibleQuestions.length && questionSearch.trim() && <p>No matching questions.</p>}
-              {visibleQuestions.map((problem) => (
+              {visibleQuestions.map(({ problem, access }) => (
                 <button
                   key={problem.id}
                   className={`problem-card ${session?.problem_id === problem.id ? 'active' : ''}`}
-                  disabled={busy || (offline && problem.tier === 'pro')}
+                  disabled={busy || access.locked}
                   onClick={() =>
-                    void action(() =>
-                      problem.tier === 'pro' && snapshot.settings.connection === 'local'
-                        ? window.interview.openProQuestion(problem.id)
-                        : window.interview.startDesign(problem.id),
-                    )
+                    void action(() => {
+                      if (access.designId) return window.interview.activateDesign(access.designId);
+                      if (access.browser) return window.interview.openProQuestion(problem.id);
+                      return window.interview.startDesign(problem.id);
+                    })
                   }
                 >
-                  <span className="problem-title">
-                    {problem.title}
-                    {problem.tier === 'pro' && ' · Pro'}
-                  </span>
+                  <span className="problem-title">{access.label}</span>
                   <span className={`difficulty ${problem.difficulty}`}>
                     {problem.difficulty} · {problem.time_budget_minutes} min
                   </span>
@@ -525,7 +523,13 @@ export function DesignWorkbench({
               </p>
               <button
                 className="secondary small"
-                disabled={busy}
+                disabled={
+                  busy ||
+                  (offline &&
+                    snapshot.designProblems.some(
+                      (q) => q.id === session.problem_id && q.tier === 'pro',
+                    ))
+                }
                 onClick={() =>
                   void action(() => window.interview.startDesign(session.problem_id, true))
                 }

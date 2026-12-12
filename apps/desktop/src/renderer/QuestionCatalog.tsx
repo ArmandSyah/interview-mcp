@@ -1,4 +1,5 @@
 import { hasVariants, mixedPractice, variants } from '../../../../shared/coaching/catalog';
+import { questionAccess } from './question-access';
 import { matchesQuestionSearch } from './question-search';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
@@ -19,10 +20,7 @@ function topicLabel(value: string) {
 }
 
 export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Props) {
-  const unavailable = (tier?: string) =>
-    busy ||
-    snapshot.connection !== 'connected' ||
-    (snapshot.settings.offlineMode && tier === 'pro');
+  const unavailable = busy || snapshot.connection !== 'connected';
   const searchInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => searchInput.current?.focus(), []);
   const [includeVariants, setIncludeVariants] = useState(false);
@@ -171,26 +169,26 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
               {visible.map(({ problem, status, topics }) => {
                 const variant = variants.get(problem.id);
                 const primary = variant && snapshot.problems.find((p) => p.id === variant.primary);
+                const access = questionAccess(snapshot, problem);
+                const main = primary && questionAccess(snapshot, primary);
                 return (
                   <tr key={problem.id}>
                     <td>
                       <button
-                        disabled={unavailable(problem.tier)}
+                        disabled={unavailable || access.locked}
                         onClick={() => onSelect(problem.id)}
                       >
-                        {problem.title}
-                        {problem.tier === 'pro' && ' · Pro'}
+                        {access.label}
                       </button>
-                      {primary && (
+                      {primary && main && (
                         <small>
                           Variant of{' '}
                           <button
-                            disabled={unavailable(primary.tier)}
-                            aria-label={`Open main question ${primary.title}${primary.tier === 'pro' ? ' · Pro' : ''}`}
+                            disabled={unavailable || main.locked}
+                            aria-label={`Open main question ${main.label}`}
                             onClick={() => onSelect(primary.id)}
                           >
-                            {primary.title}
-                            {primary.tier === 'pro' && ' · Pro'}
+                            {main.label}
                           </button>
                           . {variant.difference}
                         </small>
