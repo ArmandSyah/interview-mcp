@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { openCodingExample, waitForExampleCatalog } from './desktop';
 
 export async function openPracticeQueue(page: Page) {
   await page.getByRole('button', { name: 'Practice queue', exact: true }).click();
@@ -8,9 +9,8 @@ export async function openPracticeQueue(page: Page) {
 }
 
 export async function codingReminder(page: Page) {
-  await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
-  await expect(page.getByTestId('code-editor')).toBeVisible();
+  await waitForExampleCatalog(page);
+  await openCodingExample(page);
   const snapshot = await page.evaluate(() => window.interview.snapshot());
   const dialog = await openPracticeQueue(page);
   await dialog

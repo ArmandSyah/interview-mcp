@@ -1,4 +1,10 @@
-import { _electron as electron, test, type ElectronApplication } from '@playwright/test';
+import {
+  _electron as electron,
+  expect,
+  test,
+  type ElectronApplication,
+  type Page,
+} from '@playwright/test';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { installDemoCursor } from '../../scripts/demo-input';
@@ -97,4 +103,27 @@ export async function launchFullDesignWorkspace(...args: Parameters<typeof launc
   const full = page.getByRole('button', { name: 'Full workspace', exact: true });
   await page.addLocatorHandler(full, () => full.click(), { times: 1 });
   return app;
+}
+
+export async function waitForExampleCatalog(page: Page) {
+  // Check the connection as soon as the status bar updates.
+  const status = 'MCP connected · 5 problems';
+  await page.waitForFunction(
+    (text) => document.querySelector('.statusbar')?.textContent?.includes(text),
+    status,
+    { timeout: 20_000 },
+  );
+  await expect(page.getByText(status, { exact: true })).toBeVisible();
+}
+
+export async function openCodingExample(page: Page) {
+  await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+  await page.waitForFunction(
+    () => !!document.querySelector('[data-testid="code-editor"]'),
+    undefined,
+    {
+      timeout: 5000,
+    },
+  );
+  await expect(page.getByTestId('code-editor')).toBeVisible();
 }
