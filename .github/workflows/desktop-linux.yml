@@ -86,6 +86,13 @@ jobs:
       - name: Test the bundled backend even if packaging failed
         if: "!cancelled() && steps.backend.outcome == 'success'"
         run: npm test -- --maxWorkers=1 tests/bundled-python.test.ts tests/packaged-mcp.test.ts
+      - name: Check recorded steps in the bundled Python sandbox
+        if: "!cancelled() && steps.backend.outcome == 'success'"
+        working-directory: .
+        run: |
+          test -x apps/desktop/backend/interview-mcp
+          test -s apps/desktop/backend/python-runner/python.cwasm
+          uv run --frozen --no-sync pytest -q tests/test_run_tests.py -k bundled_trace
 
   linux-source:
     name: Linux source (${{ matrix.shard }}/3)

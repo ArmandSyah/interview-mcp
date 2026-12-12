@@ -576,7 +576,11 @@ def run_tests(attempt_id: str, code: str) -> TestRunResult:
 
 
 def _execute_cases(
-    attempt_id: str, code: str, custom_input: list[object] | None = None
+    attempt_id: str,
+    code: str,
+    custom_input: list[object] | None = None,
+    *,
+    trace: dict[str, object] | None = None,
 ) -> TestRunResult:
     """Run the pinned attempt in its usual sandbox. Only run_tests records a grade."""
     attempt = repo.get_attempt(attempt_id)
@@ -593,6 +597,17 @@ def _execute_cases(
     if len(code.encode("utf-8")) > 100_000:
         raise ValueError("Solution code must be at most 100 KB.")
 
+    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
+
+    if trace is not None:
+        from server.sandbox.tracing import build_trace_wrapper, split_trace
+
+        if custom_input is None or attempt.language != "python":
+            raise ValueError("Line tracing requires a Python custom run.")
+        if not bundled and not _get_piston_client().is_local:
+            raise ValueError("Line tracing requires the bundled Python runner or local Piston.")
+        user_code = code
+
     function_name = extract_function_name(problem.starter_code["python"])
     test_cases = problem.test_cases.get("python", [])
     signature = (
@@ -600,8 +615,6 @@ def _execute_cases(
         if attempt.language != "python"
         else None
     )
-    bundled = attempt.language == "python" and getattr(sys, "frozen", False)
-
     inputs = [(_test_input_as_list(case["input"]), case["expected"]) for case in test_cases]
     if custom_input is not None:
         if not inputs or len(custom_input) != len(inputs[0][0]):
@@ -609,15 +622,16 @@ def _execute_cases(
         inputs = [(custom_input, None)]
     case_results: list[TestCaseResult] = []
     for index, (test_input, expected) in enumerate(inputs):
-        wrapper = (
-            build_program(signature, attempt.language, user_code, test_input)
-            if signature
-            else build_wrapper(
+        if trace is not None:
+            wrapper = build_trace_wrapper(user_code, function_name, test_input)
+        elif signature:
+            wrapper = build_program(signature, attempt.language, user_code, test_input)
+        else:
+            wrapper = build_wrapper(
                 user_code=user_code,
                 function_name=function_name,
                 test_input=test_input,
             )
-        )
         execution = (
             bundled_python.execute(wrapper)
             if bundled
@@ -653,7 +667,11 @@ def _execute_cases(
             continue
 
         line = source_line(attempt.language, code, wrapper, execution.stderr)
-        user_stdout, actual, parse_error = parse_result(execution.stdout)
+        stdout = execution.stdout
+        if trace is not None:
+            stdout, snapshots = split_trace(stdout, code)
+            trace.update(snapshots)
+        user_stdout, actual, parse_error = parse_result(stdout)
         if parse_error is not None:
             case_results.append(
                 TestCaseResult(

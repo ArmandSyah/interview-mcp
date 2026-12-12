@@ -64,6 +64,10 @@ class PistonClient:
         self._base_url = base_url.rstrip("/")
         self._client = httpx.Client(timeout=timeout_s, transport=transport)
 
+    @property
+    def is_local(self) -> bool:
+        return httpx.URL(self._base_url).host in {"localhost", "127.0.0.1", "::1"}
+
     def execute(
         self,
         *,
@@ -81,7 +85,7 @@ class PistonClient:
             typescript_source_map
             and language == "typescript"
             and version == "5.0.3"
-            and httpx.URL(self._base_url).host in {"localhost", "127.0.0.1", "::1"}
+            and self.is_local
         ):
             files = [
                 {"name": "workbench-map", "content": _TYPESCRIPT_MAP_DRIVER},

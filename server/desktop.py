@@ -11,7 +11,9 @@ import sys
 from pathlib import Path
 
 
-def run_custom_case(attempt_id: str, code: str, input_json: str) -> dict[str, object]:
+def run_custom_case(
+    attempt_id: str, code: str, input_json: str, trace: bool = False
+) -> dict[str, object]:
     """Run one local input without grading or changing the attempt."""
     from server.main import _execute_cases
 
@@ -22,14 +24,18 @@ def run_custom_case(attempt_id: str, code: str, input_json: str) -> dict[str, ob
         raise ValueError("Enter the function arguments as a JSON array.")
     # Keep large integers exact across the desktop JavaScript boundary.
     json.dumps(arguments, allow_nan=False)
-    case = _execute_cases(attempt_id, code, arguments).tests[0]
-    return {
+    snapshots: dict[str, object] | None = {"steps": [], "truncated": True} if trace else None
+    case = _execute_cases(attempt_id, code, arguments, trace=snapshots).tests[0]
+    result: dict[str, object] = {
         "output": json.dumps(case.actual, allow_nan=False, ensure_ascii=False),
         "stdout": case.user_stdout,
         "stderr": case.user_stderr,
         "error": case.error,
         "line": case.line,
     }
+    if snapshots is not None:
+        result["trace"] = snapshots
+    return result
 
 
 def main() -> None:
