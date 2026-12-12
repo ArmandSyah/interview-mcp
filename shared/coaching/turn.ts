@@ -111,6 +111,7 @@ const State = Annotation.Root({
   rounds: Annotation<number>(),
   toolCount: Annotation<number>(),
   usedHint: Annotation<boolean>(),
+  submission: Annotation<string>(),
 });
 
 /** Resolve one command. The caller commits the receipt with its captured attempt or checkpoint. */
@@ -131,7 +132,7 @@ export async function runCoachTurn(turn: CoachTurn): Promise<Receipt> {
       // A tool result needs another model round. Stop before a final call can submit or run code.
       if (state.rounds >= 6)
         throw new Error('Coach turn limit reached. Send another message to continue.');
-      let { toolCount, usedHint } = state;
+      let { toolCount, usedHint, submission } = state;
       const messages: Message[] = [
         ...state.messages,
         { role: 'assistant', text: state.reply.text, calls: state.reply.calls },
@@ -141,6 +142,7 @@ export async function runCoachTurn(turn: CoachTurn): Promise<Receipt> {
         if (++toolCount > 10)
           throw new Error('Coach tool budget reached. Send another message to continue.');
         const hint = call.name === 'get_hint' || call.name === 'get_design_hint';
+        const submit = call.name === 'submit_solution';
         let text: string;
         if (
           !execute ||
@@ -152,14 +154,18 @@ export async function runCoachTurn(turn: CoachTurn): Promise<Receipt> {
           text = JSON.stringify({ error: 'This tool is not available with these arguments' });
         } else if (hint && usedHint) {
           text = JSON.stringify({ error: 'Only one hint per turn. Let the candidate respond.' });
+        } else if (submit && submission !== undefined) {
+          // Every submission in this turn targets the same captured draft. Replay denials too.
+          text = submission;
         } else {
           usedHint ||= hint;
           text = await execute(call);
           signal.throwIfAborted();
+          if (submit) submission = text;
         }
         messages.push({ role: 'tool', text, callId: call.id, tool: call.name });
       }
-      return { messages, toolCount, usedHint };
+      return { messages, toolCount, usedHint, submission };
     })
     .addNode('validate', (state) => {
       const text = state.reply.text.trim();

@@ -1675,6 +1675,47 @@ it.each([false, true])('agent submission requires explicit approval (allow=%s)',
   await service.close();
 });
 
+it.each([false, true])(
+  'replays the first submission result for retries in the same turn (allow=%s)',
+  async (allow) => {
+    const submit = (id: string) => ({ id, name: 'submit_solution', args: {} });
+    const replies: { id?: string; text: string }[] = [];
+    let round = 0;
+    const model: Model = {
+      complete: async (_system, messages) => {
+        if (++round === 1) return { text: '', calls: [submit('first'), submit('duplicate')] };
+        if (round === 2) return { text: '', calls: [submit('retry')] };
+        for (const message of messages)
+          if (message.role === 'tool') replies.push({ id: message.callId, text: message.text });
+        return { text: 'Your turn.', calls: [] };
+      },
+    };
+    const { service, mcp, events } = await fixture(model, memoryVault, undefined, (event) => {
+      if (event.type === 'approval') service.approve(event.approval.id, allow);
+    });
+    try {
+      await service.startProblem(problem.id);
+      await service.updateSettings({ ...defaultSettings, provider: 'ollama' });
+      await service.chat('Submit this draft.');
+      expect(events.filter((event) => event.type === 'approval')).toHaveLength(1);
+      expect(mcp.call.mock.calls.filter(([name]) => name === 'submit_solution')).toHaveLength(
+        allow ? 1 : 0,
+      );
+      expect(replies.map(({ id }) => id)).toEqual(['first', 'duplicate', 'retry']);
+      expect(JSON.parse(replies[0].text)).toMatchObject(
+        allow ? { completed: true } : { error: 'Submission approval is necessary' },
+      );
+      expect(replies.every(({ text }) => text === replies[0].text)).toBe(true);
+
+      round = 0;
+      await service.chat('Submit my draft again.');
+      expect(events.filter((event) => event.type === 'approval')).toHaveLength(2);
+    } finally {
+      await service.close();
+    }
+  },
+);
+
 it.each(['deadline', 'cancellation'] as const)(
   'approval %s resolves once without submission and rejects a late decision',
   async (reason) => {

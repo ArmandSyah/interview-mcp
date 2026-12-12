@@ -28,6 +28,9 @@ flowchart LR
 | Request a review | [Desktop](../../apps/desktop/src/main/grading.ts) and [Supabase](../../supabase/functions/interview-session/review.ts) | A review uses one model call without tools. Each adapter verifies quotes against the captured work. Invalid output cannot create a grade. |
 
 A turn permits six model calls, ten tool requests, and one hint.
+Desktop asks once before it submits the draft for that turn.
+If the model repeats the request, it receives the first result, including a refusal.
+Each request counts toward the limit. A new turn requires fresh approval.
 Only the first five model calls can request tools. The last call must return a reply.
 A desktop stop request during design capture keeps the checkpoint and prevents the first model call.
 A stopped turn ignores late tool results. It cannot undo work that a remote service already accepted.
