@@ -1,6 +1,6 @@
 {
   "id": "0288-mandatory-shortest-handoffs",
-  "title": "Nodes on Every Shortest Route",
+  "title": "Nodes on Every Shortest Path",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,12 +10,12 @@
     "shortest-path-layers",
     "mandatory-node"
   ],
-  "description": "Trace routes among `n` nodes, numbered from 0 through `n - 1`. Each entry `[u, v]` in `edges` allows one handoff from `u` to `v`. A shortest route uses the fewest handoffs from `start` to `target`.\n\nReturn the nodes common to all shortest routes, in order from start to target. Include both endpoints.\n\nIf the endpoints coincide, return the single starting node in a list. If no route exists, return `[]`. Duplicate links and self-links have no effect.",
+  "description": "A directed graph has `n` nodes numbered from `0` to `n - 1`. Each pair `[u, v]` in `edges` represents an edge from `u` to `v`.\n\nReturn the nodes that occur on every shortest path from `start` to `target`, in path order and including both endpoints. If the endpoints coincide, return `[start]`. If no path exists, return `[]`.",
   "constraints": [
-    "1 <= n <= 200000",
-    "0 <= len(edges) <= 300000",
-    "Each edge has the form `[u, v]`, with `0 <= u, v < n`. Duplicate edges and self-loops are valid.",
-    "0 <= start, target < n"
+    "1 ≤ n ≤ 200,000",
+    "0 ≤ len(edges) ≤ 300,000",
+    "Each edge has the form `[u, v]`, with `0 ≤ u, v < n`. Duplicate edges and self-loops are valid.",
+    "0 ≤ start, target < n"
   ],
   "examples": [
     {

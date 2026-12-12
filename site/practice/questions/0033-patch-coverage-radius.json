@@ -1,6 +1,6 @@
 {
   "id": "0033-patch-coverage-radius",
-  "title": "Minimum Hub Radius to Cover All Services",
+  "title": "Minimum Radius to Cover Points on a Line",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,24 +10,24 @@
     "greedy-feasibility",
     "line-covering"
   ],
-  "description": "The services lie on a line. The integers in `positions` mark their locations. Place at most `hubs` hubs at integer positions of your choice. A hub covers all services within `radius` units of its position, including both endpoints.\n\nReturn the smallest nonnegative integer radius that covers all services. Services at the same position share coverage. If there are no services, return 0.",
+  "description": "Place at most `hubs` centers at integer coordinates on a line. Each center covers all points within a common radius. Return the smallest nonnegative integer radius that covers all points in `positions`.",
   "constraints": [
-    "0 <= len(positions) <= 100000",
-    "1 <= hubs <= 100000",
-    "-1000000000 <= positions[i] <= 1000000000",
-    "Hub coordinates and radius are integers.",
-    "Duplicate service positions are allowed and are covered together."
+    "0 ≤ len(positions) ≤ 100,000",
+    "1 ≤ hubs ≤ 100,000",
+    "-10⁹ ≤ positions[i] ≤ 10⁹",
+    "Each center and the radius have integer values.",
+    "One center can cover all copies of the same position."
   ],
   "examples": [
     {
       "input": "positions=[1, 2, 8, 10, 17], hubs=2",
       "output": "4",
-      "explanation": "Radius 4 can cover positions 1, 2, and 8 with one hub, then 10 and 17 with another. Radius 3 cannot cover all services with two hubs."
+      "explanation": "With radius 4, a center at 5 covers 1, 2, and 8. A center at 14 covers 10 and 17. Radius 3 needs more than two centers."
     },
     {
       "input": "positions=[5], hubs=1",
       "output": "0",
-      "explanation": "Place the hub directly at position 5. A radius of zero covers the only service."
+      "explanation": "Place a center at 5. A radius of zero covers the only point."
     }
   ],
   "entrypoint": "minimum_patch_radius",
@@ -99,9 +99,9 @@
     ]
   },
   "hints": [
-    "Try asking whether a proposed radius is enough before trying to compute the answer directly.",
-    "For a fixed radius, start with the leftmost uncovered service.",
-    "A hub placed as far right as possible while covering that service gives the most future coverage."
+    "How can you check whether a radius is large enough?",
+    "Start with the leftmost uncovered point.",
+    "How far right can you place a center while still covering that point?"
   ],
   "followups": [
     "How would the answer change if hubs had to be placed at service positions only?",

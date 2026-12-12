@@ -11,10 +11,10 @@
     "connected-components",
     "boundary-condition"
   ],
-  "description": "Find regions of open cells in the rectangular `grid`. A 1 means open and a 0 means blocked. A region consists of all open cells you can reach from one another using horizontal or vertical steps.\n\nCount a region only if none of its cells touch the outer edge of the grid.\n\nReturn the number of such regions. A grid with no cells gives 0.",
+  "description": "Count the regions of ones in `grid` that do not touch the outer edge. A region contains all the ones connected by horizontal or vertical moves.",
   "constraints": [
-    "0 <= len(grid) <= 300",
-    "0 <= len(grid[0]) <= 300 when grid is non-empty",
+    "0 ≤ len(grid) ≤ 300",
+    "0 ≤ len(grid[0]) ≤ 300 when grid is non-empty",
     "All rows have the same length.",
     "Each cell is either 0 or 1.",
     "Only horizontal and vertical neighbors connect."
@@ -33,7 +33,7 @@
     {
       "input": "grid=[[1]]",
       "output": "0",
-      "explanation": "The one occupied cell touches the edge. It cannot form an enclosed region."
+      "explanation": "The only one lies on the edge, so its region does not count."
     }
   ],
   "entrypoint": "count_enclosed_review_zones",

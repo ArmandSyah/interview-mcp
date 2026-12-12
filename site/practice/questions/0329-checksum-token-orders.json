@@ -1,6 +1,6 @@
 {
   "id": "0329-checksum-token-orders",
-  "title": "Count Digit Orders Divisible by a Given Number",
+  "title": "Count Digit Permutations That Form Multiples of a Number",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,18 +9,17 @@
     "memoized-state",
     "permutation-counting"
   ],
-  "description": "Build a decimal integer by putting every entry from `digits` into an order of your choice. Each digit occurs exactly once. A number with multiple digits cannot start with zero, but a single zero is valid.\n\nReturn the number of complete arrangements whose value is divisible by `modulus`. Return `0` if none qualify.",
+  "description": "Given distinct decimal digits in `digits`, return the number of multiples of `modulus` you can form by using every digit exactly once.\n\nA number cannot start with zero unless it is `0` itself.",
   "constraints": [
-    "1 <= len(digits) <= 10",
+    "1 ≤ len(digits) ≤ 10",
     "Every digits[i] is an integer from 0 through 9, and all digits are distinct.",
-    "1 <= modulus <= 500",
-    "Every valid arrangement uses all digits exactly once."
+    "1 ≤ modulus ≤ 500"
   ],
   "examples": [
     {
       "input": "digits=[1,2,3], modulus=3",
       "output": "6",
-      "explanation": "Every permutation uses digit sum 6, so all six full arrangements are divisible by 3."
+      "explanation": "Every permutation has a digit sum of 6, so all six numbers are divisible by 3."
     },
     {
       "input": "digits=[0, 1], modulus=1",

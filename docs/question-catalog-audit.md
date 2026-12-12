@@ -1,6 +1,6 @@
 # Question catalog audit · 12 December 2026
 
-The default coding library shows **360 distinct tasks**. Select **Show variants** to browse all 370 questions.
+The default coding library shows **362 distinct tasks**. Select **Show variants** to browse all 372 questions.
 Search by ID or title to find any question. Topic and practice status filters include variants.
 Each variant links to its main question in the library. Each question keeps its original ID, drafts, grades and links.
 The change does not modify a question contract or require a new grading run.
@@ -15,19 +15,19 @@ A task groups questions with the same required result, key constraint and reason
 A pattern is the first pattern tag, with [aliases for related labels](../shared/coaching/catalog.ts).
 Questions can share a pattern and still require different decisions.
 
-The comparison uses the same 370 starting questions for both recommendation rules.
+The comparison uses the same 372 starting questions for both recommendation rules.
 The earlier rule counted shared tags and broke ties by question ID.
 The new rule excludes the same task and prefers a different pattern within a shared topic.
 
 | Path | Adjacent pairs before → after | Same task before → after | Same pattern before → after |
 | --- | ---: | ---: | ---: |
-| One recommendation per coding question | 370 → 370 | 7 (1.9%) → 0 | 123 (33.2%) → 0 |
-| Default library in catalog order | 369 → 359 | 0 → 0 | 1 → 0 |
-| Easy | 16 → 16 | 0 → 0 | 0 → 0 |
-| Medium | 323 → 314 | 0 → 0 | 0 → 0 |
+| One recommendation per coding question | 372 → 372 | 7 (1.9%) → 0 | 125 (33.6%) → 0 |
+| Default library in catalog order | 371 → 361 | 0 → 0 | 1 → 0 |
+| Easy | 17 → 17 | 0 → 0 | 0 → 0 |
+| Medium | 324 → 315 | 0 → 0 | 0 → 0 |
 | Hard | 28 → 27 | 0 → 0 | 0 → 0 |
 | Focused sliding windows | 28 → 28 | 0 → 0 | 9 → 9 |
-| Focused linked lists | 13 → 13 | 0 → 0 | 6 → 6 |
+| Focused linked lists | 14 → 14 | 0 → 0 | 7 → 7 |
 | Focused binary search | 27 → 27 | 0 → 0 | 11 → 11 |
 
 These are catalog measurements. They do not represent usage data. Personal queues depend on which reviews are due.
@@ -57,12 +57,12 @@ Question 0041 allows immediate lane reuse. Question 0168 adds a cooldown that ch
 
 ## Coverage and next additions
 
-The bank contains 17 easy, 324 medium and 29 hard coding questions. The distinct list contains 17 easy, 315 medium and 28 hard tasks.
+The bank contains 18 easy, 325 medium and 29 hard coding questions. The distinct list contains 18 easy, 316 medium and 28 hard tasks.
 The [NeetCode 150](https://neetcode.io/practice/practice/neetcode150) lists 28 easy, 101 medium and 21 hard questions.
 The [LeetCode 75 study plan](https://leetcode.com/studyplan/leetcode-75/) provides a smaller interview path.
 
-Start with an easy linked-list reversal and an easy counting recurrence.
-The linked-list filter has 14 questions and the dynamic programming filter has 66. Neither has an easy question.
+Question 0371 adds an Easy linked-list reversal. Question 0372 adds a Medium problem about counting paths with blocked landings and a jump limit.
+The linked-list filter includes 15 questions. The dynamic programming filter includes 67 questions, all Medium or Hard.
 Review [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) and [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) for the intended skills.
 Write original prompts and cases. Record the source and reuse terms before publication.
 
@@ -80,10 +80,10 @@ python -m pytest tests/test_browser_catalog.py
 The audit compares exact texts, title words and adjacent word pairs in descriptions.
 The similarity score divides the number of shared terms by the number of distinct terms across both questions.
 The script lists the ten closest pairs for each field. It never classifies a pair automatically.
-All coding titles and descriptions are distinct as written. All 800 worked results match grading cases.
+All coding titles and descriptions are distinct as written. All 806 worked results match grading cases.
 Every coding description names at least one input. This check cannot verify that every opening sentence fits the task.
 
-The 136 system design questions have unique titles and descriptions.
+The 139 system design questions have unique titles and descriptions.
 Among the closest pairs, disk snapshots require consistent copies. Disk attachment requires exclusive write access after a failure.
 Shared instruments require an exclusive reservation. Irrigation permits concurrent use within a flow limit.
 No design questions were grouped. A full editorial review of each prompt and hint remains open.

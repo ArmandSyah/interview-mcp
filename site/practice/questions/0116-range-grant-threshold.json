@@ -1,6 +1,6 @@
 {
   "id": "0116-range-grant-threshold",
-  "title": "Shortest Grant Prefix That Meets Every Requirement",
+  "title": "Shortest Prefix of Range Updates",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,24 +10,24 @@
     "range-difference",
     "monotonic-feasibility"
   ],
-  "description": "Every module starts with zero credits. Module `i` needs at least `requirements[i]` credits. Apply the entries in `grants` in list order. A grant `[left, right, amount]` adds `amount` credits to each module from `left` through `right`, inclusive.\n\nReturn the fewest grants from the start of the list that meet every requirement. If all requirements are zero, return `0`. If all grants together are insufficient, return `-1`.",
+  "description": "Starting with an array of zeros, apply the range updates in `grants` in order. Return the fewest updates needed for every element at index `i` to reach at least `requirements[i]`.\n\nEach update `[left, right, amount]` adds `amount` to every element from `left` through `right`, inclusive. Return `0` if all requirements are zero, or `-1` if the updates are insufficient.",
   "constraints": [
-    "1 <= len(requirements) <= 100000",
-    "0 <= requirements[i] <= 1000000000",
-    "0 <= len(grants) <= 100000",
-    "Each grant is [left, right, amount] with 0 <= left <= right < len(requirements) and 0 <= amount <= 1000000000.",
+    "1 ≤ len(requirements) ≤ 100,000",
+    "0 ≤ requirements[i] ≤ 10⁹",
+    "0 ≤ len(grants) ≤ 100,000",
+    "Each grant is [left, right, amount] with 0 ≤ left ≤ right < len(requirements) and 0 ≤ amount ≤ 10⁹.",
     "The answer must use a prefix of the grants in the original order."
   ],
   "examples": [
     {
       "input": "requirements=[2,1,3], grants=[[0,1,1],[2,2,2],[0,2,1],[2,2,1]]",
       "output": "3",
-      "explanation": "After two grants, the modules have [1, 1, 2] credits. The third grant raises the totals to [2, 2, 3], meeting all requirements."
+      "explanation": "After two grants, the array is [1, 1, 2]. The third grant raises the totals to [2, 2, 3], meeting all requirements."
     },
     {
       "input": "requirements=[3,1], grants=[[0,0,1],[1,1,1]]",
       "output": "-1",
-      "explanation": "Even after both grants, module 0 has only 1 of its required 3 credits."
+      "explanation": "Even after both grants, index 0 has only 1 of its required 3 units."
     },
     {
       "input": "requirements=[0, 0], grants=[[0, 1, 5]]",

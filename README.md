@@ -4,7 +4,7 @@ Practice a coding interview in your browser, or sketch a system design and expla
 
 **[Open the question library](https://armandsyah.github.io/interview-mcp/practice/)** · [Download the desktop app](https://armandsyah.github.io/interview-mcp/#download)
 
-The public browser app includes 800 worked examples. On Windows, extract the ZIP, run the installer, and open a Python question. Select **Run tests** to grade your code offline on the first launch. [Windows preview and checksums](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.07fb0e3)
+On Windows, extract the ZIP, run the installer, and open a Python question. Select **Run tests** to grade your code offline on the first launch. [Windows preview and checksums](https://github.com/ArmandSyah/interview-mcp/releases/tag/desktop-v0.2.0-windows-preview.07fb0e3)
 
 ## Try a first session
 
@@ -12,7 +12,7 @@ The public browser app includes 800 worked examples. On Windows, extract the ZIP
 
 **System design.** Open *Design a URL Shortener*. Sketch how a request reaches its destination. Record one decision about redirects, then save a checkpoint. You can return to the diagram and read your reasoning. [Open the design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
-This revision contains 370 coding questions with 800 worked examples and 136 system design questions. The public site serves the catalog from its deployed revision. Every system design question has a six-step guided interview. You can compare your reasoning with an authored example and test a prediction about the design. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
+This revision contains 372 coding questions with 806 worked examples and 139 system design questions. The public site serves the catalog from its deployed revision. Every system design question has a six-step guided interview. You can compare your reasoning with an authored example and test a prediction about the design. The browser saves a separate draft for each coding question and language. Clearing site data removes your browser drafts. Use **Save file** to keep a copy of your code. [Browse questions](https://armandsyah.github.io/interview-mcp/practice/)
 
 ## Watch a demo
 

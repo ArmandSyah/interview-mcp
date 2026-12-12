@@ -170,11 +170,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 200000",
-    "head is -1 when the chain is empty, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) == len(next_indices) ≤ 200,000",
+    "head is -1 when the chain is empty, otherwise 0 ≤ head < len(values).",
     "Following next_indices from head visits every node exactly once and ends at -1.",
     "The number of visited nodes is even.",
-    "Values and limit are integers between -1000000000 and 1000000000."
+    "Values and limit are integers between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {

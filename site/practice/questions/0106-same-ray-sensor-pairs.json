@@ -1,6 +1,6 @@
 {
   "id": "0106-same-ray-sensor-pairs",
-  "title": "Same-Ray Sensor Pairs",
+  "title": "Count Pairs of Points on the Same Ray",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,19 +10,19 @@
     "gcd-normalization",
     "direction-hashing"
   ],
-  "description": "Read each sensor position from `points`. The pair `[x, y]` gives its coordinates relative to the origin. Two sensors share a ray if they lie in the same direction from the origin. Equivalently, one coordinate vector equals a positive multiple of the other.\n\nReturn the number of such index pairs `i < j`. Equal coordinates at different indices count as separate sensors. Opposite directions do not share a ray.",
+  "description": "Given a list of coordinates `points`, count the pairs of indices `i < j` whose points lie on the same ray from the origin.\n\nTwo points share a ray if one is a positive multiple of the other. This includes equal coordinates at different indices but excludes points in opposite directions.",
   "constraints": [
-    "1 <= len(points) <= 200000",
+    "1 ≤ len(points) ≤ 200,000",
     "Each point has exactly two integer coordinates [x, y].",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "No point is [0, 0].",
-    "Duplicate coordinates are allowed and count as different sensors."
+    "Duplicate coordinates are allowed and count as different points."
   ],
   "examples": [
     {
       "input": "points=[[1,1],[2,2],[-1,-1],[2,0],[5,0],[0,3],[0,-6]]",
       "output": "2",
-      "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical sensors point in opposite directions."
+      "explanation": "The pairs [1, 1] with [2, 2] and [2, 0] with [5, 0] share rays. The vertical points point in opposite directions."
     },
     {
       "input": "points=[[3, 6], [1, 2], [2, 4], [-1, -2]]",
@@ -137,7 +137,7 @@
   ],
   "followups": [
     "How would the answer change if opposite rays should be considered the same line?",
-    "How would you include the origin if some sensors could be located there?",
+    "How would you include the origin if some points could be located there?",
     "How would you return the largest ray group instead of the pair count?"
   ]
 }

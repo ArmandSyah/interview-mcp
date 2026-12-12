@@ -1,6 +1,6 @@
 {
   "id": "0105-singleton-checksum-code",
-  "title": "Find the Only Checksum Code That Occurs Once",
+  "title": "Find the Number That Appears Once",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -9,10 +9,10 @@
     "modular-frequency",
     "constant-space"
   ],
-  "description": "In the list `codes`, one checksum code occurs once. Every other distinct code occurs exactly three times.\n\nReturn the code that occurs once. It can be zero or the only entry in the list. Use only a constant amount of extra memory.",
+  "description": "Every integer in `codes` appears exactly three times except for one that appears once. Return that integer using constant extra space.",
   "constraints": [
-    "1 <= len(codes) <= 300000",
-    "0 <= codes[i] < 2^31",
+    "1 ≤ len(codes) ≤ 300,000",
+    "0 ≤ codes[i] < 2³¹",
     "Exactly one distinct value appears once.",
     "Every other distinct value appears exactly three times."
   ],

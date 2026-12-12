@@ -1,6 +1,6 @@
 {
   "id": "0062-window-floor-sum",
-  "title": "Sum of Minimum Values in All Consecutive Windows",
+  "title": "Sum of Subarray Minimums",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -8,11 +8,11 @@
     "monotonic-stack",
     "contribution-counting"
   ],
-  "description": "`costs` contains nonnegative integers. A window is a nonempty group of consecutive entries. Find the smallest value in each window.\n\nReturn the sum of those values modulo `1000000007`. Count windows with different start or end positions separately, even if their values match. If the list is empty, return 0.",
+  "description": "Return the sum of the minimum values of all nonempty subarrays of `costs`, modulo `1,000,000,007`. Count subarrays at different positions separately.",
   "constraints": [
-    "0 <= len(costs) <= 200000",
-    "0 <= costs[i] <= 1000000000",
-    "Use modulo 1000000007 for the final sum.",
+    "0 ≤ len(costs) ≤ 200,000",
+    "0 ≤ costs[i] ≤ 10⁹",
+    "Use modulo 1,000,000,007 for the final sum.",
     "Windows are contiguous and non-empty."
   ],
   "examples": [

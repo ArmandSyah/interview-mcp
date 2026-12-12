@@ -125,8 +125,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(masks) <= 100000",
-    "0 <= masks[i] < 2^30",
+    "0 ≤ len(masks) ≤ 100,000",
+    "0 ≤ masks[i] < 2³⁰",
     "A bit is considered shared only when at least one vertex remains after removal.",
     "Return a count, not the influential indices."
   ],

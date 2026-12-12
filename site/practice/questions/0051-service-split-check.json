@@ -1,6 +1,6 @@
 {
   "id": "0051-service-split-check",
-  "title": "Can Services Use Two Test Pools?",
+  "title": "Can You Split the Nodes Into Two Groups?",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -9,10 +9,10 @@
     "bipartite-graph",
     "graph-coloring"
   ],
-  "description": "Assign services numbered from `0` through `n - 1` to two test pools. Each entry `[a, b]` in `conflict_pairs` requires services `a` and `b` to use different test pools.\n\nReturn `True` if each service can use exactly one of two pools and satisfy every pair. Otherwise, return `False`. Either pool can be empty.\n\nRepeated pairs have the same effect as one pair. A pair that names the same service twice makes the split impossible.",
+  "description": "Return whether you can divide nodes 0 through `n - 1` into two groups that separate every pair in `conflict_pairs`. Either group can be empty. A pair `[a, a]` makes the split impossible.",
   "constraints": [
-    "0 <= n <= 100000",
-    "0 <= len(conflict_pairs) <= 200000",
+    "0 ≤ n ≤ 100,000",
+    "0 ≤ len(conflict_pairs) ≤ 200,000",
     "Each conflict pair contains two integers in the range [0, n - 1].",
     "Repeated conflict pairs may appear and should not change the answer.",
     "A pair [a, a] is a self-conflict and makes a split impossible."
@@ -21,17 +21,17 @@
     {
       "input": "n=4, conflict_pairs=[[0,1],[1,2],[2,3]]",
       "output": "True",
-      "explanation": "One valid split is services 0 and 2 in one pool, and services 1 and 3 in the other."
+      "explanation": "One group contains 0 and 2. The other contains 1 and 3."
     },
     {
       "input": "n=3, conflict_pairs=[[0,1],[1,2],[2,0]]",
       "output": "False",
-      "explanation": "The three services form an odd conflict cycle, so two pools are not enough."
+      "explanation": "The three nodes form an odd cycle, so two groups cannot separate every pair."
     },
     {
       "input": "n=1, conflict_pairs=[[0, 0]]",
       "output": "false",
-      "explanation": "The only service conflicts with itself. Assigning it to either pool would violate that conflict."
+      "explanation": "The only node conflicts with itself."
     }
   ],
   "entrypoint": "can_split_services",
@@ -133,9 +133,9 @@
     ]
   },
   "hints": [
-    "A valid two-pool split means every conflict edge crosses between the two pools.",
-    "Think of assigning one of two labels to each service and forcing neighbors to have opposite labels.",
-    "Disconnected service groups do not need to coordinate their label choices."
+    "Which group must each neighbor of a node belong to?",
+    "Assign opposite labels to neighbors. What would indicate a conflict?",
+    "Start again at any unlabeled node to check each disconnected component."
   ],
   "followups": [
     "How would you output one valid split when it exists?",

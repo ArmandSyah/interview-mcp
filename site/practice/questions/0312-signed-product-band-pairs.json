@@ -9,12 +9,11 @@
     "threshold-counting",
     "signed-products"
   ],
-  "description": "Pick two entries from the integer list `values`. Use their positions `i` and `j` in order, so `i < j`.\n\nReturn the number of such pairs with `low <= values[i] * values[j] <= high`. Count each pair of positions separately, even if their values repeat.\n\nNegative and zero products qualify whenever they lie within the bounds. Fewer than two positions give `0`.",
+  "description": "Given an integer array `values`, return the number of index pairs `i < j` with `low <= values[i] * values[j] <= high`.",
   "constraints": [
-    "0 <= len(values) <= 100000",
-    "-1000000000 <= values[i] <= 1000000000",
-    "-1000000000000000000 <= low <= high <= 1000000000000000000",
-    "Pairs are counted by index, including duplicate numeric values"
+    "0 ≤ len(values) ≤ 100,000",
+    "-10⁹ ≤ values[i] ≤ 10⁹",
+    "−10¹⁸ ≤ low ≤ high ≤ 10¹⁸"
   ],
   "examples": [
     {
@@ -111,13 +110,13 @@
     ]
   },
   "hints": [
-    "Replace the inclusive band with the difference between two at-most-threshold counts.",
-    "Separate opposite-sign, zero-containing, and same-sign pairs before moving pointers.",
-    "Within one sign combination, prove how the valid partner boundary moves as the fixed magnitude changes."
+    "How many products are at most high? How many are less than low?",
+    "Group the numbers by sign and count pairs that include zero separately.",
+    "For each combination of signs, how does increasing the first factor change the range of possible second factors?"
   ],
   "followups": [
-    "Why is a threshold-count difference safer than attempting both band boundaries simultaneously?",
-    "How do duplicate values affect pointer movement and pair counts?",
-    "Which sign cases disappear when the threshold is negative?"
+    "How can you use the same function to count products up to either bound?",
+    "How do repeated values affect the pair count?",
+    "Which pairs can have a negative product?"
   ]
 }

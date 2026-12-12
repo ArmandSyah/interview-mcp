@@ -9,10 +9,10 @@
     "frequency-map",
     "replace-budget"
   ],
-  "description": "`labels` lists event labels in log order. Choose consecutive entries and change at most `k` of their labels so all chosen entries have the same label.\n\nReturn the largest number of entries you can choose. If `labels` is empty, return 0.",
+  "description": "Return the length of the longest contiguous segment of `labels` that you can make identical by replacing at most `k` entries. An empty array has length zero.",
   "constraints": [
-    "0 <= len(labels) <= 100000",
-    "0 <= k <= len(labels)",
+    "0 ≤ len(labels) ≤ 100,000",
+    "0 ≤ k ≤ len(labels)",
     "Each label is a non-empty lowercase string of length at most 20.",
     "Only entries inside the chosen contiguous window may be relabeled."
   ],

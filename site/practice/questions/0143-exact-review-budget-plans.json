@@ -1,6 +1,6 @@
 {
   "id": "0143-exact-review-budget-plans",
-  "title": "Count Subsets With an Exact Total Duration",
+  "title": "Count Subsets With a Given Sum",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,11 +9,11 @@
     "1d-dynamic-programming",
     "subset-count"
   ],
-  "description": "Read one duration per checklist item from `durations`. Two items with the same duration are still distinct. Choose any subset of item indices, using each index at most once. Equal durations at different indices represent separate choices.\n\nReturn the number of subsets whose durations sum to exactly `target`, modulo 1,000,000,007. A target of zero has one plan, the empty subset.",
+  "description": "Given a list of positive integers `durations`, count the subsets of indices whose values sum to `target`. Two subsets can use equal values at different indices.\n\nReturn the count modulo 1,000,000,007. The empty subset is the only way to obtain a sum of zero.",
   "constraints": [
-    "0 <= len(durations) <= 1000",
-    "1 <= durations[i] <= 10000",
-    "0 <= target <= 10000",
+    "0 ≤ len(durations) ≤ 1,000",
+    "1 ≤ durations[i] ≤ 10,000",
+    "0 ≤ target ≤ 10,000",
     "Return the count modulo 1,000,000,007."
   ],
   "examples": [

@@ -179,9 +179,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(expected) <= 200000",
-    "0 <= len(observed) <= 200000",
-    "-10^9 <= expected[i], observed[i] <= 10^9",
+    "0 ≤ len(expected) ≤ 200,000",
+    "0 ≤ len(observed) ≤ 200,000",
+    "-10⁹ ≤ expected[i], observed[i] ≤ 10⁹",
     "Duplicate timestamps represent distinct positions and may be matched separately.",
     "The expected running time should be O((n + m) log(n + m) + (n + m) log R), where R is the timestamp range."
   ],

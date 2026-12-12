@@ -1,6 +1,6 @@
 {
   "id": "0234-checkpoint-route-counts",
-  "title": "Count Directed Paths Between Checkpoints",
+  "title": "Count Paths in a Directed Acyclic Graph",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,11 +10,11 @@
     "topological-order",
     "path-counting"
   ],
-  "description": "Trace paths between checkpoints numbered from `0` through `n - 1`. Each pair `[a, b]` in `edges` allows a handoff from checkpoint `a` to checkpoint `b`. The directed graph has no cycles.\n\nReturn the number of distinct checkpoint sequences from `0` to `n - 1`, modulo `1000000007`. Duplicate copies of an edge describe the same handoff.\n\nIf both endpoints are checkpoint zero, count one route with no handoffs. If the destination is unreachable, return `0`.",
+  "description": "A directed acyclic graph has `n` vertices numbered from `0` to `n - 1`. Each pair `[a, b]` in `edges` represents an edge from `a` to `b`.\n\nReturn the number of distinct paths from `0` to `n - 1` modulo 1,000,000,007. Repeated edges count as one edge. When `n` is `1`, the single vertex forms one path.",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(edges) <= 200000",
-    "Each edge is [from, to] with 0 <= from, to < n and from != to.",
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(edges) ≤ 200,000",
+    "Each edge is [from, to] with 0 ≤ from, to < n and from != to.",
     "The directed graph is acyclic, and duplicate edges should be ignored."
   ],
   "examples": [
@@ -120,9 +120,9 @@
     ]
   },
   "hints": [
-    "If two routes reach the same checkpoint, how do their choices for the rest of the route compare?",
-    "Acyclic graphs let you process a checkpoint after all destinations reachable from its outgoing edges are already summarized.",
-    "Decide how duplicate edges should affect the graph before counting paths."
+    "Do two paths that reach the same vertex have the same choices from there?",
+    "Try processing vertices in reverse topological order.",
+    "How can you prevent duplicate edges from counting the same path twice?"
   ],
   "followups": [
     "How would you detect and report a cycle if the acyclic guarantee were removed?",

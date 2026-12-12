@@ -1,6 +1,6 @@
 {
   "id": "0209-outline-effort-totals",
-  "title": "Total Effort from Each Outline Item to Its Root",
+  "title": "Sum Along Each Path in an Outline",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -9,12 +9,12 @@
     "depth-stack",
     "running-ancestor-state"
   ],
-  "description": "For outline item `i`, read its depth from `levels[i]` and the effort for that item alone from `effort[i]`. A root has depth 1.\n\nEach deeper item belongs to the nearest preceding item one level shallower whose section is still open. A new item closes all previous sections at its depth or deeper.\n\nReturn one total per item, in input order. Each total includes its own effort and that of every ancestor.\n\nReturn `[]` if any depth is below 1 or an item lacks its required parent. Multiple roots are valid, and an empty outline gives `[]`.",
+  "description": "An outline lists items in order, with depth `levels[i]` and value `effort[i]` for item `i`. Roots have depth `1`. Each other item belongs to the nearest earlier item at a smaller depth, which must be exactly one level above it.\n\nFor each item, return the sum of its value and its ancestors’ values, in input order. Return `[]` for the entire outline if any depth is below `1` or an item lacks a valid parent.",
   "constraints": [
-    "0 <= len(levels) == len(effort) <= 100000",
+    "0 ≤ len(levels) == len(effort) ≤ 100,000",
     "Each `levels[i]` is an integer. A value below 1 makes the outline invalid.",
-    "-1000000000 <= effort[i] <= 1000000000",
-    "A level may stay the same, decrease by any amount, or increase by exactly 1 from the active depth."
+    "-10⁹ ≤ effort[i] ≤ 10⁹",
+    "The first item of a valid outline has depth 1."
   ],
   "examples": [
     {

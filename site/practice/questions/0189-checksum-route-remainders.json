@@ -1,6 +1,6 @@
 {
   "id": "0189-checksum-route-remainders",
-  "title": "Count Grid Paths with a Given Sum Remainder",
+  "title": "Count Grid Paths With a Given Remainder",
   "difficulty": "Medium",
   "topics": [
     "matrix",
@@ -10,13 +10,13 @@
     "modulo-state",
     "grid-paths"
   ],
-  "description": "Each cell of the rectangular `grid` holds a number to include in the path checksum. Start at the top-left cell and move only right or down to the bottom-right cell.\n\nAdd the values of all visited cells, including both endpoints. Count paths whose sum has remainder `target` after division by `k`.\n\nReturn the count modulo 1,000,000,007. If the grid has no cells, return 0.",
+  "description": "Count the paths from the top-left cell of `grid` to the bottom-right cell that move only right or down. A path counts if the sum of its cells, including both endpoints, leaves remainder `target` when divided by `k`.\n\nReturn the count modulo 1,000,000,007. An empty grid has no paths.",
   "constraints": [
-    "0 <= len(grid) <= 50",
-    "If grid is non-empty, all rows have the same length and 0 <= len(grid[0]) <= 50.",
-    "1 <= k <= 50",
-    "0 <= target < k",
-    "0 <= grid[r][c] <= 1000000000"
+    "0 ≤ len(grid) ≤ 50",
+    "If grid is non-empty, all rows have the same length and 0 ≤ len(grid[0]) ≤ 50.",
+    "1 ≤ k ≤ 50",
+    "0 ≤ target < k",
+    "0 ≤ grid[r][c] ≤ 10⁹"
   ],
   "examples": [
     {

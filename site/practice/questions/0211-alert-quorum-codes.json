@@ -1,6 +1,6 @@
 {
   "id": "0211-alert-quorum-codes",
-  "title": "Codes in More Than a Quarter of Alerts",
+  "title": "Elements That Occur More Than a Quarter of the Time",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,23 +10,21 @@
     "bounded-candidates",
     "majority-vote"
   ],
-  "description": "The list `codes` contains one code per alert. A code can occur in several alerts.\n\nReturn the distinct codes whose occurrence count is strictly greater than one quarter of the list length. Sort the result in increasing order. If the list is empty or no code qualifies, return `[]`.",
+  "description": "Given an integer array `codes`, return all distinct values that occur more than `len(codes) / 4` times, in increasing order.",
   "constraints": [
-    "0 <= len(codes) <= 100000",
-    "-1000000000 <= codes[i] <= 1000000000",
-    "A quorum code must have count * 4 > len(codes).",
-    "The returned list must be sorted in increasing order."
+    "0 ≤ len(codes) ≤ 100,000",
+    "-10⁹ ≤ codes[i] ≤ 10⁹"
   ],
   "examples": [
     {
       "input": "codes=[5, 5, 6, 6, 7, 7, 8]",
       "output": "[5, 6, 7]",
-      "explanation": "The stream length is 7, so a quorum code must appear more than 1.75 times. Codes 5, 6, and 7 each appear twice."
+      "explanation": "Each of 5, 6, and 7 appears twice in an array of length 7. Two is greater than 7 / 4."
     },
     {
       "input": "codes=[1, 2, 3, 4]",
       "output": "[]",
-      "explanation": "Each code appears exactly once in four alerts. The rule requires strictly more than one occurrence."
+      "explanation": "Each value appears exactly a quarter of the time, so none qualifies."
     }
   ],
   "entrypoint": "find_alert_quorum_codes",

@@ -1,6 +1,6 @@
 {
   "id": "0065-adjacent-batch-review-cost",
-  "title": "Minimum Cost to Review Tasks Alone or in Pairs",
+  "title": "Minimum Cost of Singles and Adjacent Pairs",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,23 +8,23 @@
     "1d-dp",
     "tiling-choices"
   ],
-  "description": "`efforts` lists the cost of reviewing each task alone, in order. You can also review two consecutive tasks together. A pair costs the larger of the two individual costs plus `pair_overhead`.\n\nReturn the lowest total cost to review every task exactly once. An empty checklist costs 0.",
+  "description": "Split `efforts` into single entries and adjacent pairs, using every entry exactly once. A single entry costs its value. A pair costs its larger value plus `pair_overhead`. Return the smallest possible total cost.",
   "constraints": [
-    "0 <= len(efforts) <= 200000",
-    "0 <= efforts[i] <= 1000000000",
-    "0 <= pair_overhead <= 1000000000",
-    "Two-task batches can only cover adjacent tasks, and every task is covered exactly once."
+    "0 ≤ len(efforts) ≤ 200,000",
+    "0 ≤ efforts[i] ≤ 10⁹",
+    "0 ≤ pair_overhead ≤ 10⁹",
+    "Only entries at consecutive indices can form a pair."
   ],
   "examples": [
     {
       "input": "efforts=[6,2,4,7], pair_overhead=1",
       "output": "15",
-      "explanation": "Batching tasks (6,2) costs 7 and batching (4,7) costs 8."
+      "explanation": "Pairing 6 with 2 costs 7. Pairing 4 with 7 costs 8."
     },
     {
       "input": "efforts=[5], pair_overhead=2",
       "output": "5",
-      "explanation": "There is only one task. It must be reviewed alone at cost 5."
+      "explanation": "The only entry costs 5."
     }
   ],
   "entrypoint": "min_review_batch_cost",
@@ -95,9 +95,9 @@
     ]
   },
   "hints": [
-    "Which tasks can you review together with the last task?",
-    "Compare two costs. Review the last task alone, or review the last two tasks together.",
-    "For each choice, add the lowest cost of reviewing all earlier tasks."
+    "Which groups could contain the last entry?",
+    "Compare taking the last entry alone with pairing it with its neighbor.",
+    "For each choice, add the minimum cost of the remaining prefix."
   ],
   "followups": [
     "How would you reconstruct the chosen batches?",

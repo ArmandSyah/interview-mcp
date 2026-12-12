@@ -1,6 +1,6 @@
 {
   "id": "0263-cancelled-window-coverage",
-  "title": "Keep the Most Coverage After Canceling One Window",
+  "title": "Maximum Coverage After Removing One Interval",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,19 +10,17 @@
     "unique-contribution",
     "event-sweep"
   ],
-  "description": "A window protects time beginning at `start` and ending just before `end`. It appears in `windows` as `[start, end]`. Cancel exactly one list entry.\n\nThe remaining protection is the total duration covered by at least one remaining window. Count overlapping time once.\n\nReturn `[remaining_coverage, removed_index]` for the cancellation that preserves the greatest duration. Break ties by the smallest original zero-based index. Canceling the only window leaves zero coverage.",
+  "description": "Remove exactly one interval from `windows` to maximize the total length of the union of the remaining intervals. Each pair `[start, end]` represents the interval `[start, end)`.\n\nReturn `[remaining_coverage, removed_index]`, where `removed_index` is the smallest zero-based index that gives the maximum length.",
   "constraints": [
-    "1 <= len(windows) <= 200000",
-    "Each window is `[start, end]` with integer endpoints satisfying 0 <= start < end <= 1000000000.",
-    "Windows may overlap, touch, nest, or be identical.",
-    "Each window includes its start time and excludes its end time.",
-    "Exactly one window is cancelled."
+    "1 ≤ len(windows) ≤ 200,000",
+    "Each window is `[start, end]` with integer endpoints satisfying 0 ≤ start < end ≤ 10⁹.",
+    "Windows may overlap, touch, nest, or be identical."
   ],
   "examples": [
     {
       "input": "windows=[[1, 5], [3, 7]]",
       "output": "[4, 0]",
-      "explanation": "Either cancellation leaves four protected units, so index 0 wins the tie."
+      "explanation": "Removing either interval leaves a total length of 4, so the smaller index 0 wins."
     },
     {
       "input": "windows=[[2, 6], [2, 6]]",
@@ -109,9 +107,9 @@
     ]
   },
   "hints": [
-    "Ask how much union coverage disappears when one particular window is removed.",
-    "Only segments covered by exactly one active window are lost when that window is cancelled.",
-    "Sweep sorted endpoints while tracking total covered length and the unique contribution of the sole active window."
+    "How much length disappears when you remove a given interval?",
+    "Only the parts that belong to that interval alone disappear.",
+    "As you scan sorted endpoints, record the total covered length and the length unique to each interval."
   ],
   "followups": [
     "How would the approach change if up to two windows could be cancelled?",

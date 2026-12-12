@@ -160,10 +160,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= requirements.length == changes.length <= 200000",
-    "0 <= requirements[i] <= 10^9",
-    "-10^9 <= changes[i] <= 10^9",
-    "requirements[i] + changes[i] >= 0 whenever changes[i] < 0",
+    "1 ≤ requirements.length == changes.length ≤ 200,000",
+    "0 ≤ requirements[i] ≤ 10⁹",
+    "-10⁹ ≤ changes[i] ≤ 10⁹",
+    "requirements[i] + changes[i] ≥ 0 whenever changes[i] < 0",
     "The answer and all running balances fit in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [

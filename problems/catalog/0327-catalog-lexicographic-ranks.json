@@ -215,11 +215,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(words) <= 100000",
+    "1 ≤ len(words) ≤ 100,000",
     "All words are unique non-empty lowercase English strings.",
-    "The total number of characters across words is at most 200000.",
-    "1 <= len(queries) <= 100000",
-    "Every query is a word in words, and the total number of query characters is at most 200000.",
+    "The total number of characters across words is at most 200,000.",
+    "1 ≤ len(queries) ≤ 100,000",
+    "Every query is a word in words, and the total number of query characters is at most 200,000.",
     "Reuse a prefix index. The worst-case time limit is O(total characters in words + 26 × total characters in queries)."
   ],
   "suboptimal_solutions": [

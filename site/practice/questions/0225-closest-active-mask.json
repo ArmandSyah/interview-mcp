@@ -1,6 +1,6 @@
 {
   "id": "0225-closest-active-mask",
-  "title": "Closest Mask with a Given Number of Set Bits",
+  "title": "Minimize XOR with a Fixed Number of Set Bits",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -8,12 +8,10 @@
     "greedy-bit-choice",
     "popcount"
   ],
-  "description": "The integer `base_mask` uses bit positions 0 through 30. Build a mask using only these positions. Set exactly `required_active` bits to 1. Its distance from the base is the integer value of `mask ^ base_mask`, where `^` means bitwise exclusive OR.\n\nReturn the mask with the smallest distance. If masks tie, choose the smaller mask. If no active bits are required, return `0`.",
+  "description": "Given `base_mask` and `required_active`, return the 31-bit nonnegative integer `mask` with exactly `required_active` set bits that minimizes the bitwise XOR `mask ^ base_mask`.",
   "constraints": [
-    "0 <= base_mask < 2^31",
-    "0 <= required_active <= 31",
-    "The answer must be a nonnegative integer using only bit positions 0 through 30.",
-    "XOR distance is compared by normal integer value."
+    "0 ≤ base_mask < 2³¹",
+    "0 ≤ required_active ≤ 31"
   ],
   "examples": [
     {

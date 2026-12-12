@@ -10,10 +10,10 @@
     "cooldown-scheduling",
     "frequency-greedy"
   ],
-  "description": "`tasks` contains one code per task.\n\nProcess every task in any order, with at most one task per slot. Between two tasks with the same code, leave at least `cooldown` whole slots. Those slots may contain other tasks or be idle.\n\nReturn the fewest slots needed, including idle slots. If there are no tasks, return 0.",
+  "description": "Each entry in `tasks` takes one time slot. You can reorder the tasks, but two tasks with the same code must have at least `cooldown` slots between them.\n\nReturn the minimum number of slots you need to finish all the tasks, including any idle slots.",
   "constraints": [
-    "0 <= len(tasks) <= 100000",
-    "0 <= cooldown <= 100000",
+    "0 ≤ len(tasks) ≤ 100,000",
+    "0 ≤ cooldown ≤ 100,000",
     "Each task code is a non-empty lowercase string of length at most 20.",
     "The minimum slot count fits in a signed 64-bit integer."
   ],

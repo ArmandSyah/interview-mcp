@@ -10,11 +10,11 @@
     "longest-subtree-first",
     "parallel-scheduling"
   ],
-  "description": "`parent` describes a tree rooted at node 0. The root has parent -1.\n\nEach other node `i` has parent `parent[i]`. Only the root knows the message before the first round.\n\nIn each round, each informed node can call one of its uninformed children. Calls occur in parallel. Each child receives the message at the end of that round.\n\nReturn the fewest rounds required to inform all nodes. You can choose the call order independently for each parent. If the root is the only node, return 0.",
+  "description": "In a tree rooted at node `0`, `parent[i]` gives the parent of each nonroot node `i`. Initially, only the root knows a message.\n\nIn each round, every node that knows the message can pass it to one child. Children who receive the message can pass it on in the next round.\n\nReturn the minimum number of rounds needed for every node to learn the message.",
   "constraints": [
-    "1 <= parent.length <= 200000",
+    "1 ≤ parent.length ≤ 200,000",
     "parent[0] == -1",
-    "0 <= parent[i] < i for every 1 <= i < parent.length",
+    "0 ≤ parent[i] < i for every 1 ≤ i < parent.length",
     "The parent array describes one rooted tree containing every node"
   ],
   "examples": [

@@ -292,10 +292,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= node_count <= 200000",
+    "1 ≤ node_count ≤ 200,000",
     "len(directed_edges) = node_count - 1",
-    "0 <= from_node, to_node < node_count and from_node != to_node",
-    "0 <= reverse_cost <= 1000000000",
+    "0 ≤ from_node, to_node < node_count and from_node != to_node",
+    "0 ≤ reverse_cost ≤ 10⁹",
     "Ignoring direction, the edges form a connected acyclic graph."
   ],
   "suboptimal_solutions": [

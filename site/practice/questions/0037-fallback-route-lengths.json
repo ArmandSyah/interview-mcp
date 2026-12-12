@@ -9,12 +9,12 @@
     "longest-prefix-match",
     "segment-trie"
   ],
-  "description": "`routes` contains stored paths. Each slash separates whole path segments.\n\nA route matches a request if the request starts with all the route's segments in order. For example, `/api` matches `/api/users` but does not match `/apiary`.\n\nThe root path `/` has zero segments. It matches every request when present in `routes`.\n\nFor each path in `requests`, return the segment count of its longest matching route. Keep the original request order.\n\nUse -1 for a request with no match. Duplicate routes do not change the result.",
+  "description": "For each path in `requests`, return the number of segments in its longest matching prefix from `routes`. Use -1 if no route matches.\n\nMatch whole segments separated by slashes. For example, `/api` matches `/api/users` but not `/apiary`. The route `/` matches every path and has zero segments.",
   "constraints": [
-    "0 <= len(routes) <= 100000",
-    "0 <= len(requests) <= 100000",
+    "0 ≤ len(routes) ≤ 100,000",
+    "0 ≤ len(requests) ≤ 100,000",
     "Each path is / or contains one or more nonempty segments separated by slashes, with a leading slash. Segments contain lowercase English letters or digits.",
-    "The total number of characters across routes and requests is at most 1000000.",
+    "The total number of characters across routes and requests is at most 10⁶.",
     "Matching must respect whole path segments, so `/api` is not a prefix match for `/apiary`."
   ],
   "examples": [

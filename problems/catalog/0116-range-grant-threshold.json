@@ -193,10 +193,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(requirements) <= 100000",
-    "0 <= requirements[i] <= 1000000000",
-    "0 <= len(grants) <= 100000",
-    "Each grant is [left, right, amount] with 0 <= left <= right < len(requirements) and 0 <= amount <= 1000000000.",
+    "1 ≤ len(requirements) ≤ 100,000",
+    "0 ≤ requirements[i] ≤ 10⁹",
+    "0 ≤ len(grants) ≤ 100,000",
+    "Each grant is [left, right, amount] with 0 ≤ left ≤ right < len(requirements) and 0 ≤ amount ≤ 10⁹.",
     "The answer must use a prefix of the grants in the original order."
   ],
   "suboptimal_solutions": [

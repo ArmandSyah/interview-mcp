@@ -1,6 +1,6 @@
 {
   "id": "0228-shared-prefix-pressure",
-  "title": "Sum of Shared Prefix Lengths Across All Pairs",
+  "title": "Sum of Longest Common Prefix Lengths",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -9,11 +9,11 @@
     "prefix-counting",
     "pair-contribution"
   ],
-  "description": "`commands` contains command names. The shared prefix length of two names counts the matching characters from the start up to their first difference. If one name starts with the entire other name, use the length of the shorter name.\n\nReturn the sum of shared prefix lengths over all index pairs `i < j`. Duplicate names count at their separate positions. If fewer than two commands exist, return `0`.",
+  "description": "Given a string array `commands`, return the sum of the longest common prefix lengths over all pairs of indices `i < j`.",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "1 <= len(command) <= 1000 for every command.",
-    "The total number of characters across all commands is at most 200000.",
+    "0 ≤ len(commands) ≤ 100,000",
+    "1 ≤ len(command) ≤ 1,000 for every command.",
+    "The total number of characters across all commands is at most 200,000.",
     "Commands contain only lowercase English letters."
   ],
   "examples": [
@@ -92,13 +92,13 @@
     ]
   },
   "hints": [
-    "Think about a prefix as a shared resource rather than about complete command pairs.",
-    "A trie node can store how many previous commands used that exact prefix.",
-    "Each shared prefix node contributes one character to the pair's longest common prefix."
+    "How many pairs share the same first character?",
+    "A trie node can record how many earlier strings share a prefix.",
+    "Each shared node contributes one character to the longest common prefix."
   ],
   "followups": [
-    "How could sorting and adjacent longest-common-prefix values help with a different query?",
-    "How would you support deleting commands from the catalog?",
-    "What changes if command names can contain arbitrary Unicode characters?"
+    "Can you compute the same sum after sorting the strings?",
+    "How would deleting a string affect the sum?",
+    "What changes if the strings contain arbitrary Unicode characters?"
   ]
 }

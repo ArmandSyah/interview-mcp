@@ -9,11 +9,11 @@
     "event-sweep",
     "active-load-threshold"
   ],
-  "description": "A window `[start, end, load]` in `windows` adds `load` to the total when it starts. It stops contributing at `end`. Add the loads of all windows active at the same time.\n\nReturn the total duration during which this sum is at least `threshold`. Count overlapping time only once.\n\nA window of length zero adds no time. If the threshold is never reached, return `0`.",
+  "description": "Return the total time when the combined load of all active intervals is at least `threshold`.\n\nEach entry `[start, end, load]` in `windows` adds `load` from `start` up to but excluding `end`. When several intervals overlap, add their loads and count that time only once.",
   "constraints": [
-    "0 <= len(windows) <= 100000",
-    "Each window has integer start, end, and positive load values, with start <= end.",
-    "1 <= threshold <= 1000000000",
+    "0 ≤ len(windows) ≤ 100,000",
+    "Each window has integer start, end, and positive load values, with start ≤ end.",
+    "1 ≤ threshold ≤ 10⁹",
     "A window ending at time t contributes no load at t."
   ],
   "examples": [

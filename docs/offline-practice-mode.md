@@ -88,7 +88,7 @@ The following targets apply to the complete app.
 | Startup and run time | Across 20 launches, target a 95th percentile of five seconds to an editable draft. Target ten seconds for the first six-case desktop Python run and five seconds for a repeat. For the browser, target ten seconds for one cold example. Record OS, browser, power mode, and runtime version. |
 | Network and recovery | Require zero external app requests during a complete offline session. Require every saved fixture to survive a process restart and a failed asset update. |
 
-The desktop judge and offline mode must pass the same acceptance checks. Use question ID `0008-alert-leaderboard` and its six Python cases. The reported Windows build calls this question **Alert Leaderboard**. The updated catalog calls it **Top Alerts by Score**. [Question and full cases](../problems/catalog/0008-alert-leaderboard.json) · [Catalog update](https://github.com/ArmandSyah/interview-mcp/pull/64)
+The desktop judge and offline mode must pass the same acceptance checks. Use question ID `0008-alert-leaderboard` and its six Python cases. The reported Windows build calls this question **Alert Leaderboard**. The updated catalog calls it **Top K IDs by Score**. [Question and full cases](../problems/catalog/0008-alert-leaderboard.json) · [Catalog update](https://github.com/ArmandSyah/interview-mcp/pull/64)
 
 | Desktop check | Method and required result |
 | --- | --- |

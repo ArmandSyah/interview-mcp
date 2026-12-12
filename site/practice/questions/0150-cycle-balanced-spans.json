@@ -1,6 +1,6 @@
 {
   "id": "0150-cycle-balanced-spans",
-  "title": "Count Consecutive Runs With Sums Divisible by a Period",
+  "title": "Count Subarrays With a Sum Divisible by a Given Number",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,11 +10,11 @@
     "prefix-modulo",
     "subarray-counting"
   ],
-  "description": "`deltas` lists changes in time order. Choose nonempty runs of consecutive entries without wrapping around the list. A run qualifies when its sum is divisible by `period`, including when the sum is zero or negative.\n\nReturn the number of qualifying runs. Different start or end positions identify different runs. If none qualify, return 0.",
+  "description": "Given an integer array `deltas`, return the number of nonempty contiguous subarrays whose sum is divisible by `period`. The sum may be zero or negative.",
   "constraints": [
-    "0 <= len(deltas) <= 100000",
-    "1 <= period <= 100000",
-    "Each delta is an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(deltas) ≤ 100,000",
+    "1 ≤ period ≤ 100,000",
+    "Each delta is an integer between -10⁹ and 10⁹.",
     "Return the exact count as an integer."
   ],
   "examples": [

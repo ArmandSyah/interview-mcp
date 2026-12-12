@@ -348,12 +348,12 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(links) <= 100000",
-    "0 <= len(queries) <= 100000",
-    "Each link has the form [a, b, reliability] with 0 <= a, b < n and a != b.",
-    "Each query has the form [source, target, minimum_reliability] with 0 <= source, target < n.",
-    "Reliability values and minimum thresholds are integers between 0 and 1000000000.",
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 100,000",
+    "0 ≤ len(queries) ≤ 100,000",
+    "Each link has the form [a, b, reliability] with 0 ≤ a, b < n and a != b.",
+    "Each query has the form [source, target, minimum_reliability] with 0 ≤ source, target < n.",
+    "Reliability values and minimum thresholds are integers between 0 and 10⁹.",
     "Several edges can connect the same two nodes."
   ],
   "suboptimal_solutions": [

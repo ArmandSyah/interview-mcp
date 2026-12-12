@@ -1,6 +1,6 @@
 {
   "id": "0237-digest-page-width",
-  "title": "Smallest Page Width That Fits the Page Limit",
+  "title": "Minimum Page Size for a Fixed Page Limit",
   "difficulty": "Medium",
   "topics": [
     "binary-search",
@@ -10,12 +10,11 @@
     "monotonic-feasibility",
     "ceiling-division"
   ],
-  "description": "Each value in `run_lengths` is positive. It tells you how many consecutive incidents share one code. Each run uses its own pages.\n\nAt width `w`, a page holds up to `w` incidents from that run. A partially filled page counts as one page.\n\nFor a nonempty digest, return the smallest positive width that uses at most `max_pages` pages in total. If even one page per run exceeds the budget, return `-1`. If there are no runs, return `-1` because the digest has no page width.",
+  "description": "Each entry in `run_lengths` gives the number of items in a group. A page can hold up to `w` items from a single group, and every group starts on a new page.\n\nReturn the smallest positive integer `w` that fits all groups into at most `max_pages` pages. If there are no groups or no size works, return `-1`.",
   "constraints": [
-    "0 <= len(run_lengths) <= 100000",
-    "Each run length is a positive integer between 1 and 1000000000.",
-    "0 <= max_pages <= 100000000000000",
-    "The return value is a positive width, or -1 if there are no runs or the budget is too small."
+    "0 ≤ len(run_lengths) ≤ 100,000",
+    "Each group size is a positive integer between 1 and 10⁹.",
+    "0 ≤ max_pages ≤ 10¹⁴"
   ],
   "examples": [
     {
@@ -100,11 +99,11 @@
   "hints": [
     "Think about how the page count changes as the chosen width gets larger.",
     "A feasibility check only needs to know whether the total pages fit within max_pages.",
-    "The smallest feasible width can be found over the integer range from one to the largest run length."
+    "The smallest feasible width can be found over the integer range from one to the largest group size."
   ],
   "followups": [
     "How would the answer change if empty input should produce width 0 instead of -1?",
-    "What if each run had a different maximum allowed page width?",
-    "How would you optimize feasibility checks if many different page budgets were queried against the same runs?"
+    "What if each group had a different maximum allowed page width?",
+    "How would you optimize feasibility checks if many different page budgets were queried against the same groups?"
   ]
 }

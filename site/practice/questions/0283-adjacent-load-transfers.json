@@ -1,6 +1,6 @@
 {
   "id": "0283-adjacent-load-transfers",
-  "title": "Fewest Transfers Between Neighbors to Match Target Loads",
+  "title": "Minimum Adjacent Transfers to Reach a Target Array",
   "difficulty": "Medium",
   "topics": [
     "greedy",
@@ -10,13 +10,10 @@
     "line-transport",
     "flow-conservation"
   ],
-  "description": "`current` and `target` give the current and required loads at the same positions on a line. One operation moves one available unit between adjacent positions in either direction.\n\nReturn the fewest operations that make every current load equal its target. If the totals differ, return `-1`. Empty lists or equal initial and target loads require zero operations.",
+  "description": "In one move, transfer one unit from a positive element of `current` to either adjacent element. Return the fewest moves needed to make `current` equal to `target`, or `-1` if their sums differ.",
   "constraints": [
-    "0 <= len(current) = len(target) <= 200000",
-    "0 <= current[i], target[i] <= 10^9",
-    "One operation moves exactly one unit across one boundary between adjacent positions.",
-    "If sum(current) differs from sum(target), the answer is -1.",
-    "The answer fits in a signed 64-bit integer."
+    "0 ≤ len(current) = len(target) ≤ 200,000",
+    "0 ≤ current[i], target[i] ≤ 10⁹"
   ],
   "examples": [
     {

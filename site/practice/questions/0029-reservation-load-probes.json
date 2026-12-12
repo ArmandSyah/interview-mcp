@@ -10,12 +10,12 @@
     "point-query",
     "sweep-line-count"
   ],
-  "description": "Each reservation in `reservations` has a start and an end. It is active at its start and stops being active at its end. In other words, a reservation counts at time `t` if `start <= t < end`.\n\nFor each time in `probes`, return the number of active reservations. Keep the counts in probe order. Use 0 when no reservation is active. If there are no probes, return `[]`.",
+  "description": "For each time `t` in `probes`, return the number of intervals `[start, end]` in `reservations` for which `start <= t < end`.",
   "constraints": [
-    "0 <= len(reservations), len(probes) <= 200000",
+    "0 ≤ len(reservations), len(probes) ≤ 200,000",
     "Each reservation is [start, end] with start < end.",
-    "-1000000000 <= start, end, probe <= 1000000000",
-    "Reservation activity is half-open: start <= probe < end."
+    "-10⁹ ≤ start, end, probe ≤ 10⁹",
+    "The start time counts. The end time does not."
   ],
   "examples": [
     {

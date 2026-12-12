@@ -9,23 +9,23 @@
     "cycle-detection",
     "shortest-cycle"
   ],
-  "description": "Look for a cycle among `n` services, numbered from 0 through `n - 1`. Each pair in `edges` connects two services in both directions. A loop follows links through at least three distinct services and returns to its start without revisiting another service.\n\nReturn the fewest links in such a loop. If the network contains no loop, return -1.",
+  "description": "Given an undirected graph with `n` vertices numbered from `0` to `n - 1` and a list of edges `edges`, return the length of its shortest cycle.\n\nThe length of a cycle is the number of edges it contains. If the graph has no cycle, return `-1`.",
   "constraints": [
-    "1 <= n <= 2000",
-    "0 <= len(edges) <= 5000",
-    "Each edge is [a, b] with 0 <= a < b < n.",
+    "1 ≤ n ≤ 2,000",
+    "0 ≤ len(edges) ≤ 5,000",
+    "Each edge is [a, b] with 0 ≤ a < b < n.",
     "The graph has no duplicate edges and no self-loops."
   ],
   "examples": [
     {
       "input": "n=5, edges=[[0, 1], [1, 2], [0, 2], [2, 3], [3, 4]]",
       "output": "3",
-      "explanation": "Services 0, 1, and 2 form a three-link loop."
+      "explanation": "Vertices 0, 1, and 2 form a cycle of length 3."
     },
     {
       "input": "n=4, edges=[[0, 1], [1, 2], [2, 3]]",
       "output": "-1",
-      "explanation": "The links form a chain. No simple route returns to its starting node to form a cycle."
+      "explanation": "The edges form a chain. No simple route returns to its starting node to form a cycle."
     }
   ],
   "entrypoint": "shortest_feedback_loop",
@@ -124,12 +124,12 @@
   },
   "hints": [
     "A breadth-first search visits nodes in order of distance from the start. How could a search reveal a loop?",
-    "A non-parent link between two already reached services closes a candidate loop.",
+    "A non-parent link between two already reached vertices closes a candidate loop.",
     "Try every start service and keep the smallest loop length discovered."
   ],
   "followups": [
-    "How would duplicate parallel links change the definition of a loop?",
+    "How would duplicate parallel edges change the definition of a loop?",
     "Once you know the length of one loop, when could you stop the next breadth-first search early?",
-    "How would the problem change for directed links?"
+    "How would the problem change for directed edges?"
   ]
 }

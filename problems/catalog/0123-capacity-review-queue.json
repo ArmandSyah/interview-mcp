@@ -214,10 +214,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(jobs) <= 100000",
-    "0 <= len(daily_capacity) <= 100000",
-    "0 <= ready_day <= deadline_day < len(daily_capacity) for every job.",
-    "0 <= daily_capacity[d] <= 100000."
+    "0 ≤ len(jobs) ≤ 100,000",
+    "0 ≤ len(daily_capacity) ≤ 100,000",
+    "0 ≤ ready_day ≤ deadline_day < len(daily_capacity) for every job.",
+    "0 ≤ daily_capacity[d] ≤ 100,000."
   ],
   "suboptimal_solutions": [
     {

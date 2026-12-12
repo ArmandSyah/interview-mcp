@@ -286,8 +286,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(next_index) <= 200000",
-    "0 <= len(heads) <= 200000",
+    "0 ≤ len(next_index) ≤ 200,000",
+    "0 ≤ len(heads) ≤ 200,000",
     "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",

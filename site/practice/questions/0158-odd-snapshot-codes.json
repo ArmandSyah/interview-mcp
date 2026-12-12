@@ -1,6 +1,6 @@
 {
   "id": "0158-odd-snapshot-codes",
-  "title": "Find the Codes That Occur Once and Three Times",
+  "title": "Find the Two Values With Odd Frequencies",
   "difficulty": "Medium",
   "topics": [
     "bit-manipulation",
@@ -9,10 +9,10 @@
     "frequency-verification",
     "odd-occurrence"
   ],
-  "description": "Exactly one code in `codes` occurs once. A different code occurs three times. Each other code occurs twice.\n\nReturn the two codes in a list. Put the code that occurs once first.",
+  "description": "In `codes`, one value appears once, another appears three times, and every other value appears twice. Return the two values in a list, with the value that appears once first.",
   "constraints": [
-    "4 <= len(codes) <= 200000",
-    "0 <= codes[i] <= 2147483647",
+    "4 ≤ len(codes) ≤ 200,000",
+    "0 ≤ codes[i] ≤ 2,147,483,647",
     "Exactly one code appears once and exactly one different code appears three times.",
     "Every remaining code appears exactly twice."
   ],

@@ -1,6 +1,6 @@
 {
   "id": "0003-budget-pair-order",
-  "title": "First Pair of Prices That Meets the Budget",
+  "title": "First Pair With a Given Sum",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -8,10 +8,10 @@
     "complement-lookup",
     "tie-breaking"
   ],
-  "description": "Find two different items in `prices` whose prices add up to `budget`. Return their zero-based indices as `[i, j]`, with the earlier item first.\n\nChoose the pair whose second item appears earliest. If two pairs have the same second item, choose the earlier first item. Return `[]` if no pair qualifies.",
+  "description": "Return a pair of indices `[i, j]` with `i < j` and `prices[i] + prices[j] == budget`, or `[]` if none exists. Minimize `j` first, then `i`.",
   "constraints": [
-    "0 <= len(prices) <= 100000",
-    "Prices and budget are integers between -1000000000 and 1000000000."
+    "0 ≤ len(prices) ≤ 100,000",
+    "Prices and budget are integers between -10⁹ and 10⁹."
   ],
   "examples": [
     {

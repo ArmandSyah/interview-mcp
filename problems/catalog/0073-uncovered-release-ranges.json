@@ -213,10 +213,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(covered) <= 200000",
-    "lower <= upper",
-    "Each covered range is a two-element list [start, end] with start <= end.",
-    "-1000000000 <= start, end, lower, upper <= 1000000000",
+    "0 ≤ len(covered) ≤ 200,000",
+    "lower ≤ upper",
+    "Each covered range is a two-element list [start, end] with start ≤ end.",
+    "-10⁹ ≤ start, end, lower, upper ≤ 10⁹",
     "Output ranges must be sorted by start and use inclusive endpoints."
   ],
   "suboptimal_solutions": [

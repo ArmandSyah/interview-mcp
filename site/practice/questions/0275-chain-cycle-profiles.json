@@ -1,6 +1,6 @@
 {
   "id": "0275-chain-cycle-profiles",
-  "title": "Find the Tail and Cycle Length for Each Head",
+  "title": "Tail and Cycle Lengths for Each Starting Node",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
@@ -11,10 +11,10 @@
     "cycle-profile",
     "shared-tail-reuse"
   ],
-  "description": "From node `i`, follow the link at `next_index[i]`. Stop when that link is `-1`. Each value in `heads` starts a separate traversal. Heads can repeat or lead into shared chains.\n\nReturn a pair `[tail_length, cycle_length]` for each head in input order. For a cycle, count the nodes before its entry and the distinct nodes in the cycle.\n\nFor a chain that ends, count all reachable nodes and use zero for the cycle length. A head of `-1` gives `[0, 0]`.",
+  "description": "Starting at each node in `heads`, follow the link from node `i` to `next_index[i]` until you reach `-1` or revisit a node.\n\nFor each start, return `[tail_length, cycle_length]` in input order. The tail counts nodes before the cycle, and the cycle length counts its distinct nodes. If the chain ends, all visited nodes belong to the tail and the cycle length is zero. A start of `-1` gives `[0, 0]`.",
   "constraints": [
-    "0 <= len(next_index) <= 200000",
-    "0 <= len(heads) <= 200000",
+    "0 ≤ len(next_index) ≤ 200,000",
+    "0 ≤ len(heads) ≤ 200,000",
     "Each `next_index[i]` is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "Each head is `-1` or an integer in `[0, len(next_index) - 1]`.",
     "For a route that ends at `-1`, `tail_length` counts every reachable node. For a route that enters a cycle, it excludes all cycle nodes.",

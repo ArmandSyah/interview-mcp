@@ -257,11 +257,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(events), len(queries) <= 100000",
+    "0 ≤ len(events), len(queries) ≤ 100,000",
     "Each event is [start, duration, priority].",
-    "0 <= start, queries[i] <= 1000000000",
-    "1 <= duration <= 1000000000",
-    "0 <= priority <= 1000000000"
+    "0 ≤ start, queries[i] ≤ 10⁹",
+    "1 ≤ duration ≤ 10⁹",
+    "0 ≤ priority ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {

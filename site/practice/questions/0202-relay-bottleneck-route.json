@@ -1,6 +1,6 @@
 {
   "id": "0202-relay-bottleneck-route",
-  "title": "Route with the Lowest Maximum Link Risk",
+  "title": "Path with Minimum Maximum Edge Weight",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -10,13 +10,13 @@
     "minimax-path",
     "dijkstra-variant"
   ],
-  "description": "Stations have labels from 0 through `n - 1`. Each `[u, v, risk]` in `links` represents the risk of a link in both directions. A route's risk equals the largest link risk on that route.\n\nReturn the smallest risk of a route from `start` to `target`. If the endpoints are equal, return 0. If the target is unreachable, return -1.",
+  "description": "You are given an undirected graph with `n` vertices numbered from `0` to `n - 1`. Each entry `[u, v, risk]` in `links` represents an edge of weight `risk` between `u` and `v`.\n\nThe cost of a path is its largest edge weight. Return the minimum cost of a path from `start` to `target`, or `-1` if no path exists. A path from a vertex to itself costs `0`.",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(links) <= 200000",
-    "Each link is [u, v, risk] with 0 <= u, v < n and 0 <= risk <= 1000000000.",
-    "start and target are valid station labels.",
-    "Multiple links between the same pair of stations may appear."
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(links) ≤ 200,000",
+    "Each link is [u, v, risk] with 0 ≤ u, v < n and 0 ≤ risk ≤ 10⁹.",
+    "start and target are valid vertices.",
+    "Two vertices may share more than one edge."
   ],
   "examples": [
     {
@@ -27,7 +27,7 @@
     {
       "input": "n=1, links=[], start=0, target=0",
       "output": "0",
-      "explanation": "The start and destination are the same service. No link contributes any risk."
+      "explanation": "The endpoints are the same vertex, so the path has no edges."
     }
   ],
   "entrypoint": "minimum_relay_bottleneck",
@@ -129,9 +129,9 @@
     ]
   },
   "hints": [
-    "Which single link determines the cost of a route?",
-    "A station's best known value should mean the smallest bottleneck seen so far.",
-    "Use the next station with the lowest current bottleneck risk as the safest state to settle."
+    "Which edge determines the cost of a path?",
+    "For each vertex, keep the lowest cost of any path found so far.",
+    "When you extend a path, compare its cost with the weight of the new edge."
   ],
   "followups": [
     "How would you solve the same problem with a threshold search and connectivity checks?",

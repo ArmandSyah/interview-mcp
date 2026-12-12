@@ -240,10 +240,10 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "1 <= len(parent) == len(marked) == len(cut_cost) <= 200000",
-    "parent[0] == -1 and 0 <= parent[i] < i for every i > 0.",
+    "1 ≤ len(parent) == len(marked) == len(cut_cost) ≤ 200,000",
+    "parent[0] == -1 and 0 ≤ parent[i] < i for every i > 0.",
     "marked[i] is boolean.",
-    "1 <= cut_cost[i] <= 1000000000 for every i > 0. Ignore cut_cost[0]."
+    "1 ≤ cut_cost[i] ≤ 10⁹ for every i > 0. Ignore cut_cost[0]."
   ],
   "suboptimal_solutions": [
     {

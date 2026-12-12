@@ -1,6 +1,6 @@
 {
   "id": "0054-adjacent-backup-rewards",
-  "title": "Maximum Reward From Nonconsecutive Backup Slots",
+  "title": "Maximum Sum Without Adjacent Indices",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -8,28 +8,28 @@
     "1d-dp",
     "choose-or-skip"
   ],
-  "description": "Backup slot `i` pays `rewards[i]` if you choose it. Choose a set of slots with no two consecutive indices.\n\nReturn the largest total reward. Choosing no slots gives 0, including when the list is empty.",
+  "description": "Return the largest sum of entries you can choose from `rewards` without choosing adjacent indices. Choosing no entries gives a sum of 0.",
   "constraints": [
-    "0 <= len(rewards) <= 200000",
-    "0 <= rewards[i] <= 1000000000",
-    "Chosen slots must not have adjacent indices.",
+    "0 ≤ len(rewards) ≤ 200,000",
+    "0 ≤ rewards[i] ≤ 10⁹",
+    "No two chosen indices can be consecutive.",
     "The output fits in a signed 64-bit integer."
   ],
   "examples": [
     {
       "input": "rewards=[4, 8, 6, 2, 9]",
       "output": "19",
-      "explanation": "Slots 0, 2, and 4 give 4 + 6 + 9 = 19."
+      "explanation": "Indices 0, 2, and 4 give 4 + 6 + 9 = 19."
     },
     {
       "input": "rewards=[5,1,1,5]",
       "output": "10",
-      "explanation": "Choose the first and last slots."
+      "explanation": "Choose the first and last entries."
     },
     {
       "input": "rewards=[10, 1, 1, 10, 1]",
       "output": "20",
-      "explanation": "Choose the slots at indices 0 and 3. They pay 10 each and are separated by unused slots."
+      "explanation": "Indices 0 and 3 contribute 10 each."
     }
   ],
   "entrypoint": "max_backup_reward",
@@ -110,9 +110,9 @@
     ]
   },
   "hints": [
-    "At a given slot, the key decision is choose it or skip it.",
-    "Choosing a slot prevents using only its immediate neighbor, not every later slot.",
-    "You only need the best totals from the previous two positions."
+    "Can you take the last entry if you took the one before it?",
+    "Compare the best totals with and without the last entry.",
+    "Which two earlier totals do you need to make this choice?"
   ],
   "followups": [
     "How would you recover the chosen slot indices?",

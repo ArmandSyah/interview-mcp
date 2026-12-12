@@ -1,6 +1,6 @@
 {
   "id": "0266-balanced-replay-cuts",
-  "title": "Find Cuts That Nearly Balance Every Code Count",
+  "title": "Split an Array into Two Parts with Nearly Equal Frequencies",
   "difficulty": "Medium",
   "topics": [
     "arrays",
@@ -10,12 +10,11 @@
     "left-right-counts",
     "violation-counter"
   ],
-  "description": "Make a cut at index `c` in `events`, leaving at least one event on each side. The first part contains entries before `c`. The second starts at `c`.\n\nFor each event code, compare its counts in the two parts, using zero for an absent code.\n\nReturn all cut indices where every code's counts differ by at most one. Return the indices in increasing order. If fewer than two entries exist or no cut qualifies, return `[]`.",
+  "description": "A split at index `c` divides `events` into two nonempty parts, one before `c` and the other starting at `c`.\n\nReturn all split indices where each value’s frequencies in the two parts differ by at most one. List the indices in increasing order.",
   "constraints": [
-    "0 <= len(events) <= 200000",
-    "Each event code is an integer between -1000000000 and 1000000000.",
-    "A candidate cut c must satisfy 1 <= c < len(events).",
-    "A code absent from one side has count zero on that side."
+    "0 ≤ len(events) ≤ 200,000",
+    "Each event code is an integer between -10⁹ and 10⁹.",
+    "A candidate cut c must satisfy 1 ≤ c < len(events)."
   ],
   "examples": [
     {

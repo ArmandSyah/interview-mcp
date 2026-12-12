@@ -240,10 +240,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(bits) == len(flip_costs) <= 200000",
+    "1 ≤ len(bits) == len(flip_costs) ≤ 200,000",
     "bits[i] is 0 or 1, and target is 0 or 1.",
-    "1 <= flip_costs[i] <= 1000000000",
-    "1 <= window_size <= len(bits)"
+    "1 ≤ flip_costs[i] ≤ 10⁹",
+    "1 ≤ window_size ≤ len(bits)"
   ],
   "suboptimal_solutions": [
     {

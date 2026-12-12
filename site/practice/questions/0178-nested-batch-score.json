@@ -10,9 +10,9 @@
     "nested-structure",
     "bracket-validation"
   ],
-  "description": "Read `encoded` as a sequence of item weights. Brackets can group items, including groups inside other groups. Read each consecutive run of digits as one nonnegative integer.\n\nEach pair of brackets doubles the total score of its contents, including any nested group scores. An empty group contributes zero.\n\nReturn the sum at the outermost level. If a closing bracket lacks an opening bracket, or an opening bracket remains unclosed, return -1.",
+  "description": "Return the score of `encoded`, where each consecutive run of digits represents a nonnegative integer and each pair of brackets doubles the sum inside it. Nested groups contribute their doubled scores to the enclosing group.\n\nAn empty group scores zero. Return `-1` if any opening or closing bracket has no match.",
   "constraints": [
-    "1 <= len(encoded) <= 100000",
+    "1 ≤ len(encoded) ≤ 100,000",
     "encoded contains only decimal digits, '[' and ']'.",
     "Every item weight fits in a 32-bit signed integer before group multipliers are applied.",
     "The final score fits in a 64-bit signed integer when the encoding is valid."

@@ -1,6 +1,6 @@
 {
   "id": "0095-audit-token-trim",
-  "title": "Can a String Form a Palindrome With at Most One Deletion?",
+  "title": "Palindrome After at Most One Deletion",
   "difficulty": "Easy",
   "topics": [
     "two-pointers",
@@ -8,9 +8,9 @@
     "palindrome-check",
     "one-deletion"
   ],
-  "description": "To check for a palindrome, compare the characters in forward order with the characters in reverse order. They must match. The string `token` contains lowercase English letters.\n\nReturn `True` if deleting zero or one character can leave a palindrome. Otherwise, return `False`. The empty string and each single character are palindromes.",
+  "description": "Return `True` if `token` is already a palindrome or can become one by deleting a single character. Otherwise, return `False`. The empty string counts as a palindrome.",
   "constraints": [
-    "0 <= len(token) <= 100000",
+    "0 ≤ len(token) ≤ 100,000",
     "token contains only lowercase English letters.",
     "At most one character may be deleted.",
     "The empty string and any one-character string are palindromes."

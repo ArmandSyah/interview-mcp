@@ -1,6 +1,6 @@
 {
   "id": "0074-tight-sample-band",
-  "title": "Smallest Range Covering Every Region",
+  "title": "Smallest Range Covering All Lists",
   "difficulty": "Hard",
   "topics": [
     "heap",
@@ -9,24 +9,24 @@
     "k-way-merge",
     "min-range-cover"
   ],
-  "description": "Each list in `samples` contains the sorted latency measurements for one region. Pick one value from every region so that the chosen values are as close together as possible. Let `left` and `right` be the smallest and largest chosen measurements.\n\nReturn the pair `[left, right]` with the smallest width `right - left`. If several pairs have that width, choose the smallest `left`. Measurements from different regions can have the same value, so a width of zero is possible.",
+  "description": "Return the narrowest inclusive range `[left, right]` that contains at least one number from each sorted list in `samples`. Minimize `right - left` and break ties by choosing the smallest `left`.",
   "constraints": [
-    "1 <= len(samples) <= 2000",
-    "1 <= len(samples[i]) for every region",
-    "1 <= total number of sample values <= 200000",
-    "-1000000000 <= samples[i][j] <= 1000000000",
-    "Each region list is sorted in nondecreasing order."
+    "1 ≤ len(samples) ≤ 2,000",
+    "Each list contains at least one value.",
+    "1 ≤ total number of sample values ≤ 200,000",
+    "-10⁹ ≤ samples[i][j] ≤ 10⁹",
+    "Each list is in nondecreasing order."
   ],
   "examples": [
     {
       "input": "samples=[[-3, 6, 11], [0, 8], [1, 10]]",
       "output": "[8, 11]",
-      "explanation": "The band [8, 11] contains 11 from the first region, 8 from the second, and 10 from the third. Its width is 3."
+      "explanation": "[8, 11] contains 11 from the first list, 8 from the second, and 10 from the third. Its width is 3."
     },
     {
       "input": "samples=[[1, 2, 3], [1, 2, 3]]",
       "output": "[1, 1]",
-      "explanation": "Both regions contain 1. The range from 1 to 1 covers both and has width zero."
+      "explanation": "Both lists contain 1. The range [1, 1] has width zero."
     }
   ],
   "entrypoint": "tight_sample_band",
@@ -115,9 +115,9 @@
     ]
   },
   "hints": [
-    "At any moment, a valid band needs one current candidate from every region.",
-    "The current smallest chosen value determines which region must move if the band is going to get tighter.",
-    "Track the largest active value separately so the heap only needs to expose the smallest active value."
+    "What range covers one selected value from each list?",
+    "Which list must advance to increase the left endpoint?",
+    "Keep the current minimum in a heap and track the largest selected value separately."
   ],
   "followups": [
     "How would the approach change if each band needed at least two samples from each region?",

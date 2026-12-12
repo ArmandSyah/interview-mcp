@@ -246,10 +246,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= n <= 100000",
-    "0 <= len(edges) <= 200000",
-    "Each edge is [from, to, cost, flagged] with 0 <= from, to < n, 0 <= cost <= 1000000000, and flagged in {0, 1}.",
-    "0 <= start, target < n",
+    "1 ≤ n ≤ 100,000",
+    "0 ≤ len(edges) ≤ 200,000",
+    "Each edge is [from, to, cost, flagged] with 0 ≤ from, to < n, 0 ≤ cost ≤ 10⁹, and flagged in {0, 1}.",
+    "0 ≤ start, target < n",
     "A route may revisit vertices if doing so lowers the best valid parity-state cost."
   ],
   "suboptimal_solutions": [

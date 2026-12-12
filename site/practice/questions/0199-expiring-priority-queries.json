@@ -10,19 +10,19 @@
     "offline-queries",
     "lazy-expiration"
   ],
-  "description": "A notice specifies when it starts, how long it lasts, and its priority. The entry in `events` is `[start, duration, priority]`. It is active at time `t` when `start <= t < start + duration`.\n\nFor each time in `queries`, find the highest priority among all active notices. Return one priority per query, in the original query order. Use -1 for a query with no active notice.",
+  "description": "Each entry `[start, duration, priority]` in `events` represents an event that is active from `start` up to but excluding `start + duration`.\n\nFor each time in `queries`, return the highest priority of any active event, or `-1` if none are active. Keep the results in query order.",
   "constraints": [
-    "0 <= len(events), len(queries) <= 100000",
+    "0 ≤ len(events), len(queries) ≤ 100,000",
     "Each event is [start, duration, priority].",
-    "0 <= start, queries[i] <= 1000000000",
-    "1 <= duration <= 1000000000",
-    "0 <= priority <= 1000000000"
+    "0 ≤ start, queries[i] ≤ 10⁹",
+    "1 ≤ duration ≤ 10⁹",
+    "0 ≤ priority ≤ 10⁹"
   ],
   "examples": [
     {
       "input": "events=[[1, 5, 3], [2, 2, 10], [6, 3, 4]], queries=[0, 2, 4, 6, 8, 9]",
       "output": "[-1, 10, 3, 4, 4, -1]",
-      "explanation": "The notice with priority 10 expires at time 4. At time 4 the first notice is still active and has priority 3."
+      "explanation": "The event with priority 10 expires at time 4. At time 4 the first event is still active and has priority 3."
     },
     {
       "input": "events=[[0, 1, 9]], queries=[0, 1]",
@@ -133,8 +133,8 @@
     ]
   },
   "hints": [
-    "Process query times in sorted order so newly active notices only move in one direction.",
-    "If the highest-priority notice has expired, remove it and check the next one.",
+    "Process query times in sorted order so newly active events only move in one direction.",
+    "If the highest-priority event has expired, remove it and check the next one.",
     "Store original query positions before sorting so the final answer order is restored."
   ],
   "followups": [

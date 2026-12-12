@@ -4,7 +4,7 @@ import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
 import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
-import { mixedPractice, variants } from "./coaching-flow.mjs";
+import { mixedPractice, previousTitles, variants } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
@@ -51,7 +51,7 @@ const focusTitle = () =>
   main.querySelector("h1")?.focus({ preventScroll: true });
 
 function libraryView() {
-  const index = new Map(catalog.map(problem => [problem.id, questionIndex(problem)]));
+  const index = new Map(catalog.map(problem => [problem.id, questionIndex(problem, previousTitles.get(problem.id))]));
   const topics = [...new Set([...index.values()].flatMap(item => [...item.labels]))].sort();
   const progress = catalogProgress(catalog);
   const passed = [...progress.values()].filter(p => p.status === "Examples passed").length;

@@ -1,6 +1,6 @@
 {
   "id": "0175-first-command-completion",
-  "title": "First Alphabetical Command for Each Prefix",
+  "title": "First Alphabetical Match for Each Prefix",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -9,12 +9,12 @@
     "lexicographic-best",
     "prefix-query"
   ],
-  "description": "`commands` contains catalog names. For each entry in `prefixes`, find all names that start with that prefix.\n\nReturn the alphabetically first matching name for each prefix, in query order. Use the empty string when no name matches. An empty prefix matches every name, and duplicate names have no effect.",
+  "description": "For each string in `prefixes`, find the alphabetically first string in `commands` that starts with it. Return the matches in query order, using an empty string where there is no match. An empty prefix matches every string.",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "0 <= len(prefixes) <= 100000",
+    "0 ≤ len(commands) ≤ 100,000",
+    "0 ≤ len(prefixes) ≤ 100,000",
     "Each command and prefix contains only lowercase English letters.",
-    "The total length of all commands and prefixes is at most 300000."
+    "The total length of all commands and prefixes is at most 300,000."
   ],
   "examples": [
     {

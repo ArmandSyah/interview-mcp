@@ -162,11 +162,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= width <= 18",
-    "0 <= distance <= width",
-    "0 <= len(masks) <= 100000",
+    "1 ≤ width ≤ 18",
+    "0 ≤ distance ≤ width",
+    "0 ≤ len(masks) ≤ 100,000",
     "Every mask is an integer in the inclusive range 0 to 2**width - 1",
-    "len(masks) multiplied by C(width, distance) is at most 20000000"
+    "len(masks) multiplied by C(width, distance) is at most 20,000,000"
   ],
   "suboptimal_solutions": [
     {

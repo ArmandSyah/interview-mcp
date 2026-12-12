@@ -1,6 +1,6 @@
 {
   "id": "0207-coverage-root-count",
-  "title": "Count Subtrees with All Required Permissions",
+  "title": "Count Subtrees Containing All Required Letters",
   "difficulty": "Medium",
   "topics": [
     "trees",
@@ -10,24 +10,24 @@
     "postorder-aggregation",
     "subtree-bitmask"
   ],
-  "description": "Use the same index for a review area wherever it appears in the input. Its parent is `parent[i]`, or -1 if the area has no parent.\n\nEach character in `labels[i]` identifies one permission held by that area. An area's subtree includes the area itself and all its descendants.\n\nCount the areas whose subtrees collectively contain every distinct character in `required`. Return that count.\n\nIf `required` is empty, every area counts. An empty forest gives 0.",
+  "description": "You are given a forest where `parent[i]` is the parent of node `i`, or `-1` for a root. The string `labels[i]` contains the letters at node `i`.\n\nReturn the number of nodes whose subtree contains every distinct letter in `required`. Each subtree includes its root and all its descendants, so every node qualifies when `required` is empty.",
   "constraints": [
-    "0 <= len(parent) == len(labels) <= 200000",
+    "0 ≤ len(parent) == len(labels) ≤ 200,000",
     "parent[i] is -1 or an integer from 0 to len(parent) - 1.",
     "The parent links form a valid forest with no cycles.",
-    "The total number of characters across labels and required is at most 200000.",
-    "All permission labels are lowercase English letters. Letters may repeat in required."
+    "The total number of characters across labels and required is at most 200,000.",
+    "All letters are lowercase English letters."
   ],
   "examples": [
     {
       "input": "parent=[-1, 0, 0, 1, 1, 2], labels=['a', 'b', 'c', 'a', 'd', 'bd'], required='abd'",
       "output": "2",
-      "explanation": "Nodes 0 and 1 have subtrees covering a, b, and d."
+      "explanation": "The subtrees rooted at 0 and 1 both contain a, b, and d."
     },
     {
       "input": "parent=[-1, 0, 0], labels=[\"x\", \"y\", \"\"], required=\"\"",
       "output": "3",
-      "explanation": "The required permission set is empty. Every subtree contains all required permissions."
+      "explanation": "Every subtree qualifies because the required string is empty."
     }
   ],
   "entrypoint": "count_coverage_roots",
@@ -119,7 +119,7 @@
     ]
   },
   "hints": [
-    "Which permission letters can a parent collect from its children?",
+    "What letters can a parent collect from its children?",
     "Only labels that appear in the required set matter for qualification.",
     "Once every child summary is known, combine those summaries with the current node's labels and compare against the target set."
   ],

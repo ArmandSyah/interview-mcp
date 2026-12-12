@@ -1,6 +1,6 @@
 {
   "id": "0025-median-hub-distance",
-  "title": "Minimum Total Distance to a Hub",
+  "title": "Minimum Total Manhattan Distance",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -9,23 +9,23 @@
     "manhattan-median",
     "coordinate-separation"
   ],
-  "description": "Each `[x, y]` in `points` represents one team's location. Place a hub at any integer coordinates `[h, k]`.\n\nThe team at `[x, y]` travels a distance of `abs(x - h) + abs(y - k)`. Count each team separately, even when several teams share a location.\n\nReturn the minimum total distance across all teams. For no teams, return 0.",
+  "description": "Choose an integer point `[h, k]` that minimizes the total Manhattan distance to all entries in `points`. Return this total, where each point `[x, y]` contributes `abs(x - h) + abs(y - k)`.",
   "constraints": [
-    "0 <= len(points) <= 200000",
+    "0 ≤ len(points) ≤ 200,000",
     "Each point has exactly two integer coordinates.",
-    "-1000000000 <= coordinate <= 1000000000",
+    "-10⁹ ≤ coordinate ≤ 10⁹",
     "Duplicate points are allowed and each occurrence counts separately."
   ],
   "examples": [
     {
       "input": "points=[[0,0],[2,2],[3,1]]",
       "output": "5",
-      "explanation": "A hub at (2,1) gives distances 3, 1, and 1."
+      "explanation": "Choosing [2, 1] gives distances 3, 1, and 1."
     },
     {
       "input": "points=[[5, -2]]",
       "output": "0",
-      "explanation": "Put the hub at the only point. The distance from that point to the hub is zero."
+      "explanation": "Choose the only point in the list. Its distance to itself is zero."
     }
   ],
   "entrypoint": "minimum_hub_distance",

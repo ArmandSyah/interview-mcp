@@ -187,11 +187,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(risk_grid) <= 200",
+    "0 ≤ len(risk_grid) ≤ 200",
     "If risk_grid is non-empty, every row has the same positive length.",
-    "Each cell is -1 or an integer between 0 and 1000000.",
-    "0 <= max_exceptions <= 40000",
-    "len(risk_grid) * len(risk_grid[0]) * (max_exceptions + 1) <= 200000 for non-empty grids."
+    "Each cell is -1 or an integer between 0 and 10⁶.",
+    "0 ≤ max_exceptions ≤ 40,000",
+    "len(risk_grid) * len(risk_grid[0]) * (max_exceptions + 1) ≤ 200,000 for non-empty grids."
   ],
   "suboptimal_solutions": [
     {

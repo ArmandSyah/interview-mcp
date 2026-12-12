@@ -1,6 +1,6 @@
 {
   "id": "0203-checklist-turn-path",
-  "title": "Find a Word with a Limited Number of Turns",
+  "title": "Word Search with Limited Turns",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,12 +9,12 @@
     "grid-search",
     "state-pruning"
   ],
-  "description": "Read `board` as rows of letters, one string per row. Start at any cell and visit adjacent cells up, down, left, or right without reusing a cell. The visited letters must spell `target` in order.\n\nA change of direction between successive moves counts as one turn. The first move counts as zero turns. Return `True` if a path uses at most `max_turns` turns, otherwise `False`.\n\nAn empty target always gives `True`.",
+  "description": "Given a grid of letters `board`, return whether you can spell `target` along a path with at most `max_turns` changes of direction.\n\nYou can start at any cell and move up, down, left, or right without visiting a cell twice. The first move sets the direction. An empty word matches even on an empty board.",
   "constraints": [
-    "0 <= len(board) <= 6",
-    "If board is non-empty, all rows have the same length and 0 <= len(board[0]) <= 6.",
-    "0 <= len(target) <= number of cells on the board",
-    "0 <= max_turns <= len(target)",
+    "0 ≤ len(board) ≤ 6",
+    "If board is non-empty, all rows have the same length and 0 ≤ len(board[0]) ≤ 6.",
+    "0 ≤ len(target) ≤ number of cells on the board",
+    "0 ≤ max_turns ≤ len(target)",
     "Board and target characters are visible ASCII letters."
   ],
   "examples": [

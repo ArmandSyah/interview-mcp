@@ -10,12 +10,12 @@
     "bit-elimination",
     "rank-counting"
   ],
-  "description": "Read each integer in `masks` using at most `bit_width` bits. Choose any subset of entries and combine them using bitwise exclusive OR (XOR). The empty subset gives 0.\n\nReturn the exact number of distinct results, counting each result once even if several subsets produce it. An empty list has one result.",
+  "description": "Given an array `masks` of integers that fit in `bit_width` bits, return the number of distinct XOR values across all subsets. The empty subset has XOR `0`.",
   "constraints": [
-    "0 <= len(masks) <= 200000",
-    "1 <= bit_width <= 60",
-    "0 <= masks[i] < 2 ** bit_width",
-    "The exact answer is at most 2 ** 60 and must be returned without a modulus."
+    "0 ≤ len(masks) ≤ 200,000",
+    "1 ≤ bit_width ≤ 60",
+    "0 ≤ masks[i] < 2 ** bit_width",
+    "The exact answer is at most 2⁶⁰ and must be returned without a modulus."
   ],
   "examples": [
     {
@@ -115,13 +115,13 @@
     ]
   },
   "hints": [
-    "Ask when a new mask creates XOR results that were not already reachable.",
-    "Eliminate highest set bits using previously kept independent masks.",
-    "Every independent binary choice doubles the number of distinct reachable signatures."
+    "When does a new mask produce a value that no earlier subset could make?",
+    "Use masks you have kept to clear the highest set bit of the new mask whenever possible.",
+    "If a bit remains that you cannot clear, the new mask doubles the number of distinct results."
   ],
   "followups": [
-    "How could the basis also maximize a reachable XOR value?",
-    "How would the count change if the empty subset were excluded?",
-    "What metadata would be needed to reconstruct one subset for a requested reachable signature?"
+    "How could you use the same basis to find the largest possible XOR?",
+    "What changes if you exclude the empty subset?",
+    "How could you recover a subset with a given XOR?"
   ]
 }

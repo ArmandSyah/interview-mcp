@@ -1,5 +1,6 @@
 import { exactJSONString, parseExactJSON } from "./runner/exact-json.mjs";
 import { nextCoachStep } from "../../shared/coaching/harness.ts";
+export { previousTitles } from "../../shared/coaching/previous-titles.ts";
 export { mixedPractice, relatedQuestion, variants } from "../../shared/coaching/catalog.ts";
 export { savePredictionOutcome, savePredictionRecord, coachGuidance, startPrediction, answerPrediction, predictionLimit } from "../../shared/coaching/harness.ts";
 

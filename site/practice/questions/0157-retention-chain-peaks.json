@@ -1,6 +1,6 @@
 {
   "id": "0157-retention-chain-peaks",
-  "title": "Find Scores That Match or Beat the Next Scores",
+  "title": "Find Local Peaks in a Linked List",
   "difficulty": "Medium",
   "topics": [
     "linked-list",
@@ -9,13 +9,13 @@
     "monotonic-queue",
     "lookahead-window"
   ],
-  "description": "To visit a node, read its score from `values` and the next index from `next_indices`. Use the same index in both arrays. Start at `head` and follow next indices until -1. Ignore unreachable nodes.\n\nA node is a peak if its score equals or exceeds every score in the next `lookahead` nodes. Compare only the nodes that remain before the chain ends. Return the peak scores in chain order.\n\nThe last node always qualifies. A lookahead of zero includes every reachable node. If `head` is -1, return `[]`.",
+  "description": "Return the values of the nodes whose value is at least as large as every value in the next `lookahead` nodes. Keep traversal order and compare only with the nodes that remain. The last node always qualifies.\n\nStarting at `head`, node `i` has value `values[i]` and points to `next_indices[i]`. Stop at `-1` and ignore unreachable nodes. A `lookahead` of zero includes every reachable node.",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 100000",
-    "head is -1 for an empty chain, otherwise 0 <= head < len(values).",
+    "0 ≤ len(values) == len(next_indices) ≤ 100,000",
+    "head is -1 for an empty chain, otherwise 0 ≤ head < len(values).",
     "Each next_indices entry is -1 or a valid node index.",
     "The nodes reachable from head form an acyclic singly linked chain.",
-    "0 <= lookahead <= 100000"
+    "0 ≤ lookahead ≤ 100,000"
   ],
   "examples": [
     {

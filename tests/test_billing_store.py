@@ -208,6 +208,26 @@ def database(migrated_billing: Database):
     return migrated_billing
 
 
+def test_active_question_access_matches_catalog(database: Database) -> None:
+    expected = json.loads((ROOT / "problems/access.json").read_text())
+    rows = database.sql("""
+        select c.kind, c.problem_id, q.tier, coalesce(jsonb_array_length(e.cases), 0)
+        from public.iwb_content c
+        left join iwb_private.question_access q using (kind, problem_id)
+        left join iwb_private.judge_examples e
+          on c.kind='coding' and e.problem_id=c.problem_id and e.revision=c.revision
+        where c.available;
+    """)
+    actual: dict[str, dict[str, str]] = {"coding": {}, "design": {}}
+    for row in rows.splitlines():
+        kind, key, tier, examples = row.split("|")
+        assert key not in actual[kind], f"{key} has multiple active revisions"
+        actual[kind][key] = tier
+        if kind == "coding":
+            assert int(examples) > 0, f"{key} has no grading examples for its active revision"
+    assert actual == expected
+
+
 def event(**changes: object) -> dict[str, object]:
     return {
         "event_id": "evt_" + uuid4().hex,

@@ -1,6 +1,6 @@
 {
   "id": "0136-collision-audit-span",
-  "title": "Shortest Span That Preserves the Highest Frequency",
+  "title": "Shortest Subarray With the Same Maximum Frequency",
   "difficulty": "Easy",
   "topics": [
     "array",
@@ -9,10 +9,10 @@
     "frequency-map",
     "first-last-index"
   ],
-  "description": "Count how often each ID appears in `events`. Keep the highest of those counts as the target. Return the length of the shortest consecutive run in which some ID occurs that many times.\n\nIf several IDs tie for the highest count, any one of them can supply the run. If the list is empty, return 0.",
+  "description": "Return the length of the shortest contiguous subarray of `events` in which the most frequent value occurs as often as the most frequent value in the entire array.\n\nIf several values tie, any of them can supply the maximum frequency. Return `0` for an empty array.",
   "constraints": [
-    "0 <= len(events) <= 100000",
-    "-1000000000 <= events[i] <= 1000000000",
+    "0 ≤ len(events) ≤ 100,000",
+    "-10⁹ ≤ events[i] ≤ 10⁹",
     "The answer is 0 only when events is empty."
   ],
   "examples": [

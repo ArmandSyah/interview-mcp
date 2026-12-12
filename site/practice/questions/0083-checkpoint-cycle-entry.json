@@ -8,9 +8,9 @@
     "cycle-detection",
     "fast-slow-pointers"
   ],
-  "description": "Use `values[i]` for the value at node `i` and `next_indices[i]` for its outgoing link. A next index of `-1` ends the chain. The starting index is `head`.\n\nFollow the links from `head`. Return the index of the first node you visit twice. Equal values in different nodes do not count as a repeated visit.\n\nIf `head` is `-1` or the chain ends, return `-1`. Ignore nodes outside the chain.",
+  "description": "Starting at `head`, follow the link from each node `i` to `next_indices[i]`. Return the index of the first node you visit twice, or -1 if you reach `-1` first.\n\nCompare node indices even when two entries in `values` are equal.",
   "constraints": [
-    "0 <= len(values) == len(next_indices) <= 200000",
+    "0 ≤ len(values) == len(next_indices) ≤ 200,000",
     "head is -1 or a valid node index.",
     "Each next index is -1 or a valid node index.",
     "Only nodes reachable from head are considered when deciding whether a cycle exists."

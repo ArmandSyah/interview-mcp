@@ -251,11 +251,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(versions) <= 100000",
+    "0 ≤ len(versions) ≤ 100,000",
     "versions is sorted in nondecreasing order.",
-    "0 <= len(queries) <= 100000",
-    "Each query is [low, high] with low <= high.",
-    "All version numbers and query bounds are integers between -1000000000 and 1000000000."
+    "0 ≤ len(queries) ≤ 100,000",
+    "Each query is [low, high] with low ≤ high.",
+    "All version numbers and query bounds are integers between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {

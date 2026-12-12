@@ -45,9 +45,9 @@
     }
   ],
   "constraints": [
-    "0 <= len(holds) <= 100000",
-    "Each hold is [start_day, end_day] with start_day <= end_day.",
-    "0 <= grace_days <= 1000000000",
+    "0 ≤ len(holds) ≤ 100,000",
+    "Each hold is [start_day, end_day] with start_day ≤ end_day.",
+    "0 ≤ grace_days ≤ 10⁹",
     "Two holds without overlap are [a, b] and [c, d], with b < c. Their gap is c - b."
   ],
   "starter_code": {

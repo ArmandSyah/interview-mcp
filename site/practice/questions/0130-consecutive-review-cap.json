@@ -1,6 +1,6 @@
 {
   "id": "0130-consecutive-review-cap",
-  "title": "Maximum Score With a Limit on Consecutive Days",
+  "title": "Maximum Sum With a Limit on Consecutive Selections",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,11 +9,11 @@
     "consecutive-limit",
     "choose-or-skip"
   ],
-  "description": "Read `scores` in time order, one score per day. Choose days so that no run of chosen days exceeds `max_consecutive`. Skipping a day ends the current run.\n\nReturn the largest sum of scores from the chosen days. Choosing no days gives `0`, including when the list is empty.",
+  "description": "Select elements of `scores` so that you never select more than `max_consecutive` adjacent elements. Return the largest sum you can obtain, allowing an empty selection with sum `0`.",
   "constraints": [
-    "0 <= len(scores) <= 100000",
-    "1 <= max_consecutive <= 20",
-    "Each score is an integer between -100000 and 100000.",
+    "0 ≤ len(scores) ≤ 100,000",
+    "1 ≤ max_consecutive ≤ 20",
+    "Each score is an integer between −100,000 and 100,000.",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [

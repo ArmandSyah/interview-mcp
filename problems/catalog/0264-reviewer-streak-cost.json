@@ -221,10 +221,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(primary_costs) = len(backup_costs) <= 100000",
-    "0 <= primary_costs[i], backup_costs[i], switch_cost <= 1000000",
-    "1 <= max_streak <= len(primary_costs)",
-    "len(primary_costs) * max_streak <= 2000000"
+    "1 ≤ len(primary_costs) = len(backup_costs) ≤ 100,000",
+    "0 ≤ primary_costs[i], backup_costs[i], switch_cost ≤ 10⁶",
+    "1 ≤ max_streak ≤ len(primary_costs)",
+    "len(primary_costs) * max_streak ≤ 2,000,000"
   ],
   "suboptimal_solutions": [
     {

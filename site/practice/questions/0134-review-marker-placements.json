@@ -9,12 +9,12 @@
     "bitmask-state",
     "non-attacking-placement"
   ],
-  "description": "Read `board` one row at a time. Each string is one row of the rectangular board. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Place exactly `k` markers in available cells with at most one marker per row and per column.\n\nReturn the number of distinct sets of occupied cells. With zero markers, there is exactly one placement. If no placement is possible, return `0`.",
+  "description": "How many ways can you place exactly `k` markers on `board` so that no two share a row or column?\n\nEach string represents one row. A dot (`.`) marks an available cell and a hash (`#`) marks a blocked cell. Count each set of occupied cells once. There is one way to place zero markers.",
   "constraints": [
-    "0 <= len(board) <= 8",
-    "If board is non-empty, every row has the same length and 0 <= len(board[0]) <= 8.",
+    "0 ≤ len(board) ≤ 8",
+    "If board is non-empty, every row has the same length and 0 ≤ len(board[0]) ≤ 8.",
     "Each board character is '.' or '#'.",
-    "0 <= k <= min(number of rows, number of columns)"
+    "0 ≤ k ≤ min(number of rows, number of columns)"
   ],
   "examples": [
     {

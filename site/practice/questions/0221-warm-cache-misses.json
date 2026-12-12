@@ -1,6 +1,6 @@
 {
   "id": "0221-warm-cache-misses",
-  "title": "Fewest Misses in an Initially Empty Cache",
+  "title": "Minimum Cache Misses",
   "difficulty": "Hard",
   "topics": [
     "array",
@@ -11,12 +11,11 @@
     "offline-greedy",
     "next-use-tracking"
   ],
-  "description": "`accesses` lists item IDs in request order. The cache starts empty and holds at most `capacity` different IDs.\n\nA request for a cached item is a hit. Every other request is a miss.\n\nOn a miss, load the requested item. If the cache is full, evict one cached item before loading it. With zero capacity, every request misses and nothing stays in the cache.\n\nReturn the fewest possible misses when all future requests are known. An empty list gives `0`.",
+  "description": "Given the complete sequence of requests `accesses`, return the minimum possible number of misses in an initially empty cache that holds `capacity` distinct items.\n\nA request misses if the item is absent. On a miss, load the requested item, first evicting an item of your choice if the cache is full. A cache with zero capacity misses every request.",
   "constraints": [
-    "0 <= len(accesses) <= 200000",
-    "0 <= capacity <= 200000",
-    "Each item id is an integer between 0 and 1000000000.",
-    "The cache stores distinct item ids, and loading an already cached item does not change the miss count."
+    "0 ≤ len(accesses) ≤ 200,000",
+    "0 ≤ capacity ≤ 200,000",
+    "Each item id is an integer between 0 and 10⁹."
   ],
   "examples": [
     {

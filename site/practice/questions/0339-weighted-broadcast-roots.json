@@ -11,12 +11,12 @@
     "edge-orientation",
     "delta-propagation"
   ],
-  "description": "The nodes form a tree. Number its `node_count` nodes from 0 through `node_count - 1`. Each entry `[u, v, reverse_cost]` in `directed_edges` points from `u` to `v`. Reversing it costs `reverse_cost`.\n\nFor each possible starting node, make every node reachable by following edge directions. Return the lowest reversal cost for each start in ID order. Evaluate each start with the original directions.",
+  "description": "A tree has `node_count` nodes numbered from `0` to `node_count - 1`. Each entry `[u, v, reverse_cost]` in `directed_edges` describes an edge from `u` to `v` that costs `reverse_cost` to reverse.\n\nFor each node, find the minimum cost to make every other node reachable from it. Return the costs in node order, starting each calculation with the original directions.",
   "constraints": [
-    "1 <= node_count <= 200000",
+    "1 ≤ node_count ≤ 200,000",
     "len(directed_edges) = node_count - 1",
-    "0 <= from_node, to_node < node_count and from_node != to_node",
-    "0 <= reverse_cost <= 1000000000",
+    "0 ≤ from_node, to_node < node_count and from_node != to_node",
+    "0 ≤ reverse_cost ≤ 10⁹",
     "Ignoring direction, the edges form a connected acyclic graph."
   ],
   "examples": [
@@ -116,9 +116,9 @@
     ]
   },
   "hints": [
-    "First compute the answer for one arbitrary root.",
-    "Changing the root across one edge changes the desired direction of only that edge.",
-    "Move the starting node across one edge. Following its original direction adds its reversal cost. Crossing the other way subtracts it."
+    "Find the cost for one root first.",
+    "If you move the root to a neighbor, which edges need to change direction?",
+    "Crossing an edge in its original direction adds its reversal cost. Crossing it the other way subtracts that cost."
   ],
   "followups": [
     "How would you report an optimal root as well as every cost?",

@@ -160,10 +160,10 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "0 <= len(level_order) <= 50000",
+    "0 ≤ len(level_order) ≤ 50,000",
     "The first entry is non-None for a nonempty tree.",
     "Every non-None entry after the root is reachable under standard queue-style level-order decoding.",
-    "Each node score is an integer between -1000000000 and 1000000000."
+    "Each node score is an integer between -10⁹ and 10⁹."
   ],
   "suboptimal_solutions": [
     {

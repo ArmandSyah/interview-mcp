@@ -9,10 +9,10 @@
     "cumulative-sums",
     "positive-partition"
   ],
-  "description": "Compare two proposed layouts for a byte stream. The positive numbers in `left_chunks` and `right_chunks` are the chunk sizes in each layout. Each chunk boundary lies at the total number of bytes through that chunk.\n\nCount every positive byte position that is a boundary in both lists, including the end of the stream. If the lists describe different total byte counts, return -1. Otherwise, return the boundary count.",
+  "description": "Two sequences of positive chunk sizes, `left_chunks` and `right_chunks`, describe how to split the same byte stream. How many byte positions mark the end of a chunk in both sequences?\n\nInclude the end of the stream. If the sequences describe different total lengths, return `-1`.",
   "constraints": [
-    "1 <= len(left_chunks), len(right_chunks) <= 200000",
-    "1 <= left_chunks[i], right_chunks[j] <= 1000000000",
+    "1 ≤ len(left_chunks), len(right_chunks) ≤ 200,000",
+    "1 ≤ left_chunks[i], right_chunks[j] ≤ 10⁹",
     "The total byte count of either list fits in a signed 64-bit integer.",
     "Keep the original chunk order. Only adjacent chunks from the same list can form a group."
   ],

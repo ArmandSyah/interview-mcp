@@ -1,6 +1,6 @@
 {
   "id": "0097-suffix-rule-firewall",
-  "title": "Apply the Longest Matching Hostname Suffix",
+  "title": "Longest Matching Suffix",
   "difficulty": "Medium",
   "topics": [
     "trie",
@@ -8,11 +8,11 @@
     "reversed-trie",
     "longest-suffix-match"
   ],
-  "description": "A rule matches a hostname if the hostname ends with the exact text in `suffixes[i]`. Dots count as ordinary characters. The matching rule's action is `actions[i]`: 1 allows the request and 0 blocks it.\n\nFor each hostname in `requests`, use the longest matching suffix. If none matches, allow the request. Return one action per request, in order, including repeated hostnames.",
+  "description": "For each string in `requests`, find the longest `suffixes[i]` it ends with. Return the corresponding `actions[i]`, or 1 if no suffix matches.\n\nTreat dots as ordinary characters and return the actions in request order.",
   "constraints": [
-    "0 <= len(suffixes) == len(actions) <= 100000",
-    "1 <= len(suffixes[i]) <= 100",
-    "0 <= len(requests) <= 100000",
+    "0 ≤ len(suffixes) == len(actions) ≤ 100,000",
+    "1 ≤ len(suffixes[i]) ≤ 100",
+    "0 ≤ len(requests) ≤ 100,000",
     "Suffixes and requests contain lowercase English letters and dots only.",
     "All suffix rules are unique, and each action is either 0 or 1."
   ],
@@ -20,7 +20,7 @@
     {
       "input": "suffixes=[\".internal\", \"api.internal\", \".beta\"], actions=[0, 1, 0], requests=[\"pay.api.internal\", \"jobs.internal\", \"shop.beta\", \"public.com\"]",
       "output": "[1, 0, 0, 1]",
-      "explanation": "The first request matches both `.internal` and `api.internal`. The longer rule allows it. The next two match blocking rules. The last uses the default."
+      "explanation": "The first string ends with both .internal and api.internal. The longer match gives 1. The next two matches give 0. The last string has no match, so it gets 1."
     },
     {
       "input": "suffixes=[\"service\"], actions=[0], requests=[\"service\", \"myservice\", \"services\"]",

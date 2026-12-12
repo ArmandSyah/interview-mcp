@@ -214,9 +214,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(allowed_masks) <= 16",
-    "1 <= len(quotas) <= 5 and sum(quotas) == len(allowed_masks)",
-    "0 <= quotas[t] <= len(allowed_masks)",
+    "1 ≤ len(allowed_masks) ≤ 16",
+    "1 ≤ len(quotas) ≤ 5 and sum(quotas) == len(allowed_masks)",
+    "0 ≤ quotas[t] ≤ len(allowed_masks)",
     "Every allowed mask is positive and has no bits at positions len(quotas) or higher",
     "Each blocked pair contains two distinct numbers from 0 to len(quotas) - 1. No pair appears twice in either order."
   ],

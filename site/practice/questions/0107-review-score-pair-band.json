@@ -1,6 +1,6 @@
 {
   "id": "0107-review-score-pair-band",
-  "title": "Count Score Pairs With Sums in a Range",
+  "title": "Count Pairs With a Sum in a Given Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,11 +9,11 @@
     "two-pointer-counting",
     "range-pair-count"
   ],
-  "description": "Use the integer scores in `scores` to choose pairs of items. Each position represents one item.\n\nReturn the number of pairs of indices `i < j` for which `low <= scores[i] + scores[j] <= high`. Count each pair of positions once, even when different positions have equal scores. Fewer than two items give a count of `0`.",
+  "description": "Given an integer array `scores`, return the number of index pairs `i < j` for which `low ≤ scores[i] + scores[j] ≤ high`.",
   "constraints": [
-    "0 <= len(scores) <= 200000",
-    "-1000000000 <= scores[i] <= 1000000000",
-    "-2000000000 <= low <= high <= 2000000000",
+    "0 ≤ len(scores) ≤ 200,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "-2 × 10⁹ ≤ low ≤ high ≤ 2 × 10⁹",
     "Pairs are counted by original index, so equal score values at different positions are distinct."
   ],
   "examples": [

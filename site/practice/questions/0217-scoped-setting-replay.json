@@ -12,9 +12,9 @@
     "simulation",
     "scope-replay"
   ],
-  "description": "Start with one scope, the root. It has no settings yet.\n\nProcess `operations` in order. Each scope contains settings that associate keys with string values. `[\"push\"]` opens a new child scope.\n\n`[\"pop\"]` discards its current settings and returns to its parent. No pop closes the root.\n\n`[\"set\", key, value]` assigns or replaces the key in the current scope. `[\"get\", key]` reads the nearest assignment, starting in the current scope and continuing through its parents. Use `\"\"` when no scope defines the key.\n\nReturn one string per get, in operation order.",
+  "description": "Starting with an empty root scope, process `operations` in order and return the results of the `get` operations in that order.\n\n`[\"push\"]` opens a new scope inside the current one. `[\"pop\"]` discards the current scope and returns to its parent.\n\n`[\"set\", key, value]` assigns `value` to `key` in the current scope, hiding any outer assignment. `[\"get\", key]` returns the nearest assignment, starting in the current scope and searching outward, or `\"\"` if none exists.",
   "constraints": [
-    "0 <= len(operations) <= 100000",
+    "0 ≤ len(operations) ≤ 100,000",
     "Each operation is exactly one of [\"push\"], [\"pop\"], [\"set\", key, value], or [\"get\", key].",
     "All pop operations are valid and never close the root scope.",
     "Keys and values are non-empty lowercase strings of length at most 20."

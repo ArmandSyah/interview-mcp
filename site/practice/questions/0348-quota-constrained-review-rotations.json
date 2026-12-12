@@ -1,6 +1,6 @@
 {
   "id": "0348-quota-constrained-review-rotations",
-  "title": "Count Review Sequences That Meet Type Quotas",
+  "title": "Count Sequences with Exact Frequencies and Restricted Neighbors",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -9,24 +9,24 @@
     "multiset-state",
     "adjacency-constraints"
   ],
-  "description": "Fill each position in the sequence with exactly one review type. Number the types from 0 through `len(quotas) - 1`. At position `i`, choose a type whose bit is set in `allowed_masks[i]`.\n\nUse type `t` exactly `quotas[t]` times. Adjacent positions must have different types. Types in a pair from `blocked_pairs` cannot be adjacent in either order.\n\nReturn the number of complete sequences that meet these rules. The first and last positions do not wrap around. Two sequences differ if they use different types at any position.",
+  "description": "Build a sequence with one entry per mask in `allowed_masks`. You can put the number `t` at index `i` only if bit `t` of `allowed_masks[i]` is set, counting from bit `0` on the right.\n\nAdjacent numbers must differ and cannot form a pair in `blocked_pairs` in either order. The first and last positions do not wrap around.\n\nReturn the number of sequences in which each number `t` occurs exactly `quotas[t]` times.",
   "constraints": [
-    "1 <= len(allowed_masks) <= 16",
-    "1 <= len(quotas) <= 5 and sum(quotas) == len(allowed_masks)",
-    "0 <= quotas[t] <= len(allowed_masks)",
+    "1 ≤ len(allowed_masks) ≤ 16",
+    "1 ≤ len(quotas) ≤ 5 and sum(quotas) == len(allowed_masks)",
+    "0 ≤ quotas[t] ≤ len(allowed_masks)",
     "Every allowed mask is positive and has no bits at positions len(quotas) or higher",
-    "blocked_pairs contains distinct valid type indices and no duplicate unordered pair"
+    "Each blocked pair contains two distinct numbers from 0 to len(quotas) - 1. No pair appears twice in either order."
   ],
   "examples": [
     {
       "input": "allowed_masks=[7,7,7], quotas=[1,1,1], blocked_pairs=[]",
       "output": "6",
-      "explanation": "Mask 7 allows all three types at every position. Use each type once. There are 3 choices for the first position, then 2, then 1."
+      "explanation": "The mask 7 is 111 in binary, so each position allows 0, 1, or 2. Using each number once gives 3 × 2 × 1 = 6 sequences."
     },
     {
       "input": "allowed_masks=[3, 3], quotas=[1, 1], blocked_pairs=[]",
       "output": "2",
-      "explanation": "Choose type 0 then type 1, or type 1 then type 0. Each order meets both quotas."
+      "explanation": "The two possible sequences are [0, 1] and [1, 0]."
     }
   ],
   "entrypoint": "count_review_rotations",
@@ -110,13 +110,13 @@
     ]
   },
   "hints": [
-    "Occurrences of the same type are indistinguishable, so track counts rather than individual items.",
-    "Future legality depends on the position, remaining quotas, and only the immediately previous type.",
-    "Memoize that compact state after building a symmetric incompatibility lookup."
+    "How can you tell which numbers are still available?",
+    "To choose the next number, which earlier position do you need to check?",
+    "Store the answer for each combination of index, previous number, and remaining counts. Check blocked pairs in both orders."
   ],
   "followups": [
-    "How does the state count grow with the quota values?",
-    "What changes if the first and last positions must also be compatible?",
-    "Could the count be computed modulo a supplied integer without changing the state graph?"
+    "How does the number of possible states depend on the quotas?",
+    "What changes if the last entry must also be compatible with the first?",
+    "Can you count sequences modulo a given integer without changing the states?"
   ]
 }

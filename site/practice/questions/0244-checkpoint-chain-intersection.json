@@ -8,9 +8,9 @@
     "length-alignment",
     "encoded-chain"
   ],
-  "description": "Node `i` links to node `next_indices[i]`. A next index of `-1` ends the chain. Start one traversal at `head_a` and another at `head_b`. Both use the same array of links, and neither chain loops.\n\nReturn the first node index that both chains visit. From that shared node onward, the chains follow the same links. If either head is `-1` or the chains never meet, return `-1`.",
+  "description": "Two linked lists start at indices `head_a` and `head_b`. In both lists, node `i` points to `next_indices[i]`, where `-1` marks the end. A head of `-1` represents an empty list.\n\nReturn the index of the first node the two lists share, or `-1` if they never meet.",
   "constraints": [
-    "0 <= len(next_indices) <= 100000",
+    "0 ≤ len(next_indices) ≤ 100,000",
     "Each next_indices entry is -1 or a valid node index.",
     "Each head is -1 or a valid node index.",
     "The nodes reachable from each head form an acyclic singly linked chain."

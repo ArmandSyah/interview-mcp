@@ -8,9 +8,9 @@
     "stack-simulation",
     "canonicalization"
   ],
-  "description": "Your starting location is the workspace root. Read the entries in `tokens` in order. A directory name enters that child directory.\n\nThe token `\".\"` keeps the current directory. The token `\"..\"` moves to the parent directory, or stays at the root if you are already there.\n\nReturn the directory names along the path from the root to the final directory.\n\nAt the root, return `[]`.",
+  "description": "Return the directory names in the path you reach after applying `tokens` in order, starting at the root.\n\nA directory name moves you into that directory. The token `\".\"` keeps you in place, and `\"..\"` moves you to the parent directory unless you are already at the root. The root path is `[]`.",
   "constraints": [
-    "0 <= len(tokens) <= 100000",
+    "0 ≤ len(tokens) ≤ 100,000",
     "Each token is either \".\", \"..\", or a lowercase English segment name of length at least 1.",
     "Segment names are never equal to \".\" or \"..\".",
     "The answer must preserve the order of the remaining trail segments."

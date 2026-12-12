@@ -8,11 +8,11 @@
     "prefix-count",
     "trie-lookup"
   ],
-  "description": "The catalog `commands` contains command names. Each name appears once. No command name is a prefix of another.\n\nFor each name in `queries`, return the length of the shortest nonempty prefix that identifies that command. A prefix identifies a command if no other command starts with it.\n\nReturn -1 for a query that is not a complete command name. Return the lengths in query order. If there are no queries, return `[]`.",
+  "description": "For each name in `queries`, return the length of its shortest nonempty prefix that no other name in `commands` shares. Return -1 for a name absent from `commands`, even if it uniquely identifies a command.",
   "constraints": [
-    "0 <= len(commands) <= 100000",
-    "1 <= len(command) <= 100 for every command",
-    "0 <= len(queries) <= 100000",
+    "0 ≤ len(commands) ≤ 100,000",
+    "1 ≤ len(command) ≤ 100 for every command",
+    "0 ≤ len(queries) ≤ 100,000",
     "Commands and queries contain lowercase English letters only.",
     "All command names are unique, and no command is a prefix of another command."
   ],

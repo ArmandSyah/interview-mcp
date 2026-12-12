@@ -1,6 +1,6 @@
 {
   "id": "0260-shortest-milestone-trace",
-  "title": "Shortest Window Containing the Milestones in Order",
+  "title": "Shortest Substring Containing a Given Subsequence",
   "difficulty": "Medium",
   "topics": [
     "two-pointers",
@@ -10,13 +10,11 @@
     "window-shrinking",
     "leftmost-tie"
   ],
-  "description": "Read the event codes in `events` from left to right. A window qualifies if it contains every character of `milestones` in order, with possible gaps between them. Repeated milestone characters need separate positions.\n\nReturn the shortest qualifying window as `[start, end]`, with zero-based start and exclusive end. If lengths tie, choose the smallest start. If no window qualifies, return `[-1, -1]`.",
+  "description": "Find the shortest substring of `events` that contains `milestones` as a subsequence. The characters of `milestones` must appear in order but need not be adjacent.\n\nReturn the zero-based indices `[start, end]` with an exclusive end, choosing the earliest start if lengths tie. If no such substring exists, return `[-1, -1]`.",
   "constraints": [
-    "1 <= len(events) <= 20000",
-    "1 <= len(milestones) <= 100",
-    "events and milestones contain only lowercase English letters.",
-    "The milestone characters need not be adjacent inside the chosen event interval.",
-    "The reported end index is exclusive."
+    "1 ≤ len(events) ≤ 20,000",
+    "1 ≤ len(milestones) ≤ 100",
+    "events and milestones contain only lowercase English letters."
   ],
   "examples": [
     {

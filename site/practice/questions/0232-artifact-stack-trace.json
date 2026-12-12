@@ -1,6 +1,6 @@
 {
   "id": "0232-artifact-stack-trace",
-  "title": "Check Whether a Stack Can Produce a Pop Order",
+  "title": "Validate Stack Sequences",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -10,12 +10,12 @@
     "push-pop-validation",
     "sequence-feasibility"
   ],
-  "description": "Use a stack that contains no values before the first push. Push artifact IDs in the exact order given by `push_order`.\n\nBetween pushes or after the final push, you can pop the top ID and record it. Every ID must enter and leave the stack once.\n\nReturn `True` if the complete sequence of popped IDs can equal `pop_order`. Otherwise, return `False`.\n\nAn omitted, repeated, or unknown ID makes the trace impossible. Two empty lists give `True`.",
+  "description": "Starting with an empty stack, push each value in `push_order` once in the given order. You may pop the top value between pushes or after the last push.\n\nReturn whether you can empty the stack so that the sequence of all popped values equals `pop_order`.",
   "constraints": [
-    "0 <= len(push_order) <= 100000",
-    "Artifact IDs in push_order are distinct integers.",
-    "0 <= len(pop_order) <= 100000",
-    "All artifact IDs are integers between -1000000000 and 1000000000."
+    "0 ≤ len(push_order) ≤ 100,000",
+    "All values in push_order are distinct.",
+    "0 ≤ len(pop_order) ≤ 100,000",
+    "All values are integers between -10⁹ and 10⁹."
   ],
   "examples": [
     {
@@ -113,7 +113,7 @@
     "A length or membership mismatch can be rejected before the main simulation."
   ],
   "followups": [
-    "How would the answer change if artifact IDs in push_order were not distinct?",
+    "What changes if push_order contains duplicate values?",
     "Can you produce the actual sequence of push and pop operations for a valid trace?",
     "How would this change if there were two stacks instead of one?"
   ]

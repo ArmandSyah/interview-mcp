@@ -1,6 +1,6 @@
 {
   "id": "0337-required-span-histogram",
-  "title": "Largest Histogram Rectangle That Covers the Required Bars",
+  "title": "Largest Rectangle Covering a Range of Histogram Bars",
   "difficulty": "Medium",
   "topics": [
     "stack",
@@ -9,12 +9,11 @@
     "nearest-smaller-boundaries",
     "anchored-rectangle"
   ],
-  "description": "`heights` lists the heights of consecutive bars of width one. Choose a rectangle that spans whole consecutive bars and includes every index from `required_left` through `required_right`, inclusive. Its height cannot exceed the shortest bar it spans.\n\nReturn the largest area, measured as height times number of bars. If a required bar has height zero, return `0`.",
+  "description": "The array `heights` describes a histogram with bars of width one. Find the largest rectangle that fits under the histogram and spans all bars from `required_left` through `required_right`, inclusive.\n\nThe rectangle can extend over additional whole bars on either side. Return its area.",
   "constraints": [
-    "1 <= len(heights) <= 200000",
-    "0 <= heights[i] <= 1000000000",
-    "0 <= required_left <= required_right < len(heights)",
-    "Every histogram bar has width one."
+    "1 ≤ len(heights) ≤ 200,000",
+    "0 ≤ heights[i] ≤ 10⁹",
+    "0 ≤ required_left ≤ required_right < len(heights)"
   ],
   "examples": [
     {

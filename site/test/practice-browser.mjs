@@ -24,7 +24,10 @@ try {
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
     .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");
-  await page.getByRole("link", { name: "Maximum Number of Mentor–Trainee Pairs" }).click();
+  const scorePairs = page.getByRole("link", { name: "Pair Scores at Least a Given Distance Apart" });
+  assert.equal(await scorePairs.count(), 1);
+  await page.getByLabel("Search questions").fill("Maximum Number of Mentor–Trainee Pairs");
+  await scorePairs.click();
   await page.getByRole("heading", { name: "Worked examples" }).waitFor();
   assert.deepEqual(await page.locator(".brief details[open] dt").allTextContents(), ["Input", "Output", "Explanation"]);
   assert.match(await solutionEditor(page).inputValue(), /maximum_mentor_pairs/);

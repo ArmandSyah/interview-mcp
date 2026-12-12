@@ -172,10 +172,10 @@
   ],
   "difficulty": "easy",
   "constraints": [
-    "0 <= len(daily_gains) <= 100000",
-    "0 <= daily_gains[i] <= 1000000000",
-    "0 <= len(targets) <= 100000",
-    "1 <= targets[i] <= 10^18",
+    "0 ≤ len(daily_gains) ≤ 100,000",
+    "0 ≤ daily_gains[i] ≤ 10⁹",
+    "0 ≤ len(targets) ≤ 100,000",
+    "1 ≤ targets[i] ≤ 10¹⁸",
     "Day indexes are zero-based, and unreachable targets must map to -1."
   ],
   "suboptimal_solutions": [

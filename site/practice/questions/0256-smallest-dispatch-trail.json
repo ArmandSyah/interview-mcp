@@ -1,6 +1,6 @@
 {
   "id": "0256-smallest-dispatch-trail",
-  "title": "Smallest Hub Sequence That Uses Every Trip",
+  "title": "Lexicographically Smallest Trail Using Every Edge",
   "difficulty": "Hard",
   "topics": [
     "advanced-graphs",
@@ -10,24 +10,22 @@
     "lexicographic-traversal",
     "edge-exhaustion"
   ],
-  "description": "Hubs have IDs from `0` through `node_count - 1`. Each pair `[a, b]` in `transfers` represents one trip from hub `a` to hub `b`.\n\nStart at hub `0` and use each listed trip exactly once. Repeated trips and trips back to the same hub each count separately.\n\nReturn the smallest sequence of visited hub IDs in lexicographic order. Compare two sequences at their first differing ID, where the smaller ID wins. A valid sequence always exists and includes the initial hub.",
+  "description": "A directed graph has `node_count` vertices numbered from `0` to `node_count - 1`. Each pair `[a, b]` in `transfers` represents one edge from `a` to `b`, including repeated edges and self-loops.\n\nReturn the lexicographically smallest sequence of vertices that starts at `0` and follows every edge exactly once. At least one such sequence exists.",
   "constraints": [
-    "1 <= node_count <= 200000",
-    "1 <= len(transfers) <= 200000",
-    "Each transfer has exactly two integers in the range [0, node_count - 1].",
-    "Parallel transfers and self-transfers are distinct edges and must each be consumed once.",
-    "At least one route starts at hub 0 and uses each listed trip exactly once."
+    "1 ≤ node_count ≤ 200,000",
+    "1 ≤ len(transfers) ≤ 200,000",
+    "Each pair in transfers contains two integers between 0 and node_count - 1."
   ],
   "examples": [
     {
       "input": "node_count=3, transfers=[[0, 1], [0, 2], [1, 0], [2, 1]]",
       "output": "[0, 1, 0, 2, 1]",
-      "explanation": "Both complete trails begin at 0, and taking hub 1 at the first differing position gives the smaller sequence."
+      "explanation": "Both trails start at 0. The trail that visits 1 next is lexicographically smaller."
     },
     {
       "input": "node_count=2, transfers=[[0, 1], [0, 1], [1, 0]]",
       "output": "[0, 1, 0, 1]",
-      "explanation": "There are two separate trips from 0 to 1. The return trip from 1 to 0 lets the route use both."
+      "explanation": "The edge from 1 to 0 lets you use both copies of the edge from 0 to 1."
     }
   ],
   "entrypoint": "smallest_dispatch_trail",
@@ -132,13 +130,13 @@
     ]
   },
   "hints": [
-    "A locally smallest next hub is desirable, but committing it directly to the final sequence can strand unused transfers.",
-    "Think about placing a hub only after all of its outgoing transfers have been exhausted.",
-    "Order each hub's destinations, build the trail in postorder, then reverse that trail."
+    "Can taking the smallest available neighbor first leave unused edges?",
+    "When can you be sure that a vertex has no unused outgoing edges?",
+    "Visit neighbors in increasing order, append each vertex after exploring its edges, then reverse the result."
   ],
   "followups": [
     "How would you validate the existence conditions if the trail were not guaranteed?",
-    "How would the approach change if the starting hub were not specified?",
+    "What if the trail could start at any vertex?",
     "What tradeoff would you make between sorting adjacency lists and using priority queues?"
   ]
 }

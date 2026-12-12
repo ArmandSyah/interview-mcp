@@ -8,9 +8,9 @@
     "reachable-chain-traversal",
     "dedup-preserve-order"
   ],
-  "description": "To visit node `i`, read `values[i]` and then follow the link at `next_indices[i]`. Start at `head` and follow these indices until -1. The chain never visits a node twice.\n\nReturn each distinct value once, in the order you first visit it. Ignore nodes outside the chain. If `head` is -1, return `[]`.",
+  "description": "Return each distinct value in the linked list once, in order of first appearance.\n\nStart at `head`. Read `values[i]` at node `i` and follow `next_indices[i]` until you reach `-1`. Ignore nodes outside this path.",
   "constraints": [
-    "0 <= len(values) <= 100000",
+    "0 ≤ len(values) ≤ 100,000",
     "len(next_indices) == len(values)",
     "head is -1 or a valid node index.",
     "Each next index is -1 or a valid node index.",

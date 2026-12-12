@@ -10,12 +10,12 @@
     "deadline-greedy",
     "sweep-line-days"
   ],
-  "description": "For each job in `jobs`, `[ready_day, deadline_day]` gives the first and last days you can schedule it. It takes one slot on any integer day from `ready_day` through `deadline_day`, inclusive.\n\nDay indices start at zero. Day `d` has `daily_capacity[d]` slots.\n\nReturn the largest number of jobs you can complete using each job at most once. If no job can use a slot, return `0`.",
+  "description": "Return the maximum number of jobs you can schedule if day `d` has `daily_capacity[d]` available slots. Days start at `0`.\n\nEach entry `[ready_day, deadline_day]` in `jobs` represents one job. You can schedule it once, in any free slot from `ready_day` through `deadline_day`, inclusive.",
   "constraints": [
-    "0 <= len(jobs) <= 100000",
-    "0 <= len(daily_capacity) <= 100000",
-    "0 <= ready_day <= deadline_day < len(daily_capacity) for every job.",
-    "0 <= daily_capacity[d] <= 100000."
+    "0 ≤ len(jobs) ≤ 100,000",
+    "0 ≤ len(daily_capacity) ≤ 100,000",
+    "0 ≤ ready_day ≤ deadline_day < len(daily_capacity) for every job.",
+    "0 ≤ daily_capacity[d] ≤ 100,000."
   ],
   "examples": [
     {

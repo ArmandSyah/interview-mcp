@@ -1,6 +1,6 @@
 {
   "id": "0235-credit-backed-audits",
-  "title": "Minimum Audit Cost When Payments Earn Credits",
+  "title": "Minimum Cost with Store Credits",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -9,12 +9,10 @@
     "balance-state",
     "min-cost"
   ],
-  "description": "`costs` lists the cost of each audit item in processing order. Start with zero credits. For each item, either pay its cost to earn one credit or spend one existing credit to process it for free.\n\nReturn the lowest total payment that processes every item. A free item earns no credit.\n\nAny credits left after the final item have no value. An empty list costs `0`.",
+  "description": "You buy items in the order given by `costs`, starting with no credits. For each item, you can pay its price to earn one credit or spend one credit to get it free.\n\nReturn the minimum total price you must pay for all the items.",
   "constraints": [
-    "0 <= len(costs) <= 500",
-    "0 <= costs[i] <= 1000000",
-    "You can spend an earned credit only on a later item.",
-    "The answer fits in a signed 64-bit integer."
+    "0 ≤ len(costs) ≤ 500",
+    "0 ≤ costs[i] ≤ 10⁶"
   ],
   "examples": [
     {
@@ -25,7 +23,7 @@
     {
       "input": "costs=[5, 100]",
       "output": "5",
-      "explanation": "Pay 5 for the first audit. Its credit covers the second audit, including its full cost of 100."
+      "explanation": "Paying 5 for the first item earns a credit that covers the entire price of the second item, 100."
     }
   ],
   "entrypoint": "min_credit_backed_audit_cost",

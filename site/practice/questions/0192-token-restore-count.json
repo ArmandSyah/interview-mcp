@@ -1,6 +1,6 @@
 {
   "id": "0192-token-restore-count",
-  "title": "Count Ways to Split Digits into Numbers from 1 to 26",
+  "title": "Count Ways to Split a Digit String",
   "difficulty": "Medium",
   "topics": [
     "string",
@@ -9,11 +9,11 @@
     "prefix-dp",
     "parsing"
   ],
-  "description": "Read `token` as a string of decimal digits. Its positions determine where you can split it. Split the entire string into consecutive pieces.\n\nEach piece must be a single digit from 1 through 9 or a two-digit number from 10 through 26. A leading zero makes a piece invalid.\n\nReturn the number of valid splits modulo 1,000,000,007. If the token is empty or no split qualifies, return 0.",
+  "description": "How many ways can you split the digit string `token` into integers from `1` through `26`? Each digit must belong to exactly one number, and no number can start with zero.\n\nReturn the count modulo 1,000,000,007, or `0` if the string is empty.",
   "constraints": [
-    "0 <= len(token) <= 100000",
+    "0 ≤ len(token) ≤ 100,000",
     "token contains only characters '0' through '9'.",
-    "Use modulo 1000000007 for the final count.",
+    "Use modulo 1,000,000,007 for the final count.",
     "A standalone '0' segment is invalid."
   ],
   "examples": [

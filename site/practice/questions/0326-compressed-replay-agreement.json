@@ -9,13 +9,13 @@
     "compressed-streams",
     "residual-runs"
   ],
-  "description": "The two streams have equal length after decoding. The lists `runs_a` and `runs_b` describe those streams. Each pair `[label, count]` represents `count` consecutive copies of `label`. At each position, the streams agree if their labels match.\n\nReturn `[matching_positions, longest_agreement_run]` without expanding the streams. The first value counts all matching positions. The second counts the longest consecutive sequence of matches, even across changes of label.\n\nIf no positions match, return `[0, 0]`.",
+  "description": "In `runs_a` and `runs_b`, each pair `[label, count]` represents `count` consecutive copies of `label`. Both sequences have the same length.\n\nWithout expanding the sequences, return `[matching_positions, longest_agreement_run]`. The first number counts positions where the labels match. The second is the longest stretch of consecutive matches, even if the label changes.\n\nIf no positions match, return `[0, 0]`.",
   "constraints": [
-    "1 <= len(runs_a), len(runs_b) <= 100000",
+    "1 ≤ len(runs_a), len(runs_b) ≤ 100,000",
     "Each label is a non-empty lowercase English string of length at most 20.",
-    "1 <= count <= 1000000000000 for every run.",
+    "1 ≤ count ≤ 10¹² for every run.",
     "Adjacent runs within one encoding have different labels.",
-    "The two expanded lengths are equal and at most 1000000000000."
+    "The two expanded lengths are equal and at most 10¹²."
   ],
   "examples": [
     {

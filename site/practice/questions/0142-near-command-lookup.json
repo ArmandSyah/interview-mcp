@@ -1,6 +1,6 @@
 {
   "id": "0142-near-command-lookup",
-  "title": "Find the First Command Exactly One Letter Away",
+  "title": "First String That Differs by One Character",
   "difficulty": "Medium",
   "topics": [
     "string",
@@ -9,11 +9,11 @@
     "one-edit-search",
     "batch-query"
   ],
-  "description": "`commands` contains command names in priority order. For each string in `queries`, find commands of equal length that differ from the query at exactly one position. An identical name has zero differences.\n\nReturn the smallest zero-based index of a matching command for each query, in query order. Use -1 if no command matches.",
+  "description": "For each string in `queries`, return the first zero-based index in `commands` whose string has the same length and differs at exactly one position. Return the indices in query order, using `-1` when there is no match.",
   "constraints": [
-    "0 <= len(commands), len(queries) <= 50000",
+    "0 ≤ len(commands), len(queries) ≤ 50,000",
     "Commands and queries contain only lowercase English letters.",
-    "The total number of characters across commands and queries is at most 200000.",
+    "The total number of characters across commands and queries is at most 200,000.",
     "Return the smallest original command index among valid matches."
   ],
   "examples": [

@@ -165,10 +165,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(routes) <= 100000",
-    "0 <= len(requests) <= 100000",
+    "0 ≤ len(routes) ≤ 100,000",
+    "0 ≤ len(requests) ≤ 100,000",
     "Each path is / or contains one or more nonempty segments separated by slashes, with a leading slash. Segments contain lowercase English letters or digits.",
-    "The total number of characters across routes and requests is at most 1000000.",
+    "The total number of characters across routes and requests is at most 10⁶.",
     "Matching must respect whole path segments, so `/api` is not a prefix match for `/apiary`."
   ],
   "suboptimal_solutions": [

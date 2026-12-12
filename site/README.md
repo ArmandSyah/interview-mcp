@@ -6,7 +6,7 @@ Choose a coding question, run its worked examples, and resume your draft in the 
 [Coding practice](https://armandsyah.github.io/interview-mcp/practice/) · [System design studio](https://armandsyah.github.io/interview-mcp/practice/design/)
 
 The browser sends code to the Workbench server only after confirmation. Each case requires a fresh microVM. Static hosting alone supports browsing, editing, and saving drafts. [Runner setup](practice/runner/README.md)
-The source catalog contains 370 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
+The source catalog contains 372 coding questions and the system design curriculum. Public Pages serves the catalog from its deployed revision.
 [Browser and hosting guide](../docs/browser-practice.md)
 
 Public browser practice works without an account. The repository also includes a separate site template with Supabase sign-in and Paddle sandbox checkout.

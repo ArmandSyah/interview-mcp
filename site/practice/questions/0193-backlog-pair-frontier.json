@@ -1,6 +1,6 @@
 {
   "id": "0193-backlog-pair-frontier",
-  "title": "First K Pairs by Increasing Sum",
+  "title": "K Pairs With the Smallest Sums",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,12 +10,12 @@
     "sorted-arrays",
     "k-best-pairs"
   ],
-  "description": "The backlog weights come from two sorted lists, `loads_a` and `loads_b`. Form a pair by choosing one index from each list. Rank pairs by increasing sum, then by index in `loads_a`, then by index in `loads_b`.\n\nReturn the values of the first `k` pairs in rank order, or all pairs if fewer exist. Equal values at different indices represent separate choices. For zero requested pairs or an empty input list, return `[]`.",
+  "description": "Given two sorted arrays `loads_a` and `loads_b`, return the first `k` pairs `[loads_a[i], loads_b[j]]` in order of increasing sum. Break ties by smaller `i`, then smaller `j`.\n\nEach index pair counts separately, even when the values match. If fewer than `k` pairs exist, return them all.",
   "constraints": [
-    "0 <= len(loads_a), len(loads_b) <= 100000",
+    "0 ≤ len(loads_a), len(loads_b) ≤ 100,000",
     "loads_a and loads_b are sorted in nondecreasing order.",
-    "-1000000000 <= each load <= 1000000000",
-    "0 <= k <= 100000",
+    "-10⁹ ≤ each load ≤ 10⁹",
+    "0 ≤ k ≤ 100,000",
     "The output may contain duplicate value pairs when they come from different index pairs."
   ],
   "examples": [

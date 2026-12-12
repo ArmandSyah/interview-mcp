@@ -89,7 +89,10 @@ def test_get_problem_description_uses_attempt_id(
 
     assert "# Pair Budget Match" in description
     assert "Return indices" in description
-    assert "prices=[4,9,1,8]" in description
+    assert (
+        "### Example 1\n\nInput: `prices=[4,9,1,8], budget=10`\n\n"
+        "Output: `[1, 2]`\n\nExplanation: 9 + 1 = 10."
+    ) in description
     assert "Return any valid pair." in description
 
 

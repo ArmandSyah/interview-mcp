@@ -44,10 +44,10 @@
     }
   ],
   "constraints": [
-    "0 <= len(inspections) <= 100000",
+    "0 ≤ len(inspections) ≤ 100,000",
     "Each inspection is [grant_value, cooldown].",
-    "0 <= grant_value <= 1000000000",
-    "0 <= cooldown <= 100000"
+    "0 ≤ grant_value ≤ 10⁹",
+    "0 ≤ cooldown ≤ 100,000"
   ],
   "starter_code": {
     "python": "def max_inspection_grants(inspections: list[list[int]]) -> int:\n    \"\"\"Example call and expected return.\n\n    >>> max_inspection_grants([[6, 1], [2, 1], [8, 1], [4, 0]])\n    14\n    \"\"\"\n    pass\n"

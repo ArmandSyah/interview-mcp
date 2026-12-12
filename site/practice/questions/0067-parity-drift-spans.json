@@ -1,6 +1,6 @@
 {
   "id": "0067-parity-drift-spans",
-  "title": "Count Spans With at Most One Odd Frequency",
+  "title": "Count Subarrays With at Most One Odd Frequency",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,11 +10,11 @@
     "prefix-state-counts",
     "at-most-one-odd"
   ],
-  "description": "`events` records feature IDs in arrival order. The possible IDs range from `0` through `feature_count - 1`. A span contains one or more consecutive events.\n\nCount the occurrences of each feature within a span.\n\nReturn the number of spans where at most one feature has an odd count. Count different positions separately, even when their events match. An empty list gives `0`.",
+  "description": "Return the number of nonempty subarrays of `events` in which at most one distinct value occurs an odd number of times. Each value is an integer from 0 through `feature_count - 1`.",
   "constraints": [
-    "0 <= len(events) <= 200000",
-    "1 <= feature_count <= 15",
-    "0 <= events[i] < feature_count",
+    "0 ≤ len(events) ≤ 200,000",
+    "1 ≤ feature_count ≤ 15",
+    "0 ≤ events[i] < feature_count",
     "The answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -98,9 +98,9 @@
     ]
   },
   "hints": [
-    "The actual counts are less important than whether each count is currently odd or even.",
-    "Compare prefix states: a span is nearly balanced when two states are equal or differ in one feature bit.",
-    "Count how many earlier prefix states could pair with the current state instead of enumerating spans."
+    "Do you need each frequency or just its parity?",
+    "Use one bit per value to record whether its count is odd. How do two prefix masks describe a subarray?",
+    "Count earlier masks that match the current mask or differ by exactly one bit."
   ],
   "followups": [
     "How would the complexity change if feature_count were much larger?",

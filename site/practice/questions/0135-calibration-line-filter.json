@@ -9,11 +9,11 @@
     "cross-product",
     "candidate-reduction"
   ],
-  "description": "Each `[x, y]` in `points` represents a distinct point on a plane. You may discard one point or keep every point.\n\nReturn `True` if all remaining points can lie on one straight line, including a vertical line. Otherwise, return `False`. Any set of at most two remaining points qualifies, including the empty set.",
+  "description": "Return `True` if all the points in `points` lie on a single straight line after removing at most one point. Otherwise, return `False`.\n\nEach entry `[x, y]` represents a distinct point. A vertical line is valid, and any set of at most two points qualifies.",
   "constraints": [
-    "0 <= len(points) <= 100000",
+    "0 ≤ len(points) ≤ 100,000",
     "Each point is [x, y] with integer coordinates.",
-    "-1000000000 <= x, y <= 1000000000",
+    "-10⁹ ≤ x, y ≤ 10⁹",
     "All points are distinct."
   ],
   "examples": [

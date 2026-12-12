@@ -1,6 +1,6 @@
 {
   "id": "0197-budgeted-noise-stretch",
-  "title": "Longest Event Run Within Both Limits",
+  "title": "Longest Subarray Within a Budget and a Distinct Value Limit",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,12 +9,12 @@
     "frequency-map",
     "dual-invariant"
   ],
-  "description": "Read `labels[i]` and `costs[i]` together. They give the label and noise cost of event `i`. Choose consecutive events with at most `max_distinct` distinct labels and total cost at most `budget`.\n\nReturn the greatest number of events you can choose. If no nonempty run qualifies, return 0.",
+  "description": "Each element `labels[i]` has a cost of `costs[i]`. Return the length of the longest contiguous subarray with at most `max_distinct` different labels and a total cost of at most `budget`.\n\nIf no nonempty subarray meets both limits, return `0`.",
   "constraints": [
-    "0 <= len(labels) == len(costs) <= 100000",
-    "0 <= costs[i] <= 1000000",
-    "0 <= max_distinct <= len(labels)",
-    "0 <= budget <= 1000000000000",
+    "0 ≤ len(labels) == len(costs) ≤ 100,000",
+    "0 ≤ costs[i] ≤ 10⁶",
+    "0 ≤ max_distinct ≤ len(labels)",
+    "0 ≤ budget ≤ 10¹²",
     "Each label is a non-empty lowercase string."
   ],
   "examples": [

@@ -1,6 +1,6 @@
 {
   "id": "0148-refresh-batch-groups",
-  "title": "Fewest Certificate Refresh Batches",
+  "title": "Minimum Groups With a Bounded Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,12 +9,12 @@
     "sort-and-scan",
     "coverage-grouping"
   ],
-  "description": "Read one refresh day per certificate from `days`. Several certificates can share a day. Assign every certificate to exactly one batch.\n\nWithin each batch, the latest day minus the earliest day must be at most `span`. Equal days can share a batch.\n\nReturn the fewest batches that cover all certificates, or 0 for an empty list.",
+  "description": "Divide the values in `days` into as few groups as possible so that the largest and smallest values in each group differ by at most `span`. Return the number of groups.\n\nEach entry must belong to exactly one group. You may group entries in any order.",
   "constraints": [
-    "0 <= len(days) <= 100000",
-    "0 <= span <= 1000000000",
-    "Each day is an integer between 0 and 1000000000.",
-    "A certificate must belong to exactly one batch."
+    "0 ≤ len(days) ≤ 100,000",
+    "0 ≤ span ≤ 10⁹",
+    "Each day is an integer between 0 and 10⁹.",
+    "A entry must belong to exactly one batch."
   ],
   "examples": [
     {
@@ -25,7 +25,7 @@
     {
       "input": "days=[5, 5, 5], span=0",
       "output": "1",
-      "explanation": "All three certificates have the same time. They fit in one batch even with a span of zero."
+      "explanation": "All three values are equal. They fit in one batch even with a span of zero."
     }
   ],
   "entrypoint": "min_refresh_batches",

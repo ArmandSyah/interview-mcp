@@ -10,12 +10,11 @@
     "block-partition",
     "mismatch-cost"
   ],
-  "description": "A run in `bits` contains consecutive copies of one bit. It ends at the next different bit or at the end of the string, and starts at the previous change or the start of the string. You may flip any one character from 0 to 1 or from 1 to 0 in one operation. Keep the string length fixed.\n\nReturn the fewest flips that put every run length between `min_run` and `max_run`, inclusive. The empty string needs `0` flips. If no repair is possible, return `-1`.",
+  "description": "A run is a maximal group of consecutive equal bits. For example, `00111` has two runs of lengths `2` and `3`.\n\nReturn the minimum number of bits you must flip in `bits` so that every run has length between `min_run` and `max_run`, inclusive. An empty string needs `0` flips. If no sequence of flips works, return `-1`.",
   "constraints": [
-    "0 <= len(bits) <= 5000",
+    "0 ≤ len(bits) ≤ 5,000",
     "bits contains only the characters 0 and 1",
-    "1 <= min_run <= max_run <= 50",
-    "A repaired string must keep the original length"
+    "1 ≤ min_run ≤ max_run ≤ 50"
   ],
   "examples": [
     {
@@ -96,9 +95,9 @@
     ]
   },
   "hints": [
-    "Describe a valid repaired string by the lengths and bits of its maximal runs.",
-    "Prefix mismatch totals make the flip cost of one all-equal block available immediately.",
-    "A completed zero block can only follow a completed one block, and each candidate block length lies inside the stated bounds."
+    "What are the possible lengths and values of the final run?",
+    "Use prefix sums to count the flips needed to change a substring to all zeros or all ones.",
+    "If the last run contains zeros, any run before it must end in a one. Try each allowed length for the final run."
   ],
   "followups": [
     "Why do transitions need only the opposite ending bit?",

@@ -179,8 +179,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= services <= 100000",
-    "0 <= len(dependencies) <= 200000",
+    "0 ≤ services ≤ 100,000",
+    "0 ≤ len(dependencies) ≤ 200,000",
     "Each dependency is a two-item list [before, after].",
     "Every dependency endpoint is an integer in the range [0, services - 1].",
     "Duplicate dependency pairs should be treated as one prerequisite edge."

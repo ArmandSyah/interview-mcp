@@ -26,10 +26,10 @@ const groups = {
 const normalize = value => value.toLowerCase().replace(/[-_\s]+/g, " ").trim();
 const byAlias = new Map(Object.entries(groups).flatMap(([label, aliases]) =>
   [label, ...aliases].map(alias => [normalize(alias), label])));
-export function questionIndex(problem) {
+export function questionIndex(problem, previousTitle = "") {
   const labels = new Set(problem.topics.map(tag => byAlias.get(normalize(tag))).filter(Boolean));
   if (labels.has("1D dynamic programming") || labels.has("2D dynamic programming")) labels.add("Dynamic programming");
-  const terms = [problem.id, problem.title, ...problem.topics, ...labels];
+  const terms = [problem.id, problem.title, previousTitle, ...problem.topics, ...labels];
   for (const label of labels) terms.push(...groups[label]);
   return { labels, searchText: normalize(terms.join(" ")) };
 }

@@ -1,6 +1,7 @@
 """The browser index includes every published question. Details load on demand."""
 
 import json
+import re
 
 import pytest
 
@@ -29,6 +30,14 @@ def test_browser_export_matches_the_public_exercises() -> None:
         }
         assert "canonical_solution_md" not in row
         assert "test_cases" not in row
+
+
+def test_large_numeric_bounds_use_separators_or_superscripts() -> None:
+    unformatted = re.compile(r"\b[1-9]\d{3,}\b|\b(?:2|10)(?:\^|\*\*)\d+")
+    for path in source_paths():
+        source = json.loads(path.read_text(encoding="utf-8"))
+        for limit in source["constraints"]:
+            assert not unformatted.search(limit), f"{path.stem} has an unformatted limit: {limit}"
 
 
 @pytest.mark.parametrize(

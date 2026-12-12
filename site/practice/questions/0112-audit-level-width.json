@@ -1,6 +1,6 @@
 {
   "id": "0112-audit-level-width",
-  "title": "Maximum Width of a Binary Tree Level",
+  "title": "Maximum Width of a Binary Tree",
   "difficulty": "Medium",
   "topics": [
     "tree",
@@ -9,9 +9,9 @@
     "level-order-traversal",
     "indexed-tree-width"
   ],
-  "description": "Read `level_order` as the positions of nodes in a binary tree. Some positions can be empty. Slot 0 holds the root.\n\nThe children of slot `i` occupy slots `2*i + 1` and `2*i + 2`. A slot is empty if it contains `None` or its index falls outside the list.\n\nThe width of a level counts all slots from its first node through its last node, including empty slots between them. Return the largest level width. An empty tree has width `0`.",
+  "description": "Return the maximum width of any level in the binary tree `level_order`. The width counts positions from the first node to the last on that level, including any gaps between them.\n\nThe root has index `0`. The children of node `i` have indices `2*i + 1` and `2*i + 2`. A value of `None` or an index outside the array represents a missing node. An empty tree has width `0`.",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
+    "0 ≤ len(level_order) ≤ 100,000",
     "Every nonempty slot holds an integer. Its value does not affect the width.",
     "Every nonempty slot except the root has a nonempty parent.",
     "Expected time complexity is O(n), where n is the number of list entries inspected."

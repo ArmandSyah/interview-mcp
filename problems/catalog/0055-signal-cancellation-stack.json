@@ -140,8 +140,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(signals) <= 200000",
-    "-1000000000 <= signals[i] <= 1000000000",
+    "0 ≤ len(signals) ≤ 200,000",
+    "-10⁹ ≤ signals[i] ≤ 10⁹",
     "signals[i] is never 0.",
     "Only adjacent signals with equal absolute value and opposite signs cancel.",
     "The relative order of surviving signals must be preserved."

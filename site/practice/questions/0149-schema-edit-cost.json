@@ -1,6 +1,6 @@
 {
   "id": "0149-schema-edit-cost",
-  "title": "Minimum Cost to Edit an Ordered Field List",
+  "title": "Minimum Edit Cost Between Two Lists",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,9 +10,9 @@
     "edit-distance",
     "sequence-alignment"
   ],
-  "description": "Edit `current` until its fields appear in exactly the same order as the fields in `target`.\n\nYou may insert or delete one field for cost 1, or rename one field for cost 2. Keeping an equal field in place costs nothing. Names can repeat.\n\nReturn the minimum total cost. If either list is empty, the cost is the length of the other list.",
+  "description": "Return the minimum cost to transform `current` into `target`. Inserting or deleting an element costs 1, and replacing an element costs 2. Elements can repeat, and the final order must match `target` exactly.",
   "constraints": [
-    "0 <= len(current), len(target) <= 500",
+    "0 ≤ len(current), len(target) ≤ 500",
     "Each field name is a non-empty lowercase string of length at most 30.",
     "Each insertion or deletion costs 1. Each rename costs 2.",
     "Names can repeat in either list."

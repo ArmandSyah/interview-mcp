@@ -1,6 +1,6 @@
 {
   "id": "0231-release-cut-boundaries",
-  "title": "Count Splits Where Left Scores Never Exceed Right Scores",
+  "title": "Count Splits with Ordered Left and Right Parts",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,12 +10,10 @@
     "suffix-minimum",
     "boundary-invariant"
   ],
-  "description": "`scores` contains release risk scores in order. A cut divides the list between consecutive entries into two nonempty parts. It qualifies if every score on the left is at most every score on the right.\n\nReturn the number of qualifying cut positions. Equal scores on opposite sides are allowed. If the list has fewer than two scores, return `0`.",
+  "description": "Count the ways to split `scores` into two nonempty subarrays where the left maximum is at most the right minimum.",
   "constraints": [
-    "0 <= len(scores) <= 100000",
-    "Each score is an integer between -1000000000 and 1000000000.",
-    "A cut can only be placed between adjacent positions, so there are len(scores) - 1 possible boundaries.",
-    "Equal scores across a boundary are allowed because the comparison is less than or equal."
+    "0 ≤ len(scores) ≤ 100,000",
+    "Each score is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {

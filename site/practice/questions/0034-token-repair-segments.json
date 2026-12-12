@@ -9,12 +9,12 @@
     "string-segmentation",
     "minimum-cost"
   ],
-  "description": "Spell `target` by joining strings from `pieces`. You may choose their order. Each use of `pieces[i]` costs `costs[i]`. You can use an entry more than once.\n\nReturn the lowest total cost that produces exactly `target`. Return -1 if no combination produces it. An empty target costs 0.",
+  "description": "Return the minimum cost to form `target` by joining strings from `pieces` in any order, or -1 if impossible. You can reuse each `pieces[i]` at a cost of `costs[i]` per use.",
   "constraints": [
-    "0 <= len(target) <= 2000",
-    "1 <= len(pieces) == len(costs) <= 300",
-    "1 <= len(pieces[i]) <= 100",
-    "1 <= costs[i] <= 1000000",
+    "0 ≤ len(target) ≤ 2,000",
+    "1 ≤ len(pieces) == len(costs) ≤ 300",
+    "1 ≤ len(pieces[i]) ≤ 100",
+    "1 ≤ costs[i] ≤ 10⁶",
     "target and pieces contain lowercase English letters only."
   ],
   "examples": [

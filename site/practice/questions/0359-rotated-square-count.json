@@ -10,10 +10,10 @@
     "integer-parity",
     "point-hashing"
   ],
-  "description": "Each point has integer coordinates `[x, y]` in `points`. No point appears twice.\n\nReturn the number of different sets of four points that form a square with positive side length. Count each square once, regardless of vertex order or orientation. If fewer than four points are available, return 0.",
+  "description": "Given an array `points` of distinct points `[x, y]`, return the number of sets of four points that form a square in any orientation.",
   "constraints": [
-    "1 <= points.length <= 2000",
-    "Every point has two integer coordinates between -10^9 and 10^9",
+    "1 ≤ points.length ≤ 2,000",
+    "Every point has two integer coordinates between -10⁹ and 10⁹",
     "All input points are distinct",
     "The number of squares fits in a signed 64-bit integer"
   ],

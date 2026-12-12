@@ -1,6 +1,6 @@
 {
   "id": "0299-duplicate-label-budget",
-  "title": "Longest Segment with at Most K Repeated Labels",
+  "title": "Longest Subarray with at Most K Repeated Values",
   "difficulty": "Medium",
   "topics": [
     "sliding-window",
@@ -10,18 +10,17 @@
     "duplicate-label-count",
     "two-pointers"
   ],
-  "description": "Pick a run of adjacent entries from `labels`. Each distinct label that occurs at least twice in the segment consumes one unit of the budget `k`. Additional copies of that label consume no further units.\n\nReturn the length of the longest segment within budget. An empty list gives `0`, and a zero budget allows only distinct labels.",
+  "description": "Given an integer array `labels`, return the length of the longest subarray in which at most `k` distinct values occur more than once.",
   "constraints": [
-    "0 <= len(labels) <= 200000",
-    "-1000000000 <= labels[i] <= 1000000000",
-    "0 <= k <= 200000",
-    "A label consumes one budget unit exactly when its frequency in the segment is at least two"
+    "0 ≤ len(labels) ≤ 200,000",
+    "-10⁹ ≤ labels[i] ≤ 10⁹",
+    "0 ≤ k ≤ 200,000"
   ],
   "examples": [
     {
       "input": "labels=[1,1,1,2,2,3], k=1",
       "output": "4",
-      "explanation": "A segment such as [1,1,1,2] has only label 1 repeated. Any length-5 segment repeats both 1 and 2."
+      "explanation": "In [1, 1, 1, 2], only 1 repeats. Every subarray of length 5 repeats both 1 and 2."
     },
     {
       "input": "labels=[1, 1, 2, 3], k=0",
@@ -31,7 +30,7 @@
     {
       "input": "labels=[1, 2, 3], k=0",
       "output": "3",
-      "explanation": "Every label appears exactly once. The whole list fits without using any allowance for repeated labels."
+      "explanation": "Every value appears once, so the whole array qualifies."
     }
   ],
   "entrypoint": "longest_duplicate_label_budget",
@@ -118,13 +117,13 @@
     ]
   },
   "hints": [
-    "Track a window frequency map, but identify the exact frequency change that consumes budget.",
-    "A label starts consuming one unit only when its count changes from one to two.",
-    "Shrink while too many labels are repeated, and release a budget unit when a count changes from two to one."
+    "How does adding an element affect the number of distinct repeated values?",
+    "A value starts to count when its frequency rises from one to two.",
+    "Shrink the window while too many values repeat. Which removals reduce the count?"
   ],
   "followups": [
     "How would you count all valid segments instead of finding the longest one?",
-    "Why does a label with frequency ten still consume only one unit?",
+    "What happens when you remove one occurrence of a value that appears three times?",
     "How would the predicate change if each label had its own repetition threshold?"
   ]
 }

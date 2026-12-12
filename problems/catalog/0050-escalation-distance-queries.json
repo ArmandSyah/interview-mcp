@@ -228,11 +228,11 @@
   ],
   "difficulty": "hard",
   "constraints": [
-    "1 <= len(parent) <= 100000",
-    "0 <= len(queries) <= 100000",
+    "1 ≤ len(parent) ≤ 100,000",
+    "0 ≤ len(queries) ≤ 100,000",
     "parent describes a valid rooted tree with exactly one -1 root.",
     "Every non-root parent value is an integer between 0 and len(parent) - 1.",
-    "Each query has the form [a, b] with 0 <= a, b < len(parent)."
+    "Each query has the form [a, b] with 0 ≤ a, b < len(parent)."
   ],
   "suboptimal_solutions": [
     {

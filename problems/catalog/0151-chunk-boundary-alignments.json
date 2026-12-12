@@ -155,8 +155,8 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(left_chunks), len(right_chunks) <= 200000",
-    "1 <= left_chunks[i], right_chunks[j] <= 1000000000",
+    "1 ≤ len(left_chunks), len(right_chunks) ≤ 200,000",
+    "1 ≤ left_chunks[i], right_chunks[j] ≤ 10⁹",
     "The total byte count of either list fits in a signed 64-bit integer.",
     "Keep the original chunk order. Only adjacent chunks from the same list can form a group."
   ],

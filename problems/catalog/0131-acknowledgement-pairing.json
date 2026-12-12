@@ -176,10 +176,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(requests), len(acknowledgements) <= 100000",
+    "0 ≤ len(requests), len(acknowledgements) ≤ 100,000",
     "requests and acknowledgements are sorted in nondecreasing order.",
-    "0 <= min_delay <= max_delay <= 1000000000",
-    "All timestamps are integers between 0 and 1000000000."
+    "0 ≤ min_delay ≤ max_delay ≤ 10⁹",
+    "All timestamps are integers between 0 and 10⁹."
   ],
   "suboptimal_solutions": [
     {

@@ -1,6 +1,6 @@
 {
   "id": "0278-blocked-seat-assignments",
-  "title": "Count Cell Selections with Distinct Rows and Columns",
+  "title": "Count Ways to Choose K Cells in Distinct Rows and Columns",
   "difficulty": "Medium",
   "topics": [
     "backtracking",
@@ -11,12 +11,12 @@
     "used-column-mask",
     "cardinality-pruning"
   ],
-  "description": "Choosing a cell in the rectangular matrix `available` means choosing its row and its column together. A value of one permits the pairing and zero blocks it. Choose exactly `k` permitted cells so that no two share a row or column.\n\nReturn the number of distinct sets of chosen cells. Selection order has no effect.\n\nIf `k` is zero, count one empty set. If there are too few rows or columns, return `0`.",
+  "description": "Given a binary matrix `available`, return the number of ways to choose `k` cells containing `1` so that no two share a row or column.\n\nThe order of selection does not matter. There is one way to choose zero cells.",
   "constraints": [
-    "0 <= len(available) <= 10",
-    "All rows have the same length and 0 <= column count <= 10.",
+    "0 ≤ len(available) ≤ 10",
+    "All rows have the same length and 0 ≤ column count ≤ 10.",
     "Every matrix value is `0` or `1`.",
-    "0 <= k <= 10",
+    "0 ≤ k ≤ 10",
     "The exact answer fits in a signed 64-bit integer."
   ],
   "examples": [
@@ -28,7 +28,7 @@
     {
       "input": "available=[], k=0",
       "output": "1",
-      "explanation": "Selecting zero cells produces one selection: the empty set. An empty board still permits that selection."
+      "explanation": "The empty set is the only way to choose zero cells, even on an empty board."
     }
   ],
   "entrypoint": "count_blocked_seat_assignments",

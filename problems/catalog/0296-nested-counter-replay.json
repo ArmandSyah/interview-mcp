@@ -214,10 +214,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(operations) = len(values) <= 200000",
+    "0 ≤ len(operations) = len(values) ≤ 200,000",
     "operations[i] is one of begin, add, commit, or rollback",
     "Each commit or rollback closes an open transaction. All transactions close before the sequence ends.",
-    "-1000000000 <= values[i] <= 1000000000, and totals fit in a signed 64-bit integer"
+    "-10⁹ ≤ values[i] ≤ 10⁹, and totals fit in a signed 64-bit integer"
   ],
   "suboptimal_solutions": [
     {

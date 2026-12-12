@@ -20,10 +20,10 @@ from server.sandbox.languages import (
 from server.workspace import build_solution_scaffold_contents, scaffold_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "supabase/migrations/20261202090100_design_curriculum.sql"
+OUTPUT = ROOT / "supabase/migrations/20261212144942_direct_design_prompts.sql"
 
 
-GRADING_OUTPUT = ROOT / "supabase/migrations/20261202124141_online_grading_catalog.sql"
+GRADING_OUTPUT = ROOT / "supabase/migrations/20261212144944_direct_coding_prompts.sql"
 
 
 def build_seed(*, grading: bool = False) -> str:

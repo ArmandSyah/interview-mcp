@@ -205,9 +205,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= service_count <= 100000",
-    "0 <= len(routes) <= 200000",
-    "Each route is [source, target] with 0 <= source, target < service_count.",
+    "0 ≤ service_count ≤ 100,000",
+    "0 ≤ len(routes) ≤ 200,000",
+    "Each route is [source, target] with 0 ≤ source, target < service_count.",
     "Duplicate routes may appear and should be treated as repeated outgoing choices.",
     "Return labels sorted in increasing numeric order."
   ],

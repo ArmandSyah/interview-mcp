@@ -10,10 +10,10 @@
     "downward-path",
     "parity-state"
   ],
-  "description": "Read the binary tree from `values`, starting at its root at index 0. For index `i`, the left and right children occupy indices `2*i+1` and `2*i+2`, when present.\n\nA `None` entry or an index beyond the list represents a missing node. Ignore entries below a missing parent.\n\nA path can start at any present node and move down one child at a time. Each move must alternate between an even value and an odd value.\n\nReturn the largest number of nodes on such a path. A single node qualifies. An empty tree gives 0.",
+  "description": "Find the longest downward path in a binary tree whose node values alternate between even and odd. Return its length in nodes, or `0` for an empty tree. The path can start at any node.\n\nThe root is at index `0` in `values`. The children of index `i` are at `2*i + 1` and `2*i + 2`. Ignore missing nodes and their descendants. A node is missing if its index is outside the array or its value is `None`.",
   "constraints": [
-    "0 <= len(values) <= 100000",
-    "Each non-missing value is an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(values) ≤ 100,000",
+    "Each non-missing value is an integer between -10⁹ and 10⁹.",
     "A child position of a missing node is ignored even if a later list entry exists.",
     "Paths move only from parent to child."
   ],

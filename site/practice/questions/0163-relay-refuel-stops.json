@@ -10,13 +10,13 @@
     "greedy-frontier",
     "minimum-stops"
   ],
-  "description": "At position 0, the drone has `start_charge` units of charge available for its trip. Travel toward `target` uses one unit of charge per unit of distance. Each pair `[position, charge]` in `stations` gives a station on the route.\n\nOn arrival, you may stop once to add its full charge, even if your remaining charge is zero. Return the fewest stops that let the drone reach `target`. If the drone cannot reach it, return -1.",
+  "description": "A drone starts at position `0` with `start_charge` units of energy and uses one unit per unit of distance. Return the fewest charging stops it needs to reach `target`, or `-1` if it cannot get there.\n\nEach station in `stations` is a pair `[position, charge]`. When the drone reaches a station, even with no energy left, it may stop once to collect the full charge.",
   "constraints": [
-    "1 <= target <= 1000000000",
-    "0 <= start_charge <= 1000000000",
-    "0 <= len(stations) <= 100000",
+    "1 ≤ target ≤ 10⁹",
+    "0 ≤ start_charge ≤ 10⁹",
+    "0 ≤ len(stations) ≤ 100,000",
     "stations are sorted by strictly increasing position, with 0 < position < target.",
-    "0 <= charge <= 1000000000 at every station."
+    "0 ≤ charge ≤ 10⁹ at every station."
   ],
   "examples": [
     {

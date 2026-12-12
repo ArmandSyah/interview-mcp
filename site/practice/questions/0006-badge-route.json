@@ -8,10 +8,10 @@
     "bfs",
     "expanded-state"
   ],
-  "description": "Find the fewest moves from room `start` to room `target`. Rooms are numbered from 0 through `room_count - 1`. You start with `badges` badges.\n\nEach corridor `[a, b, locked]` connects rooms `a` and `b` in both directions. Crossing takes one move. If `locked` is 1, spend one badge. If it is 0, keep your badges.\n\nReturn 0 if you start in the target room. Return -1 if you cannot reach it with the badges available.",
+  "description": "Return the fewest corridor crossings from room `start` to room `target`, or -1 if no route exists. You have `badges` badges.\n\nEach entry `[a, b, locked]` in `corridors` connects two of the `room_count` rooms in both directions. Crossing costs one badge if `locked` is 1 and no badges if it is 0.",
   "constraints": [
-    "1 <= room_count <= 100000",
-    "0 <= badges <= 20. Each room index is in the range 0 through room_count - 1."
+    "1 ≤ room_count ≤ 100,000",
+    "0 ≤ badges ≤ 20. Each room index is in the range 0 through room_count - 1."
   ],
   "examples": [
     {
@@ -146,9 +146,9 @@
     ]
   },
   "hints": [
-    "Being in a room is not the whole situation if badge count can differ.",
-    "A breadth-first search works when every move has the same cost.",
-    "Track visited states by room and remaining badges, not by room alone."
+    "Can you reach the same room twice with different numbers of badges left?",
+    "Which search visits rooms in order of increasing moves?",
+    "Record the room and the number of remaining badges together when you mark a visit."
   ],
   "followups": [
     "How would weighted corridors change the approach?",

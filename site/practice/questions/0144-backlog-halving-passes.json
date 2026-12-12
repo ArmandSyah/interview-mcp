@@ -1,6 +1,6 @@
 {
   "id": "0144-backlog-halving-passes",
-  "title": "Minimum Backlog After Repeated Halving",
+  "title": "Minimum Sum After Repeated Halving",
   "difficulty": "Medium",
   "topics": [
     "heap",
@@ -10,23 +10,23 @@
     "max-heap",
     "greedy-reduction"
   ],
-  "description": "The buckets start with the item counts in `backlogs`, one count per bucket. A cleanup pass chooses one bucket and halves its item count, rounding up to the next integer when necessary. You can choose the same bucket again.\n\nReturn the smallest total number of remaining items after at most `passes` passes. With no buckets, return 0. With no passes, return the starting total.",
+  "description": "In one operation, replace any element of `backlogs` with half its value rounded up. You can choose the same element more than once.\n\nReturn the smallest possible sum of the array after at most `passes` operations.",
   "constraints": [
-    "0 <= len(backlogs) <= 100000",
-    "1 <= backlogs[i] <= 1000000000",
-    "0 <= passes <= 100000",
-    "A pass may be skipped when it would not reduce any bucket."
+    "0 ≤ len(backlogs) ≤ 100,000",
+    "1 ≤ backlogs[i] ≤ 10⁹",
+    "0 ≤ passes ≤ 100,000",
+    "A pass may be skipped when it would not reduce any entry."
   ],
   "examples": [
     {
       "input": "backlogs=[10, 20, 7], passes=3",
       "output": "17",
-      "explanation": "Halving 20, then the two buckets of size 10, leaves 7+5+5=17 items."
+      "explanation": "Halving 20, then both occurrences of 10, leaves 7+5+5=17 items."
     },
     {
       "input": "backlogs=[1, 1], passes=100",
       "output": "2",
-      "explanation": "Halving a backlog of 1 and rounding up leaves 1. Even 100 operations cannot reduce the total below 2."
+      "explanation": "Halving the value 1 and rounding up leaves 1. Even 100 operations cannot reduce the total below 2."
     }
   ],
   "entrypoint": "min_remaining_backlog",
@@ -97,13 +97,13 @@
     ]
   },
   "hints": [
-    "Look at how much total backlog disappears when one bucket is halved.",
-    "The bucket with the largest current size gives a reduction no smaller than any smaller bucket.",
-    "After reducing a bucket, it may still need to be considered again against the other buckets."
+    "Look at how much total backlog disappears when one entry is halved.",
+    "The entry with the largest current size gives a reduction no smaller than any smaller entry.",
+    "After reducing a entry, it may still need to be considered again against the other entries."
   ],
   "followups": [
-    "How would the approach change if a pass reduced a bucket by a fixed amount instead of halving it?",
-    "What if each bucket had a different cleanup cost?",
-    "How would you report the sequence of bucket indices chosen with deterministic tie-breaking?"
+    "How would the approach change if a pass reduced a entry by a fixed amount instead of halving it?",
+    "What if each entry had a different cleanup cost?",
+    "How would you report the sequence of entry indices chosen with deterministic tie-breaking?"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "0264-reviewer-streak-cost",
-  "title": "Cheapest Reviewer Schedule with a Streak Limit",
+  "title": "Minimum Assignment Cost with a Streak Limit",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,13 +10,12 @@
     "run-length-state",
     "switch-penalty"
   ],
-  "description": "Assign reviewers to items in the order the items appear. Every item needs a reviewer. Item `i` costs `primary_costs[i]` with the primary reviewer or `backup_costs[i]` with the backup reviewer.\n\nAssign each item to one reviewer. A reviewer can handle at most `max_streak` consecutive items.\n\nReturn the lowest total assignment cost, including `switch_cost` whenever consecutive items have different reviewers. The first item has no switch charge.",
+  "description": "Assign each item in order to one of two reviewers. Item `i` costs `primary_costs[i]` for the first reviewer or `backup_costs[i]` for the second.\n\nEach change of reviewer between consecutive items adds `switch_cost`. Return the minimum total cost if neither reviewer can take more than `max_streak` consecutive items.",
   "constraints": [
-    "1 <= len(primary_costs) = len(backup_costs) <= 100000",
-    "0 <= primary_costs[i], backup_costs[i], switch_cost <= 1000000",
-    "1 <= max_streak <= len(primary_costs)",
-    "len(primary_costs) * max_streak <= 2000000",
-    "There is no switch charge before the first assignment."
+    "1 ≤ len(primary_costs) = len(backup_costs) ≤ 100,000",
+    "0 ≤ primary_costs[i], backup_costs[i], switch_cost ≤ 10⁶",
+    "1 ≤ max_streak ≤ len(primary_costs)",
+    "len(primary_costs) * max_streak ≤ 2,000,000"
   ],
   "examples": [
     {
@@ -27,7 +26,7 @@
     {
       "input": "primary_costs=[3], backup_costs=[2], max_streak=1, switch_cost=100",
       "output": "2",
-      "explanation": "There is only one shift, so no switch takes place. Choose the reviewer who costs 2."
+      "explanation": "There is only one item, so choosing the reviewer who costs 2 incurs no switch cost."
     }
   ],
   "entrypoint": "min_reviewer_streak_cost",

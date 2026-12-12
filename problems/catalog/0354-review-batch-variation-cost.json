@@ -160,10 +160,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(scores) <= 5000",
-    "1 <= max_batch_size <= 200",
-    "1 <= batch_overhead <= 1000000000",
-    "Every score is an integer between -1000000000 and 1000000000",
+    "0 ≤ len(scores) ≤ 5,000",
+    "1 ≤ max_batch_size ≤ 200",
+    "1 ≤ batch_overhead ≤ 10⁹",
+    "Every score is an integer between -10⁹ and 10⁹",
     "The expected algorithm may use O(len(scores) * max_batch_size) time"
   ],
   "suboptimal_solutions": [

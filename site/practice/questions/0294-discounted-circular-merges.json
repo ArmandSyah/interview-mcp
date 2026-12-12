@@ -1,6 +1,6 @@
 {
   "id": "0294-discounted-circular-merges",
-  "title": "Cheapest Circular Merge with One Discount",
+  "title": "Minimum Cost to Merge a Circle with One Discount",
   "difficulty": "Hard",
   "topics": [
     "dynamic-programming",
@@ -10,12 +10,10 @@
     "duplicated-circle",
     "one-use-state"
   ],
-  "description": "The bundles form a circle. Read their sizes from `sizes` in order around that circle. Merge two neighbors into one bundle with their combined size.\n\nThe first and last bundles are also neighbors. A merge normally costs the combined size.\n\nOnce during the process, you may pay only the larger of the two sizes for a merge. Return the lowest total cost to leave one bundle, or `0` if there is already one.",
+  "description": "The array `sizes` gives the sizes of piles arranged in a circle, so the first and last piles are neighbors. You can merge two adjacent piles into one at a cost equal to their combined size.\n\nFor one merge, you may pay only the larger of the two sizes. Return the minimum total cost to merge all piles into one.",
   "constraints": [
-    "1 <= len(sizes) <= 120",
-    "1 <= sizes[i] <= 1000000",
-    "Bundles at the first and last positions are adjacent initially.",
-    "The answer fits in a signed 64-bit integer."
+    "1 ≤ len(sizes) ≤ 120",
+    "1 ≤ sizes[i] ≤ 10⁶"
   ],
   "examples": [
     {
@@ -26,7 +24,7 @@
     {
       "input": "sizes=[5]",
       "output": "0",
-      "explanation": "A single bundle already completes the merge. Its size is never charged as a merge cost."
+      "explanation": "A single pile needs no merges, so the cost is zero."
     }
   ],
   "entrypoint": "min_discounted_circular_merge_cost",
@@ -90,8 +88,8 @@
     ]
   },
   "hints": [
-    "In any completed merge tree, focus on the final merge that joins two contiguous circular arcs.",
-    "Duplicate the circle and solve every length-n linear interval with prefix sums for bundle totals.",
+    "Which two parts of the circle come together in the final merge?",
+    "Duplicate the array to represent every rotation as a subarray. Use prefix sums to find the size of each pile.",
     "For each interval, keep separate best costs depending on whether the single discount has already been used."
   ],
   "followups": [

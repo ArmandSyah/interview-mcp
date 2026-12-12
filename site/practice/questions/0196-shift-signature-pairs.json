@@ -1,6 +1,6 @@
 {
   "id": "0196-shift-signature-pairs",
-  "title": "Count Label Pairs That Match After a Letter Shift",
+  "title": "Count Pairs of Strings That Differ by a Letter Shift",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,11 +10,11 @@
     "canonical-signature",
     "pair-counting"
   ],
-  "description": "The event names in `labels` use lowercase letters. Each entry names one event label.\n\nTwo labels match if one uniform cyclic shift of every letter in one label produces the other. The alphabet wraps from z to a, and the shift can be zero. The labels must have equal lengths.\n\nReturn the number of matching index pairs, counting each pair of distinct indices once. Repeated strings represent separate entries.",
+  "description": "A shift moves every letter of a string forward by the same number of places in the alphabet, wrapping from `z` to `a`.\n\nCount the pairs of indices `i < j` for which you can shift `labels[i]` to get `labels[j]`. A shift of zero lets identical strings match.",
   "constraints": [
-    "0 <= len(labels) <= 100000",
+    "0 ≤ len(labels) ≤ 100,000",
     "Each label contains only lowercase English letters.",
-    "The total number of characters across all labels is at most 200000.",
+    "The total number of characters across all labels is at most 200,000.",
     "Pairs are unordered and use distinct indices."
   ],
   "examples": [

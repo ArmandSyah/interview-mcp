@@ -1,6 +1,6 @@
 {
   "id": "0358-strict-interval-containers",
-  "title": "Count the Intervals That Strictly Contain Each Interval",
+  "title": "How Many Intervals Strictly Contain Each Interval?",
   "difficulty": "Medium",
   "topics": [
     "intervals",
@@ -10,10 +10,10 @@
     "coordinate-compression",
     "offline-counting"
   ],
-  "description": "An interval `[start, end]` in `intervals` includes its start position. It stops just before its end position. An interval strictly contains another if it starts no later, ends no earlier, and differs at one or both endpoints.\n\nReturn one count per input interval, in input order.\n\nCount the other entries that strictly contain that interval. Identical entries never contain each other. Each can count as a separate container for a smaller interval.",
+  "description": "An interval `[start, end]` strictly contains another if it starts no later and ends no earlier, with at least one endpoint different.\n\nFor each entry in `intervals`, count how many other entries strictly contain it. Return the counts in input order.",
   "constraints": [
-    "1 <= intervals.length <= 200000",
-    "Each interval has exactly two integer endpoints with -10^9 <= start < end <= 10^9",
+    "1 ≤ intervals.length ≤ 200,000",
+    "Each interval has exactly two integer endpoints with -10⁹ ≤ start < end ≤ 10⁹",
     "Duplicate endpoint pairs are allowed and must not count one another as strict containers",
     "Each answer fits in a signed 32-bit integer"
   ],

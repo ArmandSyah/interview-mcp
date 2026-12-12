@@ -13,14 +13,14 @@ export const variants = new Map<string, Variant>([
     "0005-outage-clusters",
     {
       primary: "0015-delivery-hold-clusters",
-      difference: "Merge outage times with the same gap rule as delivery days.",
+      difference: "Merge inclusive intervals using the same gap limit.",
     },
   ],
   [
     "0054-adjacent-backup-rewards",
     {
       primary: "0010-consultant-schedule",
-      difference: "Choose backup slots. The list can contain 200,000 rewards.",
+      difference: "The array can contain up to 200,000 values.",
     },
   ],
   [
@@ -64,7 +64,7 @@ export const variants = new Map<string, Variant>([
     "0370-review-mentor-pairs",
     {
       primary: "0291-readiness-gap-pairing",
-      difference: "Pair people by score. A gap of zero permits equal scores.",
+      difference: "A gap of zero permits pairs of equal scores.",
     },
   ],
   [

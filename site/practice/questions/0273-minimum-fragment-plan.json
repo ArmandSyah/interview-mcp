@@ -10,15 +10,13 @@
     "suffix-dp",
     "lexicographic-reconstruction"
   ],
-  "description": "Spell `text` by joining whole strings from `fragments`. You may choose the strings in any order.\n\nYou can reuse each fragment any number of times. Duplicate entries give the same choice.\n\nReturn a list with the fewest fragments that give an exact match. On a tie, compare the first differing fragments alphabetically and choose the smaller one.\n\nIf one fragment is a prefix of another, the shorter one comes first. Return `[]` for empty text or when no exact match exists.",
+  "description": "Return a shortest list of strings from `fragments` whose concatenation equals `text`. You may use each fragment any number of times.\n\nIf several lists use the fewest fragments, return the lexicographically smallest list. Compare the first differing fragments alphabetically, with a prefix before any longer string that starts with it. Return `[]` for empty text or if no list works.",
   "constraints": [
-    "0 <= len(text) <= 5000",
-    "1 <= len(fragments) <= 20000",
-    "1 <= len(fragments[i]) <= 100",
-    "The total length of all fragment entries is at most 200000.",
-    "All strings contain only lowercase English letters.",
-    "Fragments are reusable, and duplicate fragment entries do not create distinct plans.",
-    "Compare the first unequal fragments in the two lists. Within a fragment, a shorter prefix sorts before a longer string that starts with it."
+    "0 ≤ len(text) ≤ 5,000",
+    "1 ≤ len(fragments) ≤ 20,000",
+    "1 ≤ len(fragments[i]) ≤ 100",
+    "The total length of all fragment entries is at most 200,000.",
+    "All strings contain only lowercase English letters."
   ],
   "examples": [
     {

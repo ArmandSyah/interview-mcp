@@ -222,11 +222,11 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(streams) <= 1000",
-    "0 <= total number of events across all streams <= 100000",
-    "Within each stream, timestamps are strictly increasing integers between 1 and 1000000000.",
-    "Each delta is an integer between -1000000 and 1000000.",
-    "-1000000000 <= target <= 1000000000"
+    "0 ≤ len(streams) ≤ 1,000",
+    "0 ≤ total number of events across all streams ≤ 100,000",
+    "Within each stream, timestamps are strictly increasing integers between 1 and 10⁹.",
+    "Each delta is an integer between -10⁶ and 10⁶.",
+    "-10⁹ ≤ target ≤ 10⁹"
   ],
   "suboptimal_solutions": [
     {

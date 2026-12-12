@@ -1,6 +1,6 @@
 {
   "id": "0245-rollout-segment-cover",
-  "title": "Fewest Intervals to Cover the Timeline",
+  "title": "Minimum Number of Intervals to Cover a Range",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,11 +9,11 @@
     "interval-cover",
     "farthest-reach"
   ],
-  "description": "Each pair `[start, end]` in `segments` covers the time from its start up to, but excluding, its end. Cover time zero up to, but excluding, `target_end`. Segments can overlap or meet at an endpoint.\n\nReturn the fewest available segments that together cover the entire target with no gaps. If `target_end` is zero, return `0`. If any part of the target is unreachable, return `-1`.",
+  "description": "Each pair `[start, end]` in `segments` represents the interval `[start, end)`. Return the fewest intervals whose union covers `[0, target_end)`, or `-1` if any gap remains.\n\nAn empty range needs no intervals.",
   "constraints": [
-    "0 <= len(segments) <= 100000",
-    "0 <= target_end <= 1000000000",
-    "Each segment is [start, end] with 0 <= start < end <= 1000000000.",
+    "0 ≤ len(segments) ≤ 100,000",
+    "0 ≤ target_end ≤ 10⁹",
+    "Each segment is [start, end] with 0 ≤ start < end ≤ 10⁹.",
     "Segments may overlap, touch, or arrive unsorted."
   ],
   "examples": [

@@ -1,6 +1,6 @@
 {
   "id": "0248-deepest-active-level",
-  "title": "Sum of Values on the Deepest Tree Level",
+  "title": "Sum of Deepest Leaves",
   "difficulty": "Easy",
   "topics": [
     "tree",
@@ -9,10 +9,10 @@
     "tree-frontier",
     "aggregation"
   ],
-  "description": "`level_order` lists the root first. Then each present parent supplies up to two child entries, left before right, in level order.\n\nA value of `None` marks a missing child and has no child entries of its own. Trailing missing entries can be omitted.\n\nReturn the sum of the values at the deepest level that contains a node. A single root contributes its own value. An empty tree gives `0`.",
+  "description": "Given a binary tree, return the sum of the node values at its deepest level, or `0` for an empty tree.\n\nThe array `level_order` starts with the root, then lists each present node’s left and right children in level order. A `None` entry represents a missing child and has no children of its own. The array may omit trailing `None` entries.",
   "constraints": [
-    "0 <= len(level_order) <= 100000",
-    "Each present node value is an integer between -1000000000 and 1000000000.",
+    "0 ≤ len(level_order) ≤ 100,000",
+    "Each present node value is an integer between -10⁹ and 10⁹.",
     "Read child entries only for present parents. None marks a missing child.",
     "The list may omit trailing missing children."
   ],

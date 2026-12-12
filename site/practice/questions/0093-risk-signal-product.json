@@ -1,6 +1,6 @@
 {
   "id": "0093-risk-signal-product",
-  "title": "Maximum Product of Consecutive Multipliers",
+  "title": "Maximum Product of a Subarray",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -9,10 +9,10 @@
     "rolling-state",
     "negative-value-swap"
   ],
-  "description": "`signals` contains signed risk multipliers in time order. Choose one or more consecutive multipliers.\n\nReturn the largest product you can obtain by multiplying all values in your choice. A single multiplier counts as its own product, even if it is negative.",
+  "description": "Return the largest product of the values in any nonempty subarray of `signals`. A single value can form a subarray.",
   "constraints": [
-    "1 <= len(signals) <= 100000",
-    "-1000 <= signals[i] <= 1000",
+    "1 ≤ len(signals) ≤ 100,000",
+    "−1,000 ≤ signals[i] ≤ 1,000",
     "The chosen segment must be contiguous and non-empty.",
     "The expected answer fits in a signed 64-bit integer."
   ],
@@ -20,7 +20,7 @@
     {
       "input": "signals=[-4, 3, -2, 0, 7]",
       "output": "24",
-      "explanation": "The first three multipliers give (−4) × 3 × (−2) = 24. Any segment that crosses the zero has product 0."
+      "explanation": "The first three values give (−4) × 3 × (−2) = 24. Any subarray that crosses zero has product 0."
     },
     {
       "input": "signals=[-2, 0, -1]",
@@ -93,9 +93,9 @@
     ]
   },
   "hints": [
-    "A negative value can make a previously bad product become very good.",
-    "For each index, summarize only segments that end exactly there.",
-    "Keep both extremes of the product ending at the current index, then update the global best."
+    "How does multiplication by a negative number change the order of two products?",
+    "Which products can you extend at the next index?",
+    "Keep the smallest and largest products of subarrays ending at each index."
   ],
   "followups": [
     "How would you return the boundaries of one best segment?",

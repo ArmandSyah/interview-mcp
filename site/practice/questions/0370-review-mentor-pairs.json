@@ -1,6 +1,6 @@
 {
   "id": "0370-review-mentor-pairs",
-  "title": "Maximum Number of Mentor–Trainee Pairs",
+  "title": "Pair Scores at Least a Given Distance Apart",
   "difficulty": "Medium",
   "topics": [
     "two-pointers",
@@ -10,22 +10,22 @@
     "separated-pointers",
     "exchange-argument"
   ],
-  "description": "Each entry in `scores` is one person's score. Pair a mentor with a trainee if the mentor's score is at least `minimum_gap` above the trainee's score. Each person can belong to only one pair.\n\nReturn the largest number of pairs you can form. Two people with equal scores can form a pair when `minimum_gap` is zero. If no pair qualifies, return 0.",
+  "description": "Given an integer array `scores`, return the maximum number of disjoint index pairs `i < j` with `abs(scores[i] - scores[j]) ≥ minimum_gap`.",
   "constraints": [
-    "1 <= scores.length <= 200000",
-    "-10^9 <= scores[i] <= 10^9",
-    "0 <= minimum_gap <= 2 * 10^9"
+    "1 ≤ scores.length ≤ 200,000",
+    "-10⁹ ≤ scores[i] ≤ 10⁹",
+    "0 ≤ minimum_gap ≤ 2 × 10⁹"
   ],
   "examples": [
     {
       "input": "scores=[9, 1, 8, 2, 7], minimum_gap=6",
       "output": "2",
-      "explanation": "Pair scores 1 and 8, then 2 and 9. Each gap is at least 6. Five people can form at most two pairs."
+      "explanation": "Pair 9 with 2 and 1 with 8. Both differences are 7, and five elements can form at most two pairs."
     },
     {
       "input": "scores=[1, 1, 1, 1], minimum_gap=1",
       "output": "0",
-      "explanation": "Every mentor and trainee would have equal scores. No pair meets a required difference of one."
+      "explanation": "Every difference is 0, which is less than the required gap of 1."
     }
   ],
   "entrypoint": "maximum_mentor_pairs",
@@ -100,13 +100,13 @@
     ]
   },
   "hints": [
-    "If you arrange the scores in order, which people can mentor the person with the lowest score?",
-    "Each pair uses two people. How many trainees could there be at most?",
-    "Consider the lowest remaining trainee score. Choose the lowest available mentor score that meets the gap."
+    "After sorting the array, which elements could you pair with its smallest value?",
+    "How many pairs can an array of this length contain at most?",
+    "Use the lower half of the sorted array for the smaller values. For each one, find the smallest unused partner that meets the gap."
   ],
   "followups": [
-    "How would you output the original indices of one maximum pairing?",
-    "What changes if every mentor may train up to two people?",
-    "Would the same greedy strategy work with both a minimum and maximum allowed gap?"
+    "How would you return the original indices of one optimal pairing?",
+    "What changes if you must form exactly k pairs and maximize the minimum difference?",
+    "Would the same approach work with an upper bound on the difference too?"
   ]
 }

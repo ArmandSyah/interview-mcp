@@ -168,9 +168,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(operations) <= 100000",
+    "0 ≤ len(operations) ≤ 100,000",
     "The allowed operations are push x, pop, snapshot, and restore.",
-    "-1000000000 <= x <= 1000000000 for every pushed value.",
+    "-10⁹ ≤ x ≤ 10⁹ for every pushed value.",
     "Every pop and restore operation is valid under the active state at that point.",
     "The answer after each operation fits in a signed 64-bit integer."
   ],

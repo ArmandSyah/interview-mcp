@@ -129,9 +129,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(loads) <= 100000",
-    "0 <= loads[i] <= 1000000000",
-    "0 <= defer_budget <= 10^18",
+    "0 ≤ len(loads) ≤ 100,000",
+    "0 ≤ loads[i] ≤ 10⁹",
+    "0 ≤ defer_budget ≤ 10¹⁸",
     "The answer must be an integer cap between 0 and max(loads), or 0 when loads is empty."
   ],
   "suboptimal_solutions": [

@@ -146,10 +146,10 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "1 <= len(workloads) <= 200000",
-    "1 <= workloads[i] <= 1000000000",
-    "0 <= extra_packets <= 200000",
-    "extra_packets <= sum(workloads[i] - 1), so all requested splits are feasible."
+    "1 ≤ len(workloads) ≤ 200,000",
+    "1 ≤ workloads[i] ≤ 10⁹",
+    "0 ≤ extra_packets ≤ 200,000",
+    "extra_packets ≤ sum(workloads[i] - 1), so all requested splits are feasible."
   ],
   "suboptimal_solutions": [
     {

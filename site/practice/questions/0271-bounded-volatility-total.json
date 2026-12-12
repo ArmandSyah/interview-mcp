@@ -1,6 +1,6 @@
 {
   "id": "0271-bounded-volatility-total",
-  "title": "Sum of Score Ranges in Length-Limited Windows",
+  "title": "Sum of Subarray Ranges with a Length Limit",
   "difficulty": "Hard",
   "topics": [
     "stack",
@@ -11,13 +11,11 @@
     "bounded-window",
     "tie-ownership"
   ],
-  "description": "Read the measurements from `readings` in their given order. A window contains one or more consecutive measurements. Its volatility is its largest value minus its smallest value.\n\nReturn the sum of the volatilities for windows of length at most `max_length`, modulo `1000000007`. Count each range of indices once. A single measurement has zero volatility.\n\nAn empty list or a zero length limit gives `0`.",
+  "description": "The range of a subarray is its maximum value minus its minimum value. Return the sum of the ranges of all nonempty subarrays of `readings` of length at most `max_length`, modulo 1,000,000,007.",
   "constraints": [
-    "0 <= len(readings) <= 100000",
-    "-10^9 <= readings[i] <= 10^9",
-    "0 <= max_length <= len(readings)",
-    "Every index-distinct contiguous window is counted once, including windows with repeated extrema.",
-    "The final sum is reduced modulo 1,000,000,007."
+    "0 ≤ len(readings) ≤ 100,000",
+    "-10⁹ ≤ readings[i] ≤ 10⁹",
+    "0 ≤ max_length ≤ len(readings)"
   ],
   "examples": [
     {

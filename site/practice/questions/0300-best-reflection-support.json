@@ -1,6 +1,6 @@
 {
   "id": "0300-best-reflection-support",
-  "title": "Most Points with Reflections Across One Vertical Line",
+  "title": "Maximum Number of Points with Vertical Symmetry",
   "difficulty": "Medium",
   "topics": [
     "math",
@@ -10,10 +10,10 @@
     "pair-sum-bucketing",
     "row-grouping"
   ],
-  "description": "The coordinates in `points` are pairs `[x, y]`. No point appears twice.\n\nChoose a vertical axis at `x = A / 2` for any integer `A`. Count each point whose reflection `[A - x, y]` also occurs in the list. A point on the axis counts once, and a pair of distinct reflections counts twice.\n\nReturn the largest count for a single axis. Return `0` for no points.",
+  "description": "Given distinct points `[x, y]`, choose a vertical line that reflects as many points as possible onto points in the set. Return the number of points that match, including those on the line.\n\nFor any integer `a`, the line `x = a / 2` reflects `[x, y]` to `[a - x, y]`.",
   "constraints": [
-    "0 <= len(points) <= 1500",
-    "Each point is [x, y] with -1000000000 <= x, y <= 1000000000",
+    "0 ≤ len(points) ≤ 1,500",
+    "Each point is [x, y] with -10⁹ ≤ x, y ≤ 10⁹",
     "All input points are distinct",
     "Only vertical axes with integer or half-integer x-coordinate are considered"
   ],
@@ -123,8 +123,8 @@
     "Group pairs on the same row by the sum of their x-coordinates. Each pair contributes two points. A point on the axis contributes one."
   ],
   "followups": [
-    "How would you also report every axis achieving the maximum support?",
-    "Why can one point belong to at most one off-axis pair for a fixed axis?",
-    "How would the method change for horizontal reflection axes?"
+    "Which lines give the maximum count for a nonempty set?",
+    "Why can each point have only one reflection across a given line?",
+    "How would you find the best horizontal line?"
   ]
 }

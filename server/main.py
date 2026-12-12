@@ -530,7 +530,7 @@ def get_saved_question_display(attempt_id: str) -> SavedQuestionDisplay | None:
 def _question_markdown(problem: ProblemRead) -> str:
     examples = "\n\n".join(
         f"### Example {index}\n\nInput: `{example.input}`\n\nOutput: `{example.output}`"
-        + (f"\n\n{example.explanation}" if example.explanation else "")
+        + (f"\n\nExplanation: {example.explanation}" if example.explanation else "")
         for index, example in enumerate(problem.examples, start=1)
     )
     constraints = "\n".join(f"- {item}" for item in problem.constraints)

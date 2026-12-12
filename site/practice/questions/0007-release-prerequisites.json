@@ -4,7 +4,7 @@
     "caption": "Prerequisites for three jobs",
     "alt": "Job 0 must finish before job 1 starts. Job 1 must finish before job 2 starts."
   },
-  "title": "Can All Release Jobs Finish?",
+  "title": "Can All Jobs Finish?",
   "difficulty": "Medium",
   "topics": [
     "graph",
@@ -12,9 +12,9 @@
     "indegree",
     "cycle-detection"
   ],
-  "description": "There are `job_count` jobs, numbered from 0 through `job_count - 1`. Each pair `[before, after]` in `prerequisites` means that the first job must finish before the second job starts. Repeated pairs describe the same requirement.\n\nReturn `True` if every job can finish. This includes a release with no jobs. Return `False` if the jobs depend on each other in a cycle.",
+  "description": "Return whether you can finish all `job_count` jobs in an order that satisfies every pair in `prerequisites`. For each pair `[a, b]`, job `a` must finish before job `b` starts. The jobs are numbered from 0 through `job_count - 1`.",
   "constraints": [
-    "0 <= job_count <= 100000",
+    "0 ≤ job_count ≤ 100,000",
     "Prerequisite pairs contain valid job indices."
   ],
   "examples": [

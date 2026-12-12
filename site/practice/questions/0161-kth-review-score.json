@@ -1,6 +1,6 @@
 {
   "id": "0161-kth-review-score",
-  "title": "Find the Kth Smallest Score Across Sorted Rows",
+  "title": "Kth Smallest Element Across Sorted Rows",
   "difficulty": "Medium",
   "topics": [
     "array",
@@ -10,12 +10,12 @@
     "row-wise-counting",
     "kth-order-statistic"
   ],
-  "description": "The rows in `rows` are each sorted from smallest score to largest. Equal scores can appear more than once. Some rows can be empty.\n\nRank all scores together from smallest to largest, starting at rank 1. Count each occurrence, including repeated values.\n\nReturn the score at rank `k`.",
+  "description": "Each array in `rows` is sorted in nondecreasing order and may be empty. Return the `k`th smallest element across all rows, counting duplicates.",
   "constraints": [
-    "1 <= total number of scores across all rows <= 100000",
-    "1 <= k <= total number of scores across all rows",
+    "1 ≤ total number of scores across all rows ≤ 100,000",
+    "1 ≤ k ≤ total number of scores across all rows",
     "Each row is sorted in nondecreasing order and may be empty.",
-    "Each score is an integer between -1000000000 and 1000000000."
+    "Each score is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {

@@ -157,9 +157,9 @@
   ],
   "difficulty": "medium",
   "constraints": [
-    "0 <= len(events) <= 200000",
+    "0 ≤ len(events) ≤ 200,000",
     "Every event code in events appears as a key in limits.",
-    "2 <= limits[code] <= 100000 for every provided code.",
+    "2 ≤ limits[code] ≤ 100,000 for every provided code.",
     "Event codes are non-empty ASCII strings of length at most 16.",
     "Return the remaining codes in their final order."
   ],

@@ -1,6 +1,6 @@
 {
   "id": "0267-stream-merge-transition-cost",
-  "title": "Merge Two Lists with Minimum Total Score Change",
+  "title": "Minimum Sum of Adjacent Differences After Merging Two Arrays",
   "difficulty": "Medium",
   "topics": [
     "dynamic-programming",
@@ -10,12 +10,11 @@
     "last-source-state",
     "order-preserving-merge"
   ],
-  "description": "Merge `first` and `second` into one score sequence. Use every entry exactly once and preserve the order within each list. Each adjacent pair in the result costs the absolute difference between its scores.\n\nReturn the lowest sum of these costs. If one list is empty, use the other list in its existing order. Fewer than two scores give a cost of zero.",
+  "description": "Merge `first` and `second` into one array using all elements in their original order within each array.\n\nReturn the minimum possible sum of absolute differences between adjacent elements in the merged array. An array with fewer than two elements has cost `0`.",
   "constraints": [
-    "0 <= len(first), len(second) <= 1000",
-    "len(first) * len(second) <= 1000000",
-    "Every score is an integer between -1000000000 and 1000000000.",
-    "All scores from both inputs must appear exactly once in the merged stream."
+    "0 ≤ len(first), len(second) ≤ 1,000",
+    "len(first) * len(second) ≤ 10⁶",
+    "Every score is an integer between -10⁹ and 10⁹."
   ],
   "examples": [
     {
