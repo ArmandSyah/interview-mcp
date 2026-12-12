@@ -44,6 +44,7 @@ try {
       title: "Maximum Sum of Consecutive Readings",
       code: "return 3",
       language: "python",
+      rerunCase: {target: "local", start() {window.reran = true;}},
     };
     let user = "alice",
       onChange,
@@ -92,6 +93,7 @@ try {
                       owner === "alice" && payload.sessionId
                         ? {
                             runId: "restored",
+                            language: "python",
                             status: "finished",
                             sourceDigest: "0".repeat(64),
                             problemId: context.questionId,
@@ -230,6 +232,10 @@ try {
     await page.getByText(text, { exact: true }).waitFor();
   const answer = page.getByLabel("Your answer");
   await answer.fill("My pending answer");
+  await click("Rerun case 1 locally");
+  await page.getByText(/Copy your unsent answer before/).waitFor();
+  assert.equal(await answer.inputValue(), "My pending answer");
+  assert.equal(await page.evaluate(() => window.reran), undefined);
   await click("Share answer");
   await page.getByText(/Another device changed this interview/).waitFor();
   assert.equal(await answer.inputValue(), "", "The intake draft must not become an approach answer.");
@@ -636,6 +642,7 @@ async function verifyRunDiagnostics(page, click) {
       const {openInterview} = await import("./panel.mjs");
       window.revealed = [];
       const draft = {kind:"coding", questionId:id, language, code,
+        rerunCase:{target:"local", start() {window.reran = true;}},
         revealLine: n => window.revealed.push(n)};
       window.changeCode = value => { draft.code = value; };
       const previous = {runId:"failed", status:"finished", problemId:id, language, sourceDigest,
@@ -663,6 +670,9 @@ async function verifyRunDiagnostics(page, click) {
     assert.match(result, /Returned 9007199254740993/, language);
     if (language === "python") {
       await page.evaluate(() => window.changeCode("new draft"));
+      await click("Rerun case 1 locally");
+      await page.getByText(/The draft or runner changed/).waitFor();
+      assert.equal(await page.evaluate(() => window.reran), undefined);
       await click("Go to line " + line);
       await page.getByText(/The draft changed/).waitFor();
       assert.deepEqual(await page.evaluate(() => window.revealed), []);
@@ -676,7 +686,8 @@ async function verifyRunDiagnostics(page, click) {
 async function verifyRunRecovery(page, click) {
   await page.evaluate(async () => {
     const {openInterview} = await import("./panel.mjs");
-    const context = {kind:"coding", questionId:"0002-peak-signal-window", code:"return 1", language:"rust"};
+    const context = {kind:"coding", questionId:"0002-peak-signal-window", code:"return 1", language:"rust",
+      rerunCase:{target:"local", start() {throw Error("Wrong language");}}};
     const report = {passed:0,total:2,cases:[
       {index:0, input:[[2,-1,4,3],2], expected:7, error:"The program failed.", status:"error", line:2},
       {index:1, input:[[-4,-2,-7],2], expected:-6, actual:7, status:"wrong_answer"},

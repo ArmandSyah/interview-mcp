@@ -76,6 +76,11 @@ const outcomeNames = {
 function display(value) {
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
+// Older reports contain JSON numbers only. Never rerun an integer that may have rounded.
+function exactInput(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value));
+  return !value || typeof value !== 'object' || Object.values(value).every(exactInput);
+}
 function terminal(status) {
   return ['unavailable', 'canceled', 'finished'].includes(status);
 }
@@ -643,7 +648,7 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       );
     return section;
   }
-  function showCases(section, report) {
+  function showCases(section, report, local) {
     const locations = [];
     section.append(el('p', report.passed + ' of ' + report.total + ' tests passed.'));
     for (const item of report.cases || []) {
@@ -662,6 +667,28 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
         row.append(location);
         locations.push({line: item.line, location});
       }
+      if (local?.rerunCase && ['wrong_answer', 'error', 'timeout'].includes(item.status) &&
+          Array.isArray(item.input) && exactInput(item.input)) {
+        const {questionId, language, code} = local;
+        const target = local.rerunCase.target;
+        const label = target === 'local' ? 'Rerun case ' + (item.index + 1) + ' locally'
+          : 'Review case ' + (item.index + 1) + ' for rerun';
+        row.append(button(label, () => {
+          const current = getContext();
+          if (current?.kind !== 'coding' || current.questionId !== questionId ||
+              current.language !== language || current.code !== code ||
+              current.rerunCase?.target !== target) {
+            message('The draft or runner changed. Reopen the report before you rerun this case.');
+            return;
+          }
+          if ([...drafts.values()].some(stages => stages.size)) {
+            message('Copy your unsent answer before you leave the interview to rerun this case.');
+            return;
+          }
+          dialog.close();
+          current.rerunCase.start(item.input);
+        }));
+      }
       section.append(row);
     }
     return locations;
@@ -674,7 +701,8 @@ export function openInterview(account, getContext, openQuestion, initialMode = '
       : 'Tested draft ' + digest);
     const sameQuestion = local?.kind === 'coding' && local.questionId === result.problemId && typeof local.code === 'string';
     if (previous || (digest && sameQuestion)) section.append(revision);
-    const locations = report ? showCases(section, report) : [];
+    const matching = sameQuestion && language && language === local.language;
+    const locations = report ? showCases(section, report, matching ? local : null) : [];
     if (!sameQuestion || !sourceDigest || (previous && !locations.length)) return;
     const {code, questionId} = local;
     void sourceRevision(code).then(value => {

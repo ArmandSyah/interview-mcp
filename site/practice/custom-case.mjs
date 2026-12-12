@@ -149,6 +149,7 @@ export function mountCustomCase(host, { problem, language, draft, persist, edito
   display();
   return {
     display,
+    get ready() { return ready && !controller && !dialog; },
     setEnabled(enabled) {
       ready = enabled;
       run.disabled = !controller && !enabled;

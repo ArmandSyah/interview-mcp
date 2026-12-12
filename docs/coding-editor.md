@@ -70,6 +70,13 @@ Older reports can lack the data for automatic selection. You can still enter the
 5. After you edit the solution, select **Rerun saved input** in the custom result.
 6. Run the full tests before you submit.
 
+Open the matching question and language in the editor. In **Online interview**, open a failed public case.
+On the website, select **Review case 1 for rerun**. Check the arguments and your current code before you confirm.
+On desktop, select **Rerun case 1 locally**. The app runs your current draft on the device.
+The case number depends on your selection. The action requires an available custom runner.
+If the report contains an integer that the client cannot read exactly, the action is unavailable.
+Save or copy unsent interview answers before you leave the interview.
+
 **Rerun saved input** uses the arguments from the last completed custom run with your current solution.
 Both rerun buttons leave your edits in **Custom input**. On the website, confirm each run before it starts.
 Canceling the confirmation leaves your arguments and previous result unchanged.

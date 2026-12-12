@@ -689,5 +689,7 @@ if (document.querySelector('#online-interview:not([hidden])')) {
   void import(new URL('online-entry.mjs', onlineBase).href).then(module => module.enableOnlineInterview(
   onlineBase, () => active && draft ? { kind:'coding', questionId:active.id, title:active.title, language,
     code:draft.code, revealLine:editor?.reveal, hasSubmissionRoute,
+    rerunCase: examplesEnabled && customCase?.ready && !request
+      ? { target:"server", start: input => customCase.retry({ input }) } : undefined,
     localResult: interviewResult(active, language, draft) } : null)).catch(() => {});
 }

@@ -695,6 +695,10 @@ function Workbench() {
                   code,
                   localResult: localEngine ? latestPublicResult(active, code) : undefined,
                   revealLine: reveal,
+                  rerunCase:
+                    localEngine && connected && !busy && runner?.custom
+                      ? { target: 'local', start: retry }
+                      : undefined,
                 };
               }}
             />

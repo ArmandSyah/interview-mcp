@@ -45,7 +45,14 @@ await page.route("**/hosted-coach.js", route => route.fulfill({
       },
       request: async (endpoint, owner, payload) => {
         if (payload.action === "capabilities") return {languages:["python"], modes:["examples","submit"]};
-        if (payload.action === "latest") return {run:null};
+        if (payload.action === "latest") return {run:{
+          problemId:"0002-peak-signal-window", language:window.reportLanguage, status:"finished",
+          sourceDigest:"a".repeat(64), report:{passed:1,total:3,cases:[
+            {index:0,input:[[2,-1,4,3],2],expected:7,actual:3,status:"wrong_answer"},
+            {index:1,input:[[-4,-2,-7],2],expected:-6,actual:-6,status:"passed"},
+            {index:2,input:[[9007199254740992],1],status:"error"}
+          ]}
+        }};
         if (payload.action === "list") return {sessions:[]};
         if (payload.action === "create") {
           window.submission = payload;
@@ -102,6 +109,25 @@ try {
     assert.equal(await args.inputValue(), "[[5,6],2]");
     assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"1");
     assert.equal(await marker.count(), 0);
+
+    // A failed online example can run against edited code, independently of the grade.
+    await page.evaluate(lang => { window.reportLanguage = lang; }, language);
+    await click("Online interview");
+    const failed = page.getByRole("button", {name:"Review case 1 for rerun"});
+    await failed.waitFor();
+    assert.equal(await page.getByRole("button", {name:/Review case .* for rerun/}).count(), 1);
+    await failed.click();
+    assert.equal(await page.locator("dialog > form > pre").innerText(), "[[2,-1,4,3],2]");
+    await click("Cancel");
+    assert.equal(await page.evaluate(() => window.calls.length), 0, language);
+    await click("Online interview");
+    await failed.click();
+    await click("Run in isolated VM");
+    await custom.locator(".custom-result").getByText("[[2,-1,4,3],2]", {exact:true}).waitFor();
+    await custom.getByText("Custom run complete.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.calls.shift()), [[[2,-1,4,3],2],revised,language,true]);
+    assert.equal(await args.inputValue(), "[[5,6],2]");
+    assert.equal(await custom.locator(".custom-result pre").nth(1).innerText(),"7");
   }
   await args.fill("[");
   await click("Run custom input");

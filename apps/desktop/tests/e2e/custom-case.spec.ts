@@ -308,3 +308,60 @@ test('the installed Python sandbox links a runtime error, then reruns the same i
     await app.close();
   }
 });
+
+test('an online failure reruns locally with the current solution in all eight languages', async () => {
+  const { server, requests, data } = await localPistonFixture();
+  let app: Awaited<ReturnType<typeof launch>> | undefined;
+  try {
+    app = await launch(data);
+    const page = await app.firstWindow();
+    await expect(page.getByText('MCP connected · 5 problems')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await page.getByRole('button', { name: 'CUSTOM INPUT' }).click();
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.removeHandler('workbench:online-identity');
+      ipcMain.handle('workbench:online-identity', () => 'test');
+      ipcMain.removeHandler('workbench:online-request');
+      ipcMain.handle('workbench:online-request', (_, { payload }) => {
+        if (payload.action === 'list') return { sessions: [] };
+        if (payload.action === 'capabilities') return { available: false, languages: [] };
+        if (payload.action !== 'latest') throw Error('Unexpected request ' + payload.action);
+        return {
+          run: {
+            status: 'finished',
+            language: payload.language,
+            problemId: payload.problemId,
+            sourceDigest: 'a'.repeat(64),
+            report: {
+              passed: 0,
+              total: 1,
+              cases: [{ index: 0, input: [[[1, 2]], 3], status: 'wrong_answer' }],
+            },
+          },
+        };
+      });
+    });
+    const editable = page.getByLabel('Function arguments as a JSON array');
+    for (const [language, [label]] of Object.entries(languages)) {
+      await page.getByRole('combobox', { name: 'Solution language' }).selectOption(language);
+      await expect(page.locator('#runner-note')).toContainText('Local Piston · ' + label + ' ');
+      await editable.fill('[[[8, 9]], 2]');
+      await page.getByRole('button', { name: 'Online interview', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Online interview' });
+      await dialog.getByText(/earlier draft/).waitFor();
+      await dialog.getByRole('button', { name: 'Rerun case 1 locally' }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page.locator('.custom-case .test-detail')).toContainText('[[[1,2]],3]');
+      await expect(editable).toHaveValue('[[[8, 9]], 2]');
+      const state = await page.evaluate(() => window.interview.snapshot());
+      const session = state.sessions.find((s) => s.language === language)!;
+      expect(session.customRun?.code).toBe(session.code);
+      expect(session.result).toBeNull();
+      expect(requests.at(-1)?.language).toBe(language);
+    }
+    expect(requests).toHaveLength(8);
+  } finally {
+    server.close();
+    await app?.close();
+  }
+});

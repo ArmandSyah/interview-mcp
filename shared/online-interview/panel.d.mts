@@ -6,6 +6,7 @@ export type InterviewContext = {
   language?: string;
   code?: string;
   hasSubmissionRoute?: boolean;
+  rerunCase?: { target: "local" | "server"; start: (input: unknown[]) => void };
   revealLine?: (line: number) => void;
   answerStage?: string;
   answer?: string;
