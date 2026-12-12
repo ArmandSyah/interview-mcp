@@ -1,4 +1,6 @@
 import {exampleFixture, confirmExample} from "./example-fixture.mjs";
+import access from "../../problems/access.json" with {type:"json"};
+import { variants } from "../../shared/coaching/catalog.ts";
 import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -11,13 +13,14 @@ const failures = [];
 page.on("pageerror", (e) => failures.push(e.message));
 await exampleFixture(context);
 try {
+  const total = Object.keys(access.coding).length;
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
-  assert.equal(await page.locator(".question-name").count(), 360);
+  assert.equal(await page.locator(".question-name").count(), total - variants.size);
   await page.getByRole("button", { name: "Show variants" }).click();
-  assert.equal(await page.locator(".question-name").count(), 370);
+  assert.equal(await page.locator(".question-name").count(), total);
   await page.getByRole("button", { name: "Hide variants" }).click();
-  assert.equal(await page.locator(".question-name").count(), 360);
+  assert.equal(await page.locator(".question-name").count(), total - variants.size);
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
     .some(entry => entry.name.endsWith("/hosted-coach.js"))), false);
   await page.getByLabel("Search questions").fill("0370-review-mentor-pairs");

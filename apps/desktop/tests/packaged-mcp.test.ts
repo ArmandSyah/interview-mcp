@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 import { McpConnection } from '../src/main/mcp';
 import { defaultSettings } from '../src/main/storage';
 import type { Problem } from '../src/shared/types';
-import { publishedProblemIds } from './published-catalog';
+import { bundledIds } from './published-catalog';
 
 it('bundled MCP works without the source tree or a Python installation', async () => {
   const executable = resolve(
@@ -19,7 +19,7 @@ it('bundled MCP works without the source tree or a Python installation', async (
     await connection.connect(defaultSettings, '');
     expect(await connection.call('ping', {})).toBe('pong');
     const problems = await connection.call<Problem[]>('list_problems', {});
-    expect(problems.map((problem) => problem.id).sort()).toEqual(await publishedProblemIds());
+    expect(problems.map((problem) => problem.id).sort()).toEqual(bundledIds);
     const result = await connection.call<{ attempt_id: string; mode: string }>('start_problem', {
       problem_id: '0015-delivery-hold-clusters',
     });

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -21,7 +23,9 @@ SOLUTION = """def merge_delivery_holds(holds, grace_days):
 """
 
 
-async def check(url: str, expected_problems: int | None, check_only: bool) -> None:
+async def check(
+    url: str, expected_problems: int | None, check_only: bool, catalog: Path | None = None
+) -> None:
     token = os.environ.get("INTERVIEW_MCP_API_KEY")
     if not token:
         raise SystemExit("Set INTERVIEW_MCP_API_KEY to a dedicated smoke-test user's key.")
@@ -56,6 +60,11 @@ async def check(url: str, expected_problems: int | None, check_only: bool) -> No
         problems = (await client.call_tool("list_problems", {})).data
         if not problems or (expected_problems is not None and len(problems) != expected_problems):
             raise SystemExit(f"Unexpected problem count: {len(problems)}")
+        if catalog:
+            expected = sorted(json.loads(catalog.read_text(encoding="utf-8"))["coding"])
+            actual = sorted(problem.id for problem in problems)
+            if actual != expected:
+                raise SystemExit(f"list_problems() expected IDs {expected!r}, received {actual!r}")
         print(f"Authenticated MCP connection: {len(tools)} tools, {len(problems)} problems.")
         if check_only:
             return
@@ -101,11 +110,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True)
     parser.add_argument("--expected-problems", type=int)
+    parser.add_argument("--expected-catalog", type=Path)
     parser.add_argument(
         "--check-only", action="store_true", help="Read-only checks; no attempts created."
     )
     args = parser.parse_args()
-    asyncio.run(check(args.url, args.expected_problems, args.check_only))
+    asyncio.run(check(args.url, args.expected_problems, args.check_only, args.expected_catalog))
 
 
 if __name__ == "__main__":

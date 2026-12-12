@@ -10,7 +10,8 @@ from tools.browser_catalog import OUTPUT, public_question, source_paths
 def test_browser_export_matches_the_public_exercises() -> None:
     index = json.loads(OUTPUT.read_text(encoding="utf-8"))
     sources = source_paths()
-    assert len(index) == len({p.stem for p in sources}) == 370
+    assigned = json.loads((OUTPUT.parents[2] / "problems/access.json").read_text())["coding"]
+    assert len(index) == len(assigned) and {p.stem for p in sources} == set(assigned)
     assert [row["id"] for row in index] == [path.stem for path in sources]
     details = OUTPUT.parent / "questions"
     assert sorted(p.name for p in details.glob("*.json")) == [p.name for p in sources]

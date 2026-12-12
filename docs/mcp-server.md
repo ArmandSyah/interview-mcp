@@ -101,7 +101,7 @@ For the smoke check, set `INTERVIEW_MCP_API_KEY` in your shell.
 Then enter this command:
 
 ```bash
-uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-problems 5
+uv run python scripts/smoke_remote.py --url http://127.0.0.1:8000/mcp --expected-catalog problems/access.json
 ```
 
 Stop the stack when you finish:

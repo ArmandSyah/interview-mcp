@@ -1,14 +1,9 @@
-import { readdir } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import access from '../../../problems/access.json' with { type: 'json' };
 
-export async function publishedProblemIds(): Promise<string[]> {
-  const directories = ['examples', 'catalog'];
-  const files = await Promise.all(
-    directories.map((directory) => readdir(resolve('../../problems', directory))),
-  );
-  return files
-    .flat()
-    .filter((file) => file.endsWith('.json'))
-    .map((file) => basename(file, '.json'))
-    .sort();
-}
+// The library includes locked titles. The installed MCP server ships only Free material.
+export const libraryIds = Object.keys(access.coding).sort();
+export const bundledIds = Object.entries(access.coding)
+  .filter(([, tier]) => tier === 'free')
+  .map(([id]) => id)
+  .sort();
+export const connectedStatus = `MCP connected · ${libraryIds.length} problems`;

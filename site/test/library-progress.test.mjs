@@ -73,7 +73,7 @@ test('both clients show one entry per reviewed task and preserve each variant', 
     assert.deepEqual(mixedPractice(alone, p => p), alone, id);
   }
   const main = mixedPractice(bank, p => p);
-  assert.equal(main.length, 360);
+  assert.equal(main.length, all.length - variants.size);
   assert.equal(hasVariants(main), false);
   assert.equal(new Set(main.map(p => taskId(p.id))).size, main.length);
   assert.deepEqual(mixedPractice(bank, p => p, true).map(p => p.id).sort(), all);

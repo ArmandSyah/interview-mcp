@@ -3,6 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { bundledIds, connectedStatus, libraryIds } from '../tests/published-catalog.ts';
 import { demoClick, demoType } from './demo-input.ts';
 import { recordDemo } from './record-demo.mjs';
 
@@ -31,14 +32,14 @@ try {
   const page = await app.firstWindow();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  const status = page.getByText('MCP connected · 370 problems', { exact: true });
+  const status = page.getByText(connectedStatus, { exact: true });
   await expect(status).toBeVisible({ timeout: 90_000 });
   const snapshot = await page.evaluate(() => window.interview.snapshot());
   expect(snapshot.settings.provider).toBe('disabled');
   expect(snapshot.sessions).toHaveLength(0);
   const ids = snapshot.problems.map((problem) => problem.id).sort();
-  expect(new Set(ids).size).toBe(370);
-  const id = ids.at(-1);
+  expect(ids).toEqual(libraryIds);
+  const id = bundledIds.at(-1);
   const question = JSON.parse(
     await readFile(
       join(resources, 'backend', '_internal', 'problems', 'catalog', id + '.json'),
@@ -51,7 +52,7 @@ try {
       temporary,
       output: temporary,
       name: 'packaged-catalog',
-      note: 'Installed app · 370 coding questions · AI off',
+      note: `Installed app · ${ids.length} coding questions · AI off`,
       ffmpeg: process.env.FFMPEG_PATH || 'ffmpeg',
     },
     async (caption) => {

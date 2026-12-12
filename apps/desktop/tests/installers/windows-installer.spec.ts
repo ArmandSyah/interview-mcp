@@ -6,6 +6,7 @@ import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/pro
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
+import { connectedStatus } from '../published-catalog';
 import { launchFullDesignWorkspace as launch } from '../e2e/desktop';
 import { expectBundledCatalog, gradeBundledPython } from '../e2e/bundled-python';
 import { pasteAccountDraft } from '../e2e/account-fixture';
@@ -206,7 +207,7 @@ test('the Windows installer preserves practice after removal and reinstallation'
       .toBe(true);
     await expect(page.getByText('6 of 6 tests passed')).toBeVisible();
     await page.getByRole('button', { name: 'Return to previous connection', exact: true }).click();
-    await expect(page.getByText('MCP connected · 370 problems')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(connectedStatus)).toBeVisible({ timeout: 20_000 });
     await app.close();
     app = undefined;
     await nsis('uninstall');
