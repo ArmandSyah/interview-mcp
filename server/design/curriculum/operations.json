@@ -8,7 +8,7 @@
       "latency",
       "fairness"
     ],
-    "brief_md": "Four friends want to play on the same team. Other players enter the queue alone. Design how the service forms two teams of five and assigns a game server.\n\nA player accepts a match on a phone while their desktop withdraws from the queue. Decide which state their teammates see.",
+    "brief_md": "Form two teams of five and assign a game server. How can you match a party of four with individual players while keeping the party together?\n\nA player accepts a match on a phone while their desktop withdraws from the queue. Decide which state their teammates see.",
     "requirements": [
       "Keep a party together and assign each player to at most one match. Match within a stated latency bound.",
       "Let a party decline, time out or reconnect. Explain when its previous waiting time carries over."
@@ -55,7 +55,7 @@
       "thresholds",
       "reporting"
     ],
-    "brief_md": "A warehouse ships boxes that must stay within a specified temperature range. Design a service that detects when a monitored box has a scheduled reading above its limit at every minute boundary across a ten-minute span.\n\nA sensor loses contact in transit. The receiving warehouse later uploads its buffered readings. Explain what staff know before and after the late upload.",
+    "brief_md": "Track the temperature of each shipment from readings taken once per minute. Detect when a box exceeds its limit at every minute boundary over a ten-minute span.\n\nA sensor loses contact in transit and the receiving warehouse later uploads its stored readings. What can staff conclude before and after that upload?",
     "requirements": [
       "Distinguish a measured excursion from a gap with unknown temperature. Associate each measurement with the correct shipment.",
       "Keep alert acknowledgements and later corrections in the shipment report."
@@ -102,7 +102,7 @@
       "ordering",
       "playback"
     ],
-    "brief_md": "Friends in different cities watch the same film. A host pauses, seeks or plays for everyone. Design the room service and the player synchronization flow.\n\nOne guest pauses locally to answer a call. Another joins just after the host seeks forward. Explain how each guest returns to the room's current position.",
+    "brief_md": "Synchronize film playback across devices. The host can play, pause or seek for the whole group.\n\nOne guest pauses locally. Another joins just after the host skips ahead. How can both return to the group's current position?",
     "requirements": [
       "Authorize room controls and give each accepted command an order. Let guests temporarily leave synchronized playback.",
       "Support guests joining late or reconnecting. State what happens when video is unavailable to a guest."
@@ -149,7 +149,7 @@
       "resource-allocation",
       "change-propagation"
     ],
-    "brief_md": "An arriving flight needs a gate that fits its aircraft. The previous flight at that gate is delayed. Design a service that helps an operations team assign gates and publish changes.\n\nPassengers at a departure board see a new gate while the ground crew still sees an earlier assignment. Explain how both groups discover and resolve the disagreement.",
+    "brief_md": "Assign airport gates to arriving flights and publish changes. Each gate must fit the aircraft. The previous flight may still occupy the gate after its scheduled departure.\n\nPassengers at a departure board see a new gate while the ground crew still sees an earlier assignment. Explain how both groups discover and resolve the disagreement.",
     "requirements": [
       "Keep incompatible or overlapping uses off the same gate. Reserve arrival, service and departure intervals.",
       "Distinguish a proposed move from the official assignment. Keep a history for crew and passenger displays."
@@ -196,7 +196,7 @@
       "measurement",
       "deadlines"
     ],
-    "brief_md": "A utility asks participating homes to reduce electricity use for 30 minutes. Homes may decline. Design how the program requests reductions and measures what it achieved.\n\nThe utility asks for 5 MW. Some devices acknowledge immediately but never reduce consumption. Explain the difference between committed and measured reductions.",
+    "brief_md": "Ask households to reduce electricity use for 30 minutes and measure the resulting change. Each household can decline.\n\nA utility asks for 5 MW of savings. If some devices acknowledge the request without reducing consumption, how will the utility compare commitments with actual savings?",
     "requirements": [
       "Honor each household's consent and current opt-out setting. Bound the duration of each instruction.",
       "Report committed capacity, measured use and estimated avoided use separately. State which reference baseline you use."
@@ -243,7 +243,7 @@
       "preemption",
       "scheduling"
     ],
-    "brief_md": "Several teams share an expensive microscope. One experiment runs unattended overnight. Another needs a short setup task before the morning shift. Design a scheduler for requests, reservations and actual instrument use.\n\nA run takes longer than requested. The next team has arrived. Explain what the operator can decide and what the system records.",
+    "brief_md": "Schedule access to a shared microscope and track actual use against reservations. An overnight experiment and a short setup task both need the microscope before the morning shift.\n\nThe experiment runs late and the next team arrives. What can the operator decide, and how should the schedule reflect that decision?",
     "requirements": [
       "Enforce instrument compatibility, setup intervals and per-team quotas. Let operators record actual start and finish times.",
       "Distinguish runs that may pause from runs that must finish uninterrupted."
@@ -290,7 +290,7 @@
       "verification",
       "offline"
     ],
-    "brief_md": "A publisher releases one shared word puzzle every day. Friends compare scores after finishing. Design the release, submission and sharing service.\n\nA phone downloads the next puzzle before leaving a network. The player opens it after midnight in a different time zone. Define when that puzzle counts for the daily leaderboard.",
+    "brief_md": "Release a daily word puzzle so players can submit and share their scores after finishing.\n\nA player downloads tomorrow's puzzle before going offline and opens it after midnight in a different time zone. Which daily leaderboard should include the score?",
     "requirements": [
       "Show the correct edition under a stated release clock. Accept at most one official result per player and edition.",
       "Allow offline practice. Explain which offline scores can qualify for the official ranking."
@@ -337,7 +337,7 @@
       "offline",
       "quotas"
     ],
-    "brief_md": "Several farms share a water canal. Each requests a start time, duration and maximum flow. Design the schedule and meter reports for the irrigation district.\n\nTwo farms request the same hour. Their total flow exceeds the canal limit even though both have enough daily allowance. Show the operator how the conflict is resolved.",
+    "brief_md": "Schedule water use and report meter readings for farms sharing one canal. Each farm requests a start time, duration and maximum flow.\n\nTwo farms request the same hour. Their combined flow would exceed the canal limit even though each has enough daily allowance. How should the operator resolve the conflict?",
     "requirements": [
       "Check both the canal's simultaneous flow limit and each farm's daily volume allowance.",
       "Track scheduled water separately from metered delivery. An offline site must close its timed allocation locally."

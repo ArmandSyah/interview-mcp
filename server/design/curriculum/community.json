@@ -8,7 +8,7 @@
       "ordering",
       "privacy"
     ],
-    "brief_md": "A club auctions one signed poster. Buyers enter private maximum bids in whole dollars. The highest maximum wins. If two maxima match, the first accepted one wins.\n\nThe starting price is $10. With one bidder, charge $10. Otherwise charge the lower of the winner's maximum and one dollar above the next buyer's maximum.",
+    "brief_md": "Design an auction for a single item where each buyer sets a private maximum bid in whole dollars. The highest maximum wins, with ties going to the first bid accepted.\n\nA single bidder pays the $10 starting price. With multiple bidders, the winner pays $1 above the next highest maximum, up to their own maximum.",
     "requirements": [
       "Accept only increases to a buyer's maximum before close.",
       "Show the public price and winner without revealing other maxima.",
@@ -55,7 +55,7 @@
       "refunds",
       "item-tracking"
     ],
-    "brief_md": "A customer orders three identical shirts. They return one in a shop and mail another. A photograph of the receipt is enough to start either return.\n\nDesign how staff can accept the shirts and how the customer can see which items have reached inspection or refund.",
+    "brief_md": "Handle returns by mail and in stores. A customer can start either return with a photo of the receipt. Track each item through inspection and refund.\n\nA customer buys three identical shirts, returns one in a store and mails another. How can staff and the customer track the two returns separately?",
     "requirements": [
       "Authorize returns up to the purchased quantity.",
       "Record receipt and inspection separately.",
@@ -102,7 +102,7 @@
       "matching",
       "estimation"
     ],
-    "brief_md": "A host has one table for four and one for two. The first waiting party has five people and the second has two. Design the service the host uses to offer a table.\n\nA guest should see an estimate and an offer status. They should never see another guest's contact details.",
+    "brief_md": "Design a restaurant waitlist that offers tables to waiting parties. Guests should see their own wait estimate and offer status without seeing other guests' contact details.\n\nA table for four and a table for two are free. If the first party needs five seats and the next needs two, who gets an offer?",
     "requirements": [
       "Match parties to tables they can use.",
       "Offer one table to one party for three minutes.",
@@ -149,7 +149,7 @@
       "playback",
       "content-versions"
     ],
-    "brief_md": "A listener stops midway through a podcast. Overnight the publisher replaces an inaccurate passage and removes a minute of audio from the beginning.\n\nWhen the listener resumes on a different device, continue near the same passage. State what happens when the passage itself no longer exists.",
+    "brief_md": "Keep a listener's place in a podcast across devices and edits. The publisher replaces a passage and removes a minute from the start after the listener pauses.\n\nHow can a different device resume near the same passage? What if the publisher removed that passage?",
     "requirements": [
       "Keep an episode's identity across corrections.",
       "Store progress separately for each listener.",
@@ -196,7 +196,7 @@
       "validation",
       "releases"
     ],
-    "brief_md": "A checkout screen displays a quantity and a delivery date. Translators change its wording without releasing a new app. An old app still sends an earlier set of message arguments.\n\nDesign how clients fetch translations and what users see when a translation is missing or incompatible.",
+    "brief_md": "Design a translation service that can update checkout text without an app release. A message contains a quantity and a delivery date. Older apps still supply the previous set of arguments.\n\nHow do clients fetch translations? What should users see if a translation is missing or expects different arguments?",
     "requirements": [
       "Let translators submit and approve a message revision.",
       "Keep argument names and types compatible with the target app.",
@@ -243,7 +243,7 @@
       "authorization",
       "deadlines"
     ],
-    "brief_md": "A buyer says a used camera arrived damaged. The seller says it worked when shipped. Design a case system where both sides can submit evidence and receive a decision.\n\nA reviewer requests another photo. The buyer uploads it just as the response deadline expires. Explain what gets included and what each party sees.",
+    "brief_md": "Design a service that lets buyers and sellers submit evidence and receive a decision when they disagree about a purchase.\n\nA buyer reports damage to a camera and a reviewer requests another photo. If the photo arrives at the deadline, what evidence counts and what does each side see?",
     "requirements": [
       "Associate one case with the disputed order items.",
       "Limit access to participants and assigned reviewers.",
@@ -290,7 +290,7 @@
       "custody",
       "offline-devices"
     ],
-    "brief_md": "A suitcase travels through two airports. Conveyor scanners send location events. A worker can also scan the bag while their handheld device has no connection.\n\nA late scan from the first airport arrives after an arrival scan at the second. Show the passenger a useful status and let staff inspect the original history.",
+    "brief_md": "Track a suitcase across two airports using conveyor scans and handheld devices that can work offline.\n\nA scan from the first airport arrives after the second airport has recorded the bag's arrival. What should the passenger see, and how can staff inspect the original history?",
     "requirements": [
       "Record scans for a specific bag journey.",
       "Show the last supported custody or location claim.",
@@ -337,7 +337,7 @@
       "notifications",
       "coverage"
     ],
-    "brief_md": "A retailer learns that kettles from two factory lots have faulty switches. A receipt identifies the model, but some shops never recorded the factory lot.\n\nDesign how customers check whether their purchase is covered. Show how staff update that answer when the manufacturer narrows the affected range.",
+    "brief_md": "Design a product recall lookup for customers and staff. Two lots of kettles have faulty switches. Receipts identify the model, but some stores did not record the lot.\n\nHow can a customer check a purchase? How does the answer change when the manufacturer narrows the recall?",
     "requirements": [
       "Support lookup by model, lot, or receipt.",
       "Distinguish confirmed matches from purchases that need a lot check.",
@@ -384,7 +384,7 @@
       "queues",
       "offline-reading"
     ],
-    "brief_md": "A library owns ten simultaneous lending licenses for an ebook. All ten are in use. Another reader joins the hold list and an existing borrower wants to renew.\n\nDesign the lending service and show what an offline reader can do when a loan expires.",
+    "brief_md": "Design an ebook lending service with ten licenses for the same book. All ten are in use. A new reader joins the waiting list while a borrower requests a renewal.\n\nWho gets the next available loan? What can an offline reader do after a loan expires?",
     "requirements": [
       "Issue at most ten active loans for this title.",
       "Offer returned capacity fairly under a stated hold policy.",
@@ -431,7 +431,7 @@
       "expiry",
       "accounting"
     ],
-    "brief_md": "A shopper has 80 points expiring tonight and 50 points expiring next month. They spend 100 points at checkout. The store then cancels part of the purchase.\n\nDesign the rewards service so the shopper can see which points funded each purchase and what happens to a refund.",
+    "brief_md": "Track how shoppers spend points and how the store refunds them. A shopper spends 100 points. Of the 130 available points, 80 expire tonight and 50 expire next month.\n\nThe store cancels part of the purchase. How can the shopper see which points paid for it and which points the store returned?",
     "requirements": [
       "Consume points with the earliest expiry first.",
       "Prevent two checkouts from spending the same points.",
@@ -478,7 +478,7 @@
       "orders",
       "settlement"
     ],
-    "brief_md": "A neighborhood can buy a box of produce for $18 if at least 100 boxes are ordered before noon. Each buyer states a quantity and authorizes payment.\n\nAt noon the total is exactly 100. One card authorization expires. Design how the service decides whether the purchase proceeds and what buyers learn.",
+    "brief_md": "Design a group purchase service. Buyers can order boxes at $18 each if they order at least 100 boxes in total before noon. Each buyer specifies a quantity and authorizes payment.\n\nAt noon, buyers have ordered exactly 100 boxes. One payment authorization expires. Does the order proceed? What does each buyer see?",
     "requirements": [
       "Accept a quantity change or cancellation before cutoff.",
       "Show a provisional total while orders remain open.",
@@ -525,7 +525,7 @@
       "offline-devices",
       "reconciliation"
     ],
-    "brief_md": "Guests present tickets at two entrances. Each ticket admits one person. Both entrances can lose contact with the venue server for 20 minutes.\n\nDesign what a scanner does while offline. Explain the trade-off between accepting a guest at either entrance and preventing two scanners from admitting the same ticket.",
+    "brief_md": "Design ticket admission for two entrances. Each ticket admits one person. Both entrances can lose contact with the venue server for 20 minutes.\n\nHow does each scanner work offline? Can guests use either entrance without risking a second admission on the same ticket?",
     "requirements": [
       "Verify a ticket's authenticity before admission.",
       "State which offline admissions the venue can guarantee.",
@@ -572,7 +572,7 @@
       "moderation",
       "policy-versions"
     ],
-    "brief_md": "A moderator removes a post from a community forum. The author edits the post and appeals. The reviewer needs to know which text actually caused the removal.\n\nDesign an appeal process that protects private reports and can restore content after a successful appeal.",
+    "brief_md": "Design an appeal process for removed posts. Let reviewers inspect the version that caused removal, protect private reports and restore content after a successful appeal.\n\nAn author edits a post after a moderator removes it. Which version should the reviewer see? Which version can the appeal restore?",
     "requirements": [
       "Bind each removal to a post revision and policy revision.",
       "Let the author submit one appeal and receive a reasoned decision.",
@@ -619,7 +619,7 @@
       "redemption",
       "delivery"
     ],
-    "brief_md": "A buyer sends a one-month music membership to a friend's email. The message is forwarded to someone else. The intended recipient already has an active subscription.\n\nDesign gift delivery and redemption. State whether the right belongs to the link holder or to a verified address. Explain when the extra month starts.",
+    "brief_md": "Design a service for sending and redeeming gift subscriptions by email. A buyer sends a month of music access to someone with an active subscription.\n\nSomeone forwards the email. Can anyone with the link redeem the gift, or must they verify the intended address? When does the extra month start?",
     "requirements": [
       "Let the buyer check delivery and redemption separately.",
       "Apply each gift at most once.",
@@ -666,7 +666,7 @@
       "eligibility",
       "versioning"
     ],
-    "brief_md": "A student wants to enroll in Robotics II. Their transcript shows Robotics I. A new catalog also requires a laboratory class, but returning students may use last year's rules.\n\nDesign an enrollment service that can explain which rule granted or denied a seat.",
+    "brief_md": "Check course prerequisites during enrollment and explain why a student can or cannot enroll. Returning students may use last year's rules.\n\nA student who completed Robotics I wants to take Robotics II. This year's rules also require a lab. Which rules apply?",
     "requirements": [
       "Evaluate prerequisites against the applicable catalog and transcript.",
       "Prevent the last seat from being assigned twice.",
@@ -713,7 +713,7 @@
       "dependencies",
       "corrections"
     ],
-    "brief_md": "A tournament winner advances to the next round. A referee corrects a score after the next match has already started. Organizers and spectators need to see what happened.\n\nDesign match advancement and explain when an automated correction must stop for an organizer's decision.",
+    "brief_md": "Advance confirmed winners through a tournament bracket. Show corrections to organizers and spectators.\n\nA referee changes a score after the next match starts. Which changes can the service apply automatically? When must an organizer decide?",
     "requirements": [
       "Publish a seeded single-elimination bracket with byes.",
       "Advance only confirmed winners.",
@@ -760,7 +760,7 @@
       "agreements",
       "calendar-consistency"
     ],
-    "brief_md": "Three households can exchange homes for one week. Ada wants Ben's home, Ben wants Cam's, and Cam wants Ada's. All three must accept the same dates and terms.\n\nDesign matching and confirmation. A proposed exchange should not block a home forever while one household considers it.",
+    "brief_md": "Match households for a home exchange. Everyone must accept the same dates and terms. Set a limit on how long a proposal can hold a home.\n\nThree households want to exchange homes for a week. Each wants the next household's home, and the last wants the first. How can they confirm the exchange together?",
     "requirements": [
       "Find complete exchanges of two or three homes.",
       "Confirm a proposal only after every participant accepts its current terms.",
@@ -771,8 +771,8 @@
       "A proposal expires 48 hours after creation."
     ],
     "scenarios": [
-      "Ada accepts before Ben changes the dates. Which earlier acceptances still count?",
-      "Two complete cycles include Cam's home for the same week. How do you resolve the race?"
+      "One household accepts before another changes the dates. Which earlier acceptances still count?",
+      "Two exchanges include the same home for the same week. How do you resolve the conflict?"
     ],
     "hints": [
       "What makes a set of directed interests a valid exchange?",
@@ -807,7 +807,7 @@
       "territories",
       "disputes"
     ],
-    "brief_md": "Two labels claim the same recording in different countries. A third claim overlaps both for one month. The service must tell a music app which rights are clear for a country and date.\n\nDesign how labels submit, correct, and challenge claims. The exercise supplies the platform's policy. An unresolved overlap must return “under review.”",
+    "brief_md": "Design a service that checks music rights for a country and date. Let record labels submit, correct and challenge claims. Return “under review” for unresolved overlaps.\n\nTwo labels claim the same recording in different countries. A third claim overlaps both for one month. Which requests does that change?",
     "requirements": [
       "Preserve the original claim and all revisions.",
       "Report whether playback rights are clear for a recording, country, and effective date.",
@@ -854,7 +854,7 @@
       "event-replay",
       "projections"
     ],
-    "brief_md": "A scorekeeper assigns a goal to player 12. Five minutes later, the referee credits player 9 instead. The team score stays the same.\n\nDesign the live scoreboard and player totals so viewers can see the correction without counting two goals.",
+    "brief_md": "Keep a live scoreboard and player totals consistent when officials correct a result.\n\nA scorekeeper credits a goal to player 12. Five minutes later the referee credits player 9 instead. Show the correction without changing the team score.",
     "requirements": [
       "Track game events with a stable identity.",
       "Correct or void an earlier event and update affected totals.",
@@ -901,7 +901,7 @@
       "eligibility",
       "allocation"
     ],
-    "brief_md": "A neighborhood council has $50,000 to award. Verified residents can rank three proposals. Each selected proposal requests a fixed amount. Publish the funding rule before voting opens.\n\nDesign ballot handling and a reproducible result. Residents may replace their ballots until voting closes.",
+    "brief_md": "Allocate $50,000 in community grants. Each proposal requests a fixed amount. Verified residents can rank three proposals. Publish the funding rule before voting opens.\n\nResidents may replace their ballots until voting closes. How can someone reproduce the final awards from the accepted ballots?",
     "requirements": [
       "Accept one current ballot per eligible resident.",
       "Freeze the proposal costs, scoring rule, and tie rule before opening.",

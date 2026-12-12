@@ -8,7 +8,7 @@
       "leases",
       "reconciliation"
     ],
-    "brief_md": "A rider scans a bike at a station. The server accepts the rental, but the station loses its connection just before the lock opens. Design the start and return flows.\n\nA returned bike can appear docked before the station reports the return. Decide when another rider can rent it and when billing stops.",
+    "brief_md": "Handle bike rentals and returns at docking stations. What happens if a rider scans a bike and the station disconnects after approval but before the lock opens?\n\nOn return, the bike can be in the dock before the station reports it. When should billing stop, and when can someone else rent the bike?",
     "requirements": [
       "Track the bike, dock, rider and rental. Prevent overlapping rentals for the same bike.",
       "Let riders get a receipt after the station reconnects. Explain how they dispute an unconfirmed return."
@@ -55,7 +55,7 @@
       "edge-computing",
       "fairness"
     ],
-    "brief_md": "An office tower has eight elevator cars. Passengers select a destination before boarding. Design the service that assigns a car and updates waiting passengers.\n\nAn assignment remains on a lobby display when a car goes out of service. Explain how passengers learn which car to use.",
+    "brief_md": "Assign passengers to one of eight elevators based on their destinations. Show the assignment before boarding and update people who are still waiting.\n\nAn assignment remains on a lobby display when a car goes out of service. Explain how passengers learn which car to use.",
     "requirements": [
       "Group compatible journeys, limit long waits and respect each car's stated occupancy limit.",
       "Treat the certified car controller as the authority on motion and door safety. Design only dispatch and passenger information."
@@ -102,7 +102,7 @@
       "concurrency",
       "pricing"
     ],
-    "brief_md": "A shopper cannot find an item while packing a grocery order. Design how the shopper proposes a substitute and the customer accepts or rejects it.\n\nThe customer approves from their phone at the same moment the shopper marks the item unavailable. Decide which change the receipt shows.",
+    "brief_md": "Let a grocery shopper propose a substitute for a missing item. The customer can accept or reject the change before the shopper finishes the order.\n\nThe customer approves from their phone at the same moment the shopper marks the item unavailable. Decide which change the receipt shows.",
     "requirements": [
       "Keep each substitute linked to one original order line. Record quantity, price and customer approval.",
       "Apply a customer-selected deadline and price limit. Preserve the final receipt after checkout."
@@ -149,7 +149,7 @@
       "offline",
       "device-control"
     ],
-    "brief_md": "A driver plugs into a charging station, taps a card and starts a session. Design the network service that authorizes a charger and calculates the final bill.\n\nThe charger goes offline halfway through the session. The driver still needs to unplug and leave.",
+    "brief_md": "Authorize charging sessions and calculate the final bill. A driver connects a vehicle, taps a payment card and starts charging.\n\nThe charger goes offline during the session. How can the driver disconnect and leave? How does the service determine the final charge?",
     "requirements": [
       "Bind one session to one connector and meter. Recover start and stop readings after reconnect.",
       "Apply the price accepted at start and give the driver a receipt. Explain how to handle disputed meter data."
@@ -196,7 +196,7 @@
       "constraints",
       "snapshots"
     ],
-    "brief_md": "A university schedules a final exam across several halls. Some students need accessible desks. Design seat assignment and publication.\n\nA hall closes after students have received their seat numbers. Reassign the affected students and tell invigilators which list to use.",
+    "brief_md": "Assign and publish exam seats across several halls. Reserve accessible desks for students who need them.\n\nA hall closes after students have received their seat numbers. Reassign the affected students and tell invigilators which list to use.",
     "requirements": [
       "Assign at most one student to a desk for each exam sitting. Honor accessibility and capacity requirements.",
       "Publish a versioned plan and report students for whom no suitable desk exists."
@@ -243,7 +243,7 @@
       "time-zones",
       "availability"
     ],
-    "brief_md": "A patient needs an interpreter and a technician for the same appointment. Both can work at several clinics. Design how clinics offer and confirm a time.\n\nTwo patients choose the same technician at different clinics. Explain how travel time changes the second appointment's availability.",
+    "brief_md": "Find and confirm clinic appointments that require an interpreter and a technician at the same time. Both can work at several clinics.\n\nTwo patients choose the same technician at different clinics. Explain how travel time changes the second appointment's availability.",
     "requirements": [
       "Reserve all required people, equipment and rooms for the appointment duration.",
       "Show an alternative if any resource or travel interval is unavailable. Let patients cancel or reschedule."
@@ -290,7 +290,7 @@
       "capacity",
       "fairness"
     ],
-    "brief_md": "A ferry loads cars, bicycles and foot passengers from standby lanes. A car needs deck space as well as a passenger seat for each rider. Design a boarding service.\n\nOnly three passenger seats remain. The first car carries four people and the next car carries two. Choose a policy that staff can explain.",
+    "brief_md": "Board cars, bicycles and foot passengers from ferry standby lanes. A car needs deck space and a passenger seat for each person in it.\n\nWith three seats left, the first car carries four people and the next car carries two. Which boarding policy can staff explain to both drivers?",
     "requirements": [
       "Track separate capacity limits for vehicle deck length and passenger seats.",
       "Reserve capacity at the gate and confirm actual boarding. Explain skipped entries and protect them on the next sailing."
@@ -337,7 +337,7 @@
       "device-fleet",
       "rollback"
     ],
-    "brief_md": "A manufacturer distributes firmware to connected thermostats. Some models have different hardware revisions. Design how devices find, install and report updates.\n\nA device loses power during installation and reconnects on its old firmware. Explain how both the device and the operator recover.",
+    "brief_md": "Distribute firmware updates to connected thermostats. Match updates to hardware revisions and track installation results.\n\nA device loses power during installation and reconnects on its old firmware. Explain how both the device and the operator recover.",
     "requirements": [
       "Offer only compatible signed versions. Keep a bootable image when an installation fails.",
       "Roll out to a small cohort first. Let operators stop further installations when failures increase."
@@ -384,7 +384,7 @@
       "metering",
       "corrections"
     ],
-    "brief_md": "A utility receives cumulative electricity readings from household meters. Design the service that turns them into interval usage and monthly bills.\n\nA meter sends Tuesday's noon reading after Wednesday's bill preview. Show how the service represents a corrected charge.",
+    "brief_md": "Convert cumulative meter readings into electricity use for each billing interval. Use those intervals to calculate monthly household bills.\n\nA meter sends Tuesday's noon reading after Wednesday's bill preview. Show how the service represents a corrected charge.",
     "requirements": [
       "Track meter installation periods and versioned tariffs. Allocate usage to the correct household and time interval.",
       "Distinguish estimated charges from measured charges. Preserve an audit trail after a bill is issued."
@@ -431,7 +431,7 @@
       "edge-devices",
       "calibration"
     ],
-    "brief_md": "A city installs counters on bike lanes and publishes hourly traffic totals. Design the service that collects readings from sensors with intermittent network access.\n\nA maintenance crew replaces a sensor halfway through an hour. Explain how the public total accounts for the gap.",
+    "brief_md": "Publish hourly bicycle counts from sensors that sometimes lose their network connection.\n\nA maintenance crew replaces a sensor halfway through an hour. Explain how the public total accounts for the gap.",
     "requirements": [
       "Produce hourly totals per location and direction. Mark incomplete intervals and estimated counts.",
       "Support sensor changes and replay buffered measurements without counting the same crossing twice."

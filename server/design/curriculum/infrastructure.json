@@ -8,7 +8,7 @@
       "connection-pooling",
       "multi-tenancy"
     ],
-    "brief_md": "A payroll application opens thousands of short database connections on payday. Its database can handle far fewer connections than its application servers open.\n\nDesign a proxy that reuses database connections. A client sends two statements in one transaction. Another client uses a temporary table for the rest of its session.",
+    "brief_md": "Design a database connection pool. Application servers open thousands of short connections, but the database can accept far fewer.\n\nOne client sends two statements in a transaction. Another uses a temporary table for an entire session. When can the proxy reuse each connection?",
     "requirements": [
       "Keep each transaction on one database connection.",
       "Preserve supported session state or explain when the proxy rejects it.",
@@ -55,7 +55,7 @@
       "address-allocation",
       "transactions"
     ],
-    "brief_md": "A cloud team allocates private address ranges to offices. Two administrators request networks while only one suitable range remains.\n\nA branch office disconnects after the allocator approves its range. Design the allocation service and explain when the address space can be reused.",
+    "brief_md": "Allocate private address ranges to offices. Two administrators request networks when only one suitable range remains.\n\nAn office disconnects just after the allocator approves its request. When can the allocator reuse the range?",
     "requirements": [
       "Allocate aligned, non-overlapping ranges within each routing domain.",
       "Let an administrator retry the same request and find its result.",
@@ -102,7 +102,7 @@
       "leases",
       "distributed-systems"
     ],
-    "brief_md": "Several laboratories book time on a shared instrument. A control process must obtain the right to issue commands before it changes an experiment.\n\nA process loses contact with the lock service, pauses, and resumes with an old command. A second process has already taken control. Explain what the instrument accepts.",
+    "brief_md": "Give one process at a time control of a shared laboratory instrument so that only the current owner can change an experiment.\n\nA process loses contact with the lock service and pauses. If another process takes control before the first resumes, which commands should the instrument accept?",
     "requirements": [
       "Grant one current control generation per instrument.",
       "Reject commands from earlier owners after a handoff.",
@@ -149,7 +149,7 @@
       "configuration",
       "rollouts"
     ],
-    "brief_md": "A network operator proposes a route and firewall change across several offices. The final configuration looks correct, but an intermediate step could disconnect an office.\n\nDesign a service that checks a proposed change and helps apply it. Operators need to distinguish a proven reachability check from a successful sample probe.",
+    "brief_md": "Check and apply route and firewall changes across offices. A valid final configuration may still disconnect an office during the rollout.\n\nHow can operators distinguish a check of all required paths from a successful test of one path?",
     "requirements": [
       "Check named source, destination and port combinations.",
       "Report the device and rule that explain a rejected change.",
@@ -196,7 +196,7 @@
       "edge-networking",
       "consistency"
     ],
-    "brief_md": "A publisher removes an incorrect product photo. Its content delivery network serves copies from many sites. A cache fill that started before removal can finish afterward.\n\nDesign an invalidation service. Define the result when a cache cannot receive the invalidation and a browser requests the old photo.",
+    "brief_md": "Remove a product photo from caches across a content delivery network. An earlier request to load the photo into a cache may finish after removal.\n\nOne cache misses the removal request. What can a browser receive when it asks that cache for the old photo?",
     "requirements": [
       "Invalidate one URL or a group of related objects.",
       "Show which active sites have applied the request.",
@@ -243,7 +243,7 @@
       "service-discovery",
       "availability"
     ],
-    "brief_md": "A shopping service starts and stops hundreds of application instances. Its callers need a current list of addresses for healthy instances.\n\nAn instance stops responding while some callers still have its address cached. Design registration, discovery and removal.",
+    "brief_md": "Let callers find healthy instances of a service as hundreds of instances start and stop. Explain how instances register and how callers discover them.\n\nAn instance stops responding while callers still have its address. How does the service remove it from use?",
     "requirements": [
       "Register instances under a service and zone.",
       "Let callers select a usable endpoint and report failures.",
@@ -290,7 +290,7 @@
       "capacity",
       "latency"
     ],
-    "brief_md": "A video site serves requests from six regions. Nearby regions are usually quick, but one region sometimes runs out of capacity during a live event.\n\nDesign a router that selects a region for each new request. It must avoid moving so much traffic that a second region fails.",
+    "brief_md": "Route video requests across six regions. Choose a region for each new request based on delay and available capacity.\n\nThe nearest region runs out of capacity during a live event. How can you divert traffic without overloading another region?",
     "requirements": [
       "Use latency and available capacity when routing requests.",
       "Respect a customer's permitted regions.",
@@ -337,7 +337,7 @@
       "tcp",
       "load-balancing"
     ],
-    "brief_md": "A messaging service keeps TCP connections open for several hours. A deployment changes the set of backends while existing clients continue to exchange data.\n\nDesign a load balancer for new and existing connections. A returning client can start a new connection after a failure, but it cannot move an open TCP socket by itself.",
+    "brief_md": "Balance TCP connections for a messaging service. Connections stay open for hours. A deployment changes the available servers while clients continue to exchange data.\n\nHow do you handle existing connections and new ones? After a failure, a client can reconnect but cannot transfer an open socket itself.",
     "requirements": [
       "Choose a backend for each new connection.",
       "Keep both directions of an established connection on a compatible path.",
@@ -384,7 +384,7 @@
       "erasure-coding",
       "scheduling"
     ],
-    "brief_md": "An archive divides each object into eight data fragments and three parity fragments. Any eight valid fragments can rebuild the object. Each fragment sits in a different rack.\n\nA rack goes offline while several disks in other racks report damaged fragments. Design a scheduler that decides what to repair first.",
+    "brief_md": "Schedule repairs for an archive. Each object has eight data fragments and three parity fragments in separate racks. Any eight valid fragments can rebuild it.\n\nOne rack goes offline while disks in other racks report damaged fragments. Which objects should the scheduler repair first?",
     "requirements": [
       "Detect missing or corrupt fragments.",
       "Place replacement fragments in separate failure domains.",
@@ -431,7 +431,7 @@
       "snapshots",
       "copy-on-write"
     ],
-    "brief_md": "A virtual machine writes to a disk volume while an operator takes a snapshot. A second machine clones the snapshot and writes different data to the same block address.\n\nDesign block mapping for the live volume, snapshot and clone. A snapshot should represent one point in the volume's write order.",
+    "brief_md": "Take a snapshot of a disk while a virtual machine writes to it. The snapshot must represent one point in the sequence of writes.\n\nA second machine clones the snapshot and writes different data at the same block address. How do you map blocks for each copy?",
     "requirements": [
       "Create a crash-consistent snapshot without copying every block at creation.",
       "Isolate later writes in the original and clone.",
@@ -478,7 +478,7 @@
       "capacity",
       "scheduling"
     ],
-    "brief_md": "A cluster runs a mix of web servers and nightly jobs. Fifteen large jobs are waiting even though the dashboard shows unused CPU across many machines.\n\nDesign a controller that adds or removes machines. It must decide whether a new machine will actually let a waiting job start.",
+    "brief_md": "Decide when to add or remove machines from a cluster that runs web servers and nightly jobs. Fifteen large jobs wait even though many machines have spare CPU capacity.\n\nHow can the controller tell whether a new machine will let a waiting job start?",
     "requirements": [
       "Respect CPU, memory and placement constraints.",
       "Remove a machine only when its workloads can move or safely stop.",
@@ -525,7 +525,7 @@
       "checkpointing",
       "batch-processing"
     ],
-    "brief_md": "A research team runs simulations on low-cost machines that the provider may reclaim. A simulation writes a checkpoint and restarts on another machine.\n\nDesign checkpoint storage and resumption. The provider sometimes terminates a machine without delivering the usual warning.",
+    "brief_md": "Save simulation progress so a job can resume on another machine if the provider reclaims the first one.\n\nHow do you recover if a machine stops without the usual warning and has only written part of a checkpoint?",
     "requirements": [
       "Resume from the last complete checkpoint.",
       "Discard incomplete uploads safely.",
@@ -572,7 +572,7 @@
       "routing",
       "multi-tenancy"
     ],
-    "brief_md": "Two businesses ask to connect their private cloud networks. Each controls its own routing table. Other customers share the same network infrastructure.\n\nDesign an approval and routing service for this connection. Consider what happens when both businesses already use the same private addresses.",
+    "brief_md": "Connect two private cloud networks after both owners approve the connection. Each owner controls a routing table. Other customers share the infrastructure.\n\nWhat happens when both networks use the same private addresses?",
     "requirements": [
       "Require consent from both network owners.",
       "Advertise only approved prefixes.",
@@ -619,7 +619,7 @@
       "coordination",
       "virtual-machines"
     ],
-    "brief_md": "A customer moves a writable disk volume from a failed virtual machine to a replacement. The old machine can no longer reach the control plane, but its storage connection may still work.\n\nDesign the attach and detach service. The replacement must never write the disk concurrently with the old host.",
+    "brief_md": "Move a writable disk from a failed virtual machine to a replacement. Only one machine may write to it at a time.\n\nThe old machine cannot reach the control service, but it can still reach storage. When can the replacement begin to write?",
     "requirements": [
       "Support one writable attachment per volume.",
       "Expose pending, attached and failed operations.",
@@ -666,7 +666,7 @@
       "object-lifecycle",
       "queues"
     ],
-    "brief_md": "A photo archive moves old originals to slow, low-cost storage. A customer opens an album for the first time in a year and requests its original files.\n\nDesign retrieval, temporary hot copies and status reporting. Several viewers may request the same object while retrieval is already in progress.",
+    "brief_md": "Retrieve original photos from low-cost storage with a long retrieval delay. Show progress and keep a temporary copy for quick access.\n\nSeveral people request the same photo while retrieval is in progress. What should each person see?",
     "requirements": [
       "Return a status for delayed retrieval.",
       "Combine duplicate retrievals of the same object generation.",
@@ -713,7 +713,7 @@
       "fairness",
       "qos"
     ],
-    "brief_md": "Six customers share a 100 Gbit/s gateway. Each buys a minimum bandwidth share. An idle customer lets others borrow its share, then starts sending traffic again.\n\nDesign the packet scheduler. A customer with many simultaneous flows must not gain more bandwidth just because it opened more connections.",
+    "brief_md": "Schedule traffic for six customers sharing a 100 Gbit/s gateway. Each customer has a minimum share. Others can borrow unused bandwidth.\n\nAn idle customer starts sending again. How do you restore its share? How do you keep customers with many connections from gaining extra bandwidth?",
     "requirements": [
       "Enforce a tenant's allocation across its flows.",
       "Lend unused capacity and reclaim it when demand returns.",
@@ -760,7 +760,7 @@
       "nat",
       "capacity"
     ],
-    "brief_md": "Thousands of workloads connect to external services through a small set of public IP addresses. One customer opens many connections to a single external address and port.\n\nDesign a network address translation gateway. Explain why total bandwidth can stay low while new connections start failing.",
+    "brief_md": "Design a network address translation gateway for thousands of workloads sharing a few public IP addresses.\n\nOne customer opens many connections to the same external address and port. Why might new connections fail even when bandwidth use is low?",
     "requirements": [
       "Share public addresses among private workloads.",
       "Deliver replies to the correct connection.",
@@ -807,7 +807,7 @@
       "observability",
       "distributed-systems"
     ],
-    "brief_md": "An operator compares events from machines in several regions. One clock is slow, so the dashboard shows a response before its request.\n\nDesign a service that estimates clock error and makes uncertainty visible. A user needs to know when two recorded events cannot be ordered from timestamps alone.",
+    "brief_md": "Estimate clock errors across regions. Show when timestamps alone cannot establish the order of two events.\n\nA dashboard shows a response before the request because one clock runs slowly. How should an operator interpret those timestamps?",
     "requirements": [
       "Estimate each machine's offset and an uncertainty range.",
       "Detect a clock step and a loss of synchronization.",
@@ -854,7 +854,7 @@
       "rollouts",
       "availability"
     ],
-    "brief_md": "A storage cluster must install operating system updates and reboot its hosts. Three replicas of each partition live in different racks. Two healthy replicas can serve a partition.\n\nDesign a controller that schedules reboots without taking an unavailable partition below the required number of healthy replicas.",
+    "brief_md": "Schedule reboots for a storage cluster during an operating system update. Each partition has three replicas in different racks. Two healthy replicas can serve the partition.\n\nHow does the controller decide whether to reboot a host when another replica is already unavailable?",
     "requirements": [
       "Track each host through preparation, reboot and recovery.",
       "Respect per-partition quorum and rack risk before another reboot.",
@@ -901,7 +901,7 @@
       "storage",
       "batch-processing"
     ],
-    "brief_md": "A batch job groups records by customer. Map tasks produce pieces for many reduce tasks. A reducer needs exactly one accepted output from each map task.\n\nDesign storage and transfer for the shuffle. A slow map runs twice on different machines and the two attempts finish almost together.",
+    "brief_md": "Transfer intermediate results from map tasks to reduce tasks in a batch job that groups records by customer. Each reducer needs one accepted output from each map task.\n\nA slow map task runs twice on different machines. Both attempts finish together. Which output can each reducer fetch?",
     "requirements": [
       "Publish a complete set of map partitions atomically for an attempt.",
       "Let reducers fetch only the partitions they need.",
@@ -948,7 +948,7 @@
       "observability",
       "resource-limits"
     ],
-    "brief_md": "A network operator wants to collect a short packet trace from a customer's virtual network. A host can carry traffic for several customers.\n\nDesign a capture service that limits collection to the approved tenant, time, fields and interfaces. A large traffic spike must not stop ordinary packet forwarding.",
+    "brief_md": "Design a packet capture service for hosts shared by several customers. Limit each trace to the approved customer, time, fields and interfaces.\n\nHow can the service keep forwarding ordinary traffic during a spike in capture volume?",
     "requirements": [
       "Start and stop a time-bounded capture under an authorized policy.",
       "Apply packet and byte limits at the collection point.",
@@ -995,7 +995,7 @@
       "control-systems",
       "resource-allocation"
     ],
-    "brief_md": "A data center can run more compute servers than its power feeds can support at peak. Different racks share a feed. Some servers run jobs that cannot slow down.\n\nDesign a controller that admits load and changes server power limits without exceeding the feed's safe operating budget.",
+    "brief_md": "Allocate power across racks that share a supply. At peak load, the servers could draw more power than the supply allows. Some jobs cannot slow down.\n\nHow does the controller decide which jobs to admit and which server limits to change while keeping each supply within its budget?",
     "requirements": [
       "Allocate power across racks and respect each feed limit.",
       "Preserve declared minimums for admitted critical workloads.",
@@ -1042,7 +1042,7 @@
       "streams",
       "recovery"
     ],
-    "brief_md": "An exchange publishes price changes to trading desks through a private network. A desk observes sequence numbers 520, 521 and 524 and needs to recover the missing updates.\n\nDesign distribution and recovery for clients at different speeds. A fresh client needs an initial book that agrees with the subsequent updates.",
+    "brief_md": "Distribute price updates to trading desks on a private network. Each desk must recover missing updates and keep up at its own speed.\n\nA desk receives sequence numbers 520, 521 and 524. How does it recover 522 and 523? How does a new desk get an initial order book that matches later updates?",
     "requirements": [
       "Deliver ordered updates within each market channel.",
       "Let a client detect and recover gaps.",

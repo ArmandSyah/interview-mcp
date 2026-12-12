@@ -8,7 +8,7 @@
       "storage",
       "developer-tools"
     ],
-    "brief_md": "A build server pushes an image in layers. An operator deploys the image by tag. Show what the operator can pull while the build server uploads the last layer.\n\nTwo teams share a base layer. One team deletes its image during the other team's deployment. Explain when it is safe to delete the shared bytes.",
+    "brief_md": "Design a container registry that accepts image layers and lets operators pull images by tag. What can an operator pull during the upload of the last layer?\n\nTwo teams share a base layer. If one deletes its image during the other team's deployment, when can the registry safely delete the shared bytes?",
     "requirements": [
       "Push and pull layers by digest.",
       "Publish a tag only when its manifest is usable.",
@@ -55,7 +55,7 @@
       "fairness",
       "developer-tools"
     ],
-    "brief_md": "Developers submit test suites to a shared build farm. A small change needs a one-minute check. A release needs 6,000 tests. Explain which work starts next.\n\nA machine disconnects after it finishes a test. The developer also cancels the suite. Decide which result the build page shows.",
+    "brief_md": "Schedule tests on shared build machines. How do you choose between a one-minute check for a small change and 6,000 tests for a release?\n\nA machine disconnects after finishing a test just as the developer cancels the suite. Which result should the build page show?",
     "requirements": [
       "Queue suites and report individual results.",
       "Reserve capacity for interactive work.",
@@ -102,7 +102,7 @@
       "authorization",
       "indexing"
     ],
-    "brief_md": "An engineer searches for a method name across repositories they can read. Return the file and matching lines at a named revision.\n\nAn administrator removes access while an index update is still running. Explain what the engineer can see on the next search and when they open an old result.",
+    "brief_md": "Let engineers search for a method across the repositories they can read. Each match should show the file and matching lines at a named revision.\n\nAn administrator revokes access during an index update. What can the engineer see on the next search or when opening an earlier result?",
     "requirements": [
       "Find exact identifiers and text fragments.",
       "Link a match to the indexed revision.",
@@ -149,7 +149,7 @@
       "replication",
       "ordering"
     ],
-    "brief_md": "A billing database must send committed changes to analytics. A transaction edits an invoice and its line items. Explain what a consumer can observe before and after commit.\n\nA consumer needs a copy of existing rows before it reads new changes. Show how a write during that copy reaches the consumer.",
+    "brief_md": "Send committed database changes to analytics. One transaction edits an invoice and its line items. What can the consumer see before and after commit?\n\nA consumer needs a copy of existing rows before it reads new changes. Show how a write during that copy reaches the consumer.",
     "requirements": [
       "Publish committed changes and deletions.",
       "Preserve transaction boundaries within one database.",
@@ -196,7 +196,7 @@
       "versioning",
       "analytics"
     ],
-    "brief_md": "An analyst changes the definition of daily revenue. Recompute a year of partitions while the current pipeline still publishes today's numbers.\n\nA dashboard reads several days at once. Explain how it can read one version of the definition during the transition.",
+    "brief_md": "Recompute a year of daily revenue with a new definition while the pipeline continues to publish today's numbers.\n\nA dashboard reads several days at once. Explain how it can read one version of the definition during the transition.",
     "requirements": [
       "Select a date range and input version.",
       "Track progress and allow retries of failed partitions.",
@@ -243,7 +243,7 @@
       "workflows",
       "retention"
     ],
-    "brief_md": "A user asks a company to delete their data. Their profile, search entries and analytics records live in different systems. Show what the user receives and how the company tracks completion.\n\nAn old backup is restored after the company has confirmed deletion. Explain how the restored data stays unavailable.",
+    "brief_md": "Delete a user's data from profile storage, search and analytics. Explain how the service tracks completion and what confirmation the user receives.\n\nAfter the user receives confirmation, an operator restores an old backup. How do you keep the deleted records unavailable?",
     "requirements": [
       "Authenticate the deletion request.",
       "Track each storage owner's result.",
@@ -290,7 +290,7 @@
       "compatibility",
       "developer-tools"
     ],
-    "brief_md": "Several teams publish events to a shared topic. An older consumer must continue to read new events after a producer release.\n\nA producer wants to rename a required field. Decide what the registry checks, and show how both teams can complete the change.",
+    "brief_md": "Design a schema registry for teams that publish events to one topic. Older consumers must still read events from newer producers.\n\nA producer wants to rename a required field. Decide what the registry checks, and show how both teams can complete the change.",
     "requirements": [
       "Register immutable schema versions.",
       "Check compatibility against the topic's declared policy.",
@@ -337,7 +337,7 @@
       "integrity",
       "access-control"
     ],
-    "brief_md": "An administrator changes a customer's permissions. An auditor needs to see who authorized it, the old and new settings, and when the change took effect.\n\nThe permissions database succeeds, but the audit store is unavailable. Decide whether the change can complete and explain the evidence that remains.",
+    "brief_md": "Record each change to a customer's permissions so an auditor can find who authorized it, what changed and when it took effect.\n\nThe permissions database accepts a change while the audit store is unavailable. Can the change take effect, and what evidence will the auditor find?",
     "requirements": [
       "Associate each permission change with its actor and request.",
       "Expose an access-controlled history for a customer.",
@@ -384,7 +384,7 @@
       "graphs",
       "analytics"
     ],
-    "brief_md": "A dashboard owner asks which source tables produced yesterday's revenue figure. A nightly job has already run again. Show the inputs and code that produced the earlier result.\n\nA source column will change next week. Help its owner find downstream datasets that may need work and explain how complete that answer is.",
+    "brief_md": "Trace yesterday's revenue figure to the source tables and code that produced it. The nightly job has already run again.\n\nA source column will change next week. Help its owner find downstream datasets that may need work and explain how complete that answer is.",
     "requirements": [
       "Record versioned inputs and outputs for each job run.",
       "Trace a published result back to its sources.",
@@ -431,7 +431,7 @@
       "scheduling",
       "delivery"
     ],
-    "brief_md": "A customer schedules a report for 09:00 in their local time zone. The scheduler has several replicas. Describe how one occurrence becomes a job.\n\nA replica pauses after handing off the job. Its replacement starts before the first replica recovers. Decide what duplicate execution means to the customer.",
+    "brief_md": "Schedule a report for 09:00 in the customer's time zone. Several scheduler replicas run at once. How does one scheduled occurrence become a job?\n\nA replica pauses after handing off the job. Its replacement starts before the first replica recovers. Decide what duplicate execution means to the customer.",
     "requirements": [
       "Create, pause and change recurring schedules.",
       "Specify what happens to missed occurrences.",
@@ -478,7 +478,7 @@
       "mobile",
       "analytics"
     ],
-    "brief_md": "A phone records a checkout event in a tunnel. Later it sends the event twice. A product manager wants an hourly count of completed checkouts.\n\nDescribe what the collection endpoint promises and when an analyst can consider an hourly total final.",
+    "brief_md": "Count completed checkouts by hour even if a phone records a purchase offline and sends the same event twice.\n\nWhat does the service promise when it accepts an event, and when can an analyst treat an hourly total as final?",
     "requirements": [
       "Accept events in batches.",
       "Report recent totals by event time.",
@@ -525,7 +525,7 @@
       "versioning",
       "reproducibility"
     ],
-    "brief_md": "A researcher trains a model on a dataset called current. Next week another researcher must repeat the run with exactly the same input bytes.\n\nTeams also need to remove records they no longer have permission to use. Explain the limit this places on reproducibility.",
+    "brief_md": "Make a model training run reproducible. A researcher uses the current dataset. Next week another researcher must run the same code on exactly the same input bytes.\n\nTeams also need to remove records they no longer have permission to use. Explain the limit this places on reproducibility.",
     "requirements": [
       "Publish and name a dataset revision.",
       "Allow users to pin the exact training inputs.",
@@ -572,7 +572,7 @@
       "distribution",
       "versioning"
     ],
-    "brief_md": "A cyclist downloads a city map before a trip. The app must still show streets without a signal. A bridge closes while the cyclist has a weak connection.\n\nExplain how the app updates a region without leaving the cyclist with a partly updated map.",
+    "brief_md": "Let users download a city map so they can view streets offline.\n\nA bridge closes while a cyclist has a weak connection. How do you deliver the update without leaving the app with a partly updated map?",
     "requirements": [
       "Download a region for offline use.",
       "Apply a region update within a storage budget.",
@@ -619,7 +619,7 @@
       "fan-out",
       "mobile"
     ],
-    "brief_md": "A weather agency issues a flood alert for an irregular polygon. A commuter has subscribed to alerts near their home and workplace.\n\nFind subscriptions inside the warning area and explain how the commuter hears about a revised or canceled warning.",
+    "brief_md": "Match flood alerts to subscribers inside the warning area. Each alert covers an irregular polygon. A subscriber may register both home and work locations.\n\nHow does a subscriber learn that an alert changed or ended? What if both locations fall inside the polygon?",
     "requirements": [
       "Accept a versioned warning polygon.",
       "Match registered locations to that polygon.",
@@ -666,7 +666,7 @@
       "lookups",
       "machine-learning"
     ],
-    "brief_md": "A payment service asks for a customer's transaction count over the previous hour. A model trainer wants the count that was available when each historical payment was scored.\n\nShow how a late transaction affects the next live score and a training run that repeats an earlier decision.",
+    "brief_md": "Provide a payment service with each customer's transaction count for the previous hour. Model training must use the count available when each payment received its score.\n\nShow how a late transaction affects the next live score and a training run that repeats an earlier decision.",
     "requirements": [
       "Serve current feature values by customer.",
       "Reconstruct values available at a past decision time.",
@@ -713,7 +713,7 @@
       "operations",
       "availability"
     ],
-    "brief_md": "A database accepts credentials from 600 services. The operator rotates a credential while some clients still maintain connections with the old one.\n\nDesign the rollout so a routine rotation avoids downtime. Explain how the procedure changes when an old credential must stop working immediately.",
+    "brief_md": "Rotate database credentials for 600 services without interrupting routine use. Some clients still have open connections that use the old credential.\n\nHow does the plan change if the old credential must stop working immediately?",
     "requirements": [
       "Issue a new credential version.",
       "Show which services have adopted it.",
@@ -760,7 +760,7 @@
       "caching",
       "latency"
     ],
-    "brief_md": "A campus operates a recursive DNS resolver. Many devices request the same course website at the start of class. Trace one lookup from a cold cache.\n\nThe website changes its address while an upstream name server is unavailable. Explain which answer the resolver can give and for how long.",
+    "brief_md": "Design a recursive DNS resolver for a campus. Many devices request the same website at the start of class. Trace the first lookup with an empty cache.\n\nThe website changes its address while an upstream name server is unavailable. Explain which answer the resolver can give and for how long.",
     "requirements": [
       "Resolve address queries through DNS delegation.",
       "Cache successful answers and authoritative negative answers.",
@@ -807,7 +807,7 @@
       "workflows",
       "retries"
     ],
-    "brief_md": "An administrator wants a TLS certificate for a new domain. The service must confirm domain control before it issues the certificate.\n\nA signing request completes but the response is lost. Explain how the administrator obtains the right result after a retry.",
+    "brief_md": "Issue TLS certificates after confirming that the applicant controls the requested domain.\n\nThe service signs the certificate but loses the reply. How can the applicant recover the correct certificate on retry?",
     "requirements": [
       "Verify a time-limited proof of domain control.",
       "Accept a certificate request tied to its public key.",
@@ -854,7 +854,7 @@
       "integrity",
       "authorization"
     ],
-    "brief_md": "A release manager approves a desktop installer. The build system can produce a newer file with the same filename before signing finishes.\n\nDefine what the reviewer approves and how a client verifies the exact bytes it downloads.",
+    "brief_md": "Design a service that signs a desktop installer after approval. The build system can replace the file under the same name before signing finishes.\n\nDefine what the reviewer approves and how a client verifies the exact bytes it downloads.",
     "requirements": [
       "Bind approval to a specific artifact.",
       "Record required approvers and the release channel.",
@@ -901,7 +901,7 @@
       "analytics",
       "quotas"
     ],
-    "brief_md": "Analysts request aggregate statistics from a dataset. A trusted calculation service assigns a privacy cost to each query. Your ledger enforces a fixed spending limit per dataset and accounting period.\n\nTwo analysts submit queries that each fit the remaining allowance, but the pair does not. Decide when a result may leave the service.",
+    "brief_md": "Enforce a privacy budget for each dataset and accounting period. A trusted service assigns a cost to each query for aggregate statistics.\n\nTwo analysts submit queries that each fit the remaining allowance, but the pair does not. Decide when a result may leave the service.",
     "requirements": [
       "Reserve a supplied cost before exposing a result.",
       "Return the same outcome when a caller retries one request.",
@@ -948,7 +948,7 @@
       "migration",
       "consistency"
     ],
-    "brief_md": "A growing database shard no longer fits on its server. Move half its customer keys to another shard while the application keeps serving requests.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
+    "brief_md": "Move half of a shard's customer keys to another shard without stopping reads or writes. The original shard has outgrown its server.\n\nA client caches the old routing table and writes during cutover. Show where that write goes and how a subsequent read finds it.",
     "requirements": [
       "Copy selected key ranges online.",
       "Handle writes during the copy.",
@@ -995,7 +995,7 @@
       "mobile",
       "storage"
     ],
-    "brief_md": "A field researcher uploads a long recording over an unreliable satellite link. The app restarts without knowing whether the last segment reached the server.\n\nDesign a protocol that resumes the upload and lets another researcher read only a complete recording.",
+    "brief_md": "Resume a large recording upload after a connection failure. The app restarts without knowing whether the last segment reached the server.\n\nHow does the uploader choose the next segment? How can a second user read only a complete recording?",
     "requirements": [
       "Create a private upload session.",
       "Retry segments without corrupting the recording.",
@@ -1042,7 +1042,7 @@
       "search",
       "retention"
     ],
-    "brief_md": "An on-call engineer has a request ID and a rough time of failure. Let the engineer find related logs across services without scanning the entire fleet.\n\nA slow host sends yesterday's logs today. Explain where the records appear and which searches include them.",
+    "brief_md": "Find related logs across services using a request ID and an approximate failure time. Avoid scanning every host.\n\nA slow host sends yesterday's logs today. Explain where the records appear and which searches include them.",
     "requirements": [
       "Collect timestamped log records by tenant.",
       "Search by request ID, service and time range.",
@@ -1089,7 +1089,7 @@
       "replication",
       "ownership"
     ],
-    "brief_md": "A retailer loses contact with its primary region. A second region has a replica. The last successful purchase may not have reached it.\n\nTrace a purchase during this interval. Decide who is allowed to accept new orders and how a customer checks an earlier charge.",
+    "brief_md": "Restore order intake in a backup region after losing contact with the primary. The backup may lack the last successful purchase.\n\nTrace a purchase during the outage. Which region may accept orders? How can a customer check whether an earlier charge succeeded?",
     "requirements": [
       "Restore order intake in a second region.",
       "Detect and reconcile missing or uncertain orders.",
@@ -1136,7 +1136,7 @@
       "time",
       "operations"
     ],
-    "brief_md": "A monitor detects an outage at 01:58. The on-call shift changes at 02:00. Show who gets called and who can acknowledge the incident.\n\nTwo monitors report the same outage. A delayed acknowledgment arrives after escalation. Define the incident state callers should see.",
+    "brief_md": "Route incident alerts across an on-call shift change. If an outage starts at 01:58 and the shift changes at 02:00, who gets called and who can acknowledge it?\n\nTwo monitors report the same outage. What status should callers see when an acknowledgment arrives after the incident has escalated?",
     "requirements": [
       "Group repeated alerts for an open incident.",
       "Route pages through a time-zone-aware roster.",
@@ -1183,7 +1183,7 @@
       "ordering",
       "offline"
     ],
-    "brief_md": "A technician records inspections on a tablet without a network connection. The tablet must assign each inspection an ID before it can upload.\n\nTwo tablets return with clocks several hours apart. The supervisor wants a stable list and a way to identify duplicate uploads.",
+    "brief_md": "Assign each inspection a unique ID on a tablet, even when the tablet is offline. The ID must exist before upload.\n\nTwo tablets return with clocks several hours apart. The supervisor wants a stable list and a way to identify duplicate uploads.",
     "requirements": [
       "Generate IDs without contacting a central service.",
       "Deduplicate retries of the same local record.",
@@ -1230,7 +1230,7 @@
       "consistency",
       "storage"
     ],
-    "brief_md": "A team has one terabyte of shared storage. Two members start large uploads when little space remains. Explain what each uploader is promised.\n\nAn upload stalls for a day while another member deletes old files. Decide when the stalled upload's space becomes available again.",
+    "brief_md": "Enforce a shared storage limit of one terabyte. Two members start large uploads when little space remains. How much space can each count on?\n\nAn upload stalls for a day while another member deletes old files. Decide when the stalled upload's space becomes available again.",
     "requirements": [
       "Reserve space before accepting bytes.",
       "Return unused reservations after cancellation or expiry.",
@@ -1277,7 +1277,7 @@
       "accounting",
       "queries"
     ],
-    "brief_md": "A finance team asks for an account's balance at Friday close. On Monday it posts a correction that takes effect on Thursday.\n\nSupport two questions. What did the team report on Friday? What is the Friday balance after Monday's correction?",
+    "brief_md": "Report an account balance as of a chosen date. A correction posted on Monday takes effect the previous Thursday.\n\nWhat balance did the team report at Friday close? What is the corrected balance for that same time?",
     "requirements": [
       "Record transfers and corrections without rewriting the original entry.",
       "Distinguish effective time from the time a change was recorded.",
@@ -1324,7 +1324,7 @@
       "sampling",
       "graphs"
     ],
-    "brief_md": "A request passes through 15 services. The support team wants to see where its three seconds went, even if spans arrive out of order.\n\nOnly a small fraction of requests fail. Preserve useful failed traces without storing every successful request forever.",
+    "brief_md": "Trace a request across 15 services. It takes three seconds in total. Show where it spent that time when the services report their timings out of order.\n\nOnly a small fraction of requests fail. Preserve useful failed traces without storing every successful request forever.",
     "requirements": [
       "Ingest linked spans by trace ID.",
       "Show partial traces and missing spans.",
@@ -1371,7 +1371,7 @@
       "rollouts",
       "offline"
     ],
-    "brief_md": "A retailer changes the configuration of 80,000 checkout terminals. Some stores lose their network for a week. A new configuration causes a crash on one hardware model.\n\nExplain how each terminal selects a compatible version and how operators stop further installations.",
+    "brief_md": "Roll out configuration changes to 80,000 checkout terminals, some of which can be offline for a week. How should a terminal select a compatible version?\n\nIf the new configuration crashes one model of terminal, how can operators stop further installations?",
     "requirements": [
       "Target devices by model and rollout group.",
       "Keep a last-known-good configuration locally.",
@@ -1418,7 +1418,7 @@
       "privacy",
       "hashing"
     ],
-    "brief_md": "A team uploads the same large video from two laptops. The service should save storage while keeping each user's file name and sharing settings independent.\n\nA user from another team guesses the contents of a private video. Explain which signals the upload interface may reveal.",
+    "brief_md": "Save storage when two team members upload the same video without changing either person's filename or sharing settings.\n\nSomeone on another team guesses the contents of a private video. What information could the upload process reveal?",
     "requirements": [
       "Detect identical content within a tenant.",
       "Keep names, permissions and deletions independent.",
@@ -1465,7 +1465,7 @@
       "privacy",
       "scheduling"
     ],
-    "brief_md": "A service team wants to replay a busy hour against a staging system before a release. Some recorded requests contain customer data or instructions that send emails.\n\nDesign a replay that keeps useful arrival patterns and has a clear boundary around side effects.",
+    "brief_md": "Replay one hour of peak traffic in a test environment before a release. Preserve the timing of requests without exposing customer data.\n\nSome requests would send emails. How can you test them without contacting customers?",
     "requirements": [
       "Capture permitted request shapes and relative arrival times.",
       "Map dependent operations to synthetic staging identities.",

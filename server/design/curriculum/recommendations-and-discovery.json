@@ -8,7 +8,7 @@
       "cold-start",
       "feedback"
     ],
-    "brief_md": "A listener opens a music app for the first time. They select two genres but have never played a track. The home screen has room for ten recommendations.\n\nSome tracks came out this morning and have no listeners yet. Decide how new listeners can discover them and how the service learns whether the suggestions helped.",
+    "brief_md": "Recommend ten tracks to someone who has just chosen two genres in a music app and has no listening history.\n\nHow can the service include new tracks that nobody has played yet? How will it tell whether the recommendations helped?",
     "requirements": [
       "Return ten eligible tracks when enough exist.",
       "Honor hidden artists and the listener's region.",
@@ -55,7 +55,7 @@
       "frequency-caps",
       "delayed-receipts"
     ],
-    "brief_md": "An advertiser wants a signed-in viewer to see its campaign at most three times in any rolling 24 hours. A phone and a TV may request an ad break at the same time.\n\nA device may receive a video that never plays. Design an admission policy and explain how missing playback receipts affect both the cap and the advertiser's reported reach.",
+    "brief_md": "Limit a campaign to three displays per signed-in viewer in any rolling 24 hours. A phone and a TV can both request an ad for the same viewer at once.\n\nA device can receive an ad without playing it. What does a missing playback receipt mean for the display limit and the advertiser's reported reach?",
     "requirements": [
       "Enforce a shared campaign limit across signed-in devices.",
       "Keep a delivered file, a display permit, and a recorded impression distinct.",
@@ -102,7 +102,7 @@
       "relevance",
       "capacity"
     ],
-    "brief_md": "A buyer needs an illustrator available next week. A famous illustrator receives fifty invitations per hour but can reply to only three. Equally qualified new illustrators rarely appear.\n\nDesign the search and invitation flow. A useful result should fit the buyer's job and reach a seller who has a reasonable chance to respond.",
+    "brief_md": "Help buyers find illustrators who are available for a job next week and likely to answer an invitation.\n\nOne illustrator gets fifty invitations per hour but can answer only three. How can equally qualified newcomers appear in search results without reducing the quality of matches?",
     "requirements": [
       "Filter by required skills, schedule, and price range.",
       "Let sellers pause invitations or state a weekly capacity.",
@@ -149,7 +149,7 @@
       "ranking",
       "pagination"
     ],
-    "brief_md": "A museum search page combines art objects, books, and recorded talks. Each catalog has its own search engine and a different scoring scale. One catalog sometimes misses the page deadline.\n\nA visitor searches “blue glass” and opens a second page a minute later. Design how the service combines results and what continuity it promises across pages.",
+    "brief_md": "Combine search results from three museum catalogs for artworks, books and recorded talks. Each search engine uses a different scoring scale and one sometimes responds too late.\n\nA visitor searches for “blue glass” and opens the next page a minute later. How should late results affect what appears on that page?",
     "requirements": [
       "Return one ranked list with each result's source.",
       "State which sources contributed to the page.",
@@ -196,7 +196,7 @@
       "reconnection",
       "state-recovery"
     ],
-    "brief_md": "A player loses Wi-Fi during a ten-minute team match. They reconnect from a second device while their first device still has unsent moves. Teammates continue to play.\n\nDesign how the player recovers the current match and which device can control their character. A clean reconnect must not replay a move that already changed the score.",
+    "brief_md": "Let a player resume a ten-minute team match on a second device while teammates keep playing.\n\nThe first device lost its connection and still has unsent moves. Which device can now control the character? How do you avoid counting a scoring move twice?",
     "requirements": [
       "Hold a player's slot for 60 seconds after disconnect.",
       "Restore the authoritative match state and identify accepted inputs.",
@@ -243,7 +243,7 @@
       "ordered-indexes",
       "late-results"
     ],
-    "brief_md": "Runners start at zero when the season opens. They earn points across races in a month-long season. The app shows the top 100 and the five runners immediately above and below any runner. A race organizer can correct a result or its credited event time.\n\nTwo runners tie on points. Use the earliest time at which each reached the current total to break ties. Use runner ID if those times also match.",
+    "brief_md": "Rank runners by points earned across races in a month-long season. Each runner starts at zero and can see the top 100 and their five nearest neighbors above and below.\n\nBreak ties by who reached the current total first, then by runner ID. How does a correction to a race result or its credited time affect the ranking?",
     "requirements": [
       "Apply each version of a race result once.",
       "Return an exact rank and its nearby runners under the stated tie rule.",
@@ -290,7 +290,7 @@
       "budgets",
       "checkout"
     ],
-    "brief_md": "A shop offers a $10 campaign coupon on eligible subtotals of at least $40. Members can instead take 15% off. They cannot be combined. At checkout, customers expect the better eligible price and want to know how long the quoted price lasts.\n\nThe campaign can fund $100,000 in discounts. A cart can change after a customer obtains a quote. Define when a quote reserves campaign money and when a customer must approve a new price.",
+    "brief_md": "Quote the lowest eligible checkout price and tell the customer how long it lasts. A $10 coupon applies to eligible subtotals of at least $40. Members may choose a 15% discount instead.\n\nThe campaign can fund $100,000 in discounts. When does a quote reserve campaign funds? If the cart changes, when must the customer approve a new quote?",
     "requirements": [
       "Compare eligible offers under a stated rounding rule.",
       "Keep committed and reserved campaign discounts within the budget.",
@@ -337,7 +337,7 @@
       "triage",
       "feedback"
     ],
-    "brief_md": "A new spam post receives 200 reports in an hour. A legitimate post receives 2,000 coordinated false reports. Reviewers can inspect only a small fraction of posts immediately.\n\nDesign a queue that helps reviewers find urgent cases. Show what a reporter can learn without revealing another person's report or the private details of a moderation decision.",
+    "brief_md": "Prioritize reports for a moderation team that can review only a small fraction of posts immediately. Let reporters track progress without seeing private reports or decisions.\n\nA spam post gets 200 reports in an hour. A legitimate post gets 2,000 coordinated false reports. How should the queue identify urgent cases?",
     "requirements": [
       "Group related reports while preserving each reporter's evidence.",
       "Prioritize cases using more than the raw report count.",

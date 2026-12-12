@@ -8,7 +8,7 @@
       "contention",
       "expiry"
     ],
-    "brief_md": "Two people choose the last seat for a concert. Design a service that can hold the seat for one buyer while they pay.\n\nA seat hold lasts five minutes. The payment processor may confirm a charge after that time. Show what both buyers see.",
+    "brief_md": "Hold a concert seat for a buyer during payment. How does the service handle two buyers who select the last seat at the same time?\n\nA hold lasts five minutes. If the payment processor confirms a charge after the hold expires, what should each buyer see?",
     "requirements": [
       "Offer, hold and sell a named seat. Only one sale can succeed for that seat.",
       "Let a buyer find the result after a lost response. Resolve a payment that cannot produce a ticket."
@@ -67,7 +67,7 @@
       "retries",
       "tenant-isolation"
     ],
-    "brief_md": "A shop wants an HTTP callback when an order ships. Design the service that accepts an event and delivers it to each subscribed shop.\n\nA shop records the shipment but loses the connection before it sends a response. Explain why it might see the event again.",
+    "brief_md": "Send an HTTP callback to each subscribed shop when an order ships. Trace the shipment event from acceptance to delivery.\n\nA shop records the shipment but loses the connection before it sends a response. Explain why it might see the event again.",
     "requirements": [
       "Accept each event once per producer and event ID. Let each receiver acknowledge its delivery independently.",
       "Let a shop inspect and retry failed deliveries for seven days."
@@ -126,7 +126,7 @@
       "offline",
       "conflicts"
     ],
-    "brief_md": "A designer edits a file on a train. At the same time, a colleague changes that file from the office. Design synchronization for their shared folder.\n\nWhen both laptops reconnect, each person must be able to recover their work. Define what a rename or deletion means while another device is offline.",
+    "brief_md": "Synchronize a shared folder across laptops so both users can recover their work after editing the same file offline.\n\nWhen the laptops reconnect, how should the service handle two edits? What if one user renamed or deleted the file while the other edited it?",
     "requirements": [
       "Sync file contents, names and deletions across devices that share a folder.",
       "Keep both versions of conflicting edits and show users how to resolve them."
@@ -180,7 +180,7 @@
       "ordering",
       "reconnect"
     ],
-    "brief_md": "Friends use phones and laptops to post messages in a group chat. Design the send and reconnect flows.\n\nA phone submits a message and loses its connection before it gets a receipt. On reconnect, it must find the message once in its conversation history.",
+    "brief_md": "Design a group chat service that lets people send messages and resume conversations across phones and laptops.\n\nA phone disconnects after sending a message but before it receives a receipt. How can it recover the message exactly once in the conversation history?",
     "requirements": [
       "Give each conversation a consistent display order. Let clients fetch missed messages.",
       "Keep users outside a conversation from reading new messages."
@@ -234,7 +234,7 @@
       "ranking",
       "freshness"
     ],
-    "brief_md": "A bookstore wants to suggest popular search phrases as a reader types. Design the path from a prefix such as “hi” to five suggestions.\n\nA new title becomes popular during a launch. Explain when it can first appear and when a removed phrase will disappear.",
+    "brief_md": "Suggest popular search phrases as a reader types in a bookstore search box. Show how a prefix such as “hi” produces five suggestions.\n\nA new title becomes popular during a launch. Explain when it can first appear and when a removed phrase will disappear.",
     "requirements": [
       "Return up to five allowed phrases matching the supplied prefix.",
       "Reflect new trends within ten minutes. Remove blocked suggestions within one minute."
@@ -288,7 +288,7 @@
       "cardinality",
       "aggregation"
     ],
-    "brief_md": "A platform team wants to graph request latency and error counts for each service. Applications send samples with labels such as region and version.\n\nOne team adds a unique request ID to every sample. Explain what happens to storage, queries and other teams.",
+    "brief_md": "Collect request latency and error measurements for each service so operators can graph them by region or version.\n\nIf one team adds a unique request ID to every sample, how does that affect storage, queries and other teams?",
     "requirements": [
       "Accept timestamped samples and query a time range by metric and labels.",
       "Let each team see which labels consume its budget. Isolate noisy writers."
@@ -342,7 +342,7 @@
       "retries",
       "scheduling"
     ],
-    "brief_md": "A photo site accepts a job to resize an image. A worker can crash after producing the image but before reporting success. Design a queue for these jobs.\n\nClients submit jobs, inspect their status and cancel jobs that have not started. Define the result when a worker stops responding.",
+    "brief_md": "Design a queue for image resizing jobs. Clients can submit a job, check its status or cancel it before it starts.\n\nA worker crashes after it writes the image but before it reports success. What status should the client see, and how should the queue recover?",
     "requirements": [
       "Retain each accepted job until it succeeds, expires or enters a visible failure state.",
       "Allow several workers. Prevent an older worker from marking a newer attempt complete."
@@ -389,7 +389,7 @@
       "rollout",
       "consistency"
     ],
-    "brief_md": "A product team wants to enable a new checkout for five percent of customers. Design a service that keeps each customer in the same group across requests.\n\nDuring a rollback, some application servers cannot reach the control service. Explain which version they use and how operators see the delay.",
+    "brief_md": "Enable a new checkout for five percent of customers. Keep each customer in the same group across requests.\n\nDuring a rollback, some application servers cannot reach the control service. Explain which version they use and how operators see the delay.",
     "requirements": [
       "Let teams publish a versioned targeting rule and roll it back.",
       "Keep evaluation fast. State what happens when a server has never received the rule."
@@ -436,7 +436,7 @@
       "pipelines",
       "partial-failure"
     ],
-    "brief_md": "A teacher uploads a lecture. Students need several video resolutions, including a low-bandwidth option. Design the processing service.\n\nThe low-resolution output succeeds, but a higher resolution fails. Decide what the teacher and students can play while the service retries.",
+    "brief_md": "Convert an uploaded lecture into several video resolutions so students with slow connections can watch it too.\n\nThe lowest resolution succeeds but a higher one fails. What can the teacher and students play while the service retries?",
     "requirements": [
       "Accept a completed upload, produce named renditions and expose processing status.",
       "Keep an incomplete or corrupt segment out of the playback manifest."
@@ -483,7 +483,7 @@
       "matching",
       "concurrency"
     ],
-    "brief_md": "Two riders request a car on the same street. Their nearest driver has one vacant car. Design a dispatch service that handles offers and confirmations.\n\nA driver accepts after an offer expires. Describe what each rider and the driver see.",
+    "brief_md": "Match riders with available drivers and handle offers and confirmations. Two riders on the same street request a car at once and have the same nearest driver.\n\nThe driver accepts an offer after it expires. What do the two riders and the driver see?",
     "requirements": [
       "Find nearby available drivers and offer a trip. Confirm at most one driver per trip and one trip per driver.",
       "Let riders cancel while waiting. Explain who owns the final assignment."
@@ -542,7 +542,7 @@
       "content-addressing",
       "integrity"
     ],
-    "brief_md": "Developers compile the same library on many machines. Design a shared cache so a build can reuse an output only when its inputs match.\n\nA compiler upgrade changes the output even though the source stays the same. Explain how the lookup changes.",
+    "brief_md": "Share build outputs across machines. A build can reuse an output only if all inputs match those of the original build.\n\nA compiler upgrade changes the output even though the source stays the same. Explain how the lookup changes.",
     "requirements": [
       "Share reusable outputs within a project and keep private outputs out of other projects.",
       "Detect an incomplete upload. A cache outage must allow local builds."
@@ -589,7 +589,7 @@
       "time-zones",
       "permissions"
     ],
-    "brief_md": "A recruiter wants a shared 30-minute interview slot across three calendars. Design a service that suggests open times without exposing private event titles.\n\nA candidate chooses a slot while another meeting is being added. Decide what the service promises when it confirms the interview.",
+    "brief_md": "Find a 30-minute interview slot across three calendars without revealing private event titles.\n\nA candidate chooses a slot while another meeting is being added. Decide what the service promises when it confirms the interview.",
     "requirements": [
       "Return common free intervals within a requested date range.",
       "Create a booking or explain why the slot is no longer available. Respect each calendar's visibility rules."
@@ -643,7 +643,7 @@
       "idempotency",
       "reconciliation"
     ],
-    "brief_md": "A marketplace receives one payment for items from several sellers. Design a ledger that divides the proceeds and records future refunds.\n\nA customer retries after a timeout. Later, the payment provider sends the same settlement notification twice. Show the final balances.",
+    "brief_md": "Divide one marketplace payment among several sellers and record each seller's share and any later refunds in a ledger.\n\nA customer retries after a timeout and the provider later sends the settlement notice twice. How should the ledger calculate the final balances?",
     "requirements": [
       "Allocate a captured payment among sellers and the marketplace fee using integer minor currency units.",
       "Support partial refunds and a statement that explains each balance change."
@@ -697,7 +697,7 @@
       "indexing",
       "permissions"
     ],
-    "brief_md": "A company wants employees to search internal documents by words in the title and body. Design indexing and query serving for this collection.\n\nAn editor removes a colleague's access while the search index still contains the document. Explain whether the title or a text preview may appear.",
+    "brief_md": "Let employees search internal documents by words in the title or body. Show how the service builds the index and answers a query.\n\nAn editor removes a colleague's access while the search index still contains the document. Explain whether the title or a text preview may appear.",
     "requirements": [
       "Return ranked matching documents that the caller can read. Apply permission checks to titles and previews.",
       "Support document edits, deletion and a complete index rebuild."
@@ -744,7 +744,7 @@
       "event-time",
       "late-data"
     ],
-    "brief_md": "A retailer receives order and shipment events on separate streams. Design a service that reports which orders shipped within one hour of purchase.\n\nEvents may arrive in the opposite order. A shipment correction can change the time after a warehouse reconnects.",
+    "brief_md": "Combine separate order and shipment streams to report which orders shipped within one hour of purchase.\n\nA shipment event may arrive before its order. How do you handle that case and a later correction to the shipment time?",
     "requirements": [
       "Join events by order ID and express deadlines in event time.",
       "Distinguish provisional counts from final counts. Explain how users can inspect a correction."
@@ -791,7 +791,7 @@
       "dependency-resolution",
       "distribution"
     ],
-    "brief_md": "Developers publish versioned libraries. A build names a package and version and expects the same bytes next week. Design the publish and download paths.\n\nA publisher uploads the bytes but disconnects before receiving confirmation. Another machine immediately asks to install that version.",
+    "brief_md": "Publish and distribute versioned software packages. A build that requests the same package and version next week must receive the same bytes.\n\nA publisher disconnects after uploading a package but before receiving confirmation. What happens if another machine tries to install that version immediately?",
     "requirements": [
       "Publish immutable versions inside an owned package namespace. Serve metadata and a verified artifact.",
       "Let owners withdraw a bad version from new resolution. State how pinned installations behave."
@@ -838,7 +838,7 @@
       "conflict-resolution",
       "offline"
     ],
-    "brief_md": "Two writers edit one paragraph from different laptops. Each should see their own keystrokes immediately. Design how their copies converge after network delays.\n\nOne writer deletes a sentence while the other inserts a word inside it. State an explicit merge rule that both copies can apply.",
+    "brief_md": "Let two people edit the same paragraph on different laptops. Each should see their own keystrokes immediately and the same final text after network delays.\n\nOne writer deletes a sentence while the other inserts a word inside it. State an explicit merge rule that both copies can apply.",
     "requirements": [
       "Support concurrent inserts and deletes, reconnect and local edits during a short outage.",
       "All connected copies must converge once they receive the same accepted edits."
@@ -892,7 +892,7 @@
       "backups",
       "verification"
     ],
-    "brief_md": "A company wants to restore a customer database to a chosen time after an accidental change. Design a service that can prove a restore works.\n\nA backup finishes just before the primary database fails. Explain how an operator decides which recovery times are actually available.",
+    "brief_md": "Restore a customer database to a chosen point in time after an accidental change. Show how an operator can verify the restored data.\n\nA backup finishes just before the primary database fails. Explain how an operator decides which recovery times are actually available.",
     "requirements": [
       "Restore into a separate database before switching clients. Report the latest recoverable time.",
       "Detect missing or corrupt backup segments before claiming successful recovery."
@@ -946,7 +946,7 @@
       "prediction",
       "freshness"
     ],
-    "brief_md": "Passengers at a stop want to know when the next bus will arrive. Design a service that combines timetables with live vehicle positions.\n\nOne bus loses its network connection inside a tunnel. Decide when to stop showing its last estimate as live.",
+    "brief_md": "Estimate when the next bus will reach a stop by combining the timetable with live vehicle positions.\n\nOne bus loses its network connection inside a tunnel. Decide when to stop showing its last estimate as live.",
     "requirements": [
       "Show upcoming buses for a stop with their route, direction and estimated arrival time.",
       "Distinguish live predictions from timetables. Apply detours and canceled trips."
@@ -993,7 +993,7 @@
       "reconciliation",
       "state-machines"
     ],
-    "brief_md": "A retailer moves boxes between warehouses. A box leaves the first warehouse today and arrives at the second tomorrow. Design how the service reports available stock.\n\nA receiving worker scans the same delivery twice. Another box never arrives. Trace the inventory balances and what a customer can order.",
+    "brief_md": "Track available stock as boxes move between warehouses. If a box leaves today and arrives tomorrow, what can customers order while it is in transit?\n\nA worker scans one box twice and another never arrives. How do you account for both in the warehouse balances?",
     "requirements": [
       "Distinguish available, reserved and in-transit stock. Count each shipped unit in only one place.",
       "Allow partial receipts and an explicit investigation for missing units."
