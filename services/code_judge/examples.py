@@ -1,4 +1,4 @@
-"""Anonymous example API. Publish only behind the site's rate-limited reverse proxy."""
+"""Authenticated example API. Publish only behind the site's rate-limited reverse proxy."""
 
 from __future__ import annotations
 
@@ -6,7 +6,9 @@ import asyncio
 import json
 from pathlib import Path
 
+import httpx
 from starlette.applications import Starlette
+from starlette.exceptions import HTTPException
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Route
@@ -17,10 +19,14 @@ from server.sandbox.languages import (
     build_program,
     signature_from_python,
 )
+from services.code_judge.admission import admission
 from services.code_judge.microvm import run_program
 
 QUESTIONS = Path(__file__).resolve().parents[2] / "site/practice/questions"
-PUBLIC_PROBLEMS = frozenset(path.stem for path in QUESTIONS.glob("*.json"))
+ACCESS = json.loads((QUESTIONS.parents[2] / "problems/access.json").read_bytes())["coding"]
+PUBLIC_PROBLEMS = frozenset(
+    path.stem for path in QUESTIONS.glob("*.json") if ACCESS.get(path.stem) == "free"
+)
 capacity = asyncio.Semaphore(2)
 
 
@@ -68,18 +74,25 @@ async def examples(request: Request) -> JSONResponse:
         return reply({"error": "invalid_request"}, 422)
     if capacity.locked():
         return reply({"error": "busy"}, 429)
-    cases = []
     async with capacity:
         try:
-            for program in programs:
-                if await request.is_disconnected():
-                    return reply({"error": "canceled"}, 499)
-                result = await asyncio.to_thread(run_program, language, program)
-                if "error" in result:
-                    result["line"] = source_line(language, code, program, result["error"])
-                cases.append(result)
-        except (ValueError, RuntimeError, OSError, RecursionError):
+            async with admission(request.headers.get("authorization", "")):
+                return await execute_cases(request, programs, language, code, question)
+        except HTTPException as error:
+            return reply({"error": "admission_denied"}, error.status_code)
+        except (httpx.HTTPError, ValueError, RuntimeError, OSError, RecursionError):
             return reply({"error": "unavailable"}, 503)
+
+
+async def execute_cases(request, programs, language, code, question):
+    cases = []
+    for program in programs:
+        if await request.is_disconnected():
+            return reply({"error": "canceled"}, 499)
+        result = await asyncio.to_thread(run_program, language, program)
+        if "error" in result:
+            result["line"] = source_line(language, code, program, result["error"])
+        cases.append(result)
     return reply({"language": language, "questionId": question, "cases": cases}, 200)
 
 

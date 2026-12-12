@@ -1,6 +1,7 @@
 """The host only builds programs. Integration checks run in a separate sandbox."""
 
 import json
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from services.code_judge.firecracker import guest, launch
 
 @pytest.mark.parametrize("language", EXTENSIONS)
 def test_grade_and_custom_example_use_same_harness(language, monkeypatch):
+    monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
     seen = []
 
     def run(lang, program):
@@ -68,6 +70,8 @@ def test_validation_and_unavailable_vm(monkeypatch):
     def missing(*args):
         raise FileNotFoundError
 
+    assert client.post("/api/examples", json=body).status_code == 401
+    monkeypatch.setattr(examples, "admission", lambda _: nullcontext())
     monkeypatch.setattr(examples, "run_program", missing)
     assert client.post("/api/examples", json=body).status_code == 503
 
@@ -75,7 +79,9 @@ def test_validation_and_unavailable_vm(monkeypatch):
 def test_all_published_harnesses():
     assert set(EXTENSIONS) == launch.LANGUAGES == set(guest.COMMANDS) == set(worker.PROBES)
     catalog = json.loads((examples.QUESTIONS.parent / "catalog.json").read_bytes())
-    assert {q["id"] for q in catalog} == examples.PUBLIC_PROBLEMS
+    assert {
+        q["id"] for q in catalog if examples.ACCESS[q["id"]] == "free"
+    } == examples.PUBLIC_PROBLEMS
     for path in examples.QUESTIONS.glob("*.json"):
         question = json.loads(path.read_bytes())
         signature = signature_from_python(question["starters"]["python"])
@@ -119,3 +125,88 @@ def test_no_local_execution_in_web_build():
     source = Path("site/build-practice.mjs").read_text()
     assert "pyodide" not in source.lower()
     assert "local-worker" not in source
+
+
+@pytest.mark.parametrize(
+    "scenario,status",
+    [
+        ("expired", 401),
+        ("anonymous", 403),
+        ("unconfirmed", 403),
+        ("exhausted", 429),
+        ("unavailable", 503),
+        ("accepted", 200),
+        ("guest_error", 503),
+    ],
+)
+def test_example_admission(monkeypatch, scenario, status):
+    from uuid import uuid4
+
+    import httpx
+
+    owner, reservation = str(uuid4()), str(uuid4())
+    calls = []
+
+    def handler(request):
+        path = request.url.path
+        calls.append(path)
+        if path == "/auth/v1/user":
+            assert request.headers["authorization"] == "Bearer session"
+            assert request.headers["apikey"] == "public"
+            if scenario == "expired":
+                return httpx.Response(401)
+            return httpx.Response(
+                200,
+                json={
+                    "id": owner,
+                    "role": "authenticated",
+                    "is_anonymous": scenario == "anonymous",
+                    "email_confirmed_at": None if scenario == "unconfirmed" else "2026-01-01",
+                },
+            )
+        assert request.headers["authorization"] == "Bearer server"
+        if path.endswith("iwb_reserve_examples"):
+            assert json.loads(request.content) == {"user_id": owner}
+            if scenario == "unavailable":
+                return httpx.Response(503)
+            if scenario == "exhausted":
+                return httpx.Response(200, content="null")
+            return httpx.Response(200, json=reservation)
+        assert path.endswith("iwb_finish_examples")
+        assert json.loads(request.content) == {"reservation_id": reservation}
+        return httpx.Response(200, json=True)
+
+    def run(*args):
+        calls.append("guest")
+        if scenario == "guest_error":
+            raise OSError
+        return {"actual": 7}
+
+    original = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(handler), **kw)
+    )
+    monkeypatch.setenv("SUPABASE_URL", "https://test.invalid")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "public")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "server")
+    monkeypatch.setattr(examples, "run_program", run)
+    body = {
+        "questionId": "0002-peak-signal-window",
+        "language": "python",
+        "code": "pass",
+        "customInput": [[1, 2], 1],
+        "user_id": str(uuid4()),
+    }
+    response = TestClient(examples.app).post(
+        "/api/examples", json=body, headers={"Authorization": "Bearer session"}
+    )
+    assert response.status_code == status, (scenario, calls, response.text)
+    if scenario in ("accepted", "guest_error"):
+        assert calls == [
+            "/auth/v1/user",
+            "/rest/v1/rpc/iwb_reserve_examples",
+            "guest",
+            "/rest/v1/rpc/iwb_finish_examples",
+        ]
+    else:
+        assert "guest" not in calls
