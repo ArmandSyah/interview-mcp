@@ -202,7 +202,7 @@ input:where(:not([type="checkbox"], [type="radio"])),
 select,
 textarea {
   background: var(--control);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   border-radius: 5px;
 }
 input:where(:not([type="checkbox"], [type="radio"])),
@@ -435,7 +435,11 @@ textarea.editor { padding: 1rem; white-space: pre; }
   color: var(--on-action);
 }
 .btn:hover:not(:disabled) {
-  filter: brightness(1.12);
+  border-color: var(--link);
+}
+.primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 .lower {
   margin-top: 1rem;
@@ -514,6 +518,45 @@ textarea.editor { padding: 1rem; white-space: pre; }
 }
 .topics .difficulty {
   margin-right: 0.4rem;
+}
+/* Keep the question and controls in view on laptops. Let the editor use wider screens. */
+@media (min-width: 1100px) {
+  .practice:has(> .split) {
+    max-width: 1800px;
+    padding: 1rem clamp(1.5rem, 3vw, 3rem) 2rem;
+  }
+  .split {
+    grid-template-columns: clamp(360px, 32vw, 560px) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .brief {
+    max-height: calc(100dvh - 140px);
+    padding: 1.5rem;
+    font-size: var(--body-size);
+    overflow-wrap: anywhere;
+  }
+  .brief h1 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    line-height: 1.2;
+  }
+  .split .editor {
+    height: clamp(240px, 36dvh, 580px);
+  }
+  .split .toolbar,
+  .split .editor-foot,
+  .split .lower-head {
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+  }
+  .split .btn,
+  .split .tab,
+  .split .linkbtn {
+    min-height: 2.5rem;
+    font-size: var(--control-size);
+  }
+  .split .actions {
+    gap: 0.5rem;
+  }
 }
 @media (max-width: 800px) {
   .split {

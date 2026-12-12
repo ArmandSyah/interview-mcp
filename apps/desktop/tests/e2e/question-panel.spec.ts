@@ -56,3 +56,51 @@ test('read a complete question beside the editor and recover the same draft at m
     await app.close();
   }
 });
+
+test('question, editor, and coach remain usable at laptop and desktop sizes', async () => {
+  const app = await launch(await mkdtemp(join(tmpdir(), 'interview-reader-width-')));
+  try {
+    const page = await app.firstWindow();
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await expect(page.getByTestId('code-editor')).toBeVisible();
+    await expect(page.locator('.question-reader .markdown')).toHaveCSS('font-size', '16px');
+    await expect(page.locator('.toolbar-actions .primary')).toHaveCSS('font-size', '14px');
+    for (const [width, height] of [
+      [1366, 768],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+      const layout = await page.evaluate(() => {
+        const bounds = (name: string) => document.querySelector(name)!.getBoundingClientRect();
+        return {
+          question: bounds('.question-reader').width,
+          editor: bounds('.editor-column').width,
+          height: bounds('.editor-area').height,
+          submit: bounds('.toolbar-actions .primary').height,
+          overlaps: bounds('.toolbar-actions .primary').right > bounds('.coach-panel').left,
+          clipped: [
+            '.question-reader .problem-description',
+            '.toolbar-actions',
+            '.results-tabs',
+            '.topbar',
+            '.coach-heading',
+          ].filter((name) => {
+            const el = document.querySelector(name)!;
+            return el.scrollWidth > el.clientWidth + 1;
+          }),
+        };
+      });
+      const context = `${width} × ${height} with question and coach open`;
+      expect(layout.question, context).toBeGreaterThanOrEqual(340);
+      expect(layout.editor, context).toBeGreaterThanOrEqual(550);
+      expect(layout.height, context).toBeGreaterThanOrEqual(225);
+      expect(layout.submit, context).toBeGreaterThanOrEqual(36);
+      expect(layout.overlaps, context).toBe(false);
+      expect(layout.clipped, context).toEqual([]);
+    }
+  } finally {
+    await app.close();
+  }
+});

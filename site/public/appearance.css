@@ -9,6 +9,9 @@
 
 /* Surface and control roles follow VS Code's Modern themes. */
 :root {
+  --body-size: 1rem;
+  --control-size: 0.875rem;
+  --detail-size: 0.75rem;
   --ui-font: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Ubuntu, sans-serif;
   --editor-font: 'Droid Sans Mono', Consolas, Menlo, monospace;
   --editor-size: 14px;
@@ -19,6 +22,7 @@
   --control: #ffffff;
   --hover: #e8e8e8;
   --outline: #cecece;
+  --field-border: #858585;
   --separator: #e5e5e5;
   --text: #3b3b3b;
   --heading: #1f1f1f;
@@ -39,6 +43,7 @@
   --control: #313131;
   --hover: #2b2b2b;
   --outline: #535353;
+  --field-border: #898989;
   --separator: #2b2b2b;
   --text: #cccccc;
   --heading: #f0f0f0;
@@ -154,8 +159,11 @@
   --syntax-function: #002a70;
   --syntax-type: #00464a;
 }
+:root[data-color-theme^='hc-'] {
+  --field-border: var(--outline);
+}
 workbench-appearance {
-  font: 14px/1.4 var(--ui-font);
+  font: var(--control-size)/1.4 var(--ui-font);
   color: var(--text);
 }
 workbench-appearance dialog {
@@ -191,9 +199,9 @@ workbench-appearance input, workbench-appearance select {
   font: inherit;
   color: var(--text);
   background: var(--control);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--field-border);
   border-radius: 3px;
-  min-height: 32px;
+  min-height: 36px;
   width: 100%;
   margin: 0;
   padding: 4px 8px;
