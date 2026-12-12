@@ -64,12 +64,13 @@ function libraryView() {
   main.innerHTML = `<div class="library"><div class="library-head">
     <div><h1 tabindex="-1">Question library</h1><p>Browse coding questions below or <a href="./design/">browse system design questions</a>.</p></div>
     <div class="meter">Examples passed on ${passed} of ${catalog.length} questions<progress value="${passed}" max="${catalog.length}" aria-label="Questions with passing examples"></progress></div></div>
-    <div class="practice-entry">${entry}<button id="preview-work" class="linkbtn" hidden>Preview work</button></div>
+    <div class="practice-entry">${entry}<button id="preview-work" class="linkbtn" hidden>Preview work</button><button id="transfer-work" class="linkbtn">Transfer saved work</button></div>
     <div class="filters"><label>Search questions<input id="search" type="search" placeholder="Title, topic, or question ID" value="${esc(filters.search)}"></label>
     <label><span id="topic-label">Topic</span><select id="topic" aria-labelledby="topic-label">${option("", "All topics")}${topics.map((t) => option(t, displayText(t), filters.topic)).join("")}</select></label>
     <label><span id="status-label">Practice status</span><select id="status" aria-labelledby="status-label">${option("", "Any status")}${["Not started", "In progress", "Examples passed"].map((t) => option(t, t, filters.status)).join("")}</select></label></div>
     <div class="count"><span id="count" role="status"></span><button class="linkbtn" id="variants" hidden></button><button class="linkbtn" id="clear" hidden>Clear filters</button></div>
     <div class="table-wrap" id="matches"></div></div>`;
+  main.querySelector("#transfer-work").onclick = async () => (await import("./work-transfer.mjs")).transferWork();
   const preview = main.querySelector("#preview-work");
   preview.hidden = !hasPreviewWork;
   preview.onclick = async () => {

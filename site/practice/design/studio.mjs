@@ -136,7 +136,7 @@ function cards(questions) {
 }
 function library() {
   const matches = matchingQuestions();
-  return '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a question. Draw your architecture and explain your decisions.</p></div></div>' +
+  return '<section class="library"><div class="library-head"><div><h1>System design studio</h1><p>Choose a question. Draw your architecture and explain your decisions.</p><button class="linkbtn" id="transfer-work">Transfer saved work</button></div></div>' +
     '<div class="filters"><label>Search system design questions<input id="design-search" type="search" placeholder="Title or topic" value="' + esc(librarySearch) + '"></label></div>' +
     '<p id="design-count" role="status">' + matchCount(matches) + '</p><div class="briefs">' + cards(matches) + '</div></section>';
 }
@@ -622,6 +622,10 @@ main.addEventListener("submit", async (event) => {
 main.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.id === "transfer-work") {
+    void import(new URL("../work-transfer.mjs", import.meta.url).href).then(module => module.transferWork());
+    return;
+  }
   if (button.id === "freeform-view" || button.id === "guided-view") {
     draft.workspace = button.id === "freeform-view" ? "studio" : "guided";
     save();

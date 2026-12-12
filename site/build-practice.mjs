@@ -5,9 +5,11 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
 const source = fileURLToPath(new URL("./practice/", import.meta.url));
-const output = resolve("dist/practice");
+const staging = process.argv.includes("--staging");
+const root = staging ? "dist-staging" : "dist";
+const output = resolve(root,"practice");
 await mkdir(output, { recursive: true });
-const config = validateConfig(JSON.parse(await readFile(new URL("./public/config.json", import.meta.url), "utf8")));
+const config = validateConfig(JSON.parse(await readFile(staging ? resolve(root,"config.json") : new URL("./public/config.json", import.meta.url), "utf8")));
 const accountConfig = config.hostedCoach === "enabled" || config.hostedExample === "enabled" || config.hostedInterview === "enabled"
   ? {project:config.supabaseUrl, oauthProviders:config.oauthProviders, oauthCallbackUrl:config.oauthCallbackUrl, publicKey:config.publishableKey, signupMode:config.signupMode, interviewEnabled:config.hostedInterview === "enabled", chatEnabled:config.hostedCoach === "enabled", exampleEnabled:config.hostedExample === "enabled"} : {};
 await writeFile(join(output,"coach-config.json"), JSON.stringify(accountConfig));
@@ -48,6 +50,8 @@ await build({entryPoints: [join(source, "coaching-flow.mjs")], outfile: join(out
   bundle: true, platform: "browser", format: "esm", target: "es2022"});
 await build({entryPoints: [join(source, "coach-turn.mjs")], outfile: join(output, "coach-turn.mjs"),
   bundle: true, platform: "browser", format: "esm", minify: true, target: "es2022"});
+await build({entryPoints: [join(source, "work-transfer.mjs")], outfile: join(output, "work-transfer.mjs"),
+  bundle: true, platform: "browser", format: "esm", minify: true, target: "es2022"});
 await cp(join(source, "questions"), join(output, "questions"), { recursive: true });
 await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures"), {
   recursive: true,
@@ -74,7 +78,7 @@ await mkdir(runner, { recursive: true });
 for (const file of ["index.mjs", "exact-json.mjs"]) {
   await cp(join(source, "runner", file), join(runner, file));
 }
-await cp("../docs/media/friends-pilot", resolve("dist/demos"), {recursive: true});
+await cp("../docs/media/friends-pilot", resolve(root,"demos"), {recursive: true});
 
 // Resolve from the old path so bookmarks also work under the GitHub Pages project prefix.
 for (const [path, target] of [
@@ -82,7 +86,7 @@ for (const [path, target] of [
   ["practice", "../../../practice/"],
   ["practice/design", "../../../../practice/design/"],
 ]) {
-  const directory = resolve("dist/previews/friends", path);
+  const directory = resolve(root,"previews/friends", path);
   await mkdir(directory, {recursive: true});
   await writeFile(join(directory, "index.html"), `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">

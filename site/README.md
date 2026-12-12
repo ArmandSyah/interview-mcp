@@ -14,6 +14,14 @@ The public configuration connects both clients to the Interview Workbench Supaba
 
 See [Google and GitHub sign-in](../docs/provider-sign-in.md) for provider setup, redirect URLs, and account linking.
 
+## Move saved work
+
+Select **Transfer saved work** in either question library.
+Download the file on the old website. Import the file on the new website.
+Keep the file private because it contains your code and notes.
+The app preserves existing drafts when the two versions differ.
+See the [Cloudflare staging and rollback guide](staging/README.md) for tests, deployment settings, and recovery.
+
 ## Build and preview
 
 ```sh
