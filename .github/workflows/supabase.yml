@@ -39,6 +39,22 @@ jobs:
       - run: uv sync --frozen --dev
       - run: uv run python -m tools.cloud_catalog --check
       - run: docker pull postgres:17-alpine
-      - run: uv run pytest -q tests/test_cloud_store.py tests/test_billing_store.py
+      - name: Test practice storage and billing in separate databases
         env:
           INTERVIEW_TEST_CLOUD_POSTGRES: '1'
+        run: |
+          uv run --frozen --no-sync pytest -q --durations=5 --junitxml=practice.xml tests/test_cloud_store.py &
+          practice=$!
+          uv run --frozen --no-sync pytest -q --durations=5 --junitxml=billing.xml tests/test_billing_store.py &
+          billing=$!
+          result=0
+          wait "$practice" || result=1
+          wait "$billing" || result=1
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postgres-results
+          path: |
+            practice.xml
+            billing.xml
