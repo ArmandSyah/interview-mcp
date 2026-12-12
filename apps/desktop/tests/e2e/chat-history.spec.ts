@@ -100,17 +100,19 @@ for (const mode of ['coding', 'design'] as const) {
         'End of the streamed reply.';
       coach.finish(0, reply);
       await expect(page.getByRole('button', { name: 'Stop coach', exact: true })).toHaveCount(0);
-      await expect
-        .poll(() =>
-          history.evaluate(
-            (element) => element.scrollHeight - element.clientHeight - element.scrollTop,
-          ),
-        )
-        .toBeLessThanOrEqual(3);
-      expect(await history.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
       await expect(history.locator('.chat-message.assistant').last()).toContainText(
         'End of the streamed reply.',
       );
+      // Wait for smooth scrolling in the renderer. Each Playwright poll would trace 200 records.
+      await page.waitForFunction(
+        () => {
+          const chat = document.querySelector('.chat-history');
+          return chat && chat.scrollHeight - chat.clientHeight - chat.scrollTop <= 3;
+        },
+        undefined,
+        { timeout: 5000 },
+      );
+      expect(await history.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
       await expect(records).toHaveCount(200);
       const completed = conversation(await page.evaluate(() => window.interview.snapshot()), mode);
       expect(completed.slice(0, 198)).toEqual(seeded.slice(2));

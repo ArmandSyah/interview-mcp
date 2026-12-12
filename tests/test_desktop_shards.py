@@ -1,5 +1,6 @@
 import json
 import runpy
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -91,7 +92,6 @@ def test_empty_suite_cannot_pass(tmp_path, total):
 
 @pytest.mark.parametrize("source_shards", [2, 3])
 def test_each_platform_gates_installed_and_source_independently(tmp_path, source_shards):
-    import subprocess
     import sys
 
     script = Path(__file__).resolve().parents[1] / ".github/scripts/check-desktop-shards.py"
@@ -119,7 +119,6 @@ def test_each_platform_gates_installed_and_source_independently(tmp_path, source
 
 @pytest.mark.parametrize(("other", "expected"), [(51, 0), (50, 1)])
 def test_ordinary_mac_checks_installed_and_combined_coverage(tmp_path, other, expected):
-    import subprocess
     import sys
 
     script = Path(__file__).resolve().parents[1] / ".github/scripts/check-desktop-shards.py"
@@ -274,8 +273,92 @@ def test_platforms_queue_independently_without_canceling_active_suites():
         workflow = workflow_config(name)
         assert "workflow_call" in workflow["on"]
         assert all("concurrency" not in job for job in workflow["jobs"].values())
-        assert jobs[platform]["needs"] == ["desktop-scope", f"{platform}-tests"]
+        probe = f"{platform}-cancellation"
+        gate = jobs[platform]
+        assert gate["needs"] == ["desktop-scope", f"{platform}-tests", probe]
+        assert jobs[probe]["needs"] == ["desktop-scope", f"{platform}-tests"]
+        assert jobs[probe]["permissions"] == {"pull-requests": "read"}
+        assert jobs[probe]["if"] == (
+            "!cancelled() && github.event_name == 'pull_request' && "
+            "needs.desktop-scope.result == 'success' && "
+            f"needs.{platform}-tests.result == 'cancelled'"
+        )
+        assert jobs[probe]["outputs"] == {"superseded": "${{ steps.head.outputs.superseded }}"}
+        assert jobs[probe]["steps"] == jobs["linux-cancellation"]["steps"]
+        assert gate["if"] == (
+            "!cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.piston_languages)"
+            f" && !(needs.{probe}.result == 'success' && "
+            f"needs.{probe}.outputs.superseded == 'true')"
+        )
+        step = gate["steps"][0]
+        assert step["env"]["TEST_RESULT"] == "${{ needs." + platform + "-tests.result }}"
+        assert step["run"] == jobs["linux"]["steps"][0]["run"]
     assert len(groups) == 4
+
+
+@pytest.mark.parametrize(
+    ("tested", "current", "api_exit", "lookup_ok", "superseded"),
+    [
+        ("a" * 40, "b" * 40, 0, True, True),
+        ("a" * 40, "a" * 40, 0, True, False),
+        ("a" * 40, "", 0, False, False),
+        ("a" * 40, "x" * 40, 0, False, False),
+        ("a" * 40, "b" * 40, 1, False, False),
+        ("", "b" * 40, 0, False, False),
+    ],
+)
+def test_only_a_verified_new_pr_head_can_skip_a_cancelled_gate(
+    tmp_path, tested, current, api_exit, lookup_ok, superseded
+):
+    jobs = workflow_config("desktop")["jobs"]
+    step = jobs["linux-cancellation"]["steps"][0]
+    assert step["env"]["TESTED_HEAD"] == "${{ github.event.pull_request.head.sha }}"
+    assert step["env"]["PR_NUMBER"] == "${{ github.event.pull_request.number }}"
+    output = tmp_path / "output"
+    output.touch()
+    mock = """
+    gh() {
+      [[ "$*" == 'api repos/owner/repo/pulls/97 --jq .head.sha' ]] || return 2
+      echo "$CURRENT"
+      return "$API_EXIT"
+    }
+    """
+    result = subprocess.run(
+        ["bash", "-e", "-c", mock + step["run"]],
+        env={
+            "GITHUB_OUTPUT": str(output),
+            "GITHUB_REPOSITORY": "owner/repo",
+            "PR_NUMBER": "97",
+            "TESTED_HEAD": tested,
+            "CURRENT": current,
+            "API_EXIT": str(api_exit),
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert output.read_text().splitlines() == (["superseded=true"] if superseded else []), result
+    assert (result.returncode == 0) == lookup_ok, result
+
+
+@pytest.mark.parametrize(
+    ("scope", "mode", "tests", "passed"),
+    [
+        ("success", "full", "success", True),
+        ("success", "docs", "skipped", True),
+        ("success", "ordinary", "skipped", False),
+        ("success", "full", "failure", False),
+        ("success", "ordinary", "cancelled", False),
+        ("success", "full", "cancelled", False),
+        ("failure", "docs", "skipped", False),
+    ],
+)
+def test_platform_gate_rejects_incomplete_results(scope, mode, tests, passed):
+    gate = workflow_config("desktop")["jobs"]["linux"]["steps"][0]
+    result = subprocess.run(
+        ["bash", "-e", "-c", gate["run"]],
+        env={"SCOPE_RESULT": scope, "MODE": mode, "TEST_RESULT": tests},
+    )
+    assert (result.returncode == 0) == passed, result
 
 
 def test_recordings_queue_by_os_and_installer_has_its_own_queue():
