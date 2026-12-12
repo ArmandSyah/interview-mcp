@@ -26,6 +26,8 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 def initialize_database() -> None:
     """Create tables and preserve existing single-user attempts during upgrade."""
+    from server.db.models import Attempt, Problem
+
     schema_version = SCHEMA_VERSION
     with engine.connect() as connection:
         version = connection.scalar(text("PRAGMA user_version")) or 0
@@ -45,6 +47,10 @@ def initialize_database() -> None:
         with sqlite3.connect(database_path) as source, sqlite3.connect(backup_path) as target:
             source.backup(target)
     with engine.begin() as connection:
+        # SQLite's legacy transaction mode otherwise commits each table and index separately.
+        driver = connection.connection.driver_connection
+        if isinstance(driver, sqlite3.Connection) and not driver.in_transaction:
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
         inspector = inspect(connection)
         if "problems" in inspector.get_table_names():
             columns = {column["name"] for column in inspector.get_columns("problems")}
@@ -82,12 +88,11 @@ def initialize_database() -> None:
                             "TEXT NOT NULL DEFAULT ''"
                         )
                     )
-    Base.metadata.create_all(engine)
+        Base.metadata.create_all(connection)
     # Snapshot legacy content before startup seeding can replace question rows.
     # This is the content present at migration time, not an invented original revision.
     from sqlalchemy import select
 
-    from server.db.models import Attempt, Problem
     from server.db.revisions import snapshot_problem
     from server.db.schemas import ProblemRead
 
