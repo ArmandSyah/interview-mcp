@@ -90,6 +90,7 @@ test('the coach compares the answer to the question pinned to this interview', (
 
 test('each published question detects a changed number in its own constraint wording', () => {
   const cardinals = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split(' ');
+  const millis = {millisecond: 1, second: 1000, minute: 60_000, hour: 3_600_000, day: 86_400_000, week: 604_800_000};
   const quantities = /\b(?:\d+(?:,\d{3})*(?:\.\d+)?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|fifty)\b/gi;
   for (const q of questions) {
     let changed = 0;
@@ -108,6 +109,16 @@ test('each published question detects a changed number in its own constraint wor
           const result = compare(q, answer);
           assert.equal(result?.observation, sentence, q.id + ': ' + answer);
           assert.equal(compare(q, 'For example, ' + answer), null, q.id + ': ' + answer);
+          const remaining = sentence.slice(match.index + match[0].length);
+          const time = remaining.match(/^ (millisecond|second|minute|hour|day|week)s?\b/i);
+          if (time) {
+            const unit = time[1].toLowerCase();
+            const target = unit === 'millisecond' ? 'second' : 'millisecond';
+            const convert = n => prefix + (n * millis[unit] / millis[target]) + ' ' + target + 's' +
+              remaining.slice(time[0].length);
+            assert.equal(compare(q, convert(original)), null, q.id + ': ' + convert(original));
+            assert.equal(compare(q, convert(proposed))?.observation, sentence, q.id + ': ' + convert(proposed));
+          }
           changed++;
         }
       }
@@ -170,4 +181,31 @@ test('local examples and sequencing decisions do not change the stated capacity 
   const disks = byId.get('design-volume-snapshots');
   assert.equal(compare(disks, 'Defer reclaiming blocks until the last snapshot releases them.'), null);
   assert.match(compare(disks, 'Omit reclaiming blocks from this design.').observation, /Reclaim blocks/);
+});
+
+test('the coach compares durations for the same decision and names both units', () => {
+  const byId = new Map(questions.map(q => [q.id, q]));
+  const loans = byId.get('design-library-loans');
+  assert.equal(compare(loans, 'A loan lasts two weeks.'), null);
+  assert.equal(compare(loans, 'A reader has 1 day to accept an offered hold.'), null);
+  assert.equal(compare(loans, 'A reader can renew a loan three weeks in advance.'), null);
+  assert.equal(compare(loans, 'For example, a loan lasts 3 weeks.'), null);
+  assert.match(compare(loans, 'A loan lasts three weeks.')?.question ?? '', /three weeks.*14 days/);
+  assert.match(compare(loans, 'A reader has 2 days to accept an offered hold.')?.question ?? '', /2 days.*24 hours/);
+
+  const quota = byId.get('design-request-admission');
+  const latency = value => compare(quota, 'Keep the extra time for at least 95% of checks within ' + value + '.');
+  assert.equal(latency('0.01 seconds'), null);
+  assert.equal(compare(quota, 'Keep the extra time for at least #% of checks within 10 milliseconds.'), null);
+  assert.equal(compare({constraints: ['A check takes 350 milliseconds.']}, 'A check takes 0.35 seconds.'), null);
+  assert.equal(latency('9 ms'), null);
+  assert.match(latency('0.02 seconds')?.question ?? '', /0.02 seconds.*10 milliseconds/);
+  const redirect = byId.get('design-link-aliases');
+  const delay = value => compare(redirect, 'At least 95% of redirects should take less than ' + value + '.');
+  assert.equal(delay('0.1 seconds'), null);
+  assert.match(delay('0.2s')?.question ?? '', /0.2s.*150 milliseconds/);
+  const layers = byId.get('design-container-registry');
+  const retention = value => compare(layers, 'Keep newly unreferenced layers for at least ' + value + '.');
+  assert.equal(retention('two days'), null);
+  assert.match(retention('0.5 days')?.question ?? '', /0.5 days.*24 hours/);
 });

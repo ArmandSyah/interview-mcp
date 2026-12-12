@@ -139,7 +139,7 @@ Deno.test('only server checks from the owner and pinned question reach the answe
       assertEquals([owner, session], [uid, uid]);
       return Promise.resolve({
         brief_md: 'Enforce a quota of 100 requests per second across 100 servers.',
-        constraints: [],
+        constraints: ['Keep the extra time for at least 95% of checks within 10 milliseconds.'],
         requirements: [],
         revision,
       });
@@ -169,4 +169,18 @@ Deno.test('only server checks from the owner and pinned question reach the answe
   };
   assertEquals((await handler(post(corrected))).status, 200);
   assertEquals(received, corrected);
+  const revised = {
+    ...corrected,
+    answer: 'Keep the extra time for at least 95% of checks within 0.02 seconds.',
+  };
+  assertEquals((await handler(post(revised))).status, 200);
+  assertEquals(received, {
+    ...revised,
+    _requirementCheck: {
+      revision,
+      observation: 'Keep the extra time for at least 95% of checks within 10 milliseconds.',
+      question:
+        'You used 0.02 seconds where the question specifies 10 milliseconds. How would your design meet the stated requirement?',
+    },
+  });
 });

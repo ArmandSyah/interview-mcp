@@ -50,6 +50,7 @@ const stopNouns = new Set([
   'hours',
   'days',
   'milliseconds',
+  'weeks',
   'times',
   'requests',
 ]);
@@ -157,10 +158,23 @@ function satisfiesBound(fact, value) {
   return fitsBound(prefix, fact.value, value);
 }
 
-const quantities = new RegExp(String.raw`\b${number}\b`, 'gi');
+// Only compare durations when the surrounding words identify the same decision.
+// Months and years do not have a fixed duration.
+const durationSeconds = { ...seconds, week: 604_800, ms: 0.001, millisecond: 0.001 };
+const quantities = new RegExp(
+  String
+    .raw`\b(${number})(?:(?:[ -]|(?<=\d))(milliseconds?|ms|seconds?|secs?|s|minutes?|mins?|hours?|hrs?|h|days?|d|weeks?))?\b`,
+  'gi',
+);
 function numberedSentence(sentence) {
-  const numbers = [...sentence.matchAll(quantities)];
-  const wording = sentence.toLowerCase().replace(quantities, '#')
+  const numbers = [];
+  const wording = sentence.replace(quantities, (phrase, value, unit, index) => {
+    const key = unit?.toLowerCase();
+    const factor = unit ? durationSeconds[key] ?? durationSeconds[key.slice(0, -1)] : 1;
+    const amount = numeric(value) * factor;
+    numbers.push({ phrase, index, amount });
+    return unit ? '# duration' : '#';
+  }).toLowerCase()
     .replace(/^(?:i|we) (?:would |will |plan to |assume (?:that )?|propose (?:that )?)?/, '')
     .replace(/[.!?]+$/, '').replace(/\s+/g, ' ').trim();
   return { sentence, wording, numbers };
@@ -173,21 +187,25 @@ function changedRestatement(sentence, statements) {
   // An older revision or another example may use the same words for two values.
   if (matches.length !== 1) return null;
   const fact = matches[0];
-  const changes = fact.numbers.flatMap(([value], index) =>
-    numeric(value) !== numeric(offered.numbers[index][0]) ? [index] : []
-  );
+  // A candidate can type a literal # in place of an unknown value.
+  if (fact.numbers.length !== offered.numbers.length) return null;
+  const changes = fact.numbers.flatMap(({ amount }, index) => {
+    // Converting milliseconds to seconds can round the final digit.
+    const other = offered.numbers[index].amount;
+    return Math.abs(amount - other) > Number.EPSILON * Math.max(amount, other) ? [index] : [];
+  });
   if (changes.length !== 1) return null;
-  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index][0];
+  const index = changes[0], original = fact.numbers[index], proposed = offered.numbers[index];
   if (
     fitsBound(
       fact.sentence.slice(0, original.index).trimEnd(),
-      numeric(original[0]),
-      numeric(proposed),
+      original.amount,
+      proposed.amount,
     )
   ) return null;
   return {
     observation: fact.sentence,
-    question: 'You used ' + proposed + ' where the question specifies ' + original[0] +
+    question: 'You used ' + proposed.phrase + ' where the question specifies ' + original.phrase +
       '. How would your design meet the stated requirement?',
   };
 }

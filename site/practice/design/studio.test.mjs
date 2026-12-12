@@ -58,6 +58,9 @@ try {
   await page.getByRole("button", {name:"Check answer"}).click();
   await page.locator(".guide-feedback").getByText(/100 requests per second across all servers/).waitFor();
   assert.equal(await quotaAnswer.inputValue(), "Allow 60 requests per account per minute. Both regions share that limit.");
+  await quotaAnswer.fill("Keep the extra time for at least 95% of checks within 0.02 seconds.");
+  await page.getByRole("button", {name:"Check answer"}).click();
+  await page.locator(".guide-feedback").getByText(/0.02 seconds where the question specifies 10 milliseconds/).waitFor();
   await page.getByRole("link", {name:"System design questions"}).click();
   await catalog.first().focus();
   await page.keyboard.press("Enter");

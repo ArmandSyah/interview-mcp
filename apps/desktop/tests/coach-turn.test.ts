@@ -95,6 +95,11 @@ it('checks each design against its own requirements and accepts equivalent units
     signal,
   });
   expect(revised.feedback).toEqual({ observation: stage.check, question: stage.reference });
+  const latency = 'Keep the extra time for at least 95% of checks within 0.02 seconds.';
+  const slow = await runCoachTurn({ step: designStep(limiter, stage, latency), signal });
+  expect(slow.feedback?.question).toContain(
+    '0.02 seconds where the question specifies 10 milliseconds',
+  );
 });
 
 it('never runs a tool that cannot return evidence before the last model round', async () => {
