@@ -45,6 +45,13 @@ jobs:
       - name: Compile the Pages Function
         run: staging/node_modules/.bin/wrangler pages functions build --outdir .wrangler/compiled --build-output-directory dist-staging
       - run: npx playwright install --with-deps chromium
+      - name: Check the Pages runtime, sign-in redirect and private routes
+        run: |
+          staging/node_modules/.bin/wrangler pages dev dist-staging --ip 127.0.0.1 --port 4389 --local-protocol https --binding WORKBENCH_ORIGIN=https://127.0.0.1:4389 > /tmp/pages-local.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -kfsS --retry 8 --retry-delay 1 --retry-connrefused https://127.0.0.1:4389/config.json > /dev/null || { tail -50 /tmp/pages-local.log; exit 1; }
+          node test/pages-runtime.mjs
       - name: Check links, saved work, and runner consent
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist-staging > /tmp/staging-http.log 2>&1 &

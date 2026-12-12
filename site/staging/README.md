@@ -26,12 +26,21 @@ The migration test serves those files on two simulated website origins inside Ch
 To inspect the site, run the local Pages server.
 
 ```sh
-staging/node_modules/.bin/wrangler pages dev dist-staging --ip 127.0.0.1 --port 4289 --local-protocol https --binding WORKBENCH_ORIGIN=https://127.0.0.1:4289
+staging/node_modules/.bin/wrangler pages dev dist-staging --ip 127.0.0.1 --port 4389 --local-protocol https --binding WORKBENCH_ORIGIN=https://127.0.0.1:4389
 ```
 
-Visit `https://127.0.0.1:4289/practice/`. The local server uses a development certificate.
-Without the Workbench gateway, the examples endpoint returns HTTP 503.
-The browser keeps the draft and explains that the runner is unavailable.
+Visit `https://127.0.0.1:4389/practice/`. The local server uses a development certificate.
+In another terminal, run the following check from the repository root.
+
+```sh
+cd site
+node test/pages-runtime.mjs
+```
+
+The test uses a temporary browser profile and a fake sign-in code. It never calls a real provider.
+It checks the redirect, cache headers, the old preview link, a saved solution and a design question.
+Both routes reject signed-out requests with HTTP 401 and requests from another origin with HTTP 403.
+Without a gateway, a request with a bearer token returns HTTP 503. The browser keeps the draft.
 
 ## Prepare a staging project
 
