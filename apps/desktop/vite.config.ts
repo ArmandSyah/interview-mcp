@@ -26,16 +26,17 @@ export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     {
-      name: 'free-question-figures',
+      name: 'free-question-assets',
       enforce: 'pre',
       async load(id) {
         const path = id.split('?')[0].replaceAll('\\', '/');
-        if (!path.includes('/problems/figures/')) return;
-        const tiers: Record<string, string> = plans.coding;
-        if (path.endsWith('/index.json')) {
-          const figures = JSON.parse(await readFile(path, 'utf8'));
+        const design = path.includes('/shared/design/');
+        if (!design && !path.includes('/problems/figures/')) return;
+        const tiers: Record<string, string> = design ? plans.design : plans.coding;
+        if (path.endsWith('.json')) {
+          const records = JSON.parse(await readFile(path, 'utf8'));
           return JSON.stringify(
-            Object.fromEntries(Object.entries(figures).filter(([key]) => tiers[key] === 'free')),
+            Object.fromEntries(Object.entries(records).filter(([key]) => tiers[key] === 'free')),
           );
         }
         if (path.endsWith('.svg') && tiers[path.split('/').pop()!.slice(0, -4)] !== 'free')

@@ -1,3 +1,4 @@
+import { catalogWithPlans } from "../../shared/question-plans.mjs";
 import { exampleAccount } from "./example-fixture.mjs";
 import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
@@ -200,6 +201,39 @@ try {
   assert.equal(await solutionEditor(page).inputValue(), "// changed TypeScript");
   await page.goto(url("practice/design/#" + design));
   assert.equal(await page.locator("#stage-answer").inputValue(), "Apply a separate rate limit to each account.");
+  // Reclassify two previously Free questions in this tab. The owner can still export both drafts.
+  await page.route("**/hosted-coach.js", route => route.fulfill({
+    contentType:"application/javascript",
+    body:`export const hostedAccount = async () => ({
+      identity:async () => "owner",
+      question:async () => { throw new Error("This question requires an active Pro plan."); },
+    });`,
+  }));
+  for (const [kind, folder, file, id, key] of [
+    ["coding", "practice/", "catalog.json", other.split("/")[0], "interview-workbench:practice:v1:" + other],
+    ["design", "practice/design/", "briefs.json", design, "iw.design.v1." + design],
+  ]) {
+    const before = JSON.parse(await saved(key));
+    assert.ok(before);
+    const source = await restored.request.get(url(folder + file));
+    const question = (await source.json()).find(q => q.id === id);
+    const choices = {coding:{}, design:{}, [kind]:{[id]:"pro"}};
+    const mixed = catalogWithPlans(choices, {coding:[], design:[], [kind]:[question]});
+    await page.route(url(folder + file), route => route.fulfill({json:mixed[kind]}));
+    await page.goto(url(folder));
+    const card = page.locator(kind === "coding" ? ".question-name" : ".brief-card");
+    assert.ok((await card.innerText()).includes(question.title + " · Pro"), id);
+    await card.click();
+    await page.getByText("This question requires an active Pro plan.").waitFor();
+    assert.equal(await page.locator("#editor, #stage-answer").count(), 0, id);
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", {name:"Export saved work"}).click();
+    const backup = await (await download).createReadStream();
+    let data = "";
+    for await (const part of backup) data += part;
+    assert.deepEqual(JSON.parse(data)[key], before, id);
+    assert.deepEqual(JSON.parse(await saved(key)), before, id);
+  }
   await restored.close();
 
   // A direct link must offer import before the editor saves a blank starter.

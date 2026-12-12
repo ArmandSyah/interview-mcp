@@ -559,7 +559,8 @@ function Workbench() {
     filtersApplied || filtered.length !== snapshot.problems.length
       ? `${filtered.length} of ${snapshot.problems.length}`
       : snapshot.problems.length;
-  const firstProblem = filtered.find((problem) => problem.difficulty === 'easy') ?? filtered[0];
+  const suggested = offline ? filtered.filter((problem) => problem.tier !== 'pro') : filtered;
+  const firstProblem = suggested.find((problem) => problem.difficulty === 'easy') ?? suggested[0];
   const openCodingProblem = (id: string, view: 'solution' | 'problem') =>
     action(async () => {
       if (localEngine && snapshot.problems.some((q) => q.id === id && q.tier === 'pro'))
@@ -793,7 +794,7 @@ function Workbench() {
                       key={problem.id}
                       aria-current={active?.problem.id === problem.id ? true : undefined}
                       className={`problem-card ${active?.problem.id === problem.id ? 'active' : ''}`}
-                      disabled={busy}
+                      disabled={busy || (offline && problem.tier === 'pro')}
                       onClick={() => openCodingProblem(problem.id, 'solution')}
                     >
                       <span className="problem-title">
@@ -1061,7 +1062,10 @@ function Workbench() {
               <h1>Your next interview practice</h1>
               {connected && firstProblem ? (
                 <>
-                  <h2 id="suggested-problem">{firstProblem.title}</h2>
+                  <h2 id="suggested-problem">
+                    {firstProblem.title}
+                    {firstProblem.tier === 'pro' && ' · Pro'}
+                  </h2>
                   <p className="brief-meta">
                     {[firstProblem.difficulty, ...firstProblem.pattern_tags].join(' · ')}
                   </p>
@@ -1076,9 +1080,11 @@ function Workbench() {
                 </>
               ) : connected ? (
                 <p>
-                  {snapshot.problems.length
-                    ? 'Use Clear filters in the explorer to see all problems.'
-                    : 'The connected catalog has no problems.'}
+                  {offline && filtered.length
+                    ? 'Pro questions need an internet connection.'
+                    : snapshot.problems.length
+                      ? 'Use Clear filters in the explorer to see all problems.'
+                      : 'The connected catalog has no problems.'}
                 </p>
               ) : (
                 <>
@@ -1229,7 +1235,9 @@ function Workbench() {
                 session={active}
                 busy={busy}
                 record={recordPrediction}
-                catalog={snapshot.problems}
+                catalog={
+                  offline ? snapshot.problems.filter((p) => p.tier !== 'pro') : snapshot.problems
+                }
                 openRelated={(id) => void openCodingProblem(id, 'problem')}
               />
             )}

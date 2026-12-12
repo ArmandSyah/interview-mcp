@@ -103,6 +103,7 @@ export function CasePrediction({
       {related && (
         <button className="secondary small" disabled={busy} onClick={() => openRelated(related.id)}>
           Practice {related.title}
+          {related.tier === 'pro' && ' · Pro'}
         </button>
       )}
     </section>

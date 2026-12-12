@@ -1,4 +1,4 @@
-import { readCatalog } from "../shared/question-plans.mjs";
+import { publicDesignAssets, readCatalog } from "../shared/question-plans.mjs";
 import { build } from "esbuild";
 import { validateConfig } from "./src/config.js";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -78,6 +78,7 @@ for (const file of ["index.html", "studio.css"]) {
   await cp(join(source, "design", file), join(output, "design", file));
 }
 await build({entryPoints: [join(source, "design", "studio.mjs")], outfile: join(output, "design", "studio.mjs"),
+  plugins: [publicDesignAssets(catalog.design)],
   bundle: true, platform: "browser", format: "esm", target: "es2022"});
 await cp(join(source, "online-entry.mjs"), join(output, "online-entry.mjs"));
 await cp(new URL("../shared/online-interview/submission.mjs",import.meta.url), join(output,"submission.mjs"));

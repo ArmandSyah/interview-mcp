@@ -6,4 +6,8 @@ export const bundledIds = Object.entries(access.coding)
   .filter(([, tier]) => tier === 'free')
   .map(([id]) => id)
   .sort();
+export const bundledDesignIds = Object.entries(access.design)
+  .filter(([, tier]) => tier === 'free')
+  .map(([id]) => id)
+  .sort();
 export const connectedStatus = `MCP connected · ${libraryIds.length} problems`;

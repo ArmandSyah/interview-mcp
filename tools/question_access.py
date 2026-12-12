@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 from typing import Any
@@ -50,6 +51,15 @@ def access_sql(root: Path) -> str:
     choices = registry(root)
     practice = root / "site/practice"
     designs = {d["id"]: d for d in read(practice / "design/briefs.json")}
+    guidance = {
+        key: read(root / "shared/design" / f"{file}.json")
+        for key, file in (
+            ("check", "interview-checks"),
+            ("example", "stage-examples"),
+            ("prediction", "predictions"),
+            ("trace", "original-traces"),
+        )
+    }
     rows = []
     for kind, questions in choices.items():
         for question, tier in questions.items():
@@ -60,6 +70,15 @@ def access_sql(root: Path) -> str:
                     if kind == "coding"
                     else designs[question]
                 )
+                if kind == "coding" and payload.get("diagram"):
+                    svg = (root / "problems/figures" / f"{question}.svg").read_bytes()
+                    payload["diagram"]["svgBase64"] = base64.b64encode(svg).decode("ascii")
+                if kind == "design":
+                    payload["guidance"] = {
+                        key: values[question]
+                        for key, values in guidance.items()
+                        if key != "trace" or question in values
+                    }
                 if payload["id"] != question:
                     raise ValueError(f"Question ID mismatch for {question}")
             rows.append(dict(kind=kind, problem_id=question, tier=tier, browser_payload=payload))

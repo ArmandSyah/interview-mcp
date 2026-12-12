@@ -27,3 +27,18 @@ export function readCatalog() {
     design:load("site/practice/design/briefs.json"),
   });
 }
+
+// The design studio imports per-question checks, examples, predictions and traces.
+export function publicDesignAssets(questions) {
+  const free = new Set(questions.filter(q => q.tier === "free").map(q => q.id));
+  return {
+    name: "free-design-assets",
+    setup(build) {
+      build.onLoad({filter: /[\\/]shared[\\/]design[\\/].*\.json$/}, ({path}) => {
+        const records = JSON.parse(readFileSync(path, "utf8"));
+        const entries = Object.entries(records).filter(([id]) => free.has(id));
+        return {contents: JSON.stringify(Object.fromEntries(entries)), loader: "json"};
+      });
+    },
+  };
+}

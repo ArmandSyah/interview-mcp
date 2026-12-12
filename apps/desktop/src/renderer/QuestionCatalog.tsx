@@ -19,6 +19,10 @@ function topicLabel(value: string) {
 }
 
 export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Props) {
+  const unavailable = (tier?: string) =>
+    busy ||
+    snapshot.connection !== 'connected' ||
+    (snapshot.settings.offlineMode && tier === 'pro');
   const searchInput = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => searchInput.current?.focus(), []);
   const [includeVariants, setIncludeVariants] = useState(false);
@@ -171,7 +175,7 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
                   <tr key={problem.id}>
                     <td>
                       <button
-                        disabled={busy || snapshot.connection !== 'connected'}
+                        disabled={unavailable(problem.tier)}
                         onClick={() => onSelect(problem.id)}
                       >
                         {problem.title}
@@ -181,8 +185,8 @@ export function QuestionCatalog({ snapshot, busy, error, onClose, onSelect }: Pr
                         <small>
                           Variant of{' '}
                           <button
-                            disabled={busy || snapshot.connection !== 'connected'}
-                            aria-label={`Open main question ${primary.title}`}
+                            disabled={unavailable(primary.tier)}
+                            aria-label={`Open main question ${primary.title}${primary.tier === 'pro' ? ' · Pro' : ''}`}
                             onClick={() => onSelect(primary.id)}
                           >
                             {primary.title}

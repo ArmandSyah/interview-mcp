@@ -148,6 +148,9 @@ function persist() {
 
 function practiceView(openSolution) {
   const p = active;
+  const figure = p.diagram?.svgBase64
+    ? "data:image/svg+xml;base64," + p.diagram.svgBase64
+    : "./figures/" + encodeURIComponent(p.id) + ".svg";
   main.innerHTML = `<div class="practice"><p class="trail"><a href="#library">Question library</a><span aria-hidden="true">/</span>${esc(p.title)}</p>
   <div class="split"><article class="panel brief" aria-label="Question">
   <span class="topics"><span class="difficulty">${esc(p.difficulty)}</span> · ${esc(p.topics.slice(0, 2).map(displayText).join(" · "))}</span>
@@ -156,7 +159,7 @@ function practiceView(openSolution) {
     .split(/\n\s*\n/)
     .map((t) => `<p>${inline(t)}</p>`)
     .join("")}
-  ${p.diagram ? `<figure class="question-figure"><img src="./figures/${encodeURIComponent(p.id)}.svg" alt="${esc(p.diagram.alt)}"><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : ""}
+  ${p.diagram ? `<figure class="question-figure"><img src="${esc(figure)}" alt="${esc(p.diagram.alt)}"><figcaption>${esc(p.diagram.caption)}</figcaption></figure>` : ""}
   <h2>Worked examples</h2>${p.examples.map((example, i) => `<details ${i === 0 ? "open" : ""}><summary>Example ${i + 1}</summary><dl class="example-values">
     <dt>Input</dt><dd><code>${esc(example.input)}</code></dd>
     <dt>Output</dt><dd><code>${esc(example.output)}</code></dd>
