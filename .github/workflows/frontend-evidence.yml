@@ -46,6 +46,13 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-15]
         shard: [1, 2]
+        # The queue and whiteboard recordings take about as long as all the others.
+        # New walkthroughs run in the first group without a change to the list.
+        include:
+          - shard: 1
+            selection: --test-list-invert
+          - shard: 2
+            selection: --test-list
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -82,14 +89,14 @@ jobs:
           PY
       - run: npm ci
       - run: npm run install:electron
-      - run: npm run backend
+      # Source Electron launches server.desktop from .venv. Installer jobs build the backend.
       - run: npm run build
       - name: Record Linux walkthroughs
         if: runner.os == 'Linux'
-        run: npm run record:linux -- node_modules/.bin/playwright test --config playwright.evidence.config.ts --shard=${{ matrix.shard }}/2
+        run: npm run record:linux -- node_modules/.bin/playwright test --config playwright.evidence.config.ts ${{ matrix.selection }} scripts/long-walkthroughs.txt
       - name: Record native walkthroughs
         if: runner.os != 'Linux'
-        run: npm run test:evidence -- --shard=${{ matrix.shard }}/2
+        run: npm run test:evidence -- ${{ matrix.selection }} scripts/long-walkthroughs.txt
       - name: Verify timing and artifacts
         run: npm run verify:evidence
       # The HTML report already contains each trace archive. Raw frames are encoder inputs.

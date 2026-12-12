@@ -368,11 +368,24 @@ def test_recordings_queue_by_os_and_installer_has_its_own_queue():
     queue = job["concurrency"]
     assert_queue(queue)
     assert "matrix.os" in queue["group"] and "matrix.shard" in queue["group"]
-    assert job["strategy"]["matrix"]["shard"] == ["1", "2"]
+    matrix = job["strategy"]["matrix"]
+    assert matrix["shard"] == ["1", "2"]
+    assert matrix["include"] == [
+        {"shard": "1", "selection": "--test-list-invert"},
+        {"shard": "2", "selection": "--test-list"},
+    ]
     assert job["strategy"]["fail-fast"] == "false"
     commands = [s["run"] for s in job["steps"] if s.get("name", "").startswith("Record ")]
     assert len(commands) == 2
-    assert all("--shard=${{ matrix.shard }}/2" in cmd for cmd in commands)
+    manifest = "scripts/long-walkthroughs.txt"
+    assert all(cmd.endswith("${{ matrix.selection }} " + manifest) for cmd in commands)
+    desktop = Path(__file__).resolve().parents[1] / "apps/desktop"
+    longest = set((desktop / manifest).read_text().splitlines())
+    assert longest == {"practice-queue.spec.ts", "whiteboard.spec.ts"}
+    assert longest < {p.name for p in (desktop / "tests/evidence").glob("*.spec.ts")}
+    setup = [s.get("run", "") for s in job["steps"]]
+    assert any(cmd.startswith("uv sync --frozen") for cmd in setup)
+    assert "npm run build" in setup and "npm run backend" not in setup
     uploads = [s for s in job["steps"] if s.get("uses", "").startswith("actions/upload-artifact")]
     assert len(uploads) == 2
     for step in uploads:
