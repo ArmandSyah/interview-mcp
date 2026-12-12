@@ -1,6 +1,6 @@
 import { rememberPractice } from "../state.mjs";
 import { mountProviderChat } from "../provider-chat.mjs";
-import { designRequirementFeedback, guidedStages } from "../../../shared/design/guided.mjs";
+import { designRequirementFeedback, designStep, guidedStages } from "../../../shared/design/guided.mjs";
 const main = document.querySelector("#main");
 const notice = document.querySelector("#notice");
 const esc = (value) =>
@@ -397,7 +397,8 @@ function reviewed(stage, index) {
 function guideFeedback(stage, index) {
   const check = guideState().checks[stage.key];
   if (check && check.revision !== brief.revision) return '<p class="meta">The question changed. Review your saved answer against this version.</p>';
-  const feedback = check && reviewed(stage, index) ? designRequirementFeedback(brief, check.answer) : null;
+  const feedback = check && reviewed(stage, index)
+    ? check.feedback ?? designRequirementFeedback(brief, check.answer) : null;
   return !check ? "" : reviewed(stage, index)
     ? `<section class="guide-feedback" aria-labelledby="feedback-title">
          <h3 id="feedback-title" tabindex="-1">Self-check</h3>
@@ -539,7 +540,7 @@ function refresh(id, html, focus) {
   if (id === "architecture") syncGuideFeedback();
   document.querySelector(focus)?.focus({ preventScroll: true });
 }
-main.addEventListener("submit", (event) => {
+main.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target,
     data = new FormData(form);
@@ -554,7 +555,19 @@ main.addEventListener("submit", (event) => {
     }
     clearTimeout(timer);
     notice.textContent = "";
-    state.checks[stage.key] = { answer, revision: brief.revision, graph: state.index === 3 ? graphRevision() : null };
+    const graph = state.index === 3 ? graphRevision() : null;
+    const step = designStep(brief, stage, answer);
+    let feedback = step.feedback;
+    try {
+      const { runCoachTurn } = await import(new URL("../coach-turn.mjs", import.meta.url).href);
+      const receipt = await runCoachTurn({ step, signal: new AbortController().signal });
+      feedback = receipt.feedback;
+    } catch {
+      // A missing browser bundle still leaves the authored check available.
+    }
+    if (draft?.guide !== state || !form.isConnected || guideAnswer(state.index) !== answer ||
+        (graph !== null && graph !== graphRevision())) return;
+    state.checks[stage.key] = { answer, revision: brief.revision, graph, feedback };
     save();
     drawWorkspace("#feedback-title");
     return;

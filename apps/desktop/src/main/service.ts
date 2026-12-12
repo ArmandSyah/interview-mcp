@@ -14,12 +14,11 @@ import type {
   ReflectionDraft,
   ReflectionInput,
 } from '../shared/practice';
+import { runCoachTurn } from '@interview-workbench/coach';
 import { runAgent, DESIGN_COACH_PROMPT, discussFailedCase } from './agent';
 import {
-  answerPrediction,
   savePredictionRecord,
   savePredictionOutcome,
-  startPrediction,
   coachGuidance,
 } from '../../../../shared/coaching/harness';
 import { DISCUSS_FAILED_CASE, desktopCoachStep } from '../shared/coach';
@@ -89,12 +88,12 @@ function coachTestEvidence(session: PracticeSession): string {
   try {
     const report = parseTestReport(session.result, session.attemptId, session.problem.id);
     const counts = `${report.tests_passed}/${report.tests_total} passed`;
-    if (session.resultStale !== false)
+    const step = desktopCoachStep(session);
+    if (step.kind === 'run')
       return `${counts} (draft match unconfirmed). Run tests on the current draft before diagnosing a failure.`;
     const source =
       report.execution_source === 'local_report' ? ' (local report, not server verified)' : '';
-    const summary =
-      counts + source + '\nCoaching step: ' + coachGuidance(desktopCoachStep(session));
+    const summary = counts + source + '\nCoaching step: ' + coachGuidance(step);
     const failure = report.tests.find((item) => !item.passed);
     if (!failure) return summary;
     const label = `Case ${failure.index + 1}: ${failure.error ? 'execution error' : 'wrong answer'}`;
@@ -1187,14 +1186,13 @@ export class WorkbenchService {
         if (session.runId !== runId || this.store.workspace(this.scope).mode !== 'coding')
           throw new Error('The test run changed. Reopen the current case.');
         const step = desktopCoachStep(session);
-        let prediction;
-        if (answer === undefined) {
-          prediction = startPrediction(step, runId);
-        } else {
-          if (step.kind !== 'predict' || !session.prediction)
-            throw new Error('Open the prediction for the current failed case first.');
-          prediction = answerPrediction(session.prediction, answer);
-        }
+        const { prediction } = await runCoachTurn({
+          step,
+          prediction: { runId, previous: session.prediction, answer },
+          signal: new AbortController().signal,
+        });
+        if (!prediction) throw new Error('Run the current draft before starting a prediction.');
+        if (prediction === session.prediction) return;
         const next = structuredClone(this.store.state);
         const target = next.workspaces[this.scope].sessions.find(
           (item) => item.attemptId === session.attemptId,
@@ -1585,6 +1583,15 @@ export class WorkbenchService {
               ].includes(tool.name),
         ),
         ...(design ? { prompt: DESIGN_COACH_PROMPT } : {}),
+        step: design
+          ? {
+              kind: 'design',
+              check: design.brief.title,
+              reference: design.brief.scenarios?.[0] ?? 'What should happen if a dependency fails?',
+            }
+          : session
+            ? desktopCoachStep(session)
+            : undefined,
         message: text.trim(),
         history,
         context,

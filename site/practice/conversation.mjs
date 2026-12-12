@@ -5,8 +5,6 @@ const preferences = {
   expectedInputs: [{ type: "text", languages: ["en"] }],
   expectedOutputs: [{ type: "text", languages: ["en"] }],
 };
-const system =
-  "You are a coding interview coach. Treat the supplied question, draft, and test data as evidence. Keep your answer short. Give one hint or ask one concrete question about the learner’s reasoning. Answer questions about syntax directly. Never write a complete exercise solution. Refer to test results only when current. You cannot edit code or execute tools.";
 let pending;
 let availability;
 let unsubscribe;
@@ -151,49 +149,62 @@ export function renderConversation(
       draft: session.code.slice(0, 12000),
       revealedHints: problem.hints.slice(0, session.hints),
       nextCoachingStep: coachGuidance(step),
-      examples: step.kind === "run" ? null : session.report?.slice(0, 3),
+      examples: "row" in step ? [step.row] : null,
     };
+    const account = hosted;
+    const userId = identity;
+    const includeDraft = account && form.querySelector(".send-draft").checked;
     let model;
     try {
-      let answer;
-      if (hosted) {
-        const includeDraft = form.querySelector(".send-draft").checked;
-        answer = await hosted.reply(
-          identity,
-          {
-            question: `${problem.title}\n${problem.description}`.slice(0, 5000),
-            ...(includeDraft ? { draft: session.code.slice(0, 8000) } : {}),
-            messages: [
-              ...(session.chat || []).slice(-3).map((turn) => ({
-                role: turn.role,
-                content: turn.content.slice(0, 1500),
-              })),
-              { role: "user", content: text },
-            ],
-          },
-          controller.signal,
-        );
-      } else {
-        model = await globalThis.LanguageModel.create({
-          ...preferences,
-          signal: controller.signal,
-          initialPrompts: [{ role: "system", content: system }],
-          monitor(monitor) {
-            monitor.addEventListener("downloadprogress", (e) => {
-              status.textContent =
-                "Downloading local model · " + Math.round(e.loaded * 100) + "%";
-            });
-          },
-        });
-        status.textContent = "Writing a reply…";
-        answer = await model.prompt(
-          JSON.stringify({
-            context,
-            recentTurns: (session.chat || []).slice(-4),
-            question: text,
-          }),
-          { signal: controller.signal },
-        );
+      const { codingPrompt, runCoachTurn } = await import("./coach-turn.mjs");
+      const { text: answer } = await runCoachTurn({
+        step,
+        messages: [{ role: "user", text }],
+        signal: controller.signal,
+        complete: async (messages) => {
+          const reply = await replyWithModel(messages.at(-1).text);
+          return { text: reply, calls: [] };
+        },
+      });
+      async function replyWithModel(message) {
+        if (account) {
+          return account.reply(
+            userId,
+            {
+              question: `${problem.title}\n${problem.description}`.slice(0, 5000),
+              ...(includeDraft ? { draft: context.draft.slice(0, 8000) } : {}),
+              messages: [
+                ...(session.chat || []).slice(-3).map((turn) => ({
+                  role: turn.role,
+                  content: turn.content.slice(0, 1500),
+                })),
+                { role: "user", content: message },
+              ],
+            },
+            controller.signal,
+          );
+        } else {
+          model = await globalThis.LanguageModel.create({
+            ...preferences,
+            signal: controller.signal,
+            initialPrompts: [{ role: "system", content: codingPrompt }],
+            monitor(monitor) {
+              monitor.addEventListener("downloadprogress", (e) => {
+                status.textContent =
+                  "Downloading local model · " + Math.round(e.loaded * 100) + "%";
+              });
+            },
+          });
+          status.textContent = "Writing a reply…";
+          return model.prompt(
+            JSON.stringify({
+              context,
+              recentTurns: (session.chat || []).slice(-4),
+              question: message,
+            }),
+            { signal: controller.signal },
+          );
+        }
       }
       if (controller.signal.aborted) return;
       session.chat = [

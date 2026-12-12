@@ -46,6 +46,8 @@ for (const file of [
 }
 await build({entryPoints: [join(source, "coaching-flow.mjs")], outfile: join(output, "coaching-flow.mjs"),
   bundle: true, platform: "browser", format: "esm", target: "es2022"});
+await build({entryPoints: [join(source, "coach-turn.mjs")], outfile: join(output, "coach-turn.mjs"),
+  bundle: true, platform: "browser", format: "esm", minify: true, target: "es2022"});
 await cp(join(source, "questions"), join(output, "questions"), { recursive: true });
 await cp(new URL("../problems/figures/", import.meta.url), join(output, "figures"), {
   recursive: true,

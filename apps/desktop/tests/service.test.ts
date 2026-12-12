@@ -673,6 +673,11 @@ it('grounds a coach turn in one current failing case and excludes stale or forei
     expect(current).toContain('1/2 passed (local report, not server verified)');
     expect(current).toContain('Case 2: wrong answer. {"input":[9],"expected":7,"actual":3}');
     expect(current).not.toMatch(/private-log|unneeded-passing-case/);
+    const savedSession = store.workspace(store.scope()).sessions[0];
+    const testedRevision = savedSession.testedRevision;
+    savedSession.testedRevision = 'foreign-revision';
+    expect(await ask()).not.toContain('Case 2:');
+    savedSession.testedRevision = testedRevision;
 
     await service.saveCode(problem.id, '# edited after the run');
     const stale = await ask();
@@ -714,6 +719,8 @@ it('omits oversized case values and keeps runtime errors distinct from wrong ans
     report.tests[0].input = ['oversized-value'.repeat(150)];
     report.tests[0].error = 'private error detail';
     session.result = report;
+    session.runId = 'current-run';
+    session.testedRevision = session.draftRevision = 'current-revision';
     await service.chat('Help');
     const context = vi.mocked(model.complete).mock.lastCall![1].at(-1)!.text;
     expect(context).toContain('Case 1: execution error. Case values omitted for size.');
@@ -1999,6 +2006,8 @@ it('saves a prediction locally, rejects stale answers and compares the same case
     await service.recordPrediction(runId);
     await expect(service.recordPrediction(runId, '   ')).rejects.toThrow('prediction');
     await service.recordPrediction(runId, 'The count starts at zero.');
+    await service.recordPrediction(runId, 'The count starts at zero.');
+    expect(session().predictionHistory).toHaveLength(1);
     expect(mcp.call).not.toHaveBeenCalled();
     const reopened = new LocalStore(store.root);
     await reopened.load();

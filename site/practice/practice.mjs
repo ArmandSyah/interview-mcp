@@ -1,7 +1,7 @@
 import { mountCustomCase } from "./custom-case.mjs";
 import { questionIndex, searchTerm } from "./topics.mjs";
 import { renderHostedExample, stopHostedExample } from "./hosted-example.mjs";
-import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, startPrediction, answerPrediction, predictionLimit } from "./coaching-flow.mjs";
+import { relatedQuestion, savePredictionOutcome, savePredictionRecord, coachingStep, predictionLimit } from "./coaching-flow.mjs";
 import { mountProviderChat } from "./provider-chat.mjs";
 import { parseExactJSON } from "./runner/exact-json.mjs";
 import {
@@ -223,9 +223,34 @@ function practiceView(openSolution) {
   feedback();
 }
 
-function openPrediction(step) {
+async function updatePrediction(step, answer) {
+  const session = draft;
+  const runId = session.run.id;
+  const previous = session.prediction;
+  let prediction;
+  try {
+    const { runCoachTurn } = await import("./coach-turn.mjs");
+    const result = await runCoachTurn({
+      step, prediction: {runId, previous, answer},
+      signal: new AbortController().signal,
+    });
+    prediction = result.prediction;
+  } catch {
+    if (session !== draft || session.run?.id !== runId || session.stale) return false;
+    // Keep authored practice usable if a connection drops before the graph loads.
+    const { startPrediction, answerPrediction } = await import("./coaching-flow.mjs");
+    prediction = answer === undefined ? startPrediction(step, runId) : answerPrediction(previous, answer);
+  }
+  if (!prediction || draft !== session || session.run?.id !== runId ||
+      session.stale || coachingStep(active, language, session).kind !== step.kind ||
+      (answer !== undefined && session.prediction?.text !== answer)) return false;
+  session.prediction = prediction;
+  return true;
+}
+
+async function openPrediction(step) {
   if (step.kind === "offer") {
-    draft.prediction = startPrediction(step, draft.run.id);
+    if (!await updatePrediction(step)) return;
     persist();
   }
   tab = "coach";
@@ -314,10 +339,10 @@ function feedback() {
         draft.prediction.text = prediction.value;
         persist();
       };
-      area.querySelector("#prediction-form").onsubmit = event => {
+      area.querySelector("#prediction-form").onsubmit = async event => {
         event.preventDefault();
         if (!prediction.value.trim()) return prediction.focus();
-        draft.prediction = answerPrediction(draft.prediction, prediction.value);
+        if (!await updatePrediction(step, prediction.value)) return;
         recordPrediction();
         persist();
         feedback();

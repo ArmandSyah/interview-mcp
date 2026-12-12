@@ -1,4 +1,14 @@
-export { designRequirementFeedback } from '../../supabase/functions/_shared/design-requirements.mjs';
+import { designRequirementFeedback } from '../../supabase/functions/_shared/design-requirements.mjs';
+export { designRequirementFeedback };
+
+export function designStep(question, stage, answer) {
+  return {
+    kind: 'design',
+    check: stage.check,
+    reference: stage.reference,
+    feedback: designRequirementFeedback(question, answer),
+  };
+}
 // Build each stage from the question attached to this session. Installed packs and
 // older saved questions can omit fields that the current public catalog supplies.
 import checks from './interview-checks.json' with { type: 'json' };

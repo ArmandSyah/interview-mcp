@@ -1,5 +1,19 @@
+import { runCoachTurn } from '../../../shared/coaching/turn.ts';
 import { z } from 'zod';
 import { createOpenAiCoach } from '../coach/provider.ts';
+
+// The edge worker has no home directory. Never read a personal tracing profile.
+Deno.env.set('LANGSMITH_CONFIG_FILE', '/dev/null');
+for (
+  const name of [
+    'LANGCHAIN_TRACING',
+    'LANGCHAIN_TRACING_V2',
+    'LANGSMITH_TRACING',
+    'LANGSMITH_TRACING_V2',
+  ]
+) {
+  Deno.env.delete(name);
+}
 
 export type ReviewJob = {
   jobId: string;
@@ -40,12 +54,20 @@ export async function runReview(
   const job = await store.claim(id);
   if (!job) return false;
   let result: Result | undefined;
-  if (review && job.attempt <= 3 && job.answer.trim()) {
-    try {
-      const parsed = reviewResult.safeParse(JSON.parse(await review(job)));
-      if (parsed.success && job.answer.includes(parsed.data.quote)) result = parsed.data;
-    } catch { /* One bounded request, then the pinned authored question. */ }
-  }
+  const provider = job.attempt <= 3 && job.answer.trim() ? review : undefined;
+  try {
+    await runCoachTurn({
+      step: { kind: 'review-job', question: job.criterion },
+      signal: new AbortController().signal,
+      complete: provider ? async () => ({ text: await provider(job), calls: [] }) : undefined,
+      validate(text) {
+        const parsed = reviewResult.safeParse(JSON.parse(text));
+        if (!parsed.success || !job.answer.includes(parsed.data.quote)) return false;
+        result = parsed.data;
+        return true;
+      },
+    });
+  } catch { /* One bounded request, then the pinned authored question. */ }
   await store.settle(Boolean(result), job, result);
   return true;
 }
@@ -144,13 +166,16 @@ export async function compareDecisions(
   answers: { turn: number; answer: string }[],
 ) {
   const results = await Promise.allSettled(answers.map(async ({ turn, answer }) => {
-    const raw = await provider({
-      title,
-      stage: 'Review',
-      answer,
-      criterion: scenario,
-    }, 'comparison');
-    const feedback = reviewResult.parse(JSON.parse(raw));
+    const receipt = await runCoachTurn({
+      step: { kind: 'review-job', question: scenario },
+      signal: new AbortController().signal,
+      complete: async () => ({
+        text: await provider({ title, stage: 'Review', answer, criterion: scenario }, 'comparison'),
+        calls: [],
+      }),
+    });
+    if (receipt.source !== 'model') throw new Error('The model did not compare the decisions.');
+    const feedback = reviewResult.parse(JSON.parse(receipt.text));
     // A model can capitalize the start of an excerpt. Return the original source characters.
     const literal = feedback.quote.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const quote = new RegExp(literal, 'iu').exec(answer)?.[0];
