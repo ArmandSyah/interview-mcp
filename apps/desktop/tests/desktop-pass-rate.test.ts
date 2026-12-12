@@ -48,6 +48,7 @@ it.each([
       env: {
         ...process.env,
         GITHUB_STEP_SUMMARY: summary,
+        GITHUB_ACTIONS: 'true',
         DESKTOP_SHARD_SCORE: sharded ? score : '',
       },
       encoding: 'utf8',
@@ -72,7 +73,14 @@ it.each([
     } else {
       expect(report).not.toContain('Passed after retry');
     }
-    if (failures) expect(report).toContain('gate.spec.cjs › failure 0');
+    const warnings = run.stdout.split(/\r?\n/).filter((line) => line.startsWith('::warning '));
+    expect(warnings).toHaveLength(failures + Number(name === 'retried test'));
+    if (name === 'retried test')
+      expect(warnings[0]).toContain('Passed after retry::gate.spec.cjs › success 0');
+    if (failures) {
+      expect(report).toContain('gate.spec.cjs › failure 0');
+      expect(warnings[0]).toContain('Failed tests::gate.spec.cjs › failure 0');
+    }
     if (name.includes('teardown')) {
       expect(report).toContain('runner error');
       expect(() => readFileSync(score)).toThrow();

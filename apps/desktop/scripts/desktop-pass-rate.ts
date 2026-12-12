@@ -118,6 +118,11 @@ export default class DesktopPassRate implements Reporter {
       ],
     ] as const) {
       if (names.length) lines.push('', label, '', ...names.map((name) => '    ' + name));
+      // A completed shard can contain failures while the overall pass rate is pending.
+      if (process.env.GITHUB_ACTIONS === 'true' && !label.startsWith('Slowest')) {
+        for (const name of names)
+          console.log(`::warning title=${phase} · ${label}::${name.replaceAll('%', '%25')}`);
+      }
     }
     const summary = lines.join('\n') + '\n';
     console.log(summary);
