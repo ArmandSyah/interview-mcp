@@ -1,3 +1,4 @@
+import {exampleFixture, confirmExample} from "./example-fixture.mjs";
 import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -8,6 +9,7 @@ const context = await browser.newContext();
 const page = await context.newPage();
 const failures = [];
 page.on("pageerror", (e) => failures.push(e.message));
+await exampleFixture(context);
 try {
   await page.goto(base);
   await page.getByRole("heading", { name: "Question library" }).waitFor();
@@ -29,10 +31,11 @@ try {
   await editor.fill(answer);
   await context.setOffline(true);
   await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("Python is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await page.getByText("Reconnect to run examples. Your draft is still in the editor.").waitFor();
   assert.equal(await editor.inputValue(), answer);
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor({ timeout: 90000 });
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which part of the input should produce the first returned value?").waitFor();
@@ -68,6 +71,7 @@ try {
     "function merge_delivery_holds(holds, grace_days) { return []; }",
   );
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("typescript");
   await editor.fill(
@@ -75,9 +79,10 @@ try {
   );
   await context.setOffline(true);
   await page.getByRole("button", { name: "Run examples" }).click();
-  await page.getByText("TypeScript is unavailable offline. Reconnect and run the examples again.").waitFor();
+  await page.getByText("Reconnect to run examples. Your draft is still in the editor.").waitFor();
   await context.setOffline(false);
   await page.getByRole("button", { name: "Run examples" }).click();
+  await confirmExample(page);
   await page.getByText("1 of 4 examples passed").waitFor();
   await page.getByLabel("Language", { exact: true }).selectOption("cpp");
   await page.getByRole("button", { name: "Run examples" }).click();
@@ -153,11 +158,12 @@ try {
   ]) {
     await editor.fill(code);
     await runExamples.click();
+    await confirmExample(page);
     await page.getByText(result, { exact: true }).waitFor();
   }
   assert.deepEqual(failures, []);
   console.log(
-    "Browser practice passed real Python and JavaScript runs, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
+    "Browser practice passed simulated runner responses, failed-example coaching, hint persistence, stale results, language drafts, compiler consent cancellation, filters, and mobile navigation.",
   );
 } finally {
   await browser.close();

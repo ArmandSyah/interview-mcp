@@ -1,3 +1,4 @@
+import {exampleFixture, confirmExample} from "./example-fixture.mjs";
 import { solutionEditor } from "./solution-editor.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -23,6 +24,7 @@ const incorrect = "function peak_signal_window(signals, size) { return signals[1
 const correct = "function peak_signal_window(signals, size) { return Math.max(...signals.slice(size - 1).map((_, i) => signals.slice(i, i + size).reduce((sum, n) => sum + n, 0))); }";
 const errors = [];
 function watch(page) { page.on("pageerror", error => errors.push(error.message)); }
+const pauseExample = await exampleFixture(context);
 try {
   let page = await context.newPage();
   watch(page);
@@ -31,6 +33,7 @@ try {
   await page.getByRole("button", { name: "Run current draft" }).waitFor();
   await solutionEditor(page).fill(incorrect);
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
   await page.getByText("0 of 3 examples passed", { exact: true }).waitFor();
   const before = await record(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
@@ -56,6 +59,7 @@ try {
   await solutionEditor(page).fill(correct);
   await page.getByText("Run the current draft to discuss its result.").waitFor();
   await page.getByRole("button", { name: "Run current draft" }).click();
+  await confirmExample(page);
   await page.getByText("3 of 3 examples passed", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Practice coach" }).click();
   assert.equal(await page.getByRole("button", { name: "Save prediction" }).count(), 0);
@@ -73,15 +77,14 @@ try {
   assert.equal(await solutionEditor(page).inputValue(), correct);
   if (process.env.COACH_SCREENSHOT) await page.screenshot({ path: process.env.COACH_SCREENSHOT });
 
-  // Start the real worker. Edit twice before its result can reach the page.
+  // Keep the response pending until the edits have reached the draft.
   await solutionEditor(page).fill(incorrect);
-  await page.evaluate(() => {
-    document.querySelector("#run").click();
-    const input = document.querySelector("#editor textarea.inputarea");
-    input.focus();
-    document.execCommand("insertText",false," ");
-    document.execCommand("delete");
-  });
+  const release = pauseExample();
+  await page.locator("#run").click();
+  await confirmExample(page);
+  await solutionEditor(page).fill(incorrect + " ");
+  await solutionEditor(page).fill(incorrect);
+  release();
   await page.getByText("These results belong to an earlier draft. Run the examples again.").waitFor();
   const delayed = await record(page);
   assert.equal(delayed.report[0].actual, 3);
@@ -102,16 +105,18 @@ try {
   assert.equal(await solutionEditor(page).inputValue(), incorrect);
   await page.getByRole("button", { name: "Practice coach" }).click();
   await page.getByRole("button", { name: "Run current draft" }).click();
+  await confirmExample(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel(question).waitFor();
   assert.equal((await record(page)).hints, 1);
 
   await solutionEditor(page).fill('function peak_signal_window() { throw new Error("cannot read input"); }');
   await page.getByRole("button", { name: "Run examples", exact: true }).click();
+  await confirmExample(page);
   await page.getByRole("button", { name: "Discuss failed example" }).click();
   await page.getByLabel("Which operation do you expect to fail first on this input?").waitFor();
   assert.deepEqual(external, []);
   assert.deepEqual(hostedSessions, [], "Public practice must not load the Supabase session client");
   assert.deepEqual(errors, []);
-  console.log("Local coaching passed. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
+  console.log("Coaching passed with mocked run responses. The 7/3 run, prediction, reload, corrected run, and delayed result used no external requests.");
 } finally { await browser.close(); }

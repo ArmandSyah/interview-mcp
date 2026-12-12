@@ -77,6 +77,10 @@ export async function runSamples({ problem, language, code, signal, allowRemote 
       row.passed = !Object.hasOwn(output, "error") && equal(actual, expected);
     }
     if (Object.hasOwn(output, "error")) row.error = String(output.error).slice(0, 2500);
+    for (const field of ["user_stdout","user_stderr"]) {
+      if (typeof output[field] === "string") row[field] = output[field].slice(0, 2500);
+    }
+    if (Number.isSafeInteger(output.line) && output.line > 0) row.line = output.line;
     // Draft history uses ordinary JSON. Save the exact text for values outside its safe range.
     for (const key of ["input", "expected", "actual"]) {
       if (!Object.hasOwn(row, key)) continue;
