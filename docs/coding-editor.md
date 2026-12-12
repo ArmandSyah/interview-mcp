@@ -171,10 +171,11 @@ Another statement can compile to the same text after TypeScript removes a type a
 Workbench omits the link if the same words appear in order elsewhere in the draft, even across lines.
 If another change prevents a match, the result shows the error without a link.
 
-## Step through a desktop Python run
+## Step through a desktop run
 
-Use **Custom input** with the bundled Python runner or a local Piston installation.
-**Debug custom input** runs the draft once and records local variables before each executed line.
+The desktop download includes Python. For the other seven languages, install the matching runtime in local Piston.
+Piston runs your code in a sandbox. Source builds use Piston for Python too.
+**Debug custom input** runs the draft once and records local variables.
 The app lets you inspect that recording after execution ends.
 It cannot pause a running process or change a variable during execution.
 
@@ -193,16 +194,34 @@ Use the same breakpoint again to compare different iterations of a loop.
 
 This Linux test used a five-question library and a short draft to demonstrate the assignment.
 
+Python records line events. For the other languages, the app uses Tree-sitter to find statements inside function blocks.
+It adds recording calls to a temporary copy of the draft. The app skips some statements and variables.
+For example, a C++ reference to a vector element can become invalid when the vector grows.
+The debugger omits local references like this one.
+If recording fails, use **Run custom input** to check the original draft.
+
 The app displays at most 200 steps and 12 variables per step. The recording can occupy up to 24 KiB.
-Long values and collections can appear in shortened form. Custom objects appear as `<object>`.
+The app can shorten long values and collections. Some objects appear as `<object>`.
+Piston previews outside Python can replace non-ASCII characters with `?`.
 A Python exception can leave earlier steps available. A timeout can leave no recording.
 
 Editing the draft, closing the debugger or leaving **Custom input** discards the recording.
 The app saves your draft and input as usual. Debugging does not replace the previous custom result or change your grade.
 
+### Test all eight languages locally
+
+Install the eight runtimes in Piston at `http://127.0.0.1:2000`. Build the desktop app first.
+Run this command from the project root in a shell with a graphical display.
+
+```sh
+INTERVIEW_TEST_REAL_PISTON_LANGUAGES=1 npm --prefix apps/desktop run test:debug
+```
+
+Set `INTERVIEW_DESKTOP_EXECUTABLE` to the application path to test a local package.
+The [test](../apps/desktop/tests/manual/piston-debugger.spec.ts) checks line highlights, variable changes, breakpoints and the saved draft.
+
 ## Remaining debugger work
 
 - [ ] Verify Python, C++, Go, Java, C#, Rust, JavaScript, and TypeScript in hosted microVMs.
-- [ ] Add recorded steps to C++, Go, Java, C#, Rust, JavaScript and TypeScript in local Piston.
 - [ ] Verify the offline Python recording on Windows and both Mac architectures.
 - [ ] Test live pause, step, variable inspection and cancellation where a runner supports these operations.

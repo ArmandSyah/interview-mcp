@@ -602,8 +602,8 @@ def _execute_cases(
     if trace is not None:
         from server.sandbox.tracing import build_trace_wrapper, split_trace
 
-        if custom_input is None or attempt.language != "python":
-            raise ValueError("Line tracing requires a Python custom run.")
+        if custom_input is None:
+            raise ValueError("Recording requires a custom run.")
         if not bundled and not _get_piston_client().is_local:
             raise ValueError("Line tracing requires the bundled Python runner or local Piston.")
         user_code = code
@@ -622,7 +622,12 @@ def _execute_cases(
         inputs = [(custom_input, None)]
     case_results: list[TestCaseResult] = []
     for index, (test_input, expected) in enumerate(inputs):
-        if trace is not None:
+        if trace is not None and signature:
+            from server.sandbox.statement_trace import instrument, read_steps
+
+            instrumented, sites = instrument(attempt.language, user_code)
+            wrapper = build_program(signature, attempt.language, instrumented, test_input)
+        elif trace is not None:
             wrapper = build_trace_wrapper(user_code, function_name, test_input)
         elif signature:
             wrapper = build_program(signature, attempt.language, user_code, test_input)
@@ -652,25 +657,31 @@ def _execute_cases(
                 f"Details: {execution.transport_error}"
             )
 
+        stderr = execution.stderr
+        stdout = execution.stdout
+        if trace is not None and signature:
+            stderr, snapshots = read_steps(stderr, sites)
+            trace.update(snapshots)
+        elif trace is not None:
+            stdout, snapshots = split_trace(stdout, code)
+            trace.update(snapshots)
         if execution.timed_out:
+            if trace is not None:
+                trace["truncated"] = True
             case_results.append(
                 TestCaseResult(
                     index=index,
                     passed=False,
                     input=test_input,
                     expected=expected,
-                    user_stderr=execution.stderr,
+                    user_stderr=stderr,
                     error=f"timed out after {execution.wall_time_ms}ms",
                     wall_time_ms=execution.wall_time_ms,
                 )
             )
             continue
 
-        line = source_line(attempt.language, code, wrapper, execution.stderr)
-        stdout = execution.stdout
-        if trace is not None:
-            stdout, snapshots = split_trace(stdout, code)
-            trace.update(snapshots)
+        line = source_line(attempt.language, code, wrapper, stderr)
         user_stdout, actual, parse_error = parse_result(stdout)
         if parse_error is not None:
             case_results.append(
@@ -680,7 +691,7 @@ def _execute_cases(
                     input=test_input,
                     expected=expected,
                     user_stdout=user_stdout,
-                    user_stderr=execution.stderr,
+                    user_stderr=stderr,
                     error=parse_error,
                     line=line,
                     wall_time_ms=execution.wall_time_ms,
@@ -697,7 +708,7 @@ def _execute_cases(
                 actual=actual,
                 line=line,
                 user_stdout=user_stdout,
-                user_stderr=execution.stderr,
+                user_stderr=stderr,
                 error=(
                     f"sandbox exited with code {execution.exit_code}"
                     if execution.exit_code != 0

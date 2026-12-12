@@ -1345,8 +1345,6 @@ export class WorkbenchService {
     const session = this.requiredSession();
     if (!this.customRunner())
       throw new Error('Custom input needs a local runner for this language.');
-    if (trace && (session.language ?? 'python') !== 'python')
-      throw new Error('This runner cannot record steps for this language.');
     if (Buffer.byteLength(input, 'utf8') > 100_000 || !Array.isArray(JSON.parse(input)))
       throw new Error('Enter a JSON array of arguments up to 100 KB.');
     const code = session.code;

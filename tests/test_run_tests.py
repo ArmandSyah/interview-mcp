@@ -409,7 +409,7 @@ def test_share_only_current_public_examples(monkeypatch: pytest.MonkeyPatch) -> 
     assert run("3", "4") is None
 
 
-def test_trace_requires_a_python_custom_run_on_a_local_runner(
+def test_trace_requires_a_custom_run_on_a_local_runner(
     attempt_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from server.desktop import run_custom_case
@@ -418,9 +418,9 @@ def test_trace_requires_a_python_custom_run_on_a_local_runner(
     other = repo.create_attempt(SAMPLE_PROBLEM["id"], "javascript")
     client = Mock(is_local=False)
     monkeypatch.setattr(main, "_piston_client", client)
-    with pytest.raises(ValueError, match="Python custom run"):
+    with pytest.raises(ValueError, match="requires a custom run"):
         main._execute_cases(attempt_id, code, trace={})
-    with pytest.raises(ValueError, match="Python custom run"):
+    with pytest.raises(ValueError, match="local Piston"):
         run_custom_case(other.id, code, "[[],1]", trace=True)
     with pytest.raises(ValueError, match="local Piston"):
         run_custom_case(attempt_id, code, "[[],1]", trace=True)
@@ -573,3 +573,36 @@ def test_bundled_trace_syntax_error_has_no_steps(bundled_trace):
     assert result["error"] and result["line"] == 4, result
     assert "SyntaxError" in result["stderr"]
     assert result["trace"] == {"steps": [], "truncated": True}
+
+
+def test_recording_timeout_returns_partial_steps_and_clean_diagnostics(monkeypatch):
+    from server.desktop import run_custom_case
+
+    repo.upsert_problem(
+        {
+            **SAMPLE_PROBLEM,
+            "starter_code": {
+                "python": "def pair_budget_match(p: list[int], b: int) -> int:\n    pass"
+            },
+        }
+    )
+    attempt = repo.create_attempt(SAMPLE_PROBLEM["id"], "javascript")
+    client = Mock(is_local=True)
+    client.execute.return_value = ExecutionResult(
+        stdout="",
+        stderr="warning\n__IW_STEP__2\tp=[]\tb=1\n",
+        exit_code=-1,
+        timed_out=True,
+        wall_time_ms=5000,
+    )
+    monkeypatch.setattr(main, "_piston_client", client)
+    code = "function pair_budget_match(p, b) {\n    return b;\n}"
+    result = run_custom_case(attempt.id, code, "[[],1]", trace=True)
+    assert result["error"] == "timed out after 5000ms"
+    assert result["stderr"] == "warning"
+    assert result["trace"] == {
+        "truncated": True,
+        "steps": [
+            {"line": 2, "locals": [{"name": "p", "value": "[]"}, {"name": "b", "value": "1"}]}
+        ],
+    }

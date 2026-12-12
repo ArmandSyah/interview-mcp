@@ -62,7 +62,7 @@ export function DebugSteps({
             </button>
             {breakpoint && next < 0 && <span role="status">No later step on this line.</span>}
           </div>
-          <p>Each step shows the values before the highlighted line ran.</p>
+          <p>Values before the highlighted statement ran. Some variables may be unavailable.</p>
           {truncated && (
             <p role="status">
               The recording omits some values or steps because it reached a limit.

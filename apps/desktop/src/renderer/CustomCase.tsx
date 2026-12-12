@@ -151,7 +151,7 @@ export function CustomCase({
             >
               Run custom input
             </button>
-            {runner && (session.language ?? 'python') === 'python' && (
+            {runner && (
               <button className="secondary small" disabled={disabled} onClick={() => start(true)}>
                 Debug custom input
               </button>
