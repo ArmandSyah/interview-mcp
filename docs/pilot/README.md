@@ -2,6 +2,14 @@
 
 With organizer permission, invite five alumni and five interview club members. Choose people with interviews in the next six weeks. Assign five coding and five design tasks across both channels. Observe five sessions, including one with a keyboard or screen reader. Spend $0.
 
+## Report unclear wording
+
+Open **Flag unclear wording** on a coding or design question.
+In a guided interview on the website, open **Question details** first.
+Select the section and check the report before you copy it.
+The report includes only the question ID, the words “Unclear wording” and the section.
+The app does not send the report or include your answer.
+
 ## Prepare once
 
 Test both libraries signed out on [one release](../launch-plan.md). Stop if saved work disappears. Use Bash and Node.js 24 from the repository root. Copy the [blank tables](templates/) outside the repository and save the printed path.

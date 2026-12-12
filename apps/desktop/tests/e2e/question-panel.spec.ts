@@ -104,3 +104,42 @@ test('question, editor, and coach remain usable at laptop and desktop sizes', as
     await app.close();
   }
 });
+
+test('wording reports copy only the current question ID and section', async () => {
+  const app = await launch(await mkdtemp(join(tmpdir(), 'iw-wording-report-')));
+  try {
+    const page = await app.firstWindow();
+    const copies = () => app.evaluate(() => Reflect.get(globalThis, 'reports') as string[]);
+    await app.evaluate(({ clipboard }) => {
+      const reports: string[] = [];
+      Object.assign(globalThis, { reports });
+      clipboard.writeText = async (text) => {
+        reports.push(text);
+      };
+    });
+    const flag = async (section: string, report: string) => {
+      const previous = await copies();
+      await page.getByText('Flag unclear wording', { exact: true }).click();
+      await page.getByLabel('Unclear section').selectOption(section);
+      await expect(page.getByLabel('Report to copy')).toHaveValue(report);
+      expect(await copies()).toEqual(previous);
+      await page.getByRole('button', { name: 'Copy report' }).click();
+      await expect.poll(copies).toEqual([...previous, report]);
+    };
+    await page.getByRole('button', { name: /Merge Nearby Delivery Holds/ }).click();
+    await pasteAccountDraft(page, '# private code\n');
+    await flag(
+      'Worked examples',
+      '0015-delivery-hold-clusters · Unclear wording · Worked examples',
+    );
+    await page.getByRole('button', { name: 'System design', exact: true }).click();
+    await page
+      .getByRole('button', { name: /Design a Ticket Reservation Service/ })
+      .first()
+      .click();
+    await page.getByRole('textbox', { name: 'Scope answer' }).fill('Private design');
+    await flag('Requirements', 'design-ticket-reservations · Unclear wording · Requirements');
+  } finally {
+    await app.close();
+  }
+});

@@ -1,4 +1,5 @@
 import { notePilot, showPilot } from "../pilot.mjs";
+import { mountWordingReport } from "../wording-report.mjs";
 import { loadProQuestion, showSavedWork } from "../question-access.mjs";
 import { offerPreviewImport } from "../preview-import.mjs";
 import { rememberPractice } from "../state.mjs";
@@ -497,6 +498,7 @@ function renderGuide() {
 }
 function drawWorkspace(focus) {
   main.innerHTML = draft.workspace === "studio" ? freeformWorkspace() : renderGuide();
+  mountWordingReport(main.querySelector(".brief, .guide-situation > details"), brief.id, "design");
   mountProviderChat(document.querySelector("#provider-chat"), () => ({
     title: brief.title, description: brief.brief_md, draftLabel: "Design notes",
     draftToggle: "Include my design notes",

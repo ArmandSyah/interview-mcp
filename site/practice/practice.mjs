@@ -1,4 +1,5 @@
 import { notePilot, showPilot } from "./pilot.mjs";
+import { mountWordingReport } from "./wording-report.mjs";
 import { loadProQuestion, showSavedWork } from "./question-access.mjs";
 import { hasPreviewDraft, offerPreviewImport } from "./preview-import.mjs";
 import { mountCustomCase } from "./custom-case.mjs";
@@ -185,6 +186,7 @@ function practiceView(openSolution) {
   <p role="status"></p><div class="custom-result"></div></details></div>
   <section class="panel lower" aria-label="Practice feedback"><div class="lower-head"><button class="tab" id="results-tab">Test results</button><button class="tab" id="coach-tab">Practice coach</button></div>
   <div class="body" id="feedback"></div></section></section></div></div>`;
+  mountWordingReport(main.querySelector(".brief"), p.id, "coding");
   const host = main.querySelector("#editor");
   main.querySelector("#storage").textContent = draft.opened
     ? currentStorageMessage()

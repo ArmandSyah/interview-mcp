@@ -13,6 +13,22 @@ try {
     if (req.method() !== "GET" || (req.url().startsWith("http") && new URL(req.url()).origin !== root.origin))
       errors.push(req.method() + " " + req.url());
   });
+  await page.addInitScript(() => {
+    window.copies = [];
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: text => window.copies.push(text) },
+    });
+  });
+  const flag = async (section, expected) => {
+    const state = await read();
+    await page.getByText("Flag unclear wording", {exact:true}).click();
+    await page.getByLabel("Unclear section").selectOption(section);
+    assert.equal(await page.getByLabel("Report to copy").inputValue(), expected);
+    assert.deepEqual(await page.evaluate(() => window.copies), []);
+    await page.getByRole("button", {name:"Copy report"}).click();
+    assert.deepEqual(await page.evaluate(() => window.copies), [expected]);
+    assert.deepEqual(await read(), state);
+  };
   const read = () => page.evaluate(() => JSON.parse(localStorage.getItem("iw.pilot.v1")));
   const visit = path => page.goto(new URL("practice/" + path, root).href);
   const panel = page.getByText("Volunteer check-in", {exact:true});
@@ -32,6 +48,7 @@ try {
   await editor.waitFor();
   assert.equal((await read()).saved, undefined);
   await editor.fill("# private answer");
+  await flag("Worked examples", "0002-peak-signal-window · Unclear wording · Worked examples");
   assert.equal((await read()).draft, "0002-peak-signal-window/python");
   await page.reload();
   await editor.waitFor();
@@ -58,6 +75,8 @@ try {
   await answer.waitFor();
   assert.equal((await read()).saved, undefined);
   await answer.fill("Private design");
+  await page.getByText("Question details", {exact:true}).click();
+  await flag("Requirements", "design-link-aliases · Unclear wording · Requirements");
   await clock(2);
   await page.reload();
   assert.equal(await answer.inputValue(), "Private design");
@@ -70,6 +89,17 @@ try {
   await visit("design/#design-link-aliases");
   assert.equal(await answer.inputValue(), "Private revision");
   assert.equal(await read(), null);
+  await page.setViewportSize({width:360, height:720});
+  await page.getByRole("button", {name:"Open studio"}).click();
+  await page.getByText("Flag unclear wording", {exact:true}).click();
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(); });
+  await page.getByRole("button", {name:"Copy report"}).click();
+  const selected = await page.getByLabel("Report to copy").evaluate(el =>
+    el.value.slice(el.selectionStart, el.selectionEnd));
+  assert.equal(selected, "design-link-aliases · Unclear wording · Scenario");
+  assert.ok(await page.locator(".wording-report").evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.equal(await read(), null);
+  await page.getByRole("button", {name:"Guided interview"}).click();
   // A failed draft write must not count as a save even when check-in storage works.
   await visit("design/?pilot=1");
   await start.click();

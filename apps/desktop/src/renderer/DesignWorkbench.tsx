@@ -1,4 +1,5 @@
 import { ProviderChat } from './ProviderChat';
+import { WordingReport } from './WordingReport';
 import './canvas-setup';
 import { useCanvasTheme } from './appearance';
 import { questionAccess } from './question-access';
@@ -518,6 +519,7 @@ export function DesignWorkbench({
                   ))}
                 </details>
               )}
+              <WordingReport id={session.brief.id} kind="design" />
               <p className="tiny muted">
                 Question revision {session.brief.revision.slice(0, 10)} · pinned to this attempt
               </p>

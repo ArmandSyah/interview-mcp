@@ -40,6 +40,7 @@ for (const file of [
   "practice.mjs",
   "preview-import.mjs",
   "pilot.mjs",
+  "wording-report.mjs",
   "custom-case.mjs",
   "state.mjs",
   "topics.mjs",

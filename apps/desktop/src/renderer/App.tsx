@@ -2,6 +2,7 @@ import { hasVariants, mixedPractice } from '../../../../shared/coaching/catalog'
 import { CustomCase } from './CustomCase';
 import { CasePrediction } from './CasePrediction';
 import { ProviderChat } from './ProviderChat';
+import { WordingReport } from './WordingReport';
 import figureIndex from '../../../../problems/figures/index.json';
 import { isLanguage, languages, sessionKey, solutionFile } from '../shared/languages';
 import { DISCUSS_FAILED_CASE, desktopCoachStep, latestPublicResult } from '../shared/coach';
@@ -1585,6 +1586,7 @@ function QuestionDocument({ session }: { session: PracticeSession }) {
           <figcaption>{figure.caption}</figcaption>
         </figure>
       )}
+      <WordingReport id={id} kind="coding" />
     </article>
   );
 }
