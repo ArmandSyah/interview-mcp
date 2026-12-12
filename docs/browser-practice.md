@@ -1,6 +1,6 @@
 # Browser practice and hosting
 
-Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Search the 372-question library for **Merge Nearby Delivery Holds**. Select a language and edit the starter. Select **Run examples**, then open **Practice coach** for a hint. Return in the same browser profile to resume. **Save file** downloads your code.
+Open [Interview Workbench](https://armandsyah.github.io/interview-mcp/practice/) in a browser. Search the 380-question library for **Merge Nearby Delivery Holds**. Select a language and edit the starter. Select **Run examples**, then open **Practice coach** for a hint. Return in the same browser profile to resume. **Save file** downloads your code.
 
 The browser stores a separate draft, visible hints, and public example results for each question and language. Clearing site data removes these records. Passing the worked examples is a practice result. The desktop app also supports its graded test suite, full whiteboard, and optional model providers.
 

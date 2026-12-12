@@ -204,7 +204,7 @@ The sizes are approximate compressed downloads. Allow extra disk space for extra
 
 The pinned packages target Linux AMD64 containers with cgroup v2.
 Docker Desktop must use Linux containers on Windows. Native ARM64 Docker engines cannot use the app-managed setup.
-The 372 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
+The 380 public coding questions in this source tree have starters in all eight languages. Imported questions can have different language support.
 Browser practice uses a separate hosted runner for all eight languages.
 When available, Interview Workbench runs the selected code and inputs in a temporary microVM after confirmation.
 A static site alone cannot execute code.
@@ -454,7 +454,7 @@ Supabase accounts keep the same workspace when an operator replaces an expired t
 Servers without account identity tools use bearer-key workspaces.
 See the [Supabase preview guide](../../docs/supabase-hosting.md#desktop-connection) for manual account access and local execution reports.
 
-Builds from this source tree bundle 372 coding questions and the system design curriculum.
+Builds from this source tree bundle 380 coding questions and the system design curriculum.
 For a custom catalog, select an accepted runtime JSON export in Settings.
 Keep private authoring repositories separate from these exports.
 

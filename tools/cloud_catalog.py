@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "supabase/migrations/20261212144942_direct_design_prompts.sql"
 
 
-GRADING_OUTPUT = ROOT / "supabase/migrations/20261212144944_direct_coding_prompts.sql"
+GRADING_BASE = ROOT / "supabase/migrations/20261212144944_direct_coding_prompts.sql"
+GRADING_OUTPUT = ROOT / "supabase/migrations/20261212151135_core_question_additions.sql"
 
 
 def build_seed(*, grading: bool = False) -> str:
@@ -150,6 +151,13 @@ def build_seed(*, grading: bool = False) -> str:
     return "\n".join(statements) + "\n"
 
 
+def build_grading_update() -> str:
+    """Emit only new statements. Each generated SQL statement occupies one line."""
+    header, *statements = build_seed(grading=True).rstrip("\n").split("\n")
+    previous = set(GRADING_BASE.read_text(encoding="utf-8").split("\n")[1:])
+    return "\n".join([header, *(line for line in statements if line not in previous)]) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -157,7 +165,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     arguments = parser.parse_args()
     output = arguments.output or (GRADING_OUTPUT if arguments.grading else OUTPUT)
-    seed = build_seed(grading=arguments.grading)
+    seed = build_grading_update() if arguments.grading else build_seed()
     if arguments.check:
         if not output.exists() or output.read_text(encoding="utf-8") != seed:
             raise SystemExit("Cloud catalog differs from the public examples. Rebuild the seed.")

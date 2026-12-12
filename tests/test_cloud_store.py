@@ -35,7 +35,13 @@ DIGEST = "a" * 64
 
 
 def test_cloud_seed_matches_public_sources() -> None:
-    assert GRADING_OUTPUT.read_text(encoding="utf-8") == build_seed(grading=True)
+    base = cloud_catalog.GRADING_BASE.read_text(encoding="utf-8")
+    update = GRADING_OUTPUT.read_text(encoding="utf-8")
+    assert update == cloud_catalog.build_grading_update()
+    assert set(base.splitlines()[1:]).isdisjoint(update.splitlines()[1:])
+    assert set(base.splitlines() + update.splitlines()) == set(
+        build_seed(grading=True).splitlines()
+    )
     assert OUTPUT.read_text(encoding="utf-8") == build_seed(), (
         "python -m tools.cloud_catalog --check: expected public catalog parity, actual stale SQL"
     )
